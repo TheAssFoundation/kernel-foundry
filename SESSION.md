@@ -1,7 +1,8 @@
 # Kernel Foundry session — 2026-12-13
 
 **Stage:** Phase 3 research prototype; first dependency-aware survey. Branch
-`research`, last implementation checkpoint `a298080`. Partial handoff. No
+`research`. Verified implementation `a298080`; later work `f48f858` is
+staged for validation. Paused for host memory pressure. Partial handoff. No
 release, approval, push, installed kernel, running guest or ongoing job.
 
 ## Verified checkpoint
@@ -33,20 +34,42 @@ release, approval, push, installed kernel, running guest or ongoing job.
   swap and no cgroup OOMs. These are individual scopes, not whole-machine
   peaks. No system packages or kernel settings were changed.
 
+## Configured fold reader — pending validation
+
+- Clang accepted both complete `.i` files for syntax. A diagnostic pass on
+  `crc16.i` consumed 209,053,111 bytes of AST output, with a largest observed
+  declaration of 6,507,818 bytes. The old 96 MiB whole-tree reader rejects it.
+  There are 11 explicit primary declarations, 3,079 header function bodies
+  and 56 header constant definitions in this input.
+- `f48f858` adds a streaming reader, per-declaration ledger, two-stage fold
+  inspection, ELF table/export/module/relocation checks, sweep routing,
+  regression cases and a replay from retained inputs. The Rust-only
+  interface is still deliberate. Rebuilding a core is not a C ABI proof.
+- An initial version built, but the measurement wrapper failed before
+  executing it (`/usr/bin/time` absent). The new replay has no dependency
+  on that program. Shell/Python syntax, rustfmt, both input-set restorations
+  and rejection of a changed object and `.cmd` passed. The current tree
+  still needs compilation, Clippy, the expanded tests and actual full-input
+  runs. `tools/ram tools/check-folds` was deferred before launch by the
+  guard, last full-stall averages 6.27% / 3.49% (10 / 60 seconds).
+  No job is waiting or scheduled. The local CLI points to the verified
+  `70df20579c113d355667197c1516af9b684270754d85637b55e1bc6c87835085` build.
+
 ## Resume
 
 1. Check and atomically claim `~/Documents/RustOS/THE RUSTORATION PROJECT.md`
-   in the shared ledger. From here run `python3 -B lab/archive.py` then
-   inspect `evidence/7.3.8/survey/summary.json`. Local CLI: `tools/foundry`.
+   in the shared ledger. From here run `tools/pressure`. Once full-stall
+   averages over 10 and 60 seconds are both under 2%, with 12 GiB available
+   and zram-only swap, run `tools/ram tools/check-folds`. It uses a single
+   55%-CPU worker, 1 GiB memory and 64 MiB swap caps. Check `out/checked-folds.*`
+   and resolve any diagnostic before `tools/ram tools/refresh`. Preserve
+   successful receipts. `python3 -B lab/archive.py` checks the earlier run.
    Raw queues point at the deleted RAM workspace and are historical evidence;
    take a fresh inventory/queue before new configured checks.
-2. First implementation blocker: the full CRC and bsearch `.i` streams
-   exceed the 96 MiB Clang AST cap. GCC-only header constructs also produced
-   Clang errors in the survey (`out/three-symbol-7.3.8/sweep.err`). Start
-   with `lib/crc/crc16.i`: use the retained input to develop bounded
-   top-level declaration streaming or a typed frontend matched to Kbuild.
-   Account for every definition and `EXPORT_SYMBOL` / `.modinfo` record.
-   Reconcile against the retained C object and borrowed Rust implementation.
+2. Confirm both full CRC inputs reproduce the original safe Rust and object
+   bytes and that every declaration, export and module record is accounted
+   for. The separate `bsearch.i` still needs a GCC-compatible frontend
+   (`out/three-symbol-7.3.8/sweep.err`).
    Prove caller buffer validity, sharing and zero-length behavior before any
    Rust slice adapter or claimed kernel replacement. `crc7_be` follows.
 3. `lib/bcd.o` is held: `_bin2bcd` failed both timing baselines in the sweep;
