@@ -68,12 +68,11 @@ struct Body<'a> {
 }
 
 fn mutations(n: &Node, writes: &mut BTreeSet<String>) {
-    if n["kind"] == "CompoundAssignOperator"
-        || matches!(n["opcode"].as_str(), Some("=" | "++" | "--"))
+    if (n["kind"] == "CompoundAssignOperator"
+        || matches!(n["opcode"].as_str(), Some("=" | "++" | "--")))
+        && let Some(id) = n["inner"][0]["referencedDecl"]["id"].as_str()
     {
-        if let Some(id) = n["inner"][0]["referencedDecl"]["id"].as_str() {
-            writes.insert(id.to_owned());
-        }
+        writes.insert(id.to_owned());
     }
     for item in children(n) {
         mutations(item, writes);

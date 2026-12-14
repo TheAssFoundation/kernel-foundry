@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #![forbid(unsafe_code)]
 
+mod c2rust;
 mod convert;
 mod inventory;
 mod lower;
+mod verify;
 
 use anyhow::{Context, Result, bail, ensure};
 use sha2::{Digest, Sha256};
@@ -14,11 +16,15 @@ const USAGE: &str = "\
 kernel-foundry fetch HTTPS_URL SHA256 NEW_ARCHIVE
 kernel-foundry inventory SOURCE_TREE NEW_REGISTRY.jsonl [KCONFIG]
 kernel-foundry changes OLD_REGISTRY.jsonl NEW_REGISTRY.jsonl
+kernel-foundry draft NEW_DIRECTORY UNIT.c|KBUILD.i [...]
 kernel-foundry convert NEW_DIRECTORY UNIT.c|KBUILD.i [...]
+kernel-foundry lower NEW_DIRECTORY UNIT.c|KBUILD.i [...]
+kernel-foundry verify CANDIDATE NEW_RECEIPT.json
 
-convert accepts self-contained C or configured preprocessor output for x86-64.
-Inputs are trusted source, never commands. Candidates are research-only.
-Set CLANG to choose the Clang binary.";
+draft quarantines C2Rust output. convert reconstructs a checked no_std object
+from C2Rust; lower uses Clang alone. Supply trusted, self-contained C or
+configured x86-64 preprocessor output. Set CLANG and C2RUST_TRANSPILE for
+custom tool locations. All candidates are research-only.";
 
 fn sha(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
@@ -87,8 +93,13 @@ fn main() -> Result<()> {
             inventory::scan(Path::new(root), Path::new(out), opts.first().map(Path::new))?;
         }
         [cmd, old, new] if cmd == "changes" => inventory::changes(old, new)?,
-        [cmd, out, inputs @ ..] if cmd == "convert" && !inputs.is_empty() => {
-            convert::run(Path::new(out), inputs).context("no candidate accepted")?;
+        [cmd, candidate, report] if cmd == "verify" => {
+            verify::run(Path::new(candidate), Path::new(report))?;
+        }
+        [cmd, out, inputs @ ..]
+            if !inputs.is_empty() && matches!(cmd.as_str(), "draft" | "convert" | "lower") =>
+        {
+            convert::run(cmd, Path::new(out), inputs).context("no candidate accepted")?;
         }
         _ => bail!("{USAGE}"),
     }

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 use crate::{
+    c2rust,
     lower::{self, Function, children, field},
     parent, sha,
 };
@@ -24,6 +25,7 @@ const RUST_FLAGS: &[&str] = &[
     "--crate-type=lib",
     "--emit=obj",
     "-Cpanic=abort",
+    "-Cforce-unwind-tables=no",
     "-Copt-level=3",
     "-Cno-redzone=yes",
     "-Crelocation-model=static",
@@ -35,13 +37,16 @@ const RUST_FLAGS: &[&str] = &[
 ];
 
 #[derive(Serialize)]
-struct Unit {
+pub(crate) struct Unit {
     path: String,
     sha256: String,
     header_inline_bodies: BTreeSet<String>,
-    header_register_declarations: BTreeSet<String>,
-    functions: Vec<Function>,
+    pub header_register_declarations: BTreeSet<String>,
+    pub functions: Vec<Function>,
     linux_exports: BTreeMap<String, String>,
+    primary_definitions: BTreeSet<String>,
+    native_substitutions: BTreeMap<String, String>,
+    translation: Option<c2rust::Audit>,
 }
 
 fn command(cmd: &mut Command) -> Result<String> {
@@ -137,7 +142,14 @@ fn export(src: &str, n: &Node, definitions: &[&Node]) -> Result<(String, String)
     )
 }
 
-fn unit(clang: &str, file: &str, text: &mut String) -> Result<Unit> {
+fn unit(
+    clang: &str,
+    file: &str,
+    text: &mut String,
+    mode: &str,
+    stage: &Path,
+    index: usize,
+) -> Result<Unit> {
     let path = Path::new(file).canonicalize()?;
     let is_preprocessed = path.extension().is_some_and(|s| s == "i");
     ensure!(
@@ -173,6 +185,9 @@ fn unit(clang: &str, file: &str, text: &mut String) -> Result<Unit> {
         header_register_declarations: BTreeSet::new(),
         functions: vec![],
         linux_exports: BTreeMap::new(),
+        primary_definitions: BTreeSet::new(),
+        native_substitutions: BTreeMap::new(),
+        translation: None,
     };
     let mut definitions = vec![];
     let mut metadata = vec![];
@@ -197,7 +212,7 @@ fn unit(clang: &str, file: &str, text: &mut String) -> Result<Unit> {
             "FunctionDecl" if children(n).iter().any(|p| p["kind"] == "CompoundStmt") => {
                 if header {
                     ensure!(
-                        n["storageClass"] == "static" && n["inline"] == true,
+                        mode == "draft" || (n["storageClass"] == "static" && n["inline"] == true),
                         "non-inline definition in included file: {}",
                         n["name"]
                     );
@@ -207,6 +222,8 @@ fn unit(clang: &str, file: &str, text: &mut String) -> Result<Unit> {
                         fls = Some(field(n, "id")?);
                     }
                 } else {
+                    info.primary_definitions
+                        .insert(field(n, "name")?.to_owned());
                     definitions.push(n);
                 }
             }
@@ -215,22 +232,50 @@ fn unit(clang: &str, file: &str, text: &mut String) -> Result<Unit> {
             "VarDecl" if header && n["storageClass"] == "register" && n["init"].is_null() => {
                 // A register declaration allocates no storage. A reference to
                 // it in any selected body still fails Body::local.
-                info.header_register_declarations.insert(field(n,"name")?.to_owned());
+                info.header_register_declarations
+                    .insert(field(n, "name")?.to_owned());
             }
-            "VarDecl" | "FileScopeAsmDecl" if !header && is_preprocessed => metadata.push(n),
+            "VarDecl" | "FileScopeAsmDecl" if !header && is_preprocessed => {
+                if mode != "draft" || export(&src, n, &definitions).is_ok() {
+                    metadata.push(n);
+                }
+            }
+            _ if mode == "draft" => {}
             kind => bail!("unhandled top-level {kind}: {}", n["name"]),
         }
     }
     ensure!(!definitions.is_empty(), "no primary function bodies");
+    let mut body = src.as_bytes().to_vec();
     for item in &metadata {
         let (name, kind) = export(&src, item, &definitions)?;
         info.linux_exports.insert(name, kind);
+        // Clang's file-scope assembly isn't accepted by C2Rust. Transfer
+        // only the exact checked EXPORT_SYMBOL expansion to the manifest.
+        let off = item["loc"]["offset"].as_u64().context("missing offset")? as usize;
+        let start = src[..off].rfind('\n').map_or(0, |n| n + 1);
+        let end = src[off..].find('\n').map_or(src.len(), |n| off + n);
+        body[start..end].fill(b' ');
     }
     ensure!(
         metadata.len() == 2 * info.linux_exports.len(),
         "incomplete or duplicate export metadata"
     );
-    for def in definitions {
+    let raw = if mode != "lower" {
+        let (draft, audit) = c2rust::translate(stage, index, &body, !is_preprocessed)?;
+        ensure!(
+            info.primary_definitions.is_subset(&audit.functions),
+            "C2Rust omitted primary functions: {:?}",
+            info.primary_definitions.difference(&audit.functions)
+        );
+        info.translation = Some(audit);
+        Some(draft)
+    } else {
+        None
+    };
+    if mode == "draft" {
+        return Ok(info);
+    }
+    for def in &definitions {
         let (function, code) = lower::function(def, &aliases, fls)
             .with_context(|| format!("function {}", def["name"]))?;
         for call in &function.calls {
@@ -240,9 +285,41 @@ fn unit(clang: &str, file: &str, text: &mut String) -> Result<Unit> {
             );
         }
         info.functions.push(function);
-        text.push_str(&code);
+        if mode == "lower" {
+            text.push_str(&code);
+        }
+    }
+    if let Some(draft) = raw {
+        text.push_str(&c2rust::reconstruct(draft, &info, &definitions, &src)?);
+        for (function, def) in info.functions.iter().zip(&definitions) {
+            if let Some(rule) = native_rule(function, def, &src)? {
+                info.native_substitutions
+                    .insert(function.name.clone(), rule.into());
+            }
+        }
     }
     Ok(info)
+}
+
+// Audited Linux lib/math/int_sqrt.c (Davidlohr Bueso, GPL-2.0). Its contract
+// is floor(sqrt(x)) on u64, exactly u64::isqrt. A changed body, a different
+// __fls implementation, or another ABI invalidates this rule. Never match by
+// name alone. The ordinary typed reconstruction is still checked first.
+pub fn native_rule(f: &Function, def: &Node, src: &str) -> Result<Option<&'static str>> {
+    if f.name == "int_sqrt"
+        && f.result == "u64"
+        && f.parameters == ["u64"]
+        && f.intrinsics.len() == 1
+        && f.calls.is_empty()
+        && !f.internal
+        && sha(source_range(src, def)?.as_bytes())
+            == "22d335114e54dc7a59ce481c25650aa2f161f076a33c1a22d220e3cbe094139a"
+    {
+        return Ok(Some(
+            "core::num u64::isqrt; exact Linux 7.3.8 LP64 floor-root contract, replaces __fls and digit loop",
+        ));
+    }
+    Ok(None)
 }
 
 fn closure(units: &[Unit]) -> Result<BTreeSet<&str>> {
@@ -284,7 +361,12 @@ fn closure(units: &[Unit]) -> Result<BTreeSet<&str>> {
     Ok(exports)
 }
 
-fn check_object(object: &Path, expected: &BTreeSet<&str>) -> Result<()> {
+pub fn check_object(object: &Path, expected: &BTreeSet<&str>) -> Result<()> {
+    let sections = command(Command::new("readelf").arg("-SW").arg(object))?;
+    ensure!(
+        !sections.contains(".eh_frame"),
+        "unexpected runtime unwinding metadata"
+    );
     let undefined = command(Command::new("nm").arg("-u").arg(object))?;
     ensure!(
         undefined.is_empty(),
@@ -325,7 +407,7 @@ fn check_object(object: &Path, expected: &BTreeSet<&str>) -> Result<()> {
     Ok(())
 }
 
-pub fn run(out: &Path, inputs: &[String]) -> Result<()> {
+pub fn run(mode: &str, out: &Path, inputs: &[String]) -> Result<()> {
     ensure!(
         !out.try_exists()?,
         "output already exists: {}",
@@ -342,11 +424,38 @@ pub fn run(out: &Path, inputs: &[String]) -> Result<()> {
     let mut text = String::from(
         "// Generated research candidate. See candidate.json for input identities.\n#![no_std]\n",
     );
+    if mode == "convert" {
+        text.push_str("#[forbid(unsafe_code)]\nmod implementation {\n");
+    }
     let units = inputs
         .iter()
-        .map(|file| unit(&clang, file, &mut text).with_context(|| file.clone()))
+        .enumerate()
+        .map(|(i, file)| {
+            unit(&clang, file, &mut text, mode, stage.path(), i).with_context(|| file.clone())
+        })
         .collect::<Result<Vec<_>>>()?;
+    if mode == "draft" {
+        let report = serde_json::json!({"schema":1,"status":"quarantined","promotable":false,"units":units,
+            "scope":"C2Rust drafts only; definitions checked by name, not behavior, ABI or data coverage"});
+        fs::write(
+            stage.path().join("draft.json"),
+            serde_json::to_vec_pretty(&report)?,
+        )?;
+        renameat_with(CWD, stage.path(), CWD, out, RenameFlags::NOREPLACE)?;
+        println!("{} draft(s) quarantined: {}", units.len(), out.display());
+        return Ok(());
+    }
     let exports = closure(&units)?;
+    if mode == "convert" {
+        text.push_str("}\n");
+        for f in units
+            .iter()
+            .flat_map(|u| &u.functions)
+            .filter(|f| !f.internal)
+        {
+            text.push_str(&c2rust::bridge(f));
+        }
+    }
     let source = stage.path().join("candidate.rs");
     let object = stage.path().join("candidate.o");
     fs::write(&source, text)?;
@@ -364,7 +473,7 @@ pub fn run(out: &Path, inputs: &[String]) -> Result<()> {
     )?;
     check_object(&object, &exports)?;
     let manifest = serde_json::json!({
-        "schema":1, "status":"research-only", "promotable":false,
+        "schema":1, "status":"research-only", "promotable":false,"backend":mode,
         "scope":"primary bodies in supplied x86-64 LP64 units; defined C inputs only; excludes inactive code and uncalled inline headers",
         "units":units, "abi_symbols":exports, "unresolved_symbols":[],
         "clang":command(Command::new(&clang).arg("--version"))?.lines().next(),

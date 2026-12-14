@@ -16,7 +16,7 @@ EOF
     build/usr/gen_init_cpio -t 0 init.list >initramfs.cpio
 fi
 status=0
-timeout 40s vmm/lkvm run --nodefaults --console serial --network none \
+timeout 40s vmm/lkvm run --nodefaults --console serial --network mode=none \
     --name "$name" -c 1 -m 192 -k build/arch/x86/boot/bzImage -i initramfs.cpio \
     -p 'console=ttyS0,115200 earlycon=uart,io,0x3f8,115200 rdinit=/init reboot=t panic=1' \
     </dev/null >"$name.log" 2>&1 || status=$?
