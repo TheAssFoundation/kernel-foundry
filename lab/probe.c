@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: GPL-2.0-only
+// Identical test-only initcall in both guests; do not ship it in a kernel.
+#include <linux/init.h>
+#include <linux/math.h>
+#include <linux/printk.h>
+
+static int __init foundry_probe(void)
+{
+	u64 x = 0, i, j, expected;
+	unsigned long root;
+
+	for (i = 0; i < 65536; i++) {
+		if (i < 4)
+			x = i == 3 ? ~0ULL : i;
+		else
+			x = x * 6364136223846793005ULL + 1442695040888963407ULL;
+		expected = 1;
+		for (j = 0; j < (i & 63); j++)
+			expected *= x;
+		if (int_pow(x, i & 63) != expected)
+			goto failed;
+		root = int_sqrt(x);
+		/* Bound before multiplying, including floor(sqrt(U64_MAX)). */
+		if (root > 0xffffffffUL || root * root > x ||
+		    (root != 0xffffffffUL && (root + 1) * (root + 1) <= x))
+			goto failed;
+	}
+	pr_info("FOUNDRY: int_pow=65536 int_sqrt=65536 PASS\n");
+	return 0;
+failed:
+	pr_err("FOUNDRY: FAIL index=%llu\n", i);
+	return -1;
+}
+late_initcall(foundry_probe);

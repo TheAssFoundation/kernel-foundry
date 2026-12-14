@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Pinned x86-64 experiment only. No host install, bootloader, or module loading.
+set -euo pipefail
+cd "${FOUNDRY_WORK:?run inside Foundry RAM workspace}"
+src=$PWD/linux-7.3.8
+math=$src/lib/math
+export HOME=$PWD TMPDIR=$PWD KBUILD_BUILD_USER=foundry KBUILD_BUILD_HOST=guest
+export KBUILD_BUILD_TIMESTAMP='2026-12-06 00:00:00 UTC' KBUILD_BUILD_VERSION=1
+k() { make -s -j1 -C "$src" ARCH=x86_64 O="$FOUNDRY_WORK/build" "$@"; }
+case "$1" in
+prepare)
+    [[ ! -e $src && ! -e build ]]
+    target/debug/kernel-foundry fetch https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.8.tar.xz \
+        92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec upstream.tar.xz
+    xz -dc -T1 upstream.tar.xz | tar xf - --no-same-owner --no-same-permissions
+    k tinyconfig
+    "$src/scripts/config" --file build/.config -e 64BIT -e PRINTK -e TTY -e SERIAL_8250 \
+        -e SERIAL_8250_CONSOLE -e BINFMT_ELF -e BLK_DEV_INITRD -e MULTIUSER -e HIGH_RES_TIMERS \
+        -e KALLSYMS -e KERNEL_GZIP -d KERNEL_XZ -d MODULES -d RANDOMIZE_BASE -d DEBUG_KERNEL -d SMP
+    k olddefconfig
+    target/debug/kernel-foundry inventory "$src" registry.jsonl build/.config >inventory.json
+    k lib/math/int_pow.i lib/math/int_sqrt.i lib/math/int_pow.o lib/math/int_sqrt.o
+    git init -q vmm
+    pin=9d878d91b34fd091339ef2b3f5166ead6dd93593
+    git -C vmm fetch --quiet --depth=1 https://git.kernel.org/pub/scm/linux/kernel/git/will/kvmtool.git "$pin"
+    git -C vmm checkout --quiet --detach "$pin"
+    make -s -j1 -C vmm lkvm
+    ;;
+reference)
+    [[ ! -e $math/Kbuild && ! -e $math/foundry_probe.c && ! -e $math/foundry_exports.c ]]
+    cp src/lab/Kbuild "$math/Kbuild"
+    cp src/lab/probe.c "$math/foundry_probe.c"
+    cp src/lab/exports.c "$math/foundry_exports.c"
+    k bzImage
+    sha256sum build/.config build/lib/math/{int_pow,int_sqrt}.{i,o} >reference.sha256
+    ar t build/lib/math/built-in.a >reference.members
+    grep -E '/(int_pow|int_sqrt|foundry_[a-z]+)\.o$' reference.members
+    for symbol in int_pow int_sqrt; do
+        grep -qE "(^|/)$symbol\.o$" reference.members
+        objcopy --redefine-sym "$symbol=original_$symbol" "build/lib/math/$symbol.o" "$symbol-ref.o"
+    done
+    src/lab/boot reference
+    ;;
+compare)
+    sha256sum -c reference.sha256
+    python3 src/lab/verify.py inputs
+    gcc -std=gnu11 -O2 -Wall -Wextra -Werror -no-pie src/lab/compare.c \
+        int_pow-ref.o int_sqrt-ref.o candidate/candidate.o -o compare
+    ./compare >pairs.json
+    python3 src/lab/verify.py parity
+    ;;
+candidate)
+    sha256sum -c reference.sha256
+    python3 src/lab/verify.py parity
+    k FOUNDRY_RS="$PWD/candidate/candidate.o" bzImage
+    cmp candidate/candidate.o build/lib/math/foundry_math.o
+    ar t build/lib/math/built-in.a >candidate.members
+    if grep -Eq '(^|/)(int_pow|int_sqrt)\.o$' candidate.members; then
+        echo "C implementation still present" >&2
+        exit 1
+    fi
+    grep -E '/foundry_[a-z]+\.o$' candidate.members
+    sha256sum -c reference.sha256
+    python3 src/lab/verify.py linked
+    src/lab/boot candidate
+    ;;
+*) echo "usage: lab/linux prepare|reference|compare|candidate" >&2; exit 2 ;;
+esac

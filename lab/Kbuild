@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Sidecar in the disposable lib/math directory. Normal Kbuild owns the rest.
+include $(src)/Makefile
+obj-y += foundry_probe.o
+
+ifneq ($(FOUNDRY_RS),)
+obj-y := $(filter-out int_pow.o int_sqrt.o,$(obj-y))
+obj-y += foundry_math.o foundry_exports.o
+quiet_cmd_foundry = RUSTOBJ $@
+      cmd_foundry = cp -- $< $@
+$(obj)/foundry_math.o: $(FOUNDRY_RS) FORCE
+	$(call if_changed,foundry)
+endif

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-only
+# One diskless, networkless guest; no directory sharing or graphical devices.
+set -euo pipefail
+cd "${FOUNDRY_WORK:?run inside Foundry RAM workspace}"
+name=${1:?receipt name}
+[[ $name =~ ^[a-z0-9-]+$ && ! -e $name.log && -c /dev/kvm ]]
+if [[ ! -e initramfs.cpio ]]; then
+    rustc --edition 2024 -Cpanic=abort -Crelocation-model=static -Clinker=ld -O \
+        src/lab/init.rs -o init
+    cat >init.list <<EOF
+dir /dev 0755 0 0
+nod /dev/console 0600 0 0 c 5 1
+file /init $PWD/init 0755 0 0
+EOF
+    build/usr/gen_init_cpio -t 0 init.list >initramfs.cpio
+fi
+status=0
+timeout 40s vmm/lkvm run --nodefaults --console serial --network none \
+    --name "$name" -c 1 -m 192 -k build/arch/x86/boot/bzImage -i initramfs.cpio \
+    -p 'console=ttyS0,115200 earlycon=uart,io,0x3f8,115200 rdinit=/init reboot=t panic=1' \
+    </dev/null >"$name.log" 2>&1 || status=$?
+if (( status != 0 )) || grep -Eiq 'kernel panic|Oops:|BUG:|WARNING: CPU|FOUNDRY: FAIL' "$name.log" ||
+    ! grep -Fq 'FOUNDRY: int_pow=65536 int_sqrt=65536 PASS' "$name.log" ||
+    ! grep -Fq 'FOUNDRY: userspace pid=1 PASS' "$name.log" ||
+    ! grep -Fq 'Restarting system' "$name.log"; then
+    tail -45 "$name.log" >&2
+    echo "guest verification failed ($status)" >&2
+    exit 1
+fi
+grep -E 'Linux version |FOUNDRY:|Restarting system' "$name.log"
+sha256sum build/arch/x86/boot/bzImage build/vmlinux build/.config initramfs.cpio "$name.log"
