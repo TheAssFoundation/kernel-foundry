@@ -3,13 +3,20 @@
 #include <linux/init.h>
 #include <linux/math.h>
 #include <linux/printk.h>
+#include <asm/misc.h>
+#include "foundry_vectors.h"
 
 static int __init foundry_probe(void)
 {
-	u64 x = 0, i, j, expected;
+	u64 x = 0, i = 0, j, expected;
 	unsigned long root;
 
+	if (check_upstream_vectors())
+		goto failed;
 	for (i = 0; i < 65536; i++) {
+		int n, digits;
+		unsigned int magnitude;
+
 		if (i < 4)
 			x = i == 3 ? ~0ULL : i;
 		else
@@ -24,8 +31,17 @@ static int __init foundry_probe(void)
 		if (root > 0xffffffffUL || root * root > x ||
 		    (root != 0xffffffffUL && (root + 1) * (root + 1) <= x))
 			goto failed;
+		n = i == 4 ? (-2147483647 - 1) : (int)x;
+		magnitude = n < 0 ? 0U - (unsigned int)n : (unsigned int)n;
+		digits = 1 + (n < 0);
+		/* Preserve the kernel's current -fno-strict-overflow semantics. */
+		if (magnitude != 0x80000000U)
+			while ((magnitude /= 10))
+				digits++;
+		if (num_digits(n) != digits)
+			goto failed;
 	}
-	pr_info("FOUNDRY: int_pow=65536 int_sqrt=65536 PASS\n");
+	pr_info("FOUNDRY: int_pow=65536 int_sqrt=65536 num_digits=65536 upstream_vectors=30 PASS\n");
 	return 0;
 failed:
 	pr_err("FOUNDRY: FAIL index=%llu\n", i);

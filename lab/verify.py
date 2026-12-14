@@ -8,6 +8,12 @@ import statistics
 import subprocess
 import sys
 
+CONTRACTS = {
+    "int_pow": ("lib/math/int_pow", ["u64", "u32"], "u64", "EXPORT_SYMBOL_GPL"),
+    "int_sqrt": ("lib/math/int_sqrt", ["u64"], "u64", "EXPORT_SYMBOL"),
+    "num_digits": ("arch/x86/lib/misc", ["i32"], "i32", None),
+}
+
 
 def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -30,20 +36,22 @@ def instructions(file, name):
 def check_inputs():
     meta = json.loads(Path("candidate/candidate.json").read_bytes())
     require(meta["backend"] == "convert", "lab requires the C2Rust reconstruction")
-    require(meta["abi_symbols"] == ["int_pow", "int_sqrt"] and not meta["unresolved_symbols"],
+    require(meta["abi_symbols"] == sorted(CONTRACTS) and not meta["unresolved_symbols"],
             "unexpected ABI surface")
     require(meta["object_sha256"] == digest("candidate/candidate.o") and
             meta["rust_sha256"] == digest("candidate/candidate.rs"), "candidate changed")
-    require(len(meta["units"]) == 2, "expected two configured units")
-    for unit, symbol, args, export in zip(meta["units"], meta["abi_symbols"],
-                                         [["u64", "u32"], ["u64"]],
-                                         ["EXPORT_SYMBOL_GPL", "EXPORT_SYMBOL"]):
-        require(unit["sha256"] == digest(f"build/lib/math/{symbol}.i"), f"stale {symbol} source")
+    require(len(meta["units"]) == len(CONTRACTS), "unexpected configured units")
+    for index, (unit, symbol) in enumerate(zip(meta["units"], CONTRACTS)):
+        path, args, result, export = CONTRACTS[symbol]
+        require(unit["path"] == f"build/{path}.i" and unit["sha256"] == digest(unit["path"]),
+                f"stale {symbol} source")
         draft = unit["translation"]
-        require(draft["raw_sha256"] == digest(Path("candidate") / draft["raw_file"]), "stale C2Rust draft")
-        require(unit["linux_exports"] == {symbol: export}, f"{symbol} export class")
+        require(draft["raw_file"] == f"raw/{index}.rs" and
+                draft["raw_sha256"] == digest(Path("candidate") / draft["raw_file"]), "stale C2Rust draft")
+        require(unit["linux_exports"] == ({symbol: export} if export else {}), f"{symbol} export class")
         func, = unit["functions"]
-        require(func["name"] == symbol and func["result"] == "u64" and func["parameters"] == args,
+        require(unit["primary_definitions"] == [symbol] and func["name"] == symbol and
+                func["result"] == result and func["parameters"] == args and not func["internal"],
                 f"{symbol} ABI")
     require(json.loads(Path("inventory.json").read_bytes())["config_sha256"] == digest("build/.config"),
             "registry belongs to a different configuration")
@@ -61,7 +69,9 @@ def section(file, name):
 
 def check_linked():
     base, rodata = section("build/vmlinux", ".rodata")
-    for name in ("int_pow", "int_sqrt"):
+    sections = subprocess.check_output(["readelf", "-SW", "build/vmlinux"], text=True)
+    require(".eh_frame" not in sections, "unexpected linked unwinding metadata")
+    for name in CONTRACTS:
         source = "candidate/candidate.o"
         obj = bytearray(instructions(source, name))
         linked = instructions("build/vmlinux", name)
@@ -85,19 +95,36 @@ def check_linked():
         print(f"{name}: {len(obj)} linked bytes match relocated Rust, sha256={hashlib.sha256(obj).hexdigest()}")
 
 
+def ratios_for(samples):
+    require(len(samples) == 21 and all(type(a) is int and type(b) is int and a > 0 and b > 0
+                                      for a, b in samples), "invalid samples")
+    return sorted(b / a for a, b in samples)
+
+
 def check_parity():
-    isolated = json.loads(Path("isolated.json").read_bytes())
-    require(isolated["manifest_sha256"] == digest("candidate/candidate.json") and
-            isolated["object_sha256"] == digest("candidate/candidate.o") and
-            isolated["sample_gate"] is True, "missing or stale independent comparison")
+    for file in ("isolated.json", "configured.json"):
+        sample = json.loads(Path(file).read_bytes())
+        require(sample["manifest_sha256"] == digest("candidate/candidate.json") and
+                sample["object_sha256"] == digest("candidate/candidate.o") and
+                sample["sample_gate"] is True and not sample["private_functions_not_independently_tested"]
+                and set(sample["functions"]) == CONTRACTS.keys(), f"stale {file}")
+        if file == "configured.json":
+            require(sample["kbuild"] == {"config_sha256": digest("build/.config"),
+                                         "queue_sha256": digest("queue.json")} and
+                    sample["reference_objects"] == [digest(f"build/{c[0]}.o") for c in CONTRACTS.values()],
+                    "stale Kbuild comparison")
+        else:
+            require(sample["kbuild"] is None and "-O2" in sample["reference_flags"], "wrong GCC comparison")
+        for symbol, f in sample["functions"].items():
+            require(f["matches"] == 65536 and ratios_for(f["pairs_ns"])[14] <= 1,
+                    f"{file}: {symbol} missing matches or regression")
     result = json.loads(Path("pairs.json").read_bytes())
-    require(result["cases_per_symbol"] == 1262544 and result["calls_per_sample"] == 65536,
+    require(result["cases_per_symbol"] == 1262673 and result["calls_per_sample"] == 65536,
             "unexpected differential coverage")
-    require(set(result["pairs_ns"]) == {"int_pow", "int_sqrt"}, "missing benchmark")
+    require(set(result["pairs_ns"]) == CONTRACTS.keys(), "missing benchmark")
     passed = True
     for name, samples in result["pairs_ns"].items():
-        require(len(samples) == 21 and all(a > 0 and b > 0 for a, b in samples), "invalid samples")
-        ratios = sorted(b / a for a, b in samples)
+        ratios = ratios_for(samples)
         # One-sided nonparametric upper bound for a paired median, 21 pairs.
         # P(Binomial(21,0.5) >= 15) = 0.0392. No slowdown allowance.
         good = ratios[14] <= 1
@@ -108,11 +135,71 @@ def check_parity():
     require(passed, "performance gate failed")
 
 
+def receipt():
+    check_parity()
+    check_linked()
+    inventory = json.loads(Path("inventory.json").read_bytes())
+    candidate = json.loads(Path("candidate/candidate.json").read_bytes())
+    queue = json.loads(Path("queue.json").read_bytes())
+    pairs = json.loads(Path("pairs.json").read_bytes())
+    vectors = json.loads(Path("vectors.json").read_bytes())
+    guests = {}
+    for name in ("reference", "candidate"):
+        hashes = {p: h for h, p in (line.split("  ", 1) for line in
+                                    Path(f"{name}.boot.sha256").read_text().splitlines())}
+        for path, value in hashes.items():
+            if name == "reference" and path in ("build/vmlinux", "build/arch/x86/boot/bzImage"):
+                continue
+            require(digest(path) == value, f"{name}: stale {path}")
+        guests[name] = hashes
+    require(guests["reference"]["build/vmlinux"] != guests["candidate"]["build/vmlinux"],
+            "identical guest kernels")
+    migrations = {}
+    for unit, (symbol, (stem, _, _, _)) in zip(candidate["units"], CONTRACTS.items()):
+        row = queue["objects"][stem + ".o"]
+        ratios = ratios_for(pairs["pairs_ns"][symbol])
+        migrations[symbol] = {
+            "source": row["source"], "upstream_sha256": row["source_sha256"],
+            "configured_object_sha256": row["object_sha256"], "configured_input_sha256": unit["sha256"],
+            "rust": f"candidate/candidate.rs::implementation::{symbol}",
+            "linked_code_sha256": hashlib.sha256(instructions("build/vmlinux", symbol)).hexdigest(),
+            "linked_code_bytes": len(instructions("build/vmlinux", symbol)),
+            "draft_audit": unit["translation"], "native_rule": unit["native_substitutions"].get(symbol),
+            "abi": unit["functions"][0], "bridge": unit["linux_exports"],
+            "dependencies": row["depends_on"], "kunit_vectors": vectors.get(symbol),
+            "kbuild_oracle_cases": pairs["cases_per_symbol"], "guest_cases_each": 65536,
+            "rust_over_c_median": ratios[10], "rust_over_c_upper": ratios[14],
+            "status": "research-guest-tested", "approved": False,
+        }
+    result = {
+        "schema": 1, "upstream": "Linux 7.3.8", "archive_sha256": digest("upstream.tar.xz"),
+        "registry_sha256": inventory["records_sha256"], "queue_summary": queue["summary"],
+        "target": "x86_64 tinyconfig, single vCPU KVM, 192 MiB",
+        "migrations": migrations, "guest_identities": guests,
+        "evidence_sha256": {p: digest(p) for p in [
+            "queue.json", "inventory.json", "vectors.json", "reference.sha256", "parity.sha256",
+            "reference.members", "candidate.members", "isolated.json", "configured.json", "pairs.json",
+            "candidate/candidate.json", "candidate/candidate.rs", "candidate/candidate.o"]},
+        "remaining": ["other objects, headers, configurations and targets", "exhaustive behavior and branch coverage",
+                      "security review", "full OS and endurance tests", "hardware tests", "owner review"],
+        "promotable": False,
+    }
+    with Path("migration.json").open("x") as out:
+        json.dump(result, out, indent=2)
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "reference":
+        for symbol, (path, _, _, _) in CONTRACTS.items():
+            require(instructions(f"build/{path}.o", symbol) == instructions("build/vmlinux", symbol),
+                    f"original {symbol} did not link")
+        sys.exit(0)
     check_inputs()
     if sys.argv[1] == "linked":
         check_linked()
     elif sys.argv[1] == "parity":
         check_parity()
+    elif sys.argv[1] == "receipt":
+        receipt()
     else:
         require(sys.argv[1] == "inputs", "unknown verification step")

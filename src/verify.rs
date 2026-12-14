@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 //! Independent, bounded x86-64 scalar comparison. No arguments from a compile
 //! database and no execution of a generated Cargo project or build script.
-use crate::{convert::check_object, parent, sha};
+use crate::{convert::check_object, parent, queue::Snapshot, sha};
 use anyhow::{Context, Result, bail, ensure};
 use serde::Deserialize;
 use serde_json::json;
@@ -16,6 +16,7 @@ use tempfile::NamedTempFile;
 #[derive(Deserialize)]
 struct Candidate {
     schema: u32,
+    backend: String,
     object_sha256: String,
     rust_sha256: String,
     abi_symbols: BTreeSet<String>,
@@ -26,6 +27,13 @@ struct Input {
     path: String,
     sha256: String,
     functions: Vec<Signature>,
+    primary_definitions: BTreeSet<String>,
+    translation: Option<Draft>,
+}
+#[derive(Deserialize)]
+struct Draft {
+    raw_file: String,
+    raw_sha256: String,
 }
 #[derive(Deserialize)]
 struct Signature {
@@ -137,12 +145,15 @@ fn checked(cmd: &mut Command) -> Result<()> {
     Ok(())
 }
 
-pub fn run(dir: &Path, report: &Path) -> Result<()> {
+pub fn run(dir: &Path, queue: Option<&Path>, report: &Path) -> Result<()> {
     ensure!(!report.try_exists()?, "receipt already exists");
     let bytes = fs::read(dir.join("candidate.json"))?;
     let c: Candidate = serde_json::from_slice(&bytes)?;
     ensure!(
-        c.schema == 1 && !c.units.is_empty() && !c.abi_symbols.is_empty(),
+        c.schema == 1
+            && !c.units.is_empty()
+            && !c.abi_symbols.is_empty()
+            && matches!(c.backend.as_str(), "convert" | "lower"),
         "empty or unknown manifest"
     );
     ensure!(
@@ -164,11 +175,13 @@ pub fn run(dir: &Path, report: &Path) -> Result<()> {
     let mut order = vec![];
     let mut reference = vec![];
     let mut objects = vec![];
+    let snapshot = queue.map(Snapshot::load).transpose()?;
     let flags = [
         "-O2",
         "-fno-pie",
         "-ffreestanding",
         "-fno-strict-overflow",
+        "-fno-asynchronous-unwind-tables",
         "-mno-red-zone",
         "-std=gnu11",
         "-x",
@@ -178,12 +191,38 @@ pub fn run(dir: &Path, report: &Path) -> Result<()> {
     for (idx, u) in c.units.iter().enumerate() {
         let input = fs::read(&u.path)?;
         ensure!(sha(&input) == u.sha256, "input changed: {}", u.path);
+        if c.backend == "convert" {
+            let raw = u
+                .translation
+                .as_ref()
+                .context("missing C2Rust translation")?;
+            ensure!(
+                raw.raw_file == format!("raw/{idx}.rs")
+                    && sha(&fs::read(dir.join(&raw.raw_file))?) == raw.raw_sha256,
+                "draft changed: {}",
+                u.path
+            );
+        }
+        ensure!(
+            !u.functions.is_empty()
+                && u.functions.len() == u.primary_definitions.len()
+                && u.functions
+                    .iter()
+                    .map(|f| &f.name)
+                    .collect::<BTreeSet<_>>()
+                    .into_iter()
+                    .eq(u.primary_definitions.iter()),
+            "incomplete function manifest: {}",
+            u.path
+        );
+        let mut globals = BTreeSet::new();
         for f in &u.functions {
             if f.internal {
                 private.push(&f.name);
                 continue;
             }
             ensure!(names.insert(f.name.as_str()), "duplicate public symbol");
+            globals.insert(f.name.as_str());
             let n = order.len();
             generated += &driver(n, f)?;
             main += &format!("if(test_{n}()) return 1;\n");
@@ -191,14 +230,21 @@ pub fn run(dir: &Path, report: &Path) -> Result<()> {
         }
         let path = work.join(format!("unit{idx}.i"));
         let object = work.join(format!("unit{idx}.o"));
-        fs::write(&path, input)?;
-        checked(
-            Command::new("gcc")
-                .args(flags)
-                .arg(&path)
-                .arg("-o")
-                .arg(&object),
-        )?;
+        if let Some(view) = &snapshot {
+            fs::write(
+                &object,
+                view.reference(Path::new(&u.path), &u.sha256, &globals)?,
+            )?;
+        } else {
+            fs::write(&path, input)?;
+            checked(
+                Command::new("gcc")
+                    .args(flags)
+                    .arg(&path)
+                    .arg("-o")
+                    .arg(&object),
+            )?;
+        }
         reference.push(sha(&fs::read(&object)?));
         objects.push(object);
     }
@@ -217,20 +263,7 @@ pub fn run(dir: &Path, report: &Path) -> Result<()> {
             .arg(&baseline)
             .args(objects),
     )?;
-    let abi = Command::new("nm")
-        .args(["--defined-only", "-g", "-P"])
-        .arg(&baseline)
-        .output()?;
-    let symbols = String::from_utf8(abi.stdout)?;
-    ensure!(
-        abi.status.success()
-            && symbols
-                .lines()
-                .filter_map(|l| l.split_whitespace().next())
-                .collect::<BTreeSet<_>>()
-                == names,
-        "C and Rust globals differ"
-    );
+    check_object(&baseline, &names)?;
     for (prefix, object) in [("ref_", &baseline), ("rs_", &rust)] {
         checked(
             Command::new("objcopy")
@@ -300,9 +333,10 @@ pub fn run(dir: &Path, report: &Path) -> Result<()> {
     }
     ensure!(lines.next().is_none(), "unexpected comparison output");
     let verdict = json!({"schema":1,"promotable":false,"sample_gate":pass,"functions":results,
-        "private_functions_not_independently_tested":private,"reference_flags":flags,"reference_objects":reference,
+        "private_functions_not_independently_tested":private,"reference_flags":snapshot.is_none().then_some(flags),
+        "kbuild":snapshot.as_ref().map(Snapshot::identity),"reference_objects":reference,
         "manifest_sha256":sha(&bytes),"object_sha256":c.object_sha256,"driver_sha256":sha(generated.as_bytes()),
-        "scope":"isolated scalar sample of defined inputs, freshly compiled C; not a configured kernel or proof of equivalence"});
+        "scope":"isolated scalar sample; input preconditions not inferred. No proof of equivalence or guest integration."});
     let tmp = NamedTempFile::new_in(parent(report))?;
     fs::write(tmp.path(), serde_json::to_vec_pretty(&verdict)?)?;
     tmp.persist_noclobber(report)?;

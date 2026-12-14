@@ -8,14 +8,15 @@ cargo build --locked -j1
 cd "${FOUNDRY_WORK:?use tools/ram}"
 src/lab/linux prepare
 src/lab/linux reference | tee reference.txt
-target/debug/kernel-foundry convert candidate build/lib/math/int_pow.i build/lib/math/int_sqrt.i \
+target/debug/kernel-foundry convert candidate build/lib/math/{int_pow,int_sqrt}.i build/arch/x86/lib/misc.i \
     2>conversion.log || { cat conversion.log >&2; exit 1; }
 cat conversion.log >&2
 src/lab/linux compare | tee compare-result.txt
 src/lab/linux candidate | tee guest-result.txt
 dest=$(mktemp -d "${FOUNDRY_ROOT:?}/out/replay.XXXXXXXX")
-cp -r candidate reference.{txt,log,sha256,members} candidate.{log,members} \
-    guest-result.txt compare-result.txt inventory.json build/.config conversion.log \
-    isolated.json pairs.json parity.sha256 "$dest/"
+cp -r candidate reference.{txt,log,sha256,members,boot.sha256} candidate.{log,members,boot.sha256} \
+    guest-result.txt compare-result.txt inventory.json conversion.log link.log vectors.json queue*.json \
+    isolated.json configured.json pairs.json parity.sha256 migration.json "$dest/"
+cp --parents build/.config build/lib/math/{int_pow,int_sqrt}.{i,o} build/arch/x86/lib/misc.{i,o} "$dest/"
 zstd -q -T1 registry.jsonl -o "$dest/registry.jsonl.zst"
 echo "Research results: $dest"

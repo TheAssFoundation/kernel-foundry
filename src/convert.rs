@@ -27,6 +27,7 @@ const RUST_FLAGS: &[&str] = &[
     "-Cpanic=abort",
     "-Cforce-unwind-tables=no",
     "-Copt-level=3",
+    "-Coverflow-checks=off",
     "-Cno-redzone=yes",
     "-Crelocation-model=static",
     "-Ccode-model=kernel",
@@ -190,6 +191,7 @@ fn unit(
         translation: None,
     };
     let mut definitions = vec![];
+    let mut declarations = BTreeMap::new();
     let mut metadata = vec![];
     let mut aliases = BTreeMap::new();
     let mut fls = None;
@@ -198,6 +200,9 @@ fn unit(
             continue;
         }
         let header = !n["loc"]["includedFrom"].is_null();
+        if n["kind"] == "FunctionDecl" {
+            declarations.insert(field(n, "id")?.to_owned(), n);
+        }
         match field(n, "kind")? {
             "TypedefDecl" => {
                 let t = &n["type"];
@@ -276,7 +281,7 @@ fn unit(
         return Ok(info);
     }
     for def in &definitions {
-        let (function, code) = lower::function(def, &aliases, fls)
+        let (function, code) = lower::function(def, &aliases, &declarations, fls)
             .with_context(|| format!("function {}", def["name"]))?;
         for call in &function.calls {
             ensure!(
@@ -290,13 +295,9 @@ fn unit(
         }
     }
     if let Some(draft) = raw {
-        text.push_str(&c2rust::reconstruct(draft, &info, &definitions, &src)?);
-        for (function, def) in info.functions.iter().zip(&definitions) {
-            if let Some(rule) = native_rule(function, def, &src)? {
-                info.native_substitutions
-                    .insert(function.name.clone(), rule.into());
-            }
-        }
+        let (code, rules) = c2rust::reconstruct(draft, &info, &definitions, &src)?;
+        text.push_str(&code);
+        info.native_substitutions = rules;
     }
     Ok(info)
 }
@@ -305,7 +306,11 @@ fn unit(
 // is floor(sqrt(x)) on u64, exactly u64::isqrt. A changed body, a different
 // __fls implementation, or another ABI invalidates this rule. Never match by
 // name alone. The ordinary typed reconstruction is still checked first.
-pub fn native_rule(f: &Function, def: &Node, src: &str) -> Result<Option<&'static str>> {
+pub fn native_rule(
+    f: &Function,
+    def: &Node,
+    src: &str,
+) -> Result<Option<(&'static str, syn::ItemFn)>> {
     if f.name == "int_sqrt"
         && f.result == "u64"
         && f.parameters == ["u64"]
@@ -315,9 +320,35 @@ pub fn native_rule(f: &Function, def: &Node, src: &str) -> Result<Option<&'stati
         && sha(source_range(src, def)?.as_bytes())
             == "22d335114e54dc7a59ce481c25650aa2f161f076a33c1a22d220e3cbe094139a"
     {
-        return Ok(Some(
+        return Ok(Some((
             "core::num u64::isqrt; exact Linux 7.3.8 LP64 floor-root contract, replaces __fls and digit loop",
-        ));
+            syn::parse_quote!(
+                pub fn int_sqrt(x: u64) -> u64 {
+                    x.isqrt()
+                }
+            ),
+        )));
+    }
+    // arch/x86/lib/misc.c: Linux's -fno-strict-overflow makes -INT_MIN
+    // wrap to INT_MIN. The original therefore returns 2, not 11, there.
+    if f.name == "num_digits"
+        && !f.internal
+        && f.result == "i32"
+        && f.parameters == ["i32"]
+        && f.calls.is_empty()
+        && f.intrinsics.is_empty()
+        && sha(source_range(src, def)?.as_bytes())
+            == "11014caf4a9559a3fa3d854aeddff4baf22d0563d2e0a7a4d8b8144f2cf8faf6"
+    {
+        return Ok(Some((
+            "Linux 7.3.8 x86 num_digits: ilog10, including wrapping INT_MIN result 2",
+            syn::parse_quote!(
+                pub fn num_digits(val: i32) -> i32 {
+                    let magnitude = val.wrapping_abs().max(1) as u32;
+                    1 + i32::from(val < 0) + magnitude.ilog10() as i32
+                }
+            ),
+        )));
     }
     Ok(None)
 }
@@ -350,6 +381,14 @@ fn closure(units: &[Unit]) -> Result<BTreeSet<&str>> {
                 ensure!(
                     !callee.internal || *target == owner,
                     "cross-unit call to static {call}"
+                );
+                let abi = f
+                    .call_abis
+                    .get(call)
+                    .context("missing call-site prototype")?;
+                ensure!(
+                    abi.result == callee.result && abi.parameters == callee.parameters,
+                    "cross-unit ABI mismatch: {name} calls {call}"
                 );
             }
             if f.calls.iter().all(|call| done.contains(call.as_str())) {
@@ -448,12 +487,13 @@ pub fn run(mode: &str, out: &Path, inputs: &[String]) -> Result<()> {
     let exports = closure(&units)?;
     if mode == "convert" {
         text.push_str("}\n");
-        for f in units
+        for (index, f) in units
             .iter()
             .flat_map(|u| &u.functions)
             .filter(|f| !f.internal)
+            .enumerate()
         {
-            text.push_str(&c2rust::bridge(f));
+            text.push_str(&c2rust::bridge(f, index));
         }
     }
     let source = stage.path().join("candidate.rs");

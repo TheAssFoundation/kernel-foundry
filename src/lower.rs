@@ -57,13 +57,50 @@ pub struct Function {
     pub result: &'static str,
     pub parameters: Vec<&'static str>,
     pub calls: Vec<String>,
+    pub call_abis: BTreeMap<String, Abi>,
+    pub const_attribute: bool,
     pub intrinsics: Vec<String>,
+}
+
+#[derive(PartialEq, Serialize)]
+pub struct Abi {
+    pub result: &'static str,
+    pub parameters: Vec<&'static str>,
+}
+
+// Only ordinary scalar SysV prototypes. In particular Clang puts ms_abi
+// in the type spelling, not necessarily in FunctionDecl's attribute list.
+fn prototype(n: &Node, aliases: &BTreeMap<String, String>) -> Result<Abi> {
+    let spelling = field(&n["type"], "qualType")?;
+    let (result, params) = spelling
+        .strip_suffix(')')
+        .and_then(|s| s.split_once('('))
+        .context("missing prototype")?;
+    ensure!(
+        !params.is_empty() && !params.contains(['(', ')', '.']),
+        "unsupported calling convention or prototype: {spelling}"
+    );
+    let resolve = |s: &str| {
+        let t = s.trim();
+        integer(aliases.get(t).map(String::as_str).unwrap_or(t))
+    };
+    Ok(Abi {
+        result: resolve(result)?,
+        parameters: if params == "void" {
+            vec![]
+        } else {
+            params.split(',').map(resolve).collect::<Result<_>>()?
+        },
+    })
 }
 
 struct Body<'a> {
     locals: BTreeMap<String, String>,
     assigned: BTreeSet<String>,
     calls: Vec<String>,
+    call_abis: BTreeMap<String, Abi>,
+    aliases: &'a BTreeMap<String, String>,
+    declarations: &'a BTreeMap<String, &'a Node>,
     intrinsics: Vec<String>,
     fls: Option<&'a str>,
 }
@@ -133,7 +170,7 @@ impl Body<'_> {
             })
     }
 
-    fn call(&mut self, callee: &Node, args: &[Node]) -> Result<String> {
+    fn call(&mut self, callee: &Node, args: &[Node], result: &str) -> Result<String> {
         let [reference] = children(callee) else {
             bail!("indirect call")
         };
@@ -146,6 +183,16 @@ impl Body<'_> {
             "indirect or builtin call"
         );
         let name = ident(f)?;
+        let abi = prototype(f, self.aliases)?;
+        ensure!(
+            result == abi.result
+                && args
+                    .iter()
+                    .map(|a| ty(&a["type"]))
+                    .collect::<Result<Vec<_>>>()?
+                    == abi.parameters,
+            "call-site ABI mismatch for {name}"
+        );
         let args = args
             .iter()
             .map(|arg| self.expr(arg))
@@ -160,6 +207,22 @@ impl Body<'_> {
                 "63u64.wrapping_sub(({word}).leading_zeros() as u64)"
             ));
         }
+        let decl = self
+            .declarations
+            .get(field(f, "id")?)
+            .context("unknown callee declaration")?;
+        ensure!(
+            decl["mangledName"] == name
+                && children(decl).iter().all(|c| matches!(
+                    c["kind"].as_str(),
+                    Some("ParmVarDecl" | "CompoundStmt" | "ConstAttr")
+                )),
+            "unsupported callee linkage or attributes: {name}"
+        );
+        if let Some(previous) = self.call_abis.get(name) {
+            ensure!(previous == &abi, "conflicting prototypes for {name}");
+        }
+        self.call_abis.insert(name.into(), abi);
         self.calls.push(name.to_string());
         Ok(format!("kf_{name}({})", args.join(", ")))
     }
@@ -196,7 +259,7 @@ impl Body<'_> {
                 self.expr(yes)?,
                 self.expr(no)?
             ),
-            ("CallExpr", [callee, args @ ..]) => self.call(callee, args)?,
+            ("CallExpr", [callee, args @ ..]) => self.call(callee, args, t)?,
             (kind, _) => bail!("unsupported expression {kind}"),
         })
     }
@@ -303,23 +366,26 @@ impl Body<'_> {
 pub fn function(
     n: &Node,
     aliases: &BTreeMap<String, String>,
+    declarations: &BTreeMap<String, &Node>,
     fls: Option<&str>,
 ) -> Result<(Function, String)> {
     let name = ident(n)?;
     let internal = n["storageClass"] == "static";
     ensure!(
         (internal || n["storageClass"].is_null())
+            && n["mangledName"] == name
             && n["variadic"] != true
             && (internal || n["inline"] != true),
         "unsupported function linkage or variadic ABI"
     );
-    let qual = field(&n["type"], "qualType")?
-        .split_once('(')
-        .context("invalid function type")?
-        .0
-        .trim();
-    let result = integer(aliases.get(qual).map(String::as_str).unwrap_or(qual))?;
-    let [params @ .., code] = children(n) else {
+    let Abi { result, parameters } = prototype(n, aliases)?;
+    // GNU const is an effect promise, not a calling convention. This subset
+    // already rules out memory accesses and calls outside the closed graph.
+    let (items, const_attribute) = match children(n) {
+        [items @ .., attr] if attr["kind"] == "ConstAttr" => (items, true),
+        items => (items, false),
+    };
+    let [params @ .., code] = items else {
         bail!("missing body")
     };
     ensure!(
@@ -330,18 +396,21 @@ pub fn function(
         locals: BTreeMap::new(),
         assigned: BTreeSet::new(),
         calls: vec![],
+        aliases,
+        declarations,
+        call_abis: BTreeMap::new(),
         intrinsics: vec![],
         fls,
     };
     mutations(code, &mut body.assigned);
-    let mut parameters = Vec::new();
+    ensure!(params.len() == parameters.len(), "prototype arity mismatch");
     let mut bindings = Vec::new();
-    for p in params {
+    for (p, expected) in params.iter().zip(&parameters) {
         ensure!(
             p["kind"] == "ParmVarDecl" && children(p).is_empty(),
             "unsupported parameter or attribute"
         );
-        parameters.push(ty(&p["type"])?);
+        ensure!(ty(&p["type"])? == *expected, "prototype type mismatch");
         bindings.push(body.declare(p)?);
     }
     let sig = if internal {
@@ -361,6 +430,8 @@ pub fn function(
             result,
             parameters,
             calls: body.calls,
+            call_abis: body.call_abis,
+            const_attribute,
             intrinsics: body.intrinsics,
         },
         text,

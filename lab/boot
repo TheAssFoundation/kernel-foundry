@@ -21,7 +21,7 @@ timeout 40s vmm/lkvm run --nodefaults --console serial --network mode=none \
     -p 'console=ttyS0,115200 earlycon=uart,io,0x3f8,115200 rdinit=/init reboot=t panic=1' \
     </dev/null >"$name.log" 2>&1 || status=$?
 if (( status != 0 )) || grep -Eiq 'kernel panic|Oops:|BUG:|WARNING: CPU|FOUNDRY: FAIL' "$name.log" ||
-    ! grep -Fq 'FOUNDRY: int_pow=65536 int_sqrt=65536 PASS' "$name.log" ||
+    ! grep -Fq 'FOUNDRY: int_pow=65536 int_sqrt=65536 num_digits=65536 upstream_vectors=30 PASS' "$name.log" ||
     ! grep -Fq 'FOUNDRY: userspace pid=1 PASS' "$name.log" ||
     ! grep -Fq 'Restarting system' "$name.log"; then
     tail -45 "$name.log" >&2
@@ -29,4 +29,5 @@ if (( status != 0 )) || grep -Eiq 'kernel panic|Oops:|BUG:|WARNING: CPU|FOUNDRY:
     exit 1
 fi
 grep -E 'Linux version |FOUNDRY:|Restarting system' "$name.log"
-sha256sum build/arch/x86/boot/bzImage build/vmlinux build/.config initramfs.cpio "$name.log"
+sha256sum build/arch/x86/boot/bzImage build/vmlinux build/.config initramfs.cpio "$name.log" \
+    vmm/lkvm src/lab/{init.rs,boot} | tee "$name.boot.sha256"

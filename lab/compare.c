@@ -10,6 +10,7 @@ typedef unsigned long long u64;
 typedef unsigned int u32;
 extern u64 int_pow(u64, u32), original_int_pow(u64, u32);
 extern unsigned long int_sqrt(unsigned long), original_int_sqrt(unsigned long);
+extern int num_digits(int), original_num_digits(int);
 
 static u64 state = 0x2b992ddfa23249d6ULL;
 static u64 next(void)
@@ -32,6 +33,17 @@ static void check(u64 x, u32 exp)
 	}
 	u64 a = original_int_pow(x, exp), b = int_pow(x, exp);
 	u64 r = original_int_sqrt(x), s = int_sqrt(x);
+	int n = (int)x, d = num_digits(n), original = original_num_digits(n);
+	int digits = 1 + (n < 0);
+	u32 magnitude = n < 0 ? 0U - (u32)n : (u32)n;
+	/* Linux wraps -INT_MIN to a negative value and exits its loop at 2. */
+	if (n != INT32_MIN)
+		while ((magnitude /= 10))
+			digits++;
+	if (d != original || d != digits) {
+		fprintf(stderr, "num_digits(%d): C=%d Rust=%d expected=%d\n", n, original, d, digits);
+		exit(1);
+	}
 	if (a != b || b != expect || r != s || s > UINT32_MAX ||
 	    s * s > x || (s < UINT32_MAX && (s + 1) * (s + 1) <= x)) {
 		fprintf(stderr, "mismatch x=%llu exp=%u C=%llu,%llu Rust=%llu,%llu expected pow=%llu\n",
@@ -58,16 +70,20 @@ static int64_t now(void)
 
 // Both sides pay the same indirect call and input traversal costs.
 __attribute__((noinline, noclone))
-static int64_t measure(u64 (*power)(u64, u32), unsigned long (*root)(unsigned long))
+static int64_t measure(u64 (*power)(u64, u32), unsigned long (*root)(unsigned long),
+		       int (*digits)(int))
 {
 	u64 sum = 0;
 	int64_t start = now();
 	if (power) {
 		for (int i = 0; i < N; i++)
 			sum += power(words[i], exponents[i]);
-	} else {
+	} else if (root) {
 		for (int i = 0; i < N; i++)
 			sum += root(words[i]);
+	} else {
+		for (int i = 0; i < N; i++)
+			sum += digits((int)words[i]);
 	}
 	sink = sum;
 	return now() - start;
@@ -77,7 +93,7 @@ int main(void)
 {
 	const u64 edges[] = {0,1,2,3,4,7,8,9,15,16,17,UINT32_MAX-1,
 		UINT32_MAX,1ULL<<32,(1ULL<<32)+1,(1ULL<<63)-1,1ULL<<63,
-		(1ULL<<63)+1,UINT64_MAX-1,UINT64_MAX};
+		(1ULL<<63)+1,UINT64_MAX-1,UINT64_MAX,INT32_MAX,1U<<31,(1U<<31)+1};
 	for (size_t i = 0; i < sizeof edges / sizeof edges[0]; i++)
 		for (size_t j = 0; j < sizeof edges / sizeof edges[0]; j++)
 			check(edges[i], (u32)edges[j]);
@@ -95,16 +111,18 @@ int main(void)
 		check(base, (u32)next());
 	}
 	printf("{\"cases_per_symbol\":%u,\"calls_per_sample\":%d,\"pairs_ns\":{", cases, N);
-	for (int method = 0; method < 2; method++) {
-		printf("%s\"%s\":[", method ? "," : "", method ? "int_sqrt" : "int_pow");
+	const char *names[] = {"int_pow", "int_sqrt", "num_digits"};
+	for (int method = 0; method < 3; method++) {
+		printf("%s\"%s\":[", method ? "," : "", names[method]);
 		for (int i = -2; i < ROUNDS; i++) {
 			int64_t times[2];
 			u64 sums[2];
 			for (int j = 0; j < 2; j++) {
 				int rust = (i + j) & 1;
-				times[rust] = method ?
-					measure(NULL, rust ? int_sqrt : original_int_sqrt) :
-					measure(rust ? int_pow : original_int_pow, NULL);
+				times[rust] = measure(
+					method == 0 ? (rust ? int_pow : original_int_pow) : NULL,
+					method == 1 ? (rust ? int_sqrt : original_int_sqrt) : NULL,
+					method == 2 ? (rust ? num_digits : original_num_digits) : NULL);
 				sums[rust] = sink;
 			}
 			if (sums[0] != sums[1])

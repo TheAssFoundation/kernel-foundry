@@ -93,7 +93,46 @@ fn reconstructed_static_calls_keep_wrapping_and_abi() {
     .unwrap();
     let err = foundry(d, &["verify", "out", "receipt"], false);
     assert!(String::from_utf8_lossy(&err.stderr).contains("input changed"));
+    fs::write(d.join("f.c"), c).unwrap();
+    fs::write(d.join("out/raw/0.rs"), "// stale draft").unwrap();
+    let err = foundry(d, &["verify", "out", "receipt"], false);
+    assert!(String::from_utf8_lossy(&err.stderr).contains("draft changed"));
     assert!(!d.join("receipt").exists());
+}
+
+#[test]
+fn cross_unit_prototypes_and_linkage_must_agree() {
+    let tmp = tempfile::tempdir().unwrap();
+    let d = tmp.path();
+    fs::write(
+        d.join("leaf.c"),
+        "unsigned leaf(unsigned v) { return v + 2u; }",
+    )
+    .unwrap();
+    let call = " unsigned go(unsigned v) { return leaf(v); }";
+    let args = ["convert", "joined", "leaf.c", "caller.c"];
+    for prototype in [
+        "extern unsigned leaf(int);",
+        "extern unsigned long leaf(unsigned);",
+        "extern unsigned leaf(unsigned) __attribute__((ms_abi));",
+        "extern unsigned leaf(unsigned) asm(\"other\");",
+    ] {
+        fs::write(d.join("caller.c"), format!("{prototype}{call}")).unwrap();
+        foundry(d, &args, false);
+        assert!(!d.join("joined").exists());
+    }
+    fs::write(
+        d.join("caller.c"),
+        format!("extern unsigned leaf(unsigned);{call}"),
+    )
+    .unwrap();
+    foundry(d, &args, true);
+    let m = json(&d.join("joined/candidate.json"));
+    assert_eq!(m["abi_symbols"], serde_json::json!(["go", "leaf"]));
+    assert_eq!(
+        m["units"][1]["functions"][0]["call_abis"]["leaf"]["result"],
+        "u32"
+    );
 }
 
 #[test]
@@ -109,6 +148,9 @@ fn no_foreign_fallback_or_partial_output() {
         "unsigned run(unsigned x){static unsigned n; return n+=x;}",
         "unsigned run(unsigned x){asm volatile(\"\" : \"+r\" (x)); return x;}",
         "unsigned run(unsigned x){return x;} unsigned lost(unsigned *x){return *x;}",
+        "unsigned __attribute__((ms_abi)) run(unsigned x){return x;}",
+        "unsigned __attribute__((weak)) run(unsigned x){return x;}",
+        "unsigned run(char x){return x;}",
     ] {
         fs::write(d.join("bad.c"), rejected).unwrap();
         foundry(d, &["convert", "out", "good.c", "bad.c"], false);

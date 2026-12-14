@@ -302,7 +302,12 @@ impl VisitMut for Rewrite<'_> {
     }
 }
 
-pub fn reconstruct(draft: syn::File, unit: &Unit, defs: &[&Value], src: &str) -> Result<String> {
+pub fn reconstruct(
+    draft: syn::File,
+    unit: &Unit,
+    defs: &[&Value],
+    src: &str,
+) -> Result<(String, BTreeMap<String, String>)> {
     let mut aliases = BTreeMap::new();
     let mut functions = BTreeMap::new();
     let fls = unit.functions.iter().any(|f| !f.intrinsics.is_empty());
@@ -334,6 +339,7 @@ pub fn reconstruct(draft: syn::File, unit: &Unit, defs: &[&Value], src: &str) ->
         }
     }
     let mut text = String::new();
+    let mut rules = BTreeMap::new();
     for (function, def) in unit.functions.iter().zip(defs) {
         let mut f = functions
             .remove(&function.name)
@@ -399,12 +405,9 @@ pub fn reconstruct(draft: syn::File, unit: &Unit, defs: &[&Value], src: &str) ->
             "{}: input or return type changed",
             function.name
         );
-        if crate::convert::native_rule(function, def, src)?.is_some() {
-            f = parse_quote!(
-                pub fn int_sqrt(x: u64) -> u64 {
-                    x.isqrt()
-                }
-            );
+        if let Some((rule, replacement)) = crate::convert::native_rule(function, def, src)? {
+            rules.insert(function.name.clone(), rule.into());
+            f = replacement;
         }
         text.push_str(&quote!(#[inline(always)] #f).to_string());
         text.push('\n');
@@ -414,10 +417,10 @@ pub fn reconstruct(draft: syn::File, unit: &Unit, defs: &[&Value], src: &str) ->
         "unaccounted C2Rust function(s): {:?}",
         functions.keys()
     );
-    Ok(text)
+    Ok((text, rules))
 }
 
-pub fn bridge(f: &Function) -> String {
+pub fn bridge(f: &Function, index: usize) -> String {
     let params = f
         .parameters
         .iter()
@@ -430,7 +433,7 @@ pub fn bridge(f: &Function) -> String {
         .collect::<Vec<_>>()
         .join(", ");
     format!(
-        "#[unsafe(export_name = \"{0}\")]\npub extern \"C\" fn kf_{0}({params}) -> {1} {{ implementation::{0}({args}) }}\n",
+        "#[unsafe(export_name = \"{0}\")]\npub extern \"C\" fn kf_export_{index}({params}) -> {1} {{ implementation::{0}({args}) }}\n",
         f.name, f.result
     )
 }

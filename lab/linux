@@ -5,6 +5,7 @@ set -euo pipefail
 cd "${FOUNDRY_WORK:?run inside Foundry RAM workspace}"
 src=$PWD/linux-7.3.8
 math=$src/lib/math
+x86=$src/arch/x86/lib
 export HOME=$PWD TMPDIR=$PWD KBUILD_BUILD_USER=foundry KBUILD_BUILD_HOST=guest
 export KBUILD_BUILD_TIMESTAMP='2026-12-06 00:00:00 UTC' KBUILD_BUILD_VERSION=1
 k() { make -s -j1 -C "$src" ARCH=x86_64 O="$FOUNDRY_WORK/build" "$@"; }
@@ -20,7 +21,7 @@ prepare)
         -e KALLSYMS -e KERNEL_GZIP -d KERNEL_XZ -d MODULES -d RANDOMIZE_BASE -d DEBUG_KERNEL -d SMP
     k olddefconfig
     target/debug/kernel-foundry inventory "$src" registry.jsonl build/.config >inventory.json
-    k lib/math/int_pow.i lib/math/int_sqrt.i lib/math/int_pow.o lib/math/int_sqrt.o
+    k lib/math/{int_pow,int_sqrt}.{i,o} arch/x86/lib/misc.{i,o}
     git init -q vmm
     pin=9d878d91b34fd091339ef2b3f5166ead6dd93593
     git -C vmm fetch --quiet --depth=1 https://git.kernel.org/pub/scm/linux/kernel/git/will/kvmtool.git "$pin"
@@ -29,38 +30,60 @@ prepare)
     ;;
 reference)
     [[ ! -e $math/Kbuild && ! -e $math/foundry_probe.c && ! -e $math/foundry_exports.c ]]
+    [[ ! -e $x86/Kbuild && ! -e reference.log ]]
+    python3 src/lab/vectors.py
     cp src/lab/Kbuild "$math/Kbuild"
+    cp src/lab/Kbuild.x86 "$x86/Kbuild"
     cp src/lab/probe.c "$math/foundry_probe.c"
     cp src/lab/exports.c "$math/foundry_exports.c"
     k bzImage
-    sha256sum build/.config build/lib/math/{int_pow,int_sqrt}.{i,o} >reference.sha256
     ar t build/lib/math/built-in.a >reference.members
+    ar t build/arch/x86/lib/lib.a >>reference.members
+    grep -qE '(^|/)arch/x86/lib/misc\.o$' reference.members
     grep -E '/(int_pow|int_sqrt|foundry_[a-z]+)\.o$' reference.members
     for symbol in int_pow int_sqrt; do
         grep -qE "(^|/)$symbol\.o$" reference.members
         objcopy --redefine-sym "$symbol=original_$symbol" "build/lib/math/$symbol.o" "$symbol-ref.o"
     done
+    objcopy --redefine-sym num_digits=original_num_digits build/arch/x86/lib/misc.o num_digits-ref.o
+    target/debug/kernel-foundry queue "$src" build queue.json | tee queue-summary.json
+    python3 src/lab/verify.py reference
     src/lab/boot reference
+    sha256sum build/.config build/lib/math/{int_pow,int_sqrt}.{i,o} build/arch/x86/lib/misc.{i,o} \
+        linux-7.3.8/lib/math/{int_pow.c,int_sqrt.c,foundry_*,Kbuild} linux-7.3.8/arch/x86/lib/{Kbuild,misc.c} \
+        linux-7.3.8/lib/math/tests/{int_pow,int_sqrt}_kunit.c vectors.json queue.json inventory.json \
+        reference.{log,boot.sha256,members} initramfs.cpio vmm/lkvm *-ref.o src/lab/{boot,init.rs,linux,vectors.py} \
+        >reference.sha256
     ;;
 compare)
+    [[ ! -e parity.sha256 && ! -e pairs.json ]]
     sha256sum -c reference.sha256
+    sha256sum -c reference.boot.sha256
     python3 src/lab/verify.py inputs
     target/debug/kernel-foundry verify candidate isolated.json
-    gcc -std=gnu11 -O2 -Wall -Wextra -Werror -no-pie src/lab/compare.c \
-        int_pow-ref.o int_sqrt-ref.o candidate/candidate.o -o compare
-    ./compare >pairs.json
+    target/debug/kernel-foundry verify-kbuild candidate queue.json configured.json
+    gcc -std=gnu11 -O2 -Wall -Wextra -Werror -static -no-pie src/lab/compare.c \
+        int_pow-ref.o int_sqrt-ref.o num_digits-ref.o candidate/candidate.o -o compare
+    timeout 45s bwrap --unshare-all --die-with-parent --new-session --clearenv \
+        --ro-bind "$PWD/compare" /compare -- /compare >pairs.json
     python3 src/lab/verify.py parity
-    sha256sum pairs.json isolated.json candidate/candidate.{rs,json,o} int_{pow,sqrt}-ref.o \
-        src/lab/{compare.c,probe.c,exports.c,Kbuild,verify.py} >parity.sha256
+    sha256sum reference.sha256 pairs.json isolated.json configured.json candidate/candidate.{rs,json,o} \
+        src/lab/{compare.c,probe.c,exports.c,Kbuild,Kbuild.x86,verify.py} >parity.sha256
     ;;
 candidate)
+    [[ ! -e candidate.log ]]
     sha256sum -c reference.sha256
     sha256sum -c parity.sha256
     python3 src/lab/verify.py parity
-    k FOUNDRY_RS="$PWD/candidate/candidate.o" bzImage
+    k FOUNDRY_RS="$PWD/candidate/candidate.o" bzImage 2>&1 | tee link.log
+    if grep -Eiq 'orphan section|warning:|error:' link.log; then
+        echo "candidate build diagnostics require review" >&2
+        exit 1
+    fi
     cmp candidate/candidate.o build/lib/math/foundry_math.o
     ar t build/lib/math/built-in.a >candidate.members
-    if grep -Eq '(^|/)(int_pow|int_sqrt)\.o$' candidate.members; then
+    ar t build/arch/x86/lib/lib.a >>candidate.members
+    if grep -Eq '(^|/)(int_pow|int_sqrt|misc)\.o$' candidate.members; then
         echo "C implementation still present" >&2
         exit 1
     fi
@@ -68,6 +91,8 @@ candidate)
     sha256sum -c reference.sha256
     python3 src/lab/verify.py linked
     src/lab/boot candidate
+    sha256sum -c candidate.boot.sha256
+    python3 src/lab/verify.py receipt
     ;;
 *) echo "usage: lab/linux prepare|reference|compare|candidate" >&2; exit 2 ;;
 esac

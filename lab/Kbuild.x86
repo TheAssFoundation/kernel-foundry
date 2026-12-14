@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# The candidate's shared Rust object is linked once, through lib/math.
+include $(src)/Makefile
+ifneq ($(FOUNDRY_RS),)
+lib-y := $(filter-out misc.o,$(lib-y))
+endif

@@ -22,6 +22,7 @@ kernel-foundry draft NEW_DIRECTORY UNIT.c|KBUILD.i [...]
 kernel-foundry convert NEW_DIRECTORY UNIT.c|KBUILD.i [...]
 kernel-foundry lower NEW_DIRECTORY UNIT.c|KBUILD.i [...]
 kernel-foundry verify CANDIDATE NEW_RECEIPT.json
+kernel-foundry verify-kbuild CANDIDATE QUEUE.json NEW_RECEIPT.json
 
 draft quarantines C2Rust output. convert reconstructs a checked no_std object
 from C2Rust; lower uses Clang alone. Supply trusted, self-contained C or
@@ -99,7 +100,14 @@ fn main() -> Result<()> {
             queue::index(Path::new(tree), Path::new(build), Path::new(out))?
         }
         [cmd, candidate, report] if cmd == "verify" => {
-            verify::run(Path::new(candidate), Path::new(report))?;
+            verify::run(Path::new(candidate), None, Path::new(report))?;
+        }
+        [cmd, candidate, queue, report] if cmd == "verify-kbuild" => {
+            verify::run(
+                Path::new(candidate),
+                Some(Path::new(queue)),
+                Path::new(report),
+            )?;
         }
         [cmd, out, inputs @ ..]
             if !inputs.is_empty() && matches!(cmd.as_str(), "draft" | "convert" | "lower") =>

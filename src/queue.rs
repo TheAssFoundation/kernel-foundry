@@ -8,7 +8,7 @@ use serde::Serialize;
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs,
-    path::Path,
+    path::{Path, PathBuf},
     process::Command,
 };
 use tempfile::NamedTempFile;
@@ -19,6 +19,8 @@ struct Object {
     source_sha256: Option<String>,
     command_sha256: String,
     object_sha256: Option<String>,
+    preprocessed_sha256: Option<String>,
+    preprocess_command_sha256: Option<String>,
     text: Vec<String>,
     global_text: BTreeSet<String>,
     external: BTreeSet<String>,
@@ -73,9 +75,7 @@ fn collect(
                 .is_some_and(|k| build.join(k) == object)
             {
                 let src = build.join(value.trim());
-                if src.starts_with(build) && !src.starts_with(root) {
-                    rec.status = "generated-or-relative";
-                } else if let Ok(source) = src.canonicalize()
+                if let Ok(source) = src.canonicalize()
                     && source.starts_with(root)
                     && source.is_file()
                 {
@@ -92,6 +92,8 @@ fn collect(
                     } else {
                         "non-C"
                     };
+                } else if src.starts_with(build) {
+                    rec.status = "generated-or-relative";
                 } else {
                     rec.status = "unresolved-source";
                 }
@@ -103,6 +105,15 @@ fn collect(
             rec.object_sha256 = Some(sha(&fs::read(&object)?));
         } else {
             rec.status = "missing-object";
+        }
+        let pre = object.with_extension("i");
+        let cmd = path.with_extension("").with_extension("i.cmd");
+        if rec.status == "C-pending"
+            && pre.symlink_metadata().is_ok_and(|m| m.is_file())
+            && cmd.symlink_metadata().is_ok_and(|m| m.is_file())
+        {
+            rec.preprocessed_sha256 = Some(sha(&fs::read(pre)?));
+            rec.preprocess_command_sha256 = Some(sha(&fs::read(cmd)?));
         }
         ensure!(
             records.insert(relative.into(), rec).is_none(),
@@ -201,10 +212,151 @@ pub fn index(root: &Path, build: &Path, dest: &Path) -> Result<()> {
         &mut tmp,
         &serde_json::json!({
             "schema":1,"summary":summary,"leaf_order":leaves,"objects":records,
+            "source_root":root,"build_root":build,
             "scope":"observed Kbuild records; includes stale or unlinked objects. ELF hints omit inlined and indirect calls. No approval or conversion inferred."
         }),
     )?;
     tmp.persist_noclobber(dest)?;
     println!("{}", serde_json::to_string_pretty(&summary)?);
     Ok(())
+}
+
+/// A configured benchmark must use exactly the objects indexed by `queue`.
+/// Read saved commands as data only. Unsupported Kbuild spellings fail closed.
+pub struct Snapshot {
+    data: serde_json::Value,
+    digest: String,
+    root: PathBuf,
+    build: PathBuf,
+}
+
+impl Snapshot {
+    pub fn load(path: &Path) -> Result<Self> {
+        let bytes = fs::read(path)?;
+        let data: serde_json::Value = serde_json::from_slice(&bytes)?;
+        ensure!(data["schema"] == 1, "unknown queue schema");
+        let root = Path::new(
+            data["source_root"]
+                .as_str()
+                .context("missing source root")?,
+        )
+        .canonicalize()?;
+        let build =
+            Path::new(data["build_root"].as_str().context("missing build root")?).canonicalize()?;
+        let config = fs::read_to_string(build.join(".config"))?;
+        ensure!(
+            data["summary"]["config_sha256"] == sha(config.as_bytes()),
+            "configuration changed since queue"
+        );
+        ensure!(
+            config.lines().any(|s| s == "CONFIG_X86_64=y"),
+            "only x86-64 Kbuild is supported"
+        );
+        Ok(Self {
+            data,
+            digest: sha(&bytes),
+            root,
+            build,
+        })
+    }
+
+    pub fn identity(&self) -> serde_json::Value {
+        serde_json::json!({"queue_sha256":self.digest, "config_sha256":self.data["summary"]["config_sha256"]})
+    }
+
+    pub fn reference(
+        &self,
+        unit: &Path,
+        expected_sha: &str,
+        names: &BTreeSet<&str>,
+    ) -> Result<Vec<u8>> {
+        let input = unit.canonicalize()?;
+        let rel = input
+            .strip_prefix(&self.build)
+            .context("input outside Kbuild output")?;
+        ensure!(
+            rel.extension().is_some_and(|e| e == "i"),
+            "Kbuild verification requires .i inputs"
+        );
+        let object = rel.with_extension("o");
+        let key = object.to_str().context("non-UTF8 Kbuild path")?;
+        let rec = &self.data["objects"][key];
+        ensure!(
+            rec["status"] == "C-pending" && rec["preprocessed_sha256"] == expected_sha,
+            "unindexed or changed preprocessed input: {key}"
+        );
+        ensure!(
+            rec["global_text"] == serde_json::to_value(names)?
+                && rec["writable"] == serde_json::json!([]),
+            "configured public functions or data differ: {key}"
+        );
+        let src = self
+            .root
+            .join(rec["source"].as_str().context("missing source")?)
+            .canonicalize()?;
+        ensure!(
+            src.starts_with(&self.root) && rec["source_sha256"] == sha(&fs::read(&src)?),
+            "upstream source changed: {key}"
+        );
+        let mut flags = None;
+        for (output, field) in [
+            (rel, "preprocess_command_sha256"),
+            (&object, "command_sha256"),
+        ] {
+            let cmd = output.with_file_name(format!(
+                ".{}.cmd",
+                output.file_name().unwrap().to_string_lossy()
+            ));
+            let text = fs::read_to_string(self.build.join(cmd))?;
+            ensure!(
+                rec[field] == sha(text.as_bytes()),
+                "Kbuild command changed: {key}"
+            );
+            let label = output.to_str().context("non-UTF8 output")?;
+            let source = text
+                .lines()
+                .find_map(|l| l.strip_prefix(&format!("source_{label} :=")))
+                .context("missing Kbuild source")?;
+            ensure!(
+                self.build.join(source.trim()).canonicalize()? == src,
+                "mismatched .i/.o source"
+            );
+            let line = text
+                .lines()
+                .next()
+                .and_then(|l| l.strip_prefix(&format!("savedcmd_{label} := ")))
+                .context("unsupported Kbuild command")?;
+            let words = line
+                .split_whitespace()
+                .take_while(|s| *s != ";")
+                .collect::<Vec<_>>();
+            ensure!(
+                words.contains(&"-m64")
+                    && words.contains(&"-fno-strict-overflow")
+                    && words.contains(&if output == rel { "-E" } else { "-c" })
+                    && words.windows(2).any(|w| w == ["-o", label]),
+                "unsupported target or command: {key}"
+            );
+            let normalized = words
+                .into_iter()
+                .filter(|s| {
+                    !matches!(*s, "-E" | "-c") && !s.starts_with("-Wp,-MMD,") && *s != label
+                })
+                .map(str::to_owned)
+                .collect::<Vec<_>>();
+            if let Some(prior) = &flags {
+                ensure!(
+                    prior == &normalized,
+                    "different .i/.o compilation flags: {key}"
+                );
+            }
+            flags = Some(normalized);
+        }
+        let bytes = fs::read(self.build.join(&object))?;
+        ensure!(
+            rec["object_sha256"] == sha(&bytes),
+            "configured object changed: {key}"
+        );
+        Ok(bytes)
+    }
 }
