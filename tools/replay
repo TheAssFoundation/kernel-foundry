@@ -20,6 +20,8 @@ cp -r candidate reference.{txt,log,sha256,members,boot.sha256} candidate.{log,me
 cp --parents build/.config build/lib/math/{int_pow,int_sqrt}.{i,o} build/arch/x86/lib/misc.{i,o} "$dest/"
 zstd -q -T1 registry.jsonl -o "$dest/registry.jsonl.zst"
 echo "Research results: $dest"
+src/lab/stability
+cp stability.json repeat-*.{log,boot.sha256} "$dest/"
 status=0
 src/lab/linux folds || status=$?
 if [[ -d folds ]]; then

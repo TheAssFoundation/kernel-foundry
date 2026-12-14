@@ -1,0 +1,211 @@
+{
+  "symbol": "crc16",
+  "source_sha256": "e2916771fef3d5a2bc6ae18740dffb2ded44e1e08e117a9c7d4b8bd27cd45fda",
+  "sha256": {
+    "build/lib/crc/crc16.o": "3f9b1c8c82a59f5322379a0254a1fc86b456c18a17b9dc11ced364d4443c85e5",
+    "build/lib/crc/crc16.i": "862d148c8a28d45188f40ec048cad6106c33e70370ebe9f89f2d08cb1634db36",
+    "build/lib/crc/.crc16.o.cmd": "a314bfd576bfa6bdb85ca2b6ca95129b042f7e6d9710171f310ceef2ae98f8a4",
+    "build/lib/crc/.crc16.i.cmd": "10cf4a8e4b7de8ff4cf8030350183263afe981a1321165fa90ad1720b0acec17",
+    "build/.config": "eeb5226ccb6a9710782f19fc101f9569629da1ca82d2fb32907de3f983a2a507",
+    "src/lab/fold_probe.rs": "342a7781087ba8790ca3ed4e6a34d0406b233c091cd531b150e3ae4ae2917aaf",
+    "src/lab/folds.py": "6a991ac8bae9d321179ffc63866da98925f4d6298559bbe7c13dbd049f2ce965",
+    "folds/crc16/rust/libborrowed.rlib": "dc49de484e595ae4fa566faf4fa95503f679ebc0d8dbaa45367266e0154450fb",
+    "folds/crc16/rust/borrowed.json": "5f3a0e21125d25750386fe3c629072503f4eacf9e0ebdbf0a0bda3300c36a231",
+    "folds/crc16/rust/borrowed.rs": "eae50c2b90ba7d5fc7a179030b0e39bf3fd11ccaa47eb90860907e7d1eb668f0",
+    "folds/crc16/rust/borrowed.o": "08e728361bd84230031f2ebfb2323795281e87e217a0af986df87d6345bf57ea",
+    "folds/crc16/rust/raw/0.rs": "befb8ae6d1c181b172acdb863a3d53cffc112ff284d7b83ce40cc72a37ddbfcb",
+    "folds/crc16/core.c": "da7c04b65713219e17e7a56f87d7e5427ce636a9680b2901988efc4f3bb32bfb"
+  },
+  "matches": 16908288,
+  "dispatch": "specialized loops directly calling the C or Rust implementation",
+  "split_stream_checks": 65536,
+  "coverage": "all states x empty and every single byte; all lengths 0..4096 plus random, 64 offsets",
+  "benchmarks": {
+    "1-32 bytes": {
+      "calls": 32768,
+      "pairs_ns": [
+        [
+          646975,
+          378642
+        ],
+        [
+          646165,
+          375366
+        ],
+        [
+          645884,
+          376728
+        ],
+        [
+          646325,
+          377019
+        ],
+        [
+          650333,
+          376728
+        ],
+        [
+          647808,
+          375986
+        ],
+        [
+          656465,
+          400013
+        ],
+        [
+          649722,
+          380326
+        ],
+        [
+          648268,
+          378082
+        ],
+        [
+          646736,
+          374404
+        ],
+        [
+          648509,
+          377109
+        ],
+        [
+          648129,
+          375036
+        ],
+        [
+          648790,
+          377310
+        ],
+        [
+          647537,
+          373372
+        ],
+        [
+          653519,
+          379394
+        ],
+        [
+          647076,
+          373813
+        ],
+        [
+          650191,
+          376838
+        ],
+        [
+          646596,
+          374575
+        ],
+        [
+          648370,
+          377470
+        ],
+        [
+          647808,
+          374354
+        ],
+        [
+          650524,
+          375987
+        ]
+      ],
+      "median": 0.5805401220163453,
+      "upper": 0.5821830127859092,
+      "pass": true
+    },
+    "1024-4096 bytes": {
+      "calls": 512,
+      "pairs_ns": [
+        [
+          2494100,
+          881357
+        ],
+        [
+          2544743,
+          883029
+        ],
+        [
+          2494281,
+          883099
+        ],
+        [
+          2497604,
+          877991
+        ],
+        [
+          2545716,
+          892819
+        ],
+        [
+          2494721,
+          879633
+        ],
+        [
+          2530237,
+          878863
+        ],
+        [
+          2494743,
+          877952
+        ],
+        [
+          2496112,
+          880345
+        ],
+        [
+          2522534,
+          881267
+        ],
+        [
+          2494830,
+          878933
+        ],
+        [
+          2496776,
+          879093
+        ],
+        [
+          2496051,
+          877450
+        ],
+        [
+          2495902,
+          879593
+        ],
+        [
+          2523234,
+          878260
+        ],
+        [
+          2496744,
+          878943
+        ],
+        [
+          2494038,
+          878733
+        ],
+        [
+          2493939,
+          878452
+        ],
+        [
+          2496862,
+          1004387
+        ],
+        [
+          2495360,
+          880145
+        ],
+        [
+          2494642,
+          950367
+        ]
+      ],
+      "median": 0.35223475794716713,
+      "upper": 0.3525977453991849,
+      "pass": true
+    }
+  },
+  "promotable": false,
+  "scope": "Kbuild .o vs safe Rust rlib, no kernel ABI, metadata transfer or guest linkage"
+}

@@ -18,7 +18,7 @@ unsafe extern "C" {
     fn clock_gettime(clock: i32, ts: *mut [i64; 2]) -> i32;
 }
 
-#[inline(never)]
+#[inline(always)]
 fn original(state: Word, bytes: &[u8]) -> Word {
     // SAFETY: the pinned C routine only reads len live bytes and retains
     // nothing. An empty slice is not dereferenced, including its sentinel.
@@ -57,11 +57,16 @@ fn check(s: Word, bytes: &[u8]) {
 }
 
 #[inline(never)]
-fn measure(f: fn(Word, &[u8]) -> Word, inputs: &[(Word, &[u8])]) -> (i64, u64) {
+fn measure<const RUST: bool>(inputs: &[(Word, &[u8])]) -> (i64, u64) {
     let mut sum = 0;
     let start = now();
     for &(state, data) in inputs {
-        sum += f(state, data) as u64;
+        let value = if RUST {
+            replacement(state, data)
+        } else {
+            original(state, data)
+        };
+        sum += u64::from(value);
     }
     black_box(sum);
     (now() - start, sum)
@@ -102,12 +107,15 @@ fn main() {
             let start = i % 64;
             inputs.push((next() as Word, &data[start..start + len]));
         }
-        let sides: [fn(Word, &[u8]) -> Word; 2] = [original, replacement];
         for i in 0..23 {
             let mut results = [(0, 0); 2];
             for j in 0..2 {
                 let side = (i + j) % 2;
-                results[side] = measure(black_box(sides[side]), &inputs);
+                results[side] = if side == 0 {
+                    measure::<false>(black_box(&inputs))
+                } else {
+                    measure::<true>(black_box(&inputs))
+                };
             }
             assert_eq!(results[0].1, results[1].1);
             if i >= 2 {

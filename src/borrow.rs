@@ -327,7 +327,10 @@ pub fn run(input: &Path, out: &Path) -> Result<()> {
     let (draft, audit) = c2rust::translate(dir, 0, data.as_bytes(), true)?;
     let table = fold.checked_table(draft)?;
     let code = fold.emit(&table)?;
-    let src = dir.join("borrowed.rs");
+    // rlib debug/source metadata otherwise embeds a random staging path even
+    // when the implementation and its machine code are identical.
+    let canonical = dir.canonicalize()?;
+    let src = canonical.join("borrowed.rs");
     fs::write(&src, code)?;
     ensure!(
         Command::new("rustfmt")
@@ -344,6 +347,8 @@ pub fn run(input: &Path, out: &Path) -> Result<()> {
     ensure!(
         Command::new("rustc")
             .args(flags)
+            .arg("--remap-path-prefix")
+            .arg(format!("{}=/kernel-foundry", canonical.display()))
             .args(["--crate-name=borrowed", "--emit=link,obj", "--out-dir"])
             .arg(dir)
             .arg(&src)

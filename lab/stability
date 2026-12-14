@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Rebuild each image at the same path, verify its original hash before
+# launching it again. Compare console diagnostics; timers are not benchmarks.
+set -euo pipefail
+cd "${FOUNDRY_WORK:?use a prepared RAM workspace}"
+export HOME=$PWD TMPDIR=$PWD KBUILD_BUILD_USER=foundry KBUILD_BUILD_HOST=guest
+export KBUILD_BUILD_TIMESTAMP='2026-12-06 00:00:00 UTC' KBUILD_BUILD_VERSION=1
+[[ -f migration.json && ! -e repeat-reference-2.log && ! -e repeat-candidate-2.log ]]
+sha256sum --quiet -c parity.sha256
+for side in reference candidate; do
+    flags=()
+    if [[ $side == candidate ]]; then flags+=("FOUNDRY_RS=$PWD/candidate/candidate.o"); fi
+    make -s -j1 -C "$PWD/linux-7.3.8" ARCH=x86_64 O="$PWD/build" "${flags[@]}" bzImage
+    sha256sum --quiet -c "$side.boot.sha256"
+    for n in 2 3; do
+        name=repeat-$side-$n
+        src/lab/boot "$name" >"$name.txt"
+        sha256sum --quiet -c "$side.boot.sha256"
+        sha256sum --quiet -c "$name.boot.sha256"
+        grep -E 'FOUNDRY:|Restarting system' "$name.txt"
+    done
+done
+python3 - <<'PY'
+import json
+from pathlib import Path
+import re
+
+results = {}
+for side in ("reference", "candidate"):
+    for name in (side, f"repeat-{side}-2", f"repeat-{side}-3"):
+        paths = (line.split("  ", 1) for line in Path(name+".boot.sha256").read_text().splitlines())
+        hashes = {path: value for value,path in paths}
+        lines = Path(name+".log").read_text().splitlines()
+        results[name] = {"kernel_sha256": hashes["build/arch/x86/boot/bzImage"],
+                         "vmlinux_sha256": hashes["build/vmlinux"],
+                         "initrd_sha256": hashes["initramfs.cpio"], "log_sha256": hashes[name+".log"],
+                         "markers": [l for l in lines if "FOUNDRY:" in l or "Restarting system" in l],
+                         "diagnostics": [l for l in lines if re.search("bug|fail|warn|error|unstable",l,re.I)]}
+with Path("stability.json").open("x") as f:
+    json.dump(results,f,indent=2)
+PY

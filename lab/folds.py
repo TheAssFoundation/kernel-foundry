@@ -63,6 +63,7 @@ def compare(stem, pin):
             "incomplete coverage")
     require(all(digest(p) == h for p, h in hashes.items()), "changed benchmark input")
     receipt = {"symbol": symbol, "source_sha256": pin, "sha256": hashes, "matches": int(lines[0]),
+               "dispatch": "specialized loops directly calling the C or Rust implementation",
                "split_stream_checks": 65536, "coverage": "all states x empty and every single byte; "
                "all lengths 0..4096 plus random, 64 offsets", "benchmarks": {}, "promotable": False,
                "scope": "Kbuild .o vs safe Rust rlib, no kernel ABI, metadata transfer or guest linkage"}
