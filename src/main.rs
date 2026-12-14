@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #![forbid(unsafe_code)]
 
+mod borrow;
 mod c2rust;
 mod convert;
 mod inventory;
@@ -19,6 +20,7 @@ kernel-foundry inventory SOURCE_TREE NEW_REGISTRY.jsonl [KCONFIG]
 kernel-foundry changes OLD_REGISTRY.jsonl NEW_REGISTRY.jsonl
 kernel-foundry queue SOURCE_TREE KBUILD_OUTPUT NEW_QUEUE.json
 kernel-foundry draft NEW_DIRECTORY UNIT.c|KBUILD.i [...]
+kernel-foundry borrow NEW_DIRECTORY TABLE_FOLD.c
 kernel-foundry convert NEW_DIRECTORY UNIT.c|KBUILD.i [...]
 kernel-foundry lower NEW_DIRECTORY UNIT.c|KBUILD.i [...]
 kernel-foundry verify CANDIDATE NEW_RECEIPT.json
@@ -99,6 +101,7 @@ fn main() -> Result<()> {
         [cmd, tree, build, out] if cmd == "queue" => {
             queue::index(Path::new(tree), Path::new(build), Path::new(out))?
         }
+        [cmd, out, input] if cmd == "borrow" => borrow::run(Path::new(input), Path::new(out))?,
         [cmd, candidate, report] if cmd == "verify" => {
             verify::run(Path::new(candidate), None, Path::new(report))?;
         }

@@ -20,3 +20,16 @@ cp -r candidate reference.{txt,log,sha256,members,boot.sha256} candidate.{log,me
 cp --parents build/.config build/lib/math/{int_pow,int_sqrt}.{i,o} build/arch/x86/lib/misc.{i,o} "$dest/"
 zstd -q -T1 registry.jsonl -o "$dest/registry.jsonl.zst"
 echo "Research results: $dest"
+status=0
+src/lab/linux folds || status=$?
+if [[ -d folds ]]; then
+    mkdir "$dest/folds"
+    for stem in crc7 crc16; do
+        if [[ -f folds/$stem/receipt.json ]]; then
+            mkdir "$dest/folds/$stem"
+            cp -r folds/$stem/{receipt.json,core.c,rust} "$dest/folds/$stem/"
+            cp --parents build/lib/crc/"$stem".{i,o} build/lib/crc/."$stem".{i,o}.cmd "$dest/"
+        fi
+    done
+fi
+exit "$status"

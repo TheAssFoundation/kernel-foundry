@@ -19,7 +19,7 @@ use std::{
 // Linux 7.3.8, x86-64 arch/x86/include/asm/bitops.h:284-293 after GCC
 // preprocessing. Only the exact reviewed inline bsr implementation qualifies.
 const X86_FLS: &str = "866a76a38c837e48da508704b1486a7da8d008b7841c08945ff734fa3e19375b";
-const RUST_FLAGS: &[&str] = &[
+pub(crate) const RUST_FLAGS: &[&str] = &[
     "--edition=2024",
     "--target=x86_64-unknown-linux-gnu",
     "--crate-type=lib",
@@ -59,9 +59,9 @@ fn command(cmd: &mut Command) -> Result<String> {
     Ok(String::from_utf8(out.stdout)?)
 }
 
-fn ast(clang: &str, path: &Path) -> Result<Node> {
+pub(crate) fn ast(path: &Path) -> Result<Node> {
     const MAX: u64 = 96 * 1024 * 1024;
-    let mut child = Command::new(clang)
+    let mut child = Command::new(clang())
         .args([
             "--target=x86_64-unknown-linux-gnu",
             "-nostdinc",
@@ -143,14 +143,7 @@ fn export(src: &str, n: &Node, definitions: &[&Node]) -> Result<(String, String)
     )
 }
 
-fn unit(
-    clang: &str,
-    file: &str,
-    text: &mut String,
-    mode: &str,
-    stage: &Path,
-    index: usize,
-) -> Result<Unit> {
+fn unit(file: &str, text: &mut String, mode: &str, stage: &Path, index: usize) -> Result<Unit> {
     let path = Path::new(file).canonicalize()?;
     let is_preprocessed = path.extension().is_some_and(|s| s == "i");
     ensure!(
@@ -173,7 +166,7 @@ fn unit(
             );
         }
     }
-    let root = ast(clang, &path)?;
+    let root = ast(&path)?;
     ensure!(
         fs::read(&path)? == src.as_bytes(),
         "input changed during parse"
@@ -446,6 +439,16 @@ pub fn check_object(object: &Path, expected: &BTreeSet<&str>) -> Result<()> {
     Ok(())
 }
 
+fn clang() -> String {
+    env::var("CLANG").unwrap_or_else(|_| {
+        if Path::new("/opt/rocm/llvm/bin/clang").is_file() {
+            "/opt/rocm/llvm/bin/clang".into()
+        } else {
+            "clang".into()
+        }
+    })
+}
+
 pub fn run(mode: &str, out: &Path, inputs: &[String]) -> Result<()> {
     ensure!(
         !out.try_exists()?,
@@ -453,13 +456,6 @@ pub fn run(mode: &str, out: &Path, inputs: &[String]) -> Result<()> {
         out.display()
     );
     let stage = tempfile::tempdir_in(parent(out))?;
-    let clang = env::var("CLANG").unwrap_or_else(|_| {
-        if Path::new("/opt/rocm/llvm/bin/clang").is_file() {
-            "/opt/rocm/llvm/bin/clang".into()
-        } else {
-            "clang".into()
-        }
-    });
     let mut text = String::from(
         "// Generated research candidate. See candidate.json for input identities.\n#![no_std]\n",
     );
@@ -469,9 +465,7 @@ pub fn run(mode: &str, out: &Path, inputs: &[String]) -> Result<()> {
     let units = inputs
         .iter()
         .enumerate()
-        .map(|(i, file)| {
-            unit(&clang, file, &mut text, mode, stage.path(), i).with_context(|| file.clone())
-        })
+        .map(|(i, file)| unit(file, &mut text, mode, stage.path(), i).with_context(|| file.clone()))
         .collect::<Result<Vec<_>>>()?;
     if mode == "draft" {
         let report = serde_json::json!({"schema":1,"status":"quarantined","promotable":false,"units":units,
@@ -516,7 +510,7 @@ pub fn run(mode: &str, out: &Path, inputs: &[String]) -> Result<()> {
         "schema":1, "status":"research-only", "promotable":false,"backend":mode,
         "scope":"primary bodies in supplied x86-64 LP64 units; defined C inputs only; excludes inactive code and uncalled inline headers",
         "units":units, "abi_symbols":exports, "unresolved_symbols":[],
-        "clang":command(Command::new(&clang).arg("--version"))?.lines().next(),
+        "clang":command(Command::new(clang()).arg("--version"))?.lines().next(),
         "rustc":command(Command::new("rustc").arg("--version"))?.trim(), "rust_flags":RUST_FLAGS,
         "rust_sha256":sha(&fs::read(&source)?), "object_sha256":sha(&fs::read(&object)?),
         "open":["behavior","per-function performance","ABI and call-site integration","boot","safety review","owner approval"]

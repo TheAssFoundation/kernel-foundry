@@ -175,6 +175,43 @@ fn pointers_are_audited_without_publishing_a_kernel_object() {
 }
 
 #[test]
+fn borrow_requires_one_read_per_byte_and_a_linear_immutable_table() {
+    let tmp = tempfile::tempdir().unwrap();
+    let d = tmp.path();
+    let entries = (0..=255)
+        .map(|i| i.to_string())
+        .collect::<Vec<_>>()
+        .join(",");
+    let source = format!(
+        "typedef unsigned char u8; typedef unsigned long size_t;
+        static const u8 transform[256] = {{{entries}}};
+        u8 update(u8 state, const u8 *p, size_t len) {{
+            while (len--) state = transform[state ^ *p++];
+            return state;
+        }}"
+    );
+    fs::write(d.join("fold.c"), &source).unwrap();
+    foundry(d, &["borrow", "safe", "fold.c"], true);
+    let meta = json(&d.join("safe/borrowed.json"));
+    assert_eq!(
+        meta["translation"]["mutable_statics"],
+        serde_json::json!(["transform"])
+    );
+    assert_eq!(meta["promotable"], false);
+    for invalid in [
+        source.replace("*p++", "*++p"),
+        source.replace("len--", "--len"),
+        source.replace("static const", "static"),
+        source.replace("0,1,2,3,", "0,1,2,4,"),
+        source.replace("return state;", "return state + 1;"),
+    ] {
+        fs::write(d.join("invalid.c"), invalid).unwrap();
+        foundry(d, &["borrow", "bad", "invalid.c"], false);
+        assert!(!d.join("bad").exists());
+    }
+}
+
+#[test]
 fn dependency_queue_never_executes_kbuild_records() {
     let tmp = tempfile::tempdir().unwrap();
     let d = tmp.path();

@@ -94,5 +94,9 @@ candidate)
     sha256sum -c candidate.boot.sha256
     python3 src/lab/verify.py receipt
     ;;
-*) echo "usage: lab/linux prepare|reference|compare|candidate" >&2; exit 2 ;;
+folds)
+    k lib/crc/{crc16,crc7}.{i,o}
+    python3 -B src/lab/folds.py
+    ;;
+*) echo "usage: lab/linux prepare|reference|compare|candidate|folds" >&2; exit 2 ;;
 esac

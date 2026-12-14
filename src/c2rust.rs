@@ -141,7 +141,7 @@ pub fn translate(
 }
 
 // Integer ABI on the selected x86-64 LP64 target only.
-fn scalar(t: &Type, aliases: &BTreeMap<String, Type>) -> Option<Type> {
+pub(crate) fn scalar(t: &Type, aliases: &BTreeMap<String, Type>) -> Option<Type> {
     let mut curr = t;
     for _ in 0..=aliases.len() {
         let Type::Path(path) = curr else { return None };
