@@ -3,7 +3,13 @@
 **Stage:** Phase 3 research prototype; first dependency-aware survey. Branch
 `research`. Verified implementation `a298080`; later work `f48f858` is
 staged for validation. Paused for host memory pressure. Partial handoff. No
-release, approval, push, installed kernel, running guest or ongoing job.
+release, approval, installed kernel, running guest or ongoing job.
+
+**Private GitHub remote:** [TheAssFoundation/kernel-foundry](https://github.com/TheAssFoundation/kernel-foundry)
+(`origin`, branch `research`). The repository includes source, the lab and
+the compact evidence archive. `out/` and `target/` are machine-local. On a
+new checkout, `python3 -B lab/archive.py` checks the committed evidence;
+see `README.md` for bootstrapping and fresh replay.
 
 ## Verified checkpoint
 
