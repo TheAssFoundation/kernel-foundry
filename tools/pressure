@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Short jobs should defer too, even if MemAvailable still looks high:
+# zram compaction/reclaim can stall a loaded machine well before OOM.
+set -euo pipefail
+awk 'NR>1 {if ($1 !~ /^\/dev\/zram[0-9]+$/) exit 1; found=1} END {if(!found) exit 1}' /proc/swaps ||
+    { echo "requires active zram-only swap" >&2; exit 1; }
+awk '/^MemAvailable:/ {ok=($2>=12*1024*1024)} END {exit !ok}' /proc/meminfo ||
+    { echo "defer: less than 12 GiB RAM available" >&2; exit 1; }
+awk '$1=="full" {
+    split($2,a,"="); split($3,b,"=")
+    ok=(a[1]=="avg10" && b[1]=="avg60" && a[2]+0<2 && b[2]+0<2)
+    if(!ok) print "defer: memory stalls", $2, $3 > "/dev/stderr"
+} END {exit !ok}' /proc/pressure/memory

@@ -8,7 +8,8 @@ math=$src/lib/math
 x86=$src/arch/x86/lib
 export HOME=$PWD TMPDIR=$PWD KBUILD_BUILD_USER=foundry KBUILD_BUILD_HOST=guest
 export KBUILD_BUILD_TIMESTAMP='2026-12-06 00:00:00 UTC' KBUILD_BUILD_VERSION=1
-k() { make -s -j1 -C "$src" ARCH=x86_64 O="$FOUNDRY_WORK/build" "$@"; }
+k() { src/tools/pressure; make -s -j1 -C "$src" ARCH=x86_64 O="$FOUNDRY_WORK/build" "$@"; }
+src/tools/pressure
 case "$1" in
 prepare)
     [[ ! -e $src && ! -e build ]]

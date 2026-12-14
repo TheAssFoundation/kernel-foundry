@@ -10,29 +10,31 @@ if [[ $# == 0 ]]; then
     exit 2
 fi
 [[ $(stat -f -c %T "$base") == tmpfs ]] || { echo "need tmpfs at $base" >&2; exit 1; }
-awk 'NR>1 {if ($1 !~ /^\/dev\/zram[0-9]+$/) exit 1; found=1} END {if(!found) exit 1}' /proc/swaps ||
-    { echo "requires active zram-only swap" >&2; exit 1; }
+"$root/tools/pressure"
 read -r blocks size inodes < <(stat -f -c '%a %S %d' "$base")
 available=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
 (( blocks * size >= 6*1024**3 && inodes >= 200000 && available >= 12*1024**2 )) ||
     { echo "insufficient headroom for 4 GiB research scope" >&2; exit 1; }
-awk '$1=="full" {split($2,recent,"="); split($3,a,"="); if(recent[2]+0 >= 2 || a[2]+0 >= 2) exit 1}' /proc/pressure/memory ||
-    { echo "sustained memory pressure: defer this run" >&2; exit 1; }
 exec 9<"$root/tools/ram"
 flock -n 9 || { echo "another Foundry RAM job owns the slot" >&2; exit 1; }
 work=$(mktemp -d "$base/foundry.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 trap 'exit 130' INT TERM HUP
-printf 'tmpfs=%s MemAvailable=%sKiB cap=4GiB one worker cpu=80%%\n' "$work" "$available"
-systemd-run --user --quiet --scope -p MemoryHigh=3G -p MemoryMax=4G \
-    -p MemorySwapMax=256M -p CPUWeight=10 -p IOWeight=10 -p CPUQuota=80% \
+high=3G max=4 swap=256 cpu=80
+case "$1" in
+    tools/check-folds|tools/refresh|cargo) high=768M max=1 swap=64 cpu=55 ;;
+esac
+printf 'tmpfs=%s MemAvailable=%sKiB cap=%sGiB one worker cpu=%s%%\n' "$work" "$available" "$max" "$cpu"
+systemd-run --user --quiet --scope -p "MemoryHigh=$high" -p "MemoryMax=${max}G" \
+    -p "MemorySwapMax=${swap}M" -p CPUWeight=10 -p IOWeight=10 -p "CPUQuota=$cpu%" \
     nice -n 15 env -i PATH=/usr/bin:/bin LANG=C HOME="$work" TMPDIR="$work" \
     XDG_CACHE_HOME="$work/cache" XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data" \
     XDG_STATE_HOME="$work/state" CARGO_HOME="$work/cargo" CARGO_TARGET_DIR="$work/target" \
     CARGO_BUILD_JOBS=1 RAYON_NUM_THREADS=1 MAKEFLAGS=-j1 FOUNDRY_WORK="$work" FOUNDRY_ROOT="$root" \
     bash -eu -o pipefail -c '
     cg=/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)
-    [[ $(cat "$cg/memory.max") == 4294967296 && $(cat "$cg/cpu.max") == "80000 100000" ]]
+    [[ $(cat "$cg/memory.max") == "$(($1*1024**3))" && $(cat "$cg/cpu.max") == "${2}000 100000" ]]
+    shift 2
     trap '\''echo "scope peaks (bytes): memory=$(cat "$cg/memory.peak") swap=$(cat "$cg/memory.swap.peak")"'\'' EXIT
     mkdir "$HOME/src"
     cd "$HOME/src"
@@ -43,4 +45,4 @@ systemd-run --user --quiet --scope -p MemoryHigh=3G -p MemoryMax=4G \
         export LD_LIBRARY_PATH="$FOUNDRY_ROOT/out/toolchain/lib"
     fi
     "$@"
-    ' ram "$root" "$@"
+    ' ram "$max" "$cpu" "$root" "$@"

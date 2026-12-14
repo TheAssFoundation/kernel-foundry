@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Validate complete preprocessed inputs without another Linux checkout/build.
+set -euo pipefail
+: "${C2RUST_TRANSPILE:?bootstrap first}"
+dest=$(mktemp -d "${FOUNDRY_ROOT:?use tools/ram}/out/checked-folds.XXXXXXXX")
+echo "Test log and CRC results: $dest"
+cargo clippy --locked -j1 --all-targets -- -D warnings 2>&1 | tee "$dest/clippy.log"
+tools/pressure
+cargo test --locked -j1 -- --test-threads=1 2>&1 | tee "$dest/tests.log"
+tools/pressure
+cargo build --locked -j1
+cd "${FOUNDRY_WORK:?use tools/ram}"
+status=0
+python3 -B src/lab/folds.py --retained >"$dest/folds.log" 2>"$dest/diagnostics.log" || status=$?
+cat "$dest/folds.log"
+for stem in crc16 crc7; do
+    if [[ -f folds/$stem/receipt.json ]]; then
+        mkdir -p "$dest/folds/$stem"
+        cp -r folds/"$stem"/{receipt.json,core.c,rust} "$dest/folds/$stem/"
+    fi
+done
+if ((status)); then tail -20 "$dest/diagnostics.log" >&2; fi
+exit "$status"

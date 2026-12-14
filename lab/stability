@@ -9,6 +9,7 @@ export KBUILD_BUILD_TIMESTAMP='2026-12-06 00:00:00 UTC' KBUILD_BUILD_VERSION=1
 [[ -f migration.json && ! -e repeat-reference-2.log && ! -e repeat-candidate-2.log ]]
 sha256sum --quiet -c parity.sha256
 for side in reference candidate; do
+    src/tools/pressure
     flags=()
     if [[ $side == candidate ]]; then flags+=("FOUNDRY_RS=$PWD/candidate/candidate.o"); fi
     make -s -j1 -C "$PWD/linux-7.3.8" ARCH=x86_64 O="$PWD/build" "${flags[@]}" bzImage

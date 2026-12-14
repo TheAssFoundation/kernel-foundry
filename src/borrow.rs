@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-only
 //! Replace a narrow class of read-only C pointer walks by safe byte slices.
 //! A Rust-only interface is intentional: C callers cannot prove a borrow.
+mod configured;
+mod elf;
 use crate::{
     c2rust, convert,
     lower::{children, field},
@@ -18,6 +20,7 @@ use std::{
 };
 use syn::{Expr, Ident, Item, Type};
 
+#[derive(PartialEq)]
 struct Fold {
     name: Ident,
     table: Ident,
@@ -63,15 +66,21 @@ fn shape(n: &Node, roles: &BTreeMap<&str, &str>) -> Result<String> {
     })
 }
 
-fn inspect(root: &Node) -> Result<Fold> {
+fn inspect(nodes: &[Node]) -> Result<Fold> {
     let mut definitions = vec![];
     let mut aliases = BTreeMap::new();
-    for n in children(root) {
+    for n in nodes {
         if n["isImplicit"] == true {
             continue;
         }
         if n["kind"] == "TypedefDecl" {
-            aliases.insert(field(n, "name")?, field(&n["type"], "qualType")?);
+            let t = &n["type"];
+            aliases.insert(
+                field(n, "name")?,
+                t["desugaredQualType"]
+                    .as_str()
+                    .unwrap_or(field(t, "qualType")?),
+            );
         } else {
             definitions.push(n);
         }
@@ -308,22 +317,49 @@ impl Fold {
     }
 }
 
+/// Scheduling hint only. A matching section layout never selects an
+/// algorithm or allows skipping the source, AST and object checks.
+pub fn is_table_object(bytes: &[u8]) -> bool {
+    use object::{Object, ObjectSection};
+    let Ok(file) = object::File::parse(bytes) else {
+        return false;
+    };
+    file.section_by_name(".modinfo").is_some()
+        && file.section_by_name(".export_symbol").is_some()
+        && file
+            .section_by_name(".rodata")
+            .is_some_and(|s| matches!(s.size(), 256 | 512))
+}
+
 pub fn run(input: &Path, out: &Path) -> Result<()> {
     ensure!(!out.try_exists()?, "destination exists");
+    let full = input.extension().is_some_and(|e| e == "i");
     ensure!(
-        input.is_file() && input.metadata()?.len() <= 65536,
-        "expected a small self-contained C byte fold"
+        input.is_file() && input.metadata()?.len() <= if full { 16 * 1024 * 1024 } else { 65536 },
+        "missing or oversized C byte fold"
     );
     let stage = tempfile::tempdir_in(parent(out))?;
     let dir = stage.path();
-    let data = fs::read_to_string(input)?;
+    let original = fs::read_to_string(input)?;
+    let (data, configured) = if full {
+        let (core, fold, report) = configured::project(input, &original, dir)?;
+        (core, Some((fold, report)))
+    } else {
+        (original.clone(), None)
+    };
     ensure!(
         !data.contains('#'),
         "preprocessing directives not supported"
     );
     let unit = dir.join("fold.c");
     fs::write(&unit, &data)?;
-    let fold = inspect(&convert::ast(&unit)?)?;
+    let fold = inspect(children(&convert::ast(&unit)?))?;
+    if let Some((expected, _)) = &configured {
+        ensure!(
+            &fold == expected,
+            "standalone fold disagrees with configured Clang tree"
+        );
+    }
     let (draft, audit) = c2rust::translate(dir, 0, data.as_bytes(), true)?;
     let table = fold.checked_table(draft)?;
     let code = fold.emit(&table)?;
@@ -371,12 +407,23 @@ pub fn run(input: &Path, out: &Path) -> Result<()> {
         "expected one Rust function"
     );
     convert::check_object(&object, &symbols)?;
-    let receipt = json!({"schema":1,"status":"borrowed-rust-only","promotable":false,
+    ensure!(
+        fs::read(input)? == original.as_bytes(),
+        "input changed during reconstruction"
+    );
+    let mut receipt = json!({"schema":1,"status":"borrowed-rust-only","promotable":false,
         "scope":"one isolated table and byte fold, no kernel ABI or linkage",
-        "name":fold.name.to_string(),"word":fold.word,"input_sha256":sha(data.as_bytes()),
+        "name":fold.name.to_string(),"word":fold.word,"input_sha256":sha(original.as_bytes()),
         "translation":audit,"xor_pairs_checked":65536,"rust_sha256":sha(&fs::read(src)?),
         "object_sha256":sha(&fs::read(object)?),"rlib_sha256":sha(&fs::read(dir.join("libborrowed.rlib"))?),
         "open":["caller ownership and lifetimes","metadata and ABI","differential and performance tests","KVM","review"]});
+    if let Some((_, report)) = configured {
+        ensure!(
+            report["object_sha256"] == sha(&fs::read(input.with_extension("o"))?),
+            "reference object changed"
+        );
+        receipt["configured"] = report;
+    }
     fs::write(
         dir.join("borrowed.json"),
         serde_json::to_vec_pretty(&receipt)?,

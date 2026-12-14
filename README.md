@@ -81,6 +81,14 @@ this project changes how they are checked and reconstructed, not the upstream
 C2Rust binary. `out/toolchain/licenses` retains its and LLVM's license texts.
 Linux-derived examples and this project are GPL-2.0-only; see `LICENSE`.
 
+`tools/ram tools/check-folds` is the smaller, local-input CRC check. It
+requires `out/three-symbol-7.3.8` and the private frontend. It rebuilds
+Foundry and runs Clippy and tests serially, verifies the two preprocessor
+streams, objects, saved commands, config and extracted bodies against the
+committed hashes, and compares the generated sources and instructions with
+the earlier isolated experiment before timing either library. Its logs go
+under `out/checked-folds.*`. Cargo may still need to fetch locked crates.
+
 `tools/ram tools/replay` is the networked lab recipe. It fetches the pinned
 Linux archive (SHA-256 `92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec`)
 and kvmtool (`9d878d91b34fd091339ef2b3f5166ead6dd93593`), builds the baseline,
@@ -94,8 +102,11 @@ on tmpfs, zram-only swap, `/dev/kvm`, a working Linux/Kbuild and kvmtool
 build environment, Cargo/rustc/rustfmt, Clang, GNU binutils, Python 3,
 Bubblewrap with user namespaces, Git, CMake, curl, bsdtar, xz and zstd.
 The launcher checks memory pressure, free RAM, tmpfs capacity and inodes.
-It uses one job, `nice 15`, an 80% single-core quota, a 4 GiB memory ceiling
-and a 256 MiB swap limit. It neither reconfigures zram nor forces swapping.
+The full kernel lab uses one job, `nice 15`, an 80% single-core quota, a
+4 GiB memory ceiling and a 256 MiB swap limit. `tools/check-folds`, Cargo
+and CLI refresh runs use 55% of one CPU, 1 GiB RAM and 64 MiB of swap.
+The guard defers launches at 2% full memory stalls over 10 or 60 seconds,
+or below 12 GiB available. It neither reconfigures zram nor forces swapping.
 The smaller direct CLI scope is capped at 1 GiB. Large configs need a
 different, independently budgeted run. No GPU is required.
 
@@ -127,7 +138,14 @@ tools/foundry changes upstream.jsonl next.jsonl
 Use new output names. Keep the same working directory for any relative inputs.
 `lower` is the independent Clang-only backend. `borrow` accepts a self-contained
 byte-fold core with explicit LP64 typedefs, one static constant table and one
-function; see `lab/folds.py`. It emits a Rust library, not a scalar candidate.
+function. The experimental configured path takes `borrow NEW_DIR UNIT.i`
+with `UNIT.o` alongside. It inventories the declarations in `declarations.jsonl`,
+checks the fold against Clang both before and after extraction, and checks the
+table, export, three `.modinfo` records, symbols and relocations against the ELF
+object. Only the isolated core goes to C2Rust. This is a narrow Linux metadata
+shape; ordinary arbitrary C files are not supported here. Matching single-object
+groups in `sweep` can be classified `borrowed-rust-only`, never as a verified
+public C ABI. See [the current validation status](SESSION.md).
 
 `coverage.jsonl` accounts for every inventory path. `sweep.json` lists
 dispositions for every object, including missing inputs and unresolvable
@@ -155,7 +173,9 @@ coverage, typed direct calls, unsupported linkage, missing exports, mutable
 data, recursion, unresolved references, unwanted unwind sections and a set
 of vector registers. It rejects a whole unit on an unsupported construct.
 The Linux export split and two native math rules are narrowly matched.
-The AST stream cap is 96 MiB per unit. Kbuild's GCC-specific headers also
+The scalar AST cap is 96 MiB per unit. The experimental fold reader instead
+uses a 512 MiB total stream budget and a 12 MiB per-declaration budget with
+up to 64 KiB of read-ahead. Kbuild's GCC-specific headers also
 produce Clang diagnostics. The independent comparator cannot deduce all C
 input preconditions or prove absence of undefined behavior. VM serial logs
 include firmware/IRQ diagnostics; the initial reference boot also fell back

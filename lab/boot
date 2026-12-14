@@ -3,6 +3,7 @@
 # One diskless, networkless guest; no directory sharing or graphical devices.
 set -euo pipefail
 cd "${FOUNDRY_WORK:?run inside Foundry RAM workspace}"
+src/tools/pressure
 name=${1:?receipt name}
 [[ $name =~ ^[a-z0-9-]+$ && ! -e $name.log && -c /dev/kvm ]]
 if [[ ! -e initramfs.cpio ]]; then

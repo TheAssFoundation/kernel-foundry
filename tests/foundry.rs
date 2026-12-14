@@ -204,9 +204,135 @@ fn borrow_requires_one_read_per_byte_and_a_linear_immutable_table() {
         source.replace("static const", "static"),
         source.replace("0,1,2,3,", "0,1,2,4,"),
         source.replace("return state;", "return state + 1;"),
+        source.replace("const u8 *p", "u8 *p"),
+        source.replace("unsigned long size_t", "unsigned int size_t"),
+        source.replace("while (len--)", "state++; while (len--)"),
     ] {
         fs::write(d.join("invalid.c"), invalid).unwrap();
         foundry(d, &["borrow", "bad", "invalid.c"], false);
+        assert!(!d.join("bad").exists());
+    }
+}
+
+#[test]
+fn configured_fold_accounts_for_headers_and_rejects_source_object_drift() {
+    let tmp = tempfile::tempdir().unwrap();
+    let d = tmp.path();
+    let tree = d.join("tree");
+    let build = d.join("build");
+    fs::create_dir(&tree).unwrap();
+    fs::create_dir(&build).unwrap();
+    fs::write(build.join(".config"), "CONFIG_X86_64=y\n").unwrap();
+    let table = (0..=255u8)
+        .map(|i| i.rotate_left(1).to_string())
+        .collect::<Vec<_>>()
+        .join(",");
+    let mut input = format!(
+        r#"# 1 "sample.c"
+# 1 "types.h" 1
+typedef unsigned long uintptr_t;
+typedef unsigned long size_t;
+typedef unsigned char byte;
+typedef byte u8;
+static inline int other(int v) {{return v+1;}}
+u8 update(u8, const u8 *, size_t);
+# 2 "sample.c" 2
+static const u8 transform[256] = {{{table}}};
+u8 update(u8 state, const u8 *p, size_t len) {{
+    while (len--) state = transform[state ^ *p++];
+    return state;
+}}
+extern typeof(update) update; static void * __attribute__((__used__)) __attribute__((__section__(".discard.addressable"))) __UNIQUE_ID_addressable_update_0 = (void *)(uintptr_t)&update; asm(".section \".export_symbol\",\"a\" ; __export_symbol_update: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad update ; .previous");
+"#
+    );
+    for (id, key, value) in [
+        (1, "description", "Example"),
+        (2, "file", "lib/sample"),
+        (3, "license", "GPL"),
+    ] {
+        input.push_str(&format!(r#"_Static_assert(sizeof("{value}") - 1 == __builtin_strlen("{value}"), "MODULE_INFO(" "{key}" ", ...) contains embedded NUL byte"); static const char __UNIQUE_ID_modinfo_{id}[] __attribute__((__used__)) __attribute__((__section__(".modinfo"))) __attribute__((__aligned__(1))) = "sample" "." "{key}" "=" "{value}";
+"#));
+    }
+    let src = tree.join("sample.c");
+    let pre = build.join("sample.i");
+    fs::write(&src, &input).unwrap();
+    fs::write(&pre, &input).unwrap();
+    let flags = [
+        "-Os",
+        "-m64",
+        "-fno-strict-overflow",
+        "-fno-pic",
+        "-mcmodel=kernel",
+        "-fno-asynchronous-unwind-tables",
+    ];
+    assert!(
+        Command::new("gcc")
+            .current_dir(&build)
+            .args(flags)
+            .args(["-c", "-o", "sample.o"])
+            .arg(&src)
+            .status()
+            .unwrap()
+            .success()
+    );
+    for (ext, mode) in [("o", "-c"), ("i", "-E")] {
+        let file = format!("sample.{ext}");
+        fs::write(
+            build.join(format!(".{file}.cmd")),
+            format!(
+                "savedcmd_{file} := gcc {} {mode} -o {file} {1}\nsource_{file} := {1}\n",
+                flags.join(" "),
+                src.display()
+            ),
+        )
+        .unwrap();
+    }
+    foundry(
+        d,
+        &["inventory", "tree", "inventory", "build/.config"],
+        true,
+    );
+    foundry(d, &["queue", "tree", "build", "queue"], true);
+    foundry(d, &["sweep", "inventory", "queue", "report"], true);
+    let report = json(&d.join("report/sweep.json"));
+    let row = &report["objects"]["sample.o"];
+    assert_eq!(row["status"], "borrowed-rust-only", "{row}");
+    let group = d.join("report").join(row["directory"].as_str().unwrap());
+    let meta = json(&group.join("borrowed.json"));
+    assert_eq!(meta["configured"]["declarations"]["outside-fold-inline"], 1);
+    assert_eq!(meta["configured"]["declarations"]["primary"], 11);
+    assert_eq!(
+        meta["configured"]["modinfo"]["__UNIQUE_ID_modinfo_3"],
+        "sample.license=GPL"
+    );
+    assert!(!group.join("candidate.o").exists());
+    for (changed, why) in [
+        (
+            input.replace("0,2,4,6,", "0,2,5,6,"),
+            "ELF lookup table differs",
+        ),
+        (
+            input.replace("Example", "Changed"),
+            "unexpected ELF module record",
+        ),
+        (
+            input.replace(r#".asciz \"\""#, r#".asciz \"GPL\""#),
+            "ELF export class differs",
+        ),
+        (
+            input.replace("static inline int other", "int other"),
+            "unsupported header definition",
+        ),
+        (input.replace("*p++", "*++p"), "unrecognized operation"),
+        (
+            format!("{input}int skipped(void) {{ return 0; }}\n"),
+            "extra primary declaration",
+        ),
+    ] {
+        fs::write(&pre, changed).unwrap();
+        let failed = foundry(d, &["borrow", "bad", "build/sample.i"], false);
+        let error = String::from_utf8_lossy(&failed.stderr);
+        assert!(error.contains(why), "{error}");
         assert!(!d.join("bad").exists());
     }
 }

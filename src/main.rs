@@ -7,6 +7,7 @@ mod convert;
 mod inventory;
 mod lower;
 mod queue;
+mod stream;
 mod sweep;
 mod verify;
 
@@ -22,14 +23,15 @@ kernel-foundry changes OLD_REGISTRY.jsonl NEW_REGISTRY.jsonl
 kernel-foundry queue SOURCE_TREE KBUILD_OUTPUT NEW_QUEUE.json
 kernel-foundry sweep REGISTRY.jsonl QUEUE.json NEW_DIRECTORY
 kernel-foundry draft NEW_DIRECTORY UNIT.c|KBUILD.i [...]
-kernel-foundry borrow NEW_DIRECTORY TABLE_FOLD.c
+kernel-foundry borrow NEW_DIRECTORY TABLE_FOLD.c|KBUILD.i
 kernel-foundry convert NEW_DIRECTORY UNIT.c|KBUILD.i [...]
 kernel-foundry lower NEW_DIRECTORY UNIT.c|KBUILD.i [...]
 kernel-foundry verify CANDIDATE NEW_RECEIPT.json
 kernel-foundry verify-kbuild CANDIDATE QUEUE.json NEW_RECEIPT.json
 
 draft quarantines C2Rust output. convert reconstructs a checked no_std object
-from C2Rust; lower uses Clang alone. Supply trusted, self-contained C or
+from C2Rust; lower uses Clang alone. borrow on .i also requires its .o.
+Supply trusted, self-contained C or
 configured x86-64 preprocessor output. Set CLANG and C2RUST_TRANSPILE for
 custom tool locations. All candidates are research-only.";
 

@@ -14,15 +14,21 @@ kernel-foundry/
 │   ├── inventory.rs           Whole-tree JSONL records and dependency-aware diffs
 │   ├── queue.rs               Passive Kbuild/ELF index and configured reference checks
 │   ├── sweep.rs               Source-to-object coverage and bounded group trials
+│   ├── stream.rs              Metered one-declaration-at-a-time Clang AST reader
 │   ├── convert.rs             Clang inventory, exports, call closure, native rules and ELF checks
 │   ├── c2rust.rs              Draft audit, typed reconstruction and C ABI wrappers
 │   ├── lower.rs               Independent scalar AST lowering and prototype checks
 │   ├── borrow.rs              Read-only table walk to safe Rust slice transformation
+│   ├── borrow/
+│   │   ├── configured.rs      Full .i declaration ledger, export and module checks
+│   │   └── elf.rs             Match table bytes, symbols and relocations to the .o
 │   └── verify.rs              Isolated signature-driven comparisons and CPU receipts
 ├── tests/
 │   └── foundry.rs             Integration and rejection-path regressions
 ├── tools/
 │   ├── ram                    Single-worker tmpfs/zram and resource guard
+│   ├── pressure               Defer work under reclaim stalls or low headroom
+│   ├── check-folds            Serial tests and CRC replay from pinned Kbuild inputs
 │   ├── bootstrap              Pinned C2Rust build with private Clang dependencies
 │   ├── keep-toolchain         Preserve verified private frontend and licenses
 │   ├── refresh                Publish a hash-named local CLI build
@@ -87,5 +93,6 @@ kernel-foundry/
     ├── three-symbol-7.3.8/    Larger configured inputs, drafts, objects, logs and snapshots
     │   ├── survey/            Full sweep.json, coverage.jsonl.zst and group evidence
     │   └── folds/             CRC cores, library builds, manifests and both timing variants
+    ├── checked-folds.*/       Logs and any receipts produced by a retained-input replay
     └── checkpoints/           Dated backup of the owner brief before checkpoint notes
 ```

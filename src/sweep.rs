@@ -2,7 +2,7 @@
 //! Join two independent denominators: every upstream path and every observed
 //! Kbuild object. Attempt closed, preprocessed groups serially. One failure
 //! never makes the rest of the inventory invisible.
-use crate::{convert, inventory, parent, queue::Snapshot, sha, verify};
+use crate::{borrow, convert, inventory, parent, queue::Snapshot, sha, verify};
 use anyhow::{Context, Result, ensure};
 use rustix::fs::{CWD, RenameFlags, renameat_with};
 use serde_json::{Value, json};
@@ -19,11 +19,17 @@ fn strings(v: &Value) -> Result<impl Iterator<Item = &str>> {
     Ok(list.iter().filter_map(Value::as_str))
 }
 
-fn group(queue: &Snapshot, eligible: &BTreeSet<&str>, start: &str) -> Result<Vec<String>> {
+struct Group {
+    inputs: Vec<String>,
+    table_object: bool,
+}
+
+fn group(queue: &Snapshot, eligible: &BTreeSet<&str>, start: &str) -> Result<Group> {
     let objects = queue.objects()?;
     let mut pending = vec![start];
     let mut visited = BTreeSet::new();
     let mut inputs = vec![];
+    let mut table_object = false;
     while let Some(key) = pending.pop() {
         if !visited.insert(key) {
             continue;
@@ -40,15 +46,40 @@ fn group(queue: &Snapshot, eligible: &BTreeSet<&str>, start: &str) -> Result<Vec
         let names = strings(&rec["global_text"])?.collect();
         // Check configuration, original source, object and Kbuild records
         // before invoking a compiler, even for a subsequently rejected unit.
-        queue.reference(&path, &digest, &names)?;
+        let bytes = queue.reference(&path, &digest, &names)?;
+        if key == start {
+            table_object = borrow::is_table_object(&bytes);
+        }
         inputs.push(path.to_str().context("non-UTF8 input")?.to_owned());
         pending.extend(strings(&rec["depends_on"])?);
     }
-    Ok(inputs)
+    Ok(Group {
+        inputs,
+        table_object,
+    })
 }
 
-fn attempt(dir: &Path, inputs: &[String], queue: &Path) -> Result<Value> {
-    convert::run("convert", dir, inputs)?;
+fn attempt(dir: &Path, group: Group, queue: &Path) -> Result<Value> {
+    if let [one] = group.inputs.as_slice()
+        && group.table_object
+    {
+        let input = Path::new(one);
+        borrow::run(input, dir)?;
+        let bytes = fs::read(dir.join("borrowed.json"))?;
+        let meta: Value = serde_json::from_slice(&bytes)?;
+        let symbol = meta["name"].as_str().context("missing fold name")?;
+        let digest = meta["input_sha256"]
+            .as_str()
+            .context("missing fold digest")?;
+        let object = Snapshot::load(queue)?.reference(input, digest, &BTreeSet::from([symbol]))?;
+        ensure!(
+            sha(&object) == meta["configured"]["object_sha256"],
+            "fold reference changed"
+        );
+        return Ok(json!({"status":"borrowed-rust-only","symbols":[symbol],
+            "manifest_sha256":sha(&bytes),"open":meta["open"]}));
+    }
+    convert::run("convert", dir, &group.inputs)?;
     let manifest = fs::read(dir.join("candidate.json"))?;
     let meta: Value = serde_json::from_slice(&manifest)?;
     let mut checks = BTreeMap::new();
@@ -109,7 +140,7 @@ pub fn run(registry: &str, queue_path: &Path, dest: &Path) -> Result<()> {
         let dir = stage.path().join(&subdir);
         let mut result = match group(&queue, &eligible, key) {
             Err(e) => json!({"status":"prerequisite-blocked","reason":format!("{e:#}")}),
-            Ok(inputs) => match attempt(&dir, &inputs, queue_path) {
+            Ok(group) => match attempt(&dir, group, queue_path) {
                 Err(e) => json!({"status":"conversion-blocked","reason":format!("{e:#}")}),
                 Ok(mut evidence) => {
                     evidence["directory"] = json!(subdir);

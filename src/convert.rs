@@ -59,9 +59,8 @@ fn command(cmd: &mut Command) -> Result<String> {
     Ok(String::from_utf8(out.stdout)?)
 }
 
-pub(crate) fn ast(path: &Path) -> Result<Node> {
-    const MAX: u64 = 96 * 1024 * 1024;
-    let mut child = Command::new(clang())
+pub(crate) fn clang_ast(path: &Path) -> Result<std::process::Child> {
+    Ok(Command::new(clang())
         .args([
             "--target=x86_64-unknown-linux-gnu",
             "-nostdinc",
@@ -75,7 +74,12 @@ pub(crate) fn ast(path: &Path) -> Result<Node> {
         ])
         .arg(path)
         .stdout(Stdio::piped())
-        .spawn()?;
+        .spawn()?)
+}
+
+pub(crate) fn ast(path: &Path) -> Result<Node> {
+    const MAX: u64 = 96 * 1024 * 1024;
+    let mut child = clang_ast(path)?;
     let mut bytes = vec![];
     let read = child
         .stdout
@@ -89,7 +93,7 @@ pub(crate) fn ast(path: &Path) -> Result<Node> {
     Ok(serde_json::from_slice(&bytes)?)
 }
 
-fn source_range<'a>(src: &'a str, n: &Node) -> Result<&'a str> {
+pub(crate) fn source_range<'a>(src: &'a str, n: &Node) -> Result<&'a str> {
     let begin = n["range"]["begin"]["offset"]
         .as_u64()
         .context("missing range start")? as usize;
@@ -101,7 +105,7 @@ fn source_range<'a>(src: &'a str, n: &Node) -> Result<&'a str> {
 
 // The preprocessor expands EXPORT_SYMBOL into an address variable and file
 // scope assembly. Accept the exact metadata spelling, never arbitrary asm.
-fn export(src: &str, n: &Node, definitions: &[&Node]) -> Result<(String, String)> {
+pub(crate) fn export(src: &str, n: &Node, definitions: &[&Node]) -> Result<(String, String)> {
     let offset = n["loc"]["offset"]
         .as_u64()
         .context("missing metadata location")? as usize;

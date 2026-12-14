@@ -6,6 +6,7 @@ toolchain=$root/out/toolchain
 [[ -x $toolchain/bin/kernel-foundry ]] || { echo "run tools/ram tools/bootstrap first" >&2; exit 1; }
 app=$toolchain/bin/kernel-foundry
 if [[ -x $root/out/bin/kernel-foundry ]]; then app=$root/out/bin/kernel-foundry; fi
+case "${1:-}" in --help|-h) ;; *) "$root/tools/pressure" ;; esac
 export C2RUST_TRANSPILE="$toolchain/bin/c2rust-transpile"
 export LD_LIBRARY_PATH="$toolchain/lib"
 export TMPDIR=/tmp/opencode
