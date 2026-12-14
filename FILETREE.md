@@ -1,0 +1,91 @@
+# Kernel Foundry file tree
+
+```text
+kernel-foundry/
+├── .gitignore                 Cargo targets and local artifacts
+├── Cargo.toml                 Rust CLI dependencies and build profiles
+├── Cargo.lock                 Dependency version and checksum lock
+├── LICENSE                    GPL-2.0 license
+├── README.md                  Usage, results, provenance and limitations
+├── SESSION.md                 Build stage, verification and exact resume point
+├── FILETREE.md                Project map
+├── src/
+│   ├── main.rs                CLI dispatch, pinned HTTPS fetch and hashes
+│   ├── inventory.rs           Whole-tree JSONL records and dependency-aware diffs
+│   ├── queue.rs               Passive Kbuild/ELF index and configured reference checks
+│   ├── sweep.rs               Source-to-object coverage and bounded group trials
+│   ├── convert.rs             Clang inventory, exports, call closure, native rules and ELF checks
+│   ├── c2rust.rs              Draft audit, typed reconstruction and C ABI wrappers
+│   ├── lower.rs               Independent scalar AST lowering and prototype checks
+│   ├── borrow.rs              Read-only table walk to safe Rust slice transformation
+│   └── verify.rs              Isolated signature-driven comparisons and CPU receipts
+├── tests/
+│   └── foundry.rs             Integration and rejection-path regressions
+├── tools/
+│   ├── ram                    Single-worker tmpfs/zram and resource guard
+│   ├── bootstrap              Pinned C2Rust build with private Clang dependencies
+│   ├── keep-toolchain         Preserve verified private frontend and licenses
+│   ├── refresh                Publish a hash-named local CLI build
+│   ├── foundry                Run the active CLI in a capped user scope
+│   └── replay                 RAM-first stage sequence and local receipt export
+├── lab/
+│   ├── linux                  Linux 7.3.8 configuration, build and experiment stages
+│   ├── Kbuild                 Math object replacement and common initcall overlay
+│   ├── Kbuild.x86             Exclude original x86 misc.o in candidate only
+│   ├── exports.c              Kernel export metadata for the math symbols
+│   ├── probe.c                Identical reference/candidate in-kernel oracle
+│   ├── vectors.py             Strict extraction of 30 upstream math test vectors
+│   ├── init.rs                Diskless Rust PID 1 and reboot
+│   ├── boot                   Isolated kvmtool boot and console verification
+│   ├── stability              Hash-checked image rebuild and repeat boot runs
+│   ├── compare.c              Three-method Kbuild oracle and paired CPU harness
+│   ├── verify.py              Live linkage, receipt verification and migration records
+│   ├── folds.py               Pinned CRC extraction and isolated comparison orchestration
+│   ├── fold_probe.rs          Test-only C calls, polynomial oracle and direct timers
+│   └── archive.py             Offline check of committed evidence
+├── evidence/7.3.8/
+│   ├── inventory.json         Whole-tree summary, registry and config hashes
+│   ├── migration.json         Per-method source, ABI, result, link and guest records
+│   ├── candidate/
+│   │   ├── candidate.rs       Exact generated three-function Rust source
+│   │   └── candidate.json     Compiler flags, draft audits and implementation identities
+│   ├── reference.members      Original math and x86 archive members
+│   ├── candidate.members      Candidate math and x86 archive members
+│   ├── reference.sha256       Reference stage input identities
+│   ├── parity.sha256          Benchmark and candidate gate identities
+│   ├── reference.boot.sha256  Original kernel and VM identities
+│   ├── candidate.boot.sha256  Candidate kernel and VM identities
+│   ├── reference.log.gz       Original guest console bytes
+│   ├── candidate.log.gz       Replacement guest console bytes
+│   ├── repeat-reference-{2,3}.log.gz  Two additional reference serial logs
+│   ├── repeat-candidate-{2,3}.log.gz  Two additional candidate serial logs
+│   ├── stability.json         Boot hashes, diagnostics and success markers
+│   ├── vectors.json           KUnit source hashes and counts
+│   ├── configured.json        Generated comparator vs Kbuild objects
+│   ├── isolated.json          Generated comparator vs GCC -O2
+│   ├── pairs.json             Larger oracle case count and raw timing pairs
+│   ├── digit-loop/isolated.json  Failed initial square-root timing
+│   ├── num-baseline.json      Failed initial digit-loop timing
+│   ├── extended.json          Mixed BCD/num_digits independent trial
+│   ├── trial-bcd-kbuild.json  Held BCD timing against actual objects
+│   ├── survey/
+│   │   ├── summary.json       Coverage totals, all 13 dispositions and full-report hash
+│   │   └── group-00001/
+│   │       ├── configured.json   BCD Kbuild sweep trial
+│   │       └── independent.json  BCD GCC sweep trial
+│   └── folds/{crc16,crc7}/    Same files for each independent library experiment
+│       ├── receipt.json       Early trampoline-based timing and oracle results
+│       ├── direct.json        Direct-call comparison and benchmark distributions
+│       ├── direct-manifest.json  Rlib identity for direct calls before path remap
+│       └── rust/
+│           ├── borrowed.rs    Safe reconstructed slice library source
+│           └── borrowed.json  Initial draft audit, artifact hashes and open gates
+└── out/                       Ignored local deliverables; never needed for offline archive check
+    ├── toolchain/             Bootstrap executables, libclang-cpp, license texts, SHA256SUMS
+    ├── bin/                   Versioned CLI builds and kernel-foundry symlink
+    ├── linux-7.3.8/           Initial two-symbol evidence and registry.jsonl.zst
+    ├── three-symbol-7.3.8/    Larger configured inputs, drafts, objects, logs and snapshots
+    │   ├── survey/            Full sweep.json, coverage.jsonl.zst and group evidence
+    │   └── folds/             CRC cores, library builds, manifests and both timing variants
+    └── checkpoints/           Dated backup of the owner brief before checkpoint notes
+```

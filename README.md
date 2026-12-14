@@ -1,0 +1,169 @@
+# Rustoration Kernel Foundry
+
+Research CLI for incremental Linux-to-Rust migration. It inventories a source
+tree, joins it to one configured Kbuild output, stages C2Rust drafts, constructs
+checked Rust implementations, and measures them against the original objects.
+It has **not** converted a complete kernel. There is no host installation or
+promotion step.
+
+## What ran
+
+Upstream Linux **7.3.8**, x86-64 LP64, a small uniprocessor configuration.
+The baseline and candidate use the same initramfs, config and test probe.
+Three complete C translation units were excluded from the candidate archives.
+The linked Rust instructions, lookup table relocations, C interfaces and
+export classes were checked. Each image passed three 192 MiB, one-vCPU,
+diskless/networkless KVM boots, through the initcall, Rust PID 1 and reboot.
+
+| Function | Method | Kbuild C / Rust text bytes | Rust/C median | Upper bound |
+|---|---|---:|---:|---:|
+| `int_pow` | Checked C2Rust loop, wrapping multiplies | 35 / 48 | 0.8213 | 0.8250 |
+| `int_sqrt` | Exact-body rule, `u64::isqrt` | 54 / 594 | 0.1392 | 0.1415 |
+| `num_digits` | Exact-body rule, `wrapping_abs` and `ilog10` | 38 / 89 | 0.2416 | 0.2429 |
+
+Each matched **1,262,673** original-object and independent-oracle cases.
+Each guest also checked 65,536 inputs per function and all 30 table entries
+from two upstream KUnit source files (the harness extracts the vectors; it
+does not run the full KUnit framework). `num_digits(INT_MIN)` returns **2**
+in this Kbuild, owing to signed wrapping. The candidate preserves it.
+
+These are host **thread CPU time** ratios for the specific paired workloads
+in `lab/compare.c`, not system-wide speedups. Each method has 21 alternating
+pairs after warm-up. The 15th smallest ratio is the one-sided upper bound
+on the paired median (nominal 96.08% under independent pairs). A ratio above
+1 blocks that method. The separate generated comparator also ran 65,536
+inputs per public function against both the actual Kbuild objects and a
+fresh GCC `-O2` build. The first translated square-root loop failed that
+second baseline. The BCD pair matched on behavior but did not consistently
+meet timing; the entire unit is held. Small-function timings are sensitive
+to layout. Faster execution also cost space, including a 512-byte `isqrt`
+table. No memory, full-OS, endurance or all-input parity claim follows.
+
+The **borrowed-slice experiment** explicitly built `crc16.o` and `crc7.o`;
+these objects were not enabled in the guest. The source and Kbuild text of
+each table and function were matched. C2Rust emitted a mutable global table
+and a raw pointer walk for each. `borrow` checks the recurrence, all table
+values, and XOR linearity, then builds an immutable, four-table implementation
+over `&[u8]`. It trades read-only data (4× the initial table) for throughput.
+No raw-pointer ABI adapter is generated for arbitrary callers.
+
+| Rust-only library | C / Rust / bitwise oracle matches | Upper ratio, 1–32 B | Upper ratio, 1–4 KiB |
+|---|---:|---:|---:|
+| `crc16` | 16,908,288 | 0.5822 | 0.3526 |
+| `crc7_be` | 131,328 | 0.8305 | 0.3393 |
+
+The direct-call receipts include every initial state with the empty slice and
+all single bytes, lengths 0–4096, varied offsets and 65,536 streaming splits
+per algorithm. Earlier results using an extra C-call trampoline are retained
+separately. The generated bodies forbid unsafe code. Test-only FFI still
+exists in the harness. Linux callers, ownership, aliasing, metadata and guest
+integration for these two remain unverified.
+
+## Check or reproduce
+
+```sh
+# Reads committed evidence only; no compilation or VM.
+python3 -B lab/archive.py
+
+# This machine already has the private frontend under out/toolchain.
+tools/foundry --help
+tools/ram tools/refresh
+tools/ram cargo test --locked -- --test-threads=1
+tools/ram cargo clippy --locked --all-targets -- -D warnings
+```
+
+For a fresh checkout, `tools/ram tools/bootstrap` builds the pinned C2Rust
+frontend before `tools/refresh`. The bootstrap targets Arch-compatible
+LLVM **23.1.7** on x86-64; the pinned conda-forge Clang headers and libraries
+stay private. The C2Rust pin is `2002a713728aba173a1d2f6ab5ff2eecc6b4314c`
+(Immunant/Galois, BSD-3-Clause). Its drafts are untrusted intermediates;
+this project changes how they are checked and reconstructed, not the upstream
+C2Rust binary. `out/toolchain/licenses` retains its and LLVM's license texts.
+Linux-derived examples and this project are GPL-2.0-only; see `LICENSE`.
+
+`tools/ram tools/replay` is the networked lab recipe. It fetches the pinned
+Linux archive (SHA-256 `92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec`)
+and kvmtool (`9d878d91b34fd091339ef2b3f5166ead6dd93593`), builds the baseline,
+converts the three units, gates the candidate, boots both, repeats the boots,
+then runs the isolated folds and a bounded sweep. Receipts go under a fresh
+`out/replay.*`. The individual stages ran in a staged RAM workspace. A clean
+one-command bootstrap plus replay from an empty checkout is still to verify.
+
+Requirements include a user systemd manager with cgroup v2, `/tmp/opencode`
+on tmpfs, zram-only swap, `/dev/kvm`, a working Linux/Kbuild and kvmtool
+build environment, Cargo/rustc/rustfmt, Clang, GNU binutils, Python 3,
+Bubblewrap with user namespaces, Git, CMake, curl, bsdtar, xz and zstd.
+The launcher checks memory pressure, free RAM, tmpfs capacity and inodes.
+It uses one job, `nice 15`, an 80% single-core quota, a 4 GiB memory ceiling
+and a 256 MiB swap limit. It neither reconfigures zram nor forces swapping.
+The smaller direct CLI scope is capped at 1 GiB. Large configs need a
+different, independently budgeted run. No GPU is required.
+
+## Use a different source tree
+
+Use trusted inputs and an isolated, consistently configured x86-64 build.
+The tool does not execute saved `.cmd` commands. Compiler invocations still
+require trusted toolchains and build trees. Run `make ... path/to/unit.i
+path/to/unit.o` with the actual Kbuild configuration for the units of interest.
+Keep that tree and the build output unchanged for the duration of a sweep.
+For example, with `SRC` and `BUILD` set to absolute paths and outputs outside
+both trees:
+
+```sh
+tools/foundry inventory "$SRC" upstream.jsonl "$BUILD/.config"
+tools/foundry queue "$SRC" "$BUILD" queue.json
+tools/foundry sweep upstream.jsonl queue.json research-1
+
+# Or work on explicitly selected closed units.
+tools/foundry draft quarantine "$BUILD/lib/math/int_pow.i"
+tools/foundry convert trial "$BUILD/lib/math/int_pow.i"
+tools/foundry verify trial gcc.json
+tools/foundry verify-kbuild trial queue.json exact.json
+
+# Compare two inventories without replacing prior Rust work.
+tools/foundry changes upstream.jsonl next.jsonl
+```
+
+Use new output names. Keep the same working directory for any relative inputs.
+`lower` is the independent Clang-only backend. `borrow` accepts a self-contained
+byte-fold core with explicit LP64 typedefs, one static constant table and one
+function; see `lab/folds.py`. It emits a Rust library, not a scalar candidate.
+
+`coverage.jsonl` accounts for every inventory path. `sweep.json` lists
+dispositions for every object, including missing inputs and unresolvable
+dependencies. A successful sweep means the report was written. It can and
+should report blocked conversions. Check each per-group receipt. Groups can
+overlap and must not be concatenated into a kernel. The snapshot and receipts
+bind exact inputs, command records, object hashes, config and manifest;
+these checks detect drift, not forgery or stale files predating the snapshot.
+After changes, regenerate Kbuild outputs and take a new snapshot.
+
+## Coverage and limits
+
+The reference inventory contains **96,108 entries**, including 37,384 C
+files. The later survey includes 709 `.o.cmd` records, including tools,
+overlays, unlinked objects and the two extra CRC targets. Of **13** groups
+with preprocessed input, three passed both public-ABI samples, one failed
+timing, seven failed conversion and two lacked eligible prerequisites.
+Another 589 C records need `.i` output. The inventory includes 36,768 C
+paths unobserved by this queue. ELF symbols do not count inlines, inactive
+branches, macros or all indirect calls. The survey is not a kernel-wide
+function count or completion percentage.
+
+The main backend accepts a closed integer subset. It checks definition
+coverage, typed direct calls, unsupported linkage, missing exports, mutable
+data, recursion, unresolved references, unwanted unwind sections and a set
+of vector registers. It rejects a whole unit on an unsupported construct.
+The Linux export split and two native math rules are narrowly matched.
+The AST stream cap is 96 MiB per unit. Kbuild's GCC-specific headers also
+produce Clang diagnostics. The independent comparator cannot deduce all C
+input preconditions or prove absence of undefined behavior. VM serial logs
+include firmware/IRQ diagnostics; the initial reference boot also fell back
+after TSC/APIC timer calibration failures. Neither repeat reference boot nor
+any candidate boot reproduced that fallback.
+
+Start with [the migration record](evidence/7.3.8/migration.json),
+[six boot receipts](evidence/7.3.8/stability.json) and
+[the survey](evidence/7.3.8/survey/summary.json). Larger local artifacts
+are described in [FILETREE.md](FILETREE.md). See [SESSION.md](SESSION.md)
+for the exact resume point.
