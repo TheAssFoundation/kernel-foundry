@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-only
+# End-to-end lab on a new tree. Keep a small immutable receipt directory.
+set -euo pipefail
+: "${C2RUST_TRANSPILE:?bootstrap the toolchain or set C2RUST_TRANSPILE}"
+[[ -r /dev/kvm && -w /dev/kvm ]] || { echo "KVM access required" >&2; exit 1; }
+cargo build --locked -j1
+cd "${FOUNDRY_WORK:?use tools/ram}"
+src/lab/linux prepare
+src/lab/linux reference | tee reference.txt
+target/debug/kernel-foundry convert candidate build/lib/math/int_pow.i build/lib/math/int_sqrt.i \
+    2>conversion.log || { cat conversion.log >&2; exit 1; }
+cat conversion.log >&2
+src/lab/linux compare | tee compare-result.txt
+src/lab/linux candidate | tee guest-result.txt
+dest=$(mktemp -d "${FOUNDRY_ROOT:?}/out/replay.XXXXXXXX")
+cp -r candidate reference.{txt,log,sha256,members} candidate.{log,members} \
+    guest-result.txt compare-result.txt inventory.json build/.config conversion.log \
+    isolated.json pairs.json parity.sha256 "$dest/"
+zstd -q -T1 registry.jsonl -o "$dest/registry.jsonl.zst"
+echo "Research results: $dest"

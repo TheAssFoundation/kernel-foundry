@@ -29,7 +29,8 @@ fn integer(ty: &str) -> Result<&'static str> {
     Ok(
         match ty.trim().strip_prefix("const ").unwrap_or(ty.trim()) {
             "unsigned char" => "u8",
-            "signed char" | "char" => "i8",
+            // Kbuild may set -funsigned-char; a .i file alone cannot prove which.
+            "signed char" => "i8",
             "unsigned short" => "u16",
             "short" => "i16",
             "unsigned int" => "u32",

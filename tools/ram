@@ -18,7 +18,7 @@ available=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
     { echo "insufficient headroom for 4 GiB research scope" >&2; exit 1; }
 awk '$1=="full" {split($3,a,"="); if(a[2]+0 >= 2) exit 1}' /proc/pressure/memory ||
     { echo "sustained memory pressure: defer this run" >&2; exit 1; }
-exec 9>"$base/kernel-foundry-$(id -u).lock"
+exec 9<"$root/tools/ram"
 flock -n 9 || { echo "another Foundry RAM job owns the slot" >&2; exit 1; }
 work=$(mktemp -d "$base/foundry.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
@@ -29,7 +29,7 @@ systemd-run --user --quiet --scope -p MemoryHigh=3G -p MemoryMax=4G \
     nice -n 15 env -i PATH=/usr/bin:/bin LANG=C HOME="$work" TMPDIR="$work" \
     XDG_CACHE_HOME="$work/cache" XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data" \
     XDG_STATE_HOME="$work/state" CARGO_HOME="$work/cargo" CARGO_TARGET_DIR="$work/target" \
-    CARGO_BUILD_JOBS=1 RAYON_NUM_THREADS=1 MAKEFLAGS=-j1 FOUNDRY_WORK="$work" \
+    CARGO_BUILD_JOBS=1 RAYON_NUM_THREADS=1 MAKEFLAGS=-j1 FOUNDRY_WORK="$work" FOUNDRY_ROOT="$root" \
     bash -eu -o pipefail -c '
     cg=/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)
     [[ $(cat "$cg/memory.max") == 4294967296 && $(cat "$cg/cpu.max") == "80000 100000" ]]
@@ -38,5 +38,9 @@ systemd-run --user --quiet --scope -p MemoryHigh=3G -p MemoryMax=4G \
     cd "$HOME/src"
     cp -r -- "$1"/{Cargo.toml,Cargo.lock,src,lab,tools,tests} .
     shift
+    if [[ -x "$FOUNDRY_ROOT/out/toolchain/bin/c2rust-transpile" ]]; then
+        export C2RUST_TRANSPILE="$FOUNDRY_ROOT/out/toolchain/bin/c2rust-transpile"
+        export LD_LIBRARY_PATH="$FOUNDRY_ROOT/out/toolchain/lib"
+    fi
     "$@"
     ' ram "$root" "$@"

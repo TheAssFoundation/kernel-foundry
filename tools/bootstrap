@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Private Clang tools matching Arch's LLVM. Nothing is installed system-wide.
+set -euo pipefail
+[[ $(llvm-config --version) == 23.1.7 && $(uname -m) == x86_64 ]] ||
+    { echo "this bootstrap needs system LLVM 23.1.7 on x86-64" >&2; exit 1; }
+[[ ! -e ${FOUNDRY_ROOT:?}/out/toolchain ]] || { echo "toolchain already exists" >&2; exit 1; }
+cargo build --locked -j1
+cd "${FOUNDRY_WORK:?use tools/ram}"
+mkdir clang23
+while read -r name hash; do
+    file=$name.conda
+    target/debug/kernel-foundry fetch "https://conda.anaconda.org/conda-forge/linux-64/$file" "$hash" "$file"
+    if [[ $name == clangdev-* ]]; then
+        bsdtar -xOf "$file" "pkg-$name.tar.zst" | bsdtar -xf - -C clang23 include/clang include/clang-c
+    else
+        bsdtar -xOf "$file" "pkg-$name.tar.zst" | bsdtar -xf - -C clang23
+    fi
+done <<'PINS'
+libclang-cpp23.1-23.1.7-default_h4751824_0 9b718f199dd974eb161ddb821f60ccc16a53aca074a8789361b51dcfa676fa21
+libclang13-23.1.7-default_h599d93d_0 81c2516061076ce9e799ed903422310dae4553219d7aea1ea227fcc40c92b5f8
+libclang-23.1.7-default_h0bc49ea_0 0c55f398a3b37115540e0d0e08441deb0b1689ed4ec977504f8a8ecff0ec358c
+libclang-cpp-23.1.7-default_h599d93d_0 524064af2643cfd32773d49bb1143280e390459879d33a9d1388c4afc7e8767d
+clang-23-23.1.7-default_h599d93d_0 b021ec643de724dd8ba03bd75c66e5c828fb7679f0fcce939edaf0fef3855673
+clangdev-23.1.7-default_h00386cf_0 57306a461e1bf6fc1bc49694466d45fac4233859499706be41091f693df86cd4
+PINS
+git init -q c2rust
+pin=2002a713728aba173a1d2f6ab5ff2eecc6b4314c
+git -C c2rust fetch -q --depth=1 https://github.com/immunant/c2rust.git "$pin"
+git -C c2rust checkout -q --detach "$pin"
+export CARGO_TARGET_DIR=$PWD/c2-target CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0
+export CMAKE_BUILD_PARALLEL_LEVEL=1 CMAKE_LLVM_DIR=/usr/lib/cmake/llvm
+export LLVM_LIB_DIR=$PWD/clang23/lib LIBCLANG_PATH=$PWD/clang23/lib LD_LIBRARY_PATH=$PWD/clang23/lib
+export CLANG_PATH=$PWD/clang23/bin/clang-23 LLVM_CONFIG_PATH=/usr/bin/llvm-config
+export CXX=$PWD/clang23/bin/clang++-23 CXXFLAGS="-I$PWD/clang23/include -g0"
+export BINDGEN_EXTRA_CLANG_ARGS="-resource-dir=$PWD/clang23/lib/clang/23"
+cargo build --locked -j1 --config 'profile.dev.package."*".opt-level=0' \
+    --manifest-path c2rust/Cargo.toml -p c2rust --bin c2rust-transpile
+src/tools/keep-toolchain

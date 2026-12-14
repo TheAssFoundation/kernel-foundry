@@ -1,0 +1,179 @@
+// SPDX-License-Identifier: GPL-2.0-only
+use serde_json::Value;
+use std::{
+    fs,
+    os::unix::fs::symlink,
+    path::Path,
+    process::{Command, Output},
+};
+
+fn foundry(dir: &Path, args: &[&str], ok: bool) -> Output {
+    let out = Command::new(env!("CARGO_BIN_EXE_kernel-foundry"))
+        .current_dir(dir)
+        .args(args)
+        .output()
+        .unwrap();
+    assert_eq!(
+        out.status.success(),
+        ok,
+        "{args:?}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    out
+}
+
+fn json(path: &Path) -> Value {
+    serde_json::from_slice(&fs::read(path).unwrap()).unwrap()
+}
+
+#[test]
+fn tracks_files_outside_config_and_invalidates_transitive_users() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path();
+    let root = dir.join("kernel");
+    fs::create_dir(&root).unwrap();
+    fs::write(root.join("a.h"), "#define BITS 32\n").unwrap();
+    fs::write(root.join("b.h"), "#include \"a.h\"\n").unwrap();
+    fs::write(root.join("unit.c"), "#include \"b.h\"\n").unwrap();
+    fs::write(root.join("unrecognized.in"), [0, 255, 42]).unwrap();
+    symlink("..", root.join("up")).unwrap();
+    let output = foundry(dir, &["inventory", "kernel", "first"], true);
+    let summary: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(summary["files"], 5);
+    assert_eq!(summary["languages"]["symlink"], 1);
+    foundry(dir, &["inventory", "kernel", "kernel/unsafe"], false);
+    fs::write(root.join("a.h"), "#define BITS 64\n").unwrap();
+    foundry(dir, &["inventory", "kernel", "second"], true);
+    let output = foundry(dir, &["changes", "first", "second"], true);
+    let diff: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(diff["changed"], serde_json::json!(["a.h"]));
+    assert_eq!(
+        diff["possibly_affected"],
+        serde_json::json!(["a.h", "b.h", "unit.c"])
+    );
+    let stale = fs::read_to_string(dir.join("second"))
+        .unwrap()
+        .replace("unit.c", "else.c");
+    fs::write(dir.join("edited"), stale).unwrap();
+    foundry(dir, &["changes", "first", "edited"], false);
+}
+
+#[test]
+fn reconstructed_static_calls_keep_wrapping_and_abi() {
+    let tmp = tempfile::tempdir().unwrap();
+    let d = tmp.path();
+    let c = "static unsigned mix(unsigned a){return a*31u+7u;}\nunsigned join(unsigned a,unsigned b){return mix(a)^mix(b);}";
+    fs::write(d.join("f.c"), c).unwrap();
+    foundry(d, &["convert", "out", "f.c"], true);
+    let manifest = json(&d.join("out/candidate.json"));
+    assert_eq!(
+        manifest["units"][0]["functions"][1]["calls"],
+        serde_json::json!(["mix", "mix"])
+    );
+    assert_eq!(manifest["abi_symbols"], serde_json::json!(["join"]));
+    assert_eq!(manifest["promotable"], false);
+    let src = fs::read_to_string(d.join("out/candidate.rs")).unwrap();
+    assert!(src.contains("forbid(unsafe_code)") && !src.contains("unsafe fn"));
+    // Check a known independent vector including unsigned wraparound.
+    fs::write(d.join("test.c"),"extern unsigned join(unsigned,unsigned);\nint main(void){return join(~0u,0u)!=0xffffffefu;}").unwrap();
+    assert!(
+        Command::new("gcc")
+            .current_dir(d)
+            .args(["-no-pie", "test.c", "out/candidate.o", "-o", "test"])
+            .status()
+            .unwrap()
+            .success()
+    );
+    assert!(Command::new(d.join("test")).status().unwrap().success());
+    foundry(d, &["convert", "out", "f.c"], false);
+    fs::write(
+        d.join("f.c"),
+        "unsigned join(unsigned a,unsigned b){return 0;}",
+    )
+    .unwrap();
+    let err = foundry(d, &["verify", "out", "receipt"], false);
+    assert!(String::from_utf8_lossy(&err.stderr).contains("input changed"));
+    assert!(!d.join("receipt").exists());
+}
+
+#[test]
+fn no_foreign_fallback_or_partial_output() {
+    let tmp = tempfile::tempdir().unwrap();
+    let d = tmp.path();
+    fs::write(d.join("good.c"), "unsigned ok(unsigned i){return i+1u;}").unwrap();
+    for rejected in [
+        "extern unsigned foreign(unsigned); unsigned run(unsigned x){return foreign(x);}",
+        "unsigned run(unsigned x){return x?run(x-1):0;}",
+        "unsigned run(volatile unsigned *p){return *p;}",
+        "unsigned global; unsigned run(unsigned x){return global+x;}",
+        "unsigned run(unsigned x){static unsigned n; return n+=x;}",
+        "unsigned run(unsigned x){asm volatile(\"\" : \"+r\" (x)); return x;}",
+        "unsigned run(unsigned x){return x;} unsigned lost(unsigned *x){return *x;}",
+    ] {
+        fs::write(d.join("bad.c"), rejected).unwrap();
+        foundry(d, &["convert", "out", "good.c", "bad.c"], false);
+        assert!(!d.join("out").exists());
+    }
+}
+
+#[test]
+fn pointers_are_audited_without_publishing_a_kernel_object() {
+    let tmp = tempfile::tempdir().unwrap();
+    let d = tmp.path();
+    fs::write(
+        d.join("ptr.c"),
+        "unsigned read_byte(const unsigned char *p){return *p;}",
+    )
+    .unwrap();
+    foundry(d, &["draft", "quarantine", "ptr.c"], true);
+    let meta = json(&d.join("quarantine/draft.json"));
+    assert_eq!(meta["units"][0]["translation"]["raw_pointers"], 1);
+    assert_eq!(meta["units"][0]["translation"]["dereferences"], 1);
+    assert!(!d.join("quarantine/candidate.o").exists());
+}
+
+#[test]
+fn dependency_queue_never_executes_kbuild_records() {
+    let tmp = tempfile::tempdir().unwrap();
+    let d = tmp.path();
+    let build = d.join("build");
+    fs::create_dir(&build).unwrap();
+    fs::write(build.join(".config"), "CONFIG_64BIT=y").unwrap();
+    for (name, body) in [
+        ("leaf", "unsigned leaf(unsigned x){return x;}"),
+        (
+            "caller",
+            "extern unsigned leaf(unsigned); unsigned caller(unsigned n){return leaf(n);}",
+        ),
+    ] {
+        let src = d.join(format!("{name}.c"));
+        fs::write(&src, body).unwrap();
+        assert!(
+            Command::new("gcc")
+                .current_dir(&build)
+                .arg("-c")
+                .arg(&src)
+                .status()
+                .unwrap()
+                .success()
+        );
+        fs::write(
+            build.join(format!(".{name}.o.cmd")),
+            format!(
+                "savedcmd_{name}.o := touch MUST_NOT_EXIST\nsource_{name}.o := {}\n",
+                src.display()
+            ),
+        )
+        .unwrap();
+    }
+    fs::write(build.join(".missing.o.cmd"), "").unwrap();
+    foundry(d, &["queue", ".", "build", "queue.json"], true);
+    let q = json(&d.join("queue.json"));
+    assert_eq!(q["leaf_order"], serde_json::json!(["leaf.o"]));
+    assert_eq!(
+        q["objects"]["caller.o"]["depends_on"],
+        serde_json::json!(["leaf.o"])
+    );
+    assert_eq!(q["objects"]["missing.o"]["status"], "missing-object");
+    assert!(!build.join("MUST_NOT_EXIST").exists());
+}
