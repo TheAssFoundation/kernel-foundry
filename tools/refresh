@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Rebuild Foundry without discarding earlier executables or rebuilding Clang.
+set -euo pipefail
+root=${FOUNDRY_ROOT:?run tools/ram tools/refresh}
+[[ -x ${C2RUST_TRANSPILE:?bootstrap first} ]]
+dest=$root/out/bin
+mkdir -p "$dest"
+cargo build --locked -j1
+binary=${CARGO_TARGET_DIR:?}/debug/kernel-foundry
+hash=$(sha256sum "$binary" | cut -d' ' -f1)
+stage=$(mktemp -d "$dest/.refresh.XXXXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+install -m755 "$binary" "$stage/$hash"
+cmp "$binary" "$stage/$hash"
+"$stage/$hash" --help
+mv -T --no-clobber "$stage/$hash" "$dest/$hash"
+cmp "$binary" "$dest/$hash"
+[[ ! -e $dest/kernel-foundry || -L $dest/kernel-foundry ]]
+ln -s "$hash" "$stage/current"
+mv -T "$stage/current" "$dest/kernel-foundry"
+echo "Active local build: $hash"

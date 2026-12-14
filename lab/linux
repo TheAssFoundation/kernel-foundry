@@ -98,5 +98,11 @@ folds)
     k lib/crc/{crc16,crc7}.{i,o}
     python3 -B src/lab/folds.py
     ;;
-*) echo "usage: lab/linux prepare|reference|compare|candidate|folds" >&2; exit 2 ;;
+survey)
+    k lib/math/{div64,int_log,gcd,reciprocal_div,lcm}.i lib/{bcd,bsearch,clz_ctz}.i
+    target/debug/kernel-foundry queue "$src" build survey-queue.json
+    target/debug/kernel-foundry sweep registry.jsonl survey-queue.json survey \
+        2> >(tee sweep.err >&2) | tee sweep.log
+    ;;
+*) echo "usage: lab/linux prepare|reference|compare|candidate|folds|survey" >&2; exit 2 ;;
 esac

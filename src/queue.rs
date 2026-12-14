@@ -231,6 +231,29 @@ pub struct Snapshot {
 }
 
 impl Snapshot {
+    pub fn objects(&self) -> Result<&serde_json::Map<String, serde_json::Value>> {
+        self.data["objects"]
+            .as_object()
+            .context("missing queue records")
+    }
+
+    pub fn input(&self, key: &str) -> Result<PathBuf> {
+        let rel = Path::new(key);
+        ensure!(
+            rel.extension().is_some_and(|e| e == "o")
+                && rel
+                    .components()
+                    .all(|c| matches!(c, std::path::Component::Normal(_))),
+            "invalid queue key"
+        );
+        let path = self.build.join(rel.with_extension("i"));
+        ensure!(
+            path.canonicalize()? == path,
+            "unresolved or aliased .i input"
+        );
+        Ok(path)
+    }
+
     pub fn load(path: &Path) -> Result<Self> {
         let bytes = fs::read(path)?;
         let data: serde_json::Value = serde_json::from_slice(&bytes)?;

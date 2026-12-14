@@ -1,0 +1,162 @@
+{
+  "coverage_sha256": "5723b1a9ca346e4db0043ff8bede1f8d40d3235cf4314866f9a0639c5507b8ef",
+  "inventory_sha256": "2ca57afba64d705e064fdec22fd5dbb0c901dbcac0eba708447f56f37e214e87",
+  "promotable": false,
+  "schema": 1,
+  "scope": "Each group is independent. ELF hints can miss calls. Sampled public ABI is not approval, private coverage, full link or runtime evidence.",
+  "snapshot": {
+    "config_sha256": "eeb5226ccb6a9710782f19fc101f9569629da1ca82d2fb32907de3f983a2a507",
+    "queue_sha256": "236e93ed3efe41ace04c848032cb254fb1ba473f0b9e250a5e025d411fa4d856"
+  },
+  "summary": {
+    "dispositions": {
+      "conversion-blocked": 7,
+      "generated-or-relative": 39,
+      "needs-kbuild-i": 589,
+      "no-source-record": 11,
+      "non-C": 41,
+      "outside-upstream-inventory": 2,
+      "prerequisite-blocked": 2,
+      "sampled-public-abi": 3,
+      "tooling": 14,
+      "verification-blocked": 1
+    },
+    "objects": 709,
+    "preprocessed_groups": 13,
+    "source_entries": 96108,
+    "unobserved_c": 36768
+  },
+  "preprocessed_dispositions": {
+    "arch/x86/lib/misc.o": {
+      "checks": {
+        "configured": {
+          "error": null,
+          "passed": true,
+          "receipt_sha256": "68da9ec97b4be5a474e24d6afa31f1f8de61f86a00c3e91901f176337f1ff7bd"
+        },
+        "independent": {
+          "error": null,
+          "passed": true,
+          "receipt_sha256": "6f560329ff34f15a9501f47a102ea2711829b8fa304a058d265b6dfe28c02e00"
+        }
+      },
+      "directory": "group-00000",
+      "manifest_sha256": "cf019bd28509acbfb59f062d076382606c615acb0a2f071fa29f990332c0302c",
+      "source": "arch/x86/lib/misc.c",
+      "status": "sampled-public-abi",
+      "symbols": [
+        "num_digits"
+      ]
+    },
+    "lib/bcd.o": {
+      "checks": {
+        "configured": {
+          "error": "per-symbol benchmark failed; receipt retained",
+          "passed": false,
+          "receipt_sha256": "0a9987a1bc25248d5052c00986387d56c82bca54d9655f7dc333d9ad0219096f"
+        },
+        "independent": {
+          "error": "per-symbol benchmark failed; receipt retained",
+          "passed": false,
+          "receipt_sha256": "df77bb6793c0010ee707cab97c7ca70a54c7d95307c012c4227002ebe2755286"
+        }
+      },
+      "directory": "group-00001",
+      "manifest_sha256": "915a73c2bedaefb880a9945092d98dadc8f687b416c1e76a76086c6597b18409",
+      "source": "lib/bcd.c",
+      "status": "verification-blocked",
+      "symbols": [
+        "_bcd2bin",
+        "_bin2bcd"
+      ]
+    },
+    "lib/bsearch.o": {
+      "reason": "/tmp/opencode/kernel-foundry.o5WN18HT/build/lib/bsearch.i: AST exceeds the 96 MiB per-unit limit",
+      "source": "lib/bsearch.c",
+      "status": "conversion-blocked"
+    },
+    "lib/clz_ctz.o": {
+      "reason": "/tmp/opencode/kernel-foundry.o5WN18HT/build/lib/clz_ctz.i: function \"__ctzsi2\": unhandled function attributes or body",
+      "source": "lib/clz_ctz.c",
+      "status": "conversion-blocked"
+    },
+    "lib/crc/crc16.o": {
+      "reason": "/tmp/opencode/kernel-foundry.o5WN18HT/build/lib/crc/crc16.i: AST exceeds the 96 MiB per-unit limit",
+      "source": "lib/crc/crc16.c",
+      "status": "conversion-blocked"
+    },
+    "lib/crc/crc7.o": {
+      "reason": "/tmp/opencode/kernel-foundry.o5WN18HT/build/lib/crc/crc7.i: AST exceeds the 96 MiB per-unit limit",
+      "source": "lib/crc/crc7.c",
+      "status": "conversion-blocked"
+    },
+    "lib/math/div64.o": {
+      "reason": "/tmp/opencode/kernel-foundry.o5WN18HT/build/lib/math/div64.i: function \"iter_div_u64_rem\": unsupported x86-64 integer type: u64 *",
+      "source": "lib/math/div64.c",
+      "status": "conversion-blocked"
+    },
+    "lib/math/gcd.o": {
+      "reason": "configured public functions or data differ: lib/math/gcd.o",
+      "source": "lib/math/gcd.c",
+      "status": "prerequisite-blocked"
+    },
+    "lib/math/int_log.o": {
+      "reason": "/tmp/opencode/kernel-foundry.o5WN18HT/build/lib/math/int_log.i: unhandled top-level data or assembly: \"VarDecl\" at byte 132425",
+      "source": "lib/math/int_log.c",
+      "status": "conversion-blocked"
+    },
+    "lib/math/int_pow.o": {
+      "checks": {
+        "configured": {
+          "error": null,
+          "passed": true,
+          "receipt_sha256": "19164eb1f6020b35fa646e00f12f9ec11ffdeea72073dbc3ba3805fe118f8a3d"
+        },
+        "independent": {
+          "error": null,
+          "passed": true,
+          "receipt_sha256": "7232113ea8ef0be42c977ec867b80d63610d2f8eb4d2b8ce2405c3dedbc9340a"
+        }
+      },
+      "directory": "group-00009",
+      "manifest_sha256": "600080f172b8ff72e8b2e0b6c1fdba54723b14bb3cfd0a1efb280abdc5ec3447",
+      "source": "lib/math/int_pow.c",
+      "status": "sampled-public-abi",
+      "symbols": [
+        "int_pow"
+      ]
+    },
+    "lib/math/int_sqrt.o": {
+      "checks": {
+        "configured": {
+          "error": null,
+          "passed": true,
+          "receipt_sha256": "bd6335c4d623b8b8e160b12a34a6dc3ccdbc555128bc0c7f6d7e21c9188f55c2"
+        },
+        "independent": {
+          "error": null,
+          "passed": true,
+          "receipt_sha256": "861ba238080ec546b1175bcbe36a648853552829d25e32effb084b2ef0fe71d4"
+        }
+      },
+      "directory": "group-00010",
+      "manifest_sha256": "2754747630f7bbda70d92e2ba107461c5abd7c84785a41943f788b5d61ef225b",
+      "source": "lib/math/int_sqrt.c",
+      "status": "sampled-public-abi",
+      "symbols": [
+        "int_sqrt"
+      ]
+    },
+    "lib/math/lcm.o": {
+      "reason": "configured public functions or data differ: lib/math/gcd.o",
+      "source": "lib/math/lcm.c",
+      "status": "prerequisite-blocked"
+    },
+    "lib/math/reciprocal_div.o": {
+      "reason": "/tmp/opencode/kernel-foundry.o5WN18HT/build/lib/math/reciprocal_div.i: function \"reciprocal_value\": unsupported x86-64 integer type: struct reciprocal_value",
+      "source": "lib/math/reciprocal_div.c",
+      "status": "conversion-blocked"
+    }
+  },
+  "sweep_sha256": "28398f4699a88735a3dfa83c50d45d6decd2ff605d47c7f01811cc68ac89b1fc"
+}

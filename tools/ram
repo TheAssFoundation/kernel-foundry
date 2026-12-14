@@ -16,7 +16,7 @@ read -r blocks size inodes < <(stat -f -c '%a %S %d' "$base")
 available=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
 (( blocks * size >= 6*1024**3 && inodes >= 200000 && available >= 12*1024**2 )) ||
     { echo "insufficient headroom for 4 GiB research scope" >&2; exit 1; }
-awk '$1=="full" {split($3,a,"="); if(a[2]+0 >= 2) exit 1}' /proc/pressure/memory ||
+awk '$1=="full" {split($2,recent,"="); split($3,a,"="); if(recent[2]+0 >= 2 || a[2]+0 >= 2) exit 1}' /proc/pressure/memory ||
     { echo "sustained memory pressure: defer this run" >&2; exit 1; }
 exec 9<"$root/tools/ram"
 flock -n 9 || { echo "another Foundry RAM job owns the slot" >&2; exit 1; }

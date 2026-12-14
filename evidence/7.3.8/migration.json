@@ -1,0 +1,236 @@
+{
+  "schema": 1,
+  "upstream": "Linux 7.3.8",
+  "archive_sha256": "92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec",
+  "registry_sha256": "2ca57afba64d705e064fdec22fd5dbb0c901dbcac0eba708447f56f37e214e87",
+  "queue_summary": {
+    "c_text_symbols": 12764,
+    "candidate_leaves": 55,
+    "config_sha256": "eeb5226ccb6a9710782f19fc101f9569629da1ca82d2fb32907de3f983a2a507",
+    "counts": {
+      "C-pending": 602,
+      "generated-or-relative": 39,
+      "no-source-record": 11,
+      "non-C": 41,
+      "tooling": 14
+    },
+    "object_records": 707
+  },
+  "target": "x86_64 tinyconfig, single vCPU KVM, 192 MiB",
+  "migrations": {
+    "int_pow": {
+      "source": "lib/math/int_pow.c",
+      "upstream_sha256": "10275c5f460e7d053a46b1847d5bf4dc9ee01d2dd74bbff8b2d3e01197b668f3",
+      "configured_object_sha256": "79c620bba9f01905b1c6d043898a094ae49a071f4a328229e56ea04f7e5ac84a",
+      "configured_input_sha256": "a26b11af6d011aa6adf6996e759f097182538f0c335ec07f85e2c9f14ea72221",
+      "rust": "candidate/candidate.rs::implementation::int_pow",
+      "linked_code_sha256": "753b433b3beefd354b52ce8e6cf24033648312396da3ac0811dbfb154180960c",
+      "linked_code_bytes": 48,
+      "draft_audit": {
+        "dereferences": 0,
+        "foreign_blocks": 0,
+        "functions": [
+          "int_pow"
+        ],
+        "input_sha256": "fcb85bf0e6fd0ccff37449750c25224cc14ddc899430bda8ba87e884e1ecf213",
+        "macros": [],
+        "mutable_statics": [],
+        "raw_file": "raw/0.rs",
+        "raw_pointers": 0,
+        "raw_sha256": "e5b68e4e75c947d5edeb38fb2794677dbf40c8126b1263b1217b16a4f6be6127",
+        "tool": "transpile 0.22.1",
+        "unsafe_blocks": 0,
+        "unsafe_functions": [
+          "int_pow"
+        ]
+      },
+      "native_rule": null,
+      "abi": {
+        "call_abis": {},
+        "calls": [],
+        "const_attribute": false,
+        "internal": false,
+        "intrinsics": [],
+        "name": "int_pow",
+        "parameters": [
+          "u64",
+          "u32"
+        ],
+        "result": "u64"
+      },
+      "bridge": {
+        "int_pow": "EXPORT_SYMBOL_GPL"
+      },
+      "dependencies": [],
+      "kunit_vectors": {
+        "path": "linux-7.3.8/lib/math/tests/int_pow_kunit.c",
+        "count": 9,
+        "sha256": "67fc92a2ef84b8ac979b57415472e62e4187d04e80d41c057cb62566bf8ec8fc"
+      },
+      "kbuild_oracle_cases": 1262673,
+      "guest_cases_each": 65536,
+      "rust_over_c_median": 0.8213066629237307,
+      "rust_over_c_upper": 0.8250233010172786,
+      "status": "research-guest-tested",
+      "approved": false
+    },
+    "int_sqrt": {
+      "source": "lib/math/int_sqrt.c",
+      "upstream_sha256": "a51e271e78ec485015762a62838c2919a050b1fceb9cf6d0e306558ab97ff846",
+      "configured_object_sha256": "3e4240dcbbca65766984c55ce5e80d59ebc36583096f1ad2449957fa482d39c0",
+      "configured_input_sha256": "fb53fde059c64ef42f75c496068bd949ff8c7c4675d7d6d5c8178c40c216f36d",
+      "rust": "candidate/candidate.rs::implementation::int_sqrt",
+      "linked_code_sha256": "5b81ca765cfe1b320115f6c06c5569368054b19adbb3b382fe1491e7788905c5",
+      "linked_code_bytes": 594,
+      "draft_audit": {
+        "dereferences": 0,
+        "foreign_blocks": 0,
+        "functions": [
+          "__fls",
+          "int_sqrt"
+        ],
+        "input_sha256": "24684ac1ace1df866c77bdd02977feb5f12ad35d7d14fda4b063715b2873c47b",
+        "macros": [
+          "asm"
+        ],
+        "mutable_statics": [
+          "current_stack_pointer"
+        ],
+        "raw_file": "raw/1.rs",
+        "raw_pointers": 0,
+        "raw_sha256": "ad7614d8211bae5f85a2e4337242baf440072ed5adad5163b1ad828d98227225",
+        "tool": "transpile 0.22.1",
+        "unsafe_blocks": 0,
+        "unsafe_functions": [
+          "__fls",
+          "int_sqrt"
+        ]
+      },
+      "native_rule": "core::num u64::isqrt; exact Linux 7.3.8 LP64 floor-root contract, replaces __fls and digit loop",
+      "abi": {
+        "call_abis": {},
+        "calls": [],
+        "const_attribute": false,
+        "internal": false,
+        "intrinsics": [
+          "__fls: audited x86 bsr, nonzero input domain"
+        ],
+        "name": "int_sqrt",
+        "parameters": [
+          "u64"
+        ],
+        "result": "u64"
+      },
+      "bridge": {
+        "int_sqrt": "EXPORT_SYMBOL"
+      },
+      "dependencies": [],
+      "kunit_vectors": {
+        "path": "linux-7.3.8/lib/math/tests/int_sqrt_kunit.c",
+        "count": 21,
+        "sha256": "f5950aa1979487dbdbd757f3f5f4f28bf1c6c6173acbfec8089deee00b71a529"
+      },
+      "kbuild_oracle_cases": 1262673,
+      "guest_cases_each": 65536,
+      "rust_over_c_median": 0.139243474712717,
+      "rust_over_c_upper": 0.14147606908512803,
+      "status": "research-guest-tested",
+      "approved": false
+    },
+    "num_digits": {
+      "source": "arch/x86/lib/misc.c",
+      "upstream_sha256": "cdbb20b0aff74469f3ad030d6fb82be54d97939ad1e7200c689e5a5da8a4d1c7",
+      "configured_object_sha256": "234c715064048565954cd4c2038c2128f4eba905d6e27a49c6c6164ed9f0fade",
+      "configured_input_sha256": "9fbccad84942eb5c57c18be5f0866bf45d5adf78d9a8f4f18f18e257f19b97b3",
+      "rust": "candidate/candidate.rs::implementation::num_digits",
+      "linked_code_sha256": "1e669e9dc4de990b70806b0a9728b2ff73b9eb66e5f36f24151a580399375dfe",
+      "linked_code_bytes": 89,
+      "draft_audit": {
+        "dereferences": 0,
+        "foreign_blocks": 0,
+        "functions": [
+          "num_digits"
+        ],
+        "input_sha256": "9fbccad84942eb5c57c18be5f0866bf45d5adf78d9a8f4f18f18e257f19b97b3",
+        "macros": [],
+        "mutable_statics": [],
+        "raw_file": "raw/2.rs",
+        "raw_pointers": 0,
+        "raw_sha256": "9aba7782b68e34a0458f67c11200800a92118972e709fb165652112b85a4b942",
+        "tool": "transpile 0.22.1",
+        "unsafe_blocks": 0,
+        "unsafe_functions": [
+          "num_digits"
+        ]
+      },
+      "native_rule": "Linux 7.3.8 x86 num_digits: ilog10, including wrapping INT_MIN result 2",
+      "abi": {
+        "call_abis": {},
+        "calls": [],
+        "const_attribute": false,
+        "internal": false,
+        "intrinsics": [],
+        "name": "num_digits",
+        "parameters": [
+          "i32"
+        ],
+        "result": "i32"
+      },
+      "bridge": {},
+      "dependencies": [],
+      "kunit_vectors": null,
+      "kbuild_oracle_cases": 1262673,
+      "guest_cases_each": 65536,
+      "rust_over_c_median": 0.24163883589622778,
+      "rust_over_c_upper": 0.24293187071086114,
+      "status": "research-guest-tested",
+      "approved": false
+    }
+  },
+  "guest_identities": {
+    "reference": {
+      "build/arch/x86/boot/bzImage": "d7a354914cc5d99896a1e9c7e6a1eb39528fcb7183af48b4b1b8b5920a7c33a8",
+      "build/vmlinux": "fa39cea9edacff614408b4398f9e1335f9d2af0b26e3d95e99f38c991c5d398d",
+      "build/.config": "eeb5226ccb6a9710782f19fc101f9569629da1ca82d2fb32907de3f983a2a507",
+      "initramfs.cpio": "f3f364330f3140ab51391ca13e9cab1e2ca3b549c8c40fedae01731ee4c7d136",
+      "reference.log": "71d31f8acc4fec269a59f28adfd8afdf042ec212e4746946c913bc0e74de1850",
+      "vmm/lkvm": "01f7203379b0d0e6374ab08460bce39a9a4b2ca4a27e98d560e0ec1673de0629",
+      "src/lab/init.rs": "6b327ddea22558f85b738bf5abb72f376d8701d3c6552ca69128b80b250220f8",
+      "src/lab/boot": "803411f5b75f61e02730a79ce7c5cd2f6d49fa494c693e351b468bc5329d2358"
+    },
+    "candidate": {
+      "build/arch/x86/boot/bzImage": "907aa9a5754dc92f6cb807007ec64bc79ca3a7e98eb94c7ec2f75f6e6e4ae41c",
+      "build/vmlinux": "cac991dcdead957228dc76d81ad26fb6c1715bb1d4a8c1e12c1d4e48522c33b5",
+      "build/.config": "eeb5226ccb6a9710782f19fc101f9569629da1ca82d2fb32907de3f983a2a507",
+      "initramfs.cpio": "f3f364330f3140ab51391ca13e9cab1e2ca3b549c8c40fedae01731ee4c7d136",
+      "candidate.log": "9197165ebd4faa5b2334ce8572ea7556fe7866a96e42ed638571f5de89876c9a",
+      "vmm/lkvm": "01f7203379b0d0e6374ab08460bce39a9a4b2ca4a27e98d560e0ec1673de0629",
+      "src/lab/init.rs": "6b327ddea22558f85b738bf5abb72f376d8701d3c6552ca69128b80b250220f8",
+      "src/lab/boot": "803411f5b75f61e02730a79ce7c5cd2f6d49fa494c693e351b468bc5329d2358"
+    }
+  },
+  "evidence_sha256": {
+    "queue.json": "f57c7f3ee17b8b442b5afffc24ab1a474ff8fd89eacadbee03c343ad4c4fcccc",
+    "inventory.json": "a71ca3afa455f223c51a9e7a463365e66e45f6694972f3e38a4ee7c34d415dff",
+    "vectors.json": "eb23e0fb91ae501848856d668113dd2238a08899c0ecad8979822d4ad647c708",
+    "reference.sha256": "103d2b8676031ef9522ff1be3b8cdb7485b1262734265c7f6433d8f031fcdf87",
+    "parity.sha256": "444bcec50f9293ad0a5920735ff5e7e785ef8ae52a3915fa54089bc7f617c3d2",
+    "reference.members": "5166bcaa777380ba15e6dc0955b1985b3919d151f9e6de406aa08875eeec0352",
+    "candidate.members": "184ded631b21aaade213b954f01307e364bfa0973a7bc08fe6fec1a9392bec21",
+    "isolated.json": "3481316cf6ed77ffc9bcad70b44067ac211b19b5bfda07dfa6e1f874ce1a3563",
+    "configured.json": "335854cc5eda66ef03cf76e9e2f3224006da77329394ec2c0ad666eb48bdafa2",
+    "pairs.json": "d66106a9f64d791ed8017dd3096d37e0e32c1c2bf75cbd9de6821320d926bb0f",
+    "candidate/candidate.json": "4c72939410cd8923d67de393895b2538235aeb4ce204d09e4adec2020c2e7159",
+    "candidate/candidate.rs": "ed19b6596a47805d8dcdd7394b8e0351bd9bc0fb86a59b523e9886aa30557892",
+    "candidate/candidate.o": "1f9f59daa618127c2728fa8bed783c065a8271f5f1eb2ddfb66ad16d6c0326e6"
+  },
+  "remaining": [
+    "other objects, headers, configurations and targets",
+    "exhaustive behavior and branch coverage",
+    "security review",
+    "full OS and endurance tests",
+    "hardware tests",
+    "owner review"
+  ],
+  "promotable": false
+}

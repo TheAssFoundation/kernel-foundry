@@ -7,6 +7,7 @@ mod convert;
 mod inventory;
 mod lower;
 mod queue;
+mod sweep;
 mod verify;
 
 use anyhow::{Context, Result, bail, ensure};
@@ -19,6 +20,7 @@ kernel-foundry fetch HTTPS_URL SHA256 NEW_ARCHIVE
 kernel-foundry inventory SOURCE_TREE NEW_REGISTRY.jsonl [KCONFIG]
 kernel-foundry changes OLD_REGISTRY.jsonl NEW_REGISTRY.jsonl
 kernel-foundry queue SOURCE_TREE KBUILD_OUTPUT NEW_QUEUE.json
+kernel-foundry sweep REGISTRY.jsonl QUEUE.json NEW_DIRECTORY
 kernel-foundry draft NEW_DIRECTORY UNIT.c|KBUILD.i [...]
 kernel-foundry borrow NEW_DIRECTORY TABLE_FOLD.c
 kernel-foundry convert NEW_DIRECTORY UNIT.c|KBUILD.i [...]
@@ -100,6 +102,9 @@ fn main() -> Result<()> {
         [cmd, old, new] if cmd == "changes" => inventory::changes(old, new)?,
         [cmd, tree, build, out] if cmd == "queue" => {
             queue::index(Path::new(tree), Path::new(build), Path::new(out))?
+        }
+        [cmd, registry, queue, out] if cmd == "sweep" => {
+            sweep::run(registry, Path::new(queue), Path::new(out))?
         }
         [cmd, out, input] if cmd == "borrow" => borrow::run(Path::new(input), Path::new(out))?,
         [cmd, candidate, report] if cmd == "verify" => {

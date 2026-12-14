@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0-only
 set -euo pipefail
-toolchain=$(cd "$(dirname "$0")/.." && pwd)/out/toolchain
+root=$(cd "$(dirname "$0")/.." && pwd)
+toolchain=$root/out/toolchain
 [[ -x $toolchain/bin/kernel-foundry ]] || { echo "run tools/ram tools/bootstrap first" >&2; exit 1; }
+app=$toolchain/bin/kernel-foundry
+if [[ -x $root/out/bin/kernel-foundry ]]; then app=$root/out/bin/kernel-foundry; fi
 export C2RUST_TRANSPILE="$toolchain/bin/c2rust-transpile"
 export LD_LIBRARY_PATH="$toolchain/lib"
 export TMPDIR=/tmp/opencode
 exec systemd-run --user --quiet --scope -p MemoryHigh=768M -p MemoryMax=1G \
     -p MemorySwapMax=96M -p CPUQuota=70% -p CPUWeight=10 -p IOWeight=10 \
-    nice -n 15 "$toolchain/bin/kernel-foundry" "$@"
+    nice -n 15 "$app" "$@"

@@ -28,14 +28,14 @@ struct File {
 }
 
 #[derive(Default, Serialize, Deserialize)]
-struct Summary {
+pub(crate) struct Summary {
     schema: u32,
     files: usize,
     bytes: u64,
     languages: BTreeMap<String, usize>,
     subsystems: BTreeMap<String, usize>,
-    config_sha256: Option<String>,
-    records_sha256: String,
+    pub config_sha256: Option<String>,
+    pub records_sha256: String,
 }
 
 fn language(path: &Path) -> &'static str {
@@ -180,8 +180,15 @@ pub fn scan(root: &Path, dest: &Path, config: Option<&Path>) -> Result<()> {
     Ok(())
 }
 
-type Index = BTreeMap<String, (String, BTreeSet<String>)>;
-fn load(path: &str) -> Result<(Summary, Index)> {
+#[derive(PartialEq)]
+pub(crate) struct Entry {
+    row: String,
+    pub source: String,
+    pub language: String,
+    includes: BTreeSet<String>,
+}
+type Index = BTreeMap<String, Entry>;
+pub(crate) fn load(path: &str) -> Result<(Summary, Index)> {
     let mut rows = BufReader::new(fs::File::open(path)?).lines().peekable();
     let mut digest = Sha256::new();
     let mut files = Index::new();
@@ -202,7 +209,15 @@ fn load(path: &str) -> Result<(Summary, Index)> {
         let f: File = serde_json::from_str(&line)?;
         ensure!(
             files
-                .insert(f.path, (sha(line.as_bytes()), f.includes))
+                .insert(
+                    f.path,
+                    Entry {
+                        row: sha(line.as_bytes()),
+                        source: f.sha256,
+                        language: f.language,
+                        includes: f.includes
+                    }
+                )
                 .is_none(),
             "duplicate registry path"
         );
@@ -216,11 +231,11 @@ pub fn changes(old: &str, new: &str) -> Result<()> {
     let (b, after) = load(new)?;
     let mut changed = BTreeSet::new();
     let mut users: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
-    for (path, (_, includes)) in before.iter().chain(after.iter()) {
+    for (path, entry) in before.iter().chain(after.iter()) {
         if before.get(path) != after.get(path) {
             changed.insert(path.as_str());
         }
-        for name in includes {
+        for name in &entry.includes {
             users
                 .entry(name.rsplit('/').next().unwrap())
                 .or_default()

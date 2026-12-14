@@ -32,4 +32,9 @@ if [[ -d folds ]]; then
         fi
     done
 fi
+src/lab/linux survey
+zstd -q -T1 survey/coverage.jsonl -o survey/coverage.jsonl.zst
+mkdir "$dest/survey"
+cp -r survey/{group-*,sweep.json,coverage.jsonl.zst} "$dest/survey/"
+cp survey-queue.json sweep.log sweep.err "$dest/"
 exit "$status"

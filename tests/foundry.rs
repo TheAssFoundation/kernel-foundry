@@ -256,3 +256,71 @@ fn dependency_queue_never_executes_kbuild_records() {
     assert_eq!(q["objects"]["missing.o"]["status"], "missing-object");
     assert!(!build.join("MUST_NOT_EXIST").exists());
 }
+
+#[test]
+fn sweep_counts_inactive_code_and_rejects_stale_kbuild_artifacts() {
+    let tmp = tempfile::tempdir().unwrap();
+    let d = tmp.path();
+    let kernel = d.join("kernel");
+    let build = d.join("build");
+    fs::create_dir(&kernel).unwrap();
+    fs::create_dir(&build).unwrap();
+    let config = build.join(".config");
+    fs::write(&config, "CONFIG_X86_64=y\n").unwrap();
+    fs::write(kernel.join("inactive.c"), "int other(void){return 42;}").unwrap();
+    let src = kernel.join("first.c");
+    fs::write(&src, "unsigned first(unsigned x){return x+1u;}").unwrap();
+    for (action, ext) in [("-E", "i"), ("-c", "o")] {
+        let target = format!("first.{ext}");
+        let flags = ["-m64", "-fno-strict-overflow", action, "-o", &target];
+        assert!(
+            Command::new("gcc")
+                .current_dir(&build)
+                .args(flags)
+                .arg(&src)
+                .status()
+                .unwrap()
+                .success()
+        );
+        fs::write(
+            build.join(format!(".{target}.cmd")),
+            format!(
+                "savedcmd_{target} := gcc {} {1}\nsource_{target} := {1}\n",
+                flags.join(" "),
+                src.display()
+            ),
+        )
+        .unwrap();
+    }
+    foundry(
+        d,
+        &["inventory", "kernel", "inventory", "build/.config"],
+        true,
+    );
+    foundry(d, &["queue", "kernel", "build", "queue"], true);
+    fs::write(build.join("first.o"), b"wrong build").unwrap();
+    foundry(d, &["sweep", "inventory", "queue", "result"], true);
+    let ledger = json(&d.join("result/sweep.json"));
+    assert_eq!(ledger["summary"]["unobserved_c"], 1);
+    assert_eq!(
+        ledger["objects"]["first.o"]["status"],
+        "prerequisite-blocked"
+    );
+    assert!(
+        ledger["objects"]["first.o"]["reason"]
+            .as_str()
+            .unwrap()
+            .contains("object changed")
+    );
+    assert_eq!(
+        fs::read_to_string(d.join("result/coverage.jsonl"))
+            .unwrap()
+            .lines()
+            .count(),
+        2
+    );
+    fs::write(config, "CONFIG_X86_64=y\nCONFIG_SMP=y\n").unwrap();
+    let err = foundry(d, &["sweep", "inventory", "queue", "stale"], false);
+    assert!(String::from_utf8_lossy(&err.stderr).contains("configuration changed"));
+    assert!(!d.join("stale").exists());
+}
