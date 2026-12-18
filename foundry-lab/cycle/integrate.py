@@ -1,0 +1,154 @@
+"""Reproducible integration into both released Foundry Turns controllers."""
+from pathlib import Path
+import json,hashlib,sys
+def once(t,a,b):
+    assert t.count(a)==1,(a,t.count(a))
+    return t.replace(a,b)
+def packet(t):
+    t=once(t,'# Never automatically',"""for k in ('action','helper','body'):
+    SCHEMA['properties'][k]={'type':'string'}
+    SCHEMA['required'].append(k)
+SCHEMA['properties']['action']['enum']=['native','crc16','crc7_be','edit','hold','finish']
+# Never automatically""")
+    t=once(t,'entry, actor, bundle):','entry, actor, bundle, info=None):')
+    t=once(t,'    focus = (ref',"""    import cycle
+    # When a historical thread cycles, prioritize the next implementation's inputs.
+    focus = (ref""")
+    t=once(t,'    keywords =',"""    if cycle.repeat(ref.splitlines()[-1],rows[:-1]):
+        focus='config kbuild rustflags math crc16 crc7_be evidence'
+    keywords =""")
+    t=once(t,'    prompt = INSTRUCTIONS',"""    cycle.annotate(obj,rows,info or {})
+    prompt = INSTRUCTIONS""")
+    t=t.replace("+'\\n'+pack(obj)","+'\\n'+cycle.GUIDANCE+'\\n'+pack(obj)")
+    t=t.replace('170000','230000')
+    t=t.replace('Do exactly one independent evidence review.','Research one question and select one justified implementation step in this same turn.')
+    t=t.replace('Required keys:', 'Required keys include action, helper and body as specified below, plus the following fields.')
+    t=t.replace('cycle.repeat(ref.splitlines()[-1],rows[:-1])','cycle.previous_repeat(ref,rows[:-1])')
+    t=t.replace('No new experiments run during this review.', 'Report observations before the controller applies your choice.')
+    t=t.replace("('finding','question')","('finding',)").replace("rows[-24:]","rows")
+    t=t.replace('Repeated finding or question.','Repeated finding.')
+    return t
+def relay(t):
+    t='import cycle\n'+t
+    t=once(t,'        self.preview={}',"""        self.preview={}
+        cycle.ROOT.mkdir(mode=0o700,exist_ok=True)
+        need(cycle.ROOT.resolve()==cycle.ROOT,'Unexpected cycle folder')
+        self.original=cycle.baseline(lab)
+        self.d.setdefault('changes',0)
+        self.d.setdefault('last_outcome','')""")
+    t=once(t,"return {**self.d,'live_head'", "return {**self.d,'cycle':cycle.public(self),'live_head'")
+    t=once(t,"    def command(self,op,args):", """    def command(self,op,args):
+        if op=='turn_qualify':
+            need(type(args)==dict and set(args)=={'head','build','batch','ticket'},'Unknown qualification request')
+            rows=status_rows()
+            need(args['head']==rows[-1]['hash'] and args['batch']==self.d['batch'] and args['ticket']==self.ticket(),'Stale qualification request')
+            return cycle.qualification(self,rows,args['build'],request=args)""")
+    t=once(t,"    def public(self):","""    def ticket(self):
+        return str(self.lab.book.history(1)[0]['n']) if self.lab.book.history(1) else '0'
+    def public(self):""")
+    t=once(t,"'cycle':cycle.public(self)","'ticket':self.ticket(),'cycle':cycle.public(self)")
+    t=once(t,"self.cancel.clear()","""need(not cycle.kit.readiness(),'Builder needs '+', '.join(cycle.kit.readiness()))
+            self.cancel.clear()""")
+    t=once(t,"limit=args['limit'],count=0","limit=args['limit'],count=0,initial_build=cycle.selection(self.lab),changes=0")
+    t=once(t,'make_packet(ROOT,rows,entry,actor,BUNDLE)','make_packet(ROOT,rows,entry,actor,BUNDLE,self.d)')
+    t=once(t,"        atomic(folder/'receipt.json'", """        self.guard(h)
+        need(status_rows()==rows and journal_match(self.lab.book,row)==entry,'Inputs changed before implementation.')
+        outcome=cycle.implement(self,folder,result,packet,rows,cites,payload)
+        atomic(folder/'receipt.json'""")
+    t=once(t,"rec=dict(tag=tag,at=stamp()", "rec=dict(tag=tag,cycle=outcome,at=stamp()")
+    t=once(t,"        self.live_process=False\n        self.save(phase='verified'", """        changed=outcome['status']=='linked'
+        if changed:
+            cycle.publish(outcome,rec,self.d['batch'])
+        self.live_process=False
+        self.save(phase='verified',changes=self.d.get('changes',0)+int(changed),last_outcome=outcome['status'],
+                  incident=outcome['summary'] if outcome['status']=='blocked' else ''""")
+    t=once(t,"                if self.d['count']==self.d['limit']:break","""                if self.d['last_outcome']=='reviewed' or self.d['count']==self.d['limit']:
+                    self.guard(rows[-1]['hash'])
+                    message=cycle.end_batch(self,rows)
+                    break""")
+    t=once(t,"'The researcher reported '+rows[-1]['state']+'. Review the saved result before continuing.'","self.d.get('incident') or 'Review the saved result before continuing.'")
+    return t
+def controller(t):
+    t='import cycle\n'+t
+    t=once(t,"        self.busy=None;self.phase='open'", "        self.pause_cause=''\n        self.busy=None;self.phase='open'")
+    t=once(t,"            reason='Unreal detected' if self.engine else 'Recovered saved state'", """            marker=GUARD.read_text(errors='replace')[:180].strip() if GUARD.exists() else ''
+            if marker=='Recovered saved state':
+                # Older controllers overwrote this file when reloading a pause.
+                for event in self.book.history(128):
+                    if event['label']=='Resumed':break
+                    if event['label']=='Pause requested' and event['text']!='Recovered saved state':
+                        marker=event['text'];break
+            if marker:
+                reason=marker if marker in ('Paused by owner','Unreal detected','Unreal active at installation','Resume failed','Unreal started during resume') else 'Recovered saved state'
+            else:
+                reason='Unreal detected' if self.engine else 'Recovered saved state'
+            self.pause_cause=cycle.pause_type(reason)""")
+    t=once(t,"return dict(phase=self.phase,message=self.message","return dict(phase=self.phase,pause_cause=self.pause_cause,message=self.message")
+    t=once(t,'            self.stop.set();self.relay.interrupt(reason);atomic(GUARD,reason)',"""            if self.phase=='attention' and self.pause_cause=='unreal':reason='Unreal detected'
+            self.pause_cause=cycle.pause_type(reason)
+            self.stop.set();self.relay.interrupt(reason);atomic(GUARD,reason)""")
+    t=once(t,"                self.online=True;self.stop.clear()","                self.pause_cause='';self.online=True;self.stop.clear()")
+    t=once(t,"            atomic(GUARD,'Resume failed');self.stop.set()", """            reason='Unreal started during resume' if str(e)=='Unreal started during resume' else 'Resume failed'
+            self.pause_cause=cycle.pause_type(reason)
+            atomic(GUARD,reason);self.stop.set()""")
+    t=once(t,"self.update('paused',5,'Resume failed',refuse(e))","self.update('paused',5,reason,refuse(e))")
+    t=once(t,"        demand(actor in ACTORS,", """        demand(self.relay.quiet.is_set(),'Finish the current handoff before queuing a manual test.')
+        demand(actor in ACTORS,""")
+    t=once(t,"result=runner.execute(slot,tag,self.stop,self.progress,rec)","""result=runner.execute(slot,tag,self.stop,self.progress,rec,j if j['kind']=='qualification' else None)""")
+    t=once(t,'                self.busy=None;self.quiet.set()',"""                if j['kind']=='qualification':
+                    try:cycle.snapshot(self,j)
+                    except Exception as e:
+                        self.book.event('lab','Receipt needs attention',refuse(e))
+                        self.pause('Qualification receipt could not be saved')
+                self.busy=None;self.quiet.set()""")
+    t=once(t,"                self.book.event('owner',op.title(),j['detail'],j)","""                self.book.event('owner',op.title(),j['detail'],j)
+                if j['kind']=='qualification':cycle.snapshot(self,j)""")
+    t=once(t,"return self.reply(200,dict(result=lab.agent(q['op'],q.get('args',{}))))", """result=lab.agent(q['op'],q.get('args',{}))
+                if q['op']=='status' and not q.get('args'):
+                    result['implementation']=cycle.progress(lab.relay)
+                return self.reply(200,dict(result=result))""")
+    return t
+def runner(t):
+    t=once(t,'def execute(slot,tag,stop,progress,rec):','def execute(slot,tag,stop,progress,rec,job=None):')
+    t=once(t,'    rec[\'command\']=cmd;',"""    if job:
+        import cycle
+        path=cycle.image_mount(job,slot,rec)
+        if path:
+            pos=cmd.index(ident)
+            cmd[pos:pos]=['-v',cycle.kit.cmdpath(path)+':/lab/'+slot['arm']+'.bzImage:ro,nodev,nosuid,noexec']
+    rec['command']=cmd;""")
+    t=once(t,'    return validate(serial,slot,tag,caps)',"""    answer=validate(serial,slot,tag,caps)
+    if job:
+        cycle.verify_slot(job,rec,slot,serial)
+        answer.update(build=rec['build'],image=rec['kernel'])
+    return answer""")
+    return once(t,"    if j['kind']=='timing':","""    if j['kind']=='qualification':
+        import cycle
+        answer.update(cycle.qualified_summary(j))
+    if j['kind']=='timing':""")
+def inventory(t):
+    return once(t,"rust=['int_pow','int_sqrt','num_digits']", """rust=[v['name'] for v in json.loads((proof/'corrected/linked.json').read_text())['rust'] if v['name']!='kf_bbp']""")
+
+
+def page(t):
+    folder=Path(__file__).resolve().parent
+    def piece(ext):return (folder/('panel.'+ext)).read_text()
+    t=once(t,'</style>',piece('css')+'</style>')
+    t=once(t,'<div id="turnFoot"',piece('html')+'<div id="turnFoot"')
+    t=once(t,'const turnName=',piece('js')+'\nconst turnName=')
+    t=once(t,'const names={smoke:',"const names={qualification:'Qualification',smoke:")
+    t=once(t,"running:'Reviewing'","running:'Research',building:'Implementing'")
+    t=once(t,"'Start auto handoff');","'Start turns');")
+    t=t.replace(">Start auto handoff<",">Start turns<").replace('16 turns</option>','16 turns + auto qualify</option>')
+    t=t.replace('AbortSignal.timeout(5000)',"AbortSignal.timeout(op==='turn_qualify'?45000:5000)")
+    t=t.replace("on&&r.phase==='running'?'Working':","on&&r.phase==='building'?'Building':on&&r.phase==='running'?'Researching':")
+    t=t.replace('Auto handoff</h2>','Research &amp; implement</h2>')
+    t=t.replace("['running','checking','saving']","['running','building','checking','saving']")
+    t=once(t,"}\nel('turnStart').onchange"," showCycle(s,on,alive,limit);\n}\nel('turnStart').onchange")
+    t=once(t,"el('turnControl').disabled=el('toggle').disabled","el('qualify').disabled=el('turnControl').disabled=el('toggle').disabled")
+    t=t.replace('This panel shows evidence reviews only.','Each new turn records its research and implementation outcome together.')
+    t=once(t,"v.sources.map(s=>","(v.cycle?'<h3>Implementation</h3><pre>'+esc(JSON.stringify(v.cycle,null,2))+'</pre>':'')+v.sources.map(s=>")
+    t=t.replace("No guest boot or promotion.","Qualification is separate.").replace('Rust replacements verified at link time','Rust helpers in the corrected archive')
+    t=t.replace("str('scope',c.rust.join(', ')+'. This diagnostic build contains '+c.members+' link inputs.');","str('scope',c.rust.join(', ')+'. '+c.members+' archive inputs.');")
+    return t
+

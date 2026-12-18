@@ -1,0 +1,26 @@
+{
+  "release": "7.3.8-kf-pair",
+  "scope": "x86-64 diagnostic build only",
+  "rust": [
+    "int_pow",
+    "int_sqrt",
+    "num_digits"
+  ],
+  "archives": {
+    "C": 1137,
+    "assembly": 30,
+    "Rust diagnostic": 1,
+    "Rust": 1
+  },
+  "members": 1169,
+  "complete": false,
+  "images": {
+    "reference": "f3316100322c8772f55f9985eaf52e0fb7c203b27f41594bf3ee29bc605860d2",
+    "candidate": "0499bc07be5cf4abc5068caba18b9c5b4fe3e9d2df90484d47226799f808a634",
+    "corrected": "f60e8e43f0f9688564d796524672135a333e00fb2227a925f7084141460810cc"
+  },
+  "config": "034e36f0204e45be3663e7df16dc2e602543131b384a8a3ebfba97237f66d984",
+  "probe": "2562ae65ed68af8b0ca15b938b544c3dd6e27610a066b76852e79c386113bf96",
+  "promotion": "HOLD",
+  "inputs": "vmlinux.a of corrected build. Does not count all kernel source, modules, separate archives or inlined functions."
+}

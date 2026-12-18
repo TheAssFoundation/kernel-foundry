@@ -1,0 +1,54 @@
+Foundry Cycle 1 • 18 December 2026 • HOLD
+
+A. Isolated controls using rustc 1.100.1 and Linux 7.3.8 C CRC sources
+Two arms. Each also checked INT_MIN, ten decimal boundaries, null with zero length and the standard CRC check string. The C probe was compiled separately in a disposable 7.3.8 Kbuild tree with CRC7 and CRC16 selected. The undefined symbols below show the expected five references. This is C compilation, without native Rust linkage.
+PASS width=2 math=65536 crc16_single=16777216 crc7_single=65536 buffers=65536
+PASS width=11 math=65536 crc16_single=16777216 crc7_single=65536 buffers=65536
+057f1ae6a471123d213548d96b87f3b2fd29ee70539fafaa63b24e3c66ca01a4  lib/math/foundry_probe.o
+575ce65a9e923e59be699204d43ed6d28bc3743a673420f6793e5360013919b9  lib/math/foundry_exports.o
+1577074a5b4188bdd5f937c036b5df6f4d921b9c4659ec0aaf686f2627e8e773  lib/math/foundry_machin.o
+ea0d7655c11a9f5f4e6520969c78d8761e11fc5e8d7096b82a9b780471bd4cb8  lib/crc/crc16.o
+224cf148a92794492ab3e310b1d2e9d27437c7fd3305f496aa9507cdf7be6245  lib/crc/crc7.o
+                 U crc16
+                 U crc7_be
+                 U int_pow
+                 U int_sqrt
+                 U num_digits
+
+B. Direct software emulation of the original reference, parity and corrected guests
+Two virtual CPUs, 768 MiB, no disk or network. Each kernel image was hash checked. The first development harness omitted the proper init arguments and reboot control. One harness run timed out. Both were excluded. Four corrected runs passed with zero logged warnings and errors. No timing credit, KVM credit, new build credit or endurance credit.
+7dcd5f010e0c7fa4d73f3614 {'arm': 'reference', 'layer': 'tcg', 'width': 2, 'digest': 'b435f623a73f4f79', 'ns': 365635686, 'pi_places': 128, 'workers': 2, 'rounds': 2, 'errors': 0, 'warnings': 0}
+d655b0a435a1050bfc0e430f {'arm': 'candidate', 'layer': 'tcg', 'width': 2, 'digest': 'b435f623a73f4f79', 'ns': 205034216, 'pi_places': 128, 'workers': 2, 'rounds': 2, 'errors': 0, 'warnings': 0}
+f729fc2e78e9f0243009185f {'arm': 'corrected', 'layer': 'tcg', 'width': 11, 'digest': 'b435f623a73f4f79', 'ns': 207147888, 'pi_places': 128, 'workers': 2, 'rounds': 2, 'errors': 0, 'warnings': 0}
+1825dc61f15eff2fcb130a36 {'arm': 'corrected', 'layer': 'tcg', 'width': 11, 'digest': 'b435f623a73f4f79', 'ns': 207147929, 'pi_places': 128, 'workers': 2, 'rounds': 8, 'errors': 0, 'warnings': 0}
+
+C. Lab logic
+Full scripts tested in temporary user directories with the real controller, local HTTP, SQLite journal, test copy of the tracker, Exchange and mirror. Provider replies and native build products were fixtures, and the user service manager was substituted. Node executed all dashboard scripts with DOM stand-ins. No live sign-in, program launch on the owner's desktop, host installation, or remote kernel run was performed. The new Kbuild + Podman + KVM path still requires an equipped host. Archive membership cannot establish historical linked identity.
+
+PASS archive readback, helper census and durable pause reason
+PASS repeat detection beyond 24 entries, bounded edits and 384 automatic qualification decisions
+PASS builder limits, 4-slot plan, 8 negative results and qualification receipt tamper checks. Synthetic, zero boot credit.
+PASS dashboard pause states, qualification controls, deduplication, prerequisite and 16-turn UI cycle/stage/after/original/assets/index.html
+PASS dashboard pause states, qualification controls, deduplication, prerequisite and 16-turn UI cycle/stage/after/staged/assets/index.html
+PASS dashboard pause states, qualification controls, deduplication, prerequisite and 16-turn UI cycle/stage/before/original/assets/index.html
+PASS dashboard pause states, qualification controls, deduplication, prerequisite and 16-turn UI cycle/stage/before/staged/assets/index.html
+Verified before-staged · paused · unreal · Cycle 1
+PASS staged startup with live HTTP, installer, idempotence, ZIP check, uninstall and exact restoration
+PASS injected service startup failure restored original dashboard without altering the ledger
+PASS existing owner modification preserved
+PASS real tracker, exchange and journal wiring on local test copy before
+PASS simulated builders, four alternating research and implementation turns, one automatic qualification
+PASS explicit qualification, tampered image refusal, missing CRC stamp, cancel receipts, stale request and duplicate refusal
+PASS pause cause kept through restart, manual followed by Unreal, automatic followed by closing Unreal
+PASS real tracker, exchange and journal wiring on local test copy before
+PASS failed build creates a blocked receipt without issuing a qualification
+Verified after-staged · paused · unreal · Cycle 1
+PASS staged startup with live HTTP, installer, idempotence, ZIP check, uninstall and exact restoration
+PASS injected service startup failure restored original dashboard without altering the ledger
+PASS existing owner modification preserved
+PASS real tracker, exchange and journal wiring on local test copy after
+PASS simulated builders, four alternating research and implementation turns, one automatic qualification
+PASS explicit qualification, tampered image refusal, missing CRC stamp, cancel receipts, stale request and duplicate refusal
+PASS pause cause kept through restart, manual followed by Unreal, automatic followed by closing Unreal
+PASS real tracker, exchange and journal wiring on local test copy after
+PASS failed build creates a blocked receipt without issuing a qualification

@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: GPL-2.0-only
+include $(src)/Makefile
+ifneq ($(strip $(FOUNDRY_DIAG) $(FOUNDRY_RS)),)
+ifneq ($(CONFIG_RUST),y)
+$(error HOLD: native CONFIG_RUST=y and matching target core required)
+endif
+ifneq ($(filter-out native,$(FOUNDRY_RS) $(FOUNDRY_DIAG)),)
+$(error HOLD: prebuilt Foundry Rust objects are not accepted)
+endif
+ifneq ($(strip $(KRUSTFLAGS) $(RUSTFLAGS_KERNEL) $(CONFIG_RUST_INLINE_HELPERS)),)
+$(error HOLD: unsupported overrides or inline helpers)
+endif
+ifeq ($(FOUNDRY_DIAG),native)
+obj-y += foundry_probe.o foundry_machin.o foundry_bbp.o
+endif
+ifeq ($(FOUNDRY_RS),native)
+obj-y := $(filter-out int_pow.o int_sqrt.o,$(obj-y))
+obj-y += foundry_math.o foundry_exports.o
+ifneq ($(filter 4 5,$(FOUNDRY_STAGE)),)
+obj-y += foundry_crc16.o
+endif
+ifeq ($(FOUNDRY_STAGE),5)
+obj-y += foundry_crc7_be.o
+endif
+endif
+# Use the same rustc_o_rs rule as scripts/Makefile.build. Force a compile on
+# every traversal, even if someone supplied a stale object and a stale .cmd.
+foundry_audit = python3 -I -B $(src)/foundry_gate.py $@ $< '$(call escsq,$(KBUILD_RUSTFLAGS))' '$(call escsq,$(rust_flags))' '$(call escsq,$(RUSTC_OR_CLIPPY))'
+$(obj)/foundry_math.o $(obj)/foundry_crc16.o $(obj)/foundry_crc7_be.o $(obj)/foundry_bbp.o: $(obj)/%.o: $(src)/%.rs FORCE
+	@$(foundry_audit) begin
+	$(call rule_rustc_o_rs)
+	@$(foundry_audit) finish
+endif

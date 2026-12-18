@@ -1,0 +1,361 @@
+import cycle
+"""Owner-only handoff coordinator inside the existing Foundry Lab controller."""
+import json, os, re, time, threading, secrets, shutil
+from host import STORE, GUARD, atomic, unreal
+from journal import now, stamp
+from turn_packet import make_packet, check_result, pack, digest, need
+import turn_worker as client
+
+ROOT=STORE/'KernelFoundryTesting'
+DIR=client.DIR
+STATE=DIR/'status.json'
+BUNDLE='636db359b2c64ccaa62daea6b2b379c321505f35637ac62d5c284ee240c8b635'
+# The last pre-Exchange record had a different journal format. No general suffix matching.
+LEGACY=('f3e1cb67f148db51699580f2a9ae98cc111274e6baeffb66a8008867a7e0556c',
+        'd52507a56e313ee0d308e4444ffe13b62341dcd91901cfd0fa607dd86aa43c36')
+INTERVAL=8
+GRACE=24
+ACTORS={'codex':'claude','claude':'codex'}
+KEY=re.compile('[0-9a-f]{64}')
+class Halt(Exception):pass
+
+def head():
+    p=ROOT/'ledger.head'
+    need(p.resolve()==p and p.stat().st_size<=66,'Ledger head unavailable')
+    h=p.read_text().strip()
+    need(KEY.fullmatch(h),'Unexpected ledger head')
+    return h
+
+def check_lab(s):
+    need(s['phase']=='open' and not s['guard'] and not s.get('standby') and not s['error']
+         and not s['engine'] and not GUARD.exists(),'Lab paused, unavailable or Unreal detected')
+    need(s['bundle']==BUNDLE and s['coverage']['promotion']=='HOLD','Diagnostic bundle or promotion status changed')
+    need(s['mcp'] and 0<=now()-s['heartbeat']<=6,'MCP offline or monitor delayed')
+    need(not s['queue'] and not s['worker'],'A guest job has priority. Resume auto handoff when the queue is empty.')
+    r=s['resources']
+    need(0<r['cpus']<=r['hostcpus']//2 and 0<r['ram']<=r['hostram']//2,'Unexpected desktop resource limits')
+
+def status_rows():
+    s=client.exchange()
+    check_lab(s)
+    x=s.get('ledger',{})
+    need(x.get('verified') is True and x.get('promotion')=='HOLD' and x.get('closed') is False,
+         'Ledger verification failed or the handoff is closed. '+str(x.get('error',''))[:200])
+    rows=[json.loads(b) for b in (ROOT/'ledger.jsonl').read_bytes().splitlines()]
+    need(len(rows)==x['entries'] and rows[-1]['hash']==x['head']==head(),'Ledger changed during verification')
+    prev='0'*64
+    for i,row in enumerate(rows,1):
+        obj=row.copy()
+        h=obj.pop('hash')
+        need(row['seq']==i and row['prev']==prev and digest(json.dumps(obj,ensure_ascii=True,separators=(',',':'),sort_keys=True,allow_nan=False).encode())==h,'Ledger changed on readback')
+        prev=h
+    return rows
+
+def matches(row,e):
+    if e['label']!='Note' or e['actor']!=row['actor'].lower():
+        return False
+    if (row['hash'],e['chain'])==LEGACY:
+        return row['seq']==39 and e['n']==8 and e['actor']=='codex' and e['text'].endswith('\nLedger #39 '+row['hash'])
+    return e['text']==f"KFT738 #{row['seq']} {row['hash']} | {row['case']} {row['state']} | HOLD\n{row['note']}"
+
+def journal_match(book,row,min_n=0):
+    need(row['type']=='work' and row['actor'] in ('Claude','Codex') and
+         row['state'] in ('REPORTED','DONE','BLOCKED','FAILED'),'The head is not a finished research record.')
+    with book.lock:
+        book.verify()
+        events=book.history(512)
+    hit=[e for e in events if matches(row,e)]
+    need(len(hit)<2,'Duplicate journal links. Inspect the handoff.')
+    if not hit:return None
+    e=hit[0]
+    need(e['n']>min_n,'A stale journal entry cannot trigger a turn.')
+    need(not any(item['label']=='Note' and item['n']>e['n'] and item['actor'] in ACTORS
+                 for item in events),'A newer agent note needs review. Wait for the next linked handoff.')
+    return e
+
+def admissible(row):
+    # Manual legacy #39 explicitly asked the next reviewer to continue while identity was held.
+    return row['state'] in ('REPORTED','DONE') or row['hash']==LEGACY[0]
+
+def receipt_path(h):
+    need(KEY.fullmatch(h),'Invalid handoff ID')
+    return DIR/'claims'/h
+
+def read_claim(h):
+    p=receipt_path(h)
+    return json.loads(p.read_text()) if p.is_file() else {}
+
+def claim(h,tag,phase):
+    p=receipt_path(h)
+    body=pack(dict(at=stamp(),tag=tag,phase=phase))+'\n'
+    if phase=='started' and not p.exists():
+        with p.open('x') as f:
+            f.write(body);f.flush();os.fsync(f.fileno())
+        fd=os.open(p.parent,os.O_DIRECTORY)
+        try:os.fsync(fd)
+        finally:os.close(fd)
+    else:atomic(p,body)
+
+class Relay:
+    def __init__(self,lab):
+        self.lab=lab
+        self.lock=lab.lock
+        for path in (DIR,DIR/'claims',DIR/'runs'):
+            path.mkdir(exist_ok=True,mode=0o700)
+            need(path.resolve()==path and path.stat().st_uid==os.getuid(),'Invalid handoff folder')
+        self.quiet=threading.Event()
+        self.quiet.set()
+        self.cancel=threading.Event()
+        self.finish=threading.Event()
+        self.d=dict(active=False,phase='off',message='Ready to alternate verified handoffs.',count=0,
+                    limit=4,history=[],started=0,since=now(),actor='',batch='',attempt='',head='',seq=0,stage=0)
+        if STATE.exists():
+            self.d.update(json.loads(STATE.read_text()))
+            if self.d['active']:
+                self.save(active=False,phase='held',message='Controller restarted. The handoff stopped. Inspect the last attempt before restarting.')
+        self.scan_clients()
+        self.reason='Owner paused the lab'
+        self.live_process=False
+        self.preview={}
+        cycle.ROOT.mkdir(mode=0o700,exist_ok=True)
+        need(cycle.ROOT.resolve()==cycle.ROOT,'Unexpected cycle folder')
+        self.original=cycle.baseline(lab)
+        self.d.setdefault('changes',0)
+        self.d.setdefault('last_outcome','')
+
+    def scan_clients(self):
+        self.checked=time.monotonic()
+        try:
+            self.bins={k:bool(client.locate(k)) for k in ACTORS}
+        except (ValueError,OSError,TypeError):
+            self.bins={k:False for k in ACTORS}
+
+    def save(self,**changes):
+        with self.lock:
+            v={**self.d,**changes,'since':now()}
+            atomic(STATE,pack(v)+'\n')
+            self.d=v
+
+    def ticket(self):
+        return str(self.lab.book.history(1)[0]['n']) if self.lab.book.history(1) else '0'
+    def public(self):
+        with self.lock:
+            if not self.d['active'] and time.monotonic()-self.checked>8:
+                self.scan_clients()
+            try:
+                h=head()
+                c=read_claim(h)
+                if self.preview.get('hash')!=h:
+                    with (ROOT/'ledger.jsonl').open('rb') as src:
+                        src.seek(max(0,os.fstat(src.fileno()).st_size-196608))
+                        obj=json.loads(src.read().splitlines()[-1])
+                    who=obj.get('actor','').lower()
+                    if obj['hash']==h:
+                        self.preview=dict(actor=who,seq=obj['seq'],hash=h,state=obj.get('state'),legacy=h==LEGACY[0],next=ACTORS.get(who,'') if obj['type']=='work' else '')
+            except (OSError,ValueError,KeyError,IndexError,TypeError,AttributeError):
+                h='';c={}
+            return {**self.d,'ticket':self.ticket(),'cycle':cycle.public(self),'live_head':h,'preview':self.preview if self.preview.get('hash')==h else {},'finishing':self.finish.is_set() and self.d['active'],
+                    'claim':c.get('phase',''),'clients':self.bins,'cooldown':INTERVAL,
+                    'retry':c.get('phase') in ('started','interrupted','rejected'),'last_tag':c.get('tag','')}
+
+    def command(self,op,args):
+        if op=='turn_qualify':
+            need(type(args)==dict and set(args)=={'head','build','batch','ticket'},'Unknown qualification request')
+            rows=status_rows()
+            need(args['head']==rows[-1]['hash'] and args['batch']==self.d['batch'] and args['ticket']==self.ticket(),'Stale qualification request')
+            return cycle.qualification(self,rows,args['build'],request=args)
+        with self.lock:
+            if op=='turn_stop':
+                need(self.d['active'] and args=={'batch':self.d['batch']},'The batch has already changed.')
+                self.finish.set()
+                if not self.live_process and self.d['phase'] not in ('checking','saving'):
+                    self.interrupt('Stopped by owner')
+                return
+            need(op=='turn_start' and type(args)==dict and set(args)=={'limit','start','head','retry','batch'},'Unknown handoff control')
+            need(self.quiet.is_set() and not self.d['active'] and self.d['batch']==args['batch'],'This batch has already changed.')
+            check_lab(self.lab.status())
+            h=head()
+            need(h==args['head'],'Ledger advanced. Inspect the new head and refresh before starting.')
+            need(type(args['limit'])==int and args['limit'] in (1,2,4,8,16,0),'Unexpected turn budget')
+            need(args['start'] in ('current','next'),'Choose a verified handoff')
+            prior=read_claim(h)
+            if args['start']=='current' and prior:
+                need(prior['phase'] in ('started','interrupted','rejected') and prior['tag']==args['retry'],
+                     'This input was already attempted. Check its private record before retrying.')
+            else:
+                need(args['retry']=='','Stale retry request')
+            args=dict(args,initial_event=self.lab.book.history(1)[0]['n'])
+            self.bins={k:bool(client.locate(k)) for k in ACTORS}
+            need(all(self.bins.values()),'Missing client. Check the CLI paths in '+str(client.CONFIG))
+            need(not unreal(),'Unreal is running')
+            need(not cycle.kit.readiness(),'Builder needs '+', '.join(cycle.kit.readiness()))
+            self.cancel.clear()
+            self.finish.clear()
+            self.reason='Owner paused the lab'
+            self.save(active=True,phase='verifying',message='Checking the ledger and both clients',actor='',started=now(),
+                      limit=args['limit'],count=0,initial_build=cycle.selection(self.lab),changes=0,batch=secrets.token_hex(8),attempt='',head=h,seq=0,stage=1)
+            self.quiet.clear()
+            try:threading.Thread(target=self.run,args=(args,),name='foundry-turns',daemon=True).start()
+            except BaseException:
+                self.quiet.set();self.save(active=False,phase='held',message='Could not start the handoff monitor')
+                raise
+
+    def interrupt(self,reason):
+        self.reason=reason
+        self.cancel.set()
+
+    def guard(self,expected=None):
+        if self.cancel.is_set() or self.lab.stop.is_set() or GUARD.exists():
+            raise Halt(self.reason)
+        check_lab(self.lab.status())
+        if expected is not None:
+            need(head()==expected,'The ledger moved during the turn. Local work saved without another append.')
+
+    def wait_for_entry(self,row,min_n=0):
+        until=time.monotonic()+GRACE
+        while True:
+            self.guard(row['hash'])
+            e=journal_match(self.lab.book,row,min_n)
+            if e:return e
+            need(time.monotonic()<until,'No matching journal entry. Check the sequence, full hash, actor and note. No turn started.')
+            self.cancel.wait(.5)
+
+    def inputs(self,args):
+        h=args['head']
+        rows=status_rows()
+        need(rows[-1]['hash']==h or (args['start']=='next' and rows[-1]['prev']==h),'Ledger advanced before validation. Review the latest handoff.')
+        min_n=0
+        if args['start']=='next':
+            prev=rows[-1] if rows[-1]['hash']==h else rows[-2]
+            min_n=args['initial_event']
+            self.save(phase='waiting',message='Waiting for a new ledger row and its matching journal note',seq=len(rows))
+            while head()==h:
+                self.guard()
+                self.cancel.wait(1)
+            rows=status_rows()
+            row=rows[-1]
+            need(row['prev']==h and row['seq']==prev['seq']+1,'More than one new row appeared. Check the handoff first.')
+            if prev['actor'].lower() in ACTORS:
+                need(row['actor']!=prev['actor'],'Two consecutive records have the same author. Check the handoff.')
+        row=rows[-1]
+        for earlier in rows[:-1]:
+            if earlier.get('type')!='work' or earlier.get('actor')!=row['actor']:continue
+            same=earlier['artifacts'][0]['sha256']==row['artifacts'][0]['sha256']
+            shared=row['artifacts'][0]['source'].startswith('inbox/shared/')
+            need(earlier['note'].strip()!=row['note'].strip() and not (same and shared),
+                 'This handoff repeats a previous record. Inspect the ledger before spending a turn.')
+        self.save(phase='matching',head=row['hash'],seq=row['seq'],message='Matching the latest journal entry to the ledger')
+        return rows,self.wait_for_entry(row,min_n)
+
+    def launch(self,fn,h,tag,entry,retry):
+        with self.lock:
+            self.guard(h)
+            if self.finish.is_set():raise Halt('Stopped before the next turn')
+            need(not unreal(),'Unreal started before launch')
+            need(journal_match(self.lab.book,self.row)==entry,'The input journal changed before launch.')
+            prior=read_claim(h)
+            need(not prior or (prior['phase'] in ('started','rejected','interrupted') and prior['tag']==retry),'Input already claimed. Check run history.')
+            claim(h,tag,'started')
+            self.live_process=True
+            self.save(phase='running',stage=2,attempt=tag,message='Reviewing the evidence and the preceding question')
+            return fn()
+
+    def step(self,rows,entry,retry):
+        row=rows[-1];self.row=row
+        need(admissible(row) or row['state']=='BLOCKED','The previous check failed. Resolve it before continuing.')
+        h=row['hash']
+        actor=ACTORS[row['actor'].lower()]
+        tag=actor+'-'+h[:10]+'-'+secrets.token_hex(5)
+        folder=DIR/'runs'/tag
+        self.guard(h)
+        need(shutil.disk_usage(STORE).free>128*1024**2,'Low disk space. Keep room for receipts before starting.')
+        folder.mkdir(mode=0o700)
+        self.save(phase='preparing',actor=actor,attempt=tag,seq=len(rows),head=h,stage=1,message='Selecting pinned evidence for '+actor.title())
+        prompt,packet=make_packet(ROOT,rows,entry,actor,BUNDLE,self.d)
+        result,model=client.agent_call(actor,folder,prompt,self.lab.caps,lambda:self.guard(h),self.cancel,
+                                        lambda fn:self.launch(fn,h,tag,entry,retry))
+        self.save(phase='checking',stage=3,message='Checking citations against the original excerpts')
+        atomic(folder/'response.json',pack(result)+'\n')
+        payload,cites=check_result(result,packet,actor,rows,dict(at=stamp(),id=tag,model=model,
+                                           input_event_chain=entry['chain'],prompt_sha256=digest(prompt.encode())))
+        self.guard(h)
+        need(status_rows()==rows and journal_match(self.lab.book,row)==entry,'Inputs changed before implementation.')
+        outcome=cycle.implement(self,folder,result,packet,rows,cites,payload)
+        atomic(folder/'receipt.json',payload['receipt'])
+        self.guard(h)
+        need(status_rows()==rows and journal_match(self.lab.book,row)==entry,'Input moved before commit. The draft was saved locally.')
+        with self.lock:
+            self.guard(h)
+            claim(h,tag,'recording')
+            self.save(phase='saving',stage=4,message='Recording the result and checking the Documents mirror')
+        # No retries beyond this point. An interrupted ACK can still mean an append succeeded.
+        ack=client.exchange('note',**payload)
+        atomic(folder/'exchange.json',pack(ack)+'\n')
+        need(ack.get('saved') is True and ack.get('verified') is True and ack.get('journal') is True,
+             'Commit not fully acknowledged. Inspect ledger and journal. No automatic retry.')
+        need(ack.get('mirror')=='synced' and ack.get('receipt_mirror')=='synced',
+             'Ledger saved. The Documents copy needs attention. Existing owner edits were preserved.')
+        self.guard()
+        new=status_rows()
+        r=new[-1]
+        need(new[:-1]==rows and ack.get('head')==r['hash'] and r['prev']==h and r['seq']==ack.get('entries')
+             and r['type']=='work' and r['actor']==actor.title() and r['case']==payload['case'] and r['note']==payload['text']
+             and r['state']==payload['state'] and r['artifacts'][0]['sha256']==digest(payload['receipt'].encode()),
+             'New ledger record differs. Inspect it before proceeding.')
+        e=journal_match(self.lab.book,r,entry['n'])
+        need(e and e['n']==ack.get('event') and e['chain']==ack.get('chain'),'New journal entry differs. Check the recorded result.')
+        rec=dict(tag=tag,cycle=outcome,at=stamp(),actor=actor,model=model,seq=r['seq'],event=e['n'],chain=e['chain'],head=r['hash'],
+                 case=r['case'],state=r['state'],text=r['note'],sources=cites,analysis=result['analysis'],receipt=r['artifacts'][0]['source'])
+        atomic(folder/'verified.json',pack(rec)+'\n')
+        claim(h,tag,'recorded')
+        changed=outcome['status']=='linked'
+        if changed:
+            cycle.publish(outcome,rec,self.d['batch'])
+        self.live_process=False
+        self.save(phase='verified',changes=self.d.get('changes',0)+int(changed),last_outcome=outcome['status'],
+                  incident=outcome['summary'] if outcome['status']=='blocked' else '',count=self.d['count']+1,history=[rec,*self.d['history']][:6],
+                  actor='',head=r['hash'],seq=r['seq'],stage=5,message='Verified ledger, journal and Documents copy')
+        return new,e
+
+    def run(self,args):
+        phase='complete';message='Turn limit reached. Results saved.'
+        try:
+            rows,entry=self.inputs(args)
+            self.guard()
+            need(admissible(rows[-1]) or (args['start']=='current' and rows[-1]['state']=='BLOCKED'),
+                 'New work is blocked or failed. Inspect the saved evidence first.')
+            client.preflight()
+            retry=args['retry']
+            while True:
+                if self.finish.is_set():raise Halt('Stopped before the next turn')
+                rows,entry=self.step(rows,entry,retry)
+                retry=''
+                need(admissible(rows[-1]),self.d.get('incident') or 'Review the saved result before continuing.')
+                if self.finish.is_set():raise Halt('Stopped after the verified handoff')
+                if self.d['last_outcome']=='reviewed' or self.d['count']==self.d['limit']:
+                    self.guard(rows[-1]['hash'])
+                    message=cycle.end_batch(self,rows)
+                    break
+                self.save(phase='handoff',actor=ACTORS[entry['actor']],message='Handoff verified. The next reviewer will start shortly.')
+                until=time.monotonic()+INTERVAL
+                while time.monotonic()<until:
+                    if self.finish.is_set():raise Halt('Stopped after the verified handoff')
+                    self.guard(rows[-1]['hash'])
+                    self.cancel.wait(.25)
+                self.guard(rows[-1]['hash'])
+                need(status_rows()==rows,'The ledger changed between turns.')
+        except Halt as exc:
+            phase='stopped';message=str(exc)+'. Completed work kept.'
+        except Exception as exc:
+            phase='held';message=(str(exc) or type(exc).__name__)[:350]
+        finally:
+            with self.lock:
+                self.live_process=False
+                try:
+                    tag=self.d['attempt']
+                    claim_data=read_claim(self.d['head'])
+                    if tag and claim_data.get('tag')==tag and claim_data['phase']=='started':
+                        claim(self.d['head'],tag,'interrupted' if phase=='stopped' else 'rejected')
+                    if tag:atomic(DIR/'runs'/tag/'end.json',pack(dict(phase=phase,message=message,at=stamp()))+'\n')
+                    self.save(active=False,phase=phase,message=message,actor='',stage=0)
+                finally:self.quiet.set()

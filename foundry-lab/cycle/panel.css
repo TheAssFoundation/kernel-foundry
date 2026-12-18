@@ -1,0 +1,19 @@
+#cycleLane{border-top:1px solid var(--line);margin-top:17px;padding-top:18px}
+#cycleStats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 16px}
+#cycleStats>div{padding:1px 12px 1px 18px;border-left:1px solid #364347}
+#cycleStats>div:first-child{border:0;padding-left:0}
+#cycleStats small{display:block;color:#adbdc1;font-size:12px;line-height:1.4}
+#cycleStats strong{display:block;font:550 22px/1.42 var(--mono);color:var(--text);margin-top:3px}
+#cycleStats #cycleLinked,#cycleStats #cycleBooted{color:var(--mint)}
+.cycleBar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.cycleInfo{flex:1;min-width:200px}.cycleInfo .flex{gap:10px;flex-wrap:wrap}
+#cyclePin{font-size:11px;color:var(--sub)}
+#cycleDetail{margin-top:5px;line-height:1.45}
+#cycleOutcome{flex:1;min-width:140px;overflow-wrap:anywhere}
+#cycleOutcome.hold{color:var(--orange)}
+#cycleLane .cycleBar:last-child{margin-top:12px}
+#qualify{gap:9px;min-width:183px;color:var(--mint);border-color:#407363;background:#1b332e;min-height:43px;font-size:14px}
+#qualify:hover:not(:disabled){background:#285046}
+#turnFoot{overflow-wrap:anywhere}
+#turnInfo{overflow-wrap:anywhere}
+@media(max-width:690px){#cycleStats{grid-template-columns:repeat(3,1fr);gap:14px 7px}#cycleStats>div{padding-left:8px;padding-right:0}#cycleStats>div:nth-child(4){border:0;padding-left:0}#qualify{width:100%}}

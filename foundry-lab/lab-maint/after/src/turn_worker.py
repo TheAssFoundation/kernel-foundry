@@ -1,0 +1,140 @@
+"""Only this controller-side adapter runs the signed-in command line clients."""
+from host import APP, HOME, STORE, atomic, sha
+from pathlib import Path
+from turn_packet import need, clean_json, pack, SCHEMA
+import os, time, shutil, signal, json, subprocess, sys, re
+
+DIR=STORE/'turns'
+CONFIG=DIR/'clients.json'
+EXCHANGE=APP/'src/kft738_exchange.py'
+PIN='3df4188dd240626221cebc32e86e3731076449eba2ac369c8d37925c243f0d85'
+MAX_TIME=1800
+SCOPE='foundry-handoff.scope'
+SYSTEMD='/usr/bin/systemd-run'
+SYSTEMCTL='/usr/bin/systemctl'
+TASKSET='/usr/bin/taskset'
+FLAGS={'codex':('--ignore-user-config','--output-last-message','--ephemeral','--output-schema','--skip-git-repo-check','--sandbox'),
+       'claude':('--restricted','--strict-mcp-config','--no-session-persistence','--permission-mode','--output-format','--tools')}
+
+def exchange(name='status', **args):
+    need(EXCHANGE.is_file() and not EXCHANGE.is_symlink() and sha(EXCHANGE)==PIN,'Foundry Exchange version changed. Check the installed adapter.')
+    msg=dict(jsonrpc='2.0',id=1,method='tools/call',params=dict(name=name,arguments=args))
+    p=subprocess.run(['/usr/bin/python3','-I','-S','-B',str(EXCHANGE),'lab'],input=pack(msg)+'\n',
+                     capture_output=True,timeout=19,text=True)
+    need(p.returncode==0 and p.stdout,'Exchange did not confirm the request. Inspect the ledger before retrying.')
+    resp=json.loads(p.stdout)
+    need(resp.get('id')==1 and 'result' in resp,'Missing Exchange result')
+    obj=resp['result']
+    out=obj['content'][0]['text']
+    need(not obj.get('isError'),'Exchange stopped · '+out[:240])
+    return json.loads(out)
+
+def config():
+    cfg=json.loads(CONFIG.read_text()) if CONFIG.exists() else {}
+    need(isinstance(cfg,dict),'Invalid client configuration')
+    return cfg
+
+def locate(actor):
+    cfg=config()
+    name=cfg.get(actor,'')
+    paths=[HOME/'.local/bin',HOME/'.npm-global/bin',HOME/'.bun/bin',HOME/'.volta/bin',HOME/'.local/share/pnpm']
+    paths+=sorted((HOME/'.nvm/versions/node').glob('*/bin'),reverse=True)
+    if name:
+        need(Path(name).is_absolute(),'Client path must be absolute')
+    for n in [name,*[str(p/actor) for p in paths],shutil.which(actor) or '']:
+        if n and Path(n).is_absolute() and Path(n).is_file() and os.access(n,os.X_OK):
+            return str(n)
+    return ''
+
+def client_env(exe):
+    env={k:os.environ[k] for k in ('HOME','USER','LOGNAME','LANG','LC_ALL','XDG_RUNTIME_DIR','DBUS_SESSION_BUS_ADDRESS','XDG_CONFIG_HOME','XDG_DATA_HOME','XDG_STATE_HOME') if k in os.environ}
+    # Deliberately leave API keys, provider overrides and injected commands out.
+    env.update(HOME=str(HOME),PATH=str(Path(exe).parent)+':/usr/local/bin:/usr/bin:/bin',
+               TERM='dumb',NO_COLOR='1',DISABLE_AUTOUPDATER='1',CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC='1')
+    return env
+
+def preflight():
+    for actor,flags in FLAGS.items():
+        exe=locate(actor)
+        need(exe, actor.title()+' CLI missing from the service path. See clients.json in the handoff folder.')
+        p=subprocess.run([exe,*(['exec'] if actor=='codex' else []),'--help'],stdin=subprocess.DEVNULL,cwd=DIR,
+                         env=client_env(exe),capture_output=True,text=True,timeout=10)
+        need(p.returncode==0,'Could not start '+actor+' --help. Check its executable and Node path.')
+        missing=[k for k in flags if k not in p.stdout+p.stderr]
+        need(not missing,'Update '+actor+' CLI first. Missing '+', '.join(missing))
+    need(os.access(SYSTEMD,os.X_OK) and os.access(TASKSET,os.X_OK),'This worker needs systemd-run and taskset.')
+
+def command(actor, work, caps):
+    exe=locate(actor)
+    need(exe,'The '+actor+' executable is unavailable.')
+    cfg=config()
+    model=cfg.get(actor+'_model','fable' if actor=='claude' else '')
+    need(isinstance(model,str) and (not model or re.fullmatch('[A-Za-z0-9][A-Za-z0-9_.:/+-]{0,110}',model)), 'Invalid model name')
+    which=['--model',model] if model else []
+    if actor=='codex':
+        atomic(work/'schema.json',pack(SCHEMA))
+        args=[exe,'exec','--ignore-user-config','--skip-git-repo-check','--ephemeral','--sandbox','read-only',
+              '-c','project_doc_max_bytes=0','-c','web_search="disabled"','-c','features.shell_tool=false','-c','features.apps=false',
+              '-c','features.plugins=false','-c','features.hooks=false','-c','features.browser_use=false',
+              '-c','features.view_image=false','-c','features.image_generation=false','-c','features.goals=false',
+              '-c','features.skip_host_skill_discovery=true','-c','features.memories=false',
+              '-c','features.multi_agent=false','-c','features.multi_agent_v2=false',
+              '--output-schema',str(work/'schema.json'),'--output-last-message',str(work/'answer.json'),*which,'-']
+    else:
+        args=[exe,'-p','--restricted','--tools','','--strict-mcp-config',
+              '--permission-mode','dontAsk','--no-session-persistence','--output-format','json',*which]
+    ids=caps['ids']
+    need(ids and len(ids)<=caps['cpus'] and all(type(x)==int and x>=0 for x in ids),'CPU affinity is unavailable.')
+    limit=min(4096,caps['ram'])
+    need(limit>=512 and caps['available']>limit+1024,'Insufficient free memory for background work')
+    prefix=[SYSTEMD,'--user','--scope','--quiet','--collect','--unit='+SCOPE,
+            '--property=CPUQuota='+str(100*min(len(ids),2))+'%', '--property=MemoryMax='+str(limit)+'M',
+            '--property=RuntimeMaxSec='+str(MAX_TIME+30)+'s','--property=TasksMax=256',
+            '--',TASKSET,'-c',','.join(map(str,ids)),'/usr/bin/nice','-n','10']
+    return prefix+args, client_env(exe), model or 'CLI default'
+
+def terminate(p):
+    # This is a private session. Also stop descendants which detached inside the transient scope.
+    try:os.killpg(p.pid,signal.SIGTERM)
+    except ProcessLookupError:pass
+    try:
+        subprocess.run([SYSTEMCTL,'--user','stop','--no-block',SCOPE],
+                       capture_output=True,timeout=2)
+    except (OSError, subprocess.TimeoutExpired):pass
+    try:p.wait(2)
+    except subprocess.TimeoutExpired:pass
+    try:os.killpg(p.pid,signal.SIGKILL)
+    except ProcessLookupError:pass
+    p.wait(3)
+
+def agent_call(actor, folder, prompt, caps, check, cancel, launch):
+    work=folder/'empty'
+    work.mkdir(mode=0o700)
+    args,env,model=command(actor,work,caps)
+    atomic(folder/'request.txt',prompt)
+    atomic(folder/'client.json',pack(dict(actor=actor,model=model,limit_seconds=MAX_TIME)))
+    out,err=folder/'client.out',folder/'client.err'
+    with (folder/'request.txt').open('rb') as stream,out.open('xb') as stdout,err.open('xb') as stderr:
+        check()
+        p=launch(lambda:subprocess.Popen(args,stdin=stream,stdout=stdout,stderr=stderr,env=env,cwd=work,start_new_session=True))
+        try:
+            until=time.monotonic()+MAX_TIME
+            while p.poll() is None:
+                cancel.wait(.35)
+                check()
+                need(time.monotonic()<until,'30 minute limit reached. Partial output saved.')
+                need(out.stat().st_size+err.stat().st_size<8*1024**2,'Client log limit reached.')
+        except BaseException:
+            if p.poll() is None:terminate(p)
+            raise
+    check()
+    detail='Check '+actor+' login, access and the private client log in '+folder.name+'.'
+    need(p.returncode==0,actor.title()+' exited '+str(p.returncode)+'. '+detail)
+    path=work/'answer.json' if actor=='codex' else out
+    need(path.is_file() and not path.is_symlink() and 0<path.stat().st_size<=1048576,detail)
+    data=clean_json(path.read_text())
+    if actor=='claude':
+        need(type(data)==dict and data.get('type')=='result' and data.get('subtype')=='success' and data.get('is_error') is False,detail)
+        model=','.join(list((data.get('modelUsage') or {}).keys())[:3])[:160] or model
+        data=clean_json(data.get('structured_output') or data.get('result'))
+    return data,model

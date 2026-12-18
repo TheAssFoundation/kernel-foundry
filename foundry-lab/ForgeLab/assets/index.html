@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foundry Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#101315;--panel:#191e21;--line:#30383c;--text:#f2f5f4;--sub:#a8b3b7;--mint:#8ce9c6;--orange:#ffbb77;--fill:#2e3e3d;--dim:#859399;--mono:ui-monospace,'DejaVu Sans Mono',monospace;--a:var(--mint)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.48 Inter,'Noto Sans',system-ui,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+main,header>div{max-width:1164px;margin:auto;padding:0 32px}header{border-bottom:1px solid #262d30;background:#13171a}
+.flex,header>div,.title,.row,.rail,button{display:flex;align-items:center;gap:12px}header>div,.title,.row,.rail{justify-content:space-between}header>div{height:74px}
+.logo{font-weight:670;font-size:20px;letter-spacing:-.6px}.logo svg{color:var(--mint);width:32px;height:34px}
+.small,small{font-size:13px;color:var(--sub)}.mono,code{font-family:var(--mono);font-size:12px}.label{font:600 11px/1.4 var(--mono);letter-spacing:1.45px;text-transform:uppercase;color:var(--sub)}.live{display:inline-flex;align-items:center;gap:9px;color:var(--a)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 10%,transparent)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4vw,43px);letter-spacing:-1.6px;line-height:1.15;font-weight:620}h2{font-size:18px;font-weight:620;letter-spacing:-.4px}h3{font-size:15px;font-weight:580}
+main{padding-top:32px;padding-bottom:40px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;min-width:0;overflow:hidden}
+.hero{position:relative;padding:35px 38px;background:linear-gradient(110deg,#1b2326 15%,#182224);isolation:isolate}
+.hero .label{color:var(--a);margin-bottom:13px}.hero p{color:#bcc6c9;margin-top:12px;max-width:590px;line-height:1.55}.copy{max-width:66%}
+.art{width:39%;max-width:420px;position:absolute;right:1.2%;top:50%;transform:translateY(-50%);z-index:-1;color:var(--a)}.art svg{width:100%;display:block}
+button,select{font:inherit;color:inherit;cursor:pointer;background:#242b2f;border:1px solid #3c484d;border-radius:9px;padding:10px 14px;transition:background .15s}button{justify-content:center;font-weight:580;white-space:nowrap}button:hover{background:#323b40}button:disabled,select:disabled{opacity:.53;cursor:default}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:3px}.main{background:var(--a);color:#0b211b;border:0;min-width:196px;padding:15px 23px;font-size:16px;font-weight:690;letter-spacing:-.2px;border-radius:10px}
+.main:hover{background:color-mix(in srgb,var(--a) 82%,white)}.main svg,button svg{height:19px;width:19px;fill:currentColor}.actions{margin-top:25px;gap:22px;flex-wrap:wrap}.actions span{color:#bbc7ca;font-size:13px}
+.rail{padding:15px 24px 15px 38px;border-top:1px solid var(--line);font-size:13px;gap:16px;flex-wrap:wrap}
+.rail b{font-weight:560}.rail .flex{gap:9px}.rail svg,.fg{color:var(--mint)}.rail svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7}.rail small{margin-left:3px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;margin-top:20px;align-items:start}
+.pad{padding:23px 25px}.title{margin-bottom:19px}.pill{font:12px var(--mono);color:#c3d0d3;border-radius:6px;background:#252d31;padding:5px 9px}
+.segment{display:flex;gap:4px;height:19px;margin:11px 0 5px}.segment i{flex:1;border-radius:2px;background:#333d41}.segment .allow{background:var(--mint)}.segment .idle{background:#41625c}
+#memory i{height:11px}.meter{margin-top:18px}.meter b{font-size:17px;letter-spacing:-.3px;font-weight:600}.meter small{font-size:14px}.legend{gap:20px;flex-wrap:wrap;margin:13px 0 0}.legend i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:6px;background:#333d41}.legend span:first-child i{background:var(--mint)}
+.separator{border-top:1px solid #30383c;padding-top:18px;margin-top:21px}.list,.vertical{display:grid;gap:18px;min-width:0}.log{max-height:338px;overflow:auto}.log article{padding:14px 0;display:grid;grid-template-columns:72px 1fr;gap:12px;border-top:1px solid #2d3539}.log time{font:12px var(--mono);color:#99a9af;padding-top:4px}.log strong{font-size:14px;font-weight:570}.log p,.job p{overflow-wrap:anywhere;font-size:13px;color:var(--sub);margin-top:4px;white-space:pre-wrap}.job p{max-height:125px;overflow:auto}.log .who{color:var(--mint);font-size:12px;margin-left:7px}.amber{color:var(--orange)}.danger{color:#ffa28d}
+.link{border:0;background:none;color:var(--mint);font-size:13px;padding:5px 0}.thin{font-size:13px;padding:7px 12px}.job{padding:13px 0;border-top:1px solid var(--line)}.job:last-child{padding-bottom:0}.job .flex{gap:15px;flex-wrap:wrap}.job .row{gap:8px;flex-wrap:wrap}
+.progress{margin-top:21px;min-width:0}progress{appearance:none;width:100%;height:7px;display:block;margin:11px 0;border:0;border-radius:5px;overflow:hidden;accent-color:var(--a);background:#344046}progress::-webkit-progress-bar{background:#344046}progress::-webkit-progress-value{background:var(--a);transition:width .25s}progress::-moz-progress-bar{background:var(--a)}
+#saveSteps{display:flex;gap:6px;margin:11px 0}#saveSteps i{height:6px;border-radius:5px;background:#344046;flex:1}#saveSteps .done{background:var(--a)}#saveSteps .next{background:var(--a);animation:pulse 1.4s ease infinite alternate}@keyframes pulse{to{opacity:.25}}
+summary{cursor:pointer;font-weight:570;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:'+';float:right;color:var(--mint);font-size:21px;line-height:1}details[open]>summary:after{content:'−'}
+details p,form{margin-top:14px}label{display:grid;gap:6px;font-size:13px;color:var(--sub)}select{display:block;width:100%;color:var(--text);font-size:14px;min-width:0}.formset{display:grid;grid-template-columns:1fr 1fr;gap:14px}.formset>*{min-width:0}.full{grid-column:1/-1}footer{margin:24px 1px 0;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--dim)}
+[hidden]{display:none!important}.warn{background:#342720;color:#ffd5ab;border:1px solid #70503a;padding:15px 20px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:16px}
+dialog{color:inherit;background:#171c20;max-width:min(95vw,850px);border:1px solid #465056;border-radius:17px;padding:22px;width:100%;max-height:92vh}dialog::backdrop{background:#030708bb}pre{white-space:pre-wrap;word-break:break-word;overflow:auto;font:12px/1.6 var(--mono);max-height:52vh;color:#d1e6df;background:#0f1315;padding:16px;border-radius:9px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.art{width:36%;right:0}.rail{padding:16px 23px}.pad{padding:21px}main,header>div{padding-left:20px;padding-right:20px}.hero{padding:28px}.copy{max-width:70%}}
+@media(max-width:620px){.art{display:none}.copy{max-width:100%}header>div{height:64px}.hero{padding:24px 21px}.rail{display:grid;gap:12px}.rail small{margin-left:auto}main,header>div{padding-left:14px;padding-right:14px}main{padding-top:18px}.grid,.vertical{gap:13px}.grid{margin-top:13px}.actions{gap:12px}.main{width:100%}.title{margin-bottom:14px}.logo{font-size:18px}.small{font-size:12px}.formset{grid-template-columns:1fr}.legend{gap:12px}.label{letter-spacing:1px}.log article{grid-template-columns:62px 1fr}.pad{padding:19px}.actions span{width:100%;text-align:center}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<header><div><div class="flex logo"><svg viewBox="0 0 32 34" fill="currentColor"><path d="M1 8 16 0l15 8-15 8zm0 5 13 7v13L1 26zm17 7 13-7v6l-13 7zm0 10 9-5v4l-9 5z"/></svg>Foundry Lab</div><span id="sync" class="small live"><i class="dot"></i>Connecting</span></div></header>
+<main>
+<div class="warn" role="alert" id="alert" hidden></div>
+<section class="panel"><div class="hero">
+<div class="art" aria-hidden="true"><svg viewBox="0 0 410 270">
+<defs>
+<linearGradient id="face" x1="0" y1="0" x2="1" y2="1"><stop stop-color="currentColor" stop-opacity=".25"/><stop offset="1" stop-color="currentColor" stop-opacity=".04"/></linearGradient>
+<radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+<mask id="gridMask"><rect width="100%" height="100%" fill="url(#fade)"/></mask>
+<pattern id="mesh" width="47" height="24" patternUnits="userSpaceOnUse"><path d="M0 0 47 24M47 0 0 24" stroke="currentColor" stroke-width=".7"/></pattern>
+<g id="server" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round">
+<path d="M105 91 208 39 311 91 208 144z" fill="#1c2b2b"/><path d="M105 91 208 39 311 91 208 144z" fill="url(#face)"/>
+<path d="M105 91 208 144v21L105 112z" fill="#203b37"/><path d="M311 91 208 144v21l103-53z" fill="#172322"/>
+<path d="M118 106 146 120M223 147l6-3m5-2.5 6-3m5-2.5 6-3" stroke-width="3" stroke-linecap="round"/>
+<path d="M276 119v-6m5 3v-6m5 3v-6m5 3v-6m5 3v-6" stroke-width="2" opacity=".6"/></g>
+</defs>
+<rect width="100%" height="100%" fill="url(#mesh)" opacity=".26" mask="url(#gridMask)"/>
+<g fill="none" stroke="currentColor" opacity=".32" stroke-dasharray="3 5"><path d="M208 263V9M105 188V44M311 188V44M60 177l148 76 148-76"/></g>
+<use href="#server" y="68" opacity=".55"/><use href="#server" y="34" opacity=".83"/><use href="#server"/>
+<g id="stackMark" fill="currentColor" transform="matrix(1 .5 -1 .5 208 90)"><path d="M-22-23h44v10h-33v10h24V7h-24v16h-11z"/></g></svg></div>
+<div class="copy"><div class="label live"><i class="dot"></i><span id="eyebrow">Local controller</span></div><h1 id="headline">Connecting to the lab</h1>
+<p id="description">Checking the worker and saved queue.</p>
+<div class="progress" id="progress" hidden><div class="row"><h3 id="progressTitle"></h3><span id="elapsed" class="mono"></span></div>
+<progress id="bar" max="100" value="0"></progress><div id="saveSteps" role="progressbar" aria-label="Pause progress" aria-valuemin="0" aria-valuemax="5" hidden></div><div id="progressInfo" class="small"></div></div>
+<div class="actions flex"><button id="toggle" disabled class="main">Pause &amp; save</button><span id="hint"></span></div>
+</div></div>
+<div class="rail">
+<div class="flex"><svg viewBox="0 0 24 24"><path d="M5 3v5a7 7 0 0 0 14 0V3m-7 12v6M3 6h18"/></svg><b>MCP</b><small id="mcp">Checking</small></div>
+<div class="flex"><svg viewBox="0 0 24 24"><path d="M12 2 3 6v6q1 6 9 10 8-4 9-10V6zM8 11l3 3 5-5"/></svg><b>Unreal guard</b><small id="engine">Checking</small></div>
+<div class="flex"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 22h8m-4-4v4M7 9l3 2-3 2m5 0h4"/></svg><b>Guest</b><small id="accel">Checking</small></div>
+</div></section>
+<div class="grid"><div class="vertical">
+<section class="panel pad"><div class="title"><h2>Desktop resources</h2><span class="pill">50% ceiling</span></div>
+<div class="meter"><div class="row"><h3>CPU threads</h3><div id="cpu"></div></div><div id="threads" class="segment"></div></div>
+<div class="meter"><div class="row"><h3>Memory</h3><div id="ram"></div></div><div id="memory" class="segment"></div></div>
+<div class="flex legend small"><span><i></i>Lab limit</span><span><i></i>Kept for desktop</span></div>
+<p id="resourceNote" class="separator small"></p></section>
+<section class="panel pad"><div class="title"><h2>Work queue</h2><span class="pill" id="count">0</span></div>
+<div id="queue"></div>
+<details class="separator"><summary>Run a test</summary>
+<form class="formset" id="start">
+<label class="full">Test<select name="kind"><option value="compare">Compare C and Rust</option><option value="smoke">Quick boot</option><option value="stress">CPU and memory stress</option><option value="soak">8-boot soak</option><option value="timing">5 × C / Rust / C timing</option></select></label>
+<label>Execution<select name="mode"><option value="auto">Automatic</option><option value="kvm">Direct KVM</option><option value="nested">Nested KVM</option><option value="both">Both KVM paths</option><option value="tcg">Software · TCG</option></select></label>
+<label>Rust build<select name="target"><option value="candidate">C parity</option><option value="corrected">Corrected width</option></select></label>
+<small class="full" id="testhelp"></small><button class="full" id="submit" disabled>Queue test</button>
+</form></details>
+</section>
+</div><div class="vertical">
+<section class="panel pad"><div class="title"><h2>Activity</h2><button id="history" class="link">Run history ↗</button></div><div id="events" class="log"></div></section>
+<section class="panel pad"><div class="title"><h2>Linux 7.3.8</h2><span class="pill amber">Promotion held</span></div>
+<div id="coverage" class="small"></div>
+<details class="separator"><summary>What was converted?</summary><p class="small" id="scope"></p><p class="small">The parity build preserves the original width of 2 for INT_MIN. The corrected build expects 11. A matching result alone cannot clear that discrepancy.</p></details></section>
+</div></div>
+<footer class="mono"><span>THE ASS FOUNDATION &nbsp; / &nbsp; KERNEL FOUNDRY</span><span id="version">Local only</span></footer></main>
+<dialog id="drawer"><div class="title"><h2 id="drawTitle">Run history</h2><button class="thin" onclick="el('drawer').close()">Close</button></div><div id="drawBody"></div></dialog>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),fmt=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}), gib=m=>(m/1024).toFixed(1),esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fragment=location.hash.slice(1);
+if(fragment){sessionStorage.setItem('ticket',fragment);history.replaceState(null,'','/')}
+const token=sessionStorage.getItem('ticket')||'';
+const names={smoke:'Quick boot',stress:'CPU and memory stress',compare:'C and Rust comparison',timing:'Timing comparison',soak:'8-boot soak'}, arms={candidate:'Rust parity',corrected:'Corrected Rust',reference:'Reference C'}, modes={tcg:'Software · TCG',kvm:'Direct KVM',nested:'Nested KVM'};
+let last,loading=false,action=false,serial=0,notice='',noticeAt=0;
+const str=(id,value)=>el(id).textContent=value;
+const put=(id,html)=>{if(el(id).innerHTML!==html)el(id).innerHTML=html};
+const show=(id,v)=>el(id).hidden=!v;
+function alertBox(t){str('alert',t);show('alert',!!t)}
+async function request(op,args={}){
+ const options={headers:{'X-Lab-Key':token},signal:AbortSignal.timeout(5000),cache:'no-store'};
+ if(op){options.method='POST';options.headers['Content-Type']='application/json';options.body=JSON.stringify({op,args})}
+ const r=await fetch(op?'/control':'/state',options), j=await r.json();if(!r.ok)throw Error(j.error||'Connection refused');return j
+}
+const duration=v=>v>=60?Math.floor(v/60)+'m '+v%60+'s':v+'s';
+function row(j,links=true){
+ const buttons=links&&j.state!=='running'?((j.state==='blocked'?'<button class="link" data-cmd="retry" data-job="'+j.id+'">Retry boot</button>':'')+'<button class="link" data-cmd="cancel" data-job="'+j.id+'">Cancel job</button>'):'';
+ return '<div class="job"><div class="row"><h3>'+esc(names[j.kind])+'</h3><span class="mono '+(j.state==='blocked'?'danger':'fg')+'">'+esc(j.state)+' · '+j.finished+'/'+j.count+'</span></div><p>'+esc(j.actor)+' · '+esc(arms[j.target])+' · '+esc(j.mode)+' · '+esc(j.id)+'</p><p>'+esc(j.state==='running'&&last?.worker?.id===j.id?last.worker.text:j.detail)+'</p><div class="flex">'+(j.attempts?'<button class="link" data-cmd="log" data-job="'+j.id+'">View evidence ↗</button>':'')+buttons+'</div></div>'
+}
+function bars(id,val,total,max=64){const size=Math.min(max,total);put(id,Array.from({length:size},(_,i)=>'<i class="'+(i<Math.floor(val*size/total)?'allow':'')+'"></i>').join(''))}
+function render(s){
+ last=s;
+ const phase=s.phase,waiting=phase==='draining'||phase==='opening',paused=phase==='paused',w=s.worker,r=s.resources,q=s.queue,err=q.find(j=>j.state==='blocked'),blocked=phase==='attention',ue=s.engine.length>0;
+ const age=s.now-s.heartbeat;
+ document.documentElement.style.setProperty('--a',blocked||err&&!paused?'#ffa389':paused||waiting?'#ffc187':'#8ce9c6');
+ put('sync','<i class="dot"></i>'+(age>6?'Guard delayed':'Controller online'));
+ alertBox(s.error||(noticeAt>Date.now()?notice:'')||(age>6?'Guard heartbeat delayed. Check the service before resuming.':''));
+ str('eyebrow',waiting?(phase==='opening'?'Reconnecting':'Saving'):blocked?'Action needed':paused?'Paused':w?'Working':err?'Check failed':'Ready');
+ str('headline',phase==='draining'?'Saving your place':phase==='opening'?'Resuming the lab':paused?'Lab paused':blocked?'Check the pause':w?names[w.kind]:err?'Work stopped':q.length?'Work queued':'Lab ready');
+ let desc=paused?(ue?'Unreal is running. Work stays paused until you close it and resume.':'The worker is stopped and MCP is disconnected. Your saved queue is ready when you are.'):phase==='draining'?'New calls are blocked. MCP will disconnect once your progress is saved.':phase==='opening'?'Checking the Unreal guard and reconnecting both tools.':blocked?s.message:w?arms[w.slot.arm]+' · '+modes[w.slot.layer]+' · '+w.who+' · '+w.slot.cores+' vCPU · '+gib(w.slot.mib)+' GiB':err?'One check needs review. The next boot is on hold. See the work queue for the saved evidence.':q.length?'The next guest will start after the desktop checks pass.':'No guest is running. Pause to block new calls from Claude and Codex before you take over the PC.';
+ str('description',desc);
+ show('progress',phase==='draining'||!!w||blocked);
+ const save=phase==='draining'||blocked;
+ show('saveSteps',save);show('bar',!save);
+ if(save){
+   str('progressTitle',s.message);str('elapsed',duration(s.now-s.since));
+   put('saveSteps',[1,2,3,4,5].map(i=>'<i class="'+(i<s.stage?'done':i===s.stage?'next':'')+'"></i>').join(''));
+   el('saveSteps').setAttribute('aria-valuenow',s.stage-1);
+   str('progressInfo','Step '+s.stage+' of 5'+(w?' · '+w.text:'')+(s.now-s.since>10?' · Still waiting for confirmation':''));
+ }else if(w){
+   str('progressTitle',w.text);str('elapsed',duration(s.now-w.since));
+   el('bar').value=100*(w.step-1+w.round/(w.slot.rounds+1))/w.total;
+   str('progressInfo','Boot '+w.step+' of '+w.total+' · '+w.round+' / '+w.slot.rounds+' rounds · Last event '+duration(s.now-w.updated)+' ago')
+ }
+ const symbol=paused?'<path d="M5 3v18l15-9z"/>':'<path d="M5 3h5v18H5zm9 0h5v18h-5z"/>';
+ put('toggle','<svg viewBox="0 0 24 24" aria-hidden="true">'+symbol+'</svg>'+(blocked?'Retry pause':paused?'Resume lab':phase==='opening'?'Resuming…':waiting?'Saving…':'Pause &amp; save'));
+ el('toggle').disabled=action||waiting||(paused&&ue);
+ str('hint',paused&&s.saved?'Saved '+new Date(s.saved).toLocaleString():waiting?'Watching for confirmation':blocked?'New work remains blocked':'Auto-pause for Unreal is on');
+ str('mcp',s.mcp?(s.guard?'Draining calls':'Service active'):paused?'Disconnected':'Service offline');
+ str('engine',ue?'Detected · '+s.engine[0]:age>6?'Delayed':'Clear');
+ str('accel',w?modes[w.slot.layer]:r.kvm?'KVM available':'Software available');
+ put('cpu','<b>'+r.cpus+'</b> <small>/ '+r.hostcpus+'</small>');
+ put('ram','<b>'+gib(r.ram)+'</b> <small>/ '+gib(r.hostram)+' GiB</small>');
+ bars('threads',r.cpus,r.hostcpus);bars('memory',r.ram,r.hostram,32);
+ str('resourceNote',(w?'One worker active. ':'No guest allocation. ')+gib(r.available)+' GiB available on your PC. Limits apply only while the container runs.');
+ str('count',q.length+' '+(q.length===1?'job':'jobs'));
+ put('queue',q.length?q.map(j=>row(j)).join(''):'<p class="small">Nothing queued. Agents can submit work when the lab is ready.</p>');
+ el('submit').disabled=action||phase!=='open'||ue||q.length>=5||age>6;
+ put('events',s.events.map(e=>'<article><time>'+fmt(e.at)+'</time><div><strong class="'+(e.label==='Blocked'?'danger':'')+'">'+esc(e.label)+'</strong><span class="who">'+esc(e.actor)+'</span><p>'+esc(e.text)+'</p></div></article>').join('')||'<p class="small">No activity yet.</p>');
+ const c=s.coverage;
+ str('coverage',c.rust.length+' Rust replacements verified at link time. '+c.archives.C.toLocaleString()+' C inputs remain in the measured archive.');
+ str('scope',c.rust.join(', ')+'. This diagnostic build contains '+c.members+' inputs in vmlinux.a, with '+(c.archives.unknown||0)+' unclassified. The count covers this configuration only.');
+ str('version','Bundle '+s.bundle.slice(0,12)+' · Local only');
+}
+async function refresh(){
+ if(loading||action)return;loading=true;const v=serial;
+ try{const s=await request();if(v===serial)render(s)}
+ catch(e){if(v===serial){str('sync','Disconnected');alertBox(e.message+' • Last known state only.');el('toggle').disabled=el('submit').disabled=true}}
+ finally{loading=false}
+}
+async function send(op,args={}){
+ if(action)return;action=true;serial++;noticeAt=0;el('toggle').disabled=el('submit').disabled=true;
+ try{const s=await request(op,args);action=false;render(s)}
+ catch(e){notice=e.message;noticeAt=Date.now()+12000;alertBox(notice)}
+ finally{action=false;refresh()}
+}
+el('toggle').onclick=()=>send(last.phase==='paused'?'resume':'pause');
+el('start').onsubmit=e=>{e.preventDefault();send('queue',Object.fromEntries(new FormData(e.target)))};
+function explain(){
+ const f=el('start').elements,t=f.kind.value==='timing';
+ if(t)f.mode.value='kvm';
+ str('testhelp',t?'Direct KVM only. Exploratory helper timings across 15 boots.':f.mode.value==='both'?'Runs direct and nested KVM separately. Both must be available.':'Automatic uses KVM when available. Software mode uses a virtual clock and cannot qualify performance.')
+}
+el('start').onchange=explain;explain();
+function drawer(title,html){
+ str('drawTitle',title);put('drawBody',html);
+ if(!el('drawer').open)el('drawer').showModal()
+}
+el('history').onclick=()=>drawer('Recent runs',last.recent.map(j=>row(j,false)).join('')||'<p class="small">No tests submitted yet.</p>');
+async function logs(job,attempt,offset=0){
+ try{
+ const r=await request('evidence',{job,attempt,offset}),j=r.job,a=j.attempts[r.attempt-1];
+ const sel=j.attempts.map((v,i)=>'<option value="'+(i+1)+'" '+(r.attempt===i+1?'selected':'')+'>Attempt '+(i+1)+' · '+esc(v.slot.arm)+' · '+esc(v.status)+'</option>').join('');
+ drawer('Evidence · '+job,'<label>Saved attempts<select id="attempt">'+sel+'</select></label><p class="small">'+esc(j.detail)+'</p><pre id="raw">'+esc(JSON.stringify(j.summary||{},null,2)+'\n'+(a?.reason||'')+'\n'+(a?.traceback||'')+'\n'+(a?.sha256?'SHA-256 '+a.sha256:'')+'\n'+(r.log||''))+'</pre><div class="row"><button class="thin" id="previous">Previous page</button><span class="mono">Byte '+offset+'</span><button class="thin" id="next">Next page</button></div>');
+ el('attempt').onchange=e=>logs(job,Number(e.target.value));el('previous').disabled=!offset;el('next').disabled=!r.next;
+ el('next').onclick=()=>logs(job,r.attempt,r.next);el('previous').onclick=()=>logs(job,r.attempt,Math.max(0,offset-12288))
+ }catch(e){drawer('Unable to read evidence',esc(e.message))}
+}
+document.addEventListener('click',e=>{let a=e.target.closest('[data-cmd]');if(!a)return;
+ const {cmd,job}=a.dataset;
+ if(cmd==='log')logs(job);else if(cmd!=='cancel'||confirm('Cancel this job and retain its evidence?'))send(cmd,{job})
+});
+refresh();setInterval(refresh,800);
+</script></body></html>

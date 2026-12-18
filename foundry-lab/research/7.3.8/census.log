@@ -1,0 +1,87 @@
+input linux-7.3.8.tar.xz 92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec
+arch/loongarch/include/asm/numa.h:29:static inline void numa_clear_node(int cpu)
+sha256 arch/loongarch/include/asm/numa.h dc20aaace4ca78a56865ef62e078847b00e83f5b8fe07eeacc6464d899861115
+sha256 arch/x86/Kconfig 0319010d078b4c31af0cf38e4567f5918314a77c1ee13f3c121b0969a04de5fa
+arch/x86/include/asm/numa.h:46:extern void numa_set_node(int cpu, int node);
+arch/x86/include/asm/numa.h:47:extern void numa_clear_node(int cpu);
+arch/x86/include/asm/numa.h:54:static inline void numa_set_node(int cpu, int node)	{ }
+arch/x86/include/asm/numa.h:55:static inline void numa_clear_node(int cpu)		{ }
+sha256 arch/x86/include/asm/numa.h 692c110dc2a44af555780f239dd982d9a1060aa69d8d4237924edaf8361241ad
+sha256 arch/x86/include/asm/percpu.h 17a57f05a43017d4e54de47f30cc4a391a88aca4339739c92e33cfc72577aec4
+sha256 arch/x86/include/asm/processor.h 16247652cd8bea1814770b9260fc4fe90512afbe57f4a79cedf1d1c19e164a17
+sha256 arch/x86/include/asm/smp.h b65ae583a67398412296e24ba3dd57e3ee4a890428e9c393cf9fc8a6d0db70aa
+arch/x86/include/asm/topology.h:42:DECLARE_EARLY_PER_CPU(int, x86_cpu_to_node_map);
+arch/x86/include/asm/topology.h:58:	return early_per_cpu(x86_cpu_to_node_map, cpu);
+sha256 arch/x86/include/asm/topology.h 161876ad3b9900c65393f789c2929772127780610327630597eb4c86e8ec4b06
+sha256 arch/x86/kernel/Makefile 26a7354d3cf0205e17d0d99235b047ddcbf36ff465b667c528201aa4d84503e5
+arch/x86/kernel/acpi/boot.c:779:		numa_set_node(cpu, nid);
+sha256 arch/x86/kernel/acpi/boot.c 33eac13a18a975cb656b819d2bab46d439fc5f843eaa7846002f963c73de5df7
+sha256 arch/x86/kernel/alternative.c 0ac16f7ef734a1f783f5cfc4b7fe5c358d2807ff17ab0d0f9e9427a977284118
+sha256 arch/x86/kernel/apic/apic.c 57273dfbf82005bff11eaba19609de008500c41b1e65a317a8daad00bc0fa431
+arch/x86/kernel/cpu/amd.c:352:	numa_set_node(cpu, node);
+sha256 arch/x86/kernel/cpu/amd.c 3c99b05905c1d5431e6fb4740f51a14c4ab4686398a221e427cb568dc42bfb5b
+sha256 arch/x86/kernel/cpu/cacheinfo.c 10ad2e3895131d55a018de5c160846a7b9bdc34d73dc7660a26284ddc2964049
+sha256 arch/x86/kernel/cpu/common.c d5a715d2f64cc62022dea23d9120dd00f66aa6ae789cc7f6ccf910d0550dbdaa
+arch/x86/kernel/cpu/hygon.c:93:	numa_set_node(cpu, node);
+sha256 arch/x86/kernel/cpu/hygon.c b82670079833a56d138820625e9d82dc4ab17fd4a6a8d222058052e6a7252894
+arch/x86/kernel/cpu/intel.c:510:	numa_set_node(cpu, node);
+sha256 arch/x86/kernel/cpu/intel.c 12a05888ad0a1600d6c9dc170214e7ffa850aa692f0db9d7f84cdec915c24063
+sha256 arch/x86/kernel/cpu/microcode/core.c c31115445fd010b76250a3279af78a9bb21c6d0c8759151991ffb0459fad7795
+sha256 arch/x86/kernel/cpu/topology.c f11f7fb4e8bb6e701851774e835fea2bb22a3d252c69943adc127c71d3830fd4
+sha256 arch/x86/kernel/cpu/topology_common.c 9a11d54dcee62ba1ec34e80fdc0871a9f935832b9677a942afee1ac0c29ea498
+sha256 arch/x86/kernel/early-quirks.c ecbdad921b409704de1d278dcecb2f3bd420d98519e91204d3e1d03150ba8c1a
+sha256 arch/x86/kernel/head64.c 9a50f905936e092fbfd9c6135c9d15d75bb9610d8922473bfa7003e6a4050dd7
+sha256 arch/x86/kernel/setup.c c2f3ea2d833a5301a35ba395b7b7f2f464d008c08e30f14aec03a4e9035b4466
+arch/x86/kernel/setup_percpu.c:183:		per_cpu(x86_cpu_to_node_map, cpu) =
+arch/x86/kernel/setup_percpu.c:184:			early_per_cpu_map(x86_cpu_to_node_map, cpu);
+arch/x86/kernel/setup_percpu.c:209:	early_per_cpu_ptr(x86_cpu_to_node_map) = NULL;
+sha256 arch/x86/kernel/setup_percpu.c 0578d3a5ed8a9d1f14fd57229a908d313754a8a3deb7128ec851e341db2003cd
+sha256 arch/x86/kernel/smp.c c6d2df4eb73c1bf2f854c17072072147a5a26dc86116bf3ad051f32cc467808c
+sha256 arch/x86/kernel/smpboot.c db9003db12433739fa20dce26f83f9e6b800d8c02d32aa2fadf3dfd5b8a3168e
+sha256 arch/x86/mm/amdtopology.c f70c0dda613d749973267020557304b08e1333bf1d29dbcc8b1ac491c1f82c65
+arch/x86/mm/numa.c:73:DEFINE_EARLY_PER_CPU(int, x86_cpu_to_node_map, NUMA_NO_NODE);
+arch/x86/mm/numa.c:74:EXPORT_EARLY_PER_CPU_SYMBOL(x86_cpu_to_node_map);
+arch/x86/mm/numa.c:76:void numa_set_node(int cpu, int node)
+arch/x86/mm/numa.c:78:	int *cpu_to_node_map = early_per_cpu_ptr(x86_cpu_to_node_map);
+arch/x86/mm/numa.c:88:		printk(KERN_ERR "numa_set_node: invalid cpu# (%d)\n", cpu);
+arch/x86/mm/numa.c:93:	per_cpu(x86_cpu_to_node_map, cpu) = node;
+arch/x86/mm/numa.c:98:void numa_clear_node(int cpu)
+arch/x86/mm/numa.c:100:	numa_set_node(cpu, NUMA_NO_NODE);
+arch/x86/mm/numa.c:169:		numa_set_node(i, rr);
+arch/x86/mm/numa.c:196:			numa_clear_node(i);
+arch/x86/mm/numa.c:320:		numa_set_node(cpu, node);
+arch/x86/mm/numa.c:342:	if (early_per_cpu_ptr(x86_cpu_to_node_map)) {
+arch/x86/mm/numa.c:346:		return early_per_cpu_ptr(x86_cpu_to_node_map)[cpu];
+arch/x86/mm/numa.c:348:	return per_cpu(x86_cpu_to_node_map, cpu);
+arch/x86/mm/numa.c:358:	if (early_per_cpu_ptr(x86_cpu_to_node_map))
+arch/x86/mm/numa.c:359:		return early_per_cpu_ptr(x86_cpu_to_node_map)[cpu];
+arch/x86/mm/numa.c:367:	return per_cpu(x86_cpu_to_node_map, cpu);
+sha256 arch/x86/mm/numa.c ce4fe17e424c772b2b7b90767e25c710bb84c61b48bfab4d5cd4079836399cfe
+sha256 arch/x86/xen/smp_hvm.c 4dec0e41c0eb932f2fd4d34b601769ccf6457e499e81d139408df45bb4c9809b
+sha256 arch/x86/xen/smp_pv.c 27ff33e429dda08ae48ebfa4916718d1282b8996caffa62f9419840f333422e1
+sha256 drivers/acpi/acpi_processor.c 1012759f58e6b98e3b602384df62b956f760f2613eb0472cee8464beb5825f9a
+sha256 drivers/acpi/bus.c 9b96355a9b03ee47f730b27eb23325ee03749e86d6cf3c985f20a038aac6b7ed
+sha256 drivers/acpi/numa/srat.c fd606cc3de56ac56b58ec438737417a50b00688f0f989ea168d953044be89a0f
+sha256 drivers/acpi/processor_core.c cf7636eed483813c86b2672892841f82383823abfde8c8d6b28a40b605074ded
+sha256 drivers/acpi/processor_driver.c 91155d7f55a90246ff6297d96bb432ad37b35022ad6a1a214af744465a9d1bed
+sha256 drivers/acpi/scan.c 476f15e7a50a960f20675377f83433669e79f4c123a68b27245986c8eac3d2f4
+sha256 drivers/base/cpu.c 520005c3b12e636ed60976cdf9749c06b7ad0af913aa765c170ded54d1e8b92e
+sha256 drivers/base/node.c 4965e176a0679d3f59350f6b8a269379b004b9a603b22755c8ff2eee20ba3ee2
+sha256 drivers/base/topology.c 0dd3cc99a3803077dd765e859b31dee44959f48788b934b8556b3199def2979d
+include/asm-generic/numa.h:18:void numa_clear_node(unsigned int cpu);
+sha256 include/asm-generic/numa.h a189b8ef6c261fe1a2102dcb5ff5ee3b4642eb8c50c6574a4fe69b9d1b8ad70b
+sha256 include/linux/cpu.h d435dab0996f51d2fde317d904e376e2da0877b47e37d9245eda045cb6a6b2dc
+sha256 include/linux/init.h 9315932d0c673d40e9f27e5102f206ffac85e90ecba08d024e2d520f1493aefe
+sha256 include/linux/kernel.h e68328a050fb0101556f4c2267bad00ee6a433942c31accee5f8a337a2fb44a8
+sha256 include/linux/nodemask.h 8acecceeb15fe5d05829f3fa1b5ef8f2e8dcffc977e77d4877daa6a599ae51fc
+sha256 include/linux/numa.h d64e28ca042dfe536eb8ac21aa5335e7ec8c3b5d8c4fb1c8a933d4da9f2e4543
+sha256 include/linux/percpu-defs.h 1b96ffe3e7e278df731f9a8596ac7c85d0652b4cd3cbfb1cbd92f6351a4164a3
+sha256 include/linux/percpu.h 13c146fd57546e47ab465849cd671ba930ffab739b4e2568fed6ddc3247a67e9
+sha256 include/linux/topology.h c5a0d1cd2831496ea159a8f2b8ef81b4901849b26a16699c40b812f0242403ec
+sha256 init/main.c 58c1413a02c5d7cae0cdcb57ee8739c3e742be188e93178f850561a52e710ec6
+sha256 kernel/cpu.c 9a21cd51ae5025dbc3e49838a0ea8848599908020b3da02147af4911bd550ec4
+sha256 kernel/sched/topology.c 2f458251e848f70e7d916afc53328cf178b0f16cce5ecabf5d7f4e5c62c604ff
+sha256 kernel/smp.c 1f1416ea419241841c4570db0b0699c7e1159a1a436a78deb60cf2f1d8f26813
+mm/arch_numa.c:87:void numa_clear_node(unsigned int cpu)
+sha256 mm/arch_numa.c aadd3754e2153b7fcfa2b9d1c6ca885e9263911d349229b7030d58630e08471c
+regular 96006 links 102 substring hits 33 hit files 11 pinned files 52

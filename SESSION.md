@@ -1,11 +1,35 @@
-# Kernel Foundry session — 2026-12-13
+# Kernel Foundry handoff · 18 December 2026
+
+**Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
+
+Start with [Foundry Lab](foundry-lab/README.md) and the [test report](foundry-lab/cycle/test-report.txt). The public tree contains no live queue or private ledger. Read the local controller and verify the local ledger before working on an owner deployment. Respect the saved pause, Unreal guard and resource limits. Leave the host kernel alone.
+
+## What is established
+
+- The [corrected archive census](foundry-lab/ForgeLab/proof/coverage.json) counts 1,169 members in one diagnostic configuration. There are 1,137 C inputs, 30 assembly inputs, a Rust object containing `int_pow`, `int_sqrt` and `num_digits`, and a Rust diagnostic object. This count excludes separate archives, modules and inlined code. It cannot yield a kernel conversion percentage.
+- For `num_digits(INT_MIN)`, stock C and the parity arm return 2. The corrected arm returns 11 including the sign. Preserve both expectations when comparing the old and new builds.
+- The historical candidate object and linked `int_sqrt` have different evidence requirements. String table shifts explain object metadata. Linked-byte equivalence remains open. If the exact historical `vmlinux` becomes available, verify its full digest and compare the relocation fields against resolved addresses, then compare every remaining byte. Never substitute a fresh build for the old ELF.
+- Six consecutive reviews stayed on object identity. Cycle gives each turn one question, one proposed implementation and a checked result. A missing input should produce an actionable stop reason. Do not spend another batch restating a metadata difference.
+
+## Next work for Claude and Codex
+
+1. Rebuild the [lab package](foundry-lab/README.md) and check the generated source snapshot. Inspect [the pilot](foundry-lab/cycle/pilot/) and [build worker](foundry-lab/cycle/src/forge_build.py) before drawing conclusions from the legacy `lab/` experiment.
+2. In the owner's isolated lab, establish the three-helper native baseline first. Save the actual Rust-enabled configuration, Kbuild command records, flags, toolchain versions, object and image hashes, relocations and objtool output. Check the matched C, parity and corrected builds. Treat any configuration change as a new identity.
+3. Stage `crc16` and `crc7_be` in separate steps. Repeat controls and examine fresh link inputs. The standalone CRC tests and C probe compilation are evidence for those steps only.
+4. Use **Run qualification** on the selected build. Check all four guest receipts and raw logs. A clean 16-turn batch can queue one qualification for a meaningful verified build change. Qualification leaves promotion on HOLD. Keep the [long-run and benchmark plan](foundry-lab/research/final-benchmark.md) separate.
+
+Do not infer a successful new native link or a new KVM boot from archived images. A reviewer needs the local, pinned outputs to confirm either. Do not commit the owner's vault, account state, prompts, machine logs or local installer data.
+
+---
+
+## Historical handoff · 13 December 2026
 
 **Stage:** Phase 3 research prototype; first dependency-aware survey. Branch
 `research`. Verified implementation `a298080`; later work `f48f858` is
 staged for validation. Paused for host memory pressure. Partial handoff. No
 release, approval, installed kernel, running guest or ongoing job.
 
-**Private GitHub remote:** [TheAssFoundation/kernel-foundry](https://github.com/TheAssFoundation/kernel-foundry)
+**GitHub remote:** [TheAssFoundation/kernel-foundry](https://github.com/TheAssFoundation/kernel-foundry)
 (`origin`, branch `research`). The repository includes source, the lab and
 the compact evidence archive. `out/` and `target/` are machine-local. On a
 new checkout, `python3 -B lab/archive.py` checks the committed evidence;

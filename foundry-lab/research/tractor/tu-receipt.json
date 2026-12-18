@@ -1,0 +1,241 @@
+{
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "scope": "One local C linkage control only. No Rust, official vector scoring, guest or timing.",
+  "directory": "Public-Tests/B02_synthetic/tu_linkage/test_case",
+  "trials": [
+    {
+      "commands": [
+        [
+          "cc",
+          "-std=gnu17",
+          "-O0",
+          "-Iinclude",
+          "-c",
+          "src/main.c",
+          "-o",
+          "O0/main.o"
+        ],
+        [
+          "cc",
+          "-std=gnu17",
+          "-O0",
+          "-Iinclude",
+          "-c",
+          "src/engine.c",
+          "-o",
+          "O0/engine.o"
+        ],
+        [
+          "cc",
+          "-std=gnu17",
+          "-O0",
+          "-Iinclude",
+          "-c",
+          "src/a.c",
+          "-o",
+          "O0/a.o"
+        ],
+        [
+          "cc",
+          "-std=gnu17",
+          "-O0",
+          "-Iinclude",
+          "-c",
+          "src/b.c",
+          "-o",
+          "O0/b.o"
+        ],
+        [
+          "cc",
+          "-std=gnu17",
+          "-O0",
+          "-Iinclude",
+          "-c",
+          "src/util.c",
+          "-o",
+          "O0/util.o"
+        ],
+        [
+          "cc",
+          "-std=gnu17",
+          "-O0",
+          "-Iinclude",
+          "-c",
+          "src/lib.c",
+          "-o",
+          "O0/lib.o"
+        ],
+        [
+          "cc",
+          "-O0",
+          "O0/main.o",
+          "O0/engine.o",
+          "O0/a.o",
+          "O0/b.o",
+          "O0/util.o",
+          "O0/lib.o",
+          "-o",
+          "O0/driver"
+        ],
+        [
+          "nm",
+          "-A",
+          "O0/main.o",
+          "O0/engine.o",
+          "O0/a.o",
+          "O0/b.o",
+          "O0/util.o",
+          "O0/lib.o",
+          "O0/driver"
+        ],
+        [
+          "O0/driver",
+          "0",
+          "5",
+          "8",
+          "10"
+        ]
+      ],
+      "hashes": {
+        "O0/main.o": "1361d579ed5da8dd75567d29c0e3a13a8715575fbe60d8fc60ea5ab1b16291b0",
+        "O0/engine.o": "99823d737aa5cf9d19e2134db02cd52cb0d393c4038556cb9bff82686be0b894",
+        "O0/a.o": "b1a717db8c2cb593fd388c4d5cd4ad0ca67b5fe17e11688d2d5a7a4c74c53a0c",
+        "O0/b.o": "c8feae41873a69c72c303bd7f92fc9a81852289e017497317410a767e8c07ac2",
+        "O0/util.o": "29cce0040616ee55fbb737215a398ca46297d88d6aee158b41f0c542f3196b19",
+        "O0/lib.o": "e1a6f77bedda75a4777d7d0efb7cd3146e0558fac91a54747e416a0deeddeb9e",
+        "O0/driver": "08c94fc6df9231e75a980952eca1c13a6dd4210d9a681389769b5b633394eb6a"
+      },
+      "nm_selected": [
+        "O0/engine.o:                 U target",
+        "O0/a.o:0000000000000000 b state_a",
+        "O0/a.o:0000000000000022 t target",
+        "O0/b.o:0000000000000000 b flipflop",
+        "O0/b.o:0000000000000027 t target",
+        "O0/lib.o:0000000000000000 T target",
+        "O0/driver:0000000000005090 b flipflop",
+        "O0/driver:000000000000508c b state_a",
+        "O0/driver:0000000000001e8d t target",
+        "O0/driver:00000000000020c1 t target",
+        "O0/driver:00000000000026d7 T target"
+      ],
+      "stdout": "RC:A=0 B=0 EXT=0\nA:STACK_TOP=63 STEPS=3 TRACE=aj\nB:STACK_TOP=42 STEPS=3 TRACE=aj\nEXT:STACK_TOP=1 STEPS=3 TRACE=aj\n",
+      "target_defs": 3
+    },
+    {
+      "commands": [
+        [
+          "cc",
+          "-std=gnu17",
+          "-O2",
+          "-Iinclude",
+          "-c",
+          "src/main.c",
+          "-o",
+          "O2/main.o"
+        ],
+        [
+          "cc",
+          "-std=gnu17",
+          "-O2",
+          "-Iinclude",
+          "-c",
+          "src/engine.c",
+          "-o",
+          "O2/engine.o"
+        ],
+        [
+          "cc",
+          "-std=gnu17",
+          "-O2",
+          "-Iinclude",
+          "-c",
+          "src/a.c",
+          "-o",
+          "O2/a.o"
+        ],
+        [
+          "cc",
+          "-std=gnu17",
+          "-O2",
+          "-Iinclude",
+          "-c",
+          "src/b.c",
+          "-o",
+          "O2/b.o"
+        ],
+        [
+          "cc",
+          "-std=gnu17",
+          "-O2",
+          "-Iinclude",
+          "-c",
+          "src/util.c",
+          "-o",
+          "O2/util.o"
+        ],
+        [
+          "cc",
+          "-std=gnu17",
+          "-O2",
+          "-Iinclude",
+          "-c",
+          "src/lib.c",
+          "-o",
+          "O2/lib.o"
+        ],
+        [
+          "cc",
+          "-O2",
+          "O2/main.o",
+          "O2/engine.o",
+          "O2/a.o",
+          "O2/b.o",
+          "O2/util.o",
+          "O2/lib.o",
+          "-o",
+          "O2/driver"
+        ],
+        [
+          "nm",
+          "-A",
+          "O2/main.o",
+          "O2/engine.o",
+          "O2/a.o",
+          "O2/b.o",
+          "O2/util.o",
+          "O2/lib.o",
+          "O2/driver"
+        ],
+        [
+          "O2/driver",
+          "0",
+          "5",
+          "8",
+          "10"
+        ]
+      ],
+      "hashes": {
+        "O2/main.o": "27e07ab6d9f1fa814712c5c04d5659fd7376ac32e5c6f6b4540bca7825c6cb49",
+        "O2/engine.o": "4308e577683a666912b5e392bfc0d69b0d4a213d04ac020fe43b494baed43943",
+        "O2/a.o": "92767b49fec9f063de0b927f79a510318dcd5e7b450be72be5a33917a334fffc",
+        "O2/b.o": "70cc28b41849b71bb536374868ebbeaf67345dcb87eb6d2dc4f3d0114fc8b69c",
+        "O2/util.o": "442333f9cc8197c923709fbb682e3c4ed842c868574e7c718baf35968aa149e4",
+        "O2/lib.o": "5d42eeb56cd593b44bbf11995297ab442a179267903d9ce6d968f66db0fed391",
+        "O2/driver": "9f16bcdf20ff3508dd8450ee0845d656f9cc4f9f65895da90b5107fb041aee1c"
+      },
+      "nm_selected": [
+        "O2/engine.o:                 U target",
+        "O2/a.o:0000000000000000 b state_a",
+        "O2/b.o:0000000000000000 b flipflop",
+        "O2/b.o:0000000000000000 t target",
+        "O2/lib.o:0000000000000000 T target",
+        "O2/driver:0000000000005090 b flipflop",
+        "O2/driver:000000000000508c b state_a",
+        "O2/driver:0000000000001e10 t target",
+        "O2/driver:0000000000002350 T target"
+      ],
+      "stdout": "RC:A=0 B=0 EXT=0\nA:STACK_TOP=63 STEPS=3 TRACE=aj\nB:STACK_TOP=42 STEPS=3 TRACE=aj\nEXT:STACK_TOP=1 STEPS=3 TRACE=aj\n",
+      "target_defs": 2
+    }
+  ]
+}

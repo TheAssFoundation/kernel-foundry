@@ -6,7 +6,16 @@ checked Rust implementations, and measures them against the original objects.
 It has **not** converted a complete kernel. There is no host installation or
 promotion step.
 
-## What ran
+## Foundry Lab · 18 December 2026
+
+**Promotion is on HOLD.** The corrected Linux 7.3.8 diagnostic archive contains the three Rust math helpers and 1,137 C inputs. The new pilot builds through Kbuild and adds two CRC recipes. A recipe or an isolated passing test does not establish that an image has booted.
+
+- [Current handoff for Claude and Codex](SESSION.md) gives the next checks and the limits of the evidence.
+- [Foundry Lab](foundry-lab/README.md) contains the dashboard, controller, turn worker, ledger tools and public research records.
+- [Cycle operator guide](foundry-lab/cycle/README.md) covers installation, pausing, research and implementation, and qualification.
+- [Test report](foundry-lab/cycle/test-report.txt) separates isolated controls, software-emulated guests and pending native checks.
+
+## Original CLI results
 
 Upstream Linux **7.3.8**, x86-64 LP64, a small uniprocessor configuration.
 The baseline and candidate use the same initramfs, config and test probe.

@@ -1,0 +1,248 @@
+"""In-place, reversible Foundry Lab dashboard update. Python 3.11+, local user only."""
+import argparse, os, sys, json, fcntl, hashlib, stat, subprocess, urllib.request, time, shutil, tempfile, zipfile
+from pathlib import Path
+from contextlib import contextmanager
+HOME=Path.home()
+APP=HOME/'.local/share/foundry-lab'
+STORE=HOME/'.local/state/foundry-lab'
+TURNS=STORE/'turns'
+UNIT='foundry-lab.service'
+MCP='foundry-mcp.service'
+URL='http://127.0.0.1:30861'
+CORE='src/controller.py'
+UI='assets/index.html'
+EXTRA=('src/turn_packet.py','src/turn_worker.py','src/turns.py')
+CONFIG=TURNS/'clients.json'
+
+def need(v,s):
+    if not v:raise ValueError(s)
+def sha(data):return hashlib.sha256(data).hexdigest()
+def raw(p):
+    need(p.resolve()==p and p.is_file() and p.stat().st_nlink==1 and p.stat().st_uid==os.getuid(),'Missing or redirected '+str(p))
+    return p.read_bytes()
+def syncdir(path):
+    fd=os.open(path,os.O_DIRECTORY)
+    try:os.fsync(fd)
+    finally:os.close(fd)
+def put(p,expected,body):
+    need(p.parent.resolve()==p.parent,'Redirected directory '+str(p.parent))
+    if expected is None:
+        need(not os.path.lexists(p),'Refusing to overwrite '+str(p))
+        mode=0o600
+    else:
+        need(raw(p)==expected,'Changed during setup. Preserved '+str(p))
+        mode=stat.S_IMODE(p.stat().st_mode)&0o755
+    if body is None:p.unlink()
+    else:
+        with tempfile.NamedTemporaryFile(dir=p.parent,delete=False,mode='wb') as f:
+            f.write(body);f.flush();os.fsync(f.fileno())
+        tmp=Path(f.name)
+        try:
+            tmp.chmod(mode)
+            if expected is None:os.link(tmp,p)
+            else:os.replace(tmp,p)
+        finally:tmp.unlink(missing_ok=True)
+    syncdir(p.parent)
+
+def ctl(*args):
+    p=subprocess.run(['/usr/bin/systemctl','--user',*args],capture_output=True,text=True,timeout=65)
+    need(p.returncode==0,'User service command failed · '+' '.join(args)+' · '+p.stderr[:220])
+def dashboard():
+    key=raw(STORE/'ticket').decode().strip()
+    req=urllib.request.Request(URL+'/state',headers={'X-Lab-Key':key})
+    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req,timeout=3) as r:
+        return json.load(r)
+def read_status():
+    need(not (APP/'standby').exists(),'Enable Foundry Lab and install Foundry Exchange first.')
+    s=dashboard()
+    need(not s.get('relay',{}).get('active'),'Use Stop after this turn before changing the installation.')
+    need(not s['queue'] and not s['worker'],'A guest job is open. Leave it undisturbed until it finishes.')
+    need(s['phase'] in ('open','paused') and not s['error'],'Wait for the controller to settle.')
+    need(s['phase']=='paused' or (s['mcp'] and not s['engine'] and not s['guard']),'MCP or the Unreal guard needs attention.')
+    return s
+@contextmanager
+def lock(name):
+    path=STORE/name
+    fd=os.open(path,os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600)
+    try:
+        try:fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:raise RuntimeError('A lab call or update is active. Let it finish first.') from None
+        yield
+    finally:os.close(fd)
+
+
+KFT=STORE/'KernelFoundryTesting'
+GUARD=STORE/'paused'
+BASE_PIN='0cc09de0cf22591c3452f63832e3351d57bffd44cd9ec21c719451a9ff143b7c'
+def ledger():
+    base=raw(KFT/'baseline.json')
+    need(sha(base)==BASE_PIN,'Unknown testing seed. Kept existing files.')
+    pins=json.loads(base)
+    for f in ('plan.json','tools/track.py','tools/check.py','tools/mirror.py'):
+        need(sha(raw(KFT/f))==pins[f],'The installed testing tool differs · '+f)
+    heads=[KFT/k for k in ('ledger.head','ledger.jsonl')]
+    a=[sha(raw(p)) for p in heads]
+    v=subprocess.run(['/usr/bin/python3','-E','-s','-B',str(KFT/'tools/track.py'),'verify'],cwd=KFT,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=120)
+    need(v.returncode==0 and 'promotion held' in v.stdout.lower(),'Ledger verification failed. '+v.stdout[-340:])
+    need([sha(raw(p)) for p in heads]==a,'Ledger changed during verification')
+    return a
+def load(path):
+    with zipfile.ZipFile(path) as z:
+        need(z.testzip() is None,'ZIP integrity failed')
+        manifest=json.loads(z.read('manifest.json'))
+        blobs={}
+        for v in manifest.values():
+            for part in ('same','base','new'):
+                for name,h in v[part].items():
+                    need(name.startswith(('src/','assets/','proof/')) and '..' not in Path(name).parts,'Invalid file path')
+                    if part=='same':continue
+                    if h not in blobs:
+                        data=z.read('files/'+h)
+                        need(sha(data)==h,'Damaged archive · '+name)
+                        if name.endswith('.py'):compile(data,name,'exec')
+                        blobs[h]=data
+    return manifest,blobs
+def variants(files):
+    manifest,blobs=files
+    seen={}
+    def fingerprint(name):
+        if name not in seen:
+            p=APP/name
+            seen[name]=sha(raw(p)) if os.path.lexists(p) else None
+        return seen[name]
+    closest=None
+    for version,v in manifest.items():
+        names=sorted(set(v['base'])|set(v['new']))
+        for active in (False,True):
+            expected=v['new' if active else 'base']|v['same']
+            diff=[k for k in [*names,*v['same']] if fingerprint(k)!=expected.get(k)]
+            if not diff:
+                def data(kind):return {n:blobs.get(v[kind].get(n)) for n in names}
+                return version,active,data('base'),data('new')
+            if closest is None or len(diff)<len(closest):closest=diff
+    raise ValueError('Unknown or customized Foundry Turns files. No overwrite. Check '+', '.join(closest[:5]))
+def frozen(s):
+    need('relay' in s and s['phase']=='paused' and s['guard'] and not s['mcp'] and not s.get('standby')
+         and not s['relay']['active'] and not s['worker'] and not s['queue'] and not s['error'] and raw(GUARD).strip()
+         and not any((STORE/'logs').glob('*.live')),'Choose Pause & save and wait for an idle, paused lab with no queued jobs.')
+    need(s['coverage']['promotion']=='HOLD','Unexpected promotion state')
+def running(s,enabled):
+    obj=s.get('relay',{}).get('cycle')
+    need(('relay' in s) and ((obj is None and not enabled) or (enabled and obj and obj.get('version')=='foundry-cycle-1' and not obj.get('error'))),'Dashboard version or build receipt mismatch.')
+def bring_up(enabled):
+    ctl('start',UNIT)
+    end=time.monotonic()+42
+    last=''
+    while time.monotonic()<end:
+        try:
+            s=dashboard()
+            if s.get('phase')=='attention':raise RuntimeError(s['error'])
+            frozen(s)
+            running(s,enabled)
+            return s
+        except (OSError,ValueError,KeyError) as e:last=str(e)
+        time.sleep(.25)
+    raise RuntimeError('Controller startup failed. '+last)
+def change(files,wanted):
+    with lock('turns-install.lock'):
+        version,active,base,new=variants(files)
+        initial=ledger()
+        s=read_status()
+        running(s,active)
+        if active==wanted:
+            print('Already at the requested release. No restart.')
+            return False
+        frozen(s)
+        prev,goal=(base,new) if wanted else (new,base)
+        history=[]
+        service_stopped=False
+        try:
+            with lock('gate'):
+                frozen(read_status())
+                marker=raw(GUARD)
+                print('Updating the paused user controller · '+version,flush=True)
+                ctl('stop',UNIT)
+                service_stopped=True
+                need(raw(GUARD)==marker and ledger()==initial,'State changed during shutdown')
+                for n in sorted(goal,key=lambda k:(k==CORE,k)):
+                    if prev[n]==goal[n]:continue
+                    p=APP/n
+                    need(p.parent.resolve()==p.parent,'Unexpected destination')
+                    p.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
+                    put(p,prev[n],goal[n])
+                    history.append(n)
+                need(variants(files)[:2]==(version,wanted),'Readback mismatch')
+            need(raw(GUARD)==marker,'Pause changed')
+            s=bring_up(wanted)
+            need(ledger()==initial,'Ledger changed during update')
+        except BaseException as exc:
+            if service_stopped:
+                ctl('stop',UNIT)
+                with lock('gate'):
+                    for n in reversed(history):put(APP/n,goal[n],prev[n])
+                    need(variants(files)[:2]==(version,active),'Rollback verification failed')
+                    if not GUARD.exists():put(GUARD,None,marker)
+                bring_up(active)
+                raise RuntimeError('Previous release restored. '+str(exc)) from exc
+            raise
+        print('Cycle installed.' if wanted else 'Original Turns restored. Saved builds and research kept.')
+        print('Still paused · MCP offline · no jobs started · ledger unchanged · HOLD')
+        return True
+def prepare_source():
+    name='linux-7.3.8.tar.xz'
+    expected='92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec'
+    folder=STORE/'cycle/inputs'
+    project=HOME/'projects/kernel-foundry'
+    paths=[folder,project,*(project/p for p in ('downloads','lab','sources','vendor','cache','upstream','out','out/downloads','out/cache','out/sources','distfiles','evidence/7.3.8','lab/downloads','lab/cache')),HOME/'.cache/kernel-foundry/downloads',HOME/'Downloads',HOME/'Documents',HOME/'projects',HOME/'.cache/kernel-foundry',HOME/'.local/share/kernel-foundry']
+    for d in paths:
+        p=d/name
+        if p.is_file() and p.resolve()==p:
+            with p.open('rb') as f:need(hashlib.file_digest(f,'sha256').hexdigest()==expected,'Local Linux archive pin differs. Preserved '+str(p))
+            print('Verified existing Linux 7.3.8 source archive.')
+            return
+    need(folder.resolve()==folder and not os.path.lexists(folder/name),'Refusing to overwrite a source archive')
+    folder.mkdir(parents=True,mode=0o700,exist_ok=True)
+    need(shutil.disk_usage(folder).free>2*1024**3,'Less than 2 GiB of space for builds')
+    print('Fetching the pinned Linux 7.3.8 source from kernel.org · 155 MiB',flush=True)
+    with tempfile.NamedTemporaryFile(dir=folder) as f:
+        with urllib.request.urlopen('https://cdn.kernel.org/pub/linux/kernel/v7.x/'+name,timeout=60) as resp:
+            need(resp.geturl().startswith('https://'),'Unexpected source transport')
+            while data:=resp.read(1024*1024):
+                need(f.tell()+len(data)<=162697748,'Oversize source archive')
+                f.write(data)
+        f.flush();os.fsync(f.fileno());f.seek(0)
+        need(hashlib.file_digest(f,'sha256').hexdigest()==expected,'Source digest mismatch. No archive installed.')
+        os.link(f.name,folder/name);syncdir(folder)
+    print('Verified local source archive. The builder stays offline.')
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    g=ap.add_mutually_exclusive_group(required=True)
+    for arg in ('install','check','uninstall'):g.add_argument('--'+arg,action='store_true')
+    ap.add_argument('--fetch-source',action='store_true',help='With --install, reuse or download the SHA-256 pinned 7.3.8 tarball')
+    a=ap.parse_args()
+    need(not a.fetch_source or a.install,'--fetch-source requires --install')
+    need(os.getuid()!=0,'Run as your desktop user without sudo.')
+    os.umask(0o077)
+    files=load(sys.argv[0])
+    if a.fetch_source:
+        variants(files)
+        frozen(read_status())
+        ledger()
+        prepare_source()
+    if not a.check:change(files,a.install)
+    else:ledger()
+    version,active,*_=variants(files)
+    s=dashboard()
+    running(s,active)
+    print('Verified',version,'·',s['phase'],'·',s.get('pause_cause') or 'no saved cause','·',('Cycle 1' if active else 'original Turns'))
+    if active:
+        missing=s['relay']['cycle']['missing']
+        if missing:print('Native builds need · '+', '.join(missing))
+        if a.install:print('Open Foundry Lab from your menu when ready. Resume remains manual.')
+if __name__=='__main__':
+    try:main()
+    except Exception as err:
+        print('Setup stopped ·',err,file=sys.stderr)
+        sys.exit(1)
+

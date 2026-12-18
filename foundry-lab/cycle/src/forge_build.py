@@ -1,0 +1,189 @@
+"""Controller side of the Foundry diagnostic builder. Never execute model text here."""
+from host import STORE,BASE,HOME,PROJECT,GUARD,demand,atomic,sha,cpulist,admission,resources,unreal,encode
+from pathlib import Path
+import hashlib,json,os,re,shutil,stat,subprocess,tarfile,time,tempfile,traceback,signal
+import runner
+from journal import stamp
+PILOT=BASE/'src/cycle_pilot'
+WORK=STORE/'cycle'
+ARCHIVE='linux-7.3.8.tar.xz'
+PIN='92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec'
+ARMS=('reference','candidate','corrected')
+HELPERS=['int_pow','int_sqrt','num_digits','crc16','crc7_be']
+HEX=r'[a-f0-9]{64}'
+def hashval(data):
+    return hashlib.sha256(encode(data).encode()).hexdigest()
+def checked(path,limit=268435456):
+    demand(path.resolve()==path and path.is_file() and path.stat().st_nlink==1 and path.stat().st_size<=limit,'Missing or redirected file '+path.name)
+    return path
+def read(path):
+    return json.loads(checked(path,4000000).read_bytes())
+def inputs():
+    opts=[WORK/'inputs',PROJECT,PROJECT/'downloads',PROJECT/'lab',PROJECT/'sources',PROJECT/'vendor',PROJECT/'cache',PROJECT/'upstream',PROJECT/'out',PROJECT/'out/downloads',PROJECT/'out/cache',PROJECT/'out/sources',PROJECT/'distfiles',PROJECT/'evidence/7.3.8',PROJECT/'lab/downloads',PROJECT/'lab/cache',HOME/'.cache/kernel-foundry/downloads',HOME/'Downloads',HOME/'Documents',HOME/'projects',HOME/'.cache/kernel-foundry',HOME/'.local/share/kernel-foundry']
+    return next((d/ARCHIVE for d in opts if (d/ARCHIVE).is_file() and (d/ARCHIVE).resolve()==d/ARCHIVE),None)
+def toolchain():
+    # Arch package or a single native rustup toolchain. Never expose .cargo or the rustup home.
+    src=Path('lib/rustlib/src/rust/library/core/src/lib.rs')
+    if (Path('/usr')/src).is_file() and Path('/usr/bin/rustc').is_file() and not Path('/usr/bin/rustc').resolve().name=='rustup':
+        return Path('/usr')
+    for d in sorted((HOME/'.rustup/toolchains').glob('*x86_64-unknown-linux-gnu'),key=lambda p:(not p.name.startswith('stable'),p.name)):
+        if (d/src).is_file() and (d/'bin/rustc').is_file() and d.resolve()==d:return d
+    return None
+def readiness():
+    missing=[]
+    if not inputs():missing.append(ARCHIVE)
+    if not toolchain():missing.append('Rust with matching rust-src')
+    if not any(p.is_file() for p in [Path('/usr/bin/bindgen'),HOME/'.cargo/bin/bindgen',HOME/'.local/bin/bindgen']):missing.append('bindgen')
+    missing.extend(t for t in ('podman','gcc','make','clang','bison','flex','bc','objdump','openssl','perl','python3','tar','xz','ld','nm','objcopy','readelf','ar') if not Path('/usr/bin',t).exists())
+    return missing
+def pilot_hashes(root):
+    return {p.relative_to(root).as_posix():sha(checked(p)) for p in sorted(root.rglob('*')) if p.is_file() and '__pycache__' not in p.parts}
+def version():
+    hashes=pilot_hashes(PILOT)
+    demand(hashes==read(BASE/'src/cycle-files.json'),'Builder sources have changed. Verify installation.')
+    return hashval(hashes)
+def cmdpath(p):
+    demand(p.resolve()==p and ':' not in str(p) and ',' not in str(p),'Unusable mount location')
+    return str(p)
+def command(folder,recipe,stage,tag,caps,source,tc):
+    root=folder/'empty-root'
+    root.mkdir()
+    for name in ('bin','sbin','lib','lib64'):
+        (root/name).symlink_to('usr/bin' if 'bin' in name else 'usr/lib')
+    for name in ('etc','run','tmp','dev','sys','proc','usr','work','pilot','inputs','tc','tools'):
+        (root/name).mkdir()
+    for sub in ('bin','lib','include','share'):(root/'usr'/sub).mkdir()
+    (root/'inputs/linux.tar.xz').touch()
+    if not Path('/usr/bin/bindgen').is_file():(root/'tools/bindgen').touch()
+    (root/'etc/passwd').write_text('root:x:0:0::/work:/bin/false\n')
+    (root/'etc/group').write_text('root:x:0:\n')
+    mem=min(caps['ram'],caps['available']-max(2048,caps['hostram']//4),24576)
+    jobs=min(8,caps['cpus'],mem//1800)
+    demand(mem>=8192 and jobs>0,'Need at least 8 GiB free inside the half-host limit')
+    args=['podman','--remote=false','run','--rm','--name','kf-'+tag,'--network=none','--http-proxy=false',
+          '--cap-drop=ALL','--security-opt=no-new-privileges','--read-only','--read-only-tmpfs=false',
+          '--tmpfs=/work:rw,exec,nosuid,nodev,size='+str(mem*2//3)+'m,mode=700',
+          '--tmpfs=/tmp:rw,exec,nosuid,nodev,size=128m,mode=1777','--user=0:0','--pids-limit=640',
+          '--cpus='+str(jobs),'--cpuset-cpus='+cpulist(caps['ids'][:jobs]),'--memory='+str(mem)+'m','--memory-swap='+str(mem)+'m',
+          '--ulimit=core=0:0','--log-driver=none','--workdir=/work','--env=PATH=/tools:/tc/bin:/usr/bin:/bin',
+          '--env=PYTHONDONTWRITEBYTECODE=1','--env=LC_ALL=C']
+    def mount(p,dest,flags='ro,nosuid,nodev'):
+        args.extend(['-v',cmdpath(p)+':'+dest+':'+flags])
+    for sub in ('bin','lib','include','share'):
+        mount(Path('/usr',sub),'/usr/'+sub)
+    if tc!=Path('/usr'):mount(tc,'/tc')
+    if not Path('/usr/bin/bindgen').is_file():
+        bindgen=next(p for p in (HOME/'.cargo/bin/bindgen',HOME/'.local/bin/bindgen') if p.is_file())
+        mount(bindgen,'/tools/bindgen')
+    mount(recipe,'/pilot','ro,nosuid,nodev,noexec')
+    mount(source,'/inputs/linux.tar.xz','ro,nosuid,nodev,noexec')
+    return args+['--rootfs',cmdpath(root),'/bin/bash','/pilot/native.sh',str(stage),str(jobs),str(mem)]
+def unpack(path,out):
+    out.mkdir()
+    total=0
+    with tarfile.open(path,'r:') as tar:
+        for i,member in enumerate(tar):
+            total+=member.size
+            demand(total<384*1024**2 and i<300 and member.size>=0,'Artifact limits exceeded')
+            parts=Path(member.name).parts
+            demand(not member.name.startswith('/') and len(parts)<=4 and all(re.fullmatch('[a-zA-Z0-9._-]{1,100}',x) and x not in ('.','..') for x in parts),'Invalid artifact name')
+            if member.isdir():continue
+            demand(member.isreg() and not member.issparse() and parts,'Unexpected artifact type')
+            dest=out.joinpath(*parts)
+            dest.parent.mkdir(exist_ok=True,parents=True)
+            with dest.open('xb') as w,tar.extractfile(member) as f:
+                shutil.copyfileobj(f,w)
+            demand(dest.stat().st_size==member.size,'Truncated artifact')
+            dest.chmod(0o400)
+def verify_build(out,stage):
+    manifest=read(out/'manifest.json')
+    demand(manifest['trials']==2 and manifest['stage']==stage and stage in (3,4,5) and manifest['promotion']=='HOLD','Invalid build result')
+    control=checked(out/'control.log').read_text().splitlines()
+    demand(control==[f'PASS width={i} math=65536 crc16_single=16777216 crc7_single=65536 buffers=65536' for i in (2,11)],'Control test receipt missing')
+    images={}
+    cfg=checked(out/'new.config')
+    demand({'CONFIG_RUST=y','CONFIG_CRC16=y','CONFIG_CRC7=y','CONFIG_RUST_OVERFLOW_CHECKS=y','CONFIG_MITIGATION_RETHUNK=y','CONFIG_MITIGATION_RETPOLINE=y'}<=set(cfg.read_text().splitlines()),'Configuration mismatch')
+    ref=manifest['arms']['reference']
+    for arm in ARMS:
+        doc=manifest['arms'][arm]
+        a,b=[out/n/arm for n in ('1','2')]
+        demand(doc==read(a/'linked.json')==read(b/'linked.json') and doc['arm']==arm,'Build disagreement')
+        demand(doc['flags']==ref['flags'] and doc['flags'] and doc['probe']==ref['probe'] and doc['config']==sha(cfg),'Build pair mismatch')
+        demand(doc['image']==sha(checked(a/'image.bzImage')) and doc['vmlinux']==sha(checked(a/'vmlinux')),'Image drift')
+        names=HELPERS[:stage] if arm!='reference' else []
+        demand(doc['compiled']==names and sorted(i['name'] for i in doc['rust'])==sorted(names+['kf_bbp']),'Helper set mismatch')
+        for item in doc['rust']:
+            demand(item['size']>0 and re.fullmatch(HEX,item['linked_sha256']) and item['relocations'],'Missing linked proof')
+        for name in ['foundry_bbp']+(['foundry_math'] if names else [])+['foundry_'+k for k in names[3:]]:
+            for d in (a,b):
+                obj=name+'.o'
+                receipt=read(d/(obj+'.kbuild.json'))
+                demand(receipt['object_sha256']==sha(checked(d/obj))==sha(a/obj) and receipt['config_sha256']==sha(cfg)
+                       and receipt['KBUILD_RUSTFLAGS']==ref['flags'] and receipt['cmd_sha256']==sha(d/('.'+obj+'.cmd')),'Invalid Kbuild receipt')
+                demand(checked(d/(name+'.reloc')).stat().st_size,'Missing relocation data')
+        images[arm]=doc['image']
+    demand(len(set(images.values()))==3,'Some arms are identical')
+    c=manifest['arms']['corrected']
+    demand(c['members']==sum(c['archives'].values())==len(read(out/'1/corrected/members.json')),'Invalid census')
+    return dict(stage=stage,config=ref['config'],probe=ref['probe'],images=images,members=c['members'],archives=c['archives'],
+                compiled=c['compiled'],linked=[e['name'] for e in c['rust'] if e['name']!='kf_bbp'],
+                code={k:hashval([[e['name'],e['original_sha256']] for e in manifest['arms'][k]['rust']]) for k in ARMS},
+                flags=hashval(ref['flags']),tests=control,trials=2,manifest=sha(out/'manifest.json'))
+def execute(relay,folder,stage,head):
+    missing=readiness()
+    demand(not missing,'Build needs '+', '.join(missing))
+    src=inputs()
+    cap=resources()
+    admission(cap,dict(cores=1,layer='tcg',mib=1024))
+    demand(shutil.disk_usage(STORE).free>2*1024**3,'Need 2 GiB free for evidence')
+    tag=os.urandom(12).hex()
+    cmd=command(folder,folder/'pilot',stage,tag,cap,src,toolchain())
+    atomic(folder/'build-command.json',encode(dict(argv=cmd,at=stamp(),source=PIN,version=version())))
+    marker=STORE/'logs'/(tag+'.live')
+    tar=folder/'result.tar'
+    log=folder/'build.log'
+    proc=None
+    try:
+        with relay.lock:
+            relay.guard(head)
+            demand(not unreal(),'Unreal started before implementation')
+            atomic(marker,folder.name)
+            relay.lab.pending.add(tag)
+            with tar.open('xb') as stdout,log.open('xb') as stderr:
+                proc=subprocess.Popen(cmd,stdout=stdout,stderr=stderr,stdin=subprocess.DEVNULL,start_new_session=True)
+        start=time.monotonic()
+        last=''
+        while proc.poll() is None:
+            relay.cancel.wait(.35)
+            relay.guard(head)
+            demand(time.monotonic()-start<7200,'Two-hour build deadline')
+            demand(log.stat().st_size<32*1024**2 and tar.stat().st_size<384*1024**2,'Build output exceeds budget')
+            with log.open('rb') as f:
+                f.seek(max(0,log.stat().st_size-4096))
+                lines=f.read().decode(errors='replace').splitlines()
+            status=next((x for x in reversed(lines) if x.startswith(('Trial ','Running C ','Unpacking ','Native images ','Checking isolated'))),None)
+            if status and status!=last:
+                relay.save(message=status[:150])
+                last=status
+        relay.guard(head)
+        text=log.read_text(errors='replace')
+        errors=[line for line in text.splitlines() if re.search(r'(?i)(\bwarning\b|\bwarn(?:\[|:)|\berror\b|orphan section|fatal:|objtool:|not found|no such file)',line)]
+        demand(proc.returncode==0 and not errors,'Builder exit '+str(proc.returncode)+' · '+(errors or text.splitlines() or ['No output'])[-1][:260])
+        unpack(tar,folder/'out')
+        result=verify_build(folder/'out',stage)
+        result.update(log=sha(log),source=PIN,recipe=version())
+        return result
+    finally:
+        if proc:
+            if proc.poll() is None:
+                proc.terminate()
+                try:proc.wait(timeout=2)
+                except subprocess.TimeoutExpired:proc.kill();proc.wait(timeout=3)
+            try:runner.halt(tag)
+            except Exception:
+                relay.lab.pause('Check build container cleanup')
+                raise
+        marker.unlink(missing_ok=True)
+        relay.lab.pending.discard(tag)
+        tar.unlink(missing_ok=True)
+

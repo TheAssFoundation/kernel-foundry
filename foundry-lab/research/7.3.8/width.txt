@@ -1,0 +1,23 @@
+Local executable path omitted. This is a transcript excerpt.
+rustc 1.100.1 (20ddd0171 2026-11-25) (Arch Linux rust 1:1.100.1-2)
+51216240e4e4da81fa56917884df86f2b876203b7843f69736f94ff3ff79fa8b  num_digits-ref.o.bin
+7e17e507ec64de12dc1037415c8e41f068f87cb2ee3b42ec20e55da4537bb1b8  rust-a_candidate.o.bin
+e8e1677faf9160014f1c2829b2c0ec3f48c8aa51888e95f8960b938af1a791db  fix-named.o.bin
+7fc9d0884f5720af4005916ba4bf7a15a24f9271101ee42da6dbd93de00ede6e  width.rs
+v [C, Rust parity, Rust corrected, signed checked, unsigned checked, explicit parity]
+-2147483648 [2, 2, 11, 2, 11, 2] decimal=11
+-2147483647 [11, 11, 11, 11, 11, 11] decimal=11
+-10 [3, 3, 3, 3, 3, 3] decimal=3
+-9 [2, 2, 2, 2, 2, 2] decimal=2
+-1 [2, 2, 2, 2, 2, 2] decimal=2
+0 [1, 1, 1, 1, 1, 1] decimal=1
+9 [1, 1, 1, 1, 1, 1] decimal=1
+10 [2, 2, 2, 2, 2, 2] decimal=2
+2147483647 [10, 10, 10, 10, 10, 10] decimal=10
+decimal strings=8243 PASS
+expected negative control: unsigned ilog10 without zero guard rejected 0
+checked 1073741824
+checked 2147483648
+checked 3221225472
+checked 4294967296
+PASS 4294967296 inputs. Contract exceptions in legacy C/parity = 1 at INT_MIN. Unexpected results = 0.

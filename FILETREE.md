@@ -1,5 +1,20 @@
 # Kernel Foundry file tree
 
+## December 18 lab update
+
+The [lab source guide](foundry-lab/README.md) describes the controller, installer inputs and reproducible checks. Start with [the current handoff](SESSION.md).
+
+| Path | Purpose |
+| --- | --- |
+| `foundry-lab/cycle/` | Maintained controller additions, dashboard, build recipes, upgrade packer and tests |
+| `foundry-lab/current/` | Assembled files for code review |
+| `foundry-lab/ForgeLab/` | Original controller, guest, archive census and public proof records |
+| `foundry-lab/kf-turns/`, `foundry-lab/lab-maint/` | Inputs used to recreate supported upgrade variants |
+| `foundry-lab/testing/tools/` | Ledger and evidence tools |
+| `foundry-lab/research/` | Diagnostic excerpts, TRACTOR inventory and benchmark plan |
+
+## Earlier CLI tree
+
 ```text
 kernel-foundry/
 ├── .gitignore                 Cargo targets and local artifacts

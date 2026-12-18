@@ -1,0 +1,22 @@
+archive 92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec
+c6da602860c40905c959a0e0ae3c19d84df76c6b752e5f14daf474f91548959e arch/x86/include/asm/misc.h
+     5 int num_digits(int val);
+db9003db12433739fa20dce26f83f9e6b800d8c02d32aa2fadf3dfd5b8a3168e arch/x86/kernel/smpboot.c
+   961 		width = num_digits(num_possible_cpus()) + 1; /* + '#' sign */
+   964 		node_width = num_digits(num_possible_nodes()) + 1; /* + '#' */
+   976 			       node_width - num_digits(node), " ", node);
+   984 		pr_cont("%*s#%d", width - num_digits(cpu), " ", cpu);
+cdbb20b0aff74469f3ad030d6fb82be54d97939ad1e7200c689e5a5da8a4d1c7 arch/x86/lib/misc.c
+     9 int num_digits(int val)
+39b2c025ec50dc46d974292e0d3494738b7160cb8994440f96984f03fbc25ae9 crypto/ecc.c
+   187 	unsigned int i, num_digits;
+   190 	num_digits = vli_num_digits(vli, ndigits);
+   191 	if (num_digits == 0)
+   194 	digit = vli[num_digits - 1];
+   198 	return ((num_digits - 1) * 64 + i);
+826ebf1cae7e843ce0a50de7096b5e7719a9f7dd1712b1d9648fdf39046c87de drivers/acpi/acpica/exutils.c
+   248 	u32 num_digits;
+   260 	num_digits = 0;
+   267 		num_digits++;
+   270 	return_UINT32(num_digits);
+regular files 96006 links 102 lines with exact token 15
