@@ -2,9 +2,11 @@
 from pathlib import Path
 import os, re, json, shutil, hashlib, secrets, time, traceback
 from host import BASE,STORE,GUARD,atomic,sha,encode,plan,admission,resources,unreal
-from turn_packet import need,pack,digest
+from turn_packet import need,pack,digest,NOTE_LIMIT,RECEIPT_LIMIT
 from journal import stamp,compact
 import forge_build as kit
+import handoff,edit_rules,retry_guard
+from handoff import normalize,questions,repeat,previous_repeat
 
 ROOT=kit.WORK
 RUNS=STORE/'turns/runs'
@@ -14,32 +16,10 @@ CRC=('crc16','crc7_be')
 STEPS={0:'native',3:'crc16',4:'crc7_be',5:'finish'}
 FORMAT='foundry-cycle-1'
 GUIDANCE="""The owner requests research followed by an implementation in the SAME turn.
-Answer the previous question briefly using actual excerpts. Historical linked equivalence stays open without the exact old image. Prioritize fresh work on the diagnostic branch, independent of the old link investigation. Never spend another turn subdividing an old question. When previous_question_repeated is true, explicitly retire or park it.
+Answer the previous question briefly using actual excerpts. Historical linked equivalence stays open without the exact old image. Prioritize fresh work on the diagnostic branch, independent of the old link investigation. Never spend another turn subdividing an old question. The overlap flag is advisory. Check the actual targets and flag false matches. Use previous_review for peer context only.
 Return action, helper and body along with all other required fields. Read cycle.next, current tests and source files prefixed P. Use a source quote from a P file to justify the selected change. Pick a real eligible case (BUILDER, OBJCHECK, IMAGES or another relevant open case). Cite the concrete evidence and explain why the implementation addresses it. Do not claim that a proposed change ran. A separate controller applies and verifies it after your research, inside an isolated build.
-Choose action equal to cycle.next when supported. native means replace the old cp rule with the staged Rust-enabled Kbuild and build three matched arms. crc16 then crc7_be add the displayed implementations one at a time. Each recipe runs C comparisons, native compilation and link checks. For a specific proven logic fix use edit with helper int_pow, int_sqrt, num_digits (corrected arm only), crc16 or crc7_be (step function only, once included). Return only the full Rust body inside the existing function, up to 3000 characters. Only local integer operations, let, if, for, while, ranges and safe arithmetic methods. No imports, macros, attributes, unsafe, new functions or external calls. For every non-edit action use empty strings for helper and body. Preserve INT_MIN parity=2 and corrected=11. For a completed pilot with no further justified change select finish and REPORTED, check the last build independently, then stop. For unresolved prerequisites or missing evidence choose hold and BLOCKED or FAILED. Never invent edits to fill a budget. The question must advance the work, not rephrase a previous question. No approval or promotion."""
-def normalize(q):
-    # Specific equivalence classes, then token overlap. Every earlier question is eligible.
-    s=q.casefold()
-    if ('int_sqrt' in s or 'elf-1.log' in s) and ('reloc' in s or '32s' in s) and re.search(r'field|offset|range|seven|4.byte|four.byte|566',s):
-        return {'sqrt-reloc-ranges'}
-    if 'strtab' in s and '1851' in s:return {'string-gap-1851'}
-    stop=set('what where how should could please can about with using which this that would from your will were other these claude codex does there their give then they check independently verify confirm exact same'.split())
-    return {s for s in re.findall('[a-z0-9_]{3,}',s) if s not in stop}
-def questions(row):
-    text=row.get('note','')
-    if '?' not in text:return []
-    return [part.split('?',1)[0] for part in text.splitlines() if '?' in part]
-def repeat(q,rows):
-    left=normalize(q)
-    if not left:return None
-    for row in reversed(rows):
-        for prior in questions(row):
-            right=normalize(prior)
-            if left==right or len(left&right)>=5 and len(left&right)/len(left|right)>=0.73:
-                return row['seq']
-    return None
-def previous_repeat(note,rows):
-    return next((hit for q in reversed(questions({'note':note})) if (hit:=repeat(q,rows))),None)
+Choose action equal to cycle.next when supported. native means replace the old cp rule with the staged Rust-enabled Kbuild and build three matched arms. crc16 then crc7_be add the displayed implementations one at a time. Each recipe runs C comparisons, native compilation and link checks. For a specific proven logic fix use edit with helper int_pow, int_sqrt, num_digits (corrected arm only), crc16 or crc7_be (step function only, once included). Return only the full Rust body inside the existing function, up to 3000 characters. Use local integers, let, if and allowlisted integer methods. Loops are limited to one for over 0..N with literal N up to 128, or int_pow while exp != 0 ending with exp >>= 1 and no other mutation of exp. No imports, macros, attributes, unsafe, new functions or external calls. For every non-edit action use empty strings for helper and body. Preserve INT_MIN parity=2 and corrected=11. For a completed pilot with no further justified change select finish and REPORTED, check the last build independently, then stop. For unresolved prerequisites or missing evidence choose hold and BLOCKED or FAILED. Never invent edits to fill a budget. The question must advance the work, not rephrase a previous question. No approval or promotion."""
+
 def directory(tag):
     need(re.fullmatch(r'(?:claude|codex)-[a-f0-9]{10}-[a-f0-9]{10}',tag),'Unexpected run name')
     path=RUNS/tag
@@ -72,17 +52,7 @@ def function(src,key):
         if not level:return m.end(),i
     raise ValueError('Unbalanced code')
 def edit(src,key,body):
-    need(type(body)==str and 0<len(body.strip())<=3000 and re.fullmatch(r'[a-zA-Z0-9_+\-*/%= &|^~<>(){};.,:\n\t!]+',body),'Unsupported edit text')
-    need(not re.search(r'//|/\*|\*/|::(?!MIN\b|MAX\b|from\b)|!\s*[\({]|\b(?:unsafe|extern|static|fn|macro_rules|impl|use|mod|loop|trait|struct|enum|async|type|const|include|std|alloc|core|union|pub|crate|super|self|asm|dyn)\b',body),'Unsupported construct in helper')
-    control={'if','while','in','for','return','else'}
-    methods={'wrapping_mul','wrapping_add','wrapping_sub','wrapping_shl','wrapping_shr','unsigned_abs','wrapping_abs','max','min','isqrt','ilog10','leading_zeros','count_ones','trailing_zeros','rotate_left','rotate_right','from','saturating_add','saturating_sub','saturating_mul'}
-    for f in re.findall(r'\b([a-zA-Z_]\w*)\s*\(',body):need(f in control|methods,'Unsupported function '+f)
-    stack=[]
-    for ch in body:
-        if ch in '{(':stack.append(ch)
-        if ch in '})':need(stack and stack.pop()==('{' if ch=='}' else '('),'Edit escaped function')
-        need(len(stack)<30,'Excessive nesting')
-    need(not stack,'Unbalanced edit')
+    edit_rules.check(body,key)
     a,b=function(src,key)
     need(re.sub(r'\s+','',src[a:b])!=re.sub(r'\s+','',body),'No-op edit')
     return src[:a]+'\n'+body.strip()+'\n'+src[b:]
@@ -94,16 +64,26 @@ def render(edits):
         need(k in MATH+CRC,'Unknown helper')
         files[source(k)]=edit(files[source(k)],k,body)
     return files
+def preflight_retry(rows):
+    if read_current():return
+    prior=retry_guard.latest_failure(rows)
+    if not prior or prior[1]['action']!='native':return
+    retry_guard.compare(rows,dict(stage=3,action='native',helper='',inputs=kit.version(),
+                                  environment=retry_guard.environment(),previous=''))
 def annotate(packet,rows,info):
     c=read_current()
     if c:validate(c,rows)
     current=c['result'] if c else {}
     edits=c['edits'] if c else {}
     keys=render(edits)
-    old=previous_repeat(packet['previous_handoff'],rows[:-1])
+    old=previous_repeat(packet['previous_handoff'],rows[:-1],rows[-1])
     step=STEPS[current.get('stage',0)]
     packet['cycle']=dict(next=step,previous_question_repeated=old or False,edits=list(edits),build=current,source_pin=kit.PIN,
                          prior_outcome=info.get('last_outcome',''),prior_incident=info.get('incident',''))
+    failure=retry_guard.latest_failure(rows)
+    if failure:
+        seq,a=failure
+        packet['cycle']['prior_incident']=f"Ledger #{seq} · {a['summary']} · inputs {a['inputs']}. An unchanged blocked build cannot run twice."
     keys['Kbuild']=(kit.PILOT/'foundry/Kbuild').read_text()
     keys['native.sh']=(kit.PILOT/'native.sh').read_text()
     keys['old-config.txt']='\n'.join(l for l in (kit.PILOT/'base.config').read_text().splitlines() if 'RUST' in l)
@@ -135,18 +115,18 @@ def enrich(payload,info):
     payload['receipt']=pack(doc)
     label=info['summary']
     # Bound the composed note for both supported Exchange editions.
-    budget=1590-len(label)
+    budget=NOTE_LIMIT-10-len(label)
     need(budget>700,'Oversize outcome')
     if len(payload['text'])>budget:
         payload['text']=payload['text'][:budget-390]+'…\n'+payload['text'][-370:]
     payload['text']+=' \n'+label
-    need(len(payload['receipt'])<=32768 and len(payload['receipt'].encode())<=32768 and len(payload['text'])<=1600,'Receipt exceeds supported Exchange size')
+    need((len(payload['receipt'].encode()) if NOTE_LIMIT==1600 else len(payload['receipt']))<=RECEIPT_LIMIT and len(payload['text'])<=NOTE_LIMIT,'Receipt exceeds supported Exchange size')
 def implement(relay,folder,v,packet,rows,cites,payload):
     check_proposal(v,packet,rows,cites)
     cur=read_current()
     edits=dict(cur['edits']) if cur else {}
     op=v['action']
-    repeated=repeat(v['question'],rows)
+    repeated=repeat(v['question'],rows,handoff.context(v['case'],op,cites))
     audit=dict(action=op,edits=edits,previous=cur['id'] if cur else '',question_overlap=repeated,at=stamp(),result=None)
     if op in ('hold','finish'):
         audit.update(summary='No change · '+('pilot reviewed, stop here' if op=='finish' else 'evidence held'),status='reviewed' if op=='finish' else 'held')
@@ -158,6 +138,11 @@ def implement(relay,folder,v,packet,rows,cites,payload):
         shutil.copytree(kit.PILOT,recipe,ignore=shutil.ignore_patterns('__pycache__'))
         for f,code in render(edits).items():atomic(recipe/f,code)
         audit.update(status='pending',inputs=kit.hashval(kit.pilot_hashes(recipe)),stage=stage)
+        audit.update(helper=v['helper'],environment=retry_guard.environment())
+        try:retry_guard.compare(rows,audit)
+        except Exception as e:
+            relay.save(incident=str(e))
+            raise
         atomic(folder/'proposal.json',pack(audit))
         relay.save(phase='building',message='Compiling and checking the proposed implementation',stage=3)
         try:
@@ -177,8 +162,7 @@ def implement(relay,folder,v,packet,rows,cites,payload):
             atomic(folder/'failure.txt',traceback.format_exc())
             payload['state']='BLOCKED'
     if repeated:
-        audit['summary']+=' · parked repeated question #'+str(repeated)
-        payload['text']=payload['text'].rsplit('\n',1)[0]+'\nNext · Review the fresh build or the blocker. Leave the old identity question parked.'
+        audit['summary']+=' · possible overlap with #'+str(repeated)
     enrich(payload,audit)
     atomic(folder/'outcome.json',pack(audit))
     return audit
@@ -320,13 +304,13 @@ def public(relay):
             need(job['id']==q['job'] and job['state']==q['state'] and job['qualification']['build']==q['build'] and job['qualification']['helpers']==q['helpers'] and len(job['done'])==q['tests'],'Stale qualification receipt')
             if q['state']=='complete':qualified_summary(job)
         result=c['result'] if c else {}
-        return dict(version=FORMAT,selected=selection(relay.lab),base=relay.original,current=bool(c),row=c['row'] if c else 0,
+        return dict(version=FORMAT,release='1.1',selected=selection(relay.lab),base=relay.original,current=bool(c),row=c['row'] if c else 0,
                     images=(result or relay.lab.coverage)['images'],compiled=result.get('compiled',[]),linked=result.get('linked',[]),
                     config=(result or relay.lab.coverage)['config'],archives=(result or relay.lab.coverage)['archives'],
                     booted=q['helpers'] if match and q['state']=='complete' else [],qualification=q,
                     next=STEPS[result.get('stage',0)],missing=kit.readiness(),promotion='HOLD')
     except Exception as err:
-        return dict(version=FORMAT,error=str(err)[:240],promotion='HOLD')
+        return dict(version=FORMAT,release='1.1',error=str(err)[:240],promotion='HOLD')
 
 
 def pause_type(reason):

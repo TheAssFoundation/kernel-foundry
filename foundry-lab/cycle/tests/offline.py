@@ -92,3 +92,7 @@ with tempfile.TemporaryDirectory(prefix='cycle-offline-') as tmp:
     assert 'error' in cycle.public(lab.relay)
     print('PASS builder limits, 4-slot plan, 8 negative results and qualification receipt tamper checks. Synthetic, zero boot credit.')
 
+    import review
+    review.run(lab.book,h,rejects)
+    import recovery
+    recovery.run(lab,h,rejects)

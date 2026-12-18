@@ -18,6 +18,14 @@ with tempfile.TemporaryDirectory(prefix='foundry-install-') as tmp:
     shutil.copytree(Path('lab-maint',which,'src'),p/'src',dirs_exist_ok=True)
     tab=p/'assets/index.html'
     shutil.copy(Path('lab-maint',which,'assets/staged-turns.html'),tab)
+    prior='--from-cycle1' in sys.argv
+    if prior:
+        with zipfile.ZipFile(z) as arc:
+            v=json.loads(arc.read('manifest.json'))[which+'-staged-cycle1']
+            for name,dig in v['base'].items():
+                dst=p/name
+                dst.parent.mkdir(parents=True,exist_ok=True)
+                dst.write_bytes(arc.read('files/'+dig))
     oldpage=tab.read_bytes()
     oldctrl=(p/'src/controller.py').read_bytes()
     shutil.copytree('KernelFoundryTesting',root,ignore=shutil.ignore_patterns('__pycache__'))
@@ -61,10 +69,10 @@ with tempfile.TemporaryDirectory(prefix='foundry-install-') as tmp:
     m.ctl=ctl
     try:
         files=m.load(z)
-        m.bring_up(False)
+        m.bring_up(False,prior)
         assert m.change(files,True)
         assert m.dashboard()['pause_cause']=='unreal' and not m.dashboard()['mcp']
-        assert m.dashboard()['relay']['cycle']['version']=='foundry-cycle-1'
+        assert m.dashboard()['relay']['cycle']['release']=='1.1'
         assert not (h/'calls').exists()
         assert not m.change(files,True)
         print(subprocess.check_output(['/usr/bin/python3','-I',str(z),'--check'],text=True).splitlines()[0])
@@ -75,7 +83,7 @@ with tempfile.TemporaryDirectory(prefix='foundry-install-') as tmp:
         try:m.change(files,True)
         except RuntimeError as e:assert 'Previous release restored' in str(e)
         else:raise AssertionError
-        assert 'cycle' not in m.dashboard()['relay'] and oldpage==tab.read_bytes() and orig==(root/'ledger.jsonl').read_bytes()
+        assert ('cycle' in m.dashboard()['relay'])==prior and oldpage==tab.read_bytes() and orig==(root/'ledger.jsonl').read_bytes()
         print('PASS injected service startup failure restored original dashboard without altering the ledger')
         tab.write_bytes(oldpage+b'\nmy customization')
         try:m.change(files,True)

@@ -34,11 +34,23 @@ def build():
                     if k.endswith('.py'):compile(v,k,'exec')
                     values[k]=sha(v);data['files/'+sha(v)]=v
                 return values
-            versions[level+'-'+style]=dict(base=manifest(base),new=manifest(dest),same=same)
+            # Reproduce the exact v1 payload as a rollback target. Keep the
+            # maintained relay sources in one place for both dashboard styles.
+            v1=dict(dest)
+            v1['src/cycle.py']=(D/'legacy/cycle-1.py.txt').read_bytes()
+            for n in ('turns','turn_packet','reconcile','edit_rules','handoff','retry_guard'):
+                k='src/'+n+'.py'
+                dest[k]=(D/k).read_bytes()
+                if n=='turn_packet' and level=='before':
+                    dest[k]=dest[k].replace(b'NOTE_LIMIT=4000',b'NOTE_LIMIT=1600').replace(b'RECEIPT_LIMIT=32768',b'RECEIPT_LIMIT=32000')
+            for suffix,original in [('-cycle1',v1),('',base)]:
+                dest['src/cycle-origin.json']=json.dumps({'rollback':'Cycle 1' if suffix else 'Turns'}).encode()
+                versions[level+'-'+style+suffix]=dict(base=manifest(original),new=manifest(dest),same=same)
             for k,v in dest.items():
                 p=D/'stage'/level/style/k
                 p.parent.mkdir(exist_ok=True,parents=True)
                 p.write_bytes(v)
+    data['source/legacy/cycle-1.py.txt']=(D/'legacy/cycle-1.py.txt').read_bytes()
     data['manifest.json']=json.dumps(versions,indent=2,sort_keys=True).encode()
     data['__main__.py']=(D/'installer.py').read_bytes()
     for f in (D/'tests').glob('*'):

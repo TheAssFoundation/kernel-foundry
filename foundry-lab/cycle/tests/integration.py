@@ -135,6 +135,10 @@ reject(lambda:start())
 reject(lambda:ui('turn_qualify',qual_args()))
 lab.engine=[]
 assert flow.repeat('What exact byte ranges remain outside int_sqrt relocations for a linked-byte comparison?', [dict(seq=39,note='Does int_sqrt have seven R_X86_64_32S fields?')])==39
+if '--peer' in sys.argv:
+    fixture=Path(__file__).with_name('peer.py')
+    exec(compile(fixture.read_text(),str(fixture),'exec'))
+    sys.exit(0)
 if '--blocked' in sys.argv:
     mode('failbuild')
     start(16)

@@ -1,18 +1,28 @@
-# Foundry Cycle 1
+# Foundry Cycle 1.1
 
 A turn answers one question, checks a claim against a source quotation and proposes one change. The controller validates the proposal and runs the selected recipe in a disposable Linux build directory. Only a verified ledger append and matching journal entry allow handoff. Both models can see a compact implementation summary through lab.status. No signoff or promotion happens automatically.
 
-## Upgrade an existing Foundry Turns lab
+## Upgrade an existing Turns or Cycle 1 lab
 
 Close out the queue, choose **Pause & save**, and wait for the lab to report a saved pause. Run as your normal desktop user.
 
-    python3 -I "$HOME/Downloads/Foundry-Cycle.zip" --install
+    python3 -I "$HOME/Downloads/Foundry-Cycle-1.1.zip" --install
 
-The installer recognizes both published Exchange editions and both desktop variants. It verifies the seed, ledger, installed file hashes and idle guard. It restarts only the user controller. The paused controller keeps MCP offline. Open Foundry Lab again from the application menu to get a new dashboard ticket. Resume when ready.
+For a local source build, substitute the generated filename `Foundry-Cycle.zip`. The installer recognizes both published Exchange editions and both desktop variants. It verifies the seed, ledger, installed file hashes and idle guard. It restarts only the user controller. The paused controller keeps MCP offline. Close the old dashboard tab and launch Foundry Lab again from the application menu to get a new dashboard ticket. A refresh of the old tab cannot renew its ticket. Resume when ready.
 
 Use --check for readback or --uninstall while paused to restore the previous files and keep receipts. Unknown edits stop installation. If no Linux archive is available, add --fetch-source to --install to cache the pinned 155 MiB tarball from kernel.org while paused. The default install makes no external downloads. No root privileges or host kernel changes are required.
 
 This is an update for an existing owner deployment. A clone alone lacks the original private testing vault, accounts, offline guest image and user services.
+
+## Interrupted turns
+
+**Start turns** checks for a committed handoff whose build was never selected. It verifies the claim, matching ledger and journal entries, receipt, staged inputs and build outputs. When they agree, it finishes selecting the build without resubmitting the recorded turn. A recovered result belongs to the earlier batch and earns no automatic qualification credit in the new one. Start may then use a model for the next step.
+
+If the lab reports a Documents conflict, the controller keeps the owner's edit, saves the verified selection and stops the batch. Compare the indicated mirror with the lab copy. Resolve your own edits separately. A missing journal link, conflicting claim or changed build keeps the affected row on hold. Preserve the run folder and both copies of the evidence. Inspect the named row before continuing. Never repeat the record to fix a missing journal link.
+
+An unchanged failed native build is held before calling a model. In later stages a reviewer can propose a different edit. The controller refuses an identical blocked build before invoking the compiler. The comparison includes the stage, helper, previous build, input hashes and a fingerprint of local tool and source archive metadata. A legacy blocked receipt lacks tool metadata, so identical inputs remain held for review.
+
+Journal lookup verifies the chain with no 512-event cutoff. A previous Cycle analysis can supply up to 9,000 characters of context. A new reported result still needs a primary quotation. Exchange 2 allows 4,000 characters per note and 32,768 per receipt. The older adapter keeps its 1,600-character note and 32,000-byte receipt budget. Question overlap is advisory and can miss paraphrases. The original question stays in the record.
 
 ## Day-to-day use
 

@@ -4,6 +4,12 @@
 
 Start with [Foundry Lab](foundry-lab/README.md) and the [test report](foundry-lab/cycle/test-report.txt). The public tree contains no live queue or private ledger. Read the local controller and verify the local ledger before working on an owner deployment. Respect the saved pause, Unreal guard and resource limits. Leave the host kernel alone.
 
+## Cycle 1.1 review
+
+The six findings from the Cycle 1 peer review now have regression coverage. Run the public checks in [Foundry Lab](foundry-lab/README.md) first. The [recovery fixture](foundry-lab/cycle/tests/recovery.py) represents an original Cycle 1 save interrupted by a Documents conflict. Confirm that it selects the native result once, points the next action at `crc16` and gives the new batch zero build credit. [The independent checks](foundry-lab/cycle/tests/review.py) cover journal depth, question context, edit rules, retry keys and prior analysis.
+
+On an upgraded lab, verify the installed release, head and matching note first. Use the saved selection to choose the next action. A missing or contradictory link requires inspection of the named row. Preserve the earlier evidence. The test suite used simulated providers and builds for the new controller checks. Native link and guest qualification still need their own receipts.
+
 ## What is established
 
 - The [corrected archive census](foundry-lab/ForgeLab/proof/coverage.json) counts 1,169 members in one diagnostic configuration. There are 1,137 C inputs, 30 assembly inputs, a Rust object containing `int_pow`, `int_sqrt` and `num_digits`, and a Rust diagnostic object. This count excludes separate archives, modules and inlined code. It cannot yield a kernel conversion percentage.
@@ -14,7 +20,7 @@ Start with [Foundry Lab](foundry-lab/README.md) and the [test report](foundry-la
 ## Next work for Claude and Codex
 
 1. Rebuild the [lab package](foundry-lab/README.md) and check the generated source snapshot. Inspect [the pilot](foundry-lab/cycle/pilot/) and [build worker](foundry-lab/cycle/src/forge_build.py) before drawing conclusions from the legacy `lab/` experiment.
-2. In the owner's isolated lab, establish the three-helper native baseline first. Save the actual Rust-enabled configuration, Kbuild command records, flags, toolchain versions, object and image hashes, relocations and objtool output. Check the matched C, parity and corrected builds. Treat any configuration change as a new identity.
+2. In the owner's isolated lab, establish the three-helper native baseline if it is missing. If the lab recovered one, inspect its original receipts before proceeding. Save the actual Rust-enabled configuration, Kbuild command records, flags, toolchain versions, object and image hashes, relocations and objtool output. Check the matched C, parity and corrected builds. Treat any configuration change as a new identity.
 3. Stage `crc16` and `crc7_be` in separate steps. Repeat controls and examine fresh link inputs. The standalone CRC tests and C probe compilation are evidence for those steps only.
 4. Use **Run qualification** on the selected build. Check all four guest receipts and raw logs. A clean 16-turn batch can queue one qualification for a meaningful verified build change. Qualification leaves promotion on HOLD. Keep the [long-run and benchmark plan](foundry-lab/research/final-benchmark.md) separate.
 

@@ -5,6 +5,7 @@ from host import STORE, GUARD, atomic, unreal
 from journal import now, stamp
 from turn_packet import make_packet, check_result, pack, digest, need
 import turn_worker as client
+import reconcile
 
 ROOT=STORE/'KernelFoundryTesting'
 DIR=client.DIR
@@ -61,17 +62,7 @@ def matches(row,e):
 def journal_match(book,row,min_n=0):
     need(row['type']=='work' and row['actor'] in ('Claude','Codex') and
          row['state'] in ('REPORTED','DONE','BLOCKED','FAILED'),'The head is not a finished research record.')
-    with book.lock:
-        book.verify()
-        events=book.history(512)
-    hit=[e for e in events if matches(row,e)]
-    need(len(hit)<2,'Duplicate journal links. Inspect the handoff.')
-    if not hit:return None
-    e=hit[0]
-    need(e['n']>min_n,'A stale journal entry cannot trigger a turn.')
-    need(not any(item['label']=='Note' and item['n']>e['n'] and item['actor'] in ACTORS
-                 for item in events),'A newer agent note needs review. Wait for the next linked handoff.')
-    return e
+    return reconcile.matching_event(book,row,min_n=min_n)
 
 def admissible(row):
     # Manual legacy #39 explicitly asked the next reviewer to continue while identity was held.
@@ -162,6 +153,7 @@ class Relay:
         if op=='turn_qualify':
             need(type(args)==dict and set(args)=={'head','build','batch','ticket'},'Unknown qualification request')
             rows=status_rows()
+            reconcile.require_settled(rows)
             need(args['head']==rows[-1]['hash'] and args['batch']==self.d['batch'] and args['ticket']==self.ticket(),'Stale qualification request')
             return cycle.qualification(self,rows,args['build'],request=args)
         with self.lock:
@@ -217,7 +209,7 @@ class Relay:
             self.guard(row['hash'])
             e=journal_match(self.lab.book,row,min_n)
             if e:return e
-            need(time.monotonic()<until,'No matching journal entry. Check the sequence, full hash, actor and note. No turn started.')
+            need(time.monotonic()<until,f"Ledger #{row['seq']} has no matching note in the verified journal. No turn started.")
             self.cancel.wait(.5)
 
     def inputs(self,args):
@@ -238,6 +230,9 @@ class Relay:
             if prev['actor'].lower() in ACTORS:
                 need(row['actor']!=prev['actor'],'Two consecutive records have the same author. Check the handoff.')
         row=rows[-1]
+        self.guard(row['hash'])
+        reconcile.reconcile(self,rows)
+        self.guard(row['hash'])
         for earlier in rows[:-1]:
             if earlier.get('type')!='work' or earlier.get('actor')!=row['actor']:continue
             same=earlier['artifacts'][0]['sha256']==row['artifacts'][0]['sha256']
@@ -268,6 +263,7 @@ class Relay:
         tag=actor+'-'+h[:10]+'-'+secrets.token_hex(5)
         folder=DIR/'runs'/tag
         self.guard(h)
+        cycle.preflight_retry(rows)
         need(shutil.disk_usage(STORE).free>128*1024**2,'Low disk space. Keep room for receipts before starting.')
         folder.mkdir(mode=0o700)
         self.save(phase='preparing',actor=actor,attempt=tag,seq=len(rows),head=h,stage=1,message='Selecting pinned evidence for '+actor.title())
@@ -293,8 +289,6 @@ class Relay:
         atomic(folder/'exchange.json',pack(ack)+'\n')
         need(ack.get('saved') is True and ack.get('verified') is True and ack.get('journal') is True,
              'Commit not fully acknowledged. Inspect ledger and journal. No automatic retry.')
-        need(ack.get('mirror')=='synced' and ack.get('receipt_mirror')=='synced',
-             'Ledger saved. The Documents copy needs attention. Existing owner edits were preserved.')
         self.guard()
         new=status_rows()
         r=new[-1]
@@ -306,15 +300,11 @@ class Relay:
         need(e and e['n']==ack.get('event') and e['chain']==ack.get('chain'),'New journal entry differs. Check the recorded result.')
         rec=dict(tag=tag,cycle=outcome,at=stamp(),actor=actor,model=model,seq=r['seq'],event=e['n'],chain=e['chain'],head=r['hash'],
                  case=r['case'],state=r['state'],text=r['note'],sources=cites,analysis=result['analysis'],receipt=r['artifacts'][0]['source'])
-        atomic(folder/'verified.json',pack(rec)+'\n')
-        claim(h,tag,'recorded')
-        changed=outcome['status']=='linked'
-        if changed:
-            cycle.publish(outcome,rec,self.d['batch'])
-        self.live_process=False
-        self.save(phase='verified',changes=self.d.get('changes',0)+int(changed),last_outcome=outcome['status'],
-                  incident=outcome['summary'] if outcome['status']=='blocked' else '',count=self.d['count']+1,history=[rec,*self.d['history']][:6],
-                  actor='',head=r['hash'],seq=r['seq'],stage=5,message='Verified ledger, journal and Documents copy')
+        reconcile.commit(self,new,e,rec,self.d['batch'])
+        if reconcile.mirror_warning(ack):
+            warning=f"Ledger #{r['seq']} verified and saved. Documents sync pending. Owner edits preserved. Check the mirror before continuing."
+            self.save(incident=warning)
+            raise ValueError(warning)
         return new,e
 
     def run(self,args):

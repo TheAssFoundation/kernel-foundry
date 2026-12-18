@@ -29,10 +29,20 @@ def main():
     archive = ROOT/'Foundry-Cycle.zip'
     with zipfile.ZipFile(archive) as z:
         check(z.testzip() is None, "installer ZIP integrity")
+        variants = json.loads(z.read("manifest.json"))
+        check(len(variants) == 8, "upgrade paths")
+        for label in ("before-original", "before-staged", "after-original", "after-staged"):
+            a, b = variants[label], variants[label+"-cycle1"]
+            check(a["same"] == b["same"], "unchanged pins " + label)
+            delta = {k for k in a["new"] if a["new"][k] != b["new"].get(k)}
+            check(delta == {"src/cycle-origin.json"} and a["new"].keys() == b["new"].keys(),
+                  "rollback origin " + label)
+            for path, digest in b["base"].items():
+                check(hashlib.sha256(z.read("files/"+digest)).hexdigest() == digest, "rollback file " + path)
     stage = ROOT/'cycle/stage/after/staged'
     snapshot = ROOT/'current'
     files = [p for p in snapshot.rglob('*') if p.is_file() and '__pycache__' not in p.parts]
-    check(len(files) == 10, "review snapshot size")
+    check(len(files) == 14, "review snapshot size")
     for p in files:
         rel = p.relative_to(snapshot)
         ref = (ROOT/'lab-maint/after' if p.name in ('kft738_exchange.py','turn_worker.py') else stage) / rel

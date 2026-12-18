@@ -1,3 +1,41 @@
+Foundry Cycle 1.1 · 18 December 2026 · promotion HOLD
+
+Controller maintenance only. No new kernel compilation, guest boot, timing result, or owner deployment is claimed.
+
+Public checks
+- The original public lab tree at 7f606cc05df0d6ca60ef4abbab06d952a76bbb63 rebuilt the original Cycle 1 ZIP with SHA-256 643d8d64fcb5ea752d8eddf7ce938d01a07691b1082743fd92b8d49d6b471c14.
+- All four previous Cycle 1 payload manifests and unchanged pins match the four new Cycle 1 rollback targets, in addition to support for four original Turns layouts.
+- Run python3 -B verify.py, python3 -B cycle/tests/offline.py and node cycle/tests/panel.js cycle/stage/*/*/assets/index.html from foundry-lab.
+- The public recovery test uses synthetic ledger rows, controller state and a real temporary SQLite journal. It checks the original mismatch, refuses a changed outcome, then selects once on two checks with zero new batch credit.
+- The journal test finds a handoff after 511, 512 and 1,024 unrelated events. Stale, changed, duplicate and superseded notes cannot authorize a turn.
+- CRC16 rewordings and imperative handoffs are detected. Separate helpers, actions, cases and disjoint source files stay distinct. The overlap flag preserves the handoff text. This is a heuristic.
+- Thirteen disallowed helper bodies rejected, five supported forms accepted. Build checks and isolated compilation still apply.
+- 9,000-character peer analysis readback, vault digest guard, extended note budget, retry keys and 384 auto-qualification decisions checked. Dashboard scripts checked in all four layout variants.
+
+Temporary integration suite
+32 scenarios passed. The setup used real controller HTTP, Exchange, tracker, Documents mirror and SQLite journal in temporary home directories. Client answers and compiler results were simulated. The user service manager was replaced with a test driver. No live provider calls or host service changes.
+
+For each of the two Exchange editions
+- Clean four-turn sequence, one automatic qualification request, separate manual qualification controls, duplicate and stale request checks. Blocked build without qualification.
+- Twelve peer cases via cycle/tests/integration.py LEVEL --peer CASE
+  v1           Original Cycle 1 code stopped after a committed mirror conflict. Upgraded relay recovered it and progressed to crc16.
+  mirror       Preserved owner edits. Two starts selected stage 3 then stage 4. No repeated native action.
+  timeout      Lost response following durable append and journal write. Recovered on next explicit Start.
+  missing      Durable ledger with no matching journal entry. Next Start named the row and made no new call.
+  outcome      Refused an altered outcome.
+  log          Refused an altered build log.
+  no-claim     Refused a missing claim.
+  published    Interruption after selection and before status save. No second selection or double credit.
+  blocked      Identical failed native recipe stopped before a second model call. Changed environment allowed a new attempt.
+  crc-blocked  Later identical CRC build refused before compiler launch. No new ledger row.
+  pause        Pause after acknowledgement. Recovery after simulated owner resume.
+  long         All 1,000 numbered words reached the next model packet, with primary excerpts retained.
+- Installation from Turns and Cycle 1, live test HTTP readback, idempotent install, rollback, injected controller startup failure, preservation of local edits and unchanged ledger.
+
+The first test of a missing note failed to inject the fault on the older adapter because that edition sends the header inline. The test now interrupts the note action on either edition. Both complete suites passed after correction.
+
+Historical Cycle 1 results follow. They remain separate from this maintenance run.
+
 Foundry Cycle 1 • 18 December 2026 • HOLD
 
 A. Isolated controls using rustc 1.100.1 and Linux 7.3.8 C CRC sources
