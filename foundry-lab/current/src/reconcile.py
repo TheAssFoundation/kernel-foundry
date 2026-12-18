@@ -99,7 +99,12 @@ def _selection(relay, rows, row, rec, folder, batch, recovered):
         # preceding batch and cannot earn this batch automatic qualification.
         added=not any(h['head']==row['hash'] for h in relay.d['history'])
         count=int(added and not recovered)
-        fields=dict(last_outcome=out['status'],incident=out['summary'] if out['status']=='blocked' else '',
+        incident=''
+        if out['status']=='blocked':
+            hint=('Start again when resources are ready' if out.get('failure_kind')=='unavailable'
+                  else 'Inspect recipe and log before retrying')
+            incident=f"{hint} · turns/runs/{rec['tag']}/build.log · {out['summary']}"
+        fields=dict(last_outcome=out['status'],incident=incident,
                     history=([rec]+[h for h in relay.d['history'] if h['head']!=row['hash']])[:6],
                     changes=relay.d.get('changes',0)+count*int(linked),count=relay.d['count']+count,
                     head=row['hash'],seq=row['seq'],actor='',stage=5)
@@ -119,14 +124,15 @@ def commit(relay,rows,entry,rec,batch):
     _selection(relay,rows,row,rec,cycle.directory(rec['tag']),batch,False)
 
 
-def _restore(relay,rows,row,link):
+def _proof(book,rows,row,link):
+    """Verify the exact receipt and both journal links, without changing selection."""
     from turns import ROOT,BUNDLE
     folder=cycle.directory(link['tag'])
-    doc=ledger_receipt(ROOT,row)
-    need(doc and doc['format']==cycle.FORMAT and doc['bundle']==BUNDLE,'Missing matching Cycle receipt')
+    doc=ledger_receipt(ROOT,row,('foundry-turn-1',cycle.FORMAT))
+    need(doc and doc['bundle']==BUNDLE and row['seq']>=2,'Missing matching turn receipt')
     # Never trust a tag, filename, ACK or standalone outcome as a build receipt.
     run=doc['run']
-    previous=rows[-2]
+    previous=rows[row['seq']-2]
     actor=row['actor'].lower()
     need(run['id']==folder.name and folder.name.startswith(actor+'-'+row['prev'][:10]+'-')
          and doc['actor']==actor and doc['input_ledger']==row['prev']==previous['hash']
@@ -136,14 +142,19 @@ def _restore(relay,rows,row,link):
     response=kit.read(folder/'response.json')
     for field in FIELDS:response[field]=response[field].strip()
     need(response==doc['result'] and response['case']==row['case'],'Original model result differs')
-    out=kit.read(folder/'outcome.json')
-    need(out==doc['cycle'] and out['action']==response['action'] and
-         out['status'] in ('linked','blocked','held','reviewed') and
-         row['state']==('BLOCKED' if out['status']=='blocked' else response['state'])
-         and (out['status']!='linked' or row['state']=='REPORTED'),'Outcome mismatch')
-    src=matching_event(relay.lab.book,previous,latest=False)
+    out=None
+    if doc['format']==cycle.FORMAT:
+        out=kit.read(folder/'outcome.json')
+        need(out==doc['cycle'] and out['action']==response['action'] and
+             out['status'] in ('linked','blocked','held','reviewed') and
+             row['state']==('BLOCKED' if out['status']=='blocked' else response['state'])
+             and (out['status']!='linked' or row['state']=='REPORTED'),'Outcome mismatch')
+    else:
+        need(response['state']==row['state'] and 'cycle' not in doc and
+             not os.path.lexists(folder/'outcome.json'),'Unexpected legacy build')
+    src=matching_event(book,previous,latest=False)
     need(src and src['chain']==run['input_event_chain'] and src['n']==doc['input_journal'],'Input journal differs')
-    e=matching_event(relay.lab.book,row,min_n=src['n'])
+    e=matching_event(book,row,latest=row is rows[-1],min_n=src['n'])
     need(e,'Missing journal note. Repair the journal link before starting. Do not repeat the record.')
     ackfile=folder/'exchange.json'
     if os.path.lexists(ackfile):
@@ -156,28 +167,112 @@ def _restore(relay,rows,row,link):
              event=e['n'],chain=e['chain'],head=row['hash'],case=row['case'],state=row['state'],
              text=row['note'],sources=doc['verified_excerpts'],analysis=response['analysis'],
              receipt=row['artifacts'][0]['source'])
-    _selection(relay,rows,row,rec,folder,'recovered-'+row['hash'][:16],True)
+    return rec
 
+
+# Old and new pilots cannot share a selected image. Explicit retirement preserves
+# the old selection and its evidence. It confers no build or qualification credit.
+OLD_RECIPE='dfe09e9ef2c7b42374fb0d1a534904c9134fdfc91a6357ffc6223ff6c617df34'
+LABEL='Cycle result set aside'
+
+class Pending(ValueError):
+    def __init__(self,row,action):
+        self.issue=dict(action=action,row=row['seq'],record=row['hash'])
+        super().__init__(f"Ledger #{row['seq']} has an unselected or older pilot result. "
+                         "Inspect its receipt. Set it aside to preserve it without build credit.")
+
+def decisions(book,rows):
+    skipped=set()
+    retired=0
+    if book is None:return skipped,retired
+    with book.lock:
+        book.verify()
+        for (raw,) in book.db.execute("""SELECT body FROM events WHERE json_extract(body,'$.actor')='owner'
+                                       AND json_extract(body,'$.label')=?""",(LABEL,)):
+            d=json.loads(raw)
+            row=rows[d['row']-1]
+            need(d['row']==row['seq'] and d['record']==row['hash'] and d['receipt']==row['artifacts'][0]['sha256']
+                 and d['action'] in ('retire','supersede'),'Owner disposition differs from ledger')
+            skipped.add(row['hash'])
+            if d['action']=='retire':retired=max(retired,row['seq'])
+    return skipped,retired
+
+def set_aside(relay,rows,issue):
+    """Owner-only, under controller lock. Never replay an append or adopt stale code."""
+    from turns import read_claim
+    row=rows[issue['row']-1]
+    need(row['hash']==issue['record'],'Selected row changed')
+    link=read_claim(row['prev'])
+    need(link.get('phase') in ('recording','recorded'),'Missing or conflicting claim')
+    book=relay.lab.book
+    current=cycle.read_current()
+    archive=issue['action']=='retire'
+    rec=_proof(book,rows,row,link)
+    out=rec['cycle']
+    need(out and out['status']=='linked','Only a linked result can be set aside')
+    folder=cycle.directory(rec['tag'])
+    need(out['inputs']==kit.hashval(kit.pilot_hashes(folder/'pilot')) and
+         sha(kit.checked(folder/'build.log'))==out['result']['log'],'Staged inputs or log changed')
+    if archive:
+        need(current and current['ledger']==row['hash'] and current['result']['recipe']==OLD_RECIPE,
+             'Selection changed')
+        cycle.validate(current,rows,archival=True)
+        dest=cycle.ROOT/('retired-'+current['id']+'.json')
+        need(not os.path.lexists(dest),'Archive already exists. Inspect the preserved selection.')
+    else:
+        need(row['seq']>(current['row'] if current else 0) and
+             (row is not rows[-1] or out['result']['recipe']==OLD_RECIPE),
+             'This result needs normal recovery')
+    skipped,_=decisions(book,rows)
+    need(row['hash'] not in skipped or archive,'Already set aside')
+    if row['hash'] not in skipped:
+        book.event('owner',LABEL,f"Ledger #{row['seq']} preserved without credit. HOLD.",
+                   **issue,receipt=row['artifacts'][0]['sha256'],run=rec['tag'])
+    if archive:
+        # If interrupted after the event, retrying only completes the rename.
+        os.replace(cycle.CURRENT,dest)
+        fd=os.open(cycle.ROOT,os.O_DIRECTORY)
+        try:os.fsync(fd)
+        finally:os.close(fd)
 
 def reconcile(relay,rows):
-    """Use the predecessor claim, not the new head's unclaimed model slot."""
-    from turns import read_claim, ROOT
+    """Recover only against a verified ledger, never by row number alone."""
+    from turns import read_claim, ROOT, claim
     current=cycle.read_current()
-    if current:cycle.validate(current,rows)
-    # Retain a visible stop for an older unresolved transaction. Never choose
-    # between multiple orphaned builds or rewind across a later manual note.
-    for row in rows[(current['row'] if current else 0):]:
-        if row.get('type')!='work' or row['actor'] not in ('Claude','Codex'):continue
+    if current:
+        if current['result']['recipe']==OLD_RECIPE:
+            cycle.validate(current,rows,archival=True)
+            raise Pending(rows[current['row']-1],'retire')
+        cycle.validate(current,rows)
+    book=relay.lab.book
+    skipped,retired=decisions(book,rows)
+    for row in rows[max(retired,current['row'] if current else 0):]:
+        if row.get('type')!='work' or row['actor'] not in ('Claude','Codex') or row['hash'] in skipped:continue
         link=read_claim(row['prev'])
-        if not link and row is not rows[-1]:continue
-        doc=ledger_receipt(ROOT,row)
-        if not doc or doc.get('format')!=cycle.FORMAT:
-            need(link.get('phase')!='recording',f"Ledger #{row['seq']} differs from a pending claim. Inspect the receipt.")
+        doc=ledger_receipt(ROOT,row,('foundry-turn-1',cycle.FORMAT))
+        if not doc or doc['format']!=cycle.FORMAT:
+            if link.get('phase')=='recording':
+                need(doc,f"Ledger #{row['seq']} differs from a pending claim. Inspect the receipt.")
+                _proof(book,rows,row,link)
+                with relay.lock:
+                    relay.guard(rows[-1]['hash'])
+                    need(read_claim(row['prev'])==link,'Claim changed during recovery')
+                    claim(row['prev'],link['tag'],'recorded')
             continue
-        linked=doc.get('cycle',{}).get('status')=='linked'
+        out=doc['cycle']
+        linked=out['status']=='linked'
         if not linked and link.get('phase')=='recorded':continue
-        need(row is rows[-1],f"Unresolved earlier Cycle result at ledger #{row['seq']}. Reconcile the earlier record first.")
         need(link.get('phase') in ('recording','recorded'),f"Ledger #{row['seq']} has no matching claim. Verify before continuing.")
+        if linked and (row is not rows[-1] or out['result']['recipe']==OLD_RECIPE):
+            _proof(book,rows,row,link)
+            raise Pending(row,'supersede')
+        if row is not rows[-1]:
+            _proof(book,rows,row,link)
+            with relay.lock:
+                relay.guard(rows[-1]['hash'])
+                need(read_claim(row['prev'])==link,'Claim changed during recovery')
+                claim(row['prev'],link['tag'],'recorded')
+            continue
         break
     else:
         row=rows[-1]
@@ -185,14 +280,16 @@ def reconcile(relay,rows):
         link=read_claim(row['prev'])
         if link.get('phase')=='recorded' and any(h['head']==row['hash'] for h in relay.d['history']):return
     try:
-        _restore(relay,rows,row,link)
+        rec=_proof(book,rows,row,link)
+        need(rec['cycle'],'Missing Cycle outcome')
+        _selection(relay,rows,row,rec,cycle.directory(rec['tag']),'recovered-'+row['hash'][:16],True)
     except Exception as exc:
         from turns import Halt
         if isinstance(exc,Halt):raise
         raise ValueError(f"Ledger #{row['seq']} recovery held. {exc}") from exc
 
 
-def require_settled(rows):
+def require_settled(rows,book=None):
     """Manual qualification cannot use the old selection during pending recovery."""
     from turns import ROOT, read_claim
     current=cycle.read_current()
@@ -201,10 +298,10 @@ def require_settled(rows):
         selected=rows[current['row']-1]
         need(read_claim(selected['prev']).get('phase')=='recorded',
              f"Ledger #{selected['seq']} needs reconciliation before qualification.")
-    for row in rows[(current['row'] if current else 0):]:
-        if row.get('type')!='work':continue
+    skipped,retired=decisions(book,rows)
+    for row in rows[max(retired,current['row'] if current else 0):]:
+        if row.get('type')!='work' or row['hash'] in skipped:continue
         link=read_claim(row['prev'])
-        if not link and row is not rows[-1]:continue
         doc=ledger_receipt(ROOT,row)
         need(link.get('phase')!='recording' and not (doc and doc.get('cycle',{}).get('status')=='linked'),
              f"Ledger #{row['seq']} needs reconciliation before qualification. Use Start turns to check it.")

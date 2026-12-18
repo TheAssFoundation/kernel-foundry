@@ -6,12 +6,14 @@ NAMES={'int_pow','int_sqrt','num_digits','crc16','crc7_be','step'}
 METHODS=set('wrapping_mul wrapping_add wrapping_sub wrapping_shl wrapping_shr wrapping_abs unsigned_abs max min isqrt ilog10 leading_zeros trailing_zeros count_ones rotate_left rotate_right saturating_add saturating_sub saturating_mul abs_diff checked_ilog10 unwrap_or'.split())
 TYPES=r'(?:[iu](?:8|16|32|64|128|size))'
 CONTROL={'if','while','in','for','return','else','match'}
-BAN=set('unsafe extern static fn macro_rules impl use mod loop trait struct enum async type const include std alloc core union pub crate super self asm dyn continue break move yield await'.split())
+BAN=set('f32 f64 unsafe extern static fn macro_rules impl use mod loop trait struct enum async type const include std alloc core union pub crate super self asm dyn continue break move yield await'.split())
 TOKEN=re.compile(r'[A-Za-z_]\w*|0[xX][a-fA-F0-9_]+|[0-9][0-9_]*(?:[ui](?:8|16|32|64|128|size))?|::|\.\.=|\.\.|>>=|!=|==|=>|&&|\|\||\S')
 
 def check(body,key):
     need(type(body)==str and 0<len(body.strip())<=3000 and re.fullmatch(r'[a-zA-Z0-9_+\-*/%= &|^~<>(){};.,:\n\t!]+',body),'Unsupported edit text')
     need(not re.search(r'//|/\*|\*/',body),'Comments are not allowed')
+    need(not re.search(r'(?<![\w.])\d[\d_]*(?:\.(?!\.)|[Ee][+-]?\d|_?f(?:32|64)\b)',body),
+         'Use integer operations only')
     t=TOKEN.findall(body)
     need(not ((BAN|NAMES)&set(t)),'Helper references or unsupported keyword in edit')
     stack=[]

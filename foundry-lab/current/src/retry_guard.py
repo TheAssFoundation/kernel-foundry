@@ -22,18 +22,32 @@ def environment():
 def fingerprint(audit):
     return kit.hashval({key:audit.get(key) for key in ('stage','action','helper','inputs','environment','previous')})
 
-def latest_failure(rows):
+# The exact messages below were produced by 1.1 before the builder launch.
+# Never classify a compiler failure by substring or ignore a failed audit.
+EARLY={'Need at least 8 GiB free inside the half-host limit','Need 2 GiB free for evidence',
+       'Waiting for desktop memory headroom','Host affinity changed','Host budget changed'}
+def transient(a):
+    if 'failure_kind' in a:return a['failure_kind']=='unavailable'
+    detail=a.get('summary','').partition('Build held · ')[2].partition(' · possible overlap')[0]
+    return not a.get('log') and (detail in EARLY or detail.startswith('Build needs '))
+
+class Repeat(ValueError):
+    def __init__(self,seq,old):
+        self.key=(seq,fingerprint(old))
+        super().__init__(f"Ledger #{seq} already blocked this {old['action']} build. Change the inputs or choose Retry once. No new build or ledger row.")
+
+def latest_failure(rows,blocking=False):
     for row in reversed(rows):
         if row.get('state') not in ('BLOCKED','REPORTED'):continue
         doc=ledger_receipt(STORE/'KernelFoundryTesting',row)
         if not doc:continue
         a=doc['cycle']
         if a['status']=='linked':break
-        if a['status']=='blocked':return row['seq'],a
+        if a['status']=='blocked' and not (blocking and transient(a)):return row['seq'],a
     return None
 
-def compare(rows,audit):
-    last=latest_failure(rows)
+def compare(rows,audit,permission=None):
+    last=latest_failure(rows,blocking=True)
     if not last:return
     seq,old=last
     if 'environment' in old:
@@ -41,4 +55,6 @@ def compare(rows,audit):
     else:
         # A v1 receipt omitted tool identity. Do not infer a toolchain change.
         same=all(old.get(k)==audit.get(k) for k in ('stage','action','inputs','previous'))
-    need(not same,f"Ledger #{seq} already blocked this {audit['action']} build. Change the inputs or correct the toolchain before retrying. No new build or ledger row.")
+    if same:
+        error=Repeat(seq,old)
+        if permission!=error.key:raise error

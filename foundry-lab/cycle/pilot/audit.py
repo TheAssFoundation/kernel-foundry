@@ -120,8 +120,8 @@ for name,names in objects.items():
     (dest/(name+'.dis')).write_text(dis)
     need(not re.search(r'%(?:[xyz]mm|mm[0-7]|st\b)|\s(?:retq?|callq?)\s',dis),'unsupported instruction '+name)
     globals=[l.split()[-1] for l in read('nm','-g','--defined-only',obj).splitlines() if l.strip() and not l.split()[-1].startswith('__pfx_')]
-    need(sorted(globals)==sorted(names),'object export change '+repr(globals))
-    need(set(l.split()[-1] for l in read('nm','-u',obj).splitlines() if l.strip())=={'__x86_return_thunk'},'unexpected external dependency')
+    need(sorted(globals)==sorted(names),f'{obj.name} expected exports {names}, got {globals}')
+    need(set(l.split()[-1] for l in read('nm','-u',obj).splitlines() if l.strip())=={'__x86_return_thunk'},f'{obj.name} expected only __x86_return_thunk, got {read("nm","-u",obj)}')
     table=read('objdump','-t',obj)
     for k in names:
         secnames=[v.split()[-3] for v in table.splitlines() if v.split() and v.split()[-1]==k and ' F ' in v]

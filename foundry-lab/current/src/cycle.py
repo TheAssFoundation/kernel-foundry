@@ -16,7 +16,7 @@ CRC=('crc16','crc7_be')
 STEPS={0:'native',3:'crc16',4:'crc7_be',5:'finish'}
 FORMAT='foundry-cycle-1'
 GUIDANCE="""The owner requests research followed by an implementation in the SAME turn.
-Answer the previous question briefly using actual excerpts. Historical linked equivalence stays open without the exact old image. Prioritize fresh work on the diagnostic branch, independent of the old link investigation. Never spend another turn subdividing an old question. The overlap flag is advisory. Check the actual targets and flag false matches. Use previous_review for peer context only.
+Answer the previous question briefly using actual excerpts. Historical linked equivalence stays open without the exact old image. Prioritize fresh work on the diagnostic branch, independent of the old link investigation. Never spend another turn subdividing an old question. The overlap flag is advisory. Check the actual targets and flag false matches. Treat previous_review and cycle.failure as historical context only. Inspect the current pilot independently before proposing work. The controller owns recipe changes.
 Return action, helper and body along with all other required fields. Read cycle.next, current tests and source files prefixed P. Use a source quote from a P file to justify the selected change. Pick a real eligible case (BUILDER, OBJCHECK, IMAGES or another relevant open case). Cite the concrete evidence and explain why the implementation addresses it. Do not claim that a proposed change ran. A separate controller applies and verifies it after your research, inside an isolated build.
 Choose action equal to cycle.next when supported. native means replace the old cp rule with the staged Rust-enabled Kbuild and build three matched arms. crc16 then crc7_be add the displayed implementations one at a time. Each recipe runs C comparisons, native compilation and link checks. For a specific proven logic fix use edit with helper int_pow, int_sqrt, num_digits (corrected arm only), crc16 or crc7_be (step function only, once included). Return only the full Rust body inside the existing function, up to 3000 characters. Use local integers, let, if and allowlisted integer methods. Loops are limited to one for over 0..N with literal N up to 128, or int_pow while exp != 0 ending with exp >>= 1 and no other mutation of exp. No imports, macros, attributes, unsafe, new functions or external calls. For every non-edit action use empty strings for helper and body. Preserve INT_MIN parity=2 and corrected=11. For a completed pilot with no further justified change select finish and REPORTED, check the last build independently, then stop. For unresolved prerequisites or missing evidence choose hold and BLOCKED or FAILED. Never invent edits to fill a budget. The question must advance the work, not rephrase a previous question. No approval or promotion."""
 
@@ -35,12 +35,12 @@ def published(c):
     rec=kit.read(path/'verified.json')
     need(rec['head']==c['ledger'] and rec['cycle']['result']==c['result'] and rec['cycle']['edits']==c['edits'],'Candidate receipt mismatch')
     return path
-def validate(c,rows):
+def validate(c,rows,archival=False):
     path=published(c)
     row=rows[c['row']-1]
     proof=kit.checked(path/'receipt.json')
     need(row['hash']==c['ledger'] and sha(proof)==row['artifacts'][0]['sha256'] and kit.read(proof)['cycle']==kit.read(path/'verified.json')['cycle'],'Build is not bound to this ledger')
-    need(c['result']['recipe']==kit.version(),'Candidate belongs to another builder revision')
+    need(archival or c['result']['recipe']==kit.version(),'Candidate belongs to another builder revision')
     return path
 def function(src,key):
     name='step' if key in CRC else key
@@ -64,12 +64,45 @@ def render(edits):
         need(k in MATH+CRC,'Unknown helper')
         files[source(k)]=edit(files[source(k)],k,body)
     return files
-def preflight_retry(rows):
-    if read_current():return
-    prior=retry_guard.latest_failure(rows)
-    if not prior or prior[1]['action']!='native':return
-    retry_guard.compare(rows,dict(stage=3,action='native',helper='',inputs=kit.version(),
-                                  environment=retry_guard.environment(),previous=''))
+def preflight_retry(rows,permission=None):
+    current=read_current()
+    step=STEPS[current['result']['stage'] if current else 0]
+    if step=='finish':return
+    # A previous edit can change the next fixed stage's source hashes.
+    kit.version()
+    hashes=kit.pilot_hashes(kit.PILOT)
+    for name,data in render(current['edits'] if current else {}).items():
+        hashes[name]=digest(data.encode())
+    retry_guard.compare(rows,dict(stage={'native':3,'crc16':4,'crc7_be':5}[step],action=step,helper='',
+                        inputs=kit.hashval(hashes),environment=retry_guard.environment(),
+                        previous=current['id'] if current else ''),permission)
+
+def incident(packet,row,audit):
+    """Use a receipt-bound log only. A historical incident never counts as a fresh result."""
+    from turn_packet import ledger_receipt,PRIVATE
+    doc=ledger_receipt(STORE/'KernelFoundryTesting',row)
+    tag=doc['run']['id']
+    folder=directory(tag)
+    need(tag.startswith(row['actor'].lower()+'-'+row['prev'][:10]+'-'),'Wrong build log owner')
+    desc=dict(row=row['seq'],run=tag,expected_sha256=audit.get('log',''),context_only=True,
+              kind=audit.get('failure_kind','legacy'),log_status='not recorded')
+    packet['cycle']['failure']=desc
+    if not desc['expected_sha256']:return
+    try:
+        raw=kit.checked(folder/'build.log',33*1024**2).read_bytes()
+    except (ValueError,OSError):
+        desc['log_status']='unavailable'
+        return
+    if digest(raw)!=desc['expected_sha256']:
+        desc['log_status']='digest mismatch, withheld'
+        return
+    text=raw.decode(errors='replace')
+    if PRIVATE.search(text) or any(x in text for x in ('/home/','/root/','/Users/')):
+        desc['log_status']='private, withheld'
+        return
+    desc.update(log_status='verified',tail=text[-4000:],
+                trial=next((s[:160] for s in reversed(text.splitlines()) if s.startswith('Trial ')),''))
+
 def annotate(packet,rows,info):
     c=read_current()
     if c:validate(c,rows)
@@ -83,10 +116,13 @@ def annotate(packet,rows,info):
     failure=retry_guard.latest_failure(rows)
     if failure:
         seq,a=failure
-        packet['cycle']['prior_incident']=f"Ledger #{seq} · {a['summary']} · inputs {a['inputs']}. An unchanged blocked build cannot run twice."
+        packet['cycle']['prior_incident']=f"Ledger #{seq} · {a['summary']} · inputs {a['inputs']}."
+        incident(packet,rows[seq-1],a)
+        for name in ('bbp.rs','audit.py','foundry_gate.py'):
+            keys[name]=(kit.PILOT/name).read_text()
     keys['Kbuild']=(kit.PILOT/'foundry/Kbuild').read_text()
     keys['native.sh']=(kit.PILOT/'native.sh').read_text()
-    keys['old-config.txt']='\n'.join(l for l in (kit.PILOT/'base.config').read_text().splitlines() if 'RUST' in l)
+    keys['old-config.txt']='\n'.join(l for l in (kit.PILOT/'base.config').read_text().splitlines() if 'RUST' in l or 'CONFIG_CC_OPTIMIZE_' in l)
     keys['candidate.rs']=(kit.PILOT/'foundry/candidate.rs').read_text()
     if c:
         keys['new-build.json']=json.dumps(current,indent=2,sort_keys=True)
@@ -127,7 +163,9 @@ def implement(relay,folder,v,packet,rows,cites,payload):
     edits=dict(cur['edits']) if cur else {}
     op=v['action']
     repeated=repeat(v['question'],rows,handoff.context(v['case'],op,cites))
-    audit=dict(action=op,edits=edits,previous=cur['id'] if cur else '',question_overlap=repeated,at=stamp(),result=None)
+    audit=dict(release='1.2',action=op,edits=edits,previous=cur['id'] if cur else '',question_overlap=repeated,at=stamp(),result=None)
+    if packet.get('research_brief'):
+        audit['brief_sha256']=packet['research_brief']['sha256']
     if op in ('hold','finish'):
         audit.update(summary='No change · '+('pilot reviewed, stop here' if op=='finish' else 'evidence held'),status='reviewed' if op=='finish' else 'held')
     else:
@@ -139,7 +177,7 @@ def implement(relay,folder,v,packet,rows,cites,payload):
         for f,code in render(edits).items():atomic(recipe/f,code)
         audit.update(status='pending',inputs=kit.hashval(kit.pilot_hashes(recipe)),stage=stage)
         audit.update(helper=v['helper'],environment=retry_guard.environment())
-        try:retry_guard.compare(rows,audit)
+        try:retry_guard.compare(rows,audit,getattr(relay,"permission",None))
         except Exception as e:
             relay.save(incident=str(e))
             raise
@@ -158,7 +196,12 @@ def implement(relay,folder,v,packet,rows,cites,payload):
             relay.guard(packet['ledger'])
             why=str(error)[:310]
             log=folder/'build.log'
-            audit.update(status='blocked',summary='Build held · '+why,log=sha(log) if log.exists() else '')
+            early=isinstance(error,kit.Unavailable) or (not log.exists() and str(error) in retry_guard.EARLY)
+            kind='unavailable' if early else 'build'
+            hint='Capacity or launch issue. Start again when ready.' if early else 'Inspect the pilot and build log.'
+            audit.update(status='blocked',failure_kind=kind,summary='Build held · '+why,
+                         log=sha(kit.checked(log)) if log.exists() else '',run=folder.name)
+            relay.save(message=hint)
             atomic(folder/'failure.txt',traceback.format_exc())
             payload['state']='BLOCKED'
     if repeated:
@@ -304,13 +347,13 @@ def public(relay):
             need(job['id']==q['job'] and job['state']==q['state'] and job['qualification']['build']==q['build'] and job['qualification']['helpers']==q['helpers'] and len(job['done'])==q['tests'],'Stale qualification receipt')
             if q['state']=='complete':qualified_summary(job)
         result=c['result'] if c else {}
-        return dict(version=FORMAT,release='1.1',selected=selection(relay.lab),base=relay.original,current=bool(c),row=c['row'] if c else 0,
+        return dict(version=FORMAT,release='1.2',selected=selection(relay.lab),base=relay.original,current=bool(c),row=c['row'] if c else 0,
                     images=(result or relay.lab.coverage)['images'],compiled=result.get('compiled',[]),linked=result.get('linked',[]),
                     config=(result or relay.lab.coverage)['config'],archives=(result or relay.lab.coverage)['archives'],
                     booted=q['helpers'] if match and q['state']=='complete' else [],qualification=q,
                     next=STEPS[result.get('stage',0)],missing=kit.readiness(),promotion='HOLD')
     except Exception as err:
-        return dict(version=FORMAT,release='1.1',error=str(err)[:240],promotion='HOLD')
+        return dict(version=FORMAT,release='1.2',error=str(err)[:240],promotion='HOLD')
 
 
 def pause_type(reason):

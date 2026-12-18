@@ -18,10 +18,11 @@ with tempfile.TemporaryDirectory(prefix='foundry-install-') as tmp:
     shutil.copytree(Path('lab-maint',which,'src'),p/'src',dirs_exist_ok=True)
     tab=p/'assets/index.html'
     shutil.copy(Path('lab-maint',which,'assets/staged-turns.html'),tab)
-    prior='--from-cycle1' in sys.argv
+    suffix=next((a[6:] for a in sys.argv if a.startswith('--from-cycle')), '')
+    prior='1.1' if suffix.startswith('-cycle11') else ('1' if suffix else None)
     if prior:
         with zipfile.ZipFile(z) as arc:
-            v=json.loads(arc.read('manifest.json'))[which+'-staged-cycle1']
+            v=json.loads(arc.read('manifest.json'))[which+'-staged'+suffix]
             for name,dig in v['base'].items():
                 dst=p/name
                 dst.parent.mkdir(parents=True,exist_ok=True)
@@ -72,7 +73,7 @@ with tempfile.TemporaryDirectory(prefix='foundry-install-') as tmp:
         m.bring_up(False,prior)
         assert m.change(files,True)
         assert m.dashboard()['pause_cause']=='unreal' and not m.dashboard()['mcp']
-        assert m.dashboard()['relay']['cycle']['release']=='1.1'
+        assert m.dashboard()['relay']['cycle']['release']=='1.2'
         assert not (h/'calls').exists()
         assert not m.change(files,True)
         print(subprocess.check_output(['/usr/bin/python3','-I',str(z),'--check'],text=True).splitlines()[0])
@@ -83,7 +84,7 @@ with tempfile.TemporaryDirectory(prefix='foundry-install-') as tmp:
         try:m.change(files,True)
         except RuntimeError as e:assert 'Previous release restored' in str(e)
         else:raise AssertionError
-        assert ('cycle' in m.dashboard()['relay'])==prior and oldpage==tab.read_bytes() and orig==(root/'ledger.jsonl').read_bytes()
+        assert ('cycle' in m.dashboard()['relay'])==bool(prior) and oldpage==tab.read_bytes() and orig==(root/'ledger.jsonl').read_bytes()
         print('PASS injected service startup failure restored original dashboard without altering the ledger')
         tab.write_bytes(oldpage+b'\nmy customization')
         try:m.change(files,True)

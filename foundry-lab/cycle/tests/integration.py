@@ -67,7 +67,10 @@ def ui(op=None,args=None,worker=False):
     headers={'X-Worker-Key':lab.agentkey} if worker else {'X-Lab-Key':lab.token}
     data=json.dumps(dict(op=op,args=args or {})).encode() if op else None
     req=urllib.request.Request(url,data,headers={**headers,'Content-Type':'application/json'})
-    with urllib.request.urlopen(req,timeout=3) as resp:return json.load(resp)
+    try:
+        with urllib.request.urlopen(req,timeout=3) as resp:return json.load(resp)
+    except urllib.error.HTTPError as exc:
+        raise ValueError(exc.read().decode()[:500]) from exc
 def reject(fn):
     try:fn()
     except (ValueError,urllib.error.HTTPError,RuntimeError):return
@@ -118,6 +121,7 @@ def fake_build(relay,folder,stage,ledger):
         images[arm]=host.sha(dest)
     return dict(stage=stage,recipe=kit.version(),source=kit.PIN,images=images,archives={'C':1137},compiled=kit.HELPERS[:stage],linked=kit.HELPERS[:stage],code={'test':str(stage)},flags='test',config='a'*64,log=host.sha(folder/'build.log'))
 kit.readiness=lambda:[]
+kit.preflight=lambda:lab.caps
 kit.execute=fake_build
 kit.verify_build=lambda out,stage:dict(stage=stage)
 flow.resources=lambda:dict(lab.caps,kvm=True)

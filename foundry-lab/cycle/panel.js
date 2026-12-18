@@ -18,6 +18,17 @@ function showPause(s){
 function showCycle(s,on,alive,limit){
  showPause(s);
  const r=s.relay,v=r.cycle;
+ const issue=r.resolution;
+ const resolve=el('resolve');
+ el('resolution').style.display=issue&&!on?'flex':'none';
+ el('resolution').hidden=!issue||on;
+ resolve.disabled=action||on||!alive||!issue;
+ if(issue){
+   const retry=issue.action==='retry', id='#'+issue.row;
+   str('resolutionText',retry?'An unchanged build failed. A retry uses one model turn.':
+      'Ledger '+id+' needs a decision. Setting it aside keeps the receipt and gives no build credit.');
+   str('resolve',(retry?'Retry once · ':'Set aside ')+id);
+ }
  const b=el('qualify');
  b.disabled=true;
  if(!v||v.error){str('cycleOutcome',v?.error||'Refresh the dashboard to load this controller.');el('turnControl').disabled=!on;return}
@@ -48,12 +59,23 @@ function showCycle(s,on,alive,limit){
  if(!on&&s.phase==='open'&&r.phase==='off'&&alive)str('turnInfo','Next step · '+step);
  const sixteen=(on?r.limit:limit)===16;
  str('turnFoot',(sixteen?'16-turn batch · One qualification runs at the end if a new build passes. ':'Qualification runs separately. ')+(on?'Pause & save interrupts the active stage.':'Each turn sends selected evidence to one signed-in model. Work stops when the pilot is complete or blocked.'));
+ if(r.brief_present)str('turnFoot',el('turnFoot').textContent+' RESEARCH.md detected. Eligible content is shared with each agent once per version as context.');
+ if(r.brief_present&&r.brief_status)str('turnFoot',el('turnFoot').textContent+' '+r.brief_status);
  if(on&&s.phase==='open'){
    str('description',r.phase==='building'?'Applying the proposed fix in an isolated build. Pause & save keeps completed work and stops the container.':'Research and implementation share one turn. Pause & save blocks new calls.');
    str('resourceNote',r.phase==='building'?'One offline builder within your half-host limit.':'One signed-in model at a time. The build starts after research.');
  }
 
 }
+el('resolve').onclick=()=>{
+ const r=last?.relay, issue=r?.resolution;
+ if(action||!issue||r.active||el('resolve').disabled)return;
+ const msg=issue.action==='retry'?'Spend one model turn to retry this blocked step? The same checks will run.':
+     'Set this result aside without credit? Its receipt stays in the ledger. A retired build needs a new native baseline.';
+ if(!confirm('Ledger #'+issue.row+' · '+issue.record.slice(0,12)+'\\n'+msg))return;
+ el('resolve').disabled=true;
+ send('turn_resolve',{...issue,batch:r.batch,ticket:r.ticket});
+};
 el('qualify').onclick=()=>{
  const r=last?.relay;
  if(action||!r||el('qualify').disabled)return;

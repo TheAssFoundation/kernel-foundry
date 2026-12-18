@@ -3,6 +3,8 @@
 #![no_std]
 #![deny(warnings)]
 
+// Keep fixed bounds visible to rustc. At opt-level=s, Zip can introduce
+// globally visible generic instances in an object with a single ABI entry.
 const RADIX: u32 = 1_000_000_000;
 type Limbs = [u32; 25];
 
@@ -24,7 +26,8 @@ fn fraction(src: &Limbs, dst: &mut Limbs, den: u32) -> bool {
     if den == 0 || den > 2048 { return false; }
     let d = den as u64;
     let mut r = 0_u64;
-    for (x, y) in src.iter().zip(dst.iter_mut()).rev() {
+    for i in (0..src.len()).rev() {
+        let (x, y) = (&src[i], &mut dst[i]);
         // At most 2048 * 10^9 - 1. The checked operations have no truncation.
         let Some(v) = r.checked_mul(RADIX as u64).and_then(|n| n.checked_add(*x as u64))
             else { return false; };
@@ -37,7 +40,8 @@ fn fraction(src: &Limbs, dst: &mut Limbs, den: u32) -> bool {
 #[inline(always)]
 fn accumulate(x: &mut Limbs, y: &Limbs, subtract: bool) -> bool {
     let mut carry = 0_u32;
-    for (a, b) in x.iter_mut().zip(y.iter()) {
+    for i in 0..x.len() {
+        let (a, b) = (&mut x[i], &y[i]);
         if *a >= RADIX || *b >= RADIX { return false; }
         // Both limbs are strictly below 10^9. The largest temporary is 2*10^9.
         let v = b.wrapping_add(carry);
@@ -89,10 +93,10 @@ pub extern "C" fn kf_bbp(w: &mut Output, cap: u32) -> i32 {
     }
     if w.acc[24] > 9 {return -5;}
     w.digits[0] = b'0'.wrapping_add(w.acc[24] as u8);
-    for (limb, chunk) in w.acc[..24].iter().rev().zip(w.digits[1..217].chunks_exact_mut(9)) {
-        let mut v = *limb;
-        for p in chunk.iter_mut().rev() {
-            *p = b'0'.wrapping_add((v % 10) as u8);
+    for i in 0..24 {
+        let mut v = w.acc[23 - i];
+        for j in (0..9).rev() {
+            w.digits[1 + 9 * i + j] = b'0'.wrapping_add((v % 10) as u8);
             v /= 10;
         }
     }

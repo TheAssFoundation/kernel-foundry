@@ -3,9 +3,9 @@ import cycle
 import json, os, re, time, threading, secrets, shutil
 from host import STORE, GUARD, atomic, unreal
 from journal import now, stamp
-from turn_packet import make_packet, check_result, pack, digest, need
+from turn_packet import BRIEF, make_packet, check_result, pack, digest, need
 import turn_worker as client
-import reconcile
+import reconcile, retry_guard
 
 ROOT=STORE/'KernelFoundryTesting'
 DIR=client.DIR
@@ -108,6 +108,8 @@ class Relay:
         self.reason='Owner paused the lab'
         self.live_process=False
         self.preview={}
+        self.issue=None
+        self.permission=None
         cycle.ROOT.mkdir(mode=0o700,exist_ok=True)
         need(cycle.ROOT.resolve()==cycle.ROOT,'Unexpected cycle folder')
         self.original=cycle.baseline(lab)
@@ -145,15 +147,37 @@ class Relay:
                         self.preview=dict(actor=who,seq=obj['seq'],hash=h,state=obj.get('state'),legacy=h==LEGACY[0],next=ACTORS.get(who,'') if obj['type']=='work' else '')
             except (OSError,ValueError,KeyError,IndexError,TypeError,AttributeError):
                 h='';c={}
-            return {**self.d,'ticket':self.ticket(),'cycle':cycle.public(self),'live_head':h,'preview':self.preview if self.preview.get('hash')==h else {},'finishing':self.finish.is_set() and self.d['active'],
+            return {**self.d,'brief_present':os.path.lexists(ROOT/BRIEF),'resolution':self.issue if self.issue and self.issue['head']==h and not self.d['active'] else None,
+                    'ticket':self.ticket(),'cycle':cycle.public(self),'live_head':h,'preview':self.preview if self.preview.get('hash')==h else {},'finishing':self.finish.is_set() and self.d['active'],
                     'claim':c.get('phase',''),'clients':self.bins,'cooldown':INTERVAL,
                     'retry':c.get('phase') in ('started','interrupted','rejected'),'last_tag':c.get('tag','')}
 
     def command(self,op,args):
+        if op=='turn_resolve':
+            need(type(args)==dict and set(args)=={'head','batch','ticket','row','record','action'},'Unknown resolution')
+            rows=status_rows()  # Exchange must run outside the controller lock
+            with self.lock:
+                issue=self.issue
+                need(issue and self.quiet.is_set() and not self.d['active'] and args['batch']==self.d['batch']
+                     and args['ticket']==self.ticket() and args['head']==rows[-1]['hash']==head()
+                     and all(args[k]==v for k,v in issue.items()),'Stale resolution. Check the handoff again.')
+                check_lab(self.lab.status())
+                need(not unreal() and not self.lab.pending and not self.lab.stop.is_set(),'Lab not idle')
+                if issue['action'] in ('supersede','retire'):
+                    reconcile.set_aside(self,rows,issue)
+                    self.issue=None
+                    self.save(phase='held',message=f"Ledger #{args['row']} set aside. Evidence preserved. Start when ready.")
+                    return
+                prior=retry_guard.latest_failure(rows,blocking=True)
+                need(issue['action']=='retry' and prior and prior[0]==issue['row'] and
+                     rows[prior[0]-1]['hash']==issue['record'],'Blocked build changed')
+                old=read_claim(args['head'])
+                request=dict(limit=1,start='current',head=args['head'],batch=args['batch'],retry=old.get('tag',''))
+                return self._start(request,(prior[0],retry_guard.fingerprint(prior[1])))
         if op=='turn_qualify':
             need(type(args)==dict and set(args)=={'head','build','batch','ticket'},'Unknown qualification request')
             rows=status_rows()
-            reconcile.require_settled(rows)
+            reconcile.require_settled(rows,self.lab.book)
             need(args['head']==rows[-1]['hash'] and args['batch']==self.d['batch'] and args['ticket']==self.ticket(),'Stale qualification request')
             return cycle.qualification(self,rows,args['build'],request=args)
         with self.lock:
@@ -164,33 +188,47 @@ class Relay:
                     self.interrupt('Stopped by owner')
                 return
             need(op=='turn_start' and type(args)==dict and set(args)=={'limit','start','head','retry','batch'},'Unknown handoff control')
-            need(self.quiet.is_set() and not self.d['active'] and self.d['batch']==args['batch'],'This batch has already changed.')
-            check_lab(self.lab.status())
-            h=head()
-            need(h==args['head'],'Ledger advanced. Inspect the new head and refresh before starting.')
-            need(type(args['limit'])==int and args['limit'] in (1,2,4,8,16,0),'Unexpected turn budget')
-            need(args['start'] in ('current','next'),'Choose a verified handoff')
-            prior=read_claim(h)
-            if args['start']=='current' and prior:
-                need(prior['phase'] in ('started','interrupted','rejected') and prior['tag']==args['retry'],
-                     'This input was already attempted. Check its private record before retrying.')
-            else:
-                need(args['retry']=='','Stale retry request')
-            args=dict(args,initial_event=self.lab.book.history(1)[0]['n'])
-            self.bins={k:bool(client.locate(k)) for k in ACTORS}
-            need(all(self.bins.values()),'Missing client. Check the CLI paths in '+str(client.CONFIG))
-            need(not unreal(),'Unreal is running')
-            need(not cycle.kit.readiness(),'Builder needs '+', '.join(cycle.kit.readiness()))
-            self.cancel.clear()
-            self.finish.clear()
-            self.reason='Owner paused the lab'
-            self.save(active=True,phase='verifying',message='Checking the ledger and both clients',actor='',started=now(),
-                      limit=args['limit'],count=0,initial_build=cycle.selection(self.lab),changes=0,batch=secrets.token_hex(8),attempt='',head=h,seq=0,stage=1)
-            self.quiet.clear()
-            try:threading.Thread(target=self.run,args=(args,),name='foundry-turns',daemon=True).start()
-            except BaseException:
-                self.quiet.set();self.save(active=False,phase='held',message='Could not start the handoff monitor')
+            return self._start(args,None)
+
+    def _start(self,args,permission):
+        """Caller holds the controller lock. Only turn_resolve may allow one retry."""
+        need(self.quiet.is_set() and not self.d['active'] and self.d['batch']==args['batch'],'This batch has already changed.')
+        check_lab(self.lab.status())
+        h=head()
+        need(h==args['head'],'Ledger advanced. Inspect the new head and refresh before starting.')
+        need(type(args['limit'])==int and args['limit'] in (1,2,4,8,16,0),'Unexpected turn budget')
+        need(args['start'] in ('current','next'),'Choose a verified handoff')
+        prior=read_claim(h)
+        if args['start']=='current' and prior:
+            need(prior['phase'] in ('started','interrupted','rejected') and prior['tag']==args['retry'],
+                 'This input was already attempted. Check its private record before retrying.')
+        else:
+            need(args['retry']=='','Stale retry request')
+        args=dict(args,initial_event=self.lab.book.history(1)[0]['n'])
+        self.bins={k:bool(client.locate(k)) for k in ACTORS}
+        need(all(self.bins.values()),'Missing client. Check the CLI paths in '+str(client.CONFIG))
+        need(not unreal(),'Unreal is running')
+        need(not cycle.kit.readiness(),'Builder needs '+', '.join(cycle.kit.readiness()))
+        self.cancel.clear()
+        self.finish.clear()
+        self.reason='Owner paused the lab'
+        self.save(active=True,phase='verifying',message='Checking the ledger and both clients',actor='',started=now(),
+                  limit=args['limit'],count=0,initial_build=cycle.selection(self.lab),changes=0,batch=secrets.token_hex(8),attempt='',head=h,seq=0,stage=1)
+        self.permission=permission
+        self.issue=None
+        if permission:
+            try:
+                self.lab.book.event('owner','Retry once',f"One turn for blocked build #{permission[0]}. HOLD.",
+                                    head=h,row=permission[0],fingerprint=permission[1],batch=self.d['batch'])
+            except Exception:
+                self.permission=None
+                self.save(active=False,phase='held',message='Retry could not be journaled. No model started.')
                 raise
+        self.quiet.clear()
+        try:threading.Thread(target=self.run,args=(args,),name='foundry-turns',daemon=True).start()
+        except BaseException:
+            self.permission=None;self.quiet.set();self.save(active=False,phase='held',message='Could not start the handoff monitor')
+            raise
 
     def interrupt(self,reason):
         self.reason=reason
@@ -263,11 +301,12 @@ class Relay:
         tag=actor+'-'+h[:10]+'-'+secrets.token_hex(5)
         folder=DIR/'runs'/tag
         self.guard(h)
-        cycle.preflight_retry(rows)
+        cycle.preflight_retry(rows,self.permission)
         need(shutil.disk_usage(STORE).free>128*1024**2,'Low disk space. Keep room for receipts before starting.')
         folder.mkdir(mode=0o700)
         self.save(phase='preparing',actor=actor,attempt=tag,seq=len(rows),head=h,stage=1,message='Selecting pinned evidence for '+actor.title())
         prompt,packet=make_packet(ROOT,rows,entry,actor,BUNDLE,self.d)
+        self.save(brief_status=packet.get('brief_status',''))
         result,model=client.agent_call(actor,folder,prompt,self.lab.caps,lambda:self.guard(h),self.cancel,
                                         lambda fn:self.launch(fn,h,tag,entry,retry))
         self.save(phase='checking',stage=3,message='Checking citations against the original excerpts')
@@ -318,7 +357,10 @@ class Relay:
             retry=args['retry']
             while True:
                 if self.finish.is_set():raise Halt('Stopped before the next turn')
+                cur=cycle.read_current()
+                if not cur or cur['result']['stage']!=5:cycle.kit.preflight()
                 rows,entry=self.step(rows,entry,retry)
+                self.permission=None
                 retry=''
                 need(admissible(rows[-1]),self.d.get('incident') or 'Review the saved result before continuing.')
                 if self.finish.is_set():raise Halt('Stopped after the verified handoff')
@@ -334,6 +376,13 @@ class Relay:
                     self.cancel.wait(.25)
                 self.guard(rows[-1]['hash'])
                 need(status_rows()==rows,'The ledger changed between turns.')
+        except (reconcile.Pending,retry_guard.Repeat) as exc:
+            phase='held';message=str(exc)
+            if isinstance(exc,reconcile.Pending):
+                self.issue=dict(exc.issue,head=self.d['head'])
+            else:
+                seq,_=exc.key
+                self.issue=dict(action='retry',head=rows[-1]['hash'],row=seq,record=rows[seq-1]['hash'])
         except Halt as exc:
             phase='stopped';message=str(exc)+'. Completed work kept.'
         except Exception as exc:
@@ -341,6 +390,7 @@ class Relay:
         finally:
             with self.lock:
                 self.live_process=False
+                self.permission=None
                 try:
                     tag=self.d['attempt']
                     claim_data=read_claim(self.d['head'])

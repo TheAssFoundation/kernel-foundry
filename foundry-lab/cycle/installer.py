@@ -126,9 +126,13 @@ def frozen(s):
          and not s['relay']['active'] and not s['worker'] and not s['queue'] and not s['error'] and raw(GUARD).strip()
          and not any((STORE/'logs').glob('*.live')),'Choose Pause & save and wait for an idle, paused lab with no queued jobs.')
     need(s['coverage']['promotion']=='HOLD','Unexpected promotion state')
+def previous(version):
+    if '-cycle11' in version:return '1.1'
+    return '1' if version.endswith('-cycle1') else None
+
 def running(s,enabled,prior=False):
     obj=s.get('relay',{}).get('cycle')
-    expected='1.1' if enabled else None
+    expected='1.2' if enabled else ('1.1' if prior=='1.1' else None)
     good=bool(obj and obj.get('version')=='foundry-cycle-1' and obj.get('release')==expected and not obj.get('error'))
     need('relay' in s and (good if enabled or prior else obj is None),'Dashboard version or build receipt mismatch.')
 def bring_up(enabled,prior=False):
@@ -150,7 +154,7 @@ def change(files,wanted):
         version,active,base,new=variants(files)
         initial=ledger()
         s=read_status()
-        running(s,active,version.endswith('-cycle1'))
+        running(s,active,previous(version))
         if active==wanted:
             print('Already at the requested release. No restart.')
             return False
@@ -175,7 +179,7 @@ def change(files,wanted):
                     history.append(n)
                 need(variants(files)[:2]==(version,wanted),'Readback mismatch')
             need(raw(GUARD)==marker,'Pause changed')
-            s=bring_up(wanted,version.endswith('-cycle1'))
+            s=bring_up(wanted,previous(version))
             need(ledger()==initial,'Ledger changed during update')
         except BaseException as exc:
             if service_stopped:
@@ -184,10 +188,10 @@ def change(files,wanted):
                     for n in reversed(history):put(APP/n,goal[n],prev[n])
                     need(variants(files)[:2]==(version,active),'Rollback verification failed')
                     if not GUARD.exists():put(GUARD,None,marker)
-                bring_up(active,version.endswith('-cycle1'))
+                bring_up(active,previous(version))
                 raise RuntimeError('Previous release restored. '+str(exc)) from exc
             raise
-        print('Cycle 1.1 installed.' if wanted else 'Previous version restored. Saved builds and research kept.')
+        print('Cycle 1.2 installed.' if wanted else 'Previous version restored. Saved builds and research kept.')
         print('Still paused · MCP offline · no jobs started · ledger unchanged · HOLD')
         return True
 def prepare_source():
@@ -236,8 +240,8 @@ def main():
     else:ledger()
     version,active,*_=variants(files)
     s=dashboard()
-    running(s,active,version.endswith('-cycle1'))
-    print('Verified',version,'·',s['phase'],'·',s.get('pause_cause') or 'no saved cause','·',('Cycle 1.1' if active else ('Cycle 1' if version.endswith('-cycle1') else 'original Turns')))
+    running(s,active,previous(version))
+    print('Verified',version,'·',s['phase'],'·',s.get('pause_cause') or 'no saved cause','·',('Cycle 1.2' if active else ('Cycle '+previous(version) if previous(version) else 'original Turns')))
     if active:
         missing=s['relay']['cycle']['missing']
         if missing:print('Native builds need · '+', '.join(missing))

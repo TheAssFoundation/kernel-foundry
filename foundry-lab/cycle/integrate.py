@@ -130,9 +130,12 @@ def inventory(t):
     return once(t,"rust=['int_pow','int_sqrt','num_digits']", """rust=[v['name'] for v in json.loads((proof/'corrected/linked.json').read_text())['rust'] if v['name']!='kf_bbp']""")
 
 
-def page(t):
+def page(t,legacy=False):
     folder=Path(__file__).resolve().parent
-    def piece(ext):return (folder/('panel.'+ext)).read_text()
+    def piece(ext):
+        if legacy and ext in ('js','html'):
+            return (folder/'legacy/1.1'/('panel.'+ext+'.txt')).read_text()
+        return (folder/('panel.'+ext)).read_text()
     t=once(t,'</style>',piece('css')+'</style>')
     t=once(t,'<div id="turnFoot"',piece('html')+'<div id="turnFoot"')
     t=once(t,'const turnName=',piece('js')+'\nconst turnName=')
@@ -141,11 +144,14 @@ def page(t):
     t=once(t,"'Start auto handoff');","'Start turns');")
     t=t.replace(">Start auto handoff<",">Start turns<").replace('16 turns</option>','16 turns + auto qualify</option>')
     t=t.replace('AbortSignal.timeout(5000)',"AbortSignal.timeout(op==='turn_qualify'?45000:5000)")
+    if not legacy:
+        t=t.replace("op==='turn_qualify'?45000", "['turn_qualify','turn_resolve'].includes(op)?45000")
     t=t.replace("on&&r.phase==='running'?'Working':","on&&r.phase==='building'?'Building':on&&r.phase==='running'?'Researching':")
     t=t.replace('Auto handoff</h2>','Research &amp; implement</h2>')
     t=t.replace("['running','checking','saving']","['running','building','checking','saving']")
     t=once(t,"}\nel('turnStart').onchange"," showCycle(s,on,alive,limit);\n}\nel('turnStart').onchange")
-    t=once(t,"el('turnControl').disabled=el('toggle').disabled","el('qualify').disabled=el('turnControl').disabled=el('toggle').disabled")
+    prefix="" if legacy else "el('resolve').disabled="
+    t=once(t,"el('turnControl').disabled=el('toggle').disabled",prefix+"el('qualify').disabled=el('turnControl').disabled=el('toggle').disabled")
     t=t.replace('This panel shows evidence reviews only.','Each new turn records its research and implementation outcome together.')
     t=once(t,"v.sources.map(s=>","(v.cycle?'<h3>Implementation</h3><pre>'+esc(JSON.stringify(v.cycle,null,2))+'</pre>':'')+v.sources.map(s=>")
     t=t.replace("No guest boot or promotion.","Qualification is separate.").replace('Rust replacements verified at link time','Rust helpers in the corrected archive')

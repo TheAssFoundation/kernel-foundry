@@ -11,6 +11,11 @@ def build():
     other['src/cycle-files.json']=json.dumps({k[16:]:sha(v) for k,v in other.items()},sort_keys=True,indent=2).encode()
     for n in ['cycle.py','forge_build.py']:other['src/'+n]=(D/'src'/n).read_bytes()
     versions={}
+    frozen={}
+    legacy=D/'legacy/1.1'
+    def previous(rel):
+        saved=legacy/(rel+'.txt')
+        return (saved if saved.exists() else D/rel).read_bytes()
     data={}
     for level in ('before','after'):
         a=P('lab-maint',level)
@@ -34,22 +39,39 @@ def build():
                     if k.endswith('.py'):compile(v,k,'exec')
                     values[k]=sha(v);data['files/'+sha(v)]=v
                 return values
-            # Reproduce the exact v1 payload as a rollback target. Keep the
-            # maintained relay sources in one place for both dashboard styles.
-            v1=dict(dest)
-            v1['src/cycle.py']=(D/'legacy/cycle-1.py.txt').read_bytes()
-            for n in ('turns','turn_packet','reconcile','edit_rules','handoff','retry_guard'):
+            # Reconstruct the eight prior manifests before building any upgrade.
+            # An unchanged file can be shared. The historical hash below pins all bytes.
+            old=dict(dest)
+            old['assets/index.html']=i.page(base['assets/index.html'].decode(),legacy=True).encode()
+            old['src/forge_build.py']=previous('src/forge_build.py')
+            for k in other:
+                if k.startswith('src/cycle_pilot/'):old[k]=previous('pilot/'+k[16:])
+            old['src/cycle-files.json']=json.dumps({k[16:]:v for k,v in
+                manifest(old).items() if k.startswith('src/cycle_pilot/')},sort_keys=True,indent=2).encode()
+            old['src/cycle.py']=(D/'legacy/cycle-1.py.txt').read_bytes()
+            v11=dict(old)
+            for n in ('cycle','turns','turn_packet','reconcile','edit_rules','handoff','retry_guard'):
                 k='src/'+n+'.py'
-                dest[k]=(D/k).read_bytes()
-                if n=='turn_packet' and level=='before':
-                    dest[k]=dest[k].replace(b'NOTE_LIMIT=4000',b'NOTE_LIMIT=1600').replace(b'RECEIPT_LIMIT=32768',b'RECEIPT_LIMIT=32000')
-            for suffix,original in [('-cycle1',v1),('',base)]:
-                dest['src/cycle-origin.json']=json.dumps({'rollback':'Cycle 1' if suffix else 'Turns'}).encode()
-                versions[level+'-'+style+suffix]=dict(base=manifest(original),new=manifest(dest),same=same)
+                for group,value in ((dest,(D/k).read_bytes()),(v11,previous(k))):
+                    if n=='turn_packet' and level=='before':
+                        value=value.replace(b'NOTE_LIMIT=4000',b'NOTE_LIMIT=1600').replace(b'RECEIPT_LIMIT=32768',b'RECEIPT_LIMIT=32000')
+                    group[k]=value
+            label=level+'-'+style
+            for suffix,original,origin in [('-cycle1',old,'Cycle 1'),('',base,'Turns')]:
+                v11['src/cycle-origin.json']=json.dumps({'rollback':origin}).encode()
+                frozen[label+suffix]=dict(base=manifest(original),new=manifest(v11),same=same)
+                newer='-cycle11-v1' if suffix else '-cycle11'
+                for key,prior,rollback in [(newer,v11,'Cycle 1.1 from '+origin),(suffix,original,origin)]:
+                    dest['src/cycle-origin.json']=json.dumps({'rollback':rollback}).encode()
+                    versions[label+key]=dict(base=manifest(prior),new=manifest(dest),same=same)
             for k,v in dest.items():
                 p=D/'stage'/level/style/k
                 p.parent.mkdir(exist_ok=True,parents=True)
                 p.write_bytes(v)
+    if sha(json.dumps(frozen,indent=2,sort_keys=True).encode())!='a7d4b7619fee251fd19efbf4d5a7e383885872219709e28fab3c0d4d8ff6d0c6':
+        raise ValueError('Cycle 1.1 rollback inputs changed')
+    for f in legacy.rglob('*.txt'):
+        data['source/'+f.relative_to(D).as_posix()]=f.read_bytes()
     data['source/legacy/cycle-1.py.txt']=(D/'legacy/cycle-1.py.txt').read_bytes()
     data['manifest.json']=json.dumps(versions,indent=2,sort_keys=True).encode()
     data['__main__.py']=(D/'installer.py').read_bytes()

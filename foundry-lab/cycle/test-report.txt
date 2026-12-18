@@ -1,3 +1,28 @@
+Foundry Cycle 1.2 · 18 December 2026 · promotion HOLD
+
+Scope
+- The owner reported a stop at ledger #78 during the BBP object audit on Cycle 1.1. This is a host regression and controller test report. It grants zero native Kbuild, linked kernel, timing, KVM, qualification or endurance credit.
+- Source baseline d07e196f8410bcc4295e68b8062ccf39cadf03f9 on research. The packer checks the eight previous rollback manifests against the pinned SHA-256 a7d4b7619fee251fd19efbf4d5a7e383885872219709e28fab3c0d4d8ff6d0c6 and constructs 16 upgrade paths.
+
+Reproducible public tests from foundry-lab
+- python3 -B verify.py checks the generated snapshot, archive census, configuration pin, package variants and TRACTOR inventory.
+- python3 -B cycle/tests/offline.py checks the controller, auto-qualification rules, journal chain, recovery, actor-bound brief delivery, overflow policy, integer edits, verified log excerpts, preflight and retry decisions for all three stages.
+- node cycle/tests/panel.js cycle/stage/*/*/assets/index.html checks all four dashboard layouts including pause, one-shot resolution and qualification controls.
+- python3 -B cycle/tests/exports.py passed on x86-64 with rustc 1.100.1. At -Copt-level=s with overflow checks enabled, the host BBP object exported only kf_bbp. The two math objects and two CRC objects exported the expected names. All five host objects had no undefined symbols or calls. The native kernel has its own ABI and return-thunk requirements.
+- All 265 BBP cases passed including bad initial states and length boundaries. The output matched an independent Machin calculation through 128 decimal places. Comparing the original and revised loops in a separate host harness gave identical status and workspace bytes on these cases.
+
+Additional local checks
+- cycle/pilot/check.sh using Linux 7.3.8 sources returned the following C and Rust comparison results.
+  PASS width=2 math=65536 crc16_single=16777216 crc7_single=65536 buffers=65536
+  PASS width=11 math=65536 crc16_single=16777216 crc7_single=65536 buffers=65536
+- 50 distinct integration and installer scenarios passed across the two supported Exchange editions, including reruns after fixing duplicate owner event arguments and correcting a test that requested an unsupported three-turn batch. Each used a disposable account tree. Real tracker, Exchange, journal, mirror and HTTP code ran with fixture model responses, simulated compiler results and a substitute service manager.
+- Each edition covered two general batch scenarios, 18 targeted controller cases and four upgrade origins. Cases included resource recovery before and after model use, one-use retry, stale controls, legacy receipt mismatch, two interrupted selections, a manual intervening row, retirement of a selected older pilot, optional brief delivery, unchanged blocked steps, changed evidence, pauses, long messages and mirror conflicts. Installer tests included readback, repeat installation, exact rollback, a failed restart and preservation of owner edits.
+
+Next evidence required
+A real pilot must demonstrate matching kernel-target commands, reproducible reference and Rust builds, linked helper bytes and audit receipts. Keep guest qualification and any later release decision separate.
+
+---
+
 Foundry Cycle 1.1 · 18 December 2026 · promotion HOLD
 
 Controller maintenance only. No new kernel compilation, guest boot, timing result, or owner deployment is claimed.

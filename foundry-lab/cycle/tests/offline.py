@@ -94,5 +94,7 @@ with tempfile.TemporaryDirectory(prefix='cycle-offline-') as tmp:
 
     import review
     review.run(lab.book,h,rejects)
+    import round3
+    round3.run(lab,h,rejects)
     import recovery
     recovery.run(lab,h,rejects)

@@ -74,7 +74,7 @@ for trial in 1 2; do
     "$t/scripts/config" --file "$b/.config" -e RUST -d RUST_INLINE_HELPERS -e RUST_OVERFLOW_CHECKS
     make -s -C "$t" O="$b" -j"$jobs" olddefconfig
     make -s -C "$t" O="$b" rustavailable
-    for x in RUST CRC16 CRC7 MITIGATION_RETHUNK MITIGATION_RETPOLINE;do
+    for x in RUST RUST_OVERFLOW_CHECKS CRC16 CRC7 MITIGATION_RETHUNK MITIGATION_RETPOLINE;do
         grep -qx "CONFIG_$x=y" "$b/.config" || { echo "Kbuild left $x disabled"; exit 5; }
     done
     if [ "$trial" = 1 ];then

@@ -1,0 +1,17 @@
+<div id="cycleLane">
+ <div id="cycleStats" aria-label="Selected build progress">
+  <div><small>Research turns</small><strong id="cycleTurns">0</strong></div>
+  <div><small>New builds</small><strong id="cycleChanges">0</strong></div>
+  <div><small>Compiled</small><strong id="cycleCompiled">—</strong></div>
+  <div><small>Linked</small><strong id="cycleLinked">—</strong></div>
+  <div><small>Boot checked</small><strong id="cycleBooted">—</strong></div>
+ </div>
+ <div class="cycleBar">
+  <div class="cycleInfo">
+   <div class="flex"><b id="cycleTarget">Diagnostic build</b><span id="cyclePin" class="mono"></span></div>
+   <div id="cycleDetail" class="small"></div>
+  </div>
+  <button id="qualify" class="flex" disabled><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 1 18 4v5q0 6-8 10-8-4-8-10V4Z"/><path d="m6 10 3 3 5-6"/></svg>Run qualification</button>
+ </div>
+ <div class="cycleBar"><span class="small" id="cycleOutcome" role="status"></span><button id="cycleInspect" class="link">Build details ↗</button></div>
+</div>

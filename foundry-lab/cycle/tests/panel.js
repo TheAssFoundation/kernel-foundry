@@ -26,6 +26,17 @@ for (const path of process.argv.slice(2)){
  let events=[];ctx.send=(op,args)=>events.push([op,args]);nodes.qualify.onclick();nodes.qualify.onclick();
  assert.equal(events.length,1);assert.equal(events[0][0],'turn_qualify');
  assert.equal(events[0][1].ticket,'4');
+ state.relay.resolution={action:'retry',row:12,record:'b'.repeat(64),head:state.relay.live_head};
+ state.relay.brief_present=true;
+ render({});
+ assert.match(nodes.turnFoot.textContent,/RESEARCH.md/);assert(!nodes.resolve.disabled);
+ ctx.confirm=()=>false;nodes.resolve.onclick();assert.equal(events.length,1);
+ ctx.confirm=()=>true;nodes.resolve.onclick();nodes.resolve.onclick();
+ assert.equal(events.length,2);assert.equal(events[1][0],'turn_resolve');assert.equal(events[1][1].row,12);
+ state.relay.resolution.action='supersede';render({});
+ assert.match(nodes.resolve.textContent,/Set aside/);
+ render({phase:'paused',guard:true});assert(nodes.resolve.disabled);
+ state.relay.resolution=null;render({phase:'open',guard:false});assert(nodes.resolution.hidden);
  state.relay.cycle.missing=['bindgen'];render({});assert(!nodes.qualify.disabled&&nodes.turnControl.disabled);
  Object.assign(state.relay,{active:true,phase:'building',actor:'claude',changes:1,limit:16,count:1});
  render({});assert(nodes.qualify.disabled);assert.match(nodes.description.textContent,/isolated/);assert.match(nodes.turnFoot.textContent,/16-turn/);

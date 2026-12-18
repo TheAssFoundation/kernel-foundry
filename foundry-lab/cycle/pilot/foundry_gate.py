@@ -17,6 +17,7 @@ def config():
     lines=cfg.read_text().splitlines()
     need('CONFIG_RUST=y' in lines and 'CONFIG_X86_64=y' in lines,'CONFIG_RUST=y and x86-64 required. Give the new config a distinct pin.')
     ver=next((int(s.split('=')[1]) for s in lines if s.startswith('CONFIG_RUSTC_VERSION=')),0)
+    need('CONFIG_RUST_OVERFLOW_CHECKS=y' in lines,'kernel overflow checks disabled')
     need(ver>0,'Rust compiler version absent')
     return lines,ver
 def snapshot(obj,source,raw,effective,compiler):
@@ -24,6 +25,8 @@ def snapshot(obj,source,raw,effective,compiler):
     need(obj.name in ('foundry_math.o','foundry_bbp.o','foundry_crc16.o','foundry_crc7_be.o') and source.name==obj.stem+'.rs','unexpected object')
     args,flags=shlex.split(raw),shlex.split(effective)
     need(args and flags[:len(args)]==args,'effective flags differ from KBUILD_RUSTFLAGS')
+    need([x for x in flags if 'overflow-checks' in x.replace('_','-')]==['-Coverflow-checks=y'],
+         'expected exactly one -Coverflow-checks=y')
     # Only the kernel-defined built-in suffix for this x86 image is supported.
     suffix=['-Zfunction-sections=y'] if 'CONFIG_LD_DEAD_CODE_DATA_ELIMINATION=y' in lines else []
     need(flags[len(args):] in (suffix+['@./include/generated/rustc_cfg'],suffix+['@include/generated/rustc_cfg']),'extra effective Rust flags or missing configuration response file')

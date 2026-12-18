@@ -3,6 +3,14 @@ import retry_guard
 import turn_packet
 assert host.HOME==H and H.name.startswith('offline-foundry-')
 case=sys.argv[sys.argv.index('--peer')+1]
+def resolve(action):
+    v=ui()['relay']
+    issue=v['resolution']
+    assert issue and issue['action']==action,v['message']
+    request=dict(issue,batch=v['batch'],ticket=v['ticket'])
+    reject(lambda:ui('turn_resolve',dict(request,ticket='stale')))
+    reject(lambda:ui('turn_resolve',request,True))
+    return request
 def selected():
     current=flow.read_current()
     if not current:return 0
@@ -86,7 +94,7 @@ elif case=='crc-blocked':
     start(1)
     finish('held')
     assert 'already blocked' in r.d['message'] and not built and R.head()==saved,r.d['message']
-    assert selected()==3
+    assert selected()==3 and len(calls())==2
 elif case=='missing':
     old_agent=lab.agent
     def missing(op,args):
@@ -160,6 +168,135 @@ if mode=='quote':"""))
     prompt,data=R.make_packet(ROOT,rows,R.journal_match(lab.book,rows[-1]),'codex',R.BUNDLE,r.d)
     assert data['previous_review']['analysis']==' '.join('word%04d'%i for i in range(1000))
     assert len(prompt.encode())<=230000 and any(not v['context_only'] and k.startswith('F') for k,v in data['files'].items())
+elif case=='transient':
+    def short(*args):
+        raise kit.Unavailable('Waiting for desktop memory headroom')
+    kit.preflight=short
+    start(1)
+    finish('held')
+    assert not calls() and R.head()==p['head'] and not ui()['relay']['resolution']
+    kit.preflight=lambda:lab.caps
+    for stage in (3,4,5):
+        kit.execute=short
+        start(1)
+        finish('held')
+        assert R.status_rows()[-1]['state']=='BLOCKED' and not ui()['relay']['resolution']
+        assert retry_guard.latest_failure(R.status_rows())[1]['failure_kind']=='unavailable'
+        kit.execute=fake_build
+        start(1)
+        finish('complete')
+        assert selected()==stage and len(calls())==2*(stage-2)
+elif case=='retry-once':
+    mode('failbuild')
+    start(1)
+    finish('held')
+    for attempt in (1,2):
+        saved=R.head()
+        start(1)
+        finish('held')
+        assert R.head()==saved and len(calls())==attempt
+        req=resolve('retry')
+        if attempt==2:mode('pass')
+        ui('turn_resolve',req)
+        finish('held' if attempt==1 else 'complete')
+        reject(lambda:ui('turn_resolve',req))
+        assert len(calls())==attempt+1 and r.d['limit']==1 and r.permission is None
+    assert selected()==3 and sum(x['label']=='Retry once' for x in lab.book.history(50))==2
+elif case=='brief':
+    brief=ROOT/turn_packet.BRIEF
+    brief.parent.mkdir(exist_ok=True,parents=True)
+    brief.write_text('Independent review of the high precision comparison. '*820)
+    brief.chmod(0o600)
+    for count in (2,1):
+        start(count)
+        finish('complete')
+    seen=[item['cycle'].get('brief_sha256') for item in reversed(r.d['history'])]
+    assert seen==[host.sha(brief),host.sha(brief),None],seen
+    brief.write_bytes(b'')
+    start(1)
+    finish('complete')
+    assert 'Skipped' in r.d['brief_status'] and len(calls())==4
+elif case in ('orphan','two-orphans'):
+    # Lose an acknowledgement after committing, then reproduce the old relay
+    # advancing past that unresolved row. Never skip reconciliation in production.
+    exchange=client.exchange
+    recover=R.reconcile.reconcile
+    def cut(*args,**kw):
+        ack=exchange(*args,**kw)
+        if ack.get('journal') is True:raise TimeoutError('lost acknowledgement')
+        return ack
+    client.exchange=cut
+    start(1)
+    finish('held')
+    stale=R.status_rows()[-1]
+    if case=='orphan':
+        client.exchange=exchange
+        assert post('codex','An independent manual check. Verify the pilot controls on the next build.')['journal']
+    else:
+        R.reconcile.reconcile=lambda *a:None
+        try:
+            start(1)
+            finish('held')
+        finally:
+            R.reconcile.reconcile=recover
+            client.exchange=exchange
+    saved=R.head()
+    assert saved!=stale['hash'] and selected()==0
+    start(1)
+    finish('held')
+    req=resolve('supersede')
+    assert req['record']==stale['hash']
+    log=flow.directory(R.read_claim(stale['prev'])['tag'])/'build.log'
+    raw=log.read_bytes()
+    log.write_bytes(b'corrupt')
+    reject(lambda:ui('turn_resolve',req))
+    log.write_bytes(raw)
+    ui('turn_resolve',req)
+    reject(lambda:ui('turn_resolve',req))
+    assert selected()==0 and R.head()==saved and stale['hash'] in R.reconcile.decisions(lab.book,R.status_rows())[0]
+    start(1)
+    finish('complete')
+    assert (selected(),len(calls()))==((3,2) if case=='orphan' else (4,3))
+elif case=='retire':
+    version=kit.version
+    kit.version=lambda:R.reconcile.OLD_RECIPE
+    start(1)
+    finish('complete')
+    old=flow.read_current()
+    saved=flow.CURRENT.read_bytes()
+    kit.version=version
+    start(1)
+    finish('held')
+    req=resolve('retire')
+    ui('turn_resolve',req)
+    assert selected()==0 and len(calls())==1 and R.head()==old['ledger']
+    assert (flow.ROOT/('retired-'+old['id']+'.json')).read_bytes()==saved
+    start(1)
+    finish('complete')
+    assert selected()==3 and len(calls())==2
+elif case=='legacy':
+    prev=R.status_rows()[-1]
+    tag='claude-'+prev['hash'][:10]+'-0123456789'
+    folder=flow.directory(tag)
+    folder.mkdir(parents=True)
+    source=R.journal_match(lab.book,prev)
+    answer='Independent review of a diagnostic build. Check its recipe on the next turn.'
+    fields=dict(case='IDENTITY',finding=answer,challenge=answer,analysis=answer,question=answer,state='REPORTED',sources=[])
+    raw=turn_packet.pack(dict(format='foundry-turn-1',actor='claude',bundle=R.BUNDLE,result=fields,
+                              input_ledger=prev['hash'],input_journal=source['n'],verified_excerpts=[],
+                              run=dict(id=tag,model='fixture',input_event_chain=source['chain'])))
+    (folder/'response.json').write_text(turn_packet.pack(fields))
+    (folder/'receipt.json').write_text('altered')
+    R.claim(prev['hash'],tag,'recording')
+    assert client.exchange('note',action='record',actor='claude',case='IDENTITY',state='REPORTED',
+                           expected_head=prev['hash'],text=answer,receipt=raw)['journal']
+    start(1)
+    finish('held')
+    assert not calls() and R.read_claim(prev['hash'])['phase']=='recording'
+    (folder/'receipt.json').write_text(raw)
+    start(1)
+    finish('complete')
+    assert R.read_claim(prev['hash'])['phase']=='recorded' and selected()==3 and len(calls())==1
 else:raise AssertionError('unknown case')
 assert not lab.book.jobs(True)
 lab.book.verify()

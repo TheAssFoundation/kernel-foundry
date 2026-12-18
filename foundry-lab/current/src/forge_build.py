@@ -45,6 +45,29 @@ def version():
 def cmdpath(p):
     demand(p.resolve()==p and ':' not in str(p) and ',' not in str(p),'Unusable mount location')
     return str(p)
+class Unavailable(RuntimeError):
+    """No compiler was admitted. A subsequent owner Start may recheck capacity."""
+
+def budget(caps):
+    mem=min(caps['ram'],caps['available']-max(2048,caps['hostram']//4),24576)
+    jobs=min(8,caps['cpus'],mem//1800)
+    if mem<8192 or jobs<1:raise Unavailable('Need at least 8 GiB free inside the half-host limit')
+    return mem,jobs
+
+def preflight():
+    try:
+        missing=readiness()
+        demand(not missing,'Build needs '+', '.join(missing))
+        cap=resources()
+        admission(cap,dict(cores=1,layer='tcg',mib=1024))
+        # The transfer and extracted copy can coexist (384 MiB each).
+        # Leave headroom for the 32 MiB build log, turn data and filesystem metadata.
+        demand(shutil.disk_usage(STORE).free>=3*1024**3,'Need 3 GiB free to build and retain a 2 GiB reserve')
+        budget(cap)
+        return cap
+    except (OSError,ValueError,RuntimeError) as exc:
+        raise Unavailable(str(exc)) from exc
+
 def command(folder,recipe,stage,tag,caps,source,tc):
     root=folder/'empty-root'
     root.mkdir()
@@ -57,9 +80,7 @@ def command(folder,recipe,stage,tag,caps,source,tc):
     if not Path('/usr/bin/bindgen').is_file():(root/'tools/bindgen').touch()
     (root/'etc/passwd').write_text('root:x:0:0::/work:/bin/false\n')
     (root/'etc/group').write_text('root:x:0:\n')
-    mem=min(caps['ram'],caps['available']-max(2048,caps['hostram']//4),24576)
-    jobs=min(8,caps['cpus'],mem//1800)
-    demand(mem>=8192 and jobs>0,'Need at least 8 GiB free inside the half-host limit')
+    mem,jobs=budget(caps)
     args=['podman','--remote=false','run','--rm','--name','kf-'+tag,'--network=none','--http-proxy=false',
           '--cap-drop=ALL','--security-opt=no-new-privileges','--read-only','--read-only-tmpfs=false',
           '--tmpfs=/work:rw,exec,nosuid,nodev,size='+str(mem*2//3)+'m,mode=700',
@@ -104,6 +125,8 @@ def verify_build(out,stage):
     cfg=checked(out/'new.config')
     demand({'CONFIG_RUST=y','CONFIG_CRC16=y','CONFIG_CRC7=y','CONFIG_RUST_OVERFLOW_CHECKS=y','CONFIG_MITIGATION_RETHUNK=y','CONFIG_MITIGATION_RETPOLINE=y'}<=set(cfg.read_text().splitlines()),'Configuration mismatch')
     ref=manifest['arms']['reference']
+    demand([x for x in ref['flags'] if 'overflow-checks' in x.replace('_','-')]==['-Coverflow-checks=y'],
+           'Invalid overflow-check flags in build evidence')
     for arm in ARMS:
         doc=manifest['arms'][arm]
         a,b=[out/n/arm for n in ('1','2')]
@@ -119,7 +142,9 @@ def verify_build(out,stage):
                 obj=name+'.o'
                 receipt=read(d/(obj+'.kbuild.json'))
                 demand(receipt['object_sha256']==sha(checked(d/obj))==sha(a/obj) and receipt['config_sha256']==sha(cfg)
-                       and receipt['KBUILD_RUSTFLAGS']==ref['flags'] and receipt['cmd_sha256']==sha(d/('.'+obj+'.cmd')),'Invalid Kbuild receipt')
+                       and receipt['KBUILD_RUSTFLAGS']==ref['flags'] and receipt['cmd_sha256']==sha(checked(d/('.'+obj+'.cmd'))),'Invalid Kbuild receipt')
+                demand([x for x in receipt['argv'] if 'overflow-checks' in x.replace('_','-')]==['-Coverflow-checks=y'],
+                       'Invalid overflow checks in rustc command')
                 demand(checked(d/(name+'.reloc')).stat().st_size,'Missing relocation data')
         images[arm]=doc['image']
     demand(len(set(images.values()))==3,'Some arms are identical')
@@ -130,12 +155,8 @@ def verify_build(out,stage):
                 code={k:hashval([[e['name'],e['original_sha256']] for e in manifest['arms'][k]['rust']]) for k in ARMS},
                 flags=hashval(ref['flags']),tests=control,trials=2,manifest=sha(out/'manifest.json'))
 def execute(relay,folder,stage,head):
-    missing=readiness()
-    demand(not missing,'Build needs '+', '.join(missing))
+    cap=preflight()  # repeat immediately before admission, after the model call
     src=inputs()
-    cap=resources()
-    admission(cap,dict(cores=1,layer='tcg',mib=1024))
-    demand(shutil.disk_usage(STORE).free>2*1024**3,'Need 2 GiB free for evidence')
     tag=os.urandom(12).hex()
     cmd=command(folder,folder/'pilot',stage,tag,cap,src,toolchain())
     atomic(folder/'build-command.json',encode(dict(argv=cmd,at=stamp(),source=PIN,version=version())))
@@ -150,12 +171,16 @@ def execute(relay,folder,stage,head):
             atomic(marker,folder.name)
             relay.lab.pending.add(tag)
             with tar.open('xb') as stdout,log.open('xb') as stderr:
-                proc=subprocess.Popen(cmd,stdout=stdout,stderr=stderr,stdin=subprocess.DEVNULL,start_new_session=True)
+                try:
+                    proc=subprocess.Popen(cmd,stdout=stdout,stderr=stderr,stdin=subprocess.DEVNULL,start_new_session=True)
+                except OSError as exc:
+                    raise Unavailable('Could not start Podman: '+str(exc)) from exc
         start=time.monotonic()
         last=''
         while proc.poll() is None:
             relay.cancel.wait(.35)
             relay.guard(head)
+            if shutil.disk_usage(STORE).free<2*1024**3:raise Unavailable('Build stopped to reserve 2 GiB')
             demand(time.monotonic()-start<7200,'Two-hour build deadline')
             demand(log.stat().st_size<32*1024**2 and tar.stat().st_size<384*1024**2,'Build output exceeds budget')
             with log.open('rb') as f:
@@ -167,8 +192,14 @@ def execute(relay,folder,stage,head):
                 last=status
         relay.guard(head)
         text=log.read_text(errors='replace')
+        if proc.returncode in (125,126,127) and 'Checking isolated build limits' not in text:
+            raise Unavailable('Container did not start (Podman '+str(proc.returncode)+')')
         errors=[line for line in text.splitlines() if re.search(r'(?i)(\bwarning\b|\bwarn(?:\[|:)|\berror\b|orphan section|fatal:|objtool:|not found|no such file)',line)]
-        demand(proc.returncode==0 and not errors,'Builder exit '+str(proc.returncode)+' · '+(errors or text.splitlines() or ['No output'])[-1][:260])
+        if proc.returncode or errors:
+            detail=(errors or text.splitlines() or ['No output'])[-1]
+            raise ValueError('Builder exit '+str(proc.returncode)+' · '+detail[:600])
+        if shutil.disk_usage(STORE).free<2*1024**3+tar.stat().st_size+16*1024**2:
+            raise Unavailable('Need free space for extraction and a 2 GiB reserve')
         unpack(tar,folder/'out')
         result=verify_build(folder/'out',stage)
         result.update(log=sha(log),source=PIN,recipe=version())

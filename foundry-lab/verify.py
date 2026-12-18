@@ -30,13 +30,21 @@ def main():
     with zipfile.ZipFile(archive) as z:
         check(z.testzip() is None, "installer ZIP integrity")
         variants = json.loads(z.read("manifest.json"))
-        check(len(variants) == 8, "upgrade paths")
+        check(len(variants) == 16, "upgrade paths")
         for label in ("before-original", "before-staged", "after-original", "after-staged"):
             a, b = variants[label], variants[label+"-cycle1"]
             check(a["same"] == b["same"], "unchanged pins " + label)
             delta = {k for k in a["new"] if a["new"][k] != b["new"].get(k)}
             check(delta == {"src/cycle-origin.json"} and a["new"].keys() == b["new"].keys(),
                   "rollback origin " + label)
+            for suffix in ("-cycle11", "-cycle11-v1"):
+                prev = variants[label+suffix]
+                check(prev["same"] == a["same"] and set(prev["new"]) == set(a["new"]),
+                      "1.1 upgrade " + label)
+                check({k for k in a["new"] if a["new"][k] != prev["new"][k]} == {"src/cycle-origin.json"},
+                      "1.1 selection " + label)
+                for path, digest in prev["base"].items():
+                    check(hashlib.sha256(z.read("files/"+digest)).hexdigest() == digest, "1.1 rollback " + path)
             for path, digest in b["base"].items():
                 check(hashlib.sha256(z.read("files/"+digest)).hexdigest() == digest, "rollback file " + path)
     stage = ROOT/'cycle/stage/after/staged'

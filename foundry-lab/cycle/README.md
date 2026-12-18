@@ -1,18 +1,32 @@
-# Foundry Cycle 1.1
+# Foundry Cycle 1.2
 
 A turn answers one question, checks a claim against a source quotation and proposes one change. The controller validates the proposal and runs the selected recipe in a disposable Linux build directory. Only a verified ledger append and matching journal entry allow handoff. Both models can see a compact implementation summary through lab.status. No signoff or promotion happens automatically.
 
-## Upgrade an existing Turns or Cycle 1 lab
+## Upgrade an existing Turns, Cycle 1 or Cycle 1.1 lab
 
-Close out the queue, choose **Pause & save**, and wait for the lab to report a saved pause. Run as your normal desktop user.
+Close out the queue, choose **Pause & save**, and wait for the lab to report a saved pause. Run as your normal desktop user in the repository’s `foundry-lab` directory.
 
-    python3 -I "$HOME/Downloads/Foundry-Cycle-1.1.zip" --install
+    python3 -B verify.py
+    python3 -I Foundry-Cycle.zip --install
+    python3 -I Foundry-Cycle.zip --check
 
-For a local source build, substitute the generated filename `Foundry-Cycle.zip`. The installer recognizes both published Exchange editions and both desktop variants. It verifies the seed, ledger, installed file hashes and idle guard. It restarts only the user controller. The paused controller keeps MCP offline. Close the old dashboard tab and launch Foundry Lab again from the application menu to get a new dashboard ticket. A refresh of the old tab cannot renew its ticket. Resume when ready.
+The installer recognizes both published Exchange editions and both desktop variants. It verifies the seed, ledger, installed file hashes and idle guard. It restarts only the user controller. The paused controller keeps MCP offline. Close the old dashboard tab and launch Foundry Lab again from the application menu to get a new dashboard ticket. A refresh of the old tab cannot renew its ticket. Resume when ready.
 
 Use --check for readback or --uninstall while paused to restore the previous files and keep receipts. Unknown edits stop installation. If no Linux archive is available, add --fetch-source to --install to cache the pinned 155 MiB tarball from kernel.org while paused. The default install makes no external downloads. No root privileges or host kernel changes are required.
 
 This is an update for an existing owner deployment. A clone alone lacks the original private testing vault, accounts, offline guest image and user services.
+
+For the first run after the reported BBP stop, select **Latest handoff**, **1 turn**, **Start turns**. The changed pilot gets a fresh check. Look for **Native diagnostic** with three compiled and linked helpers. Confirm the reference, candidate and corrected receipts before moving on. Qualification is separate.
+
+## Optional research brief
+
+The local agents can read one owner-provided file when you start normal turns.
+
+    ~/.local/state/foundry-lab/KernelFoundryTesting/inbox/shared/RESEARCH.md
+
+No file is required. To share a report, put UTF-8 Markdown in that exact file. Keep it within 65,536 bytes, owned by your account and writable only by you. Use a regular file with no links. The controller ignores adjacent loose files. Remove the file to stop future delivery. A blank, unsafe, oversize or unreadable file is skipped. The dashboard shows brief status. If the full text cannot fit alongside primary evidence, it can be skipped.
+
+Each local agent receives the content as untrusted context on its next eligible turn. The receipt records the SHA-256. Once that agent has a recorded receipt for those bytes, repeating the same content is suppressed. If a turn ends before recording, the file can be sent again. Only include material you intend to share with both model providers. Normal run records still apply. There is no new watcher, archive, background job or automatic turn charge. Dropping a file cannot start work, inject a web chat, establish a finding or expand the allowed pilot actions.
 
 ## Interrupted turns
 
@@ -20,7 +34,17 @@ This is an update for an existing owner deployment. A clone alone lacks the orig
 
 If the lab reports a Documents conflict, the controller keeps the owner's edit, saves the verified selection and stops the batch. Compare the indicated mirror with the lab copy. Resolve your own edits separately. A missing journal link, conflicting claim or changed build keeps the affected row on hold. Preserve the run folder and both copies of the evidence. Inspect the named row before continuing. Never repeat the record to fix a missing journal link.
 
-An unchanged failed native build is held before calling a model. In later stages a reviewer can propose a different edit. The controller refuses an identical blocked build before invoking the compiler. The comparison includes the stage, helper, previous build, input hashes and a fingerprint of local tool and source archive metadata. A legacy blocked receipt lacks tool metadata, so identical inputs remain held for review.
+If only the journal link is missing, compare the original claim, vault receipt and ledger row. Check for an existing matching note before posting anything. With the original actor, restore just the exact missing text using Exchange `note` with action `note`. Substitute the row’s full hash and literal note, preserving line breaks. Do not submit another `record`. A newer handoff, a duplicate, a conflict or text exceeding the adapter limit needs separate inspection.
+
+```text
+KFT738 #<row> <full hash> | <case> <state> | HOLD
+<original ledger note>
+```
+
+- **Temporary stop.** The controller checks resources before calling the model and immediately before building. A recorded capacity or container launch failure can be retried with a normal Start once conditions improve. There is no automatic retry.
+- **Retry once.** An unchanged failed native, CRC16 or CRC7 step stops before a model call. The comparison includes stage, action, helper, previous build, inputs and toolchain fingerprint. A changed recipe or environment gets a fresh check. An explicit retry authorizes one turn for the indicated failure, records the decision in the journal and keeps every audit active. The controller also checks the actual proposal before compilation.
+- **Set aside #N.** Inspect the indicated stale or older-recipe result first. Confirmation records an owner event and preserves its evidence without selecting the stale result. Retiring a recognized earlier pilot archives its selection. Start separately to recheck the newest result or create a new native baseline. A verified legacy research receipt can finish its pending claim without selecting a build. Missing or mismatched evidence keeps the hold.
+- **Diagnosis.** Read `turns/runs/<run>/build.log` under the lab state directory when available. The following packet includes the failed row and log hash, the last trial and up to 4,000 trailing characters when the log matches and passes privacy checks. It includes the current BBP, audit, flag gate and optimization setting for comparison. Changes to the pilot recipe remain maintainer work.
 
 Journal lookup verifies the chain with no 512-event cutoff. A previous Cycle analysis can supply up to 9,000 characters of context. A new reported result still needs a primary quotation. Exchange 2 allows 4,000 characters per note and 32,768 per receipt. The older adapter keeps its 1,600-character note and 32,000-byte receipt budget. Question overlap is advisory and can miss paraphrases. The original question stays in the record.
 
@@ -34,7 +58,7 @@ Journal lookup verifies the chain with no 512-event cutoff. A previous Cycle ana
 
 ## Inputs and outputs
 
-Native execution targets an x86-64 Arch/CachyOS host with rootless Podman, cgroup v2, an existing Linux build toolchain, matching Rust compiler and rust-src, Clang and libclang, bindgen and the exact Linux 7.3.8 archive. The dashboard shows missing inputs. The builder needs at least 8 GiB within the existing half-host limit and reserves 2 GiB of storage before starting. Actual usage depends on the build. No toolchain or package is installed by this update.
+Native execution targets an x86-64 Arch/CachyOS host with rootless Podman, cgroup v2, an existing Linux build toolchain, matching Rust compiler and rust-src, Clang and libclang, bindgen and the exact Linux 7.3.8 archive. The dashboard shows missing inputs. The builder needs at least 8 GiB within the existing half-host limit and requires 3 GiB of free disk before a build. It checks a 2 GiB reserve during the build and before unpacking. Other processes can consume that space concurrently. Existing evidence is retained. No toolchain or package is installed by this update.
 
 Archive SHA-256 is 92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec. The old config is a negative control with Rust disabled. Each trial gets its own build directory. The three arms use the same new config and probe. The builder saves a config diff, native flags, commands, objects, relocations, disassembly and linked-byte receipts. It verifies two trials before selecting a build.
 

@@ -174,6 +174,10 @@ dialog{color:inherit;background:#171c20;max-width:min(95vw,850px);border:1px sol
   <button id="qualify" class="flex" disabled><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 1 18 4v5q0 6-8 10-8-4-8-10V4Z"/><path d="m6 10 3 3 5-6"/></svg>Run qualification</button>
  </div>
  <div class="cycleBar"><span class="small" id="cycleOutcome" role="status"></span><button id="cycleInspect" class="link">Build details ↗</button></div>
+ <div class="cycleBar" id="resolution" hidden>
+  <span class="small" id="resolutionText"></span>
+  <button id="resolve" disabled>Review hold</button>
+ </div>
 </div>
 <div id="turnFoot" class="small">Uses your signed-in CLIs. Each turn sends selected lab excerpts to one provider. Qualification is separate.</div>
 </section>
@@ -215,7 +219,7 @@ const put=(id,html)=>{if(el(id).innerHTML!==html)el(id).innerHTML=html};
 const show=(id,v)=>el(id).hidden=!v;
 function alertBox(t){str('alert',t);show('alert',!!t)}
 async function request(op,args={}){
- const options={headers:{'X-Lab-Key':token},signal:AbortSignal.timeout(op==='turn_qualify'?45000:5000),cache:'no-store'};
+ const options={headers:{'X-Lab-Key':token},signal:AbortSignal.timeout(['turn_qualify','turn_resolve'].includes(op)?45000:5000),cache:'no-store'};
  if(op){options.method='POST';options.headers['Content-Type']='application/json';options.body=JSON.stringify({op,args})}
  const r=await fetch(op?'/control':'/state',options), j=await r.json();if(!r.ok)throw Error(j.error||'Connection refused');return j
 }
@@ -286,7 +290,7 @@ function render(s){
 async function refresh(){
  if(loading||action)return;loading=true;const v=serial;
  try{const s=await request();if(v===serial)render(s)}
- catch(e){if(v===serial){str('sync','Disconnected');alertBox(e.message+' • Last known state only.');el('qualify').disabled=el('turnControl').disabled=el('toggle').disabled=el('submit').disabled=true}}
+ catch(e){if(v===serial){str('sync','Disconnected');alertBox(e.message+' • Last known state only.');el('resolve').disabled=el('qualify').disabled=el('turnControl').disabled=el('toggle').disabled=el('submit').disabled=true}}
  finally{loading=false}
 }
 async function send(op,args={}){
@@ -341,6 +345,17 @@ function showPause(s){
 function showCycle(s,on,alive,limit){
  showPause(s);
  const r=s.relay,v=r.cycle;
+ const issue=r.resolution;
+ const resolve=el('resolve');
+ el('resolution').style.display=issue&&!on?'flex':'none';
+ el('resolution').hidden=!issue||on;
+ resolve.disabled=action||on||!alive||!issue;
+ if(issue){
+   const retry=issue.action==='retry', id='#'+issue.row;
+   str('resolutionText',retry?'An unchanged build failed. A retry uses one model turn.':
+      'Ledger '+id+' needs a decision. Setting it aside keeps the receipt and gives no build credit.');
+   str('resolve',(retry?'Retry once · ':'Set aside ')+id);
+ }
  const b=el('qualify');
  b.disabled=true;
  if(!v||v.error){str('cycleOutcome',v?.error||'Refresh the dashboard to load this controller.');el('turnControl').disabled=!on;return}
@@ -371,12 +386,23 @@ function showCycle(s,on,alive,limit){
  if(!on&&s.phase==='open'&&r.phase==='off'&&alive)str('turnInfo','Next step · '+step);
  const sixteen=(on?r.limit:limit)===16;
  str('turnFoot',(sixteen?'16-turn batch · One qualification runs at the end if a new build passes. ':'Qualification runs separately. ')+(on?'Pause & save interrupts the active stage.':'Each turn sends selected evidence to one signed-in model. Work stops when the pilot is complete or blocked.'));
+ if(r.brief_present)str('turnFoot',el('turnFoot').textContent+' RESEARCH.md detected. Eligible content is shared with each agent once per version as context.');
+ if(r.brief_present&&r.brief_status)str('turnFoot',el('turnFoot').textContent+' '+r.brief_status);
  if(on&&s.phase==='open'){
    str('description',r.phase==='building'?'Applying the proposed fix in an isolated build. Pause & save keeps completed work and stops the container.':'Research and implementation share one turn. Pause & save blocks new calls.');
    str('resourceNote',r.phase==='building'?'One offline builder within your half-host limit.':'One signed-in model at a time. The build starts after research.');
  }
 
 }
+el('resolve').onclick=()=>{
+ const r=last?.relay, issue=r?.resolution;
+ if(action||!issue||r.active||el('resolve').disabled)return;
+ const msg=issue.action==='retry'?'Spend one model turn to retry this blocked step? The same checks will run.':
+     'Set this result aside without credit? Its receipt stays in the ledger. A retired build needs a new native baseline.';
+ if(!confirm('Ledger #'+issue.row+' · '+issue.record.slice(0,12)+'\\n'+msg))return;
+ el('resolve').disabled=true;
+ send('turn_resolve',{...issue,batch:r.batch,ticket:r.ticket});
+};
 el('qualify').onclick=()=>{
  const r=last?.relay;
  if(action||!r||el('qualify').disabled)return;

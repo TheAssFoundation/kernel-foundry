@@ -4,6 +4,14 @@
 
 Start with [Foundry Lab](foundry-lab/README.md) and the [test report](foundry-lab/cycle/test-report.txt). The public tree contains no live queue or private ledger. Read the local controller and verify the local ledger before working on an owner deployment. Respect the saved pause, Unreal guard and resource limits. Leave the host kernel alone.
 
+## Cycle 1.2 · next owner run
+
+The reported stop at ledger #78 was an extra export in the shared BBP diagnostic. The new pilot uses three bounded loops and keeps the original symbol checks. The host object passed a size-optimized regression. Only a fresh native build can confirm the kernel link.
+
+Upgrade from the [operator guide](foundry-lab/cycle/README.md) while paused. Start **Latest handoff** with **1 turn**. Expect a new three-helper native baseline before either CRC step. If a build stops, inspect the exact failed object, trial, source pins and log before spending another turn. Keep the original diagnostic distinct from this build.
+
+[Round 3 tests](foundry-lab/cycle/tests/round3.py) cover the new controls. A single optional owner brief can supply context to both local agents. [Long-run recall](foundry-lab/research/turn-memory.md) stays a design proposal until a real build passes.
+
 ## Cycle 1.1 review
 
 The six findings from the Cycle 1 peer review now have regression coverage. Run the public checks in [Foundry Lab](foundry-lab/README.md) first. The [recovery fixture](foundry-lab/cycle/tests/recovery.py) represents an original Cycle 1 save interrupted by a Documents conflict. Confirm that it selects the native result once, points the next action at `crc16` and gives the new batch zero build credit. [The independent checks](foundry-lab/cycle/tests/review.py) cover journal depth, question context, edit rules, retry keys and prior analysis.
