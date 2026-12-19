@@ -14,7 +14,8 @@ native=Path(sys.argv[3]).resolve() if len(sys.argv)==4 else None
 probe=p/'lab/probe.cpio'
 if native:
     import forge_build
-    manifest=forge_build.read(native/'manifest.json')
+    forge_build.PILOT=Path('cycle/stage/after/staged/src/cycle_pilot').resolve()
+    manifest=forge_build.evidence(native/'manifest.json',forge_build.types.MANIFEST)
     images=forge_build.verify_build(native,manifest['stage'])['images']
     assert host.sha(probe)=='166a3bffa1470b3a17ccf716dd2232f7ae066d9f54a63696971c021b08a1a6ea'
 else:

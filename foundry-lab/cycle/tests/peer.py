@@ -313,9 +313,9 @@ elif case in ('orphan','two-orphans'):
     start(1)
     finish('complete')
     assert (selected(),len(calls()))==((3,2) if case=='orphan' else (4,3))
-elif case in ('retire','retire12','retire13'):
+elif case in ('retire','retire12','retire13','retire15'):
     version=kit.version
-    recipes={'retire':R.reconcile.OLD_RECIPE,'retire12':R.reconcile.RECIPE_12,'retire13':R.reconcile.RECIPE_13}
+    recipes={'retire':R.reconcile.OLD_RECIPE,'retire12':R.reconcile.RECIPE_12,'retire13':R.reconcile.RECIPE_13,'retire15':R.reconcile.RECIPE_133}
     kit.version=lambda:recipes[case]
     start(1)
     finish('complete')

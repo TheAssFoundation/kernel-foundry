@@ -15,7 +15,7 @@ MATH=('int_pow','int_sqrt','num_digits')
 CRC=('crc16','crc7_be')
 STEPS={0:'native',3:'crc16',4:'crc7_be',5:'finish'}
 FORMAT='foundry-cycle-1'
-RELEASE='1.5'
+RELEASE='1.6'
 GUIDANCE="""A failed qualification has no boot credit. Treat cycle.qualification_failure as context. Continue the next independent implementation step if supported. The owner requests research followed by an implementation in the SAME turn.
 Answer the previous question briefly using actual excerpts. Historical linked equivalence stays open without the exact old image. Prioritize fresh work on the diagnostic branch, independent of the old link investigation. Never spend another turn subdividing an old question. The overlap flag is advisory. Check the actual targets and flag false matches. Treat previous_review and cycle.failure as historical context only. Inspect the current pilot independently before proposing work. Only maintainers can change the pilot recipe, build flags, signatures, exports, BBP or parity candidate.rs. A blocked baseline cannot be fixed by an agent edit. If the staged inputs have changed, compare them against the previous stop before proposing the next recipe.
 Return action, helper and body along with all other required fields. Read cycle.next, current tests and source files prefixed P. Use a source quote from a P file to justify the selected change. Pick a real eligible case (BUILDER, OBJCHECK, IMAGES or another relevant open case). Cite the concrete evidence and explain why the implementation addresses it. Do not claim that a proposed change ran. A separate controller applies and verifies it after your research, inside an isolated build.
@@ -145,7 +145,7 @@ def annotate(packet,rows,info):
         packet['cycle']['prior_incident']=f"Ledger #{seq} · {a['summary']} · inputs {a['inputs']}."
         incident(packet,rows[seq-1],a)
     maintainer_note(packet,rows,pilot)
-    for name in ('bbp.rs','audit.py','foundry_gate.py'):
+    for name in ('bbp.rs','audit.py','foundry_gate.py','foundry_objcheck.rs'):
         keys[name]=(kit.PILOT/name).read_text()
     keys['Kbuild']=(kit.PILOT/'foundry/Kbuild').read_text()
     for name in ('native.sh','recipe.sh'):
@@ -155,7 +155,7 @@ def annotate(packet,rows,info):
     # Always supply the original verifier lines, even across successful steps.
     raw=kit.checked(BASE/'src/forge_build.py',65536).read_bytes()
     verifier=raw.decode('utf-8')
-    start=verifier.index('def verify_prelink(')
+    start=verifier.index('def evidence(')
     end=verifier.index('def check_output_sizes(',start)
     keys['forge_build.py']=verifier[start:end]
     if c:
@@ -178,7 +178,14 @@ def annotate(packet,rows,info):
         row=c['row'] if name in ('control.log','new-build.json','build-receipts.json') else 0
         part=name=='forge_build.py'
         first=verifier.count('\n',0,start)+1 if part else 1
-        packet['files']['P'+str(i+1)]=dict(file='cycle/'+name,sha256=digest(raw if part else txt.encode()),
+        file_hash=digest(raw if part else txt.encode())
+        if name=='foundry_objcheck.rs':
+            # Send the exact relocation logic. Leave room for raw evidence and the research brief.
+            offset=txt.index('    for (ri, rs) in obj.sections.iter().enumerate()',txt.index('fn function('))
+            first=txt.count('\n',0,offset)+1
+            txt=txt[offset:txt.index('fn json(s:',offset)]
+            part=True
+        packet['files']['P'+str(i+1)]=dict(file='cycle/'+name,sha256=file_hash,
             ledger=row,context_only=False,truncated=part,excerpts=[dict(first_line=first,text=txt)])
     return packet
 def check_proposal(v,packet,rows,cites):
@@ -192,7 +199,7 @@ def check_proposal(v,packet,rows,cites):
         need(k in editable_helpers(cycle['build']),'Only an integrated helper can be changed after selecting a verified native build')
         edit(render((read_current() or {}).get('edits',{}))[source(k)],k,body)
     if op!='hold':
-        targets={'native':('old-config.txt','Kbuild','native.sh','recipe.sh','corrected.rs','foundry/candidate.rs','bbp.rs','audit.py','foundry_gate.py'),'crc16':('crc16.rs',),'crc7_be':('crc7_be.rs',),
+        targets={'native':('old-config.txt','Kbuild','native.sh','recipe.sh','corrected.rs','foundry/candidate.rs','bbp.rs','audit.py','foundry_gate.py','foundry_objcheck.rs'),'crc16':('crc16.rs',),'crc7_be':('crc7_be.rs',),
                  'finish':('control.log','new-build.json','build-receipts.json'),'edit':(source(k),)}
         need(any(x['file'] in {'cycle/'+name for name in targets[op]} for x in cites),'No source citation for this implementation')
 def enrich(payload,info):
@@ -450,7 +457,26 @@ def pause_type(reason):
     if reason=='Paused by owner':return 'owner'
     return 'recovery' if reason=='Recovered saved state' else 'fault'
 
+def release_test():
+    """Publish only bounded, local context. A rehearsal cannot select a build or count as a boot."""
+    root=kit.HOME/'.local/state/foundry-checks'
+    try:
+        index=json.loads(kit.checked(root/'latest.json',512).read_bytes())
+        if not re.fullmatch(r'stage5-[0-9]{10,20}\.json',index['name']):return None
+        raw=kit.checked(root/index['name'],65536).read_bytes()
+        if digest(raw)!=index['sha256']:return None
+        doc=json.loads(raw)
+        if (doc.get('pilot')!=turn_evidence.RECIPE_16 or doc.get('promotion')!='HOLD'
+                or doc.get('stage')!=5 or doc.get('qualification_credit') is not False
+                or doc.get('status') not in ('PASS','HOLD')):return None
+        return dict(context_only=True,status=doc['status'],stage=5,report_sha256=index['sha256'],
+                    pilot=doc['pilot'],qualification_credit=False,promotion='HOLD')
+    except (OSError,ValueError,TypeError,KeyError,AttributeError,RuntimeError,RecursionError):
+        return None
+
 def progress(relay):
     """Small read-only summary for both lab clients. Omit work paths and client replies."""
     s=public(relay)
-    return {k:s[k] for k in ('version','release','selected','row','base','current','compiled','linked','booted','next','missing','promotion','error') if k in s}
+    test=release_test()
+    if test:s['release_test']=test
+    return {k:s[k] for k in ('version','release','release_test','selected','row','base','current','compiled','linked','booted','next','missing','promotion','error') if k in s}

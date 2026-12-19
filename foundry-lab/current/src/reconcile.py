@@ -177,7 +177,9 @@ OLD_RECIPE='dfe09e9ef2c7b42374fb0d1a534904c9134fdfc91a6357ffc6223ff6c617df34'
 RECIPE_12='e46ec48ccc39b5c18cd8c27423d5214c76e06bf8388d58e6d9e5116208f10070'
 # The 1.3.1 and 1.3.2 dashboard updates retained the 1.3 pilot.
 RECIPE_13='9b5144f7a3200f4edd4ae019f34d0209043ce691428b1ae2e1cae570f7d29db7'
-OLD_RECIPES=(OLD_RECIPE,RECIPE_12,RECIPE_13)
+# 1.3.3 through 1.5 used one pilot, without the independent object reader.
+RECIPE_133='a1ee678f40ac7a28e02fbfb27c87c5f32138be96fd21f6ff7331708fb8e7f8f9'
+OLD_RECIPES=(OLD_RECIPE,RECIPE_12,RECIPE_13,RECIPE_133)
 LABEL='Cycle result set aside'
 
 class Pending(ValueError):

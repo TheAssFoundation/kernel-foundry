@@ -13,6 +13,7 @@ def assemble(candidate):
     icon=base64.b64encode((src/'assets/mark.svg').read_bytes()).decode('ascii')
     favicon=f'<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,{icon}">'
     versions={}
+    frozen15={}
     frozen14={}
     frozen133={}
     frozen132={}
@@ -22,7 +23,7 @@ def assemble(candidate):
     frozen13={}
     legacy=D/'legacy'
     def previous(rel,revision='1.1'):
-        for version in ('1.1','1.2','1.3','1.3.3','1.4'):
+        for version in ('1.1','1.2','1.3','1.3.3','1.4','1.5'):
             saved=legacy/version/(rel+'.txt')
             if version>=revision and saved.exists():
                 return saved.read_bytes()
@@ -53,6 +54,12 @@ def assemble(candidate):
                 return values
             # Reconstruct the exact earlier releases, including every rollback origin.
             # An unchanged file can be shared. The historical hash below pins all bytes.
+            pilot16={k:v for k,v in dest.items() if k.startswith('src/cycle_pilot/') or k=='src/cycle-files.json'}
+            del dest['src/cycle_pilot/foundry_objcheck.rs']
+            for name in ('audit.py','recipe.sh'):
+                dest['src/cycle_pilot/'+name]=previous('pilot/'+name,'1.5')
+            dest['src/cycle-files.json']=json.dumps({k[16:]:sha(v) for k,v in dest.items()
+                if k.startswith('src/cycle_pilot/')},sort_keys=True,indent=2).encode()
             v12=dict(dest)
             for new in ('recipe.sh','build_log.py'):
                 del v12['src/cycle_pilot/'+new]
@@ -77,6 +84,7 @@ def assemble(candidate):
                         value=value.replace(b'NOTE_LIMIT=4000',b'NOTE_LIMIT=1600').replace(b'RECEIPT_LIMIT=32768',b'RECEIPT_LIMIT=32000')
                     group[k]=value
             v14=dict(dest)
+            v14['src/reconcile.py']=previous('src/reconcile.py','1.5')
             for name in ('cycle','turn_packet','turn_evidence','retry_guard','forge_build'):
                 key='src/'+name+'.py'
                 value=previous(key,'1.4')
@@ -112,6 +120,12 @@ def assemble(candidate):
             dest['assets/index.html']=i.tab_status(v132['assets/index.html'].decode()).encode()
             v14['assets/index.html']=v133['assets/index.html']=dest['assets/index.html']
             dest['assets/index.html']=i.recovery_page(dest['assets/index.html'].decode()).encode()
+            v15=dict(dest)
+            for name in ('cycle','forge_build','turn_evidence','reconcile'):
+                k='src/'+name+'.py'
+                v15[k]=previous(k,'1.5')
+            dest.update(pilot16)
+            dest['src/receipt_types.py']=(D/'src/receipt_types.py').read_bytes()
             label=level+'-'+style
             def origin_tag(group,source):
                 group['src/cycle-origin.json']=json.dumps({'rollback':source}).encode()
@@ -129,10 +143,15 @@ def assemble(candidate):
                         origin_tag(v14,prior_name)
                         old14=manifest(v14)
                         frozen14[label+path]=dict(base=prior_files,new=old14,same=same)
-                        origin_tag(dest,prior_name)
-                        versions[label+path]=dict(base=prior_files,new=manifest(dest),same=same)
-                        origin_tag(dest,'Cycle 1.4 from '+prior_name)
-                        versions[label+'-cycle14'+path]=dict(base=old14,new=manifest(dest),same=same)
+                        for route,files,origin in ((path,prior_files,prior_name),
+                                ('-cycle14'+path,old14,'Cycle 1.4 from '+prior_name)):
+                            origin_tag(v15,origin)
+                            old15=manifest(v15)
+                            frozen15[label+route]=dict(base=files,new=old15,same=same)
+                            origin_tag(dest,origin)
+                            versions[label+route]=dict(base=files,new=manifest(dest),same=same)
+                            origin_tag(dest,'Cycle 1.5 from '+origin)
+                            versions[label+'-cycle15'+route]=dict(base=old15,new=manifest(dest),same=same)
             for suffix,original,origin in [('-cycle1',old,'Cycle 1'),('',base,'Turns')]:
                 origin_tag(v11,origin)
                 frozen[label+suffix]=dict(base=manifest(original),new=manifest(v11),same=same)
@@ -172,13 +191,15 @@ def assemble(candidate):
         raise ValueError('Cycle 1.3.3 rollback inputs changed')
     if sha(json.dumps(frozen14,indent=2,sort_keys=True).encode())!='b25789fd22f2e37201a03085bde7a39b5b15f9677a8bcf3e870f81ff5eabb753':
         raise ValueError('Cycle 1.4 rollback inputs changed')
+    if sha(json.dumps(frozen15,indent=2,sort_keys=True).encode())!='9247de13e34c7031e19ff5729f843c1e9750a19fd6e0052b710fcecf08f74140':
+        raise ValueError('Cycle 1.5 rollback inputs changed')
     for f in legacy.rglob('*.txt'):
         data['source/'+f.relative_to(D).as_posix()]=f.read_bytes()
     data['manifest.json']=json.dumps(versions,indent=2,sort_keys=True).encode()
     data['__main__.py']=(D/'installer.py').read_bytes()
     for f in (D/'tests').glob('*'):
         if f.is_file():data['tests/'+f.name]=f.read_bytes()
-    for k in ['README.md','pack.py','integrate.py','panel.html','panel.js','panel.css','drawer.css','drawer.js','drawer.html','tab.js','test-report.txt']:
+    for k in ['README.md','upgrade.sh','pack.py','integrate.py','panel.html','panel.js','panel.css','drawer.css','drawer.js','drawer.html','tab.js','test-report.txt']:
         if (D/k).exists():data['source/'+k]=(D/k).read_bytes()
     for k,v in dest.items():data['source/'+k]=v
     data['LICENSE']=P('ForgeLab/LICENSE').read_bytes()

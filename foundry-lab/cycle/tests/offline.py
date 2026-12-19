@@ -108,3 +108,6 @@ with tempfile.TemporaryDirectory(prefix='cycle-offline-') as tmp:
     recovery.run(lab,h,rejects)
     import round7
     round7.run(lab,h,rejects,installer)
+    import round8
+    round8.run(h)
+    round8.release(h,installer)

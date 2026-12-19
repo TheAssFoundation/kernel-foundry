@@ -1,23 +1,24 @@
-# Foundry Cycle 1.5
+# Foundry Cycle 1.6
 
 A turn answers one question, checks a claim against a source quotation and proposes one change. The controller validates the proposal and runs the selected recipe in a disposable Linux build directory. Only a verified ledger append and matching journal entry allow handoff. Both models can see a compact implementation summary through lab.status. No signoff or promotion happens automatically.
 
-## Upgrade a Turns or Cycle 1 through 1.4 lab
+## Upgrade a Turns or Cycle 1 through 1.5 lab
 
-Upgrade directly from your current supported version. Use Python 3 and Node.js. The [build checks](../README.md#rebuild-and-check-the-upgrade) run automatically before publishing the installer. If verification fails, stop. The previous installer remains in place.
+From a clean copy of the repository’s `foundry-lab` directory run this command as the desktop user. Leave Foundry open and idle. A saved failure without a running job can stay in place.
 
-Run these commands as your desktop user in the repository’s `foundry-lab` directory. Wait for any live model, guest or build to finish. A failed check sitting at the front of the queue can stay there. Keep its evidence.
+    bash cycle/upgrade.sh
 
-    python3 -B verify.py
-    python3 -I Foundry-Cycle.zip --install --setup
-    python3 -I Foundry-Cycle.zip --check
-    "$HOME/.local/bin/foundry-lab" open
+The command runs [the package regressions](../README.md#rebuild-and-check-the-upgrade), checks the installed service and ledger, then runs the [stage 5 release test](tests/stage5.py). Only if every check passes and the installer hash still matches does it run `--install --setup`, verify the active service and reopen the dashboard. A failed rehearsal leaves the installed release and selection untouched. There is no sudo step.
+
+To run only the rehearsal, first run `python3 -B verify.py` and then `bash cycle/tests/kbuild.sh auto full 5`. The test uses the lab’s pinned Linux archive, compiler, Podman command, half-host ceiling, disk reserve, two-hour limit and evidence verifier. It adds the power comparisons inside the same container. There is no network, guest device, model call, queue entry or ledger append. An owner pause, active lab work or Unreal stops the run. A lock prevents overlapping rehearsals.
+
+Temporary build trees live under `~/.local/state/foundry-checks/` and are removed on exit. The small `stage5-*.json` reports retain the outcome and, on disagreement, both reader decisions. Successful reports include the compiler and time, pilot and evidence hashes, agreement counts by trial and arm, and instruction counts from the saved disassemblies. The `latest.json` pointer names the last report and its digest. Cycle 1.6 can show a matching report through `lab.status` under `implementation.release_test`. It exposes only the outcome, stage, pilot, digest and credit limits. The controller never selects these scratch images or awards boot credit from a report.
 
 The installer recognizes both published Exchange editions and both desktop variants. It verifies the seed, ledger and installed file hashes. It pauses an open idle lab, waits for the checkpoint, updates the user controller and checks the new service. Only a lab open before setup can reopen automatically, with the same saved pause and a clear Unreal guard. A pre-existing owner or Unreal pause stays in force. Use **Resume** when ready. The installer never launches a paid model call.
 
 The setup option also prepares the [standing rules](#what-each-turn-receives) and enables the [optional brief](#optional-research-brief) every turn. For an update without these preferences, choose **Pause & save** first and use `--install` alone. Close the previous dashboard tab after a restart. The launcher gets a fresh local ticket. Refreshing an old tab cannot renew it.
 
-The installer and controller report 1.5. The pilot files are unchanged from 1.3.3. A verified selection can continue from its current stage. The controller’s compiler version probe changes the environment fingerprint for future retry comparisons.
+The installer and controller report 1.6. The two auditors and instruction checks change the pilot ID. All previous selections stay historical until archived. The release test cannot replace the ledger-backed builds.
 
 In Run history, Turn history, Build details and Evidence, click or tap the background, use the red × at top right or press Escape to close. You can select text and scroll without closing the window.
 
@@ -29,13 +30,19 @@ This is an update for an existing owner deployment. A clone alone lacks the orig
 
 On a 1.2 upgrade the installer checks the latest blocked native receipt locally. If the stored log matches its digest, it reports whether the candidate stopped on the math instruction audit after three visibility warnings. It never prints the log body. Missing or changed evidence leaves the diagnosis unverified. This check does not add a ledger entry.
 
-A previously selected 1.3, 1.3.1 or 1.3.2 build used the same old recipe. If **Set aside #N** appears, inspect the named row and confirm only if you intend to archive that selection. A conflicting or incomplete record needs inspection. Keep the old evidence. The installer never retires a result or starts a paid turn.
+Select **Latest handoff**, **4 turns**, then **Start turns** for the new pilot. If **Set aside #N** appears, check the row and confirm to retain the old selection without current credit. Then choose **Start turns** again. The installer cannot archive an owner selection. A conflicting or incomplete record still needs inspection.
 
-For a fresh baseline, resume and select **Latest handoff**, **1 turn**, **Start turns**. Changed pilot inputs do not need **Retry once**. Look for **Native diagnostic** with three compiled and linked helpers. Confirm both trials of the reference, candidate and corrected builds before moving on. Qualification is separate.
+A clean batch builds the native baseline, adds `crc16` and `crc7_be`, then reviews the result. The batch may stop earlier. Qualification remains separate. A prior Euler failure retains zero credit. This release leaves that investigation open.
+
+## Independent object checks
+
+The production builder compiles the standard-library-only Rust reader under `/work` before any kernel work. It records the source, binary, compiler-output hashes and compile time. The two readers independently reconstruct the export set, undefined names, object digest, symbol sizes, relocations and linked bytes. Python still checks archive membership, probe calls and instructions. Every code section must be fully covered by disassembly and each return thunk must occupy the displacement of a direct jump. The fixed list is never expanded from an object being evaluated.
+
+Each object has a `.kbuild.json` record and paired `.audit.json` and `.objcheck.json` records. A disagreement names its object and field. Both decisions are retained in the arm directory and emitted together in the retained failure log before the disposable files disappear. The controller checks exact record fields and types, compares each decision to the arm’s records, and binds both trials and the compiler receipt into the selected result. At stage 5 each trial covers four candidate and one corrected prelink object, followed by one reference and four objects per Rust arm. The two trials cover 28 comparisons in total.
 
 ## What each turn receives
 
-The two clients have one model call per turn and no file tools. Use the filenames in `cycle.handoff_files` for the next question. The `P` entries include the pilot source, `audit.py`, the flag gate, BBP and the prelink and build checks from `forge_build.py`. They stay available across success and failure. A file ID can move. The ranked `F` excerpts can change every turn.
+The two clients have one model call per turn and no file tools. Use the filenames in `cycle.handoff_files` for the next question. The `P` entries include the pilot source, `audit.py`, the flag gate, BBP and the prelink and build checks from `forge_build.py`. The Rust reader is represented by its exact relocation excerpt and the full file hash. The pilot excerpts stay available across success and failure. A file ID can move. The ranked `F` excerpts can change every turn.
 
 A turn reads [AGENTS.md](src/AGENTS.md) in full on every call. The installer ships the rules. No owner setup is needed. To replace them for automatic turns, put a private, owner-controlled UTF-8 file of at most 8,192 bytes here.
 

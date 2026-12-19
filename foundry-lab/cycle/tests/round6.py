@@ -23,6 +23,9 @@ def build_fixture(folder,stage):
     flags=['-Coverflow-checks=y','--remap-path-prefix=/home/private/linux=linux']
     cfg=kit.sha(out/'new.config')
     def h(x):return digest(x.encode())
+    compiler=dict(source_sha256=kit.sha(kit.PILOT/'foundry_objcheck.rs'),binary_sha256=h('reader'),
+                  rustc_sha256=kit.sha(out/'rustc.txt'),compile_ms=1234)
+    (out/'objcheck-compiler.json').write_text(pack(compiler))
     manifest=dict(stage=stage,trials=2,promotion='HOLD',arms={})
     for trial in ('1','2'):
         for arm in (*kit.ARMS,'check-candidate','check-corrected'):
@@ -39,16 +42,20 @@ def build_fixture(folder,stage):
                 token=key+obj
                 (d/(obj+'.o')).write_text(token)
                 (d/('.'+obj+'.o.cmd')).write_text('secret command')
-                rec=dict(object_sha256=h(token),config_sha256=cfg,KBUILD_RUSTFLAGS=flags,
+                rec=dict(version=2,files={".config":cfg},compiler="rustc",rust_flags=flags,object_sha256=h(token),config_sha256=cfg,KBUILD_RUSTFLAGS=flags,
                          cmd_sha256=h('secret command'),argv=flags,rustc=rust,compiler_sha256=h('compiler'))
                 (d/(obj+'.o.kbuild.json')).write_text(pack(rec))
                 (d/(obj+'.reloc')).write_text('private raw input')
+                (d/(obj+'.dis')).write_text('disassembly fixture')
                 for name in funcs:
                     rel=[[60,'R_X86_64_PLT32','__x86_return_thunk-0x4']]
                     if name=='int_sqrt':rel.insert(0,[12,'R_X86_64_32S','.rodata+0x8'])
                     item=dict(name=name,size=64,original_sha256=h(token+name),relocations=rel)
-                    if not pre:item['linked_sha256']=h(token+name+'linked')
+                    if not pre:item.update(linked_sha256=h(token+name+'linked'),address='0xffffffff81000000')
                     items.append(item)
+                pair=dict(exports=sorted(funcs),undefined=['__x86_return_thunk'],
+                          functions=items[-len(funcs):],object_sha256=h(token))
+                for ext in ('.o.audit.json','.o.objcheck.json'):(d/(obj+ext)).write_text(pack(pair))
             common=dict(arm=arm,config=cfg,flags=flags)
             if pre:
                 (d/'objects.json').write_text(pack(dict(common,objects=items)))
@@ -72,8 +79,8 @@ def run(tmp,rejects):
     import cycle, retry_guard, handoff, reconcile, turn_packet as tp, turn_evidence as te, forge_build as kit
     assert Path.home()==tmp and tmp.name.startswith('cycle-offline-')
     lab=Path(__file__).resolve().parents[2]
-    assert kit.version()==te.RECIPE_133
-    for evidence,pin in ((te.RELEASE_13,reconcile.RECIPE_13),(te.RELEASE_133,kit.version())):
+    assert kit.version()==te.RECIPE_16 and kit.version() not in reconcile.OLD_RECIPES and reconcile.RECIPE_133==te.RECIPE_133
+    for evidence,pin in ((te.RELEASE_13,reconcile.RECIPE_13),(te.RELEASE_133,te.RECIPE_133)):
         f=lab/evidence['file']
         assert kit.sha(f)==evidence['sha256'] and kit.read(f)['pilot']==pin
     native=kit.read(lab/te.RELEASE_133['file'])
@@ -134,6 +141,7 @@ def run(tmp,rejects):
         names={v['file']:v for v in sent['files'].values()}
         assert set(sent['cycle']['handoff_files'])=={k for k in names if k.startswith('cycle/')}
         audit=names['cycle/audit.py']
+        assert names['cycle/foundry_objcheck.rs']['sha256']==kit.sha(kit.PILOT/'foundry_objcheck.rs')
         assert not audit['truncated'] and audit['sha256']==kit.sha(kit.PILOT/'audit.py')
         source=names['cycle/forge_build.py']
         assert source['truncated'] and source['sha256']==kit.sha(kit.BASE/'src/forge_build.py')
@@ -201,6 +209,8 @@ def run(tmp,rejects):
                 assert summary['ledger']==n-1 and not summary['context_only']
                 proof=json.loads(summary['excerpts'][0]['text'])
                 assert sent['selected_evidence']['sha256']==summary['sha256']
+                assert proof['object_checks_sha256']==sent['build']['objcheck']
+                assert 'Python and Rust agreed' in ' '.join(proof['checks_passed'])
                 assert 'byte-identical' in ' '.join(proof['checks_passed'])
                 for trial in ('1','2'):
                     for arm in ('candidate','corrected'):

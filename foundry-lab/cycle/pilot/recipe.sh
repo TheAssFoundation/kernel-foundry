@@ -10,14 +10,15 @@ case $stage in 3|4|5) ;; *) exit 1;; esac
 case $mode in objects|full) ;; *) exit 1;; esac
 t=$PWD/linux-7.3.8
 test -d "$t" && test -d out && test ! -e b
-echo "Running C and Rust differential controls"
-bash "$pilot"/check.sh "$pilot" "$t" | tee out/control.log
 for tool in rustc bindgen clang gcc python3 make bc bison flex perl ld ar objdump objcopy nm readelf openssl; do
     command -v "$tool" >/dev/null || { echo "Required tool missing $tool"; exit 4; }
 done
 rustc -vV > out/rustc.txt
 bindgen --version > out/bindgen.txt
 gcc --version > out/gcc.txt
+python3 -I -B "$pilot/audit.py" --compile-reader
+echo "Running C and Rust differential controls"
+bash "$pilot"/check.sh "$pilot" "$t" | tee out/control.log
 bash "$pilot"/overlay.sh "$t" "$PWD/out"
 cp "$pilot"/crc_probe.h "$t/lib/math/"
 # Kbuild supplies no_std itself. Keep the userspace originals unchanged.

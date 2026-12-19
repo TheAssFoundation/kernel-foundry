@@ -30,11 +30,11 @@ def check_candidate(archive):
     with zipfile.ZipFile(archive) as z:
         check(z.testzip() is None, "installer ZIP integrity")
         variants = json.loads(z.read("manifest.json"))
-        check(len(variants) == 1024, "upgrade paths")
+        check(len(variants) == 2048, "upgrade paths")
         checked = set()
         origins = ("", "-cycle1", "-cycle11", "-cycle11-v1", "-cycle12", "-cycle12-v1",
                    "-cycle12-v11", "-cycle12-v11-v1")
-        for release in ("13", "131", "132", "133", "14"):
+        for release in ("13", "131", "132", "133", "14", "15"):
             origins += tuple("-cycle"+release+s for s in origins)
         pages = []
         for label in ("before-original", "before-staged", "after-original", "after-staged"):
@@ -53,18 +53,20 @@ def check_candidate(archive):
                       "upgrade " + label + suffix)
                 delta = {k for k in a["new"] if a["new"][k] != prev["new"][k]}
                 check(delta == ({"src/cycle-origin.json"} if suffix else set()), "selection " + label + suffix)
-                if suffix.startswith(("-cycle13","-cycle14")):
+                if suffix.startswith(("-cycle13","-cycle14","-cycle15")):
                     before, after = prev["base"], prev["new"]
-                    expected = {"src/cycle.py","src/turn_packet.py","src/forge_build.py","src/controller.py",
-                                "src/retry_guard.py","assets/index.html","src/cycle-origin.json"}
-                    additions = {"src/guest_recovery.py"}
-                    if suffix.startswith("-cycle14"):
-                        expected.add("src/turn_evidence.py")
-                    else:
-                        expected.add("src/reconcile.py")
+                    expected = {"src/cycle.py","src/forge_build.py","src/reconcile.py","src/cycle-origin.json",
+                                "src/cycle-files.json","src/cycle_pilot/recipe.sh","src/cycle_pilot/audit.py"}
+                    additions = {"src/receipt_types.py","src/cycle_pilot/foundry_objcheck.rs"}
+                    if not suffix.startswith("-cycle15"):
+                        expected.update({"src/turn_packet.py","src/controller.py","src/retry_guard.py","assets/index.html"})
+                        additions.add("src/guest_recovery.py")
+                    if suffix.startswith("-cycle13"):
                         additions.update({"src/turn_evidence.py","src/AGENTS.md"})
                         if not suffix.startswith("-cycle133"):
-                            expected.update({"src/cycle_pilot/build_log.py","src/cycle_pilot/corrected.rs","src/cycle-files.json"})
+                            expected.update({"src/cycle_pilot/build_log.py","src/cycle_pilot/corrected.rs"})
+                    else:
+                        expected.add("src/turn_evidence.py")
                     check(after.keys()-before.keys()==additions and
                           not before.keys()-after.keys() and {k for k in before if before[k]!=after[k]}==expected,
                           "controller and pilot upgrade " + label + suffix)
@@ -73,12 +75,12 @@ def check_candidate(archive):
                         if digest not in checked:
                             check(hashlib.sha256(z.read("files/"+digest)).hexdigest() == digest, part+" "+path)
                             checked.add(digest)
-        check(len({v["new"]["src/cycle-origin.json"] for v in variants.values()}) == 256,
+        check(len({v["new"]["src/cycle-origin.json"] for v in variants.values()}) == 512,
               "unambiguous rollback history")
     stage = ROOT/'cycle/stage/after/staged'
     snapshot = ROOT/'current'
     files = [p for p in snapshot.rglob('*') if p.is_file() and '__pycache__' not in p.parts]
-    check(len(files) == 17, "review snapshot size")
+    check(len(files) == 18, "review snapshot size")
     for p in files:
         rel = p.relative_to(snapshot)
         ref = (ROOT/'lab-maint/after' if p.name in ('kft738_exchange.py','turn_worker.py') else stage) / rel
@@ -94,6 +96,10 @@ def check_candidate(archive):
     host_tools = (os.environ.get("RUSTC", "rustc"), "gcc", "nm", "objdump")
     if all(shutil.which(tool) for tool in host_tools):
         subprocess.run([sys.executable, "-B", "cycle/tests/exports.py"], cwd=ROOT, check=True)
+        if shutil.which("ld"):
+            subprocess.run([sys.executable, "-B", "cycle/tests/objcheck.py"], cwd=ROOT, check=True)
+        else:
+            print("Host ELF regression skipped because ld is absent. Builder agreement remains mandatory.")
     else:
         print("Host Rust export checks skipped because host tools are missing. Kernel checks remain mandatory.")
 

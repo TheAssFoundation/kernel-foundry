@@ -1,3 +1,40 @@
+Foundry Cycle 1.6 · 19 December 2026 · promotion HOLD
+
+Parent 12f260f7346cd7d2e8c3aaa876232813cd9b52aa.
+Pilot 563c7183010cd2b094e1eb675629b09c60f97c77344fc2dc90b75fc60d59be90.
+The five helper bodies are unchanged. The pilot includes a new reader and changed audit and recipe.
+Independent prototype source SHA-256 870f6a314d24f0e8533e95155fe845f06214075e0331c6d9392bd29e5a752e8e.
+Shipped reader source SHA-256 11a4e47673a8901712c56331182a31a8c05f8a1d04110248e8112b1aeefd67fb.
+Host measurement with rustc 1.100.1 (20ddd0171 2026-11-25), optimized, overflow checks on, warnings denied, compiled in 1356 ms during the packaging rehearsal. GNU binutils 2.44. Production builder timing is measured separately by the owner release test.
+
+Disagreement reproduced on 1.5
+- GNU symbol row "0000000000000000 g     F .text<TAB>0000000000000005 .hidden f".
+- Python refused with KeyError '0000000000000005'.
+- Rust accepted {"name":"f","original_sha256":"e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449","relocations":[[1,"R_X86_64_PLT32","__x86_return_thunk-0x0000000000000004"]],"size":5}.
+- In 1.6 the section field ends at the tab. Both readers accepted this function and produced identical records. No unresolved reader disagreements in the measured corpus.
+
+Independent checks
+- Five host-compiled pilot objects produced nine matching prelink function records. Eight object comparisons against small linked images agreed. Both refused the swapped math image. Of the 16 assembly cases in Appendix C, both accepted the same four and refused the same twelve. Hidden visibility was an additional case.
+- All 19 unsupported instruction fixtures were rejected. Extra tests covered (bad), an unsupported prefix, missing and malformed disassembly, cs jmp and a return-thunk relocation placed in a non-jump. Seven missing, changed or disagreeing reader cases held with both decisions preserved.
+- The reader rejected 367 truncated copies. Of 4,000 seeded byte changes it refused 1,949 and parsed 2,051. No crashes. Parsing a modified ELF does not grant approval.
+- Each math arm agreed with pinned Linux C and an independent oracle on 59,923,138 square roots and 6,195,371 powers.
+- Both readers also agreed on four functions and 15 relocations against a historical KF6 vmlinux, SHA-256 3c63baf2b6bce32222e0d8c840ee361ea2b215c64b5e2009334a4604bc6961a8. Paired record hashes were 11989435c90a524a827abc65dce5782c2b44612ec1eec8914d6742076ffe9029 for math and e9ea925e7888431f6c22d67aa893bbf3efe02adc0d63e833e244b83ecfa3c46b for BBP. That older recipe copied prebuilt objects. The new instruction gate separately refused prefixed nopw padding at math offset 0x22 and movq at BBP offset 0x1f7. No list expansion or native credit.
+
+Instruction inventory
+- The starting list below is from the reviewed rustc 1.97.0 Appendix D sample (572 instructions, 43 mnemonics, 11 cs jmp). No additional mnemonic was admitted by hand.
+  adc add and cmovae cmovb cmove cmovs cmp cmpl dec div imul inc ja jae jb jbe je jmp jne jo lea mov movabs movb movl movzbl movzwl mul neg nop or pop push sar setae setb seto shl shr sub test xor
+- The five fresh host objects covered 565 instructions and 41 mnemonics. They omitted jae and jbe and had no cs prefix. The cs jmp form passed a separate assembly test. The actual native inventory comes from the release run, never from automatic learning.
+
+Receipt and update tests
+- Checked 28 mandatory object pairs in a simulated stage 5 layout. Removing any one Rust record failed verification. Checked missing, extra and mistyped fields, wrong nested records, altered hashes and disagreement across readers. Replayed the tar export through the production supervisor with a fixture command, three small linked images, the real host objects and simulated Kbuild metadata. Rechecked ten disassembly scopes across two trials.
+- The release command fixture checked the networkless root, lock, pause, Unreal, promotion, disagreement recovery and separation of the private report from MCP status. Fixture tests grant no native or guest credit.
+- Matched the frozen 1.5 manifest 9247de13e34c7031e19ff5729f843c1e9750a19fd6e0052b710fcecf08f74140. All 2,048 starting layouts and their installed counterparts matched on disk. All 34 initial integration cases and 14 targeted reruns passed across the two Exchange editions. Both open-lab rehearsals passed simulated service restart, rollback on injected failure, and preservation of owner edits. Four dashboard variants passed mouse and touch checks.
+
+Still required on the owner toolchain
+- Run bash cycle/upgrade.sh on an open, idle lab. Its isolated test calls bash cycle/tests/kbuild.sh auto full 5 before installation. It records compiler output identity, reader compile time, instruction inventory, both power comparisons per trial, and the object counts per arm. The Linux 7.3.8 archive pin was checked. The fresh full build is pending.
+- Trial 1 reference pending, candidate pending, corrected pending. Trial 2 reference pending, candidate pending, corrected pending. Expected counts per trial are 4 + 1 prelink and 1 + 4 + 4 linked.
+- A scratch pass permits installation only. The owner still needs a fresh ledger-backed selection before qualification. No KVM, timing, endurance, release or promotion credit. Euler tracing is deferred.
+
 Foundry Cycle 1.5 · 19 December 2026 · promotion HOLD
 
 Parent 9d62a2fbe2f2bc98182ece77fbf9fd1ddbd2878d. Pilot a1ee678f40ac7a28e02fbfb27c87c5f32138be96fd21f6ff7331708fb8e7f8f9 is unchanged. The controller's build command now collects compiler versions. Retry fingerprints include that controller change.

@@ -5,6 +5,7 @@ import forge_build as kit
 from turn_packet import PRIVATE, digest, need
 
 # The packaging gate checks these against the published, independent evidence.
+RECIPE_16 = '563c7183010cd2b094e1eb675629b09c60f97c77344fc2dc90b75fc60d59be90'
 RECIPE_133 = 'a1ee678f40ac7a28e02fbfb27c87c5f32138be96fd21f6ff7331708fb8e7f8f9'
 RELEASE_13 = dict(file='research/7.3.8/cycle-1.3.json',
                   sha256='ba4575d57f4c5592a8b513ac93e5885de9da4e7de70bcf2d72d189aef368232c')
@@ -37,8 +38,7 @@ def release_note(row, old, pilot, incident):
                 log_status=incident['log_status'], evidence=[],
                 reason='The maintainer changed the pilot since this stop. Verify the new inputs. '
                        'No matching release diagnosis is available for this failure.')
-    if pilot != RECIPE_133:
-        return note
+    if pilot!=RECIPE_16:return note
     reasons = []
     if previous == RECIPE_12:
         if old['action']=='native' and incident.get('native_stop'):
@@ -55,7 +55,10 @@ def release_note(row, old, pilot, incident):
         reasons.append('1.3.3 aligned corrected int_pow and int_sqrt with edit rules and improved build '
                        'diagnostics. Independent stage 3 trials passed. No owner boot or promotion credit.')
         note['reason']=' '.join(reasons)
-    note['evidence'].append(RELEASE_133)
+    if previous in (RECIPE_12,RECIPE_13,RECIPE_133):
+        note['evidence'].append(RELEASE_133)
+        note['reason']=' '.join(reasons+['Cycle 1.6 requires both Python and Rust object records and a strict instruction audit. Rebuild all three stages. Older results have no current credit.'])
+        note['reader_sha256']=kit.sha(kit.PILOT/'foundry_objcheck.rs')
     return note
 
 
@@ -141,7 +144,9 @@ def summary(out,result):
               compiler_versions=versions,version_file_sha256=version_hashes,
               scope='Selected diagnostic build only. No boot or qualification credit.',
               build_log_bytes=len(console),
+              object_checks_sha256=result['objcheck'],reader=result['reader'],
               checks_passed=[
+                  'Python and Rust agreed on exports, undefined names, object hashes and functions before and after linking. The Python instruction check passed.',
                   'The saved build console matches its digest and passed the pilot diagnostic filter.',
                   'Both trials agree on linked records and Rust input bytes for each arm.',
                   'All arms share config, probe and KBUILD_RUSTFLAGS. Overflow checks are on.',

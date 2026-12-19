@@ -4,7 +4,13 @@
 
 Cycle connects a research question to a bounded implementation, a build check and a recorded outcome. Codex and Claude alternate. The owner can pause the lab or stop after a turn. The dashboard records whether Unreal triggered a pause. A paused controller takes MCP offline intentionally.
 
-## Cycle 1.5
+## Cycle 1.6
+
+[Run the release check and upgrade](cycle/README.md) with `bash cycle/upgrade.sh` from this directory while Foundry is open and idle. The command checks the existing service and rehearses stage 5 in a private, networkless build area before installing. A failure stops the update. It starts no model or guest. The release test can also run on its own after `verify.py` with `bash cycle/tests/kbuild.sh auto full 5`.
+
+[Python](cycle/pilot/audit.py) and an [independent Rust reader](cycle/pilot/foundry_objcheck.rs) must agree on each prelink object and its linked functions. Each emitted instruction must pass the explicit x86-64 instruction list. [The controller](cycle/src/receipt_types.py) checks the structure of saved evidence before selecting a build. This changes the pilot. Preserve prior results, then rebuild the baseline and both CRC stages. See [what has been measured](cycle/test-report.txt). No helper body or qualification rule changed.
+
+## Cycle 1.5 history
 
 A saved failure no longer occupies the guest queue indefinitely. The [worker](cycle/src/guest_recovery.py) checks the journal and saved recording before allowing one fresh boot for a missing Euler result. Failed attempts remain uncredited and inspectable. The controller can continue independent implementation work while qualification stays open.
 
@@ -61,13 +67,15 @@ cd foundry-lab
 python3 -B verify.py
 ```
 
-Both `verify.py` and a direct run of `cycle/pack.py` assemble a temporary installer, check the published snapshot, archive census, baseline configuration, TRACTOR inventory and 1,024 upgrade paths, then run the four dashboard variants and offline controller regressions. Only a passing candidate replaces `Foundry-Cycle.zip`. Stop on failure. An existing ZIP will still contain the previous version. The public tests use local fixtures and leave the live lab alone.
+Both `verify.py` and a direct run of `cycle/pack.py` assemble a temporary installer, check the published snapshot, archive census, baseline configuration, TRACTOR inventory and 2,048 upgrade paths, then run the four dashboard variants and offline controller regressions. Only a passing candidate replaces `Foundry-Cycle.zip`. Stop on failure. An existing ZIP will still contain the previous version. The public tests use local fixtures and leave the live lab alone.
 
 For release testing, install the Python Playwright package and set `FOUNDRY_TEST_CHROMIUM` to the path of a Chromium executable before running the same command. This adds [real mouse and touch checks](cycle/tests/popups.py) to the mandatory [dashboard checks](cycle/tests/panel.js). All browser requests use fixtures.
 
 When rustc, gcc, nm and objdump are available the build also runs `cycle/tests/exports.py`. This checks host objects at size optimization and compares BBP output with an independent formula. For a pinned source tree, `bash cycle/tests/sqrt.sh /path/to/linux-7.3.8` checks both Rust arms against Linux C and the mathematical floor bound. `bash cycle/tests/power.sh /path/to/linux-7.3.8` compares both power implementations against Linux C and an independent left-to-right calculation modulo 2⁶⁴.
 
-For the actual kernel target, use `bash cycle/tests/kbuild.sh /path/to/linux-7.3.8.tar.xz`. This maintainer test extracts the verified source into a temporary directory, builds the target and core with Kbuild and audits the five objects. It runs the power comparison on both Kbuild math objects. Append `full` to build and compare all three images twice. It requires the matching development tools, a non-root user and 4 GiB free in TMPDIR. JOBS defaults to 2 and accepts 1 through 4. It cleans up its scratch tree on exit. The lab controller always runs the full recipe in its isolated builder.
+With GNU ld present, [object checks](cycle/tests/objcheck.py) also compare both readers on the five host objects and small linked fixtures, then exercise the receipt pipeline. These tests have no native or boot credit.
+
+For a standalone host test outside the installed lab, use `bash cycle/tests/kbuild.sh /path/to/linux-7.3.8.tar.xz`. This maintainer test extracts the verified source into a temporary directory, builds the target and core with Kbuild and audits the five objects. It runs the power comparison on both Kbuild math objects. Append `full` to build and compare all three images twice. It requires the matching development tools, a non-root user and 4 GiB free in TMPDIR. JOBS defaults to 2 and accepts 1 through 4. It cleans up its scratch tree on exit. The lab controller always runs the full recipe in its isolated builder.
 
 To repeat just the power test on trusted x86-64 Kbuild artifacts, pass the directory containing `check-candidate` and `check-corrected` as the second argument to `power.sh`. A third argument can name the matching reference `lib/math/int_pow.o`. The harness renames the C symbol in a temporary copy, checks that its machine code is unchanged and supplies the kernel return thunk only in the userspace test. Without the third argument it compiles the pinned Linux C body on the host. The comparison executes host code and gives no boot or timing credit.
 

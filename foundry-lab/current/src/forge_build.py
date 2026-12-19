@@ -3,6 +3,7 @@ from host import STORE,BASE,HOME,PROJECT,GUARD,demand,atomic,sha,cpulist,admissi
 from pathlib import Path
 import hashlib,json,os,re,shutil,stat,subprocess,tarfile,time,tempfile,traceback,signal
 import runner
+import receipt_types as types
 from journal import stamp
 PILOT=BASE/'src/cycle_pilot'
 WORK=STORE/'cycle'
@@ -135,13 +136,50 @@ def unpack(path,out):
                 shutil.copyfileobj(f,w)
             demand(dest.stat().st_size==member.size,'Truncated artifact')
             dest.chmod(0o400)
-def verify_prelink(out,ref,stage):
+def evidence(path,schema):
+    return types.read(checked(path,4000000),schema)
+
+def object_pair(folder,obj,records,linked,proofs):
+    rec=evidence(folder/(obj+'.kbuild.json'),types.KBUILD)
+    scope='/'.join((folder.parent.name,folder.name,obj))
+    names={'foundry_math.o':HELPERS[:3], 'foundry_bbp.o':['kf_bbp'],
+           'foundry_crc16.o':['crc16'],'foundry_crc7_be.o':['crc7_be']}[obj]
+    funcs=[f for f in records if f['name'] in names]
+    demand([x['name'] for x in funcs]==names,'Wrong function scope '+scope)
+    for f in funcs:
+        used=set()
+        thunk=False
+        for i,kind,label in f['relocations']:
+            field=set(range(i,i+4))
+            demand(i<=f['size']-4 and not used.intersection(field),scope+' relocation bounds')
+            used.update(field)
+            if kind=='R_X86_64_PLT32' and re.fullmatch(r'__x86_return_thunk-0x0*4',label):
+                thunk=True
+            else:
+                demand(kind=='R_X86_64_32S' and label.startswith('.rodata'),scope+' relocation target')
+        demand(thunk,scope+' missing return thunk')
+    expected=dict(functions=funcs,object_sha256=rec['object_sha256'],exports=sorted(names),
+                  undefined=['__x86_return_thunk'])
+    for suffix in ('.audit.json','.objcheck.json'):
+        path=folder/(obj+suffix)
+        types.agree(evidence(path,types.pair(linked)),expected,path.name)
+    demand(sha(checked(folder/obj))==rec['object_sha256'] and
+           sha(checked(folder/('.'+obj+'.cmd')))==rec['cmd_sha256'] and
+           [x for x in rec['argv'] if 'overflow-checks' in x.replace('_','-')]==['-Coverflow-checks=y'],
+           'Invalid Kbuild receipt '+scope)
+    for fn in (obj+'.kbuild.json',obj+'.audit.json',obj+'.objcheck.json',obj[:-2]+'.reloc',obj[:-2]+'.dis'):
+        path=checked(folder/fn,4000000)
+        demand(path.stat().st_size,'Empty build receipt '+fn)
+        proofs[scope+":"+fn]=sha(path)
+    return rec
+
+def verify_prelink(out,ref,stage,receipts):
     """Bind both prelink checks to the actual Kbuild objects and retained diagnostics."""
     proofs={}
     for trial in ('1','2'):
         for arm in ('candidate','corrected'):
             d=out/trial/('check-'+arm)
-            meta=read(d/'objects.json')
+            meta=evidence(d/'objects.json',types.PRELINK)
             names=['int_pow','int_sqrt','num_digits']
             objects=['foundry_math']
             if arm=='candidate':
@@ -151,17 +189,20 @@ def verify_prelink(out,ref,stage):
                    and [v['name'] for v in meta['objects']]==names,'Prelink scope or flags changed')
             for name in objects:
                 obj=name+'.o'
-                rec=read(d/(obj+'.kbuild.json'))
-                demand(rec['object_sha256']==sha(checked(d/obj)) and rec['config_sha256']==ref['config']
-                       and rec['KBUILD_RUSTFLAGS']==ref['flags'] and rec['cmd_sha256']==sha(checked(d/('.'+obj+'.cmd'))),
-                       'Prelink object or command changed')
+                rec=object_pair(d,obj,meta['objects'],False,receipts)
+                demand(rec['config_sha256']==ref['config'] and rec['KBUILD_RUSTFLAGS']==ref['flags'],
+                       'Prelink configuration changed')
                 if name in ('foundry_math','foundry_bbp') or name.removeprefix('foundry_') in HELPERS[:stage]:
                     demand(sha(checked(out/trial/arm/obj))==rec['object_sha256'],'Prelink and linked input differ '+obj)
             proofs[trial+'/'+arm]=[sha(checked(d/name)) for name in ('objects.json','kbuild.log.gz')]
     return hashval(proofs)
 
 def verify_build(out,stage):
-    manifest=read(out/'manifest.json')
+    manifest=evidence(out/'manifest.json',types.MANIFEST)
+    compiler=evidence(out/'objcheck-compiler.json',types.COMPILER)
+    demand(compiler['source_sha256']==sha(checked(PILOT/'foundry_objcheck.rs')) and
+           compiler['rustc_sha256']==sha(checked(out/'rustc.txt',65536)), 'Reader compiler or source changed')
+    receipts={'compiler':sha(out/'objcheck-compiler.json')}
     demand(manifest['trials']==2 and manifest['stage']==stage and stage in (3,4,5) and manifest['promotion']=='HOLD','Invalid build result')
     control=checked(out/'control.log').read_text().splitlines()
     demand(control==[f'PASS width={i} math=65536 crc16_single=16777216 crc7_single=65536 buffers=65536' for i in (2,11)],'Control test receipt missing')
@@ -174,7 +215,10 @@ def verify_build(out,stage):
     for arm in ARMS:
         doc=manifest['arms'][arm]
         a,b=[out/n/arm for n in ('1','2')]
-        demand(doc==read(a/'linked.json')==read(b/'linked.json') and doc['arm']==arm,'Build disagreement')
+        for d in (a,b):
+            types.agree(evidence(d/'linked.json',types.ARM),doc,arm+'/linked.json')
+            receipts[d.parent.name+'/'+arm+'/linked.json']=sha(d/'linked.json')
+        demand(doc['arm']==arm,'Wrong linked arm')
         demand(doc['flags']==ref['flags'] and doc['flags'] and doc['probe']==ref['probe'] and doc['config']==sha(cfg),'Build pair mismatch')
         demand(doc['image']==sha(checked(a/'image.bzImage')) and doc['vmlinux']==sha(checked(a/'vmlinux')),'Image drift')
         names=HELPERS[:stage] if arm!='reference' else []
@@ -184,17 +228,15 @@ def verify_build(out,stage):
         for name in ['foundry_bbp']+(['foundry_math'] if names else [])+['foundry_'+k for k in names[3:]]:
             for d in (a,b):
                 obj=name+'.o'
-                receipt=read(d/(obj+'.kbuild.json'))
-                demand(receipt['object_sha256']==sha(checked(d/obj))==sha(a/obj) and receipt['config_sha256']==sha(cfg)
-                       and receipt['KBUILD_RUSTFLAGS']==ref['flags'] and receipt['cmd_sha256']==sha(checked(d/('.'+obj+'.cmd'))),'Invalid Kbuild receipt')
-                demand([x for x in receipt['argv'] if 'overflow-checks' in x.replace('_','-')]==['-Coverflow-checks=y'],
-                       'Invalid overflow checks in rustc command')
-                demand(checked(d/(name+'.reloc')).stat().st_size,'Missing relocation data')
+                receipt=object_pair(d,obj,doc['rust'],True,receipts)
+                demand(receipt['object_sha256']==sha(a/obj) and receipt['config_sha256']==sha(cfg)
+                       and receipt['KBUILD_RUSTFLAGS']==ref['flags'],'Invalid Kbuild receipt')
         images[arm]=doc['image']
     demand(len(set(images.values()))==3,'Some arms are identical')
     c=manifest['arms']['corrected']
     demand(c['members']==sum(c['archives'].values())==len(read(out/'1/corrected/members.json')),'Invalid census')
-    return dict(stage=stage,prelink=verify_prelink(out,ref,stage),config=ref['config'],probe=ref['probe'],images=images,members=c['members'],archives=c['archives'],
+    prelink=verify_prelink(out,ref,stage,receipts)
+    return dict(stage=stage,prelink=prelink,objcheck=hashval(receipts),reader=compiler,config=ref['config'],probe=ref['probe'],images=images,members=c['members'],archives=c['archives'],
                 compiled=c['compiled'],linked=[e['name'] for e in c['rust'] if e['name']!='kf_bbp'],
                 code={k:hashval([[e['name'],e['original_sha256']] for e in manifest['arms'][k]['rust']]) for k in ARMS},
                 flags=hashval(ref['flags']),tests=control,trials=2,manifest=sha(out/'manifest.json'))
@@ -206,6 +248,10 @@ def execute(relay,folder,stage,head):
     src=inputs()
     tag=os.urandom(12).hex()
     cmd=command(folder,folder/'pilot',stage,tag,cap,src,toolchain())
+    return run_build(relay,folder,stage,head,cmd,tag)
+
+def run_build(relay,folder,stage,head,cmd,tag):
+    """Share supervision and verification with the offline release check."""
     atomic(folder/'build-command.json',encode(dict(argv=cmd,at=stamp(),source=PIN,version=version())))
     marker=STORE/'logs'/(tag+'.live')
     tar=folder/'result.tar'
