@@ -214,7 +214,7 @@ class Lab:
             j=self.book.get(args['job']) if args.get('job') else None
             verdict=None
             if op=='review':
-                demand(j and j['state'] in ('blocked','complete'),'Review a finished or blocked job')
+                demand(j and j['state'] in ('blocked','failed','complete'),'Review a finished or blocked job')
                 demand(j['actor']!=actor,'Request a different reviewer')
                 verdict=args['verdict'];demand(verdict in ('agree','dispute','inconclusive'),'Verdict')
             h=self.book.event(actor,op.title(),text,j,verdict=verdict,adapter='KFT-738 exchange 2.0.0')
@@ -245,9 +245,17 @@ class Lab:
                 if self.phase!='open' or self.stop.is_set() or GUARD.exists():continue
                 if not self.relay.quiet.is_set():continue
                 jobs=self.book.jobs(True)
-                if not jobs or jobs[0]['state']!='queued':continue
+                if not jobs:continue
                 if self.pending:self.pause('Confirm container cleanup');continue
                 if now()-self.heartbeat>6:self.pause('Monitor delayed');continue
+                if jobs[0]['state']=='blocked':
+                    import guest_recovery
+                    try:guest_recovery.recover(self,jobs[0])
+                    except Exception as e:
+                        self.book.event('lab','Queue recovery stopped',refuse(e))
+                        self.pause('Cannot verify failed guest evidence: '+refuse(e))
+                    continue
+                if jobs[0]['state']!='queued':continue
                 j=jobs[0];index=len(j['done']);slot=j['plan'][index]
                 if unreal():self.pause('Unreal detected');continue
                 tag=secrets.token_hex(12)

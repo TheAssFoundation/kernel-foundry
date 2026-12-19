@@ -91,6 +91,7 @@ with tempfile.TemporaryDirectory(prefix='cycle-offline-') as tmp:
     meta=kit.read(marker);meta['helpers'].append('invalid')
     marker.write_text(json.dumps(meta))
     assert 'error' in cycle.public(lab.relay)
+    marker.unlink()
     print('PASS builder limits, 4-slot plan, 8 negative results and qualification receipt tamper checks. Synthetic, zero boot credit.')
 
     import review
@@ -105,3 +106,5 @@ with tempfile.TemporaryDirectory(prefix='cycle-offline-') as tmp:
     round6.run(h,rejects)
     import recovery
     recovery.run(lab,h,rejects)
+    import round7
+    round7.run(lab,h,rejects,installer)

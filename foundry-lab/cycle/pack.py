@@ -13,6 +13,7 @@ def assemble(candidate):
     icon=base64.b64encode((src/'assets/mark.svg').read_bytes()).decode('ascii')
     favicon=f'<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,{icon}">'
     versions={}
+    frozen14={}
     frozen133={}
     frozen132={}
     frozen131={}
@@ -21,7 +22,7 @@ def assemble(candidate):
     frozen13={}
     legacy=D/'legacy'
     def previous(rel,revision='1.1'):
-        for version in ('1.1','1.2','1.3','1.3.3'):
+        for version in ('1.1','1.2','1.3','1.3.3','1.4'):
             saved=legacy/version/(rel+'.txt')
             if version>=revision and saved.exists():
                 return saved.read_bytes()
@@ -75,7 +76,15 @@ def assemble(candidate):
                     if n=='turn_packet' and level=='before':
                         value=value.replace(b'NOTE_LIMIT=4000',b'NOTE_LIMIT=1600').replace(b'RECEIPT_LIMIT=32768',b'RECEIPT_LIMIT=32000')
                     group[k]=value
-            v133=dict(dest)
+            v14=dict(dest)
+            for name in ('cycle','turn_packet','turn_evidence','retry_guard','forge_build'):
+                key='src/'+name+'.py'
+                value=previous(key,'1.4')
+                if name=='turn_packet' and level=='before':
+                    value=value.replace(b'NOTE_LIMIT=4000',b'NOTE_LIMIT=1600').replace(b'RECEIPT_LIMIT=32768',b'RECEIPT_LIMIT=32000')
+                v14[key]=value
+            v133=dict(v14)
+            del v133['src/turn_evidence.py']
             for rel in ('src/cycle.py','src/reconcile.py','src/turn_packet.py'):
                 value=previous(rel,'1.3.3')
                 if rel=='src/turn_packet.py' and level=='before':
@@ -83,6 +92,9 @@ def assemble(candidate):
                 v133[rel]=value
             for rel in ('src/turn_evidence.py','src/AGENTS.md'):
                 dest[rel]=(D/rel).read_bytes()
+            v14['src/AGENTS.md']=dest['src/AGENTS.md']
+            dest['src/guest_recovery.py']=(D/'src/guest_recovery.py').read_bytes()
+            dest['src/controller.py']=i.recovery_controller(dest['src/controller.py'].decode()).encode()
             v13=dict(v133)
             # Dashboard releases through 1.3.2 shared the same controller and pilot.
             for rel in ('src/cycle.py','src/reconcile.py','src/forge_build.py'):
@@ -98,7 +110,8 @@ def assemble(candidate):
             v132=dict(v131)
             v132['assets/index.html']=dest['assets/index.html']
             dest['assets/index.html']=i.tab_status(v132['assets/index.html'].decode()).encode()
-            v133['assets/index.html']=dest['assets/index.html']
+            v14['assets/index.html']=v133['assets/index.html']=dest['assets/index.html']
+            dest['assets/index.html']=i.recovery_page(dest['assets/index.html'].decode()).encode()
             label=level+'-'+style
             def origin_tag(group,source):
                 group['src/cycle-origin.json']=json.dumps({'rollback':source}).encode()
@@ -111,10 +124,15 @@ def assemble(candidate):
                     origin_tag(v133,restore)
                     recent=manifest(v133)
                     frozen133[label+suffix]=dict(base=source,new=recent,same=same)
-                    origin_tag(dest,restore)
-                    versions[label+suffix]=dict(base=source,new=manifest(dest),same=same)
-                    origin_tag(dest,'Cycle 1.3.3 from '+restore)
-                    versions[label+'-cycle133'+suffix]=dict(base=recent,new=manifest(dest),same=same)
+                    for path,prior_files,prior_name in ((suffix,source,restore),
+                            ('-cycle133'+suffix,recent,'Cycle 1.3.3 from '+restore)):
+                        origin_tag(v14,prior_name)
+                        old14=manifest(v14)
+                        frozen14[label+path]=dict(base=prior_files,new=old14,same=same)
+                        origin_tag(dest,prior_name)
+                        versions[label+path]=dict(base=prior_files,new=manifest(dest),same=same)
+                        origin_tag(dest,'Cycle 1.4 from '+prior_name)
+                        versions[label+'-cycle14'+path]=dict(base=old14,new=manifest(dest),same=same)
             for suffix,original,origin in [('-cycle1',old,'Cycle 1'),('',base,'Turns')]:
                 origin_tag(v11,origin)
                 frozen[label+suffix]=dict(base=manifest(original),new=manifest(v11),same=same)
@@ -152,6 +170,8 @@ def assemble(candidate):
         raise ValueError('Cycle 1.3.2 rollback inputs changed')
     if sha(json.dumps(frozen133,indent=2,sort_keys=True).encode())!='45c4d68a752b534b700504a7e19ca2629b17f932ba4593c7de8884cfa50e2bc8':
         raise ValueError('Cycle 1.3.3 rollback inputs changed')
+    if sha(json.dumps(frozen14,indent=2,sort_keys=True).encode())!='b25789fd22f2e37201a03085bde7a39b5b15f9677a8bcf3e870f81ff5eabb753':
+        raise ValueError('Cycle 1.4 rollback inputs changed')
     for f in legacy.rglob('*.txt'):
         data['source/'+f.relative_to(D).as_posix()]=f.read_bytes()
     data['manifest.json']=json.dumps(versions,indent=2,sort_keys=True).encode()

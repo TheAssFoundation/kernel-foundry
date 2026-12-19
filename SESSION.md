@@ -4,7 +4,15 @@
 
 Start with [Foundry Lab](foundry-lab/README.md) and the [test report](foundry-lab/cycle/test-report.txt). The public tree contains no live queue or private ledger. Read the local controller and verify the local ledger before working on an owner deployment. Respect the saved pause, Unreal guard and resource limits. Leave the host kernel alone.
 
-## Cycle 1.4 · next owner run
+## Cycle 1.5 · next owner run
+
+Follow [the operator guide](foundry-lab/cycle/README.md) for the owner setup. A saved failed qualification can stay in place during this update. Keep the four-helper selection if it verifies. The next independent integration in this pilot is `crc7_be`. A previous boot without its Euler value earns no credit. The reported missing marker alone gives no cause.
+
+On an open lab the worker checks the saved failure and its evidence. An eligible missing Euler result gets one fresh qualification boot at the same slot. A second failure leaves the queue and stays in history. Inspect the local serial and the new marker counts if it recurs. In particular, distinguish a missing child exit from a child that exited successfully without a recorded value. Only a full four-boot pass earns qualification credit. Preserve the old serial, receipts and ledger.
+
+The setup option keeps custom automatic rules and adds any missing shipped rules. It requests the eligible research brief on each turn. Each packet still has a size limit. Keep the private testing guide and raw run logs local. Each new row carries the actual rules digest.
+
+## Cycle 1.4 · history
 
 Upgrade while paused using the [operator guide](foundry-lab/cycle/README.md). The 1.3.3 pilot remains pinned to `a1ee678f40ac7a28e02fbfb27c87c5f32138be96fd21f6ff7331708fb8e7f8f9`. Resume from **Latest handoff** with the current verified selection. Only an older pilot or a separate evidence failure needs investigation. Keep promotion on HOLD.
 

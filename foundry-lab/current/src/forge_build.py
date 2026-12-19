@@ -68,6 +68,25 @@ def preflight():
     except (OSError,ValueError,RuntimeError) as exc:
         raise Unavailable(str(exc)) from exc
 
+# Run in the same networkless mount namespace, with the exact PATH used by the
+# builder. The binary stdout channel must remain empty until native.sh exports.
+# On failure the container and its tmpfs disappear, but stderr survives.
+VERSION_PROBE = r"""
+import hashlib,json,os,re,subprocess,sys
+versions={}
+for tool,arg in (('rustc','-vV'),('gcc','--version'),('bindgen','--version')):
+    try:
+        data=subprocess.check_output([tool,arg],stderr=subprocess.DEVNULL,timeout=8)
+        line=data[:1024].partition(b'\n')[0].decode('utf-8','replace')
+        match=re.search(r'(?<![0-9.])\d+\.\d+(?:\.\d+){0,2}(?![0-9.])',line)
+        if match and line.startswith(tool+' '):
+            versions[tool]=[match[0],hashlib.sha256(data).hexdigest()]
+    except (OSError,subprocess.SubprocessError):
+        pass
+print('KF_TOOLCHAIN '+json.dumps(versions,sort_keys=True,separators=(',',':')),file=sys.stderr,flush=True)
+os.execv('/bin/bash',['/bin/bash','/pilot/native.sh',*sys.argv[1:]])
+"""
+
 def command(folder,recipe,stage,tag,caps,source,tc):
     root=folder/'empty-root'
     root.mkdir()
@@ -98,7 +117,7 @@ def command(folder,recipe,stage,tag,caps,source,tc):
         mount(bindgen,'/tools/bindgen')
     mount(recipe,'/pilot','ro,nosuid,nodev,noexec')
     mount(source,'/inputs/linux.tar.xz','ro,nosuid,nodev,noexec')
-    return args+['--rootfs',cmdpath(root),'/bin/bash','/pilot/native.sh',str(stage),str(jobs),str(mem)]
+    return args+['--rootfs',cmdpath(root),'/usr/bin/python3','-I','-B','-c',VERSION_PROBE,str(stage),str(jobs),str(mem)]
 def unpack(path,out):
     out.mkdir()
     total=0

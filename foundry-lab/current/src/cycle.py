@@ -2,7 +2,7 @@
 from pathlib import Path
 import os, re, json, shutil, hashlib, secrets, time, traceback
 from host import BASE,STORE,GUARD,atomic,sha,encode,plan,admission,resources,unreal
-from turn_packet import need,pack,digest,NOTE_LIMIT,RECEIPT_LIMIT
+from turn_packet import need,pack,digest,NOTE_LIMIT,RECEIPT_LIMIT,research_every_turn
 from journal import stamp,compact
 import forge_build as kit
 import handoff,edit_rules,retry_guard,turn_evidence
@@ -15,8 +15,8 @@ MATH=('int_pow','int_sqrt','num_digits')
 CRC=('crc16','crc7_be')
 STEPS={0:'native',3:'crc16',4:'crc7_be',5:'finish'}
 FORMAT='foundry-cycle-1'
-RELEASE='1.4'
-GUIDANCE="""The owner requests research followed by an implementation in the SAME turn.
+RELEASE='1.5'
+GUIDANCE="""A failed qualification has no boot credit. Treat cycle.qualification_failure as context. Continue the next independent implementation step if supported. The owner requests research followed by an implementation in the SAME turn.
 Answer the previous question briefly using actual excerpts. Historical linked equivalence stays open without the exact old image. Prioritize fresh work on the diagnostic branch, independent of the old link investigation. Never spend another turn subdividing an old question. The overlap flag is advisory. Check the actual targets and flag false matches. Treat previous_review and cycle.failure as historical context only. Inspect the current pilot independently before proposing work. Only maintainers can change the pilot recipe, build flags, signatures, exports, BBP or parity candidate.rs. A blocked baseline cannot be fixed by an agent edit. If the staged inputs have changed, compare them against the previous stop before proposing the next recipe.
 Return action, helper and body along with all other required fields. Read cycle.next, current tests and source files prefixed P. Use a source quote from a P file to justify the selected change. Pick a real eligible case (BUILDER, OBJCHECK, IMAGES or another relevant open case). Cite the concrete evidence and explain why the implementation addresses it. Do not claim that a proposed change ran. A separate controller applies and verifies it after your research, inside an isolated build.
 Choose action equal to cycle.next when supported. native means replace the old cp rule with the staged Rust-enabled Kbuild and build three matched arms. crc16 then crc7_be add the displayed implementations one at a time. Each recipe runs C comparisons, native compilation and link checks. Use edit only if cycle.editable_helpers lists the helper. Before a verified native build this list is empty. Only corrected math bodies or integrated CRC step bodies can be edited. The isqrt method is not available. Copy from corrected.rs for math or from the integrated CRC step. Return only the changed Rust body inside the existing function, up to 3000 characters. No comments (// or /* */), signature, enclosing braces or Markdown. Keep explanations in analysis. Use local integers, let, if and allowlisted integer methods. Loops are limited to one for over 0..N with literal N up to 128, or int_pow while exp != 0 ending with the exact statement `exp >>= 1;` and no other mutation of exp. No imports, macros, attributes, unsafe, new functions or external calls. For every non-edit action use empty strings for helper and body. Preserve INT_MIN parity=2 and corrected=11. For a completed pilot with no further justified change select finish and REPORTED, check the last build independently, then stop. For unresolved prerequisites or missing evidence choose hold and BLOCKED or FAILED. Never invent edits to fill a budget. The question must advance the work, not rephrase a previous question. No approval or promotion."""
@@ -118,15 +118,16 @@ def maintainer_note(packet,rows,pilot):
         doc=ledger_receipt(STORE/'KernelFoundryTesting',row)
         if not doc or doc['cycle'].get('status')!='blocked':continue
         old=doc['cycle']
-        if old.get('pilot_sha256',old.get('inputs'))==pilot:return
+        if old.get('pilot_sha256',old.get('inputs'))==pilot:continue
         desc=packet['cycle'].get('failure')
         if not desc or desc['row']!=row['seq']:
             history={'cycle':{}}
             incident(history,row,old)
             desc=history['cycle']['failure']
         note=turn_evidence.release_note(row,old,pilot,desc)
-        if note:packet['cycle']['maintainer_note']=note
-        return
+        if note:
+            packet['cycle']['maintainer_note']=note
+            return
 
 def annotate(packet,rows,info):
     c=read_current()
@@ -150,7 +151,7 @@ def annotate(packet,rows,info):
     for name in ('native.sh','recipe.sh'):
         keys[name]=(kit.PILOT/name).read_text()
     keys['old-config.txt']='\n'.join(l for l in (kit.PILOT/'base.config').read_text().splitlines() if 'RUST' in l or 'CONFIG_CC_OPTIMIZE_' in l)
-    keys['candidate.rs']=(kit.PILOT/'foundry/candidate.rs').read_text()
+    keys['foundry/candidate.rs']=(kit.PILOT/'foundry/candidate.rs').read_text()
     # Always supply the original verifier lines, even across successful steps.
     raw=kit.checked(BASE/'src/forge_build.py',65536).read_bytes()
     verifier=raw.decode('utf-8')
@@ -167,6 +168,11 @@ def annotate(packet,rows,info):
         controls=kit.checked(directory(c['tag'])/'out/control.log',4096).read_text()
         need(controls.splitlines()==current['tests'],'Changed control log during packet preparation')
         keys['control.log']=controls
+    # Only share bounded marker counts from a matching qualification. Never include raw logs.
+    q=last_qualification()
+    if q and q['state']=='failed' and q['build']==(c['id'] if c else packet.get('bundle')):
+        packet['cycle']['qualification_failure']=dict(job=q['job'],completed=q['tests'],
+            diagnosis=q.get('diagnosis',{}),receipt=q['receipt'],context_only=True,promotion='HOLD')
     packet['cycle']['handoff_files']=['cycle/'+name for name in keys]
     for i,(name,txt) in enumerate(keys.items()):
         row=c['row'] if name in ('control.log','new-build.json','build-receipts.json') else 0
@@ -186,7 +192,7 @@ def check_proposal(v,packet,rows,cites):
         need(k in editable_helpers(cycle['build']),'Only an integrated helper can be changed after selecting a verified native build')
         edit(render((read_current() or {}).get('edits',{}))[source(k)],k,body)
     if op!='hold':
-        targets={'native':('old-config.txt','Kbuild','native.sh','recipe.sh','corrected.rs','candidate.rs','bbp.rs','audit.py','foundry_gate.py'),'crc16':('crc16.rs',),'crc7_be':('crc7_be.rs',),
+        targets={'native':('old-config.txt','Kbuild','native.sh','recipe.sh','corrected.rs','foundry/candidate.rs','bbp.rs','audit.py','foundry_gate.py'),'crc16':('crc16.rs',),'crc7_be':('crc7_be.rs',),
                  'finish':('control.log','new-build.json','build-receipts.json'),'edit':(source(k),)}
         need(any(x['file'] in {'cycle/'+name for name in targets[op]} for x in cites),'No source citation for this implementation')
 def enrich(payload,info):
@@ -198,7 +204,7 @@ def enrich(payload,info):
         label+='\nAGENTS.md SHA-256 '+info['agents_sha256']
         versions=info['compiler_versions']
         label+='\nToolchain ('+info['version_source']+')'
-        if versions:label+=' · '+' · '.join(versions[k] for k in ('rustc','gcc','bindgen'))
+        if versions:label+=' · '+' · '.join(versions[k] for k in ('rustc','gcc','bindgen') if k in versions)
     # Bound the composed note for both supported Exchange editions.
     budget=NOTE_LIMIT-10-len(label)
     need(budget>390,'Oversize outcome')
@@ -207,6 +213,7 @@ def enrich(payload,info):
     payload['text']+=' \n'+label
     need((len(payload['receipt'].encode()) if NOTE_LIMIT==1600 else len(payload['receipt']))<=RECEIPT_LIMIT and len(payload['text'])<=NOTE_LIMIT,'Receipt exceeds supported Exchange size')
 def build_hint(kind,action):
+    if kind=='receipt':return 'Controller receipt check failed after linking. Inspect failure.txt. No pilot change required'
     if kind=='unavailable':return 'Start again when resources are ready'
     if action=='native':return 'Native baseline blocked. Only a maintainer can change the pilot before the first build'
     return 'Inspect recipe and log before retrying'
@@ -248,6 +255,7 @@ def implement(relay,folder,v,packet,rows,cites,payload):
             raise
         atomic(folder/'proposal.json',pack(audit))
         relay.save(phase='building',message='Compiling and checking the proposed implementation',stage=3)
+        checking_receipt=False
         try:
             relay.guard(packet['ledger'])
             result=kit.execute(relay,folder,stage,packet['ledger'])
@@ -256,6 +264,7 @@ def implement(relay,folder,v,packet,rows,cites,payload):
                 prev=cur['result']
                 need(result['config']==prev['config'] and result['flags']==prev['flags'] and result['images']['reference']==prev['images']['reference'],'The toolchain or reference changed between turns')
                 need(result['code']!=prev['code'] and result['images']['corrected']!=prev['images']['corrected'],'No change in executable helpers')
+            checking_receipt=True
             summary=turn_evidence.summary(folder/'out',result)
             result['receipts_sha256']=digest(summary.encode())
             audit.update(compiler_versions=json.loads(summary)['compiler_versions'],version_source='built here')
@@ -265,15 +274,12 @@ def implement(relay,folder,v,packet,rows,cites,payload):
             why=str(error)[:310]
             log=folder/'build.log'
             early=isinstance(error,kit.Unavailable) or (not log.exists() and str(error) in retry_guard.EARLY)
-            kind='unavailable' if early else 'build'
+            kind='receipt' if checking_receipt else ('unavailable' if early else 'build')
             hint=build_hint(kind,op)
-            audit['version_source']='unavailable for failed attempt'
-            try:
-                versions,hashes=turn_evidence.toolchain(folder/'out')
-                audit.update(compiler_versions=versions,version_source='unverified output',version_file_sha256=hashes)
-            except (OSError,RuntimeError,ValueError):
-                pass
-            audit.update(status='blocked',failure_kind=kind,summary='Build held · '+why,
+            turn_evidence.failed_versions(folder,audit)
+            label='Post-link receipt held' if checking_receipt else 'Build held'
+            if checking_receipt:audit['verified_manifest']=result['manifest']
+            audit.update(status='blocked',failure_kind=kind,summary=label+' · '+why,
                          log=sha(kit.checked(log)) if log.exists() else '',run=folder.name)
             relay.save(message=hint)
             atomic(folder/'failure.txt',traceback.format_exc())
@@ -398,6 +404,8 @@ def snapshot(lab,job):
     spec=job['qualification']
     record=dict(job=job['id'],state=job['state'],build=spec['build'],tag=spec['tag'],automatic=spec['automatic'],
                 tests=len(job['done']),at=stamp(),detail=job['detail'],helpers=spec['helpers'],promotion='HOLD')
+    if job.get('failed_serial'):
+        record['diagnosis']=job['failed_serial']
     # Keep all attempts, including interruptions, in addition to the original SQLite journal.
     data=encode(job)+'\n'
     path=ROOT/'qualifications'
@@ -410,20 +418,25 @@ def snapshot(lab,job):
     record['receipt']=name
     lab.book.event('lab','Qualification '+job['state'],job['detail']+' · '+spec['build'][:12],qualification=record)
     atomic(ROOT/'last-qualification.json',pack(record))
+def last_qualification():
+    last=ROOT/'last-qualification.json'
+    q=kit.read(last) if last.exists() else {}
+    if q:
+        p=ROOT/'qualifications'/q['receipt']
+        need(p.parent==ROOT/'qualifications' and p.name==q['receipt'] and p.name==q['job']+'-'+sha(kit.checked(p))+'.json','Qualification evidence changed')
+        job=kit.read(p)
+        need(job['id']==q['job'] and job['state']==q['state'] and job['qualification']['build']==q['build'] and job['qualification']['helpers']==q['helpers'] and len(job['done'])==q['tests'],'Stale qualification receipt')
+        if q['state']=='complete':qualified_summary(job)
+        need(q.get('diagnosis')==job.get('failed_serial'),'Failed boot report changed')
+    return q
+
 def public(relay):
     try:
         c=read_current()
-        last=ROOT/'last-qualification.json'
-        q=kit.read(last) if last.exists() else {}
+        q=last_qualification()
         match=q and q['build']==selection(relay.lab)
-        if q:
-            p=ROOT/'qualifications'/q['receipt']
-            need(p.parent==ROOT/'qualifications' and p.name==q['receipt'] and p.name==q['job']+'-'+sha(kit.checked(p))+'.json','Qualification evidence changed')
-            job=kit.read(p)
-            need(job['id']==q['job'] and job['state']==q['state'] and job['qualification']['build']==q['build'] and job['qualification']['helpers']==q['helpers'] and len(job['done'])==q['tests'],'Stale qualification receipt')
-            if q['state']=='complete':qualified_summary(job)
         result=c['result'] if c else {}
-        return dict(version=FORMAT,release=RELEASE,selected=selection(relay.lab),base=relay.original,current=bool(c),row=c['row'] if c else 0,
+        return dict(version=FORMAT,release=RELEASE,research_every_turn=research_every_turn(STORE/'KernelFoundryTesting'),selected=selection(relay.lab),base=relay.original,current=bool(c),row=c['row'] if c else 0,
                     images=(result or relay.lab.coverage)['images'],compiled=result.get('compiled',[]),linked=result.get('linked',[]),
                     config=(result or relay.lab.coverage)['config'],archives=(result or relay.lab.coverage)['archives'],
                     booted=q['helpers'] if match and q['state']=='complete' else [],qualification=q,

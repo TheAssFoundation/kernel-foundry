@@ -59,19 +59,56 @@ def release_note(row, old, pilot, incident):
     return note
 
 
+def display_version(tool,raw):
+    # Keep the original 1.4 rendering for historical summary digests. A vendor
+    # suffix outside that alphabet (e.g. a date containing '/') is display-only.
+    line=raw.decode('utf-8',errors='replace').partition('\n')[0].strip()
+    version=re.search(r'(?<![0-9.])\d+\.\d+(?:\.\d+){0,2}(?![0-9.])',line)
+    if line.startswith(tool+' ') and version and not PRIVATE.search(line):
+        if re.fullmatch(tool+r' [A-Za-z0-9 .():+_~,\[\]-]{1,146}',line):
+            return line
+        if len(version[0])<=36:return tool+' '+version[0]
+    return tool+' (label withheld, file hashed)'
+
+
 def toolchain(out):
-    """The raw files stay private. Retain their hashes and only the version lines."""
+    """The raw files stay private. Retain their hashes and only safe version lines."""
     versions, files = {}, {}
     for tool in ('rustc','gcc','bindgen'):
         name=tool+'.txt'
         raw=kit.checked(out/name,16384).read_bytes()
-        line=raw.decode('utf-8').partition('\n')[0].strip()
-        need(re.fullmatch(tool+r' [A-Za-z0-9 .():+_~,\[\]-]{1,146}',line)
-             and re.search(r'\d+\.\d+',line) and not PRIVATE.search(line),
-             'Invalid compiler version in '+name)
-        versions[tool]=line
+        need(raw.strip(),'Empty version file '+name)
+        versions[tool]=display_version(tool,raw)
         files[name]=digest(raw)
     return versions,files
+
+
+def probe_versions(log):
+    """Use only the controller prologue, never diagnostics mixed into a later log."""
+    with kit.checked(log,33*1024**2).open('rb') as f:
+        line=f.readline(1024)
+    need(line.startswith(b'KF_TOOLCHAIN ') and line.endswith(b'\n'),'No container version prologue')
+    values=json.loads(line[len(b'KF_TOOLCHAIN '):])
+    need(isinstance(values,dict) and values and set(values)<={'rustc','gcc','bindgen'},'Bad tool list')
+    versions,hashes={},{}
+    for tool,item in values.items():
+        need(isinstance(item,list) and len(item)==2 and all(isinstance(v,str) for v in item)
+             and len(item[0])<=36 and re.fullmatch(r'\d+\.\d+(?:\.\d+){0,2}',item[0])
+             and re.fullmatch(kit.HEX,item[1]), 'Bad version receipt')
+        versions[tool]=tool+' '+item[0]
+        hashes[tool+'.txt']=item[1]
+    return versions,hashes
+
+
+def failed_versions(folder,audit):
+    for fn,source,name in ((toolchain,'unverified output','out'),(probe_versions,'container before build','build.log')):
+        try:
+            versions,hashes=fn(folder/name)
+        except (OSError,ValueError,RuntimeError):
+            continue
+        audit.update(compiler_versions=versions,version_source=source,version_file_sha256=hashes)
+        return
+    audit['version_source']='no compiler evidence captured'
 
 
 def function_summary(item):

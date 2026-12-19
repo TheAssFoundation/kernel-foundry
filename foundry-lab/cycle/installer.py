@@ -24,7 +24,7 @@ def syncdir(path):
     fd=os.open(path,os.O_DIRECTORY)
     try:os.fsync(fd)
     finally:os.close(fd)
-def put(p,expected,body):
+def put(p,expected,body,private=False):
     need(p.parent.resolve()==p.parent,'Redirected directory '+str(p.parent))
     if expected is None:
         need(not os.path.lexists(p),'Refusing to overwrite '+str(p))
@@ -37,6 +37,7 @@ def put(p,expected,body):
         with tempfile.NamedTemporaryFile(dir=p.parent,delete=False,mode='wb') as f:
             f.write(body);f.flush();os.fsync(f.fileno())
         tmp=Path(f.name)
+        if private:mode=0o600
         try:
             tmp.chmod(mode)
             if expected is None:os.link(tmp,p)
@@ -52,11 +53,17 @@ def dashboard():
     req=urllib.request.Request(URL+'/state',headers={'X-Lab-Key':key})
     with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req,timeout=3) as r:
         return json.load(r)
+def settled_queue(s):
+    # A recorded failed check has no live process. Preserve it for the new worker.
+    queue=s['queue']
+    return not queue or (queue[0]['state']=='blocked' and all(
+        j['state'] in ('blocked','queued') for j in queue))
+
 def read_status():
     need(not (APP/'standby').exists(),'Enable Foundry Lab and install Foundry Exchange first.')
     s=dashboard()
     need(not s.get('relay',{}).get('active'),'Use Stop after this turn before changing the installation.')
-    need(not s['queue'] and not s['worker'],'A guest job is open. Leave it undisturbed until it finishes.')
+    need(settled_queue(s) and not s['worker'],'A guest job is open. Leave it undisturbed until it finishes.')
     need(s['phase'] in ('open','paused') and not s['error'],'Wait for the controller to settle.')
     need(s['phase']=='paused' or (s['mcp'] and not s['engine'] and not s['guard']),'MCP or the Unreal guard needs attention.')
     return s
@@ -123,10 +130,11 @@ def variants(files):
     raise ValueError('Unknown or customized Foundry Turns files. No overwrite. Check '+', '.join(closest[:5]))
 def frozen(s):
     need('relay' in s and s['phase']=='paused' and s['guard'] and not s['mcp'] and not s.get('standby')
-         and not s['relay']['active'] and not s['worker'] and not s['queue'] and not s['error'] and raw(GUARD).strip()
-         and not any((STORE/'logs').glob('*.live')),'Choose Pause & save and wait for an idle, paused lab with no queued jobs.')
+         and not s['relay']['active'] and not s['worker'] and settled_queue(s) and not s['error'] and raw(GUARD).strip()
+         and not any((STORE/'logs').glob('*.live')),'Choose Pause & save. Wait for an idle lab or a saved failed check.')
     need(s['coverage']['promotion']=='HOLD','Unexpected promotion state')
 def previous(version):
+    if '-cycle14' in version:return '1.4'
     if '-cycle133' in version:return '1.3.3'
     if '-cycle132' in version:return '1.3.2'
     if '-cycle131' in version:return '1.3.1'
@@ -137,8 +145,8 @@ def previous(version):
 
 def running(s,enabled,prior=False):
     obj=s.get('relay',{}).get('cycle')
-    expected={'1.1':'1.1','1.2':'1.2','1.3':'1.3','1.3.1':'1.3','1.3.2':'1.3','1.3.3':'1.3.3'}.get(prior)
-    if enabled:expected='1.4'
+    expected={'1.1':'1.1','1.2':'1.2','1.3':'1.3','1.3.1':'1.3','1.3.2':'1.3','1.3.3':'1.3.3','1.4':'1.4'}.get(prior)
+    if enabled:expected='1.5'
     good=bool(obj and obj.get('version')=='foundry-cycle-1' and obj.get('release')==expected and not obj.get('error'))
     need('relay' in s and (good if enabled or prior else obj is None),'Dashboard version or build receipt mismatch.')
 def bring_up(enabled,prior=False):
@@ -240,9 +248,87 @@ def change(files,wanted):
                 bring_up(active,previous(version))
                 raise RuntimeError('Previous release restored. '+str(exc)) from exc
             raise
-        print('Cycle 1.4 installed.' if wanted else 'Previous version restored. Saved builds and research kept.')
+        print('Cycle 1.5 installed.' if wanted else 'Previous version restored. Saved builds and research kept.')
         print('Still paused · MCP offline · no jobs started · ledger unchanged · HOLD')
         return True
+def setup_rules():
+    """Opt in from the owner-side installer only. Leave the private vault guide alone."""
+    folder=KFT/'inbox/shared'
+    need(folder.resolve()==folder,'Redirected inbox')
+    folder.mkdir(mode=0o700,parents=True,exist_ok=True)
+    shipped=raw(APP/'src/AGENTS.md')
+    path=folder/'AGENTS.md'
+    prior=None
+    if os.path.lexists(path):
+        need(path.lstat().st_size<=8192,'Shared AGENTS.md is too large. Preserved.')
+        prior=raw(path)
+        prior.decode('utf-8')
+    lines=(prior or b'').splitlines()
+    missing=[x for x in shipped.splitlines() if x.startswith(b'- ') and x not in lines]
+    data=shipped if not prior else ((b'\n'.join(missing)+b'\n\n') if missing else b'')+prior
+    need(len(data)<=8192,'Combined AGENTS.md exceeds 8192 bytes. Original preserved.')
+    if data!=prior or stat.S_IMODE(path.stat().st_mode)!=0o600:
+        if prior is not None:
+            saved=STORE/'cycle'/('previous-rules-'+sha(prior)+'.md')
+            if not os.path.lexists(saved):put(saved,None,prior)
+            need(raw(saved)==prior,'Cannot verify the prior rules backup')
+        put(path,prior,data,private=True)
+    need(raw(path)==data and stat.S_IMODE(path.stat().st_mode)==0o600,'Rules readback failed')
+    print('Private AGENTS.md verified ·',sha(data)[:12])
+
+
+def setup_research():
+    marker=STORE/'cycle/research-every-turn'
+    if not os.path.lexists(marker):put(marker,None,b'enabled\n')
+    need(raw(marker)==b'enabled\n','Unknown research setting. Preserved.')
+    print('Enabled eligible RESEARCH.md on every turn')
+
+
+def owner_action(op):
+    need(op in ('pause','resume'),'Invalid maintenance operation')
+    key=raw(STORE/'ticket').decode().strip()
+    req=urllib.request.Request(URL+'/control',headers={'X-Lab-Key':key,'Content-Type':'application/json'},
+                               data=json.dumps(dict(op=op,args={})).encode())
+    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req,timeout=8) as r:
+        json.load(r)
+    end=time.monotonic()+85
+    while time.monotonic()<end:
+        s=dashboard()
+        need(s['phase']!='attention' and not s['error'],s['error'] or 'Controller needs attention')
+        if op=='pause' and s['phase']=='paused' and not s['mcp']:return s
+        if op=='resume' and s['phase']=='open' and s['mcp']:return s
+        time.sleep(.3)
+    raise RuntimeError('Controller did not confirm '+op)
+
+
+def setup(files):
+    """Return an idle lab to its previous state. Never resume an existing pause."""
+    version,active,*_=variants(files)
+    ledger()
+    s=read_status()
+    running(s,active,previous(version))
+    reopen=s['phase']=='open'
+    if reopen:s=owner_action('pause')
+    frozen(s)
+    marker=raw(GUARD)
+    change(files,True)
+    frozen(read_status())
+    # Optional input problems must not strand an otherwise usable installation.
+    for name,prepare in (('AGENTS.md',setup_rules),('RESEARCH.md delivery',setup_research)):
+        try:prepare()
+        except (ValueError,OSError) as exc:
+            print('Skipped '+name+' setup · '+str(exc),file=sys.stderr)
+    s=dashboard()
+    running(s,True)
+    if not s['relay']['cycle'].get('research_every_turn'):
+        print('Research keeps the once-per-agent-per-version default.',file=sys.stderr)
+    if reopen and s['phase']=='paused' and raw(GUARD)==marker and marker.strip()==b'Paused by owner' and not s['engine']:
+        owner_action('resume')
+        print('Lab reopened. The worker will settle any saved failed check. No model batch was started.')
+    else:
+        print('Existing pause or Unreal guard preserved. Resume from the dashboard when ready.')
+
+
 def prepare_source():
     name='linux-7.3.8.tar.xz'
     expected='92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec'
@@ -274,8 +360,10 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__)
     g=ap.add_mutually_exclusive_group(required=True)
     for arg in ('install','check','uninstall'):g.add_argument('--'+arg,action='store_true')
+    ap.add_argument('--setup',action='store_true',help='With --install, pause if idle, prepare private rules, enable research every turn and restore an open lab')
     ap.add_argument('--fetch-source',action='store_true',help='With --install, reuse or download the SHA-256 pinned 7.3.8 tarball')
     a=ap.parse_args()
+    need(not a.setup or (a.install and not a.fetch_source),'--setup requires --install without --fetch-source')
     need(not a.fetch_source or a.install,'--fetch-source requires --install')
     need(os.getuid()!=0,'Run as your desktop user without sudo.')
     os.umask(0o077)
@@ -285,16 +373,17 @@ def main():
         frozen(read_status())
         ledger()
         prepare_source()
-    if not a.check:change(files,a.install)
+    if a.setup:setup(files)
+    elif not a.check:change(files,a.install)
     else:ledger()
     version,active,*_=variants(files)
     s=dashboard()
     running(s,active,previous(version))
-    print('Verified',version,'·',s['phase'],'·',s.get('pause_cause') or 'no saved cause','·',('Cycle 1.4' if active else ('Cycle '+previous(version) if previous(version) else 'original Turns')))
+    print('Verified',version,'·',s['phase'],'·',s.get('pause_cause') or 'no saved cause','·',('Cycle 1.5' if active else ('Cycle '+previous(version) if previous(version) else 'original Turns')))
     if active:
         missing=s['relay']['cycle']['missing']
         if missing:print('Native builds need · '+', '.join(missing))
-        if a.install:print('Open Foundry Lab from your menu when ready. Resume remains manual.')
+        if a.install and not a.setup:print('Open Foundry Lab from your menu when ready. Resume remains manual.')
 if __name__=='__main__':
     try:main()
     except Exception as err:

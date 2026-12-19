@@ -86,6 +86,7 @@ for (const path of process.argv.slice(2)){
  const ctx={window,document,atob,btoa,location:{hash:''},sessionStorage:{getItem(){return ''}},console};
  const script=html.split('<script>')[1].split('</script>')[0];
  vm.runInNewContext(script.replace('refresh();setInterval(refresh,800);',''),ctx);
+ let refreshes=0;ctx.refresh=()=>{refreshes++};
  const state={now:10,since:1,heartbeat:10,engine:[],worker:null,queue:[],events:[],recent:[],error:'',mcp:false,phase:'paused',guard:true,pause_cause:'unreal',stage:5,
  resources:{kvm:true,cpus:8,hostcpus:16,ram:32000,hostram:64000,available:42000},bundle:'b'.repeat(64),coverage:{rust:['pow','sqrt','digits'],archives:{C:1137},members:1169},
  relay:{phase:'off',active:false,live_head:'a'.repeat(64),count:0,batch:'old',ticket:'4',history:[],clients:{codex:true,claude:true},cycle:{selected:'A'.repeat(64),base:['pow','sqrt','digits'],linked:[],booted:[],next:'native',missing:[],qualification:{},config:'a'.repeat(64),images:{}}}};
@@ -99,10 +100,13 @@ for (const path of process.argv.slice(2)){
  const relay={...state.relay,active:true,batch:'fresh',phase:'building'};
  render({phase:'open',guard:false,mcp:true,relay});dot('#a5abb3');
  render({});dot('#383c42');
- render({relay:{...relay,active:false,phase:'complete',count:1}});dot('#2289f5');
+ // Simulate a one-hour gap in timer callbacks in a background tab.
+ render({now:3610,heartbeat:3610,relay:{...relay,active:false,phase:'complete',count:1}});dot('#2289f5');
  render({});dot('#2289f5');
  listeners.focus();dot('#2289f5');
- document.hidden=false;listeners.visibilitychange();assert.equal(icon.href,idle);
+ document.hidden=false;listeners.visibilitychange();assert.equal(icon.href,idle);assert.equal(refreshes,1);
+ listeners.pageshow({persisted:true});assert.equal(refreshes,2);
+ listeners.pageshow({persisted:false});assert.equal(refreshes,2);
  document.hidden=true;render({});assert.equal(icon.href,idle);
  render({queue:[{id:'q',kind:'qualification',state:'queued'}]});dot('#a5abb3');
  render({queue:[{id:'q',kind:'qualification',state:'running'}]});dot('#383c42');
@@ -121,6 +125,12 @@ for (const path of process.argv.slice(2)){
  render({phase:'draining',pause_cause:'unreal'});assert.equal(nodes.headline.textContent,'Saving for Unreal');
  render({phase:'open',guard:false,mcp:true,pause_cause:'',engine:[]});
  assert(!nodes.qualify.disabled&&!nodes.turnControl.disabled);
+ state.relay.cycle.qualification={job:'q',state:'failed',tests:0,build:state.relay.cycle.selected,
+   detail:'Pi EULER expected once, got 0',diagnosis:{observation:'No Euler value'}};
+ render({recent:[{id:'q',kind:'qualification',state:'failed'}]});
+ assert.match(nodes.cycleOutcome.textContent,/Pi EULER.*Saved without credit.*No Euler value/);
+ assert(!nodes.qualify.disabled&&!nodes.turnControl.disabled);
+ state.relay.cycle.qualification={};render({recent:[]});
  let events=[];ctx.send=(op,args)=>events.push([op,args]);
  await checkDialogs(ctx,nodes,html);
  assert.equal(events.length,0,'A popup triggered a lab action');

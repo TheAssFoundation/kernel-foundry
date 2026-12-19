@@ -27,7 +27,7 @@ def fingerprint(audit):
 EARLY={'Need at least 8 GiB free inside the half-host limit','Need 2 GiB free for evidence',
        'Waiting for desktop memory headroom','Host affinity changed','Host budget changed'}
 def transient(a):
-    if 'failure_kind' in a:return a['failure_kind']=='unavailable'
+    if 'failure_kind' in a:return a['failure_kind'] in ('unavailable','receipt')
     detail=a.get('summary','').partition('Build held · ')[2].partition(' · possible overlap')[0]
     return not a.get('log') and (detail in EARLY or detail.startswith('Build needs '))
 

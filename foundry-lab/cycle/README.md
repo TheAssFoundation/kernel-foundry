@@ -1,22 +1,27 @@
-# Foundry Cycle 1.4
+# Foundry Cycle 1.5
 
 A turn answers one question, checks a claim against a source quotation and proposes one change. The controller validates the proposal and runs the selected recipe in a disposable Linux build directory. Only a verified ledger append and matching journal entry allow handoff. Both models can see a compact implementation summary through lab.status. No signoff or promotion happens automatically.
 
-## Upgrade a Turns or Cycle 1 through 1.3.3 lab
+## Upgrade a Turns or Cycle 1 through 1.4 lab
 
 Upgrade directly from your current supported version. Use Python 3 and Node.js. The [build checks](../README.md#rebuild-and-check-the-upgrade) run automatically before publishing the installer. If verification fails, stop. The previous installer remains in place.
 
-Close out the queue, choose **Pause & save**, and wait for the lab to report a saved pause. Run as your normal desktop user in the repository’s `foundry-lab` directory.
+Run these commands as your desktop user in the repository’s `foundry-lab` directory. Wait for any live model, guest or build to finish. A failed check sitting at the front of the queue can stay there. Keep its evidence.
 
     python3 -B verify.py
-    python3 -I Foundry-Cycle.zip --install
+    python3 -I Foundry-Cycle.zip --install --setup
     python3 -I Foundry-Cycle.zip --check
+    "$HOME/.local/bin/foundry-lab" open
 
-The installer recognizes both published Exchange editions and both desktop variants. It verifies the seed, ledger, installed file hashes and idle guard. It restarts only the user controller. The paused controller keeps MCP offline. Close the old dashboard tab and launch Foundry Lab again from the application menu to get a new dashboard ticket. A refresh of the old tab cannot renew its ticket. Resume when ready.
+The installer recognizes both published Exchange editions and both desktop variants. It verifies the seed, ledger and installed file hashes. It pauses an open idle lab, waits for the checkpoint, updates the user controller and checks the new service. Only a lab open before setup can reopen automatically, with the same saved pause and a clear Unreal guard. A pre-existing owner or Unreal pause stays in force. Use **Resume** when ready. The installer never launches a paid model call.
 
-The installer and controller both report 1.4. The native pilot and retry fingerprint inputs are unchanged from 1.3.3. A valid 1.3.3 selection can continue from its current stage. No extra native run or one-time retry is required for this update. In Run history, Turn history, Build details and Evidence, click or tap the background, use the red × at top right or press Escape to close. You can select text and scroll without closing the window.
+The setup option also prepares the [standing rules](#what-each-turn-receives) and enables the [optional brief](#optional-research-brief) every turn. For an update without these preferences, choose **Pause & save** first and use `--install` alone. Close the previous dashboard tab after a restart. The launcher gets a fresh local ticket. Refreshing an old tab cannot renew it.
 
-The tab icon pulses between light and dark gray while turns or jobs run. A blue dot means a result or hold arrived while you were away. The pulse takes priority during a running batch. Returning to the tab clears the unread mark without submitting, resuming, retrying or approving anything. The first status snapshot treats existing history as read. Pausing or losing the connection stops the pulse.
+The installer and controller report 1.5. The pilot files are unchanged from 1.3.3. A verified selection can continue from its current stage. The controller’s compiler version probe changes the environment fingerprint for future retry comparisons.
+
+In Run history, Turn history, Build details and Evidence, click or tap the background, use the red × at top right or press Escape to close. You can select text and scroll without closing the window.
+
+The tab icon pulses between light and dark gray while turns or jobs run. A blue dot means a result or hold arrived while you were away. The pulse takes priority during a running batch. Returning to the tab clears the unread mark without submitting, resuming, retrying or approving anything. The first status snapshot treats existing history as read. Pausing or losing the connection stops the pulse. A returning tab fetches a fresh state after visibility changes or page restoration. Browsers may suspend animation while a tab is hidden.
 
 Use --check for readback or --uninstall while paused to restore the previous files and keep receipts. Unknown edits stop installation. If no Linux archive is available, add --fetch-source to --install to cache the pinned 155 MiB tarball from kernel.org while paused. The default install makes no external downloads. No root privileges or host kernel changes are required.
 
@@ -36,26 +41,30 @@ A turn reads [AGENTS.md](src/AGENTS.md) in full on every call. The installer shi
 
     ~/.local/state/foundry-lab/KernelFoundryTesting/inbox/shared/AGENTS.md
 
+The optional file replaces the bundled guidance in a turn. `--install --setup` copies the shipped rules into a new file or prepends only missing bullet lines to an existing one. It sets owner-only mode 0600 and saves any prior bytes under `~/.local/state/foundry-lab/cycle/previous-rules-<sha256>.md` before changing the file. Repeating setup preserves existing lines. An oversized or redirected file is left alone with a notice.
+
 The controller uses the bundled rules when this optional file is absent. If the override fails its ownership, size, privacy or encoding checks, the brief status reports a fallback. The manual vault guide at the testing root stays private. Each new automatic row records the SHA-256 of the exact rules sent. Its receipt identifies the source. These rules guide research and cannot expand controller permissions or serve as evidence.
 
-After a pilot change, `cycle.maintainer_note` explains the last blocked build. It includes the old and new pilot IDs, receipt digest, recorded log digest when available and the applicable release evidence hashes. For a 1.2 stop like #79, the controller checks the private log against the ledger before confirming the trial, warnings and terminal audit error. The panic calls came from an [independent reproduction](../research/7.3.8/cycle-1.3.json). The note remains available after a later link has cleared the incident. An unknown stop gets no inferred diagnosis.
+After a pilot change, `cycle.maintainer_note` explains the most recent applicable stop from a different pilot. A capacity stop or other blocked row on the current pilot no longer hides that note. It includes the old and new pilot IDs, receipt digest, recorded log digest when available and the applicable release evidence hashes. For a 1.2 stop like #79, the controller checks the private log against the ledger before confirming the trial, warnings and terminal audit error. The panic calls came from an [independent reproduction](../research/7.3.8/cycle-1.3.json). The note remains available after a later link has cleared the incident. An unknown stop gets no inferred diagnosis.
 
 With a selected native build the controller rechecks the evidence before the model call. `cycle/build-receipts.json` is a citable summary capped at 16 KiB inside the existing 230,000-byte prompt. It gives both trials, arm-specific object hashes, function sizes and original and linked hashes, relocation types and offsets, compiler identity, console digest and diagnostic verdict. The raw output directory stays local. Use the source excerpt and summary together.
 
 - `check-candidate` prepares math, BBP and both CRC objects. `check-corrected` prepares corrected math. A prelink match covers only objects used in the corresponding arm at that stage. Stage 3 includes no Rust CRC in the images.
 - `verify_prelink` requires byte equality between the measured object and the corresponding linker input. `audit.py` separately checks function bytes after resolving allowed relocations. Linked functions can have different hashes from the original bytes.
-- Each new linked row names rustc, GCC and bindgen from the build output. The summary binds their version files and checks the Rust compiler against per-object receipts. A review names its selected row. A failed attempt labels exported versions as unverified or says they were unavailable.
+- Each new linked row names rustc, GCC and bindgen from the build output. The summary binds their version files and checks the Rust compiler against per-object receipts. A review names its selected row. Before the native script runs, a container probe saves numeric versions and version-output hashes in the private log. A failed attempt can use that record even if its temporary directory vanished. A failure before the probe can still have no versions. A vendor string with a slash uses the numeric version while retaining the file hash. A post-link summary failure holds the receipt separately, retains the verified manifest digest and allows a normal retry. An incomplete receipt cannot select an image.
 - The controller hashes the summary on new builds and checks it on readback, recovery and qualification. Older selections use a fresh readback explicitly labeled as such. No old row is rewritten.
 
 ## Optional research brief
 
-A separate, one-time brief can accompany the standing rules.
+A separate brief can accompany the standing rules.
 
     ~/.local/state/foundry-lab/KernelFoundryTesting/inbox/shared/RESEARCH.md
 
 No file is required. To share a report, put UTF-8 Markdown in that exact file. Keep it within 65,536 bytes, owned by your account and writable only by you. Use a regular file with no links. Only the two named Markdown files are read from this drop location. Remove the file to stop future delivery. A blank, unsafe, oversize or unreadable file is skipped. The dashboard shows brief status. If the full text cannot fit alongside primary evidence, it can be skipped.
 
-Each local agent receives the content as untrusted context on its next eligible turn. The receipt records the SHA-256. Once that agent has a recorded receipt for those bytes, repeating the same content is suppressed. If a turn ends before recording, the file can be sent again. Only include material you intend to share with both model providers. Normal run records still apply. There is no new watcher, archive, background job or automatic turn charge. Dropping a file cannot start work, inject a web chat, establish a finding or expand the allowed pilot actions.
+With `--install --setup`, both agents receive eligible content as untrusted context on every turn. This consumes additional prompt tokens when a brief is present. The option never creates or edits RESEARCH.md. Remove `~/.local/state/foundry-lab/cycle/research-every-turn` to restore the default delivery schedule.
+
+By default each local agent receives the content on its next eligible turn. The receipt records the SHA-256. Once that agent has a recorded receipt for those bytes, repeating the same content is suppressed. If a turn ends before recording, the file can be sent again. Only include material you intend to share with both model providers. Normal run records still apply. There is no new watcher, archive, background job or automatic turn charge. Dropping a file cannot start work, inject a web chat, establish a finding or expand the allowed pilot actions.
 
 ## Interrupted turns
 
@@ -76,6 +85,14 @@ KFT738 #<row> <full hash> | <case> <state> | HOLD
 - **Diagnosis.** Read `turns/runs/<run>/build.log` under the lab state directory when available. The following packet includes the failed row and log hash, the last trial and up to 4,000 trailing characters when the log matches and passes privacy checks. It includes the current BBP, audit, flag gate and optimization setting for comparison. Changes to the pilot recipe remain maintainer work.
 
 Journal lookup verifies the chain with no 512-event cutoff. A previous Cycle analysis can supply up to 9,000 characters of context. A new reported result still needs a primary quotation. Exchange 2 allows 4,000 characters per note and 32,768 per receipt. The older adapter keeps its 1,600-character note and 32,000-byte receipt budget. Question overlap is advisory and can miss paraphrases. The original question stays in the record.
+
+## Automatic handling of failed guest checks
+
+The worker processes saved failures after an update or restart and after new attempts. It waits for an open lab and respects the pause, Unreal, cleanup and resource checks. It compares the job against its journal snapshot and checks the saved serial digest when recorded. A changed log or job requires inspection. A failed job stays available in Run history with its attempts and logs.
+
+A direct KVM qualification with a missing Euler value can repeat the same slot once per job. The previous process must have exited cleanly with a matching PID 1 start, no conflicting value or recorded diagnostic and matching build, image and config. The retry uses a new tag and recording. It must pass the full validator. Any different failure or unsuccessful repeat ends the check without credit and frees the queue. A failed qualification can provide bounded marker counts to the next model turn. A missing marker alone does not identify a root cause.
+
+After the queue settles, use **Latest handoff** with **Start turns** or **Retry this turn** for an interrupted input. Select **16 turns + auto qualify** to request a separate qualification after eligible changes. Automatic guest recovery does not initiate or extend a model batch.
 
 ## Day-to-day use
 

@@ -1,5 +1,5 @@
 """Temporary Linux account tree. Use the real staged controller. Substitute only the user service manager."""
-import json, os, signal, subprocess, sys, time, shutil, tempfile, zipfile, runpy, types
+import json, os, socket, signal, subprocess, sys, time, shutil, tempfile, zipfile, runpy, types
 from pathlib import Path
 z=Path('Foundry-Cycle.zip').resolve()
 which=sys.argv[1]
@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory(prefix='foundry-install-') as tmp:
     tab=p/'assets/index.html'
     shutil.copy(Path('lab-maint',which,'assets/staged-turns.html'),tab)
     suffix=next((a[6:] for a in sys.argv if a.startswith('--from-cycle')), '')
-    prior='1.3.3' if suffix.startswith('-cycle133') else '1.3' if suffix.startswith('-cycle13') else '1.2' if suffix.startswith('-cycle12') else '1.1' if suffix.startswith('-cycle11') else ('1' if suffix else None)
+    prior='1.4' if suffix.startswith('-cycle14') else '1.3.3' if suffix.startswith('-cycle133') else '1.3' if suffix.startswith('-cycle13') else '1.2' if suffix.startswith('-cycle12') else '1.1' if suffix.startswith('-cycle11') else ('1' if suffix else None)
     if prior:
         with zipfile.ZipFile(z) as arc:
             v=json.loads(arc.read('manifest.json'))[which+'-staged'+suffix]
@@ -40,6 +40,14 @@ with tempfile.TemporaryDirectory(prefix='foundry-install-') as tmp:
     import journal
     jj=journal.Journal()
     jj.event('lab','Pause requested','Unreal detected')
+    if '--queued' in sys.argv:
+        slot=dict(arm='reference',layer='kvm',cores=2,rounds=2,mb=12,mib=768)
+        build=json.loads((p/'proof/coverage.json').read_text())
+        saved=dict(id='a'*12,head='b'*64,kind='qualification',mode='kvm',actor='owner',created='fixture',
+                   target='corrected',state='blocked',detail='Pi EULER expected once, got 0',plan=[slot]*4,
+                   done=[],attempts=[dict(step=1,tag='c'*24,status='failed',slot=slot)],
+                   bundle=(p/'proof/runtime.sha256').read_text().strip())
+        jj.event('lab','Blocked',saved['detail'],saved,tag='c'*24)
     jj.db.close()
     orig=(root/'ledger.jsonl').read_bytes()
     (h/'bin').mkdir()
@@ -48,6 +56,21 @@ with tempfile.TemporaryDirectory(prefix='foundry-install-') as tmp:
         (h/'bin'/n).chmod(0o700)
     driver=h/'bin/systemctl'
     driver.write_text('#!/bin/sh\necho inactive\n')
+    opened='--open' in sys.argv
+    if opened:
+        assert prior=='1.4' and '--queued' not in sys.argv
+        # Stand-in for the local MCP service. No connections leave the test host.
+        listener=socket.socket()
+        listener.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
+        listener.bind(('127.0.0.1',3006))
+        listener.listen(4)
+        driver.write_text("""#!/bin/sh
+case "$2" in
+  start) touch "$HOME/fake-online" ;;
+  stop) rm -f "$HOME/fake-online" ;;
+  is-active) if test -f "$HOME/fake-online"; then echo active; else echo inactive; fi ;;
+esac
+""")
     driver.chmod(0o700)
     m=types.ModuleType('test_install')
     with zipfile.ZipFile(z) as arc:exec(compile(arc.read('__main__.py'),'__main__.py','exec'),m.__dict__)
@@ -75,14 +98,30 @@ with tempfile.TemporaryDirectory(prefix='foundry-install-') as tmp:
     try:
         files=m.load(z)
         m.bring_up(False,prior)
-        assert m.change(files,True)
-        assert m.dashboard()['pause_cause']=='unreal' and not m.dashboard()['mcp']
-        assert m.dashboard()['relay']['cycle']['release']=='1.4'
+        if opened:
+            assert m.owner_action('resume')['mcp']
+            m.setup(files)
+            s=m.dashboard()
+            assert s['phase']=='open' and s['mcp'] and s['relay']['cycle']['research_every_turn']
+            assert not s['relay']['active'] and not s['queue'] and not (h/'calls').exists()
+            assert (root/'inbox/shared/AGENTS.md').read_bytes()==(p/'src/AGENTS.md').read_bytes()
+            print('PASS real HTTP pause, setup, restart and reopen. No model or guest launch.')
+            m.owner_action('pause')
+        elif '--queued' in sys.argv:
+            m.setup(files)
+            assert m.dashboard()['queue'][0]['state']=='blocked'
+            assert m.dashboard()['relay']['cycle']['research_every_turn']
+            assert journal.Journal().get(saved['id'])==saved
+        else:assert m.change(files,True)
+        assert m.dashboard()['pause_cause']==('owner' if opened else 'unreal') and not m.dashboard()['mcp']
+        assert m.dashboard()['relay']['cycle']['release']=='1.5'
         assert b'id="drawerClose"' in tab.read_bytes()
         assert b'<link rel="icon"' in tab.read_bytes() and b'tabStatus(s)' in tab.read_bytes()
-        if prior in ('1.3','1.3.3'):
+        if prior in ('1.3','1.3.3','1.4'):
             expected={'src/cycle.py','src/turn_packet.py','src/turn_evidence.py','src/AGENTS.md',
-                      'src/reconcile.py','src/cycle-origin.json'}
+                      'src/reconcile.py','src/cycle-origin.json','src/guest_recovery.py','src/controller.py',
+                      'src/forge_build.py','src/retry_guard.py','assets/index.html'}
+            if prior=='1.4':expected-={'src/AGENTS.md','src/reconcile.py'}
             if prior=='1.3':
                 expected.update({'src/forge_build.py','src/cycle-files.json','src/cycle_pilot/build_log.py',
                                  'src/cycle_pilot/corrected.rs','assets/index.html'})
@@ -90,7 +129,7 @@ with tempfile.TemporaryDirectory(prefix='foundry-install-') as tmp:
         assert not (h/'calls').exists()
         assert not m.change(files,True)
         version=subprocess.check_output(['/usr/bin/python3','-I',str(z),'--check'],text=True).splitlines()[0]
-        assert 'Cycle 1.4' in version
+        assert 'Cycle 1.5' in version
         print(version)
         assert m.change(files,False)
         assert installed()==before
@@ -109,4 +148,6 @@ with tempfile.TemporaryDirectory(prefix='foundry-install-') as tmp:
         else:raise AssertionError
         assert tab.read_bytes().endswith(b'my customization')
         print('PASS existing owner modification preserved')
-    finally:stop()
+    finally:
+        stop()
+        if opened:listener.close()

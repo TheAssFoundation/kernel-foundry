@@ -24,7 +24,62 @@ def check_next():
     assert len({event['head'] for event in r.d['history']})==2
     assert [e['cycle']['action'] for e in r.d['history']]==['crc16','native']
     assert R.status_rows()[-1]['seq']==p['entries']+2
-if case=='v1':
+if case=='euler':
+    # The owner has four linked helpers, a blocked manual qualification, and no live worker.
+    import runner
+    start(2)
+    finish('complete')
+    assert selected()==4
+    ui('turn_qualify',qual_args())
+    jid=lab.book.jobs(True)[0]['id']
+    replay=[]
+    def missing(slot,tag,stop,progress,rec,job):
+        replay.append(tag)
+        flow.image_mount(job,slot,rec)
+        rec.update(exit=0,forced_stop=False)
+        one='KF BEGIN tag='+tag+' pid=1 release=7.3.8-kf-pair cpus=2 usable=776364032'
+        text=one+'\nKF6_EULER_DONE\nKF CHILD /euler code=0 signal=0\n'
+        (STORE/'logs'/(tag+'.log')).write_text(text)
+        raise runner.Fault('Pi EULER expected once, got 0')
+    runner.execute=missing
+    threading.Thread(target=lab.worker,daemon=True).start()
+    wait(lambda:not lab.book.jobs(True))
+    assert len(replay)==2 and len(set(replay))==2
+    saved=lab.book.get(jid)
+    assert saved['state']=='failed' and not saved['done'] and len(saved['attempts'])==2
+    assert ui()['relay']['cycle']['booted']==[] and not ui()['worker'] and not ui()['queue']
+    assert len(calls())==2 and R.status_rows()[-1]['hash']==saved['head']
+    start(1)
+    finish('complete')
+    assert selected()==5 and len(calls())==3
+    record=R.status_rows()[-1]
+    doc=turn_packet.ledger_receipt(ROOT,record)
+    sent=json.loads((flow.directory(doc['run']['id'])/'request.txt').read_text().split('\n')[-1])
+    assert sent['cycle']['qualification_failure']['diagnosis']['hits']['child']==1
+    assert lab.book.verify()
+    print('PASS active worker replayed once, preserved both failures, and allowed the next helper')
+    # In a fresh synthetic job, slot 2 loses one line. Keep the earlier slot
+    # and require four separate successful results for a completed snapshot.
+    attempts=[]
+    def once(slot,tag,stop,progress,rec,job):
+        attempts.append(rec['step'])
+        if attempts==[1,2]:return missing(slot,tag,stop,progress,rec,job)
+        flow.image_mount(job,slot,rec)
+        rec.update(exit=0,forced_stop=False)
+        return dict(arm=slot['arm'],layer=slot['layer'],build=rec['build'],image=rec['kernel'],
+                    width=11 if slot['arm']=='corrected' else 2,rounds=slot['rounds'],
+                    errors=0,warnings=0,pi_places=128,digest='synthetic')
+    runner.execute=once
+    ui('turn_qualify',qual_args())
+    wait(lambda:not lab.book.jobs(True))
+    complete=flow.last_qualification()
+    assert attempts==[1,2,2,3,4] and complete['state']=='complete' and complete['tests']==4
+    assert [a['status'] for a in lab.book.get(complete['job'])['attempts']]==[
+        'verified','failed','verified','verified','verified']
+    assert lab.book.get(jid)==saved and lab.book.verify()
+    assert len(calls())==3 and R.status_rows()[-1]==record
+    print('PASS synthetic retry kept slot one, repeated slot two and completed four slots with five attempts')
+elif case=='v1':
     # Recreate the original failure with the exact packaged v1 relay, packet and
     # Cycle sources, then discard that relay and start the upgraded one.
     import types, zipfile

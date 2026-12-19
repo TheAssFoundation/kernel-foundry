@@ -128,6 +128,26 @@ def test(browser,path,touch):
         assert close.bounding_box()['height']>=(44 if touch else 36)
         activate(page.locator('#drawTitle'))
         expect(dlg).to_be_visible()
+        if not touch:
+            # Leave the host clipboard alone. Inspect the actual Ctrl+C event and
+            # selected report text before canceling just this test copy.
+            selected=page.locator('#drawBody').evaluate("""body=>{
+                const range=document.createRange();
+                range.selectNodeContents(body);
+                const sel=getSelection();
+                sel.removeAllRanges();sel.addRange(range);
+                window.testCopy=null;
+                window.addEventListener('copy',e=>{
+                    window.testCopy={ignored:e.defaultPrevented,text:getSelection().toString()};
+                    e.preventDefault();
+                },{once:true});
+                return sel.toString();
+            }""")
+            assert selected.strip()
+            page.keyboard.press('Control+c')
+            assert page.evaluate('window.testCopy')==dict(ignored=False,text=selected)
+            page.evaluate('getSelection().removeAllRanges()')
+            expect(dlg).to_be_visible()
         if title=='Turn history':
             before=close.bounding_box()
             assert page.locator('#drawBody').evaluate('e=>e.scrollTop=e.scrollHeight')>0

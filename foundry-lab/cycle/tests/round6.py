@@ -179,6 +179,15 @@ def run(tmp,rejects):
         log.write_bytes(raw)
         print('PASS #79 verified signature and independent evidence, stale, missing, unrelated and same-pilot cases')
 
+        # A later capacity stop with today's pilot must not hide the older release note.
+        current=dict(blocked,pilot_sha256=kit.version(),failure_kind='unavailable')
+        history=rows+[dict(rows[-1],seq=80)]
+        with patch.object(tp,'ledger_receipt',lambda r,row:{'cycle':current} if row['seq']==80 else doc):
+            got={'cycle':{}}
+            cycle.maintainer_note(got,history,kit.version())
+            assert got['cycle']['maintainer_note']==note
+        assert 'cycle/foundry/candidate.rs' in sent['cycle']['handoff_files']
+        assert 'cycle/candidate.rs' not in sent['cycle']['handoff_files']
         for n,(actor,op,file) in enumerate([('claude','native','recipe.sh'),('codex','crc16','crc16.rs'),
                                   ('claude','crc7_be','crc7_be.rs'),('codex','finish','build-receipts.json')],80):
             folder=fresh(actor)

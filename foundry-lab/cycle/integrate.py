@@ -186,3 +186,38 @@ def tab_status(t):
     t=once(t,'function render(s){',script+'\nfunction render(s){')
     t=once(t,' if(s.relay)renderTurns(s);',' if(s.relay)renderTurns(s);\n tabStatus(s);')
     return once(t,"str('sync','Disconnected');","tabStatus(null);str('sync','Disconnected');")
+
+
+def recovery_controller(t):
+    """A failed attempt can survive a controller update. Settle it in the normal worker."""
+    t=once(t,"if not jobs or jobs[0]['state']!='queued':continue","if not jobs:continue")
+    t=once(t,"j=jobs[0];index=len(j['done']);slot=j['plan'][index]","""if jobs[0]['state']=='blocked':
+                    import guest_recovery
+                    try:guest_recovery.recover(self,jobs[0])
+                    except Exception as e:
+                        self.book.event('lab','Queue recovery stopped',refuse(e))
+                        self.pause('Cannot verify failed guest evidence: '+refuse(e))
+                    continue
+                if jobs[0]['state']!='queued':continue
+                j=jobs[0];index=len(j['done']);slot=j['plan'][index]""")
+    return once(t,"('blocked','complete')","('blocked','failed','complete')")
+
+
+def recovery_page(t):
+    t=once(t,"const done=s.recent.find(j=>j.state==='complete');",
+           "const done=s.recent.find(j=>j.state==='complete'||j.state==='failed');")
+    t=once(t,"if(!s.resources.kvm)outcome+=", """if(!inQ&&q.state==='failed'){
+   outcome+=' · '+q.detail+' · Saved without credit. Research can continue.';
+   if(q.diagnosis)outcome+=' '+q.diagnosis.observation+'.';
+ }
+ if(inQ?.state==='queued'&&inQ.detail?.includes('Repeating boot'))outcome+=' · '+inQ.detail;
+ if(!s.resources.kvm)outcome+=""")
+    t=once(t,"||q.state==='blocked'", "||q.state==='blocked'||q.state==='failed'")
+    t=once(t,"Eligible content is shared with each agent once per version as context.'",
+           "Eligible content is shared as context '+(r.cycle.research_every_turn?'on every turn.':'once per version per agent.')")
+    t=once(t,"refresh();setInterval(refresh,800);","""refresh();setInterval(refresh,800);
+// Frozen tabs miss polls. Read back on return without submitting an operation.
+window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});""")
+    t=once(t,"document.addEventListener('visibilitychange',acknowledge);",
+           "document.addEventListener('visibilitychange',()=>{acknowledge();if(!document.hidden)refresh()});")
+    return once(t,'</style>','#drawBody,#drawBody *{user-select:text}#drawBody button{user-select:none}\n</style>')

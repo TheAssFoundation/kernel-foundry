@@ -35,3 +35,13 @@ for i,arm in enumerate(('reference','candidate','corrected','corrected')):
         assert len(re.findall(r'KF CRC16=65536 CRC7_BE=65536 CHECK=bb3d,ea PASS$',serial,re.M))==1
         assert serial.count('KF CRC16=')==1
     print(tag,runner.validate(serial,slot,tag),flush=True)
+    # Exercise the strict verifier against a real boot. No mutated log is written.
+    euler=re.search(r'^KF6_EULER [^\n]*\n',serial,re.M)[0]
+    for mutated,expected in (
+            (serial.replace(euler,''),'Pi EULER expected once, got 0'),
+            (serial.replace(euler,euler*2),'Pi EULER expected once, got 2'),
+            (serial.replace(euler,euler.replace('value=3','value=2')),'Pi disagreement EULER')):
+        try:runner.validate(mutated,slot,tag)
+        except (runner.Fault,ValueError) as e:assert str(e)==expected,str(e)
+        else:raise AssertionError('Invalid Euler proof accepted')
+    print('PASS missing, duplicate and incorrect Euler rejected',flush=True)

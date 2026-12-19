@@ -113,12 +113,23 @@ def standing_rules(root):
     need(default,'Missing bundled AGENTS.md. Verify the controller installation.')
     return default,notice
 
+def research_every_turn(root):
+    marker=root.parent/'cycle/research-every-turn'
+    try:
+        doc=owner_text(marker,'research-every-turn',16)
+        return bool(doc and doc['text']=='enabled\n')
+    except (OSError,ValueError,RuntimeError):
+        return False
+
 def add_brief(obj,root,rows,actor):
     try:brief=read_brief(root)
     except (OSError,ValueError,RuntimeError):
         return 'Skipped RESEARCH.md. Check size, privacy, encoding and file ownership.'
     if not brief:return ''
     h=brief['sha256']
+    if research_every_turn(root):
+        obj['research_brief']=brief
+        return actor.title()+' · RESEARCH.md '+h[:12]+' · every turn'
     for row in reversed(rows):
         if row.get('actor','').lower()!=actor:continue
         try:
@@ -210,6 +221,7 @@ def make_packet(root, rows, entry, actor, bundle, info=None):
                files=files,previous_review=previous)
     cycle.annotate(obj,rows,info or {})
     obj['agents'],rules_status=standing_rules(root)
+    every=research_every_turn(root)
     brief_status=add_brief(obj,root,rows,actor)
     prompt = INSTRUCTIONS.format(actor=actor.title(),other='Codex' if actor=='claude' else 'Claude')+'\n'+cycle.GUIDANCE+'\n'+pack(obj)
     # Count encoded bytes including JSON escapes. Drop the lowest ranked optional
@@ -218,7 +230,7 @@ def make_packet(root, rows, entry, actor, bundle, info=None):
         primary=sum(k.startswith('F') and not v['context_only'] for k,v in files.items())
         drop=next((k for k in reversed(files) if k.startswith('F') and
                    (files[k]['context_only'] or primary>1)),None)
-        if 'research_brief' in obj and (not drop or not files[drop]['context_only']):
+        if 'research_brief' in obj and (not drop or (not files[drop]['context_only'] and not every)):
             del obj['research_brief']
             brief_status='Skipped RESEARCH.md to preserve primary evidence.'
         else:
