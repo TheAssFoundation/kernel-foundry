@@ -65,6 +65,8 @@ def _selection(relay, rows, row, rec, folder, batch, recovered):
         need(sha(kit.checked(folder/'build.log'))==result['log'],'Build log changed')
         proof=kit.verify_build(folder/'out',stage)
         need(all(result.get(k)==v for k,v in proof.items()),'Rechecked build differs from the ledger')
+        if 'receipts_sha256' in result:
+            cycle.turn_evidence.summary(folder/'out',result)
         if not selected:
             oldstage=current['result']['stage'] if current else 0
             expected={'native':3,'crc16':4,'crc7_be':5}.get(out['action'],oldstage)

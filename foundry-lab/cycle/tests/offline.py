@@ -101,5 +101,7 @@ with tempfile.TemporaryDirectory(prefix='cycle-offline-') as tmp:
     round4.run(installer,h,rejects)
     import round5
     round5.run(h,rejects)
+    import round6
+    round6.run(h,rejects)
     import recovery
     recovery.run(lab,h,rejects)

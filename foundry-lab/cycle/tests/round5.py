@@ -54,7 +54,8 @@ def receipt(root, name, text, detail):
         return SimpleNamespace(returncode=2, poll=lambda: 2)
 
     proposal = dict(action='native', helper='', body='', state='REPORTED', case='BUILDER', question='Does this build?')
-    packet = dict(ledger='0'*64, cycle=dict(next='native', build={}))
+    from turn_packet import standing_rules
+    packet = dict(ledger='0'*64, agents=standing_rules(root)[0], cycle=dict(next='native', build={},pilot_sha256=kit.version()))
     payload = dict(text='Test evidence', receipt='{}')
     with (patch.object(kit, 'preflight', return_value={}), patch.object(kit, 'unreal', return_value=False),
           patch.object(kit, 'command', return_value=['fixture']), patch.object(kit.runner, 'halt'),

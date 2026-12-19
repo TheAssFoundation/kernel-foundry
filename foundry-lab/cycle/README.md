@@ -1,8 +1,8 @@
-# Foundry Cycle 1.3.3
+# Foundry Cycle 1.4
 
 A turn answers one question, checks a claim against a source quotation and proposes one change. The controller validates the proposal and runs the selected recipe in a disposable Linux build directory. Only a verified ledger append and matching journal entry allow handoff. Both models can see a compact implementation summary through lab.status. No signoff or promotion happens automatically.
 
-## Upgrade a Turns or Cycle 1 through 1.3.2 lab
+## Upgrade a Turns or Cycle 1 through 1.3.3 lab
 
 Upgrade directly from your current supported version. Use Python 3 and Node.js. The [build checks](../README.md#rebuild-and-check-the-upgrade) run automatically before publishing the installer. If verification fails, stop. The previous installer remains in place.
 
@@ -14,7 +14,7 @@ Close out the queue, choose **Pause & save**, and wait for the lab to report a s
 
 The installer recognizes both published Exchange editions and both desktop variants. It verifies the seed, ledger, installed file hashes and idle guard. It restarts only the user controller. The paused controller keeps MCP offline. Close the old dashboard tab and launch Foundry Lab again from the application menu to get a new dashboard ticket. A refresh of the old tab cannot renew its ticket. Resume when ready.
 
-The installer and controller both report 1.3.3. The updated power loop, comment placement and log handler have a new pilot fingerprint. The old receipts stay with the earlier pilot. In Run history, Turn history, Build details and Evidence, click or tap the background, use the red × at top right or press Escape to close. You can select text and scroll without closing the window.
+The installer and controller both report 1.4. The native pilot and retry fingerprint inputs are unchanged from 1.3.3. A valid 1.3.3 selection can continue from its current stage. No extra native run or one-time retry is required for this update. In Run history, Turn history, Build details and Evidence, click or tap the background, use the red × at top right or press Escape to close. You can select text and scroll without closing the window.
 
 The tab icon pulses between light and dark gray while turns or jobs run. A blue dot means a result or hold arrived while you were away. The pulse takes priority during a running batch. Returning to the tab clears the unread mark without submitting, resuming, retrying or approving anything. The first status snapshot treats existing history as read. Pausing or losing the connection stops the pulse.
 
@@ -28,13 +28,32 @@ A previously selected 1.3, 1.3.1 or 1.3.2 build used the same old recipe. If **S
 
 For a fresh baseline, resume and select **Latest handoff**, **1 turn**, **Start turns**. Changed pilot inputs do not need **Retry once**. Look for **Native diagnostic** with three compiled and linked helpers. Confirm both trials of the reference, candidate and corrected builds before moving on. Qualification is separate.
 
+## What each turn receives
+
+The two clients have one model call per turn and no file tools. Use the filenames in `cycle.handoff_files` for the next question. The `P` entries include the pilot source, `audit.py`, the flag gate, BBP and the prelink and build checks from `forge_build.py`. They stay available across success and failure. A file ID can move. The ranked `F` excerpts can change every turn.
+
+A turn reads [AGENTS.md](src/AGENTS.md) in full on every call. The installer ships the rules. No owner setup is needed. To replace them for automatic turns, put a private, owner-controlled UTF-8 file of at most 8,192 bytes here.
+
+    ~/.local/state/foundry-lab/KernelFoundryTesting/inbox/shared/AGENTS.md
+
+The controller uses the bundled rules when this optional file is absent. If the override fails its ownership, size, privacy or encoding checks, the brief status reports a fallback. The manual vault guide at the testing root stays private. Each new automatic row records the SHA-256 of the exact rules sent. Its receipt identifies the source. These rules guide research and cannot expand controller permissions or serve as evidence.
+
+After a pilot change, `cycle.maintainer_note` explains the last blocked build. It includes the old and new pilot IDs, receipt digest, recorded log digest when available and the applicable release evidence hashes. For a 1.2 stop like #79, the controller checks the private log against the ledger before confirming the trial, warnings and terminal audit error. The panic calls came from an [independent reproduction](../research/7.3.8/cycle-1.3.json). The note remains available after a later link has cleared the incident. An unknown stop gets no inferred diagnosis.
+
+With a selected native build the controller rechecks the evidence before the model call. `cycle/build-receipts.json` is a citable summary capped at 16 KiB inside the existing 230,000-byte prompt. It gives both trials, arm-specific object hashes, function sizes and original and linked hashes, relocation types and offsets, compiler identity, console digest and diagnostic verdict. The raw output directory stays local. Use the source excerpt and summary together.
+
+- `check-candidate` prepares math, BBP and both CRC objects. `check-corrected` prepares corrected math. A prelink match covers only objects used in the corresponding arm at that stage. Stage 3 includes no Rust CRC in the images.
+- `verify_prelink` requires byte equality between the measured object and the corresponding linker input. `audit.py` separately checks function bytes after resolving allowed relocations. Linked functions can have different hashes from the original bytes.
+- Each new linked row names rustc, GCC and bindgen from the build output. The summary binds their version files and checks the Rust compiler against per-object receipts. A review names its selected row. A failed attempt labels exported versions as unverified or says they were unavailable.
+- The controller hashes the summary on new builds and checks it on readback, recovery and qualification. Older selections use a fresh readback explicitly labeled as such. No old row is rewritten.
+
 ## Optional research brief
 
-The local agents can read one owner-provided file when you start normal turns.
+A separate, one-time brief can accompany the standing rules.
 
     ~/.local/state/foundry-lab/KernelFoundryTesting/inbox/shared/RESEARCH.md
 
-No file is required. To share a report, put UTF-8 Markdown in that exact file. Keep it within 65,536 bytes, owned by your account and writable only by you. Use a regular file with no links. The controller ignores adjacent loose files. Remove the file to stop future delivery. A blank, unsafe, oversize or unreadable file is skipped. The dashboard shows brief status. If the full text cannot fit alongside primary evidence, it can be skipped.
+No file is required. To share a report, put UTF-8 Markdown in that exact file. Keep it within 65,536 bytes, owned by your account and writable only by you. Use a regular file with no links. Only the two named Markdown files are read from this drop location. Remove the file to stop future delivery. A blank, unsafe, oversize or unreadable file is skipped. The dashboard shows brief status. If the full text cannot fit alongside primary evidence, it can be skipped.
 
 Each local agent receives the content as untrusted context on its next eligible turn. The receipt records the SHA-256. Once that agent has a recorded receipt for those bytes, repeating the same content is suppressed. If a turn ends before recording, the file can be sent again. Only include material you intend to share with both model providers. Normal run records still apply. There is no new watcher, archive, background job or automatic turn charge. Dropping a file cannot start work, inject a web chat, establish a finding or expand the allowed pilot actions.
 

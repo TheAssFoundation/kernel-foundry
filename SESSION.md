@@ -4,7 +4,15 @@
 
 Start with [Foundry Lab](foundry-lab/README.md) and the [test report](foundry-lab/cycle/test-report.txt). The public tree contains no live queue or private ledger. Read the local controller and verify the local ledger before working on an owner deployment. Respect the saved pause, Unreal guard and resource limits. Leave the host kernel alone.
 
-## Cycle 1.3.3 · next owner run
+## Cycle 1.4 · next owner run
+
+Upgrade while paused using the [operator guide](foundry-lab/cycle/README.md). The 1.3.3 pilot remains pinned to `a1ee678f40ac7a28e02fbfb27c87c5f32138be96fd21f6ff7331708fb8e7f8f9`. Resume from **Latest handoff** with the current verified selection. Only an older pilot or a separate evidence failure needs investigation. Keep promotion on HOLD.
+
+For the next review, read the [standing guidance](foundry-lab/cycle/src/AGENTS.md) and the maintainer note before discussing a prior stop. For #79 distinguish the verified local signature from the independent reproduction. For #80 compare `prelink` and `arms` in the selected build summary against the supplied controller excerpt. Only the objects matched to actual linker inputs earn the equality check. For #81 use the console digest, size and diagnostic verdict. Both agents have `audit.py` even on success.
+
+The [handoff tests](foundry-lab/cycle/tests/round6.py) use synthetic rows. They provide no evidence of the current owner ledger head, KVM boots or completed research. Each new automatic row carries the digest of the rules sent. The optional RESEARCH.md retains per-agent, per-version delivery.
+
+## Cycle 1.3.3 history
 
 A gray tab dot pulses during work. Blue means a result or hold arrived while the tab was in the background. Focusing the tab clears the mark.
 
@@ -12,7 +20,7 @@ The dashboard releases 1.3.1 and 1.3.2 shared the 1.3 pilot. **1.3.3 changes the
 
 Read the [fresh stage 3 evidence](foundry-lab/research/7.3.8/cycle-1.3.3.json) separately from [1.3](foundry-lab/research/7.3.8/cycle-1.3.json). The corrected power body changed from 56 to 54 bytes on the test toolchain. For independent review, run `bash cycle/tests/kbuild.sh /path/to/linux-7.3.8.tar.xz objects` from `foundry-lab`. Compare the corrected object against Linux C and check for a final right shift. The [power test](foundry-lab/cycle/tests/power.sh) also accepts existing Kbuild outputs. Report the compiler, object digest and first mismatch if any. These development tests grant no owner build credit.
 
-Use the [operator guide](foundry-lab/cycle/README.md) to upgrade while paused. Preserve all receipts. An earlier selection requires a separate owner decision. Start one turn from **Latest handoff** when ready to build the new baseline. Check the local reference, flags and both trial receipts before considering `crc16`. Podman admission, owner selection, KVM qualification and the historical linked-byte question remain separate.
+Use the [operator guide](foundry-lab/cycle/README.md) to upgrade while paused. Preserve all receipts. When first moving from the 1.3 pilot to 1.3.3, an earlier selection requires a separate owner decision. Start one turn from **Latest handoff** when ready to build that baseline. Check the local reference, flags and both trial receipts before considering `crc16`. Podman admission, owner selection, KVM qualification and the historical linked-byte question remain separate.
 
 ## Cycle 1.3 history
 

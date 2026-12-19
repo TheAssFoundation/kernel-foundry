@@ -29,7 +29,7 @@ b=H/'.local/bin'
 b.mkdir(parents=True)
 for n in ['codex','claude']:
     (b/n).write_text((D/'fixture_client.py').read_text().replace("if mode=='quote':","""op=data['cycle']['next']
-if data['cycle'].get('release') in ('1.3','1.3.3'):
+if data['cycle'].get('release') in ('1.3','1.3.3','1.4'):
     assert data['cycle']['editable_helpers']=={'native':[],'crc16':['int_pow','int_sqrt','num_digits'],'crc7_be':['int_pow','int_sqrt','num_digits','crc16'],'finish':['int_pow','int_sqrt','num_digits','crc16','crc7_be']}[op]
 file={'native':'Kbuild','crc16':'crc16.rs','crc7_be':'crc7_be.rs','finish':'new-build.json'}[op]
 k,f=next((k,f) for k,f in data['files'].items() if f['file']=='cycle/'+file)
@@ -111,21 +111,11 @@ def initial():
 import cycle as flow, forge_build as kit
 def fake_build(relay,folder,stage,ledger):
     if (H/'mode').read_text()=='failbuild':raise ValueError('Simulated bad compiler flags')
-    out=folder/'out'
-    out.mkdir()
-    (out/'control.log').write_text('Test only. Control evidence simulation\n')
-    (folder/'build.log').write_text('Fixture compiler output\n')
-    images={}
-    for arm in kit.ARMS:
-        dest=out/'1'/arm/'image.bzImage'
-        dest.parent.mkdir(parents=True)
-        dest.write_text(arm+('baseline' if arm=='reference' else str(stage)))
-        images[arm]=host.sha(dest)
-    return dict(stage=stage,recipe=kit.version(),source=kit.PIN,images=images,archives={'C':1137},compiled=kit.HELPERS[:stage],linked=kit.HELPERS[:stage],code={'test':str(stage)},flags='test',config='a'*64,log=host.sha(folder/'build.log'))
+    from round6 import build_fixture
+    return build_fixture(folder,stage)
 kit.readiness=lambda:[]
 kit.preflight=lambda:lab.caps
 kit.execute=fake_build
-kit.verify_build=lambda out,stage:dict(stage=stage)
 flow.resources=lambda:dict(lab.caps,kvm=True)
 lab.caps['kvm']=True
 mode('pass')
@@ -176,6 +166,14 @@ reject(lambda:flow.image_mount(j,first,rec))
 image.write_bytes(old)
 ui('cancel',dict(job=j['id']))
 assert ui()['relay']['cycle']['qualification']['state']=='cancelled'
+for record in R.status_rows()[-4:]:
+    from turn_packet import ledger_receipt
+    doc=ledger_receipt(ROOT,record)
+    sent=json.loads((flow.directory(doc['run']['id'])/'request.txt').read_text().split('\n')[-1])
+    assert doc['cycle']['agents_sha256']==sent['agents']['sha256']==host.sha(SRC/'AGENTS.md')
+    assert 'cycle/audit.py' in sent['cycle']['handoff_files']
+    assert ('cycle/build-receipts.json' in sent['cycle']['handoff_files'])==(doc['cycle']['action']!='native')
+    assert 'gcc (GCC) 15.1.0' in record['note'] and doc['cycle']['agents_sha256'] in record['note']
 request=qual_args()
 ui('turn_qualify',request)
 reject(lambda:ui('turn_qualify',request))

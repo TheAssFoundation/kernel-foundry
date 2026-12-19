@@ -48,7 +48,7 @@ def run(installer, root, rejects):
     with patch.object(cycle,'read_current',lambda:None):
         packet={'previous_handoff':'Does the pilot build?', 'files':{}}
         cycle.annotate(packet,[{'seq':1,'note':'fixture'}],{})
-        assert packet['cycle']['editable_helpers']==[] and packet['cycle']['release']=='1.3.3'
+        assert packet['cycle']['editable_helpers']==[] and packet['cycle']['release']==cycle.RELEASE
         assert 'cycle/recipe.sh' in [p['file'] for p in packet['files'].values()]
         # Supplying a bogus permission in the prompt cannot authorize an edit.
         packet['cycle']['editable_helpers']=['int_sqrt']

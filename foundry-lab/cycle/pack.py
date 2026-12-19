@@ -13,6 +13,7 @@ def assemble(candidate):
     icon=base64.b64encode((src/'assets/mark.svg').read_bytes()).decode('ascii')
     favicon=f'<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,{icon}">'
     versions={}
+    frozen133={}
     frozen132={}
     frozen131={}
     frozen={}
@@ -20,7 +21,7 @@ def assemble(candidate):
     frozen13={}
     legacy=D/'legacy'
     def previous(rel,revision='1.1'):
-        for version in ('1.1','1.2','1.3'):
+        for version in ('1.1','1.2','1.3','1.3.3'):
             saved=legacy/version/(rel+'.txt')
             if version>=revision and saved.exists():
                 return saved.read_bytes()
@@ -74,7 +75,15 @@ def assemble(candidate):
                     if n=='turn_packet' and level=='before':
                         value=value.replace(b'NOTE_LIMIT=4000',b'NOTE_LIMIT=1600').replace(b'RECEIPT_LIMIT=32768',b'RECEIPT_LIMIT=32000')
                     group[k]=value
-            v13=dict(dest)
+            v133=dict(dest)
+            for rel in ('src/cycle.py','src/reconcile.py','src/turn_packet.py'):
+                value=previous(rel,'1.3.3')
+                if rel=='src/turn_packet.py' and level=='before':
+                    value=value.replace(b'NOTE_LIMIT=4000',b'NOTE_LIMIT=1600').replace(b'RECEIPT_LIMIT=32768',b'RECEIPT_LIMIT=32000')
+                v133[rel]=value
+            for rel in ('src/turn_evidence.py','src/AGENTS.md'):
+                dest[rel]=(D/rel).read_bytes()
+            v13=dict(v133)
             # Dashboard releases through 1.3.2 shared the same controller and pilot.
             for rel in ('src/cycle.py','src/reconcile.py','src/forge_build.py'):
                 v13[rel]=previous(rel,'1.3')
@@ -89,6 +98,7 @@ def assemble(candidate):
             v132=dict(v131)
             v132['assets/index.html']=dest['assets/index.html']
             dest['assets/index.html']=i.tab_status(v132['assets/index.html'].decode()).encode()
+            v133['assets/index.html']=dest['assets/index.html']
             label=level+'-'+style
             def origin_tag(group,source):
                 group['src/cycle-origin.json']=json.dumps({'rollback':source}).encode()
@@ -97,10 +107,14 @@ def assemble(candidate):
                 past=manifest(prior)
                 last=manifest(v132)
                 frozen132[label+route]=dict(base=past,new=last,same=same)
-                origin_tag(dest,origin)
-                versions[label+route]=dict(base=past,new=manifest(dest),same=same)
-                origin_tag(dest,'Cycle 1.3.2 from '+origin)
-                versions[label+'-cycle132'+route]=dict(base=last,new=manifest(dest),same=same)
+                for suffix,source,restore in ((route,past,origin),('-cycle132'+route,last,'Cycle 1.3.2 from '+origin)):
+                    origin_tag(v133,restore)
+                    recent=manifest(v133)
+                    frozen133[label+suffix]=dict(base=source,new=recent,same=same)
+                    origin_tag(dest,restore)
+                    versions[label+suffix]=dict(base=source,new=manifest(dest),same=same)
+                    origin_tag(dest,'Cycle 1.3.3 from '+restore)
+                    versions[label+'-cycle133'+suffix]=dict(base=recent,new=manifest(dest),same=same)
             for suffix,original,origin in [('-cycle1',old,'Cycle 1'),('',base,'Turns')]:
                 origin_tag(v11,origin)
                 frozen[label+suffix]=dict(base=manifest(original),new=manifest(v11),same=same)
@@ -136,6 +150,8 @@ def assemble(candidate):
         raise ValueError('Cycle 1.3.1 rollback inputs changed')
     if sha(json.dumps(frozen132,indent=2,sort_keys=True).encode())!='f62c8861224a26532ddf8a1f75f98b2037a3e4826e4efa304be18e5f1ff88e98':
         raise ValueError('Cycle 1.3.2 rollback inputs changed')
+    if sha(json.dumps(frozen133,indent=2,sort_keys=True).encode())!='45c4d68a752b534b700504a7e19ca2629b17f932ba4593c7de8884cfa50e2bc8':
+        raise ValueError('Cycle 1.3.3 rollback inputs changed')
     for f in legacy.rglob('*.txt'):
         data['source/'+f.relative_to(D).as_posix()]=f.read_bytes()
     data['manifest.json']=json.dumps(versions,indent=2,sort_keys=True).encode()

@@ -20,7 +20,8 @@ def run(book, tmp, rejects):
     previous=[row(60,q,context=ctx)]
     payload={'receipt':'{}','text':'Check · Independent\nClaude · '+q}
     v=dict(case='BUILDER',state='BLOCKED',action='hold',helper='',body='',question=q)
-    audit=cycle.implement(None,tmp,v,{'cycle':{'next':'native'}},previous,[dict(file='cycle/crc16.rs')],payload)
+    packet=dict(agents=turn_packet.standing_rules(tmp)[0],cycle=dict(next='native',pilot_sha256=cycle.kit.version()))
+    audit=cycle.implement(None,tmp,v,packet,previous,[dict(file='cycle/crc16.rs')],payload)
     assert audit['question_overlap']==60 and 'Claude · '+q in payload['text']
     assert 'possible overlap with #60' in payload['text']
     print('PASS CRC paraphrases, instruction handoffs, different helpers, targets and exact question preservation')

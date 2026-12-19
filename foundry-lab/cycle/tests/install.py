@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory(prefix='foundry-install-') as tmp:
     tab=p/'assets/index.html'
     shutil.copy(Path('lab-maint',which,'assets/staged-turns.html'),tab)
     suffix=next((a[6:] for a in sys.argv if a.startswith('--from-cycle')), '')
-    prior='1.3' if suffix.startswith('-cycle13') else '1.2' if suffix.startswith('-cycle12') else '1.1' if suffix.startswith('-cycle11') else ('1' if suffix else None)
+    prior='1.3.3' if suffix.startswith('-cycle133') else '1.3' if suffix.startswith('-cycle13') else '1.2' if suffix.startswith('-cycle12') else '1.1' if suffix.startswith('-cycle11') else ('1' if suffix else None)
     if prior:
         with zipfile.ZipFile(z) as arc:
             v=json.loads(arc.read('manifest.json'))[which+'-staged'+suffix]
@@ -77,18 +77,20 @@ with tempfile.TemporaryDirectory(prefix='foundry-install-') as tmp:
         m.bring_up(False,prior)
         assert m.change(files,True)
         assert m.dashboard()['pause_cause']=='unreal' and not m.dashboard()['mcp']
-        assert m.dashboard()['relay']['cycle']['release']=='1.3.3'
+        assert m.dashboard()['relay']['cycle']['release']=='1.4'
         assert b'id="drawerClose"' in tab.read_bytes()
         assert b'<link rel="icon"' in tab.read_bytes() and b'tabStatus(s)' in tab.read_bytes()
-        if prior=='1.3':
-            expected={'src/cycle.py','src/forge_build.py','src/reconcile.py','src/cycle-files.json',
-                      'src/cycle_pilot/build_log.py','src/cycle_pilot/corrected.rs','src/cycle-origin.json'}
-            expected.add('assets/index.html')
-            assert {k for k,v in installed().items() if v!=before[k]}==expected
+        if prior in ('1.3','1.3.3'):
+            expected={'src/cycle.py','src/turn_packet.py','src/turn_evidence.py','src/AGENTS.md',
+                      'src/reconcile.py','src/cycle-origin.json'}
+            if prior=='1.3':
+                expected.update({'src/forge_build.py','src/cycle-files.json','src/cycle_pilot/build_log.py',
+                                 'src/cycle_pilot/corrected.rs','assets/index.html'})
+            assert {k for k,v in installed().items() if v!=before.get(k)}==expected
         assert not (h/'calls').exists()
         assert not m.change(files,True)
         version=subprocess.check_output(['/usr/bin/python3','-I',str(z),'--check'],text=True).splitlines()[0]
-        assert 'Cycle 1.3.3' in version
+        assert 'Cycle 1.4' in version
         print(version)
         assert m.change(files,False)
         assert installed()==before

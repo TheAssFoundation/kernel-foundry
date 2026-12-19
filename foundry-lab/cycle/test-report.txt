@@ -1,3 +1,18 @@
+Foundry Cycle 1.4 · 19 December 2026 · promotion HOLD
+
+Parent a487e0ee64458581a5c6b335c0efa34b9a9325ee. The pilot remains a1ee678f40ac7a28e02fbfb27c87c5f32138be96fd21f6ff7331708fb8e7f8f9. The installer reconstructed the frozen 1.3.3 manifest and kept the native recipe, builder, dashboard and retry inputs unchanged.
+
+Handoff regression
+- A synthetic #79 matched the candidate trial, three visibility warnings and terminal audit error only after checking the private log digest. Changed and missing logs lost local confirmation. An unchanged pilot produced no maintainer note. The release hashes matched both published stage 3 records. The independent 1.2 reproduction and an owner's log have distinct scopes.
+- Simulated #80 through #83 passed the controller's two-trial build verifier using tiny fixture files. The next packet retained the release note without a live failure, included the full audit and the source lines that check prelink equality, and distinguished stage 3, 4 and 5 matches. A legacy selection remained readable. The same extraction logic checked function hashes and matched prelink objects in the published 1.3.3 evidence.
+- Seven damaged inputs were refused before the next call. Cases covered GCC, Rust, linked JSON, a prelink object, prelink JSON, the corrected image and the control log. Even a whitespace change in a linked JSON file changed the new summary identity. Recovery and qualification recheck the summary when the build has a pin.
+- The automatic guide recurred while the one-time brief remained deduplicated per actor. The digest followed the exact bytes in the prompt across an edit during a call. The manual guide stayed out. Invalid, oversized and redirected overrides fell back to the shipped rules. Under the 230,000-byte ceiling the full rules and selected build evidence survived a large optional brief.
+- Four-turn tests on both Exchange editions checked the actual prompt, bound receipt and each new ledger note for the rules hash and toolchain information. A simulated linked batch scheduled one synthetic qualification. Its cancellation, duplicate and stale controls passed. These tests used disposable ledgers, journals, mirrors, local HTTP controllers and fixture clients.
+
+Scope
+No owner service, private ledger, live model, native rebuild, guest boot, qualification, endurance or promotion was used for these checks. The previous diagnostic results below retain their original scope.
+
+---
 Foundry Cycle 1.3.3 · 19 December 2026 · promotion HOLD
 
 Based on 4fe2240fd6ac4525582c288d7e7ed5b2fd4af2aa. The new pilot is a1ee678f40ac7a28e02fbfb27c87c5f32138be96fd21f6ff7331708fb8e7f8f9. Only build_log.py and corrected.rs changed inside the pilot. See research/7.3.8/cycle-1.3.3.json for the configuration, toolchain, flags, artifact digests and comparison with 1.3. The old report still covers the old files.

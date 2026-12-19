@@ -5,7 +5,7 @@ from host import BASE,STORE,GUARD,atomic,sha,encode,plan,admission,resources,unr
 from turn_packet import need,pack,digest,NOTE_LIMIT,RECEIPT_LIMIT
 from journal import stamp,compact
 import forge_build as kit
-import handoff,edit_rules,retry_guard
+import handoff,edit_rules,retry_guard,turn_evidence
 from handoff import normalize,questions,repeat,previous_repeat
 
 ROOT=kit.WORK
@@ -15,7 +15,7 @@ MATH=('int_pow','int_sqrt','num_digits')
 CRC=('crc16','crc7_be')
 STEPS={0:'native',3:'crc16',4:'crc7_be',5:'finish'}
 FORMAT='foundry-cycle-1'
-RELEASE='1.3.3'
+RELEASE='1.4'
 GUIDANCE="""The owner requests research followed by an implementation in the SAME turn.
 Answer the previous question briefly using actual excerpts. Historical linked equivalence stays open without the exact old image. Prioritize fresh work on the diagnostic branch, independent of the old link investigation. Never spend another turn subdividing an old question. The overlap flag is advisory. Check the actual targets and flag false matches. Treat previous_review and cycle.failure as historical context only. Inspect the current pilot independently before proposing work. Only maintainers can change the pilot recipe, build flags, signatures, exports, BBP or parity candidate.rs. A blocked baseline cannot be fixed by an agent edit. If the staged inputs have changed, compare them against the previous stop before proposing the next recipe.
 Return action, helper and body along with all other required fields. Read cycle.next, current tests and source files prefixed P. Use a source quote from a P file to justify the selected change. Pick a real eligible case (BUILDER, OBJCHECK, IMAGES or another relevant open case). Cite the concrete evidence and explain why the implementation addresses it. Do not claim that a proposed change ran. A separate controller applies and verifies it after your research, inside an isolated build.
@@ -84,7 +84,7 @@ def incident(packet,row,audit):
     doc=ledger_receipt(STORE/'KernelFoundryTesting',row)
     tag=doc['run']['id']
     folder=directory(tag)
-    need(tag.startswith(row['actor'].lower()+'-'+row['prev'][:10]+'-'),'Wrong build log owner')
+    need(tag==audit.get('run',tag) and tag.startswith(row['actor'].lower()+'-'+row['prev'][:10]+'-'),'Wrong build log owner')
     desc=dict(row=row['seq'],run=tag,expected_sha256=audit.get('log',''),context_only=True,
               kind=audit.get('failure_kind','legacy'),log_status='not recorded')
     packet['cycle']['failure']=desc
@@ -98,6 +98,7 @@ def incident(packet,row,audit):
         desc['log_status']='digest mismatch, withheld'
         return
     text=raw.decode(errors='replace')
+    desc['native_stop']=turn_evidence.native_stop(text)
     if PRIVATE.search(text) or any(x in text for x in ('/home/','/root/','/Users/')):
         desc['log_status']='private, withheld'
         return
@@ -108,33 +109,71 @@ def editable_helpers(build):
     stage=build.get('stage',0)
     return kit.HELPERS[:stage] if stage in (3,4,5) else []
 
+def maintainer_note(packet,rows,pilot):
+    # A successful link clears the live incident. Preserve the last relevant
+    # maintainer explanation across that boundary for an already-upgraded lab.
+    from turn_packet import ledger_receipt
+    for row in reversed(rows):
+        if row.get('state')!='BLOCKED':continue
+        doc=ledger_receipt(STORE/'KernelFoundryTesting',row)
+        if not doc or doc['cycle'].get('status')!='blocked':continue
+        old=doc['cycle']
+        if old.get('pilot_sha256',old.get('inputs'))==pilot:return
+        desc=packet['cycle'].get('failure')
+        if not desc or desc['row']!=row['seq']:
+            history={'cycle':{}}
+            incident(history,row,old)
+            desc=history['cycle']['failure']
+        note=turn_evidence.release_note(row,old,pilot,desc)
+        if note:packet['cycle']['maintainer_note']=note
+        return
+
 def annotate(packet,rows,info):
     c=read_current()
-    if c:validate(c,rows)
+    pilot=kit.version()
     current=c['result'] if c else {}
     edits=c['edits'] if c else {}
     keys=render(edits)
     old=previous_repeat(packet['previous_handoff'],rows[:-1],rows[-1])
     step=STEPS[current.get('stage',0)]
-    packet['cycle']=dict(next=step,editable_helpers=editable_helpers(current),release=RELEASE,previous_question_repeated=old or False,edits=list(edits),build=current,source_pin=kit.PIN,
+    packet['cycle']=dict(next=step,pilot_sha256=pilot,editable_helpers=editable_helpers(current),release=RELEASE,previous_question_repeated=old or False,edits=list(edits),build=current,source_pin=kit.PIN,
                          prior_outcome=info.get('last_outcome',''),prior_incident=info.get('incident',''))
     failure=retry_guard.latest_failure(rows)
     if failure:
         seq,a=failure
         packet['cycle']['prior_incident']=f"Ledger #{seq} · {a['summary']} · inputs {a['inputs']}."
         incident(packet,rows[seq-1],a)
-        for name in ('bbp.rs','audit.py','foundry_gate.py'):
-            keys[name]=(kit.PILOT/name).read_text()
+    maintainer_note(packet,rows,pilot)
+    for name in ('bbp.rs','audit.py','foundry_gate.py'):
+        keys[name]=(kit.PILOT/name).read_text()
     keys['Kbuild']=(kit.PILOT/'foundry/Kbuild').read_text()
     for name in ('native.sh','recipe.sh'):
         keys[name]=(kit.PILOT/name).read_text()
     keys['old-config.txt']='\n'.join(l for l in (kit.PILOT/'base.config').read_text().splitlines() if 'RUST' in l or 'CONFIG_CC_OPTIMIZE_' in l)
     keys['candidate.rs']=(kit.PILOT/'foundry/candidate.rs').read_text()
+    # Always supply the original verifier lines, even across successful steps.
+    raw=kit.checked(BASE/'src/forge_build.py',65536).read_bytes()
+    verifier=raw.decode('utf-8')
+    start=verifier.index('def verify_prelink(')
+    end=verifier.index('def check_output_sizes(',start)
+    keys['forge_build.py']=verifier[start:end]
     if c:
+        proof=verified_images(c,rows,for_packet=True)
+        keys['build-receipts.json']=proof
+        packet['cycle']['selected_evidence']=dict(row=c['row'],sha256=digest(proof.encode()),
+            compiler_versions=json.loads(proof)['compiler_versions'],
+            provenance='bound at build' if 'receipts_sha256' in current else 'rechecked now, versions absent from original row')
         keys['new-build.json']=json.dumps(current,indent=2,sort_keys=True)
-        keys['control.log']=kit.checked(directory(c['tag'])/'out/control.log').read_text()
+        controls=kit.checked(directory(c['tag'])/'out/control.log',4096).read_text()
+        need(controls.splitlines()==current['tests'],'Changed control log during packet preparation')
+        keys['control.log']=controls
+    packet['cycle']['handoff_files']=['cycle/'+name for name in keys]
     for i,(name,txt) in enumerate(keys.items()):
-        packet['files']['P'+str(i+1)]=dict(file='cycle/'+name,sha256=digest(txt.encode()),ledger=0,context_only=False,truncated=False,excerpts=[dict(first_line=1,text=txt)])
+        row=c['row'] if name in ('control.log','new-build.json','build-receipts.json') else 0
+        part=name=='forge_build.py'
+        first=verifier.count('\n',0,start)+1 if part else 1
+        packet['files']['P'+str(i+1)]=dict(file='cycle/'+name,sha256=digest(raw if part else txt.encode()),
+            ledger=row,context_only=False,truncated=part,excerpts=[dict(first_line=first,text=txt)])
     return packet
 def check_proposal(v,packet,rows,cites):
     cycle=packet['cycle']
@@ -148,16 +187,21 @@ def check_proposal(v,packet,rows,cites):
         edit(render((read_current() or {}).get('edits',{}))[source(k)],k,body)
     if op!='hold':
         targets={'native':('old-config.txt','Kbuild','native.sh','recipe.sh','corrected.rs','candidate.rs','bbp.rs','audit.py','foundry_gate.py'),'crc16':('crc16.rs',),'crc7_be':('crc7_be.rs',),
-                 'finish':('control.log','new-build.json'),'edit':(source(k),)}
+                 'finish':('control.log','new-build.json','build-receipts.json'),'edit':(source(k),)}
         need(any(x['file'] in {'cycle/'+name for name in targets[op]} for x in cites),'No source citation for this implementation')
 def enrich(payload,info):
     doc=json.loads(payload['receipt'])
     doc.update(format=FORMAT,scope='Research and controlled diagnostic implementation. No promotion or signoff.',cycle=info)
     payload['receipt']=pack(doc)
     label=info['summary']
+    if 'agents_sha256' in info:
+        label+='\nAGENTS.md SHA-256 '+info['agents_sha256']
+        versions=info['compiler_versions']
+        label+='\nToolchain ('+info['version_source']+')'
+        if versions:label+=' · '+' · '.join(versions[k] for k in ('rustc','gcc','bindgen'))
     # Bound the composed note for both supported Exchange editions.
     budget=NOTE_LIMIT-10-len(label)
-    need(budget>700,'Oversize outcome')
+    need(budget>390,'Oversize outcome')
     if len(payload['text'])>budget:
         payload['text']=payload['text'][:budget-390]+'…\n'+payload['text'][-370:]
     payload['text']+=' \n'+label
@@ -174,6 +218,17 @@ def implement(relay,folder,v,packet,rows,cites,payload):
     op=v['action']
     repeated=repeat(v['question'],rows,handoff.context(v['case'],op,cites))
     audit=dict(release=RELEASE,action=op,edits=edits,previous=cur['id'] if cur else '',question_overlap=repeated,at=stamp(),result=None)
+    rules=packet['agents']
+    need(rules['sha256']==digest(rules['text'].encode()),'Standing rules do not match the packet')
+    audit.update(agents_sha256=rules['sha256'],agents_file=rules['file'],pilot_sha256=packet['cycle']['pilot_sha256'],
+                 compiler_versions={},version_source='no build')
+    if packet['cycle'].get('maintainer_note'):
+        audit['maintainer_note']=packet['cycle']['maintainer_note']
+    selected=packet['cycle'].get('selected_evidence')
+    if selected:
+        audit['selected_evidence']=selected
+        if op in ('hold','finish'):
+            audit.update(compiler_versions=selected['compiler_versions'],version_source='selected #'+str(selected['row']))
     if packet.get('research_brief'):
         audit['brief_sha256']=packet['research_brief']['sha256']
     if op in ('hold','finish'):
@@ -182,7 +237,7 @@ def implement(relay,folder,v,packet,rows,cites,payload):
         stage={'native':3,'crc16':4,'crc7_be':5}.get(op,packet['cycle']['build'].get('stage'))
         if op=='edit':edits[v['helper']]=v['body']
         recipe=folder/'pilot'
-        kit.version()
+        need(audit['pilot_sha256']==kit.version(),'Pilot changed after the handoff')
         shutil.copytree(kit.PILOT,recipe,ignore=shutil.ignore_patterns('__pycache__'))
         for f,code in render(edits).items():atomic(recipe/f,code)
         audit.update(status='pending',inputs=kit.hashval(kit.pilot_hashes(recipe)),stage=stage)
@@ -201,6 +256,9 @@ def implement(relay,folder,v,packet,rows,cites,payload):
                 prev=cur['result']
                 need(result['config']==prev['config'] and result['flags']==prev['flags'] and result['images']['reference']==prev['images']['reference'],'The toolchain or reference changed between turns')
                 need(result['code']!=prev['code'] and result['images']['corrected']!=prev['images']['corrected'],'No change in executable helpers')
+            summary=turn_evidence.summary(folder/'out',result)
+            result['receipts_sha256']=digest(summary.encode())
+            audit.update(compiler_versions=json.loads(summary)['compiler_versions'],version_source='built here')
             audit.update(result=result,status='linked',summary='Implementation · '+op+' · '+str(stage)+' linked helpers · two builds · '+result['images']['corrected'][:16]+' · qualification pending · HOLD')
         except Exception as error:
             relay.guard(packet['ledger'])
@@ -209,6 +267,12 @@ def implement(relay,folder,v,packet,rows,cites,payload):
             early=isinstance(error,kit.Unavailable) or (not log.exists() and str(error) in retry_guard.EARLY)
             kind='unavailable' if early else 'build'
             hint=build_hint(kind,op)
+            audit['version_source']='unavailable for failed attempt'
+            try:
+                versions,hashes=turn_evidence.toolchain(folder/'out')
+                audit.update(compiler_versions=versions,version_source='unverified output',version_file_sha256=hashes)
+            except (OSError,RuntimeError,ValueError):
+                pass
             audit.update(status='blocked',failure_kind=kind,summary='Build held · '+why,
                          log=sha(kit.checked(log)) if log.exists() else '',run=folder.name)
             relay.save(message=hint)
@@ -245,13 +309,15 @@ def baseline(lab):
 def selection(lab):
     c=read_current()
     return c['id'] if c else lab.bundle
-def verified_images(c,rows):
+def verified_images(c,rows,for_packet=False):
     if not c:return
     run=validate(c,rows)
     result=c['result']
     need(result['source']==kit.PIN,'Source pin drifted')
     check=kit.verify_build(run/'out',result['stage'])
-    need(all(result[k]==v for k,v in check.items()) and sha(run/'build.log')==result['log'],'Build evidence no longer matches the ledger')
+    need(all(result[k]==v for k,v in check.items()) and sha(kit.checked(run/'build.log',32*1024**2))==result['log'],'Build evidence no longer matches the ledger')
+    if for_packet or 'receipts_sha256' in result:
+        return turn_evidence.summary(run/'out',result)
 def job_plan(caps):
     need(caps['kvm'],'Direct KVM is unavailable. No fallback credit.')
     slots=plan('compare','kvm','candidate',caps)+plan('compare','kvm','corrected',caps)[1:]+plan('stress','kvm','corrected',caps)

@@ -4,7 +4,13 @@
 
 Cycle connects a research question to a bounded implementation, a build check and a recorded outcome. Codex and Claude alternate. The owner can pause the lab or stop after a turn. The dashboard records whether Unreal triggered a pause. A paused controller takes MCP offline intentionally.
 
-## Cycle 1.3.3
+## Cycle 1.4
+
+Both agents receive [standing rules](cycle/src/AGENTS.md), the pilot audit and the controller’s actual link checks on every turn. A maintainer note explains changed pilots after blocked builds, including the evidence for the 1.2 failure. After a link, a [bounded summary](cycle/src/turn_evidence.py) exposes object and function hashes, relocation offsets, toolchain versions and passed checks. Each new automatic row identifies the rules in effect. See [packet scope and file locations](cycle/README.md#what-each-turn-receives).
+
+The 1.3.3 pilot is unchanged. The installer preserves verified selections from that release, older evidence, the owner’s manual guide and the optional research brief. Upgrade while paused. The installer starts no research, compilation or qualification.
+
+## Cycle 1.3.3 history
 
 The Foundry tab keeps the mint cube. A gray dot pulses during a batch or a guest run. Blue marks an unseen result or a hold. Focusing the tab acknowledges the dot and leaves the result and all lab controls alone. Idle shows just the cube. This uses the dashboard’s existing status updates.
 
@@ -49,7 +55,7 @@ cd foundry-lab
 python3 -B verify.py
 ```
 
-Both `verify.py` and a direct run of `cycle/pack.py` assemble a temporary installer, check the published snapshot, archive census, baseline configuration, TRACTOR inventory and 256 upgrade paths, then run the four dashboard variants and offline controller regressions. Only a passing candidate replaces `Foundry-Cycle.zip`. Stop on failure. An existing ZIP will still contain the previous version. The public tests use local fixtures and leave the live lab alone.
+Both `verify.py` and a direct run of `cycle/pack.py` assemble a temporary installer, check the published snapshot, archive census, baseline configuration, TRACTOR inventory and 512 upgrade paths, then run the four dashboard variants and offline controller regressions. Only a passing candidate replaces `Foundry-Cycle.zip`. Stop on failure. An existing ZIP will still contain the previous version. The public tests use local fixtures and leave the live lab alone.
 
 For release testing, install the Python Playwright package and set `FOUNDRY_TEST_CHROMIUM` to the path of a Chromium executable before running the same command. This adds [real mouse and touch checks](cycle/tests/popups.py) to the mandatory [dashboard checks](cycle/tests/panel.js). All browser requests use fixtures.
 
@@ -65,13 +71,13 @@ To repeat just the power test on trusted x86-64 Kbuild artifacts, pass the direc
 | --- | --- |
 | What runs during a turn? | [Cycle logic](cycle/src/cycle.py), [assembled controller](current/src/controller.py) and [turn packet](current/src/turn_packet.py) |
 | How is an interrupted turn checked? | [Reconciliation](cycle/src/reconcile.py), [retry checks](cycle/src/retry_guard.py) and [recovery fixture](cycle/tests/recovery.py) |
-| What reaches the next agent? | [Handoff comparison](cycle/src/handoff.py), [packet builder](cycle/src/turn_packet.py) and [review tests](cycle/tests/review.py) |
+| What reaches the next agent? | [Standing rules](cycle/src/AGENTS.md), [packet builder](cycle/src/turn_packet.py), [build summary](cycle/src/turn_evidence.py) and [handoff tests](cycle/tests/round6.py) |
 | Which changes are permitted? | [Edit rules](cycle/src/edit_rules.py), [build worker](cycle/src/forge_build.py) and [pilot recipes](cycle/pilot/) |
 | What do the buttons do? | [Panel](cycle/panel.js), [report windows](cycle/drawer.js) and [assembled dashboard](current/assets/index.html) |
 | How does the upgrade fit together? | [Packer](cycle/pack.py), [integration](cycle/integrate.py) and [installer](cycle/installer.py) |
 | Where are the original controls? | [Base controller](ForgeLab/src/), [guest](ForgeLab/guest/), [proof records](ForgeLab/proof/) and [ledger tools](testing/tools/) |
 | Where can I check the evidence? | [7.3.8 diagnostic excerpts](research/7.3.8/), [TRACTOR inventory](research/tractor/KFT-TRACTOR-Plan.md) and [benchmark plan](research/final-benchmark.md) |
 
-Edit the maintained sources under `cycle/`. The `current/` directory is a review snapshot of the assembled post-maintenance variant. The packer also uses `ForgeLab/`, `kf-turns/` and `lab-maint/` for historical inputs. Preserve their bytes. The packer uses the old integration functions and the frozen Cycle 1, 1.1 and 1.2 sources to reconstruct pinned rollback files. The maintained relay and packet live in `cycle/src/`. The older setup helper is retained for provenance. Run the Cycle installer only on a supported deployment.
+Edit the maintained sources under `cycle/`. The `current/` directory is a review snapshot of the assembled post-maintenance variant. The packer also uses `ForgeLab/`, `kf-turns/` and `lab-maint/` for historical inputs. Preserve their bytes. The packer uses the old integration functions and the frozen sources through Cycle 1.3.3 to reconstruct pinned rollback files. The maintained relay and packet live in `cycle/src/`. The older setup helper is retained for provenance. Run the Cycle installer only on a supported deployment.
 
 Public evidence includes selected diagnostic records and reproducible inputs. It excludes the live ledger, account information, model transcripts, owner-specific configuration, VM disks and kernel images. Check every new result against its actual build identity. A diagnostic pass cannot release a kernel.
