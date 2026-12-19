@@ -94,6 +94,25 @@ dialog{color:inherit;background:#171c20;max-width:min(95vw,850px);border:1px sol
 #turnFoot{overflow-wrap:anywhere}
 #turnInfo{overflow-wrap:anywhere}
 @media(max-width:690px){#cycleStats{grid-template-columns:repeat(3,1fr);gap:14px 7px}#cycleStats>div{padding-left:8px;padding-right:0}#cycleStats>div:nth-child(4){border:0;padding-left:0}#qualify{width:100%}}
+#drawer{padding:0;overflow:hidden;max-height:92dvh}
+#drawer[open]{display:flex;flex-direction:column}
+#drawer>.title{flex:none;gap:16px;padding:14px 18px 14px 22px;margin:0;border-bottom:1px solid var(--line)}
+#drawTitle{min-width:0;overflow-wrap:anywhere}
+#drawerClose{flex:none;width:38px;height:36px;padding:0;border:0;border-radius:7px;background:#ca3039;color:white}
+#drawerClose svg{width:18px;height:18px}
+#drawerClose:hover{background:#df3b44}
+#drawerClose:active{background:#a8212a}
+#drawBody{min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 22px 22px;overflow-wrap:anywhere}
+#drawBody:focus-visible{outline:2px solid var(--mint);outline-offset:-4px}
+#drawBody>:first-child{margin-top:0}
+#drawBody>:last-child{margin-bottom:0}
+#drawBody select{max-width:100%}
+#drawBody>.row{flex-wrap:wrap}
+@media(max-width:620px),(pointer:coarse){
+ #drawerClose{width:44px;height:44px}
+ #drawer>.title{padding:10px 12px 10px 16px}
+ #drawBody{padding:16px}
+}
 </style></head>
 <body>
 <header><div><div class="flex logo"><svg viewBox="0 0 32 34" fill="currentColor"><path d="M1 8 16 0l15 8-15 8zm0 5 13 7v13L1 26zm17 7 13-7v6l-13 7zm0 10 9-5v4l-9 5z"/></svg>Foundry Lab</div><span id="sync" class="small live"><i class="dot"></i>Connecting</span></div></header>
@@ -205,7 +224,17 @@ dialog{color:inherit;background:#171c20;max-width:min(95vw,850px);border:1px sol
 <details class="separator"><summary>What was converted?</summary><p class="small" id="scope"></p><p class="small">The parity build preserves the original width of 2 for INT_MIN. The corrected build expects 11. A matching result alone cannot clear that discrepancy.</p></details></section>
 </div></div>
 <footer class="mono"><span>THE ASS FOUNDATION &nbsp; / &nbsp; KERNEL FOUNDRY</span><span id="version">Local only</span></footer></main>
-<dialog id="drawer"><div class="title"><h2 id="drawTitle">Run history</h2><button class="thin" onclick="el('drawer').close()">Close</button></div><div id="drawBody"></div></dialog>
+<dialog id="drawer" aria-labelledby="drawTitle">
+ <div class="title">
+  <h2 id="drawTitle">Run history</h2>
+  <button type="button" id="drawerClose" aria-label="Close" autofocus>
+   <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+    <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+   </svg>
+  </button>
+ </div>
+ <div id="drawBody" tabindex="0"></div>
+</dialog>
 <script>
 'use strict';
 const el=id=>document.getElementById(id),fmt=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}), gib=m=>(m/1024).toFixed(1),esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -307,19 +336,47 @@ function explain(){
  str('testhelp',t?'Direct KVM only. Exploratory helper timings across 15 boots.':f.mode.value==='both'?'Runs direct and nested KVM separately. Both must be available.':'Automatic uses KVM when available. Software mode uses a virtual clock and cannot qualify performance.')
 }
 el('start').onchange=explain;explain();
+// All information views share one native modal. Keep the normal Escape and focus behavior.
+const infoDialog=el('drawer');
+let drawerRevision=0,pressedBackdrop=false;
+function onBackdrop(event){
+ if(event.target!==infoDialog)return false;
+ const r=infoDialog.getBoundingClientRect();
+ return event.clientX<r.left||event.clientX>=r.right||event.clientY<r.top||event.clientY>=r.bottom;
+}
+infoDialog.addEventListener('pointerdown',event=>{
+ pressedBackdrop=event.isPrimary&&event.button===0&&onBackdrop(event);
+});
+infoDialog.addEventListener('pointercancel',()=>{pressedBackdrop=false});
+infoDialog.addEventListener('click',event=>{
+ // A text selection, a scrollbar drag or a click on dialog padding must stay inside.
+ const dismiss=pressedBackdrop&&event.button===0&&onBackdrop(event);
+ pressedBackdrop=false;
+ if(dismiss)infoDialog.close();
+});
+el('drawerClose').onclick=()=>infoDialog.close();
 function drawer(title,html){
- str('drawTitle',title);put('drawBody',html);
- if(!el('drawer').open)el('drawer').showModal()
+ ++drawerRevision;
+ pressedBackdrop=false;
+ str('drawTitle',title);
+ put('drawBody',html);
+ if(!infoDialog.open)infoDialog.showModal();
+ el('drawBody').scrollTop=0;
 }
 el('history').onclick=()=>drawer('Recent runs',last.recent.map(j=>row(j,false)).join('')||'<p class="small">No tests submitted yet.</p>');
 async function logs(job,attempt,offset=0){
+ if(!infoDialog.open)drawer('Evidence · '+job,'<p class="small" role="status">Loading evidence…</p>');
+ const revision=++drawerRevision;
+ const current=()=>infoDialog.open&&revision===drawerRevision;
  try{
- const r=await request('evidence',{job,attempt,offset}),j=r.job,a=j.attempts[r.attempt-1];
+ const r=await request('evidence',{job,attempt,offset});
+ if(!current())return;
+ const j=r.job,a=j.attempts[r.attempt-1];
  const sel=j.attempts.map((v,i)=>'<option value="'+(i+1)+'" '+(r.attempt===i+1?'selected':'')+'>Attempt '+(i+1)+' · '+esc(v.slot.arm)+' · '+esc(v.status)+'</option>').join('');
  drawer('Evidence · '+job,'<label>Saved attempts<select id="attempt">'+sel+'</select></label><p class="small">'+esc(j.detail)+'</p><pre id="raw">'+esc(JSON.stringify(j.summary||{},null,2)+'\n'+(a?.reason||'')+'\n'+(a?.traceback||'')+'\n'+(a?.sha256?'SHA-256 '+a.sha256:'')+'\n'+(r.log||''))+'</pre><div class="row"><button class="thin" id="previous">Previous page</button><span class="mono">Byte '+offset+'</span><button class="thin" id="next">Next page</button></div>');
  el('attempt').onchange=e=>logs(job,Number(e.target.value));el('previous').disabled=!offset;el('next').disabled=!r.next;
  el('next').onclick=()=>logs(job,r.attempt,r.next);el('previous').onclick=()=>logs(job,r.attempt,Math.max(0,offset-12288))
- }catch(e){drawer('Unable to read evidence',esc(e.message))}
+ }catch(e){if(current())drawer('Unable to read evidence',esc(e.message))}
 }
 document.addEventListener('click',e=>{let a=e.target.closest('[data-cmd]');if(!a)return;
  const {cmd,job}=a.dataset;

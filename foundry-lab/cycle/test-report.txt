@@ -1,3 +1,18 @@
+Foundry Cycle 1.3.1 · 19 December 2026 · promotion HOLD
+
+Dashboard
+- Chromium 156 reproduced the old issue on 1d513a6308e1ad91051ae11ddf2b2ca34b5685ab. A click outside the visible report left it open.
+- All four assembled pages passed in Chromium at 1366 × 768 with a mouse and 390 × 730 with emulated touch. The browser test serves fixture responses only. It opens Recent runs, Turn history, Build details and Evidence, including a failed evidence request. It checks background dismissal over a live test button without activating that button, the icon-only red close control, scrolling, interior clicks and log pagination. Desktop checks include Escape, focus restoration and dragging out of the window.
+- The mandatory Node tests cover those four variants, including all four backdrop edges, pointer cancellation, secondary clicks, drags, late successes and failures after dismissal or a change of view, and absence of lab actions. They also cover pause, retry, qualification and prerequisites.
+
+Installer
+- Both entry points test a temporary candidate before replacing the installer. In isolated copies, disabling backdrop dismissal stopped cycle/pack.py and injecting an offline assertion stopped verify.py. Each left the previous ZIP byte-identical and removed the temporary candidate.
+- Checked all 64 upgrade paths against the previous 32-path manifest. All 32 installed 1.3 origins match the previous release exactly. Upgrading from 1.3 changes only assets/index.html and src/cycle-origin.json. Staging now checks its full file list and hashes against the intended direct upgrade.
+- All 76 disposable scenarios passed across both Exchange editions. Each used two batch cases, 20 targeted controller cases and 16 staged installer origins. Installer tests cover a repeated install, readback, rollback, a failed service startup and preserving owner edits. The local HTTP controller, Exchange, test ledger and mirror ran with stand-ins for the service manager, model clients and compiler.
+- Offline controller checks and host export checks passed, including five host objects and 265 BBP cases. No new native build, guest qualification, live account turn, service change on the owner's PC or promotion. The 1.3 pilot evidence below retains its original scope.
+
+---
+
 Foundry Cycle 1.3 · 19 December 2026 · promotion HOLD
 
 Scope

@@ -4,7 +4,13 @@
 
 Cycle connects a research question to a bounded implementation, a build check and a recorded outcome. Codex and Claude alternate. The owner can pause the lab or stop after a turn. The dashboard records whether Unreal triggered a pause. A paused controller takes MCP offline intentionally.
 
-## Cycle 1.3
+## Cycle 1.3.1
+
+Click or tap outside Run history, Turn history, Build details or Evidence to dismiss the window. Escape and the red × also close it. The × stays visible while scrolling. A late log response cannot reopen a dismissed window. Confirmation prompts for lab actions are unchanged.
+
+Upgrade directly from 1.2 or 1.3. On a 1.3 installation only the dashboard and rollback origin change. The controller and kernel recipe stay at 1.3.
+
+## Cycle 1.3 build changes
 
 The first 1.2 turn reported three warnings. The private log for row #79 stays on the owner’s machine. An independent Linux 7.3.8 build reproduced those visibility warnings and a later audit failure in both Rust arms. With kernel overflow checks, the old square root contained nine calls to panic routines.
 
@@ -31,13 +37,13 @@ From a clean checkout, with Python 3 and Node installed, run the following in th
 ```sh
 cd foundry-lab
 python3 -B verify.py
-python3 -B cycle/tests/offline.py
-node cycle/tests/panel.js cycle/stage/*/*/assets/index.html
 ```
 
-This builds `Foundry-Cycle.zip` and checks the published snapshot, archive census, baseline configuration, TRACTOR inventory, controller logic and four dashboard variants. The test report gives the scope of other tests that used private fixtures or archived kernel images. Full installation requires the existing owner deployment. The public build neither starts the lab nor submits a turn.
+Both `verify.py` and a direct run of `cycle/pack.py` assemble a temporary installer, check the published snapshot, archive census, baseline configuration, TRACTOR inventory and 64 upgrade paths, then run the four dashboard variants and offline controller regressions. Only a passing candidate replaces `Foundry-Cycle.zip`. Stop on failure. An existing ZIP will still contain the previous version. The public tests use local fixtures and leave the live lab alone.
 
-With an x86-64 Rust compiler, gcc and binutils, run `python3 -B cycle/tests/exports.py` as well. This checks host objects at size optimization and compares BBP output with an independent formula. For the pinned source tree, use `bash cycle/tests/sqrt.sh /path/to/linux-7.3.8` to compare both Rust arms against Linux C and the mathematical floor bound.
+For release testing, install the Python Playwright package and set `FOUNDRY_TEST_CHROMIUM` to the path of a Chromium executable before running the same command. This adds [real mouse and touch checks](cycle/tests/popups.py) to the mandatory [dashboard checks](cycle/tests/panel.js). All browser requests use fixtures.
+
+When rustc, gcc, nm and objdump are available the build also runs `cycle/tests/exports.py`. This checks host objects at size optimization and compares BBP output with an independent formula. For the pinned source tree, use `bash cycle/tests/sqrt.sh /path/to/linux-7.3.8` to compare both Rust arms against Linux C and the mathematical floor bound.
 
 For the actual kernel target, use `bash cycle/tests/kbuild.sh /path/to/linux-7.3.8.tar.xz`. This maintainer test extracts the verified source into a temporary directory, builds the target and core with Kbuild and audits the five objects. Append `full` to build and compare all three images twice. It requires the matching development tools, a non-root user and 4 GiB free in TMPDIR. JOBS defaults to 2 and accepts 1 through 4. It cleans up its scratch tree on exit. The lab controller always runs the full recipe in its isolated builder.
 
@@ -49,7 +55,7 @@ For the actual kernel target, use `bash cycle/tests/kbuild.sh /path/to/linux-7.3
 | How is an interrupted turn checked? | [Reconciliation](cycle/src/reconcile.py), [retry checks](cycle/src/retry_guard.py) and [recovery fixture](cycle/tests/recovery.py) |
 | What reaches the next agent? | [Handoff comparison](cycle/src/handoff.py), [packet builder](cycle/src/turn_packet.py) and [review tests](cycle/tests/review.py) |
 | Which changes are permitted? | [Edit rules](cycle/src/edit_rules.py), [build worker](cycle/src/forge_build.py) and [pilot recipes](cycle/pilot/) |
-| What do the buttons do? | [Panel](cycle/panel.js) and [assembled dashboard](current/assets/index.html) |
+| What do the buttons do? | [Panel](cycle/panel.js), [report windows](cycle/drawer.js) and [assembled dashboard](current/assets/index.html) |
 | How does the upgrade fit together? | [Packer](cycle/pack.py), [integration](cycle/integrate.py) and [installer](cycle/installer.py) |
 | Where are the original controls? | [Base controller](ForgeLab/src/), [guest](ForgeLab/guest/), [proof records](ForgeLab/proof/) and [ledger tools](testing/tools/) |
 | Where can I check the evidence? | [7.3.8 diagnostic excerpts](research/7.3.8/), [TRACTOR inventory](research/tractor/KFT-TRACTOR-Plan.md) and [benchmark plan](research/final-benchmark.md) |

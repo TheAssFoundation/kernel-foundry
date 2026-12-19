@@ -1,8 +1,10 @@
-# Foundry Cycle 1.3
+# Foundry Cycle 1.3.1
 
 A turn answers one question, checks a claim against a source quotation and proposes one change. The controller validates the proposal and runs the selected recipe in a disposable Linux build directory. Only a verified ledger append and matching journal entry allow handoff. Both models can see a compact implementation summary through lab.status. No signoff or promotion happens automatically.
 
-## Upgrade a Turns or Cycle 1 through 1.2 lab
+## Upgrade a Turns or Cycle 1 through 1.3 lab
+
+Upgrade directly from your current supported version. Use Python 3 and Node.js. The [build checks](../README.md#rebuild-and-check-the-upgrade) run automatically before publishing the installer. If verification fails, stop. The previous installer remains in place.
 
 Close out the queue, choose **Pause & save**, and wait for the lab to report a saved pause. Run as your normal desktop user in the repository’s `foundry-lab` directory.
 
@@ -12,13 +14,15 @@ Close out the queue, choose **Pause & save**, and wait for the lab to report a s
 
 The installer recognizes both published Exchange editions and both desktop variants. It verifies the seed, ledger, installed file hashes and idle guard. It restarts only the user controller. The paused controller keeps MCP offline. Close the old dashboard tab and launch Foundry Lab again from the application menu to get a new dashboard ticket. A refresh of the old tab cannot renew its ticket. Resume when ready.
 
+On 1.3, the update changes the dashboard and rollback origin only. The installer reports 1.3.1 and the pilot still reports 1.3. In Run history, Turn history, Build details and Evidence, click or tap the background, use the red × at top right or press Escape to close. You can select text and scroll without closing the window.
+
 Use --check for readback or --uninstall while paused to restore the previous files and keep receipts. Unknown edits stop installation. If no Linux archive is available, add --fetch-source to --install to cache the pinned 155 MiB tarball from kernel.org while paused. The default install makes no external downloads. No root privileges or host kernel changes are required.
 
 This is an update for an existing owner deployment. A clone alone lacks the original private testing vault, accounts, offline guest image and user services.
 
 On a 1.2 upgrade the installer checks the latest blocked native receipt locally. If the stored log matches its digest, it reports whether the candidate stopped on the math instruction audit after three visibility warnings. It never prints the log body. Missing or changed evidence leaves the diagnosis unverified. This check does not add a ledger entry.
 
-For the first run after upgrading, skip **Retry once**. Resume and select **Latest handoff**, **1 turn**, **Start turns**. The changed pilot gets a fresh check. Look for **Native diagnostic** with three compiled and linked helpers. Confirm the reference, candidate and corrected receipts before moving on. Qualification is separate.
+For the first run from 1.2, skip **Retry once**. Resume and select **Latest handoff**, **1 turn**, **Start turns**. The changed pilot gets a fresh check. Look for **Native diagnostic** with three compiled and linked helpers. Confirm the reference, candidate and corrected receipts before moving on. A dashboard-only update from 1.3 keeps the same build identity and retry rules. Qualification is separate.
 
 ## Optional research brief
 

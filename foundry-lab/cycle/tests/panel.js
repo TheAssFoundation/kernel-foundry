@@ -1,10 +1,75 @@
 // Execute the complete dashboard script on a minimal DOM with every ID from the real page.
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+async function checkDialogs(ctx,nodes,html){
+ const dialog=nodes.drawer;
+ assert.equal((html.match(/<dialog\b/g)||[]).length,1,'Cover every informational dialog');
+ assert.match(html,/<dialog id="drawer" aria-labelledby="drawTitle">/);
+ assert.match(html,/<button type="button" id="drawerClose" aria-label="Close" autofocus>\s*<svg[^>]+aria-hidden="true"[^>]*>[\s\S]*?<\/svg>\s*<\/button>/);
+ assert.match(html,/#drawerClose\{[^}]*background:#ca3039;color:white/);
+ assert.doesNotMatch(html,/>Close<\/button>/);
+ const listeners=dialog.listeners;
+ function pointer(type,x,y=160,target=dialog,button=0){
+   const e={target,button,isPrimary:true,clientX:x,clientY:y};
+   for(const fn of listeners[type]||[])fn(e);
+ }
+ function click(x,y,target=dialog){
+   pointer('pointerdown',x,y,target);
+   pointer('click',x,y,target);
+ }
+ const data={attempt:1,job:{attempts:[{slot:{arm:'candidate'},status:'complete'}]},log:'mock receipt'};
+ ctx.request=async()=>data;
+ const views=[
+   ['Recent runs',()=>nodes.history.onclick()],
+   ['Turn history',()=>nodes.turnResults.onclick()],
+   ['Build details',()=>nodes.cycleInspect.onclick()],
+   ['Evidence · run1',()=>ctx.logs('run1')],
+   ['Unable to read evidence',async()=>{ctx.request=async()=>{throw Error('unavailable')};await ctx.logs('run1')}]
+ ];
+ for(const [title,open] of views){
+   nodes.drawBody.scrollTop=700;
+   await open();
+   assert(dialog.open && nodes.drawTitle.textContent===title,title);
+   assert.equal(nodes.drawBody.scrollTop,0);
+   click(125,180,nodes.drawBody);
+   click(101,190);
+   pointer('pointerdown',120,120,nodes.drawTitle);pointer('click',4);
+   pointer('pointerdown',8);pointer('click',200);
+   pointer('pointerdown',5);pointer('pointercancel',5);pointer('click',5);
+   pointer('pointerdown',5,160,dialog,2);pointer('click',5,160,dialog,2);
+   assert(dialog.open,'Interior, drags, cancel or secondary click closed '+title);
+   click(5,160);
+   assert(!dialog.open,'Backdrop did not close '+title);
+   await open();
+   nodes.drawerClose.onclick();
+   assert(!dialog.open,'X did not close '+title);
+ }
+ for(const [x,y] of [[400,30],[400,520],[880,200]]){
+   nodes.history.onclick();click(x,y);assert(!dialog.open);
+ }
+ for(const fail of [false,true]){
+   let finish;
+   ctx.request=()=>new Promise((resolve,reject)=>{finish=()=>fail?reject(Error('late')):resolve(data)});
+   nodes.history.onclick();
+   let pending=ctx.logs('run2');
+   click(5,160);finish();await pending;
+   assert(!dialog.open,'Stale evidence reopened a dismissed view');
+   pending=ctx.logs('run3');
+   nodes.drawerClose.onclick();nodes.turnResults.onclick();finish();await pending;
+   assert(dialog.open && nodes.drawTitle.textContent==='Turn history','Stale evidence replaced a newer view');
+   nodes.drawerClose.onclick();
+ }
+}
+
+async function run(){
+assert(process.argv.length>2,'Supply the assembled dashboard paths');
 for (const path of process.argv.slice(2)){
  const html=fs.readFileSync(path,'utf8'),nodes={};
  for(const [,id] of html.matchAll(/ id="([^"]+)"/g)){
    assert(!nodes[id],'duplicate '+id);
-   nodes[id]={value:'',style:{},classList:{toggle(){}},children:[],dataset:{},setAttribute(){},showModal(){}};
+   nodes[id]={value:'',style:{},classList:{toggle(){}},children:[],dataset:{},setAttribute(){},
+     listeners:{},addEventListener(type,fn){(this.listeners[type]??=[]).push(fn)},
+     getBoundingClientRect(){return {left:100,right:800,top:100,bottom:500}},
+     showModal(){assert(!this.open);this.open=true},close(){this.open=false}};
  }
  const document={getElementById(id){assert(nodes[id],'missing '+id);return nodes[id]},documentElement:{style:{setProperty(){}}},addEventListener(){}};
  nodes.start.elements={kind:{value:'smoke'},mode:{value:'auto'}};
@@ -23,7 +88,11 @@ for (const path of process.argv.slice(2)){
  render({phase:'draining',pause_cause:'unreal'});assert.equal(nodes.headline.textContent,'Saving for Unreal');
  render({phase:'open',guard:false,mcp:true,pause_cause:'',engine:[]});
  assert(!nodes.qualify.disabled&&!nodes.turnControl.disabled);
- let events=[];ctx.send=(op,args)=>events.push([op,args]);nodes.qualify.onclick();nodes.qualify.onclick();
+ let events=[];ctx.send=(op,args)=>events.push([op,args]);
+ await checkDialogs(ctx,nodes,html);
+ assert.equal(events.length,0,'A popup triggered a lab action');
+ console.log('PASS popups, backdrop, X, interior clicks, drag and late replies',path);
+ nodes.qualify.onclick();nodes.qualify.onclick();
  assert.equal(events.length,1);assert.equal(events[0][0],'turn_qualify');
  assert.equal(events[0][1].ticket,'4');
  state.relay.resolution={action:'retry',row:12,record:'b'.repeat(64),head:state.relay.live_head};
@@ -42,3 +111,5 @@ for (const path of process.argv.slice(2)){
  render({});assert(nodes.qualify.disabled);assert.match(nodes.description.textContent,/isolated/);assert.match(nodes.turnFoot.textContent,/16-turn/);
  console.log('PASS dashboard pause states, qualification controls, deduplication, prerequisite and 16-turn UI',path);
 }
+}
+run().catch(error=>{console.error(error);process.exitCode=1});

@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory(prefix='foundry-install-') as tmp:
     tab=p/'assets/index.html'
     shutil.copy(Path('lab-maint',which,'assets/staged-turns.html'),tab)
     suffix=next((a[6:] for a in sys.argv if a.startswith('--from-cycle')), '')
-    prior='1.2' if suffix.startswith('-cycle12') else '1.1' if suffix.startswith('-cycle11') else ('1' if suffix else None)
+    prior='1.3' if suffix.startswith('-cycle13') else '1.2' if suffix.startswith('-cycle12') else '1.1' if suffix.startswith('-cycle11') else ('1' if suffix else None)
     if prior:
         with zipfile.ZipFile(z) as arc:
             v=json.loads(arc.read('manifest.json'))[which+'-staged'+suffix]
@@ -78,9 +78,14 @@ with tempfile.TemporaryDirectory(prefix='foundry-install-') as tmp:
         assert m.change(files,True)
         assert m.dashboard()['pause_cause']=='unreal' and not m.dashboard()['mcp']
         assert m.dashboard()['relay']['cycle']['release']=='1.3'
+        assert b'id="drawerClose"' in tab.read_bytes()
+        if prior=='1.3':
+            assert {k for k,v in installed().items() if v!=before[k]}=={'assets/index.html','src/cycle-origin.json'}
         assert not (h/'calls').exists()
         assert not m.change(files,True)
-        print(subprocess.check_output(['/usr/bin/python3','-I',str(z),'--check'],text=True).splitlines()[0])
+        version=subprocess.check_output(['/usr/bin/python3','-I',str(z),'--check'],text=True).splitlines()[0]
+        assert 'Cycle 1.3.1' in version
+        print(version)
         assert m.change(files,False)
         assert installed()==before
         assert oldpage==tab.read_bytes() and oldctrl==(p/'src/controller.py').read_bytes()

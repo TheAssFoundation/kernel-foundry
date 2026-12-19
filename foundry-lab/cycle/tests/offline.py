@@ -9,7 +9,8 @@ def rejects(fn):
     try:fn()
     except (ValueError,RuntimeError):return
     raise AssertionError('expected rejection')
-if not (root/'Foundry-Cycle.zip').exists():raise SystemExit('Run python3 -B cycle/pack.py first')
+archive=Path(sys.argv[1]).resolve() if len(sys.argv)==2 else root/'Foundry-Cycle.zip'
+if not archive.exists():raise SystemExit('Run python3 -B cycle/pack.py first')
 with tempfile.TemporaryDirectory(prefix='cycle-offline-') as tmp:
     h=Path(tmp)
     os.environ['HOME']=tmp
@@ -26,9 +27,9 @@ with tempfile.TemporaryDirectory(prefix='cycle-offline-') as tmp:
     import controller,cycle,host,runner,forge_build as kit
     assert host.STORE==state
     installer=types.ModuleType('installer')
-    with zipfile.ZipFile(root/'Foundry-Cycle.zip') as z:
+    with zipfile.ZipFile(archive) as z:
         exec(compile(z.read('__main__.py'),'__main__.py','exec'),installer.__dict__)
-    files=installer.load(root/'Foundry-Cycle.zip')
+    files=installer.load(archive)
     assert installer.variants(files)[:2]==('after-staged',True)
     assert kit.version() and not list(state.iterdir())
     controller.unreal=lambda:[]

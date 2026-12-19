@@ -158,3 +158,23 @@ def page(t,legacy=False):
     t=t.replace("str('scope',c.rust.join(', ')+'. This diagnostic build contains '+c.members+' link inputs.');","str('scope',c.rust.join(', ')+'. '+c.members+' archive inputs.');")
     return t
 
+
+def dashboard(t):
+    """Apply the UI update after reconstructing the pinned 1.3 page."""
+    folder=Path(__file__).resolve().parent
+    def piece(ext):return (folder/('drawer.'+ext)).read_text()
+    t=once(t,'</style>',piece('css')+'</style>')
+    start=t.index('<dialog id="drawer">')
+    end=t.index('</dialog>',start)+len('</dialog>')
+    t=once(t,t[start:end],piece('html').rstrip())
+    start=t.index('function drawer(title,html){')
+    end=t.index("el('history').onclick",start)
+    t=once(t,t[start:end],piece('js'))
+    # A response that arrives after dismissal must not reopen or replace a different view.
+    t=once(t,'async function logs(job,attempt,offset=0){',"""async function logs(job,attempt,offset=0){
+ if(!infoDialog.open)drawer('Evidence · '+job,'<p class="small" role="status">Loading evidence…</p>');
+ const revision=++drawerRevision;
+ const current=()=>infoDialog.open&&revision===drawerRevision;""")
+    t=once(t,"await request('evidence',{job,attempt,offset}),j=r.job",
+           "await request('evidence',{job,attempt,offset});\n if(!current())return;\n const j=r.job")
+    return once(t,"catch(e){drawer('Unable to read evidence'", "catch(e){if(current())drawer('Unable to read evidence'")

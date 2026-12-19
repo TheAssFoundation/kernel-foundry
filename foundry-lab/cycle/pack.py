@@ -1,9 +1,9 @@
-import hashlib,zipfile,json,sys,shutil
+import hashlib,zipfile,json,sys,shutil,tempfile
 from pathlib import Path as P
 import integrate as i
 D=P(__file__).parent.resolve()
 def sha(b):return hashlib.sha256(b).hexdigest()
-def build():
+def assemble(candidate):
     src=P('ForgeLab')
     other={}
     for p in (D/'pilot').rglob('*'):
@@ -13,6 +13,7 @@ def build():
     versions={}
     frozen={}
     frozen12={}
+    frozen13={}
     legacy=D/'legacy'
     def previous(rel,revision='1.1'):
         for version in ('1.1','1.2'):
@@ -68,6 +69,8 @@ def build():
                     if n=='turn_packet' and level=='before':
                         value=value.replace(b'NOTE_LIMIT=4000',b'NOTE_LIMIT=1600').replace(b'RECEIPT_LIMIT=32768',b'RECEIPT_LIMIT=32000')
                     group[k]=value
+            v13=dict(dest)
+            dest['assets/index.html']=i.dashboard(v13['assets/index.html'].decode()).encode()
             label=level+'-'+style
             def origin_tag(group,source):
                 group['src/cycle-origin.json']=json.dumps({'rollback':source}).encode()
@@ -80,8 +83,16 @@ def build():
                     frozen12[label+key]=dict(base=manifest(prior),new=manifest(v12),same=same)
                     via12='-cycle12'+('-v11' if prior is v11 else '')+('-v1' if suffix else '')
                     for path,files,previous_name in [(via12,v12,'Cycle 1.2 from '+rollback),(key,prior,rollback)]:
-                        origin_tag(dest,previous_name)
-                        versions[label+path]=dict(base=manifest(files),new=manifest(dest),same=same)
+                        origin_tag(v13,previous_name)
+                        frozen13[label+path]=dict(base=manifest(files),new=manifest(v13),same=same)
+                        for route,prior_files,origin_name in (
+                            (path,files,previous_name),('-cycle13'+path,v13,'Cycle 1.3 from '+previous_name)):
+                            origin_tag(dest,origin_name)
+                            versions[label+route]=dict(base=manifest(prior_files),new=manifest(dest),same=same)
+            # The public staging tree always represents a direct upgrade from Turns.
+            origin_tag(dest,'Turns')
+            if manifest(dest)!=versions[label]['new']:
+                raise ValueError('Staging tree differs from installer '+label)
             for k,v in dest.items():
                 p=D/'stage'/level/style/k
                 p.parent.mkdir(exist_ok=True,parents=True)
@@ -90,20 +101,35 @@ def build():
         raise ValueError('Cycle 1.1 rollback inputs changed')
     if sha(json.dumps(frozen12,indent=2,sort_keys=True).encode())!='96c658a982fddccc1eb20b227db669c6723d27383e9e4584d725386e261a9515':
         raise ValueError('Cycle 1.2 rollback inputs changed')
+    if sha(json.dumps(frozen13,indent=2,sort_keys=True).encode())!='0609ff816046fa74e98f2b478ca2804da9faa9cbcf8e465e9589e8065f8dcec6':
+        raise ValueError('Cycle 1.3 rollback inputs changed')
     for f in legacy.rglob('*.txt'):
         data['source/'+f.relative_to(D).as_posix()]=f.read_bytes()
     data['manifest.json']=json.dumps(versions,indent=2,sort_keys=True).encode()
     data['__main__.py']=(D/'installer.py').read_bytes()
     for f in (D/'tests').glob('*'):
         if f.is_file():data['tests/'+f.name]=f.read_bytes()
-    for k in ['README.md','pack.py','integrate.py','panel.html','panel.js','panel.css','test-report.txt']:
+    for k in ['README.md','pack.py','integrate.py','panel.html','panel.js','panel.css','drawer.css','drawer.js','drawer.html','test-report.txt']:
         if (D/k).exists():data['source/'+k]=(D/k).read_bytes()
     for k,v in dest.items():data['source/'+k]=v
     data['LICENSE']=P('ForgeLab/LICENSE').read_bytes()
-    with zipfile.ZipFile('Foundry-Cycle.zip','w') as z:
+    with zipfile.ZipFile(candidate,'w') as z:
         for k,v in sorted(data.items()):
             n=zipfile.ZipInfo(k,(2026,12,19,0,0,0))
             n.external_attr=0o100600<<16
             z.writestr(n,v,compress_type=zipfile.ZIP_DEFLATED,compresslevel=8)
-    print('Archive',sha(P('Foundry-Cycle.zip').read_bytes()))
+
+def build():
+    if not __debug__:raise SystemExit('Run the packer with assertions enabled')
+    sys.path.insert(0,str(D.parent))
+    from verify import check_candidate
+    target=D.parent/'Foundry-Cycle.zip'
+    # Publish only a fully tested candidate. Keep an earlier good installer on failure.
+    with tempfile.TemporaryDirectory(prefix='.cycle-',dir=target.parent) as staging:
+        candidate=P(staging)/target.name
+        assemble(candidate)
+        check_candidate(candidate)
+        candidate.replace(target)
+    print('Verified',sha(target.read_bytes()),target.name)
+    print('Promotion HOLD. No native kernel build or qualification was run.')
 if __name__=='__main__':build()

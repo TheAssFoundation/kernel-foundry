@@ -1,0 +1,19 @@
+#drawer{padding:0;overflow:hidden;max-height:92dvh}
+#drawer[open]{display:flex;flex-direction:column}
+#drawer>.title{flex:none;gap:16px;padding:14px 18px 14px 22px;margin:0;border-bottom:1px solid var(--line)}
+#drawTitle{min-width:0;overflow-wrap:anywhere}
+#drawerClose{flex:none;width:38px;height:36px;padding:0;border:0;border-radius:7px;background:#ca3039;color:white}
+#drawerClose svg{width:18px;height:18px}
+#drawerClose:hover{background:#df3b44}
+#drawerClose:active{background:#a8212a}
+#drawBody{min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 22px 22px;overflow-wrap:anywhere}
+#drawBody:focus-visible{outline:2px solid var(--mint);outline-offset:-4px}
+#drawBody>:first-child{margin-top:0}
+#drawBody>:last-child{margin-bottom:0}
+#drawBody select{max-width:100%}
+#drawBody>.row{flex-wrap:wrap}
+@media(max-width:620px),(pointer:coarse){
+ #drawerClose{width:44px;height:44px}
+ #drawer>.title{padding:10px 12px 10px 16px}
+ #drawBody{padding:16px}
+}

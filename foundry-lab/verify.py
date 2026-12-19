@@ -1,5 +1,7 @@
 """Check a fresh public build. No access to the operator's machine is required."""
 import hashlib
+import os
+import shutil
 import json
 from pathlib import Path
 import subprocess
@@ -14,7 +16,7 @@ def check(ok, detail):
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
-def main():
+def check_candidate(archive):
     coverage = json.loads((ROOT/'ForgeLab/proof/coverage.json').read_bytes())
     check(coverage["config"] == sha(ROOT/"cycle/pilot/base.config"), "original configuration")
     check(sum(coverage['archives'].values()) == coverage['members'] == 1169, "census")
@@ -25,29 +27,41 @@ def main():
     for line in (tractor/'SHA256SUMS').read_text().splitlines():
         digest, name = line.split(maxsplit=1)
         check(Path(name).name == name and sha(tractor/name) == digest, name)
-    subprocess.run([sys.executable, '-B', 'cycle/pack.py'], cwd=ROOT, check=True)
-    archive = ROOT/'Foundry-Cycle.zip'
     with zipfile.ZipFile(archive) as z:
         check(z.testzip() is None, "installer ZIP integrity")
         variants = json.loads(z.read("manifest.json"))
-        check(len(variants) == 32, "upgrade paths")
+        check(len(variants) == 64, "upgrade paths")
+        checked = set()
+        origins = ("", "-cycle1", "-cycle11", "-cycle11-v1", "-cycle12", "-cycle12-v1",
+                   "-cycle12-v11", "-cycle12-v11-v1")
+        pages = []
         for label in ("before-original", "before-staged", "after-original", "after-staged"):
             a, b = variants[label], variants[label+"-cycle1"]
             check(a["same"] == b["same"], "unchanged pins " + label)
             delta = {k for k in a["new"] if a["new"][k] != b["new"].get(k)}
             check(delta == {"src/cycle-origin.json"} and a["new"].keys() == b["new"].keys(),
                   "rollback origin " + label)
-            for suffix in ("", "-cycle1", "-cycle11", "-cycle11-v1", "-cycle12", "-cycle12-v1",
-                           "-cycle12-v11", "-cycle12-v11-v1"):
+            level, style = label.split("-")
+            page = ROOT/"cycle/stage"/level/style/"assets/index.html"
+            check(sha(page) == a["new"]["assets/index.html"], "staged dashboard " + label)
+            pages.append(page)
+            for suffix in origins + tuple("-cycle13"+s for s in origins):
                 prev = variants[label+suffix]
                 check(prev["same"] == a["same"] and set(prev["new"]) == set(a["new"]),
                       "upgrade " + label + suffix)
                 delta = {k for k in a["new"] if a["new"][k] != prev["new"][k]}
                 check(delta == ({"src/cycle-origin.json"} if suffix else set()), "selection " + label + suffix)
+                if suffix.startswith("-cycle13"):
+                    before, after = prev["base"], prev["new"]
+                    check(before.keys() == after.keys() and
+                          {k for k in before if before[k] != after[k]} == {"assets/index.html", "src/cycle-origin.json"},
+                          "UI-only upgrade " + label + suffix)
                 for part in ("base", "new"):
                     for path, digest in prev[part].items():
-                        check(hashlib.sha256(z.read("files/"+digest)).hexdigest() == digest, part+" "+path)
-        check(len({v["new"]["src/cycle-origin.json"] for v in variants.values()}) == 8,
+                        if digest not in checked:
+                            check(hashlib.sha256(z.read("files/"+digest)).hexdigest() == digest, part+" "+path)
+                            checked.add(digest)
+        check(len({v["new"]["src/cycle-origin.json"] for v in variants.values()}) == 16,
               "unambiguous rollback history")
     stage = ROOT/'cycle/stage/after/staged'
     snapshot = ROOT/'current'
@@ -58,8 +72,21 @@ def main():
         ref = (ROOT/'lab-maint/after' if p.name in ('kft738_exchange.py','turn_worker.py') else stage) / rel
         check(p.read_bytes() == ref.read_bytes(), 'snapshot ' + str(rel))
     print("Public snapshot, pilot baseline and benchmark inventory match.")
-    print(sha(archive), archive.name)
-    print("Promotion HOLD. No native build or qualification was run.")
+    # Test the staged tree and this exact candidate, even if a previous ZIP exists.
+    node = shutil.which("node") or shutil.which("nodejs")
+    check(node, "Node.js is needed to run dashboard regression tests before packaging.")
+    subprocess.run([node, "cycle/tests/panel.js", *pages], cwd=ROOT, check=True)
+    if os.environ.get("FOUNDRY_TEST_CHROMIUM"):
+        subprocess.run([sys.executable, "-B", "cycle/tests/popups.py", *pages], cwd=ROOT, check=True)
+    subprocess.run([sys.executable, "-B", "cycle/tests/offline.py", archive], cwd=ROOT, check=True)
+    host_tools = (os.environ.get("RUSTC", "rustc"), "gcc", "nm", "objdump")
+    if all(shutil.which(tool) for tool in host_tools):
+        subprocess.run([sys.executable, "-B", "cycle/tests/exports.py"], cwd=ROOT, check=True)
+    else:
+        print("Host Rust export checks skipped because host tools are missing. Kernel checks remain mandatory.")
+
+def main():
+    subprocess.run([sys.executable, "-B", "cycle/pack.py"], cwd=ROOT, check=True)
 
 if __name__ == '__main__':
     main()
