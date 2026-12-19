@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory(prefix='foundry-install-') as tmp:
     tab=p/'assets/index.html'
     shutil.copy(Path('lab-maint',which,'assets/staged-turns.html'),tab)
     suffix=next((a[6:] for a in sys.argv if a.startswith('--from-cycle')), '')
-    prior='1.1' if suffix.startswith('-cycle11') else ('1' if suffix else None)
+    prior='1.2' if suffix.startswith('-cycle12') else '1.1' if suffix.startswith('-cycle11') else ('1' if suffix else None)
     if prior:
         with zipfile.ZipFile(z) as arc:
             v=json.loads(arc.read('manifest.json'))[which+'-staged'+suffix]
@@ -27,6 +27,10 @@ with tempfile.TemporaryDirectory(prefix='foundry-install-') as tmp:
                 dst=p/name
                 dst.parent.mkdir(parents=True,exist_ok=True)
                 dst.write_bytes(arc.read('files/'+dig))
+    def installed():
+        return {str(f.relative_to(p)):f.read_bytes() for d in ('src','assets') for f in (p/d).rglob('*')
+                if f.is_file() and '__pycache__' not in f.parts}
+    before=installed()
     oldpage=tab.read_bytes()
     oldctrl=(p/'src/controller.py').read_bytes()
     shutil.copytree('KernelFoundryTesting',root,ignore=shutil.ignore_patterns('__pycache__'))
@@ -73,17 +77,19 @@ with tempfile.TemporaryDirectory(prefix='foundry-install-') as tmp:
         m.bring_up(False,prior)
         assert m.change(files,True)
         assert m.dashboard()['pause_cause']=='unreal' and not m.dashboard()['mcp']
-        assert m.dashboard()['relay']['cycle']['release']=='1.2'
+        assert m.dashboard()['relay']['cycle']['release']=='1.3'
         assert not (h/'calls').exists()
         assert not m.change(files,True)
         print(subprocess.check_output(['/usr/bin/python3','-I',str(z),'--check'],text=True).splitlines()[0])
         assert m.change(files,False)
+        assert installed()==before
         assert oldpage==tab.read_bytes() and oldctrl==(p/'src/controller.py').read_bytes()
         print('PASS staged startup with live HTTP, installer, idempotence, ZIP check, uninstall and exact restoration')
         fail=True
         try:m.change(files,True)
         except RuntimeError as e:assert 'Previous release restored' in str(e)
         else:raise AssertionError
+        assert installed()==before
         assert ('cycle' in m.dashboard()['relay'])==bool(prior) and oldpage==tab.read_bytes() and orig==(root/'ledger.jsonl').read_bytes()
         print('PASS injected service startup failure restored original dashboard without altering the ledger')
         tab.write_bytes(oldpage+b'\nmy customization')

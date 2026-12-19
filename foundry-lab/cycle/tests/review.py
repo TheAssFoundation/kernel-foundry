@@ -33,7 +33,7 @@ def run(book, tmp, rejects):
          'let mut exp = -1i32; while exp != 0 { exp >>= 1; } 0',
          'while exp != 0 { if exp > 2 { continue; } exp >>= 1; } 0']
     for s in bad:rejects(lambda:edit_rules.check(s,'int_pow'))
-    for s in ['if !(x > 1) { return x; } x.isqrt()','match x { 0 => 0, _ => x.isqrt() }',
+    for s in ['if !(x > 1) { return x; } x.min(1)','match x { 0 => 0, _ => x.max(1) }',
               'let mut v = crc ^ byte as u16; for _ in 0..8 { v = if v & 1 != 0 { (v >> 1) ^ 0xa001 } else { v >> 1 }; } v',
               'let m = val.unsigned_abs().max(1); 1 + i32::from(val < 0) + m.checked_ilog10().unwrap_or(0) as i32',
               'while exp != 0 { if exp & 1 != 0 { x = x.wrapping_mul(base); } exp >>= 1; } x']:

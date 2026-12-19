@@ -16,9 +16,9 @@ CRC=('crc16','crc7_be')
 STEPS={0:'native',3:'crc16',4:'crc7_be',5:'finish'}
 FORMAT='foundry-cycle-1'
 GUIDANCE="""The owner requests research followed by an implementation in the SAME turn.
-Answer the previous question briefly using actual excerpts. Historical linked equivalence stays open without the exact old image. Prioritize fresh work on the diagnostic branch, independent of the old link investigation. Never spend another turn subdividing an old question. The overlap flag is advisory. Check the actual targets and flag false matches. Treat previous_review and cycle.failure as historical context only. Inspect the current pilot independently before proposing work. The controller owns recipe changes.
+Answer the previous question briefly using actual excerpts. Historical linked equivalence stays open without the exact old image. Prioritize fresh work on the diagnostic branch, independent of the old link investigation. Never spend another turn subdividing an old question. The overlap flag is advisory. Check the actual targets and flag false matches. Treat previous_review and cycle.failure as historical context only. Inspect the current pilot independently before proposing work. Only maintainers can change the pilot recipe, build flags, signatures, exports, BBP or parity candidate.rs. A blocked baseline cannot be fixed by an agent edit. If the staged inputs have changed, compare them against the previous stop before proposing the next recipe.
 Return action, helper and body along with all other required fields. Read cycle.next, current tests and source files prefixed P. Use a source quote from a P file to justify the selected change. Pick a real eligible case (BUILDER, OBJCHECK, IMAGES or another relevant open case). Cite the concrete evidence and explain why the implementation addresses it. Do not claim that a proposed change ran. A separate controller applies and verifies it after your research, inside an isolated build.
-Choose action equal to cycle.next when supported. native means replace the old cp rule with the staged Rust-enabled Kbuild and build three matched arms. crc16 then crc7_be add the displayed implementations one at a time. Each recipe runs C comparisons, native compilation and link checks. For a specific proven logic fix use edit with helper int_pow, int_sqrt, num_digits (corrected arm only), crc16 or crc7_be (step function only, once included). Return only the full Rust body inside the existing function, up to 3000 characters. Use local integers, let, if and allowlisted integer methods. Loops are limited to one for over 0..N with literal N up to 128, or int_pow while exp != 0 ending with exp >>= 1 and no other mutation of exp. No imports, macros, attributes, unsafe, new functions or external calls. For every non-edit action use empty strings for helper and body. Preserve INT_MIN parity=2 and corrected=11. For a completed pilot with no further justified change select finish and REPORTED, check the last build independently, then stop. For unresolved prerequisites or missing evidence choose hold and BLOCKED or FAILED. Never invent edits to fill a budget. The question must advance the work, not rephrase a previous question. No approval or promotion."""
+Choose action equal to cycle.next when supported. native means replace the old cp rule with the staged Rust-enabled Kbuild and build three matched arms. crc16 then crc7_be add the displayed implementations one at a time. Each recipe runs C comparisons, native compilation and link checks. Use edit only if cycle.editable_helpers lists the helper. Before a verified native build this list is empty. Only corrected math bodies or integrated CRC step bodies can be edited. The isqrt method is not available. Return only the full Rust body inside the existing function, up to 3000 characters. Use local integers, let, if and allowlisted integer methods. Loops are limited to one for over 0..N with literal N up to 128, or int_pow while exp != 0 ending with exp >>= 1 and no other mutation of exp. No imports, macros, attributes, unsafe, new functions or external calls. For every non-edit action use empty strings for helper and body. Preserve INT_MIN parity=2 and corrected=11. For a completed pilot with no further justified change select finish and REPORTED, check the last build independently, then stop. For unresolved prerequisites or missing evidence choose hold and BLOCKED or FAILED. Never invent edits to fill a budget. The question must advance the work, not rephrase a previous question. No approval or promotion."""
 
 def directory(tag):
     need(re.fullmatch(r'(?:claude|codex)-[a-f0-9]{10}-[a-f0-9]{10}',tag),'Unexpected run name')
@@ -103,6 +103,10 @@ def incident(packet,row,audit):
     desc.update(log_status='verified',tail=text[-4000:],
                 trial=next((s[:160] for s in reversed(text.splitlines()) if s.startswith('Trial ')),''))
 
+def editable_helpers(build):
+    stage=build.get('stage',0)
+    return kit.HELPERS[:stage] if stage in (3,4,5) else []
+
 def annotate(packet,rows,info):
     c=read_current()
     if c:validate(c,rows)
@@ -111,7 +115,7 @@ def annotate(packet,rows,info):
     keys=render(edits)
     old=previous_repeat(packet['previous_handoff'],rows[:-1],rows[-1])
     step=STEPS[current.get('stage',0)]
-    packet['cycle']=dict(next=step,previous_question_repeated=old or False,edits=list(edits),build=current,source_pin=kit.PIN,
+    packet['cycle']=dict(next=step,editable_helpers=editable_helpers(current),release='1.3',previous_question_repeated=old or False,edits=list(edits),build=current,source_pin=kit.PIN,
                          prior_outcome=info.get('last_outcome',''),prior_incident=info.get('incident',''))
     failure=retry_guard.latest_failure(rows)
     if failure:
@@ -121,7 +125,8 @@ def annotate(packet,rows,info):
         for name in ('bbp.rs','audit.py','foundry_gate.py'):
             keys[name]=(kit.PILOT/name).read_text()
     keys['Kbuild']=(kit.PILOT/'foundry/Kbuild').read_text()
-    keys['native.sh']=(kit.PILOT/'native.sh').read_text()
+    for name in ('native.sh','recipe.sh'):
+        keys[name]=(kit.PILOT/name).read_text()
     keys['old-config.txt']='\n'.join(l for l in (kit.PILOT/'base.config').read_text().splitlines() if 'RUST' in l or 'CONFIG_CC_OPTIMIZE_' in l)
     keys['candidate.rs']=(kit.PILOT/'foundry/candidate.rs').read_text()
     if c:
@@ -138,11 +143,10 @@ def check_proposal(v,packet,rows,cites):
     need(op in {cycle['next'],'edit','hold'},'Step out of sequence')
     if op!='edit':need(k==body=='','Unexpected edit payload')
     else:
-        n=cycle['build'].get('stage',0)
-        need(n and k in kit.HELPERS[:n],'Only an integrated helper can be changed')
+        need(k in editable_helpers(cycle['build']),'Only an integrated helper can be changed after selecting a verified native build')
         edit(render((read_current() or {}).get('edits',{}))[source(k)],k,body)
     if op!='hold':
-        targets={'native':('old-config.txt','Kbuild','native.sh'),'crc16':('crc16.rs',),'crc7_be':('crc7_be.rs',),
+        targets={'native':('old-config.txt','Kbuild','native.sh','recipe.sh','corrected.rs','candidate.rs','bbp.rs','audit.py','foundry_gate.py'),'crc16':('crc16.rs',),'crc7_be':('crc7_be.rs',),
                  'finish':('control.log','new-build.json'),'edit':(source(k),)}
         need(any(x['file'] in {'cycle/'+name for name in targets[op]} for x in cites),'No source citation for this implementation')
 def enrich(payload,info):
@@ -157,13 +161,18 @@ def enrich(payload,info):
         payload['text']=payload['text'][:budget-390]+'…\n'+payload['text'][-370:]
     payload['text']+=' \n'+label
     need((len(payload['receipt'].encode()) if NOTE_LIMIT==1600 else len(payload['receipt']))<=RECEIPT_LIMIT and len(payload['text'])<=NOTE_LIMIT,'Receipt exceeds supported Exchange size')
+def build_hint(kind,action):
+    if kind=='unavailable':return 'Start again when resources are ready'
+    if action=='native':return 'Native baseline blocked. Only a maintainer can change the pilot before the first build'
+    return 'Inspect recipe and log before retrying'
+
 def implement(relay,folder,v,packet,rows,cites,payload):
     check_proposal(v,packet,rows,cites)
     cur=read_current()
     edits=dict(cur['edits']) if cur else {}
     op=v['action']
     repeated=repeat(v['question'],rows,handoff.context(v['case'],op,cites))
-    audit=dict(release='1.2',action=op,edits=edits,previous=cur['id'] if cur else '',question_overlap=repeated,at=stamp(),result=None)
+    audit=dict(release='1.3',action=op,edits=edits,previous=cur['id'] if cur else '',question_overlap=repeated,at=stamp(),result=None)
     if packet.get('research_brief'):
         audit['brief_sha256']=packet['research_brief']['sha256']
     if op in ('hold','finish'):
@@ -198,7 +207,7 @@ def implement(relay,folder,v,packet,rows,cites,payload):
             log=folder/'build.log'
             early=isinstance(error,kit.Unavailable) or (not log.exists() and str(error) in retry_guard.EARLY)
             kind='unavailable' if early else 'build'
-            hint='Capacity or launch issue. Start again when ready.' if early else 'Inspect the pilot and build log.'
+            hint=build_hint(kind,op)
             audit.update(status='blocked',failure_kind=kind,summary='Build held · '+why,
                          log=sha(kit.checked(log)) if log.exists() else '',run=folder.name)
             relay.save(message=hint)
@@ -347,13 +356,13 @@ def public(relay):
             need(job['id']==q['job'] and job['state']==q['state'] and job['qualification']['build']==q['build'] and job['qualification']['helpers']==q['helpers'] and len(job['done'])==q['tests'],'Stale qualification receipt')
             if q['state']=='complete':qualified_summary(job)
         result=c['result'] if c else {}
-        return dict(version=FORMAT,release='1.2',selected=selection(relay.lab),base=relay.original,current=bool(c),row=c['row'] if c else 0,
+        return dict(version=FORMAT,release='1.3',selected=selection(relay.lab),base=relay.original,current=bool(c),row=c['row'] if c else 0,
                     images=(result or relay.lab.coverage)['images'],compiled=result.get('compiled',[]),linked=result.get('linked',[]),
                     config=(result or relay.lab.coverage)['config'],archives=(result or relay.lab.coverage)['archives'],
                     booted=q['helpers'] if match and q['state']=='complete' else [],qualification=q,
                     next=STEPS[result.get('stage',0)],missing=kit.readiness(),promotion='HOLD')
     except Exception as err:
-        return dict(version=FORMAT,release='1.2',error=str(err)[:240],promotion='HOLD')
+        return dict(version=FORMAT,release='1.3',error=str(err)[:240],promotion='HOLD')
 
 
 def pause_type(reason):
@@ -364,4 +373,4 @@ def pause_type(reason):
 def progress(relay):
     """Small read-only summary for both lab clients. Omit work paths and client replies."""
     s=public(relay)
-    return {k:s[k] for k in ('version','selected','row','base','current','compiled','linked','booted','next','missing','promotion','error') if k in s}
+    return {k:s[k] for k in ('version','release','selected','row','base','current','compiled','linked','booted','next','missing','promotion','error') if k in s}

@@ -1,3 +1,29 @@
+Foundry Cycle 1.3 · 19 December 2026 · promotion HOLD
+
+Scope
+- Independent development tests on x86-64, based on 3fed5e64b9e89d680a3d1eba7a85738ea639d04d. The owner reported row #79. Its private log was unavailable here. The installer can check its signature locally against the ledger-bound receipt before upgrading a paused 1.2 service.
+- The Linux source matched SHA-256 92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec. Linux 7.3.8 prepared the target, configuration, core and Rust flags. Tools included rustc and rust-src 1.100.1 at 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf, bindgen 0.73.2, Clang 23.1.7 and GCC 14.2.0. Temporary wrappers loaded the test toolchain. Compare paths, toolchain and flags before comparing external hashes.
+- The development host ran the shared build recipe in a clean scratch directory. No owner service, live model turn or ledger write was attempted. Podman admission and cgroups were unavailable here. TCG has no KVM, timing, qualification or endurance credit.
+
+Before and after
+- The 1.2 reference linked. Both 1.2 Rust arms produced three unreachable_pub warnings each. Each ended in ValueError for an unsupported instruction in foundry_math. The old square root was 759 bytes in this toolchain with nine calls to overflow panic routines. The independent 1.97.0 review reported a different byte count. The new audit also rejected the old object.
+- With pub(super) and the fixed 32-round integer algorithm, both 1.3 square roots were 63 bytes with zero calls. Kernel overflow checks, exact exports, return thunks and the no-call policy remained in force.
+- bash cycle/tests/sqrt.sh on the pinned tree passed 59,923,138 comparisons per arm against the upstream C routine and the 128-bit inequality r² <= x < (r+1)². This includes every input below 2^24, power-of-two and square boundaries, the end of the 64-bit range and 40 million deterministic samples. The differential controls also check signed decimal transitions and CRC16 and CRC7.
+- python3 -B cycle/tests/exports.py passed all five host objects and 265 BBP cases. bash cycle/tests/kbuild.sh on the pinned archive passed the separate cold kernel object test. The controller always goes on to full images after the prelink checks.
+- Stage 3 ran cycle/pilot/recipe.sh 3 4 full from the extracted source parent, with the native.sh environment, two fresh output directories and a fixed timestamp. The reference, candidate and corrected images each matched their own second build. The linked Rust code matched the object bytes after relocation. CRC objects passed prelink checks only. The corrected vmlinux.a contained 1,181 members, including 10 Rust inputs. Three replacements were linked. The old 1,169-member census still describes its own archive.
+- The two candidate preparation streams were 27,512,212 bytes each. Lossless gzip kept the raw streams. Folding identical bindgen records reduced the combined main recipe output to 79,354 bytes under the 32 MiB controller limit. The controller imported the tar and verified the result. Separate changed copies of an object, a command, an image and a linked input were rejected. A changed compressed log changed the receipt digest.
+- Four QEMU TCG slots passed, then passed again using cycle/tests/boot.py with the verified output tree. Each sequence used two vCPUs, 768 MiB, 2/2/2/8 rounds and widths 2/2/11/11. All slots passed math, CRC, PID 1, three pi comparisons to 128 places, zero taint, zero errors or warnings and a witnessed restart. For the native mode pass the disposable directory containing lab/probe.cpio, the QEMU usr directory and the verified out directory to the script. Use a fresh serial destination. Compact hashes from one sequence are in research/7.3.8/cycle-1.3.json.
+
+Controller regressions
+- python3 -B verify.py pins both prior rollback manifests and checks 32 upgrade combinations. python3 -B cycle/tests/offline.py covers the previous cases plus final error selection, lossless capture, fatal compiler warnings, eligibility, local log verification and one-line audit errors. node cycle/tests/panel.js cycle/stage/*/*/assets/index.html covers the four layouts.
+- The disposable integration suite covers 60 scenarios across the two Exchange editions. Each edition uses two batch cases, 20 targeted cases and eight installation origins. Fixtures substitute the two model clients, compiler and service manager. Local HTTP, controller, ledger, Exchange and mirror code run against disposable copies. A legacy test initially required a 1.3 field in a Cycle 1 packet. Its check now applies only to 1.3. The legacy test passed on rerun.
+- Installer coverage includes repeated installation, readback, exact rollback, failed startup recovery and owner edits. No automatic Retry once, Start or qualification is issued.
+
+Next step
+Confirm the owner’s isolated build and inspect the selected receipts. Keep the legacy identity question, CRC integration, KVM, endurance and release decisions separate.
+
+---
+
 Foundry Cycle 1.2 · 18 December 2026 · promotion HOLD
 
 Scope

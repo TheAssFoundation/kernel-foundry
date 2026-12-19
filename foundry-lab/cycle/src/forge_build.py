@@ -116,6 +116,31 @@ def unpack(path,out):
                 shutil.copyfileobj(f,w)
             demand(dest.stat().st_size==member.size,'Truncated artifact')
             dest.chmod(0o400)
+def verify_prelink(out,ref,stage):
+    """Bind both prelink checks to the actual Kbuild objects and retained diagnostics."""
+    proofs={}
+    for trial in ('1','2'):
+        for arm in ('candidate','corrected'):
+            d=out/trial/('check-'+arm)
+            meta=read(d/'objects.json')
+            names=['int_pow','int_sqrt','num_digits']
+            objects=['foundry_math']
+            if arm=='candidate':
+                names=['kf_bbp']+names+HELPERS[3:]
+                objects+=['foundry_bbp','foundry_crc16','foundry_crc7_be']
+            demand(meta['arm']=='check-'+arm and meta['config']==ref['config'] and meta['flags']==ref['flags']
+                   and [v['name'] for v in meta['objects']]==names,'Prelink scope or flags changed')
+            for name in objects:
+                obj=name+'.o'
+                rec=read(d/(obj+'.kbuild.json'))
+                demand(rec['object_sha256']==sha(checked(d/obj)) and rec['config_sha256']==ref['config']
+                       and rec['KBUILD_RUSTFLAGS']==ref['flags'] and rec['cmd_sha256']==sha(checked(d/('.'+obj+'.cmd'))),
+                       'Prelink object or command changed')
+                if name in ('foundry_math','foundry_bbp') or name.removeprefix('foundry_') in HELPERS[:stage]:
+                    demand(sha(checked(out/trial/arm/obj))==rec['object_sha256'],'Prelink and linked input differ '+obj)
+            proofs[trial+'/'+arm]=[sha(checked(d/name)) for name in ('objects.json','kbuild.log.gz')]
+    return hashval(proofs)
+
 def verify_build(out,stage):
     manifest=read(out/'manifest.json')
     demand(manifest['trials']==2 and manifest['stage']==stage and stage in (3,4,5) and manifest['promotion']=='HOLD','Invalid build result')
@@ -150,7 +175,7 @@ def verify_build(out,stage):
     demand(len(set(images.values()))==3,'Some arms are identical')
     c=manifest['arms']['corrected']
     demand(c['members']==sum(c['archives'].values())==len(read(out/'1/corrected/members.json')),'Invalid census')
-    return dict(stage=stage,config=ref['config'],probe=ref['probe'],images=images,members=c['members'],archives=c['archives'],
+    return dict(stage=stage,prelink=verify_prelink(out,ref,stage),config=ref['config'],probe=ref['probe'],images=images,members=c['members'],archives=c['archives'],
                 compiled=c['compiled'],linked=[e['name'] for e in c['rust'] if e['name']!='kf_bbp'],
                 code={k:hashval([[e['name'],e['original_sha256']] for e in manifest['arms'][k]['rust']]) for k in ARMS},
                 flags=hashval(ref['flags']),tests=control,trials=2,manifest=sha(out/'manifest.json'))
@@ -194,10 +219,9 @@ def execute(relay,folder,stage,head):
         text=log.read_text(errors='replace')
         if proc.returncode in (125,126,127) and 'Checking isolated build limits' not in text:
             raise Unavailable('Container did not start (Podman '+str(proc.returncode)+')')
-        errors=[line for line in text.splitlines() if re.search(r'(?i)(\bwarning\b|\bwarn(?:\[|:)|\berror\b|orphan section|fatal:|objtool:|not found|no such file)',line)]
-        if proc.returncode or errors:
-            detail=(errors or text.splitlines() or ['No output'])[-1]
-            raise ValueError('Builder exit '+str(proc.returncode)+' · '+detail[:600])
+        from cycle_pilot.build_log import diagnose
+        issue=diagnose(proc.returncode,text)
+        if issue:raise ValueError(issue)
         if shutil.disk_usage(STORE).free<2*1024**3+tar.stat().st_size+16*1024**2:
             raise Unavailable('Need free space for extraction and a 2 GiB reserve')
         unpack(tar,folder/'out')

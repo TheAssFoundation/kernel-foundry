@@ -1,5 +1,5 @@
 """In-place, reversible Foundry Lab dashboard update. Python 3.11+, local user only."""
-import argparse, os, sys, json, fcntl, hashlib, stat, subprocess, urllib.request, time, shutil, tempfile, zipfile
+import argparse, re, os, sys, json, fcntl, hashlib, stat, subprocess, urllib.request, time, shutil, tempfile, zipfile
 from pathlib import Path
 from contextlib import contextmanager
 HOME=Path.home()
@@ -127,12 +127,13 @@ def frozen(s):
          and not any((STORE/'logs').glob('*.live')),'Choose Pause & save and wait for an idle, paused lab with no queued jobs.')
     need(s['coverage']['promotion']=='HOLD','Unexpected promotion state')
 def previous(version):
+    if '-cycle12' in version:return '1.2'
     if '-cycle11' in version:return '1.1'
     return '1' if version.endswith('-cycle1') else None
 
 def running(s,enabled,prior=False):
     obj=s.get('relay',{}).get('cycle')
-    expected='1.2' if enabled else ('1.1' if prior=='1.1' else None)
+    expected='1.3' if enabled else (prior if prior in ('1.1','1.2') else None)
     good=bool(obj and obj.get('version')=='foundry-cycle-1' and obj.get('release')==expected and not obj.get('error'))
     need('relay' in s and (good if enabled or prior else obj is None),'Dashboard version or build receipt mismatch.')
 def bring_up(enabled,prior=False):
@@ -149,6 +150,48 @@ def bring_up(enabled,prior=False):
         except (OSError,ValueError,KeyError) as e:last=str(e)
         time.sleep(.25)
     raise RuntimeError('Controller startup failed. '+last)
+def previous_native_stop():
+    """Read only a receipt-bound failure. Never print arbitrary private log content."""
+    try:
+        latest=None
+        with (KFT/'ledger.jsonl').open('rb') as rows:
+            for line in rows:
+                if line.strip():latest=json.loads(line)
+        if not latest or latest.get('state')!='BLOCKED':return
+        row=latest
+        actor=row['actor'].lower()
+        artifact=row['artifacts'][0]
+        h=artifact['sha256']
+        need(actor in ('codex','claude') and re.fullmatch('[a-f0-9]{64}',h)
+             and artifact['path']=='vault/'+h
+             and artifact['source']==f'inbox/shared/{actor}/{h}/receipt.txt','unrecognized receipt')
+        stored=raw(KFT/'vault'/h)
+        need(sha(stored)==h,'receipt hash')
+        doc=json.loads(stored)
+        if doc.get('format')!='foundry-cycle-1':return
+        c=doc['cycle']
+        if c.get('action')!='native' or not c.get('log'):return
+        tag=doc['run']['id']
+        need(doc['actor']==actor and doc['input_ledger']==row['prev'] and tag==c['run']
+             and re.fullmatch(actor+'-[a-f0-9]{10}-[a-f0-9]{10}',tag)
+             and tag.startswith(actor+'-'+row['prev'][:10]+'-'),'wrong log')
+        path=TURNS/'runs'/tag/'build.log'
+        need(path.stat().st_size<=33*1024**2,'size')
+        log=raw(path)
+        need(sha(log)==c['log'],'log hash')
+        lines=log.decode(errors='replace').splitlines()
+        trial=next((s for s in reversed(lines) if s.startswith('Trial ')),'')
+        stop=next((s for s in reversed(lines) if s.strip()),'')
+        count=sum(s.startswith('warning: unreachable `pub` item') for s in lines)
+        match=(trial=='Trial 1 • Kbuild candidate' and count==3 and
+               stop=='ValueError: unsupported instruction foundry_math')
+        print(f"Verified local native log · ledger #{int(row['seq'])} ·",
+              'candidate stopped on a foundry_math instruction after three visibility warnings'
+              if match else 'different failure signature. Inspect the preserved build.log.')
+    except (OSError,ValueError,TypeError,IndexError,KeyError,AttributeError):
+        print('Prior native log unavailable or unverified. No local diagnosis claimed.')
+
+
 def change(files,wanted):
     with lock('turns-install.lock'):
         version,active,base,new=variants(files)
@@ -159,6 +202,7 @@ def change(files,wanted):
             print('Already at the requested release. No restart.')
             return False
         frozen(s)
+        if wanted and previous(version)=='1.2':previous_native_stop()
         prev,goal=(base,new) if wanted else (new,base)
         history=[]
         service_stopped=False
@@ -191,7 +235,7 @@ def change(files,wanted):
                 bring_up(active,previous(version))
                 raise RuntimeError('Previous release restored. '+str(exc)) from exc
             raise
-        print('Cycle 1.2 installed.' if wanted else 'Previous version restored. Saved builds and research kept.')
+        print('Cycle 1.3 installed.' if wanted else 'Previous version restored. Saved builds and research kept.')
         print('Still paused · MCP offline · no jobs started · ledger unchanged · HOLD')
         return True
 def prepare_source():
@@ -241,7 +285,7 @@ def main():
     version,active,*_=variants(files)
     s=dashboard()
     running(s,active,previous(version))
-    print('Verified',version,'·',s['phase'],'·',s.get('pause_cause') or 'no saved cause','·',('Cycle 1.2' if active else ('Cycle '+previous(version) if previous(version) else 'original Turns')))
+    print('Verified',version,'·',s['phase'],'·',s.get('pause_cause') or 'no saved cause','·',('Cycle 1.3' if active else ('Cycle '+previous(version) if previous(version) else 'original Turns')))
     if active:
         missing=s['relay']['cycle']['missing']
         if missing:print('Native builds need · '+', '.join(missing))

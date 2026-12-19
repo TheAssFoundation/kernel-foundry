@@ -23,6 +23,26 @@ int main(int argc,char **argv) {
         char text[16];
         TEST(num_digits(bounds[i])==snprintf(text,sizeof text,"%d",bounds[i]));
     }
+    // Both sides of every decimal boundary for both signs.
+    for (int64_t p=10; p<=1000000000; p*=10)
+        for (int sign=-1; sign<=1; sign+=2)
+            for (int d=-1; d<=1; d++) {
+                int x=(int)(sign*(p+d));
+                char text[16];
+                TEST(num_digits(x)==snprintf(text,sizeof text,"%d",x));
+            }
+    TEST(int_sqrt(0)==0 && int_sqrt(1)==1 && int_sqrt(UINT64_MAX)==UINT32_MAX);
+    // Exercise both sides of perfect squares, including the last possible root.
+    for (i=0;i<32;i++)
+        for (int d=-1; d<=1; d++) {
+            uint64_t q=(UINT64_C(1)<<i)+d;
+            if (!q) continue;
+            TEST(int_sqrt(q*q-1)==q-1 && int_sqrt(q*q)==q && int_sqrt(q*q+1)==q);
+        }
+    for (i=0;i<2;i++) {
+        uint64_t q=UINT32_MAX-i;
+        TEST(int_sqrt(q*q-1)==q-1 && int_sqrt(q*q)==q && int_sqrt(q*q+1)==q);
+    }
     const u8 known[]="123456789";
     TEST(crc16(0,known,9)==0xbb3d && crc7_be(0,known,9)==0xea);
     uint64_t n=1;

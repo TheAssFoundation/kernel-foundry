@@ -1,0 +1,397 @@
+{
+  "architecture": "x86_64",
+  "arm_receipts": {
+    "candidate": {
+      "archive_members": 1181,
+      "int_sqrt_calls": 0,
+      "linked_rust": [
+        {
+          "address": "0xffffffff8202d8be",
+          "linked_sha256": "2e0f051a7bbad41860afe23c24bc2c6ddbf4ca1933cfa7fcf0e3bf9a5647bb01",
+          "name": "kf_bbp",
+          "original_sha256": "0e513ba29c58afca6716da251639c31643608185a3323083fa25ef3c3fd63887",
+          "relocations": [
+            [
+              1006,
+              "R_X86_64_PLT32",
+              "__x86_return_thunk-0x0000000000000004"
+            ]
+          ],
+          "size": 1017
+        },
+        {
+          "address": "0xffffffff8144ec5c",
+          "linked_sha256": "7793f3e4dbbf0a6e60d3ea17993f9f1c33cb75f703bb86b6b22daee876b6d65a",
+          "name": "int_pow",
+          "original_sha256": "7b175a84745eeaab8a85d9cffda4709838d782bc46f738880611f70d103a0f45",
+          "relocations": [
+            [
+              41,
+              "R_X86_64_PLT32",
+              "__x86_return_thunk-0x0000000000000004"
+            ],
+            [
+              52,
+              "R_X86_64_PLT32",
+              "__x86_return_thunk-0x0000000000000004"
+            ]
+          ],
+          "size": 56
+        },
+        {
+          "address": "0xffffffff8144eca4",
+          "linked_sha256": "ee8b1385452850dc0d23e839cae8b56913499c1b0f42cf856312a2cb09d4c3a2",
+          "name": "int_sqrt",
+          "original_sha256": "b3e2fa5eea2d221fccaf558009961a6ad087b6daa8d954d45c7cecbdfaa3ea47",
+          "relocations": [
+            [
+              59,
+              "R_X86_64_PLT32",
+              "__x86_return_thunk-0x0000000000000004"
+            ]
+          ],
+          "size": 63
+        },
+        {
+          "address": "0xffffffff8144ecf3",
+          "linked_sha256": "287f49251808d44915e3a7874f113dce27048bdd1bde610ef1226d7138279945",
+          "name": "num_digits",
+          "original_sha256": "9a28192557ead9fc87829e41e7f4a9562e1900b60a15681d6c1746969a8e5eaf",
+          "relocations": [
+            [
+              100,
+              "R_X86_64_PLT32",
+              "__x86_return_thunk-0x0000000000000004"
+            ]
+          ],
+          "size": 104
+        }
+      ],
+      "objects": {
+        "foundry_bbp.o": {
+          "core": "cec2882205721e02495d5e3d7a6835c051097d036ea5b4f0f46bf073771b1686",
+          "kbuild_command": "a302a7f7250b0aab245d0b4a32978fe9322e44e2ec10db04cc4082d1d4afbcbe",
+          "object": "a3ef0fba9e39aad70fc20830de1ae2346b02b005d2756ff831efe1e7cab229a4",
+          "rustc_cfg": "649e687518dd50754e5becc1a7936b74763300b686ed949319cde120f9384300",
+          "target": "13ddf43517d29c1a6be63608ad6d5025ccba1783adf509ac0c0f70eb20ed09b1"
+        },
+        "foundry_math.o": {
+          "core": "cec2882205721e02495d5e3d7a6835c051097d036ea5b4f0f46bf073771b1686",
+          "kbuild_command": "78bc7bdecc82be4bc81fbaeba0156bafc6f7c6148f5b224654d1ddeab8553e18",
+          "object": "693ce20f4a4356848fcf14944904ed6b9fd58968daa157e76176c11948dacb24",
+          "rustc_cfg": "649e687518dd50754e5becc1a7936b74763300b686ed949319cde120f9384300",
+          "target": "13ddf43517d29c1a6be63608ad6d5025ccba1783adf509ac0c0f70eb20ed09b1"
+        }
+      },
+      "vmlinux": "d2beb696c6898923f292540b8adcfd44abce6f55bd11e7e684015ee3f6032505"
+    },
+    "corrected": {
+      "archive_members": 1181,
+      "int_sqrt_calls": 0,
+      "linked_rust": [
+        {
+          "address": "0xffffffff8202d8be",
+          "linked_sha256": "2e0f051a7bbad41860afe23c24bc2c6ddbf4ca1933cfa7fcf0e3bf9a5647bb01",
+          "name": "kf_bbp",
+          "original_sha256": "0e513ba29c58afca6716da251639c31643608185a3323083fa25ef3c3fd63887",
+          "relocations": [
+            [
+              1006,
+              "R_X86_64_PLT32",
+              "__x86_return_thunk-0x0000000000000004"
+            ]
+          ],
+          "size": 1017
+        },
+        {
+          "address": "0xffffffff8144ec5c",
+          "linked_sha256": "7793f3e4dbbf0a6e60d3ea17993f9f1c33cb75f703bb86b6b22daee876b6d65a",
+          "name": "int_pow",
+          "original_sha256": "7b175a84745eeaab8a85d9cffda4709838d782bc46f738880611f70d103a0f45",
+          "relocations": [
+            [
+              41,
+              "R_X86_64_PLT32",
+              "__x86_return_thunk-0x0000000000000004"
+            ],
+            [
+              52,
+              "R_X86_64_PLT32",
+              "__x86_return_thunk-0x0000000000000004"
+            ]
+          ],
+          "size": 56
+        },
+        {
+          "address": "0xffffffff8144eca4",
+          "linked_sha256": "ee8b1385452850dc0d23e839cae8b56913499c1b0f42cf856312a2cb09d4c3a2",
+          "name": "int_sqrt",
+          "original_sha256": "b3e2fa5eea2d221fccaf558009961a6ad087b6daa8d954d45c7cecbdfaa3ea47",
+          "relocations": [
+            [
+              59,
+              "R_X86_64_PLT32",
+              "__x86_return_thunk-0x0000000000000004"
+            ]
+          ],
+          "size": 63
+        },
+        {
+          "address": "0xffffffff8144ecf3",
+          "linked_sha256": "5f6fd6315c2a3ebca93a3dcb6ddadcaba90f0a29a43596d20e4038aaee353a6c",
+          "name": "num_digits",
+          "original_sha256": "961be6abe4e6367f13f09722bc3faf2f11ea7877e4fbbbad5421a2d9b2f64225",
+          "relocations": [
+            [
+              93,
+              "R_X86_64_PLT32",
+              "__x86_return_thunk-0x0000000000000004"
+            ]
+          ],
+          "size": 97
+        }
+      ],
+      "objects": {
+        "foundry_bbp.o": {
+          "core": "cec2882205721e02495d5e3d7a6835c051097d036ea5b4f0f46bf073771b1686",
+          "kbuild_command": "a302a7f7250b0aab245d0b4a32978fe9322e44e2ec10db04cc4082d1d4afbcbe",
+          "object": "a3ef0fba9e39aad70fc20830de1ae2346b02b005d2756ff831efe1e7cab229a4",
+          "rustc_cfg": "649e687518dd50754e5becc1a7936b74763300b686ed949319cde120f9384300",
+          "target": "13ddf43517d29c1a6be63608ad6d5025ccba1783adf509ac0c0f70eb20ed09b1"
+        },
+        "foundry_math.o": {
+          "core": "cec2882205721e02495d5e3d7a6835c051097d036ea5b4f0f46bf073771b1686",
+          "kbuild_command": "78bc7bdecc82be4bc81fbaeba0156bafc6f7c6148f5b224654d1ddeab8553e18",
+          "object": "71bfe7262cc1d2c8eb5a5ff7a985da1d60802aaa061bf680fb44deb0852a38b6",
+          "rustc_cfg": "649e687518dd50754e5becc1a7936b74763300b686ed949319cde120f9384300",
+          "target": "13ddf43517d29c1a6be63608ad6d5025ccba1783adf509ac0c0f70eb20ed09b1"
+        }
+      },
+      "vmlinux": "4bf17e20b6d89fe2998d02843cece08559e017c6ee3b162a434f8f0d9b758999"
+    },
+    "reference": {
+      "archive_members": 1182,
+      "linked_rust": [
+        {
+          "address": "0xffffffff8202d8be",
+          "linked_sha256": "8938279d0c85f455812f81ea964ef2659162e90d5d20d2bc00151a8df3b6fc11",
+          "name": "kf_bbp",
+          "original_sha256": "0e513ba29c58afca6716da251639c31643608185a3323083fa25ef3c3fd63887",
+          "relocations": [
+            [
+              1006,
+              "R_X86_64_PLT32",
+              "__x86_return_thunk-0x0000000000000004"
+            ]
+          ],
+          "size": 1017
+        }
+      ],
+      "objects": {
+        "foundry_bbp.o": {
+          "core": "cec2882205721e02495d5e3d7a6835c051097d036ea5b4f0f46bf073771b1686",
+          "kbuild_command": "a302a7f7250b0aab245d0b4a32978fe9322e44e2ec10db04cc4082d1d4afbcbe",
+          "object": "a3ef0fba9e39aad70fc20830de1ae2346b02b005d2756ff831efe1e7cab229a4",
+          "rustc_cfg": "649e687518dd50754e5becc1a7936b74763300b686ed949319cde120f9384300",
+          "target": "13ddf43517d29c1a6be63608ad6d5025ccba1783adf509ac0c0f70eb20ed09b1"
+        }
+      },
+      "vmlinux": "84e287a29a460971287aabc97ed282dff0028242f0504b49a42172f1703b904a"
+    }
+  },
+  "build_path_note": "Flags digest and manifest cover original bytes including the temporary path. The display list below replaces its local source root with <linux>.",
+  "compiler_versions": {
+    "bindgen": "bindgen 0.73.2",
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25) (Arch Linux rust 1:1.100.1-2)"
+  },
+  "date": "2026-12-19",
+  "linux": "7.3.8",
+  "linux_tar_xz": "92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec",
+  "old_1_2_independent": {
+    "candidate": {
+      "int_sqrt_size": 759,
+      "math_object": "328b785b106b3b696afbac6791cff21762289344056516c98161aeb3adf995f8",
+      "panic_calls": 9,
+      "terminal_error": "ValueError: unsupported instruction foundry_math",
+      "unreachable_pub_warnings": 3
+    },
+    "corrected": {
+      "int_sqrt_size": 759,
+      "math_object": "ec9a448d30ad805583f9d7b857bf09c52683627d126876df70f41f819388d211",
+      "panic_calls": 9,
+      "terminal_error": "ValueError: unsupported instruction foundry_math",
+      "unreachable_pub_warnings": 3
+    }
+  },
+  "pilot": "9b5144f7a3200f4edd4ae019f34d0209043ce691428b1ae2e1cae570f7d29db7",
+  "prelink": {
+    "candidate": {
+      "foundry_bbp.o": "a3ef0fba9e39aad70fc20830de1ae2346b02b005d2756ff831efe1e7cab229a4",
+      "foundry_crc16.o": "93e8fce880c97e889d012970914d761556a80e4299415963ecf46011db7e9574",
+      "foundry_crc7_be.o": "0b55fc4cc93317caeb6b630c2184409805c908d5e1a9897132651311d521c140",
+      "foundry_math.o": "693ce20f4a4356848fcf14944904ed6b9fd58968daa157e76176c11948dacb24"
+    },
+    "corrected": {
+      "foundry_math.o": "71bfe7262cc1d2c8eb5a5ff7a985da1d60802aaa061bf680fb44deb0852a38b6"
+    }
+  },
+  "promotion": "HOLD",
+  "result": {
+    "archives": {
+      "C": 1141,
+      "Rust": 10,
+      "assembly": 30
+    },
+    "code": {
+      "candidate": "2a15123410a454930789fc54d60ebc37585a60f8d9f9098d44474de88d41d237",
+      "corrected": "75647ee8c1940ceb9fc0af766c0d3b7df7f1a3439d9e2be81437807f21471339",
+      "reference": "d55c9327a357da023369697df03621224e227e2442d7e27b77ea492ef927ba1b"
+    },
+    "compiled": [
+      "int_pow",
+      "int_sqrt",
+      "num_digits"
+    ],
+    "config": "058ff389bafaf8b3f313ac1dc65469cd9794b4aef607bf3574222f7b4c6e4489",
+    "flags": "a3ed3667da092f81f678bb015d3c0f603f38f580662b1ad12d3c7cb6b9c033b4",
+    "images": {
+      "candidate": "041b61817d45395cb241c2d91418909f8024aa3bf51dcc3fca79ba0809e780be",
+      "corrected": "09498be0f6b22598129bca6fe9315c70f7ee0a23d45c246f7e80340ab1d5faa2",
+      "reference": "aec32c8ff98449d02519e316133ddff4ef9d843153f9a3f828c0cf11deba228b"
+    },
+    "linked": [
+      "int_pow",
+      "int_sqrt",
+      "num_digits"
+    ],
+    "manifest": "dae48a2e1d54c52057febf28cd8055d64a9d68e36ef2a26206489ba4a7a9e96d",
+    "members": 1181,
+    "prelink": "3f14e6ef945f8b1f3d0605189006dd1cba6addd16104337848dbe73f16908d04",
+    "probe": "ff890b1791d27837f16d76d0f605565f2ed3bc72fe0956e8b4efffeedf421a89",
+    "stage": 3,
+    "tests": [
+      "PASS width=2 math=65536 crc16_single=16777216 crc7_single=65536 buffers=65536",
+      "PASS width=11 math=65536 crc16_single=16777216 crc7_single=65536 buffers=65536"
+    ],
+    "trials": 2
+  },
+  "rustflags_display": [
+    "--edition=2021",
+    "-Zbinary_dep_depinfo=y",
+    "-Astable_features",
+    "-Aunused_features",
+    "-Dnon_ascii_idents",
+    "-Dunsafe_op_in_unsafe_fn",
+    "-Wmissing_docs",
+    "-Wrust_2018_idioms",
+    "-Wunreachable_pub",
+    "-Wclippy::all",
+    "-Wclippy::as_ptr_cast_mut",
+    "-Wclippy::as_underscore",
+    "-Wclippy::cast_lossless",
+    "-Aclippy::collapsible_if",
+    "-Aclippy::collapsible_match",
+    "-Wclippy::ignored_unit_patterns",
+    "-Aclippy::incompatible_msrv",
+    "-Wclippy::mut_mut",
+    "-Wclippy::needless_bitwise_bool",
+    "-Aclippy::needless_lifetimes",
+    "-Wclippy::no_mangle_with_rust_abi",
+    "-Wclippy::ptr_as_ptr",
+    "-Wclippy::ptr_cast_constness",
+    "-Wclippy::ref_as_ptr",
+    "-Wclippy::undocumented_unsafe_blocks",
+    "-Aclippy::uninlined_format_args",
+    "-Wclippy::unnecessary_safety_comment",
+    "-Wclippy::unnecessary_safety_doc",
+    "-Aclippy::unwrap_or_default",
+    "-Wrustdoc::missing_crate_level_docs",
+    "-Wrustdoc::unescaped_backticks",
+    "-Cpanic=abort",
+    "-Cembed-bitcode=n",
+    "-Clto=n",
+    "-Cforce-unwind-tables=n",
+    "-Ccodegen-units=1",
+    "-Csymbol-mangling-version=v0",
+    "-Crelocation-model=static",
+    "-Zfunction-sections=n",
+    "-Zmerge-functions=disabled",
+    "-Wclippy::float_arithmetic",
+    "--target=./scripts/target.json",
+    "-Ctarget-feature=-sse,-sse2,-sse3,-ssse3,-sse4.1,-sse4.2,-avx,-avx2",
+    "-Ctarget-cpu=x86-64",
+    "-Ztune-cpu=generic",
+    "-Cno-redzone=y",
+    "-Ccode-model=kernel",
+    "-Zindirect-branch-cs-prefix",
+    "-Zfunction-return=thunk-extern",
+    "-Zpatchable-function-entry=16,16",
+    "-Copt-level=s",
+    "-Cdebug-assertions=n",
+    "-Coverflow-checks=y",
+    "--remap-path-prefix=<linux>/=",
+    "--remap-path-scope=macro"
+  ],
+  "scope": "Cycle 1.3 stage 3 on a disposable development host. Independent of the owner ledger. No Podman admission, KVM, timing, qualification or promotion credit.",
+  "tcg": {
+    "boots": [
+      {
+        "arm": "reference",
+        "crc": "PASS",
+        "digest": "b435f623a73f4f79",
+        "errors": 0,
+        "layer": "tcg",
+        "pi_places": 128,
+        "rounds": 2,
+        "serial": "7cffe4c50b9c8dca40d929beb8e1ed5cdf17c084298e8aa103b67e79b741886c",
+        "warnings": 0,
+        "width": 2,
+        "workers": 2
+      },
+      {
+        "arm": "candidate",
+        "crc": "PASS",
+        "digest": "b435f623a73f4f79",
+        "errors": 0,
+        "layer": "tcg",
+        "pi_places": 128,
+        "rounds": 2,
+        "serial": "e19ff45b0d3a17a16c9e3eaf2032348d7efda0819ae697b86e7c061ace5e0b44",
+        "warnings": 0,
+        "width": 2,
+        "workers": 2
+      },
+      {
+        "arm": "corrected",
+        "crc": "PASS",
+        "digest": "b435f623a73f4f79",
+        "errors": 0,
+        "layer": "tcg",
+        "pi_places": 128,
+        "rounds": 2,
+        "serial": "60f8329500bd7498671f8d56d41f17e2803f03b3bb2892235f8ae8addb94059a",
+        "warnings": 0,
+        "width": 11,
+        "workers": 2
+      },
+      {
+        "arm": "corrected",
+        "crc": "PASS",
+        "digest": "b435f623a73f4f79",
+        "errors": 0,
+        "layer": "tcg",
+        "pi_places": 128,
+        "rounds": 8,
+        "serial": "92286caefaad15b99fe7d8d17533e8f90d94d326d68f786d940692f71e846989",
+        "warnings": 0,
+        "width": 11,
+        "workers": 2
+      }
+    ],
+    "cpu": "Nehalem",
+    "machine": "q35",
+    "probe_cpio": "166a3bffa1470b3a17ccf716dd2232f7ae066d9f54a63696971c021b08a1a6ea",
+    "ram_mib": 768
+  }
+}

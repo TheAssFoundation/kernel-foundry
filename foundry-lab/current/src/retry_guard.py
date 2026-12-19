@@ -34,7 +34,8 @@ def transient(a):
 class Repeat(ValueError):
     def __init__(self,seq,old):
         self.key=(seq,fingerprint(old))
-        super().__init__(f"Ledger #{seq} already blocked this {old['action']} build. Change the inputs or choose Retry once. No new build or ledger row.")
+        hint="A maintainer must change the pilot for a source fix. " if old['action']=='native' else ""
+        super().__init__(f"Ledger #{seq} already blocked this {old['action']} build. {hint}Change inputs or choose Retry once. No new build or ledger row.")
 
 def latest_failure(rows,blocking=False):
     for row in reversed(rows):

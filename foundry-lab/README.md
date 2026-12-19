@@ -4,9 +4,17 @@
 
 Cycle connects a research question to a bounded implementation, a build check and a recorded outcome. Codex and Claude alternate. The owner can pause the lab or stop after a turn. The dashboard records whether Unreal triggered a pause. A paused controller takes MCP offline intentionally.
 
-## Cycle 1.2
+## Cycle 1.3
 
-Ledger #78 reached the build and stopped at the BBP diagnostic export check. Three fixed-bound loops remove the extra generic exports seen at size optimization. The controller still checks the exact symbol set, Rust flags, configuration, object receipts and linked bytes. A real kernel build remains outstanding.
+The first 1.2 turn reported three warnings. The private log for row #79 stays on the owner’s machine. An independent Linux 7.3.8 build reproduced those visibility warnings and a later audit failure in both Rust arms. With kernel overflow checks, the old square root contained nine calls to panic routines.
+
+Cycle 1.3 keeps overflow checks and the no-call audit. Both math implementations now use a 32-round integer square root and module-scoped helpers. Kbuild compiles the five pilot objects before the first image of each trial. Failed builds report the terminating error, and each agent sees when it can edit a helper.
+
+[Stage 3 results](research/7.3.8/cycle-1.3.json) cover two clean builds of each of the three images and four software-emulated smoke boots. The owner’s Podman build and KVM qualification remain separate. Promotion stays on HOLD.
+
+## Cycle 1.2 history
+
+Ledger #78 reached the build and stopped at the BBP diagnostic export check. Three fixed-bound loops remove the extra generic exports seen at size optimization. The controller still checks the exact symbol set, Rust flags, configuration, object receipts and linked bytes. A full kernel build was still outstanding at that release.
 
 The controller checks resources before a model call and again before building. On failure it distinguishes temporary shortages from a repeat of the same failed build. The owner can authorize one retry or set aside a specific stale result after verification. [The operator guide](cycle/README.md) covers these controls and the optional `RESEARCH.md` brief. The [long-run recall design](research/turn-memory.md) is deferred.
 
@@ -29,7 +37,9 @@ node cycle/tests/panel.js cycle/stage/*/*/assets/index.html
 
 This builds `Foundry-Cycle.zip` and checks the published snapshot, archive census, baseline configuration, TRACTOR inventory, controller logic and four dashboard variants. The test report gives the scope of other tests that used private fixtures or archived kernel images. Full installation requires the existing owner deployment. The public build neither starts the lab nor submits a turn.
 
-With an x86-64 Rust compiler, gcc and binutils, run `python3 -B cycle/tests/exports.py` as well. This checks host objects at size optimization and compares BBP output with an independent formula. The kernel build still has to pass with its own target and core.
+With an x86-64 Rust compiler, gcc and binutils, run `python3 -B cycle/tests/exports.py` as well. This checks host objects at size optimization and compares BBP output with an independent formula. For the pinned source tree, use `bash cycle/tests/sqrt.sh /path/to/linux-7.3.8` to compare both Rust arms against Linux C and the mathematical floor bound.
+
+For the actual kernel target, use `bash cycle/tests/kbuild.sh /path/to/linux-7.3.8.tar.xz`. This maintainer test extracts the verified source into a temporary directory, builds the target and core with Kbuild and audits the five objects. Append `full` to build and compare all three images twice. It requires the matching development tools, a non-root user and 4 GiB free in TMPDIR. JOBS defaults to 2 and accepts 1 through 4. It cleans up its scratch tree on exit. The lab controller always runs the full recipe in its isolated builder.
 
 ## Source map
 
@@ -44,6 +54,6 @@ With an x86-64 Rust compiler, gcc and binutils, run `python3 -B cycle/tests/expo
 | Where are the original controls? | [Base controller](ForgeLab/src/), [guest](ForgeLab/guest/), [proof records](ForgeLab/proof/) and [ledger tools](testing/tools/) |
 | Where can I check the evidence? | [7.3.8 diagnostic excerpts](research/7.3.8/), [TRACTOR inventory](research/tractor/KFT-TRACTOR-Plan.md) and [benchmark plan](research/final-benchmark.md) |
 
-Edit the maintained sources under `cycle/`. The `current/` directory is a review snapshot of the assembled post-maintenance variant. The packer also uses `ForgeLab/`, `kf-turns/` and `lab-maint/` for historical inputs. Preserve their bytes. The packer uses the old integration functions and the frozen Cycle 1 and 1.1 sources to reconstruct pinned rollback files. The maintained relay and packet live in `cycle/src/`. The older setup helper is retained for provenance. Run the Cycle installer only on a supported deployment.
+Edit the maintained sources under `cycle/`. The `current/` directory is a review snapshot of the assembled post-maintenance variant. The packer also uses `ForgeLab/`, `kf-turns/` and `lab-maint/` for historical inputs. Preserve their bytes. The packer uses the old integration functions and the frozen Cycle 1, 1.1 and 1.2 sources to reconstruct pinned rollback files. The maintained relay and packet live in `cycle/src/`. The older setup helper is retained for provenance. Run the Cycle installer only on a supported deployment.
 
 Public evidence includes selected diagnostic records and reproducible inputs. It excludes the live ledger, account information, model transcripts, owner-specific configuration, VM disks and kernel images. Check every new result against its actual build identity. A diagnostic pass cannot release a kernel.

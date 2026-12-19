@@ -67,6 +67,7 @@ elif case=='blocked':
     start(16)
     finish('held')
     failed=R.head()
+    assert 'maintainer' in r.d['message'] and 'Simulated bad compiler flags' in r.d['message'],r.d['message']
     assert R.status_rows()[-1]['state']=='BLOCKED' and selected()==0
     start(1)
     finish('held')
@@ -257,9 +258,9 @@ elif case in ('orphan','two-orphans'):
     start(1)
     finish('complete')
     assert (selected(),len(calls()))==((3,2) if case=='orphan' else (4,3))
-elif case=='retire':
+elif case in ('retire','retire12'):
     version=kit.version
-    kit.version=lambda:R.reconcile.OLD_RECIPE
+    kit.version=lambda:R.reconcile.RECIPE_12 if case=='retire12' else R.reconcile.OLD_RECIPE
     start(1)
     finish('complete')
     old=flow.read_current()

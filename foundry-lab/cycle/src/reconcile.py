@@ -101,9 +101,8 @@ def _selection(relay, rows, row, rec, folder, batch, recovered):
         count=int(added and not recovered)
         incident=''
         if out['status']=='blocked':
-            hint=('Start again when resources are ready' if out.get('failure_kind')=='unavailable'
-                  else 'Inspect recipe and log before retrying')
-            incident=f"{hint} · turns/runs/{rec['tag']}/build.log · {out['summary']}"
+            hint=cycle.build_hint(out.get('failure_kind'),out['action'])
+            incident=f"{hint} · {out['summary']} · turns/runs/{rec['tag']}/build.log"
         fields=dict(last_outcome=out['status'],incident=incident,
                     history=([rec]+[h for h in relay.d['history'] if h['head']!=row['hash']])[:6],
                     changes=relay.d.get('changes',0)+count*int(linked),count=relay.d['count']+count,
@@ -173,6 +172,8 @@ def _proof(book,rows,row,link):
 # Old and new pilots cannot share a selected image. Explicit retirement preserves
 # the old selection and its evidence. It confers no build or qualification credit.
 OLD_RECIPE='dfe09e9ef2c7b42374fb0d1a534904c9134fdfc91a6357ffc6223ff6c617df34'
+RECIPE_12='e46ec48ccc39b5c18cd8c27423d5214c76e06bf8388d58e6d9e5116208f10070'
+OLD_RECIPES=(OLD_RECIPE,RECIPE_12)
 LABEL='Cycle result set aside'
 
 class Pending(ValueError):
@@ -214,14 +215,14 @@ def set_aside(relay,rows,issue):
     need(out['inputs']==kit.hashval(kit.pilot_hashes(folder/'pilot')) and
          sha(kit.checked(folder/'build.log'))==out['result']['log'],'Staged inputs or log changed')
     if archive:
-        need(current and current['ledger']==row['hash'] and current['result']['recipe']==OLD_RECIPE,
+        need(current and current['ledger']==row['hash'] and current['result']['recipe'] in OLD_RECIPES,
              'Selection changed')
         cycle.validate(current,rows,archival=True)
         dest=cycle.ROOT/('retired-'+current['id']+'.json')
         need(not os.path.lexists(dest),'Archive already exists. Inspect the preserved selection.')
     else:
         need(row['seq']>(current['row'] if current else 0) and
-             (row is not rows[-1] or out['result']['recipe']==OLD_RECIPE),
+             (row is not rows[-1] or out['result']['recipe'] in OLD_RECIPES),
              'This result needs normal recovery')
     skipped,_=decisions(book,rows)
     need(row['hash'] not in skipped or archive,'Already set aside')
@@ -240,7 +241,7 @@ def reconcile(relay,rows):
     from turns import read_claim, ROOT, claim
     current=cycle.read_current()
     if current:
-        if current['result']['recipe']==OLD_RECIPE:
+        if current['result']['recipe'] in OLD_RECIPES:
             cycle.validate(current,rows,archival=True)
             raise Pending(rows[current['row']-1],'retire')
         cycle.validate(current,rows)
@@ -263,7 +264,7 @@ def reconcile(relay,rows):
         linked=out['status']=='linked'
         if not linked and link.get('phase')=='recorded':continue
         need(link.get('phase') in ('recording','recorded'),f"Ledger #{row['seq']} has no matching claim. Verify before continuing.")
-        if linked and (row is not rows[-1] or out['result']['recipe']==OLD_RECIPE):
+        if linked and (row is not rows[-1] or out['result']['recipe'] in OLD_RECIPES):
             _proof(book,rows,row,link)
             raise Pending(row,'supersede')
         if row is not rows[-1]:

@@ -12,10 +12,14 @@ def build():
     for n in ['cycle.py','forge_build.py']:other['src/'+n]=(D/'src'/n).read_bytes()
     versions={}
     frozen={}
-    legacy=D/'legacy/1.1'
-    def previous(rel):
-        saved=legacy/(rel+'.txt')
-        return (saved if saved.exists() else D/rel).read_bytes()
+    frozen12={}
+    legacy=D/'legacy'
+    def previous(rel,revision='1.1'):
+        for version in ('1.1','1.2'):
+            saved=legacy/version/(rel+'.txt')
+            if version>=revision and saved.exists():
+                return saved.read_bytes()
+        return (D/rel).read_bytes()
     data={}
     for level in ('before','after'):
         a=P('lab-maint',level)
@@ -39,40 +43,55 @@ def build():
                     if k.endswith('.py'):compile(v,k,'exec')
                     values[k]=sha(v);data['files/'+sha(v)]=v
                 return values
-            # Reconstruct the eight prior manifests before building any upgrade.
+            # Reconstruct the exact earlier releases, including every rollback origin.
             # An unchanged file can be shared. The historical hash below pins all bytes.
-            old=dict(dest)
+            v12=dict(dest)
+            for new in ('recipe.sh','build_log.py'):
+                del v12['src/cycle_pilot/'+new]
+            v12['src/forge_build.py']=previous('src/forge_build.py','1.2')
+            for k in v12:
+                if k.startswith('src/cycle_pilot/'):v12[k]=previous('pilot/'+k[16:],'1.2')
+            v12['src/cycle-files.json']=json.dumps({k[16:]:sha(v) for k,v in v12.items()
+                if k.startswith('src/cycle_pilot/')},sort_keys=True,indent=2).encode()
+            old=dict(v12)
             old['assets/index.html']=i.page(base['assets/index.html'].decode(),legacy=True).encode()
             old['src/forge_build.py']=previous('src/forge_build.py')
-            for k in other:
+            for k in old:
                 if k.startswith('src/cycle_pilot/'):old[k]=previous('pilot/'+k[16:])
-            old['src/cycle-files.json']=json.dumps({k[16:]:v for k,v in
-                manifest(old).items() if k.startswith('src/cycle_pilot/')},sort_keys=True,indent=2).encode()
+            old['src/cycle-files.json']=json.dumps({k[16:]:sha(v) for k,v in old.items()
+                if k.startswith('src/cycle_pilot/')},sort_keys=True,indent=2).encode()
             old['src/cycle.py']=(D/'legacy/cycle-1.py.txt').read_bytes()
             v11=dict(old)
             for n in ('cycle','turns','turn_packet','reconcile','edit_rules','handoff','retry_guard'):
                 k='src/'+n+'.py'
-                for group,value in ((dest,(D/k).read_bytes()),(v11,previous(k))):
+                for group,value in ((dest,(D/k).read_bytes()),(v12,previous(k,'1.2')),(v11,previous(k))):
                     if n=='turn_packet' and level=='before':
                         value=value.replace(b'NOTE_LIMIT=4000',b'NOTE_LIMIT=1600').replace(b'RECEIPT_LIMIT=32768',b'RECEIPT_LIMIT=32000')
                     group[k]=value
             label=level+'-'+style
+            def origin_tag(group,source):
+                group['src/cycle-origin.json']=json.dumps({'rollback':source}).encode()
             for suffix,original,origin in [('-cycle1',old,'Cycle 1'),('',base,'Turns')]:
-                v11['src/cycle-origin.json']=json.dumps({'rollback':origin}).encode()
+                origin_tag(v11,origin)
                 frozen[label+suffix]=dict(base=manifest(original),new=manifest(v11),same=same)
                 newer='-cycle11-v1' if suffix else '-cycle11'
                 for key,prior,rollback in [(newer,v11,'Cycle 1.1 from '+origin),(suffix,original,origin)]:
-                    dest['src/cycle-origin.json']=json.dumps({'rollback':rollback}).encode()
-                    versions[label+key]=dict(base=manifest(prior),new=manifest(dest),same=same)
+                    origin_tag(v12,rollback)
+                    frozen12[label+key]=dict(base=manifest(prior),new=manifest(v12),same=same)
+                    via12='-cycle12'+('-v11' if prior is v11 else '')+('-v1' if suffix else '')
+                    for path,files,previous_name in [(via12,v12,'Cycle 1.2 from '+rollback),(key,prior,rollback)]:
+                        origin_tag(dest,previous_name)
+                        versions[label+path]=dict(base=manifest(files),new=manifest(dest),same=same)
             for k,v in dest.items():
                 p=D/'stage'/level/style/k
                 p.parent.mkdir(exist_ok=True,parents=True)
                 p.write_bytes(v)
     if sha(json.dumps(frozen,indent=2,sort_keys=True).encode())!='a7d4b7619fee251fd19efbf4d5a7e383885872219709e28fab3c0d4d8ff6d0c6':
         raise ValueError('Cycle 1.1 rollback inputs changed')
+    if sha(json.dumps(frozen12,indent=2,sort_keys=True).encode())!='96c658a982fddccc1eb20b227db669c6723d27383e9e4584d725386e261a9515':
+        raise ValueError('Cycle 1.2 rollback inputs changed')
     for f in legacy.rglob('*.txt'):
         data['source/'+f.relative_to(D).as_posix()]=f.read_bytes()
-    data['source/legacy/cycle-1.py.txt']=(D/'legacy/cycle-1.py.txt').read_bytes()
     data['manifest.json']=json.dumps(versions,indent=2,sort_keys=True).encode()
     data['__main__.py']=(D/'installer.py').read_bytes()
     for f in (D/'tests').glob('*'):
@@ -83,7 +102,7 @@ def build():
     data['LICENSE']=P('ForgeLab/LICENSE').read_bytes()
     with zipfile.ZipFile('Foundry-Cycle.zip','w') as z:
         for k,v in sorted(data.items()):
-            n=zipfile.ZipInfo(k,(2026,12,18,0,0,0))
+            n=zipfile.ZipInfo(k,(2026,12,19,0,0,0))
             n.external_attr=0o100600<<16
             z.writestr(n,v,compress_type=zipfile.ZIP_DEFLATED,compresslevel=8)
     print('Archive',sha(P('Foundry-Cycle.zip').read_bytes()))

@@ -12,7 +12,7 @@ for n in crc16 crc7;do
   gcc -Wall -Wextra -Werror -O2 -Dcrc16=stock_crc16 -Dcrc7_be=stock_crc7_be -c "$n.c" -o "$n.stock.o"
 done
 for n in crc16 crc7_be corrected foundry/candidate;do
-  "${RUSTC:-rustc}" --edition=2021 --crate-type=lib --emit=obj -Dwarnings -C panic=abort -C overflow-checks=yes -O "$src/$n.rs" -o "${n##*/}.o"
+  "${RUSTC:-rustc}" --edition=2021 --crate-type=lib --emit=obj -Wunreachable-pub -Dwarnings -C panic=abort -C overflow-checks=yes -O "$src/$n.rs" -o "${n##*/}.o"
 done
 for n in candidate corrected;do
   gcc -Werror -Wall -O2 "$src/compare.c" *.stock.o crc16.o crc7_be.o "$n.o" -o "control-$n"

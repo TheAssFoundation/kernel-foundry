@@ -73,7 +73,7 @@ def run():
         for name, source, expected in sources:
             obj = tmp/('foundry_'+name+'.o')
             subprocess.run([RUSTC, '--edition=2021', '--crate-type=rlib', '--crate-name', obj.stem,
-                            '-Copt-level=s', '-Cpanic=abort', '-Coverflow-checks=y', '-Cdebug-assertions=n',
+                            '-Wunreachable-pub', '-Dwarnings', '-Copt-level=s', '-Cpanic=abort', '-Coverflow-checks=y', '-Cdebug-assertions=n',
                             '-Ccodegen-units=1', '-Csymbol-mangling-version=v0', '-Cembed-bitcode=n',
                             '-Clto=n', '--emit=obj='+str(obj), PILOT/(source+'.rs')], check=True)
             check_symbols(obj, expected)

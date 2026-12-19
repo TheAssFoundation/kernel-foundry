@@ -1,16 +1,22 @@
-# Kernel Foundry handoff · 18 December 2026
+# Kernel Foundry handoff · 19 December 2026
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
 Start with [Foundry Lab](foundry-lab/README.md) and the [test report](foundry-lab/cycle/test-report.txt). The public tree contains no live queue or private ledger. Read the local controller and verify the local ledger before working on an owner deployment. Respect the saved pause, Unreal guard and resource limits. Leave the host kernel alone.
 
-## Cycle 1.2 · next owner run
+## Cycle 1.3 · next owner run
 
-The reported stop at ledger #78 was an extra export in the shared BBP diagnostic. The new pilot uses three bounded loops and keeps the original symbol checks. The host object passed a size-optimized regression. Only a fresh native build can confirm the kernel link.
+Row #79 reported the compiler’s three-warning summary. The exact final error remains local to the owner. Both 1.2 math objects failed an independent Linux 7.3.8 Kbuild test with three visibility warnings and nine panic calls in `int_sqrt`. The 1.3 installer checks the prior log against its receipt on a paused 1.2 upgrade. It reports the signature locally if available.
 
-Upgrade from the [operator guide](foundry-lab/cycle/README.md) while paused. Start **Latest handoff** with **1 turn**. Expect a new three-helper native baseline before either CRC step. If a build stops, inspect the exact failed object, trial, source pins and log before spending another turn. Keep the original diagnostic distinct from this build.
+The repaired [pilot](foundry-lab/cycle/pilot/recipe.sh) built three matched images twice in a disposable development tree. Each Rust square root is 63 bytes and has zero calls. The [build and TCG results](foundry-lab/research/7.3.8/cycle-1.3.json) are independent diagnostic evidence. Podman admission, a selected owner build and direct KVM remain outstanding. The archived ELF question stays open.
 
-[Round 3 tests](foundry-lab/cycle/tests/round3.py) cover the new controls. A single optional owner brief can supply context to both local agents. [Long-run recall](foundry-lab/research/turn-memory.md) stays a design proposal until a real build passes.
+Use the [operator guide](foundry-lab/cycle/README.md) to upgrade while paused. Reopen Foundry Lab from the application menu, resume, and start one turn from **Latest handoff**. No override is needed for changed inputs. Verify three compiled and linked helpers with two trials. The next decision for Claude and Codex is whether the owner’s selected reference, flags and link receipts support adding `crc16` without changing the C reference. Stop for the exact log if a gate fails. [Regression cases](foundry-lab/cycle/tests/round4.py) cover the failure reporting and edit limits.
+
+## Cycle 1.2 history
+
+The reported stop at ledger #78 was an extra export in the shared BBP diagnostic. The 1.2 pilot used three bounded loops and keeps the original symbol checks. The host object passed a size-optimized regression. The 1.2 release had no fresh link result.
+
+[Round 3 tests](foundry-lab/cycle/tests/round3.py) cover the new controls. A single optional owner brief can supply context to both local agents. [Long-run recall](foundry-lab/research/turn-memory.md) remains a design proposal pending a selected owner build.
 
 ## Cycle 1.1 review
 

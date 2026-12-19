@@ -3,7 +3,7 @@ import re
 from turn_packet import need
 
 NAMES={'int_pow','int_sqrt','num_digits','crc16','crc7_be','step'}
-METHODS=set('wrapping_mul wrapping_add wrapping_sub wrapping_shl wrapping_shr wrapping_abs unsigned_abs max min isqrt ilog10 leading_zeros trailing_zeros count_ones rotate_left rotate_right saturating_add saturating_sub saturating_mul abs_diff checked_ilog10 unwrap_or'.split())
+METHODS=set('wrapping_mul wrapping_add wrapping_sub wrapping_shl wrapping_shr wrapping_abs unsigned_abs max min ilog10 leading_zeros trailing_zeros count_ones rotate_left rotate_right saturating_add saturating_sub saturating_mul abs_diff checked_ilog10 unwrap_or'.split())
 TYPES=r'(?:[iu](?:8|16|32|64|128|size))'
 CONTROL={'if','while','in','for','return','else','match'}
 BAN=set('f32 f64 unsafe extern static fn macro_rules impl use mod loop trait struct enum async type const include std alloc core union pub crate super self asm dyn continue break move yield await'.split())
