@@ -106,7 +106,7 @@ def run(lab, home, rejects, installer):
         record=dict(tag=tag,status='failed',reason=reason,step=1,slot=slot,exit=0)
         cycle.image_mount(job,slot,record)
         log=host.STORE/'logs'/(tag+'.log')
-        log.write_text('KF BEGIN tag='+tag+' pid=1 release=7.3.8-kf-pair cpus=2 usable=776364032\n'+
+        log.write_text('KF BEGIN tag='+tag+' pid=1 release=7.3.8-kf-pair cpus='+str(slot['cores'])+' usable=16777216000\n'+
                        'KF CHILD /euler code=0 signal=0\n'+extra)
         record['sha256']=host.sha(log)
         job['attempts'].append(record)

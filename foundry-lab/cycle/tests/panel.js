@@ -134,6 +134,17 @@ for (const path of process.argv.slice(2)){
  let events=[];ctx.send=(op,args)=>events.push([op,args]);
  await checkDialogs(ctx,nodes,html);
  assert.equal(events.length,0,'A popup triggered a lab action');
+ nodes.cycleInspect.onclick();
+ assert(!nodes.seriesReset.hidden&&!nodes.seriesReset.disabled);
+ ctx.confirm=()=>false;nodes.seriesReset.onclick();assert(!events.length);
+ ctx.confirm=()=>true;nodes.seriesReset.onclick();nodes.seriesReset.onclick();
+ assert.equal(events.length,1);assert.equal(events[0][0],'turn_reset');
+ assert.equal(events[0][1].build,state.relay.cycle.selected);
+ assert.equal(events[0][1].ticket,state.relay.ticket);
+ assert(!nodes.drawer.open);
+ events.length=0;
+ nodes.history.onclick();assert(nodes.seriesReset.hidden);nodes.drawerClose.onclick();
+ console.log('PASS explicit reset, cancellation, stale click and history isolation',path);
  console.log('PASS popups, backdrop, X, interior clicks, drag and late replies',path);
  nodes.qualify.onclick();nodes.qualify.onclick();
  assert.equal(events.length,1);assert.equal(events[0][0],'turn_qualify');

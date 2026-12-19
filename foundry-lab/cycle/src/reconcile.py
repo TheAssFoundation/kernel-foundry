@@ -133,6 +133,10 @@ def _proof(book,rows,row,link):
     need(doc and doc['bundle']==BUNDLE and row['seq']>=2,'Missing matching turn receipt')
     # Never trust a tag, filename, ACK or standalone outcome as a build receipt.
     run=doc['run']
+    import fresh
+    d=fresh.marker(book,rows)
+    if d and row['seq']>d['row']:
+        need(run.get('reset_chain')==d['chain'],'Turn belongs to a different series')
     previous=rows[row['seq']-2]
     actor=row['actor'].lower()
     need(run['id']==folder.name and folder.name.startswith(actor+'-'+row['prev'][:10]+'-')
@@ -190,8 +194,9 @@ class Pending(ValueError):
 
 def decisions(book,rows):
     skipped=set()
-    retired=0
-    if book is None:return skipped,retired
+    if book is None:return skipped,0
+    import fresh
+    retired=fresh.marker(book,rows).get('row',0)
     with book.lock:
         book.verify()
         for (raw,) in book.db.execute("""SELECT body FROM events WHERE json_extract(body,'$.actor')='owner'
@@ -238,8 +243,13 @@ def set_aside(relay,rows,issue):
     if archive:
         # If interrupted after the event, retrying only completes the rename.
         os.replace(cycle.CURRENT,dest)
-        fd=os.open(cycle.ROOT,os.O_DIRECTORY)
-        try:os.fsync(fd)
+        fd=os.open(cycle.CURRENT.parent,os.O_DIRECTORY)
+        try:
+            os.fsync(fd)
+            if cycle.ROOT!=cycle.CURRENT.parent:
+                target=os.open(cycle.ROOT,os.O_DIRECTORY)
+                try:os.fsync(target)
+                finally:os.close(target)
         finally:os.close(fd)
 
 def reconcile(relay,rows):

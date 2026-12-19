@@ -24,6 +24,113 @@ def check_next():
     assert len({event['head'] for event in r.d['history']})==2
     assert [e['cycle']['action'] for e in r.d['history']]==['crc16','native']
     assert R.status_rows()[-1]['seq']==p['entries']+2
+if case in ('fresh','fresh-paused','fresh-blocked'):
+    import fresh, reconcile, types, zipfile
+    start(2)
+    finish('complete')
+    assert selected()==4 and len(r.d['history'])==2
+    old=flow.read_current()
+    saved=flow.CURRENT.read_bytes()
+    # A real held selection plus a failed manual qualification. No guests are launched.
+    ui('turn_qualify',qual_args())
+    job=lab.book.jobs(True)[0]
+    reject(lambda:ui('turn_reset',qual_args()))
+    assert not r.series
+    tag='d'*24
+    arm=job['plan'][0]
+    attempt=dict(slot=arm,step=1,tag=tag,reason='Boot expected once, got 0',exit=0,
+                 status='failed',forced_stop=False)
+    flow.image_mount(job,arm,attempt)
+    serial=STORE/'logs'/(tag+'.log')
+    serial.write_text('KF6_EULER pid=2 value=314159\nKF6_EULER_DONE\nKF CHILD /euler code=0 signal=0\n')
+    attempt['sha256']=host.sha(serial)
+    job.update(state='failed',attempts=[attempt],detail=attempt['reason'])
+    lab.book.event('lab','Check saved without credit',job['detail'],job)
+    flow.snapshot(lab,job)
+    if case=='fresh-blocked':
+        mode('failbuild')
+        start(1)
+        finish('held')
+        assert R.status_rows()[-1]['state']=='BLOCKED'
+        mode('pass')
+    n=len(calls())
+    durable=R.status_rows()
+    before=qual_args()
+    reject(lambda:ui('turn_reset',before,True))
+    for name in ('head','batch','ticket','build'):
+        reject(lambda:ui('turn_reset',dict(before,**{name:'wrong'})))
+    for field,value in [('engine',['UnrealEditor']),('busy',dict(id='x')),('pending',{tag})]:
+        old_value=getattr(lab,field)
+        setattr(lab,field,value)
+        reject(lambda:ui('turn_reset',before))
+        setattr(lab,field,old_value)
+    assert flow.read_current()==old and not r.series
+    if case=='fresh-paused':
+        installer=types.ModuleType('test_install')
+        with zipfile.ZipFile('Foundry-Cycle.zip') as z:
+            exec(compile(z.read('__main__.py'),'__main__.py','exec'),installer.__dict__)
+        lab.pause('Paused by owner')
+        wait(lambda:lab.phase=='paused')
+        installer.fresh_start()
+        assert lab.phase=='paused' and not lab.online and host.GUARD.exists()
+        lab.stop.clear();lab.phase='open';lab.online=True;host.GUARD.unlink()
+    else:ui('turn_reset',before)
+    now=ui()['relay'];info=now['cycle']
+    assert info['reset_after']==len(durable) and 'Euler completed' in info['prior_recording']
+    assert not now['history'] and not now['changes'] and not now['count'] and not now['claim']
+    assert not info['current'] and info['next']=='native' and not info['booted'] and not info['qualification']
+    assert info['selected']==lab.bundle and set(info['base'])==set(flow.MATH)
+    assert R.status_rows()==durable and lab.book.get(job['id'])==job
+    assert (flow.ROOT/'current.json').read_bytes()==saved and host.sha(serial)==attempt['sha256']
+    assert len(calls())==n and not lab.book.jobs(True)
+    reject(lambda:ui('turn_reset',before))
+    reject(lambda:ui('turn_qualify',before))
+    reject(lambda:ui('turn_start',dict(args(1),batch=before['batch'])))
+    key=r.series
+    ui('turn_reset',qual_args())
+    assert r.series==key
+    # A clean controller reload must never import the most recent linked historical build.
+    r=lab.relay=R.Relay(lab)
+    assert r.series==key and not selected()
+    flow.CURRENT.write_bytes(saved)
+    reject(flow.read_current)
+    flow.CURRENT.unlink()
+    active_q=flow.CURRENT.with_name('last-qualification.json')
+    active_q.write_bytes((flow.ROOT/active_q.name).read_bytes())
+    reject(flow.last_qualification)
+    active_q.unlink()
+    reconcile.require_settled(durable,lab.book)
+    altered=[*durable[:-1],dict(durable[-1],hash='0'*64)]
+    reject(lambda:fresh.marker(lab.book,altered))
+    start(1)
+    finish('complete')
+    assert selected()==3 and len(calls())==n+1 and len(r.d['history'])==1
+    new=R.status_rows()
+    assert new[:-1]==durable
+    result=turn_packet.ledger_receipt(ROOT,new[-1])
+    sent=json.loads((flow.directory(result['run']['id'])/'request.txt').read_text().split('\n')[-1])
+    assert result['run']['reset_chain']==key['chain'] and not result['cycle']['previous']
+    assert sent['cycle']['next']=='native' and sent['previous_handoff']==fresh.QUESTION
+    assert not sent['previous_review'] and not sent['cycle'].get('failure')
+    assert 'qualification_failure' not in sent['cycle'] and not sent['cycle'].get('prior_incident')
+    assert not any(x['note'] for x in sent['recent']) and old['id'] not in json.dumps(sent)
+    assert not any('inbox/shared/' in x['file'] for x in sent['files'].values())
+    r=lab.relay=R.Relay(lab)
+    assert selected()==3
+    start(1)
+    finish('complete')
+    assert selected()==4 and len(calls())==n+2 and len(r.d['history'])==2 and lab.book.verify()
+    ui('turn_qualify',qual_args())
+    next_job=lab.book.jobs(True)[0]
+    assert next_job['series']==flow.series_id() and next_job['qualification']['build']==flow.read_current()['id']
+    assert next_job['state']=='queued' and not flow.last_qualification()
+    next_job.update(state='failed',detail='Test failure before any boot')
+    lab.book.event('lab','Check saved without credit',next_job['detail'],next_job)
+    flow.snapshot(lab,next_job)
+    assert flow.last_qualification()['job']==next_job['id']
+    assert flow.last_qualification()['tests']==0 and lab.book.get(job['id'])==job
+    print('PASS '+case+' reset, idle and owner guards, unchanged ledger, preserved failed recording, two reloads, native then crc16')
+    sys.exit(0)
 if case=='euler':
     # The owner has four linked helpers, a blocked manual qualification, and no live worker.
     import runner

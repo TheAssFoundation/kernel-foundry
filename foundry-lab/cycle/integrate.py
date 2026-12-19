@@ -221,3 +221,44 @@ window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});""")
     t=once(t,"document.addEventListener('visibilitychange',acknowledge);",
            "document.addEventListener('visibilitychange',()=>{acknowledge();if(!document.hidden)refresh()});")
     return once(t,'</style>','#drawBody,#drawBody *{user-select:text}#drawBody button{user-select:none}\n</style>')
+
+
+def fresh_page(t):
+    t=once(t,'<div id="drawBody" tabindex="0"></div>', '''<div id="drawBody" tabindex="0"></div>
+ <button type="button" class="link" id="seriesReset" hidden>Reset to three helpers</button>''')
+    t=once(t,"str('drawTitle',title);","""str('drawTitle',title);
+ el('seriesReset').hidden=title!=='Build details';""")
+    t=once(t,"el('cycleInspect').onclick=()=>{","""el('cycleInspect').onclick=()=>{
+ const button=el('seriesReset');
+ button.disabled=true;
+ button.onclick=null;""")
+    t=once(t,"drawer('Build details',x);","""const prior=v.reset_after?'<p class="small">Fresh series after ledger #'+esc(String(v.reset_after))+
+   '. Earlier results are archived without credit.</p>':'';
+ const recording=v.prior_recording?'<p class="small">Previous recording · '+esc(v.prior_recording)+'</p>':'';
+ drawer('Build details',prior+recording+x);
+ button.disabled=!!(action||r.active||!r.live_head||last.worker||last.queue.length||last.guard||last.engine.length||
+                     last.phase!=='open'||!last.mcp);
+ button.onclick=()=>{
+   if(action||button.disabled||!infoDialog.open)return;
+   if(!confirm('Reset this series to int_pow, int_sqrt and num_digits? Previous builds, checks and conversations stay archived. No results carry over. No turn starts automatically.'))return;
+   button.disabled=true;
+   infoDialog.close();
+   send('turn_reset',{head:r.live_head,batch:r.batch,ticket:r.ticket,build:v.selected});
+ };""")
+    t=once(t,"v.preview?.state==='BLOCKED'&&!v.preview?.legacy",
+           "v.preview?.state==='BLOCKED'&&v.cycle?.reset_after!==v.preview?.seq&&!v.preview?.legacy")
+    return once(t,"'No qualification recorded yet.'",
+                "v.reset_after?'Fresh series · no qualification recorded yet.':'No qualification recorded yet.'")
+
+
+def retry_runner(t):
+    # Keep the entire verifier byte-identical. A new boot must pass all checks.
+    return once(t,"    rec['command']=cmd;rec['limits']=caps","""        if job.get('replay_of'):
+            import quiet_boot
+            probe=quiet_boot.prepare(job,rec)
+            if probe:
+                pos=cmd.index(ident)
+                cmd[pos:pos]=['-v',cycle.kit.cmdpath(probe)+':/lab/probe.cpio:ro,nodev,nosuid,noexec']
+            if stop.is_set() or GUARD.exists():raise Interrupted()
+            admission(resources(),slot)
+    rec['command']=cmd;rec['limits']=caps""")

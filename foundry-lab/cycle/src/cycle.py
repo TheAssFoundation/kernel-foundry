@@ -11,11 +11,12 @@ from handoff import normalize,questions,repeat,previous_repeat
 ROOT=kit.WORK
 RUNS=STORE/'turns/runs'
 CURRENT=ROOT/'current.json'
+FLOOR=0
 MATH=('int_pow','int_sqrt','num_digits')
 CRC=('crc16','crc7_be')
 STEPS={0:'native',3:'crc16',4:'crc7_be',5:'finish'}
 FORMAT='foundry-cycle-1'
-RELEASE='1.6'
+RELEASE='1.7'
 GUIDANCE="""A failed qualification has no boot credit. Treat cycle.qualification_failure as context. Continue the next independent implementation step if supported. The owner requests research followed by an implementation in the SAME turn.
 Answer the previous question briefly using actual excerpts. Historical linked equivalence stays open without the exact old image. Prioritize fresh work on the diagnostic branch, independent of the old link investigation. Never spend another turn subdividing an old question. The overlap flag is advisory. Check the actual targets and flag false matches. Treat previous_review and cycle.failure as historical context only. Inspect the current pilot independently before proposing work. Only maintainers can change the pilot recipe, build flags, signatures, exports, BBP or parity candidate.rs. A blocked baseline cannot be fixed by an agent edit. If the staged inputs have changed, compare them against the previous stop before proposing the next recipe.
 Return action, helper and body along with all other required fields. Read cycle.next, current tests and source files prefixed P. Use a source quote from a P file to justify the selected change. Pick a real eligible case (BUILDER, OBJCHECK, IMAGES or another relevant open case). Cite the concrete evidence and explain why the implementation addresses it. Do not claim that a proposed change ran. A separate controller applies and verifies it after your research, inside an isolated build.
@@ -29,6 +30,7 @@ def directory(tag):
 def read_current():
     if not CURRENT.exists():return None
     c=kit.read(CURRENT)
+    need(c['row']>FLOOR,'Selected build predates the reset.')
     need(c['id']==kit.hashval({k:v for k,v in c.items() if k!='id'}) and c['promotion']=='HOLD','Candidate summary changed')
     return c
 def published(c):
@@ -359,7 +361,7 @@ def qualification(relay,rows,expected,auto=False,request=None):
         for slot in slots:admission(rc,slot)
         fresh=c is not None
         id=secrets.token_hex(6)
-        job=dict(id=id,actor='owner',kind='qualification',mode='kvm',target='corrected',created=stamp(),state='queued',
+        job=dict(id=id,actor='owner',series=series_id(),kind='qualification',mode='kvm',target='corrected',created=stamp(),state='queued',
                  detail='Waiting for direct KVM',plan=slots,attempts=[],done=[],bundle=lab.bundle,head=h,
                  qualification=dict(build=expected,tag=c['tag'] if fresh else '',config=spec['config'],images=spec['images'],
                                     helpers=spec['linked'] if fresh else relay.original,automatic=auto,promotion='HOLD'))
@@ -407,10 +409,18 @@ def qualified_summary(job):
     need(len({r['digest'] for r in results})==1,'Qualification digest mismatch')
     return dict(build=spec['build'],helpers=spec['helpers'],images=spec['images'],config=spec['config'],
                 crc=bool(spec['tag']),scope='Four diagnostic boots on direct KVM. No distro or endurance credit.',promotion='HOLD')
+def series_id():
+    return CURRENT.parent.name if FLOOR else ''
+def retry_controls(job):
+    return [dict(attempt=a['tag'],step=a['step'],control=a['start_control'])
+            for a in job.get('attempts',[]) if 'start_control' in a]
 def snapshot(lab,job):
     spec=job['qualification']
+    need(job.get('series','')==series_id(),'Qualification belongs to another series')
     record=dict(job=job['id'],state=job['state'],build=spec['build'],tag=spec['tag'],automatic=spec['automatic'],
                 tests=len(job['done']),at=stamp(),detail=job['detail'],helpers=spec['helpers'],promotion='HOLD')
+    controls=retry_controls(job)
+    if controls:record['retry_startup']=controls
     if job.get('failed_serial'):
         record['diagnosis']=job['failed_serial']
     # Keep all attempts, including interruptions, in addition to the original SQLite journal.
@@ -424,17 +434,20 @@ def snapshot(lab,job):
     need(sha(kit.checked(dest))==digest(data.encode()),'Qualification receipt mismatch')
     record['receipt']=name
     lab.book.event('lab','Qualification '+job['state'],job['detail']+' · '+spec['build'][:12],qualification=record)
-    atomic(ROOT/'last-qualification.json',pack(record))
+    atomic(CURRENT.with_name('last-qualification.json'),pack(record))
 def last_qualification():
-    last=ROOT/'last-qualification.json'
+    last=CURRENT.with_name('last-qualification.json')
     q=kit.read(last) if last.exists() else {}
     if q:
         p=ROOT/'qualifications'/q['receipt']
         need(p.parent==ROOT/'qualifications' and p.name==q['receipt'] and p.name==q['job']+'-'+sha(kit.checked(p))+'.json','Qualification evidence changed')
         job=kit.read(p)
+        need(job.get('series','')==series_id(),'Archived qualification cannot be selected')
         need(job['id']==q['job'] and job['state']==q['state'] and job['qualification']['build']==q['build'] and job['qualification']['helpers']==q['helpers'] and len(job['done'])==q['tests'],'Stale qualification receipt')
         if q['state']=='complete':qualified_summary(job)
         need(q.get('diagnosis')==job.get('failed_serial'),'Failed boot report changed')
+        controls=retry_controls(job)
+        need(q.get('retry_startup',[])==controls,'Retry probe report changed')
     return q
 
 def public(relay):
@@ -443,7 +456,9 @@ def public(relay):
         q=last_qualification()
         match=q and q['build']==selection(relay.lab)
         result=c['result'] if c else {}
-        return dict(version=FORMAT,release=RELEASE,research_every_turn=research_every_turn(STORE/'KernelFoundryTesting'),selected=selection(relay.lab),base=relay.original,current=bool(c),row=c['row'] if c else 0,
+        series=getattr(relay,'series',{})
+        return dict(version=FORMAT,release=RELEASE,reset_after=series.get('row',0),
+                    prior_recording=series.get('diagnosis',''),research_every_turn=research_every_turn(STORE/'KernelFoundryTesting'),selected=selection(relay.lab),base=relay.original,current=bool(c),row=c['row'] if c else 0,
                     images=(result or relay.lab.coverage)['images'],compiled=result.get('compiled',[]),linked=result.get('linked',[]),
                     config=(result or relay.lab.coverage)['config'],archives=(result or relay.lab.coverage)['archives'],
                     booted=q['helpers'] if match and q['state']=='complete' else [],qualification=q,

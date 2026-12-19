@@ -1,3 +1,24 @@
+Foundry Cycle 1.7 · 19 December 2026 · promotion HOLD
+
+Parent 645dad96b05ab09f5d92642ba856acac0eafa6bf.
+Pilot 563c7183010cd2b094e1eb675629b09c60f97c77344fc2dc90b75fc60d59be90.
+The pilot, qualification validator and diagnostic executables are unchanged from 1.6.
+
+Clean start and recovery
+- Isolated tracker, Exchange, journal and HTTP tests covered an open reset, a paused installer reset and a blocked build. A linked four-helper selection and an uncredited failed manual check stayed archived in place.
+- The current history, qualification, retry and selection cleared without changing any ledger rows. Two reloads, a new native baseline then crc16 passed with simulated builders and model replies. An old result copied into the new series was rejected.
+- Rejected stale owner requests, a busy lab, an outstanding job and Unreal activity. An immediate repeat of the same reset kept its boundary.
+- The strict validator rejected absent, joined, split, malformed, duplicate and inconsistent start records. Retry tests covered restart, wrong tags, changed images, altered serial bytes, diagnostics, interrupted shutdown and zero credit for the failed attempt. The same slot could repeat once.
+- Service fixtures exercised open 1.6, 1.6 over 1.5 and queued 1.5 updates, rollback and injected startup failure. No owner service was changed.
+
+Startup timing experiment
+- Two sets of four controlled QEMU TCG boots on the original diagnostic images. Reference, candidate, corrected and corrected stress passed with 2, 2, 2 and 8 rounds, widths 2, 2, 11 and 11 and digest b435f623a73f4f79. Each boot rejected missing, duplicate and incorrect Euler values. Use cycle/tests/boot.py with a separate fresh input directory for each set. Pass --delayed for the second.
+- Original probe 166a3bffa1470b3a17ccf716dd2232f7ae066d9f54a63696971c021b08a1a6ea.
+- Two-second probe 0f077c34ae1fdf8a9832476aa7de1c8e84ff8a2f8318372ad82fc4b855730bfc on the test compiler. The wait executable can vary by toolchain.
+- Kernel init announcement followed KF BEGIN and preceded KF6_EULER in all four original captures. It preceded both markers in all four delayed captures. This shows a timing difference. It does not establish why a particular private recording lost a marker.
+- Separately, in eight exploratory four-core TCG boots with different clock settings, three passed and five were rejected for a TSC calibration warning. These runs did not reproduce a missing start.
+- No new native image, KVM qualification, performance, endurance or promotion credit. A local reset reads the prior recording only if its stored identity and digest verify.
+
 Foundry Cycle 1.6 · 19 December 2026 · promotion HOLD
 
 Parent 12f260f7346cd7d2e8c3aaa876232813cd9b52aa.

@@ -111,3 +111,5 @@ with tempfile.TemporaryDirectory(prefix='cycle-offline-') as tmp:
     import round8
     round8.run(h)
     round8.release(h,installer)
+    import round9
+    round9.run(lab,h,rejects)

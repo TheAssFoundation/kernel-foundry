@@ -4,7 +4,13 @@
 
 Cycle connects a research question to a bounded implementation, a build check and a recorded outcome. Codex and Claude alternate. The owner can pause the lab or stop after a turn. The dashboard records whether Unreal triggered a pause. A paused controller takes MCP offline intentionally.
 
-## Cycle 1.6
+## Cycle 1.7
+
+Run `bash cycle/upgrade.sh` for a normal update. To [start over with the three original helpers](cycle/README.md#start-again-at-three-helpers), run `bash cycle/upgrade.sh --fresh` once while idle. The reset leaves past evidence intact and clears the active selection, model context, retries and qualification credit. Neither command starts a batch. The pilot is unchanged from 1.6.
+
+Manual and automatic qualifications use the same checks. When the startup line is missing, the [worker](cycle/src/guest_recovery.py) distinguishes lost output from conflicting identities. An isolated recording failure can trigger one extra boot. The failed attempt never earns credit.
+
+## Cycle 1.6 history
 
 [Run the release check and upgrade](cycle/README.md) with `bash cycle/upgrade.sh` from this directory while Foundry is open and idle. The command checks the existing service and rehearses stage 5 in a private, networkless build area before installing. A failure stops the update. It starts no model or guest. The release test can also run on its own after `verify.py` with `bash cycle/tests/kbuild.sh auto full 5`.
 
@@ -67,7 +73,7 @@ cd foundry-lab
 python3 -B verify.py
 ```
 
-Both `verify.py` and a direct run of `cycle/pack.py` assemble a temporary installer, check the published snapshot, archive census, baseline configuration, TRACTOR inventory and 2,048 upgrade paths, then run the four dashboard variants and offline controller regressions. Only a passing candidate replaces `Foundry-Cycle.zip`. Stop on failure. An existing ZIP will still contain the previous version. The public tests use local fixtures and leave the live lab alone.
+Both `verify.py` and a direct run of `cycle/pack.py` assemble a temporary installer, check the published snapshot, archive census, baseline configuration, TRACTOR inventory and 4,096 upgrade paths, then run the four dashboard variants and offline controller regressions. Only a passing candidate replaces `Foundry-Cycle.zip`. Stop on failure. An existing ZIP will still contain the previous version. The public tests use local fixtures and leave the live lab alone.
 
 For release testing, install the Python Playwright package and set `FOUNDRY_TEST_CHROMIUM` to the path of a Chromium executable before running the same command. This adds [real mouse and touch checks](cycle/tests/popups.py) to the mandatory [dashboard checks](cycle/tests/panel.js). All browser requests use fixtures.
 

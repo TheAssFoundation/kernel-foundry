@@ -1,8 +1,8 @@
-# Foundry Cycle 1.6
+# Foundry Cycle 1.7
 
 A turn answers one question, checks a claim against a source quotation and proposes one change. The controller validates the proposal and runs the selected recipe in a disposable Linux build directory. Only a verified ledger append and matching journal entry allow handoff. Both models can see a compact implementation summary through lab.status. No signoff or promotion happens automatically.
 
-## Upgrade a Turns or Cycle 1 through 1.5 lab
+## Upgrade a Turns or Cycle 1 through 1.6 lab
 
 From a clean copy of the repository’s `foundry-lab` directory run this command as the desktop user. Leave Foundry open and idle. A saved failure without a running job can stay in place.
 
@@ -12,13 +12,13 @@ The command runs [the package regressions](../README.md#rebuild-and-check-the-up
 
 To run only the rehearsal, first run `python3 -B verify.py` and then `bash cycle/tests/kbuild.sh auto full 5`. The test uses the lab’s pinned Linux archive, compiler, Podman command, half-host ceiling, disk reserve, two-hour limit and evidence verifier. It adds the power comparisons inside the same container. There is no network, guest device, model call, queue entry or ledger append. An owner pause, active lab work or Unreal stops the run. A lock prevents overlapping rehearsals.
 
-Temporary build trees live under `~/.local/state/foundry-checks/` and are removed on exit. The small `stage5-*.json` reports retain the outcome and, on disagreement, both reader decisions. Successful reports include the compiler and time, pilot and evidence hashes, agreement counts by trial and arm, and instruction counts from the saved disassemblies. The `latest.json` pointer names the last report and its digest. Cycle 1.6 can show a matching report through `lab.status` under `implementation.release_test`. It exposes only the outcome, stage, pilot, digest and credit limits. The controller never selects these scratch images or awards boot credit from a report.
+Temporary build trees live under `~/.local/state/foundry-checks/` and are removed on exit. The small `stage5-*.json` reports retain the outcome and, on disagreement, both reader decisions. Successful reports include the compiler and time, pilot and evidence hashes, agreement counts by trial and arm, and instruction counts from the saved disassemblies. The `latest.json` pointer names the last report and its digest. Cycle 1.7 can show a matching report through `lab.status` under `implementation.release_test`. It exposes only the outcome, stage, pilot, digest and credit limits. The controller never selects these scratch images or awards boot credit from a report.
 
 The installer recognizes both published Exchange editions and both desktop variants. It verifies the seed, ledger and installed file hashes. It pauses an open idle lab, waits for the checkpoint, updates the user controller and checks the new service. Only a lab open before setup can reopen automatically, with the same saved pause and a clear Unreal guard. A pre-existing owner or Unreal pause stays in force. Use **Resume** when ready. The installer never launches a paid model call.
 
 The setup option also prepares the [standing rules](#what-each-turn-receives) and enables the [optional brief](#optional-research-brief) every turn. For an update without these preferences, choose **Pause & save** first and use `--install` alone. Close the previous dashboard tab after a restart. The launcher gets a fresh local ticket. Refreshing an old tab cannot renew it.
 
-The installer and controller report 1.6. The two auditors and instruction checks change the pilot ID. All previous selections stay historical until archived. The release test cannot replace the ledger-backed builds.
+The installer and controller report 1.7. The pilot is identical to 1.6. A normal upgrade keeps the selected build. The release test cannot replace the ledger-backed builds.
 
 In Run history, Turn history, Build details and Evidence, click or tap the background, use the red × at top right or press Escape to close. You can select text and scroll without closing the window.
 
@@ -30,9 +30,21 @@ This is an update for an existing owner deployment. A clone alone lacks the orig
 
 On a 1.2 upgrade the installer checks the latest blocked native receipt locally. If the stored log matches its digest, it reports whether the candidate stopped on the math instruction audit after three visibility warnings. It never prints the log body. Missing or changed evidence leaves the diagnosis unverified. This check does not add a ledger entry.
 
-Select **Latest handoff**, **4 turns**, then **Start turns** for the new pilot. If **Set aside #N** appears, check the row and confirm to retain the old selection without current credit. Then choose **Start turns** again. The installer cannot archive an owner selection. A conflicting or incomplete record still needs inspection.
+Select **Latest handoff**, **4 turns**, then **Start turns** for the new pilot. If **Set aside #N** appears, check the row and confirm to retain the old selection without current credit. Then choose **Start turns** again. A normal upgrade does not archive an owner selection. A conflicting or incomplete record still needs inspection.
 
 A clean batch builds the native baseline, adds `crc16` and `crc7_be`, then reviews the result. The batch may stop earlier. Qualification remains separate. A prior Euler failure retains zero credit. This release leaves that investigation open.
+
+## Start again at three helpers
+
+Use this command once, from the same directory, with no guest or turn in progress.
+
+    bash cycle/upgrade.sh --fresh
+
+This opt-in command verifies the package, installed controller and ledger, updates the lab, and resets the series while paused. It preserves existing standing rules and research preferences. A verified 1.6 or 1.7 installation has the same pilot, so the reset skips the separate stage 5 rehearsal. Upgrades from earlier versions still require that rehearsal. The installer prints the reset result and, if available, a local diagnosis of the most recent failed qualification from its hash-checked recording.
+
+After installation, **Build details → Reset to three helpers** gives the same clean start in an open, idle lab. Confirm once. The reset starts no model, build or boot. It takes effect when the owner event commits to the journal. A new private directory under `~/.local/state/foundry-lab/cycle/series-<id>` tracks this series. Old artifacts stay in place without a second copy. Ledger numbering continues. Previous selections, claims, answers, generated edits and qualification credit do not carry forward. Historical jobs are still visible in Run history. Releases before 1.7 do not understand this boundary.
+
+Choose **Start turns** to rebuild `int_pow`, `int_sqrt` and `num_digits` from the pinned pilot before adding either CRC helper. To include qualification after eligible changes, select **16 turns + auto qualify**. A manual qualification before the first native build tests the original diagnostic archive. Promotion stays on hold.
 
 ## Independent object checks
 
@@ -97,7 +109,9 @@ Journal lookup verifies the chain with no 512-event cutoff. A previous Cycle ana
 
 The worker processes saved failures after an update or restart and after new attempts. It waits for an open lab and respects the pause, Unreal, cleanup and resource checks. It compares the job against its journal snapshot and checks the saved serial digest when recorded. A changed log or job requires inspection. A failed job stays available in Run history with its attempts and logs.
 
-A direct KVM qualification with a missing Euler value can repeat the same slot once per job. The previous process must have exited cleanly with a matching PID 1 start, no conflicting value or recorded diagnostic and matching build, image and config. The retry uses a new tag and recording. It must pass the full validator. Any different failure or unsuccessful repeat ends the check without credit and frees the queue. A failed qualification can provide bounded marker counts to the next model turn. A missing marker alone does not identify a root cause.
+Manual and automatic direct KVM qualification share one retry budget per job. The worker can repeat a slot after a clean process exit with a missing Euler value and a matching PID 1 start, or when the startup line alone is absent, joined to another line or split by the kernel’s init announcement. In the latter case it requires a valid Euler result and child exit, ordered rounds, clean summary, restart and the expected CRC diagnostic for a native image. It rejects conflicting identities and diagnostics. The selected build, kernel and configuration must match. A missing start marker by itself does not mean the guest failed to run.
+
+The [retry](src/quiet_boot.py) gets a fresh tag and recording. When the pinned bundle and static GCC are available, a small guest launcher waits two seconds as PID 1 before executing the original init. The init and Euler executables stay byte-identical. Only the repeated slot uses this timing control. The receipt records the inputs and delay or the reason the original probe was used. A pin mismatch stops the check. The full validator still applies. A failed attempt stays uncredited. A failed repeat frees the queue without requesting another model call.
 
 After the queue settles, use **Latest handoff** with **Start turns** or **Retry this turn** for an interrupted input. Select **16 turns + auto qualify** to request a separate qualification after eligible changes. Automatic guest recovery does not initiate or extend a model batch.
 

@@ -30,11 +30,11 @@ def check_candidate(archive):
     with zipfile.ZipFile(archive) as z:
         check(z.testzip() is None, "installer ZIP integrity")
         variants = json.loads(z.read("manifest.json"))
-        check(len(variants) == 2048, "upgrade paths")
+        check(len(variants) == 4096, "upgrade paths")
         checked = set()
         origins = ("", "-cycle1", "-cycle11", "-cycle11-v1", "-cycle12", "-cycle12-v1",
                    "-cycle12-v11", "-cycle12-v11-v1")
-        for release in ("13", "131", "132", "133", "14", "15"):
+        for release in ("13", "131", "132", "133", "14", "15", "16"):
             origins += tuple("-cycle"+release+s for s in origins)
         pages = []
         for label in ("before-original", "before-staged", "after-original", "after-staged"):
@@ -47,12 +47,24 @@ def check_candidate(archive):
             page = ROOT/"cycle/stage"/level/style/"assets/index.html"
             check(sha(page) == a["new"]["assets/index.html"], "staged dashboard " + label)
             pages.append(page)
+            old=variants[label+"-cycle16"]["base"]
+            def validator(src):
+                code=z.read("files/"+src["src/runner.py"])
+                return code[code.index(b"def diagnostics("):code.index(b"def summarize(")]
+            check(validator(old)==validator(a["new"]),"qualification validator drifted")
             for suffix in origins:
                 prev = variants[label+suffix]
                 check(prev["same"] == a["same"] and set(prev["new"]) == set(a["new"]),
                       "upgrade " + label + suffix)
                 delta = {k for k in a["new"] if a["new"][k] != prev["new"][k]}
                 check(delta == ({"src/cycle-origin.json"} if suffix else set()), "selection " + label + suffix)
+                if suffix.startswith("-cycle16"):
+                    before,after=prev["base"],prev["new"]
+                    expected={"src/cycle-origin.json","src/runner.py","src/cycle.py","src/guest_recovery.py","src/turns.py",
+                              "src/reconcile.py","assets/index.html"}
+                    check(after.keys()-before.keys()=={"src/fresh.py","src/quiet_boot.py"} and not before.keys()-after.keys()
+                          and {k for k in before if before[k]!=after[k]}==expected,
+                          "three helper reset must preserve pilot and verifier " + label + suffix)
                 if suffix.startswith(("-cycle13","-cycle14","-cycle15")):
                     before, after = prev["base"], prev["new"]
                     expected = {"src/cycle.py","src/forge_build.py","src/reconcile.py","src/cycle-origin.json",
@@ -67,6 +79,9 @@ def check_candidate(archive):
                             expected.update({"src/cycle_pilot/build_log.py","src/cycle_pilot/corrected.rs"})
                     else:
                         expected.add("src/turn_evidence.py")
+                    expected.update({"src/turns.py","src/runner.py","assets/index.html"})
+                    additions.update({"src/fresh.py","src/quiet_boot.py"})
+                    if suffix.startswith("-cycle15"):expected.add("src/guest_recovery.py")
                     check(after.keys()-before.keys()==additions and
                           not before.keys()-after.keys() and {k for k in before if before[k]!=after[k]}==expected,
                           "controller and pilot upgrade " + label + suffix)
@@ -75,12 +90,12 @@ def check_candidate(archive):
                         if digest not in checked:
                             check(hashlib.sha256(z.read("files/"+digest)).hexdigest() == digest, part+" "+path)
                             checked.add(digest)
-        check(len({v["new"]["src/cycle-origin.json"] for v in variants.values()}) == 512,
+        check(len({v["new"]["src/cycle-origin.json"] for v in variants.values()}) == 1024,
               "unambiguous rollback history")
     stage = ROOT/'cycle/stage/after/staged'
     snapshot = ROOT/'current'
     files = [p for p in snapshot.rglob('*') if p.is_file() and '__pycache__' not in p.parts]
-    check(len(files) == 18, "review snapshot size")
+    check(len(files) == 20, "review snapshot size")
     for p in files:
         rel = p.relative_to(snapshot)
         ref = (ROOT/'lab-maint/after' if p.name in ('kft738_exchange.py','turn_worker.py') else stage) / rel

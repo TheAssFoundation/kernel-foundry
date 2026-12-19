@@ -134,6 +134,7 @@ def frozen(s):
          and not any((STORE/'logs').glob('*.live')),'Choose Pause & save. Wait for an idle lab or a saved failed check.')
     need(s['coverage']['promotion']=='HOLD','Unexpected promotion state')
 def previous(version):
+    if '-cycle16' in version:return '1.6'
     if '-cycle15' in version:return '1.5'
     if '-cycle14' in version:return '1.4'
     if '-cycle133' in version:return '1.3.3'
@@ -146,8 +147,8 @@ def previous(version):
 
 def running(s,enabled,prior=False):
     obj=s.get('relay',{}).get('cycle')
-    expected={'1.1':'1.1','1.2':'1.2','1.3':'1.3','1.3.1':'1.3','1.3.2':'1.3','1.3.3':'1.3.3','1.4':'1.4','1.5':'1.5'}.get(prior)
-    if enabled:expected='1.6'
+    expected={'1.1':'1.1','1.2':'1.2','1.3':'1.3','1.3.1':'1.3','1.3.2':'1.3','1.3.3':'1.3.3','1.4':'1.4','1.5':'1.5','1.6':'1.6'}.get(prior)
+    if enabled:expected='1.7'
     good=bool(obj and obj.get('version')=='foundry-cycle-1' and obj.get('release')==expected and not obj.get('error'))
     need('relay' in s and (good if enabled or prior else obj is None),'Dashboard version or build receipt mismatch.')
 def bring_up(enabled,prior=False):
@@ -249,7 +250,7 @@ def change(files,wanted):
                 bring_up(active,previous(version))
                 raise RuntimeError('Previous release restored. '+str(exc)) from exc
             raise
-        print('Cycle 1.6 installed.' if wanted else 'Previous version restored. Saved builds and research kept.')
+        print('Cycle 1.7 installed.' if wanted else 'Previous version restored. Saved builds and research kept.')
         print('Still paused · MCP offline · no jobs started · ledger unchanged · HOLD')
         return True
 def setup_rules():
@@ -302,26 +303,60 @@ def owner_action(op):
     raise RuntimeError('Controller did not confirm '+op)
 
 
-def setup(files):
+def fresh_start():
+    s=read_status()
+    frozen(s)
+    need(not s['queue'],'Wait for the guest queue to finish before a clean start.')
+    running(s,True)
+    original=ledger()
+    relay=s['relay']
+    args=dict(head=relay['live_head'],batch=relay['batch'],ticket=relay['ticket'],build=relay['cycle']['selected'])
+    need(args['head']==raw(KFT/'ledger.head').decode().strip(),'Ledger moved before reset')
+    req=urllib.request.Request(URL+'/control',headers={'X-Lab-Key':raw(STORE/'ticket').decode().strip(),
+        'Content-Type':'application/json'},data=json.dumps(dict(op='turn_reset',args=args)).encode())
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req,timeout=35) as reply:
+            answer=json.load(reply)
+    except urllib.error.HTTPError as err:
+        raise ValueError(json.loads(err.read(8192)).get('error','Reset declined')) from None
+    check=dashboard()
+    frozen(check)
+    item=check['relay']
+    current=item['cycle']
+    need(current['reset_after']==relay['preview']['seq'] and item['batch']==answer['relay']['batch']
+         and not item['history'] and not item['count'] and not current['current']
+         and not current['qualification'] and not current['booted'] and current['selected']==s['bundle']
+         and set(current['base'])=={'int_pow','int_sqrt','num_digits'} and current['next']=='native'
+         and item['live_head']==args['head'] and ledger()==original,'Clean start readback failed. Keep paused.')
+    if current['prior_recording']:print('Previous recording ·',current['prior_recording'])
+    print('Reset confirmed · int_pow, int_sqrt, num_digits · zero builds or boots carried forward · HOLD')
+
+
+def setup(files,fresh=False):
     """Return an idle lab to its previous state. Never resume an existing pause."""
     version,active,*_=variants(files)
     ledger()
     s=read_status()
     running(s,active,previous(version))
+    if fresh:need(not s['queue'],'Let the guest queue finish before resetting.')
     reopen=s['phase']=='open'
     if reopen:s=owner_action('pause')
     frozen(s)
     marker=raw(GUARD)
     change(files,True)
     frozen(read_status())
+    if fresh:
+        with lock("turns-install.lock"),lock("gate"):
+            fresh_start()
     # Optional input problems must not strand an otherwise usable installation.
-    for name,prepare in (('AGENTS.md',setup_rules),('RESEARCH.md delivery',setup_research)):
+    preferences=() if fresh else (('AGENTS.md',setup_rules),('RESEARCH.md delivery',setup_research))
+    for name,prepare in preferences:
         try:prepare()
         except (ValueError,OSError) as exc:
             print('Skipped '+name+' setup · '+str(exc),file=sys.stderr)
     s=dashboard()
     running(s,True)
-    if not s['relay']['cycle'].get('research_every_turn'):
+    if not fresh and not s['relay']['cycle'].get('research_every_turn'):
         print('Research keeps the once-per-agent-per-version default.',file=sys.stderr)
     if reopen and s['phase']=='paused' and raw(GUARD)==marker and marker.strip()==b'Paused by owner' and not s['engine']:
         owner_action('resume')
@@ -363,7 +398,9 @@ def main():
     for arg in ('install','check','uninstall'):g.add_argument('--'+arg,action='store_true')
     ap.add_argument('--setup',action='store_true',help='With --install, pause if idle, prepare private rules, enable research every turn and restore an open lab')
     ap.add_argument('--fetch-source',action='store_true',help='With --install, reuse or download the SHA-256 pinned 7.3.8 tarball')
+    ap.add_argument('--fresh',action='store_true',help='With --install --setup, start again at the original three helpers and retain history privately')
     a=ap.parse_args()
+    need(not a.fresh or a.setup,'--fresh requires --install --setup')
     need(not a.setup or (a.install and not a.fetch_source),'--setup requires --install without --fetch-source')
     need(not a.fetch_source or a.install,'--fetch-source requires --install')
     need(os.getuid()!=0,'Run as your desktop user without sudo.')
@@ -374,13 +411,13 @@ def main():
         frozen(read_status())
         ledger()
         prepare_source()
-    if a.setup:setup(files)
+    if a.setup:setup(files,a.fresh)
     elif not a.check:change(files,a.install)
     else:ledger()
     version,active,*_=variants(files)
     s=dashboard()
     running(s,active,previous(version))
-    print('Verified',version,'·',s['phase'],'·',s.get('pause_cause') or 'no saved cause','·',('Cycle 1.6' if active else ('Cycle '+previous(version) if previous(version) else 'original Turns')))
+    print('Verified',version,'·',s['phase'],'·',s.get('pause_cause') or 'no saved cause','·',('Cycle 1.7' if active else ('Cycle '+previous(version) if previous(version) else 'original Turns')))
     if active:
         missing=s['relay']['cycle']['missing']
         if missing:print('Native builds need · '+', '.join(missing))

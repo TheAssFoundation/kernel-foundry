@@ -236,6 +236,7 @@ dialog{color:inherit;background:#171c20;max-width:min(95vw,850px);border:1px sol
   </button>
  </div>
  <div id="drawBody" tabindex="0"></div>
+ <button type="button" class="link" id="seriesReset" hidden>Reset to three helpers</button>
 </dialog>
 <script>
 'use strict';
@@ -408,6 +409,7 @@ function drawer(title,html){
  ++drawerRevision;
  pressedBackdrop=false;
  str('drawTitle',title);
+ el('seriesReset').hidden=title!=='Build details';
  put('drawBody',html);
  if(!infoDialog.open)infoDialog.showModal();
  el('drawBody').scrollTop=0;
@@ -485,7 +487,7 @@ function showCycle(s,on,alive,limit){
  el('submit').disabled=el('submit').disabled||on||!!inQ;
  if(!on&&needs)el('turnControl').disabled=true;
  const step={native:'Native Kbuild',crc16:'Integrate crc16',crc7_be:'Integrate crc7_be',finish:'Review the five helpers'}[v.next];
- let outcome=inQ?'Qualification · '+inQ.state+' · '+inQ.finished+' of '+inQ.count+' boots':q.job?'Last qualification · '+q.state+' · '+q.tests+'/4 · '+q.build.slice(0,12):'No qualification recorded yet.';
+ let outcome=inQ?'Qualification · '+inQ.state+' · '+inQ.finished+' of '+inQ.count+' boots':q.job?'Last qualification · '+q.state+' · '+q.tests+'/4 · '+q.build.slice(0,12):v.reset_after?'Fresh series · no qualification recorded yet.':'No qualification recorded yet.';
  if(!inQ&&q.state==='failed'){
    outcome+=' · '+q.detail+' · Saved without credit. Research can continue.';
    if(q.diagnosis)outcome+=' '+q.diagnosis.observation+'.';
@@ -521,6 +523,9 @@ el('qualify').onclick=()=>{
  send('turn_qualify',{build:r.cycle.selected,head:r.live_head,batch:r.batch,ticket:r.ticket});
 };
 el('cycleInspect').onclick=()=>{
+ const button=el('seriesReset');
+ button.disabled=true;
+ button.onclick=null;
  const r=last.relay,v=r.cycle;
  if(!v||v.error){drawer('Build details',esc(v?.error||'Unavailable'));return}
  const q=v.qualification;
@@ -531,7 +536,19 @@ el('cycleInspect').onclick=()=>{
  '<p class="small">Ordinary queue tests use the original bundle. Qualification uses the build shown above. The 168-hour endurance test and final review are separate.</p>'+
  (q.job?'<h3>Last qualification</h3><pre>'+esc(JSON.stringify(q,null,2))+'</pre>':'')+
  '<p class="small">Build records are under ~/.local/state/foundry-lab/turns/runs. Every recorded turn includes a receipt in the shared ledger.</p>';
- drawer('Build details',x);
+ const prior=v.reset_after?'<p class="small">Fresh series after ledger #'+esc(String(v.reset_after))+
+   '. Earlier results are archived without credit.</p>':'';
+ const recording=v.prior_recording?'<p class="small">Previous recording · '+esc(v.prior_recording)+'</p>':'';
+ drawer('Build details',prior+recording+x);
+ button.disabled=!!(action||r.active||!r.live_head||last.worker||last.queue.length||last.guard||last.engine.length||
+                     last.phase!=='open'||!last.mcp);
+ button.onclick=()=>{
+   if(action||button.disabled||!infoDialog.open)return;
+   if(!confirm('Reset this series to int_pow, int_sqrt and num_digits? Previous builds, checks and conversations stay archived. No results carry over. No turn starts automatically.'))return;
+   button.disabled=true;
+   infoDialog.close();
+   send('turn_reset',{head:r.live_head,batch:r.batch,ticket:r.ticket,build:v.selected});
+ };
 };
 
 const turnName=a=>({codex:'Codex',claude:'Claude'})[a]||'';
@@ -594,7 +611,7 @@ el('turnControl').onclick=()=>{
  if(!v||action)return;
  if(v.active)return send('turn_stop',{batch:v.batch});
  const limit=Number(el('turnLimit').value), start=el('turnStart').value;
- if(start==='current'&&v.preview?.state==='BLOCKED'&&!v.preview?.legacy&&!confirm('The latest handoff is blocked. Have the other model investigate that blocker with the available evidence?'))return;
+ if(start==='current'&&v.preview?.state==='BLOCKED'&&v.cycle?.reset_after!==v.preview?.seq&&!v.preview?.legacy&&!confirm('The latest handoff is blocked. Have the other model investigate that blocker with the available evidence?'))return;
  if(!limit&&!confirm('Continue until stopped or a check fails? Each turn can use your signed-in account allowance.'))return;
  const retry=start==='current'&&v.retry?v.last_tag:'';
  if(retry&&!confirm('This input already started once. Inspect the last attempt in Turn history. Retry with a new client call?'))return;

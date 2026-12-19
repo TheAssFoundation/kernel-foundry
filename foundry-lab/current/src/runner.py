@@ -123,6 +123,14 @@ def execute(slot,tag,stop,progress,rec,job=None):
         if path:
             pos=cmd.index(ident)
             cmd[pos:pos]=['-v',cycle.kit.cmdpath(path)+':/lab/'+slot['arm']+'.bzImage:ro,nodev,nosuid,noexec']
+        if job.get('replay_of'):
+            import quiet_boot
+            probe=quiet_boot.prepare(job,rec)
+            if probe:
+                pos=cmd.index(ident)
+                cmd[pos:pos]=['-v',cycle.kit.cmdpath(probe)+':/lab/probe.cpio:ro,nodev,nosuid,noexec']
+            if stop.is_set() or GUARD.exists():raise Interrupted()
+            admission(resources(),slot)
     rec['command']=cmd;rec['limits']=caps
     progress('Starting the guest')
     start=time.monotonic();sent=0;forced=False

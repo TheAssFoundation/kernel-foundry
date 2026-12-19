@@ -5,11 +5,12 @@ from host import STORE, GUARD, atomic, unreal
 from journal import now, stamp
 from turn_packet import BRIEF, make_packet, check_result, pack, digest, need
 import turn_worker as client
-import reconcile, retry_guard
+import reconcile, retry_guard, fresh
 
 ROOT=STORE/'KernelFoundryTesting'
 DIR=client.DIR
 STATE=DIR/'status.json'
+CLAIMS=DIR/'claims'
 BUNDLE='636db359b2c64ccaa62daea6b2b379c321505f35637ac62d5c284ee240c8b635'
 # The last pre-Exchange record had a different journal format. No general suffix matching.
 LEGACY=('f3e1cb67f148db51699580f2a9ae98cc111274e6baeffb66a8008867a7e0556c',
@@ -42,8 +43,13 @@ def status_rows():
     x=s.get('ledger',{})
     need(x.get('verified') is True and x.get('promotion')=='HOLD' and x.get('closed') is False,
          'Ledger verification failed or the handoff is closed. '+str(x.get('error',''))[:200])
+    rows=read_rows()
+    need(len(rows)==x['entries'] and rows[-1]['hash']==x['head'],'Ledger changed during verification')
+    return rows
+
+def read_rows():
     rows=[json.loads(b) for b in (ROOT/'ledger.jsonl').read_bytes().splitlines()]
-    need(len(rows)==x['entries'] and rows[-1]['hash']==x['head']==head(),'Ledger changed during verification')
+    need(rows and rows[-1]['hash']==head(),'Ledger changed during verification')
     prev='0'*64
     for i,row in enumerate(rows,1):
         obj=row.copy()
@@ -70,7 +76,7 @@ def admissible(row):
 
 def receipt_path(h):
     need(KEY.fullmatch(h),'Invalid handoff ID')
-    return DIR/'claims'/h
+    return CLAIMS/h
 
 def read_claim(h):
     p=receipt_path(h)
@@ -88,6 +94,12 @@ def claim(h,tag,phase):
     else:atomic(p,body)
 
 class Relay:
+    @staticmethod
+    def defaults():
+        return dict(active=False,phase='off',message='Ready to alternate verified handoffs.',count=0,
+                    limit=4,history=[],started=0,since=now(),actor='',batch='',attempt='',head='',seq=0,stage=0,
+                    changes=0,last_outcome='')
+
     def __init__(self,lab):
         self.lab=lab
         self.lock=lab.lock
@@ -98,8 +110,8 @@ class Relay:
         self.quiet.set()
         self.cancel=threading.Event()
         self.finish=threading.Event()
-        self.d=dict(active=False,phase='off',message='Ready to alternate verified handoffs.',count=0,
-                    limit=4,history=[],started=0,since=now(),actor='',batch='',attempt='',head='',seq=0,stage=0)
+        fresh.bind(self)
+        self.d=self.defaults()
         if STATE.exists():
             self.d.update(json.loads(STATE.read_text()))
             if self.d['active']:
@@ -153,6 +165,8 @@ class Relay:
                     'retry':c.get('phase') in ('started','interrupted','rejected'),'last_tag':c.get('tag','')}
 
     def command(self,op,args):
+        if op=='turn_reset':
+            return fresh.reset(self,args)
         if op=='turn_resolve':
             need(type(args)==dict and set(args)=={'head','batch','ticket','row','record','action'},'Unknown resolution')
             rows=status_rows()  # Exchange must run outside the controller lock
@@ -168,7 +182,7 @@ class Relay:
                     self.issue=None
                     self.save(phase='held',message=f"Ledger #{args['row']} set aside. Evidence preserved. Start when ready.")
                     return
-                prior=retry_guard.latest_failure(rows,blocking=True)
+                prior=retry_guard.latest_failure(fresh.view(rows,self.series),blocking=True)
                 need(issue['action']=='retry' and prior and prior[0]==issue['row'] and
                      rows[prior[0]-1]['hash']==issue['record'],'Blocked build changed')
                 old=read_claim(args['head'])
@@ -271,7 +285,7 @@ class Relay:
         self.guard(row['hash'])
         reconcile.reconcile(self,rows)
         self.guard(row['hash'])
-        for earlier in rows[:-1]:
+        for earlier in rows[self.series.get('row',0):-1]:
             if earlier.get('type')!='work' or earlier.get('actor')!=row['actor']:continue
             same=earlier['artifacts'][0]['sha256']==row['artifacts'][0]['sha256']
             shared=row['artifacts'][0]['source'].startswith('inbox/shared/')
@@ -295,27 +309,30 @@ class Relay:
 
     def step(self,rows,entry,retry):
         row=rows[-1];self.row=row
-        need(admissible(row) or row['state']=='BLOCKED','The previous check failed. Resolve it before continuing.')
+        need(admissible(row) or row['state']=='BLOCKED' or row['hash']==self.series.get('head'),'The previous check failed. Resolve it before continuing.')
         h=row['hash']
         actor=ACTORS[row['actor'].lower()]
         tag=actor+'-'+h[:10]+'-'+secrets.token_hex(5)
         folder=DIR/'runs'/tag
         self.guard(h)
-        cycle.preflight_retry(rows,self.permission)
+        context=fresh.view(rows,self.series)
+        incoming=dict(entry,text=fresh.QUESTION) if len(rows)==self.series.get('row') else entry
+        cycle.preflight_retry(context,self.permission)
         need(shutil.disk_usage(STORE).free>128*1024**2,'Low disk space. Keep room for receipts before starting.')
         folder.mkdir(mode=0o700)
         self.save(phase='preparing',actor=actor,attempt=tag,seq=len(rows),head=h,stage=1,message='Selecting pinned evidence for '+actor.title())
-        prompt,packet=make_packet(ROOT,rows,entry,actor,BUNDLE,self.d)
+        prompt,packet=make_packet(ROOT,context,incoming,actor,BUNDLE,self.d)
         self.save(brief_status=packet.get('brief_status',''))
         result,model=client.agent_call(actor,folder,prompt,self.lab.caps,lambda:self.guard(h),self.cancel,
                                         lambda fn:self.launch(fn,h,tag,entry,retry))
         self.save(phase='checking',stage=3,message='Checking citations against the original excerpts')
         atomic(folder/'response.json',pack(result)+'\n')
-        payload,cites=check_result(result,packet,actor,rows,dict(at=stamp(),id=tag,model=model,
+        payload,cites=check_result(result,packet,actor,context,dict(at=stamp(),id=tag,model=model,
+                                           reset_chain=self.series.get('chain',''),
                                            input_event_chain=entry['chain'],prompt_sha256=digest(prompt.encode())))
         self.guard(h)
         need(status_rows()==rows and journal_match(self.lab.book,row)==entry,'Inputs changed before implementation.')
-        outcome=cycle.implement(self,folder,result,packet,rows,cites,payload)
+        outcome=cycle.implement(self,folder,result,packet,context,cites,payload)
         atomic(folder/'receipt.json',payload['receipt'])
         self.guard(h)
         need(status_rows()==rows and journal_match(self.lab.book,row)==entry,'Input moved before commit. The draft was saved locally.')
@@ -351,7 +368,8 @@ class Relay:
         try:
             rows,entry=self.inputs(args)
             self.guard()
-            need(admissible(rows[-1]) or (args['start']=='current' and rows[-1]['state']=='BLOCKED'),
+            need(admissible(rows[-1]) or (args['start']=='current' and (rows[-1]['state']=='BLOCKED'
+                 or rows[-1]['hash']==self.series.get('head'))),
                  'New work is blocked or failed. Inspect the saved evidence first.')
             client.preflight()
             retry=args['retry']

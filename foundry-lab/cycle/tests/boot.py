@@ -1,8 +1,10 @@
 """Software smoke boots of the original bundle or a verified native output. No KVM credit."""
 import json,os,re,secrets,subprocess,sys
 from pathlib import Path
+delayed=sys.argv[-1:] == ['--delayed']
+if delayed:sys.argv.pop()
 if len(sys.argv) not in (3,4) or not __debug__:
-    raise SystemExit('Use python3 -B cycle/tests/boot.py DIR_WITH_LAB QEMU_USR [NATIVE_OUT]')
+    raise SystemExit('Use python3 -B cycle/tests/boot.py DIR_WITH_LAB QEMU_USR [NATIVE_OUT] [--delayed]')
 p=Path(sys.argv[1]).resolve()
 root=Path(sys.argv[2]).resolve()
 q=root/'bin/qemu-system-x86_64'
@@ -17,9 +19,18 @@ if native:
     forge_build.PILOT=Path('cycle/stage/after/staged/src/cycle_pilot').resolve()
     manifest=forge_build.evidence(native/'manifest.json',forge_build.types.MANIFEST)
     images=forge_build.verify_build(native,manifest['stage'])['images']
-    assert host.sha(probe)=='166a3bffa1470b3a17ccf716dd2232f7ae066d9f54a63696971c021b08a1a6ea'
 else:
     images=json.loads(Path('ForgeLab/proof/coverage.json').read_text())['images']
+assert host.sha(probe)=='166a3bffa1470b3a17ccf716dd2232f7ae066d9f54a63696971c021b08a1a6ea'
+if delayed:
+    import quiet_boot,tempfile
+    quiet_boot.BASE=runner.BASE
+    with tempfile.TemporaryDirectory(dir=p) as d:
+        data,meta=quiet_boot.build(probe.read_bytes(),Path(d))
+    probe=p/'delayed.cpio'
+    with probe.open('xb') as f:f.write(data)
+    assert host.sha(probe)==meta['probe']
+    print('Delay control',meta,flush=True)
 for i,arm in enumerate(('reference','candidate','corrected','corrected')):
     tag=secrets.token_hex(12)
     rounds=8 if i==3 else 2
