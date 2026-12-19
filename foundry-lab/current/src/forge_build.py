@@ -179,6 +179,9 @@ def verify_build(out,stage):
                 compiled=c['compiled'],linked=[e['name'] for e in c['rust'] if e['name']!='kf_bbp'],
                 code={k:hashval([[e['name'],e['original_sha256']] for e in manifest['arms'][k]['rust']]) for k in ARMS},
                 flags=hashval(ref['flags']),tests=control,trials=2,manifest=sha(out/'manifest.json'))
+def check_output_sizes(log,tar):
+    demand(log.stat().st_size<32*1024**2 and tar.stat().st_size<384*1024**2,'Build output exceeds budget')
+
 def execute(relay,folder,stage,head):
     cap=preflight()  # repeat immediately before admission, after the model call
     src=inputs()
@@ -207,7 +210,7 @@ def execute(relay,folder,stage,head):
             relay.guard(head)
             if shutil.disk_usage(STORE).free<2*1024**3:raise Unavailable('Build stopped to reserve 2 GiB')
             demand(time.monotonic()-start<7200,'Two-hour build deadline')
-            demand(log.stat().st_size<32*1024**2 and tar.stat().st_size<384*1024**2,'Build output exceeds budget')
+            check_output_sizes(log,tar)
             with log.open('rb') as f:
                 f.seek(max(0,log.stat().st_size-4096))
                 lines=f.read().decode(errors='replace').splitlines()
@@ -216,6 +219,8 @@ def execute(relay,folder,stage,head):
                 relay.save(message=status[:150])
                 last=status
         relay.guard(head)
+        # The final write can land between the last poll and process exit.
+        check_output_sizes(log,tar)
         text=log.read_text(errors='replace')
         if proc.returncode in (125,126,127) and 'Checking isolated build limits' not in text:
             raise Unavailable('Container did not start (Podman '+str(proc.returncode)+')')

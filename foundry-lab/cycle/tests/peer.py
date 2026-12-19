@@ -258,9 +258,10 @@ elif case in ('orphan','two-orphans'):
     start(1)
     finish('complete')
     assert (selected(),len(calls()))==((3,2) if case=='orphan' else (4,3))
-elif case in ('retire','retire12'):
+elif case in ('retire','retire12','retire13'):
     version=kit.version
-    kit.version=lambda:R.reconcile.RECIPE_12 if case=='retire12' else R.reconcile.OLD_RECIPE
+    recipes={'retire':R.reconcile.OLD_RECIPE,'retire12':R.reconcile.RECIPE_12,'retire13':R.reconcile.RECIPE_13}
+    kit.version=lambda:recipes[case]
     start(1)
     finish('complete')
     old=flow.read_current()

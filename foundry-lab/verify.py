@@ -30,11 +30,12 @@ def check_candidate(archive):
     with zipfile.ZipFile(archive) as z:
         check(z.testzip() is None, "installer ZIP integrity")
         variants = json.loads(z.read("manifest.json"))
-        check(len(variants) == 128, "upgrade paths")
+        check(len(variants) == 256, "upgrade paths")
         checked = set()
         origins = ("", "-cycle1", "-cycle11", "-cycle11-v1", "-cycle12", "-cycle12-v1",
                    "-cycle12-v11", "-cycle12-v11-v1")
-        origins += tuple("-cycle13"+s for s in origins)
+        for release in ("13", "131", "132"):
+            origins += tuple("-cycle"+release+s for s in origins)
         pages = []
         for label in ("before-original", "before-staged", "after-original", "after-staged"):
             a, b = variants[label], variants[label+"-cycle1"]
@@ -46,7 +47,7 @@ def check_candidate(archive):
             page = ROOT/"cycle/stage"/level/style/"assets/index.html"
             check(sha(page) == a["new"]["assets/index.html"], "staged dashboard " + label)
             pages.append(page)
-            for suffix in origins + tuple("-cycle131"+s for s in origins):
+            for suffix in origins:
                 prev = variants[label+suffix]
                 check(prev["same"] == a["same"] and set(prev["new"]) == set(a["new"]),
                       "upgrade " + label + suffix)
@@ -54,15 +55,19 @@ def check_candidate(archive):
                 check(delta == ({"src/cycle-origin.json"} if suffix else set()), "selection " + label + suffix)
                 if suffix.startswith("-cycle13"):
                     before, after = prev["base"], prev["new"]
+                    expected = {"src/cycle.py", "src/forge_build.py", "src/reconcile.py",
+                                "src/cycle_pilot/build_log.py", "src/cycle_pilot/corrected.rs",
+                                "src/cycle-files.json", "src/cycle-origin.json"}
+                    expected.add("assets/index.html")
                     check(before.keys() == after.keys() and
-                          {k for k in before if before[k] != after[k]} == {"assets/index.html", "src/cycle-origin.json"},
-                          "UI-only upgrade " + label + suffix)
+                          {k for k in before if before[k] != after[k]} == expected,
+                          "controller and pilot upgrade " + label + suffix)
                 for part in ("base", "new"):
                     for path, digest in prev[part].items():
                         if digest not in checked:
                             check(hashlib.sha256(z.read("files/"+digest)).hexdigest() == digest, part+" "+path)
                             checked.add(digest)
-        check(len({v["new"]["src/cycle-origin.json"] for v in variants.values()}) == 32,
+        check(len({v["new"]["src/cycle-origin.json"] for v in variants.values()}) == 64,
               "unambiguous rollback history")
     stage = ROOT/'cycle/stage/after/staged'
     snapshot = ROOT/'current'

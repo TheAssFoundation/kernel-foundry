@@ -178,3 +178,11 @@ def dashboard(t):
     t=once(t,"await request('evidence',{job,attempt,offset}),j=r.job",
            "await request('evidence',{job,attempt,offset});\n if(!current())return;\n const j=r.job")
     return once(t,"catch(e){drawer('Unable to read evidence'", "catch(e){if(current())drawer('Unable to read evidence'")
+
+
+def tab_status(t):
+    """Add the local activity indicator after freezing the 1.3.2 icon and rollback page."""
+    script=Path(__file__).with_name('tab.js').read_text()
+    t=once(t,'function render(s){',script+'\nfunction render(s){')
+    t=once(t,' if(s.relay)renderTurns(s);',' if(s.relay)renderTurns(s);\n tabStatus(s);')
+    return once(t,"str('sync','Disconnected');","tabStatus(null);str('sync','Disconnected');")

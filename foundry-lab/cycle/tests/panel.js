@@ -77,14 +77,44 @@ for (const path of process.argv.slice(2)){
  const document={getElementById(id){assert(nodes[id],'missing '+id);return nodes[id]},documentElement:{style:{setProperty(){}}},addEventListener(){}};
  nodes.start.elements={kind:{value:'smoke'},mode:{value:'auto'}};
  nodes.turnLimit.value='16';nodes.turnStart.value='current';
- const ctx={document,location:{hash:''},sessionStorage:{getItem(){return ''}},console};
+ const icon={href:'data:image/svg+xml;base64,'+icons[0][1]},idle=icon.href;
+ const listeners={};
+ document.hasFocus=()=>!document.hidden;
+ document.querySelector=selector=>{assert.equal(selector,'link[rel="icon"]');return icon};
+ document.addEventListener=(key,fn)=>{listeners[key]=fn};
+ const window={addEventListener(key,fn){listeners[key]=fn}};
+ const ctx={window,document,atob,btoa,location:{hash:''},sessionStorage:{getItem(){return ''}},console};
  const script=html.split('<script>')[1].split('</script>')[0];
  vm.runInNewContext(script.replace('refresh();setInterval(refresh,800);',''),ctx);
  const state={now:10,since:1,heartbeat:10,engine:[],worker:null,queue:[],events:[],recent:[],error:'',mcp:false,phase:'paused',guard:true,pause_cause:'unreal',stage:5,
  resources:{kvm:true,cpus:8,hostcpus:16,ram:32000,hostram:64000,available:42000},bundle:'b'.repeat(64),coverage:{rust:['pow','sqrt','digits'],archives:{C:1137},members:1169},
  relay:{phase:'off',active:false,live_head:'a'.repeat(64),count:0,batch:'old',ticket:'4',history:[],clients:{codex:true,claude:true},cycle:{selected:'A'.repeat(64),base:['pow','sqrt','digits'],linked:[],booted:[],next:'native',missing:[],qualification:{},config:'a'.repeat(64),images:{}}}};
  const render=(patch)=>{Object.assign(state,patch);ctx.render(state)};
+ // A tab first opened on existing results has no pending reply.
+ document.hidden=true;
+ state.relay.phase='complete';
  render({});
+ assert.equal(icon.href,idle);
+ const dot=color=>assert(Buffer.from(icon.href.split(',')[1],'base64').toString().includes('fill="'+color+'"'));
+ const relay={...state.relay,active:true,batch:'fresh',phase:'building'};
+ render({phase:'open',guard:false,mcp:true,relay});dot('#a5abb3');
+ render({});dot('#383c42');
+ render({relay:{...relay,active:false,phase:'complete',count:1}});dot('#2289f5');
+ render({});dot('#2289f5');
+ listeners.focus();dot('#2289f5');
+ document.hidden=false;listeners.visibilitychange();assert.equal(icon.href,idle);
+ document.hidden=true;render({});assert.equal(icon.href,idle);
+ render({queue:[{id:'q',kind:'qualification',state:'queued'}]});dot('#a5abb3');
+ render({queue:[{id:'q',kind:'qualification',state:'running'}]});dot('#383c42');
+ render({queue:[],recent:[{id:'q',kind:'qualification',state:'complete'}]});dot('#2289f5');
+ document.hidden=false;listeners.focus();assert.equal(icon.href,idle);
+ render({relay});render({relay:{...relay,active:false,phase:'complete'}});assert.equal(icon.href,idle);
+ document.hidden=true;
+ render({relay:{...relay,active:false,phase:'held'}});dot('#2289f5');
+ document.hidden=false;listeners.focus();
+ render({relay,phase:'paused',guard:true,mcp:false,recent:[]});assert.equal(icon.href,idle);
+ render({relay:{...relay,active:false,phase:'off'}});
+ console.log('PASS tab pulse, unseen turn, qualification, hold, focus, pause and idle',path);
  assert.equal(nodes.headline.textContent,'Paused for Unreal');assert.match(nodes.description.textContent,/has closed/);assert(!nodes.toggle.disabled);
  render({engine:['UnrealEditor']});assert(nodes.toggle.disabled&&nodes.qualify.disabled);
  render({pause_cause:'owner'});assert.equal(nodes.headline.textContent,'Paused by you');assert.match(nodes.description.textContent,/also running/);

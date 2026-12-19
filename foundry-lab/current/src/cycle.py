@@ -15,10 +15,11 @@ MATH=('int_pow','int_sqrt','num_digits')
 CRC=('crc16','crc7_be')
 STEPS={0:'native',3:'crc16',4:'crc7_be',5:'finish'}
 FORMAT='foundry-cycle-1'
+RELEASE='1.3.3'
 GUIDANCE="""The owner requests research followed by an implementation in the SAME turn.
 Answer the previous question briefly using actual excerpts. Historical linked equivalence stays open without the exact old image. Prioritize fresh work on the diagnostic branch, independent of the old link investigation. Never spend another turn subdividing an old question. The overlap flag is advisory. Check the actual targets and flag false matches. Treat previous_review and cycle.failure as historical context only. Inspect the current pilot independently before proposing work. Only maintainers can change the pilot recipe, build flags, signatures, exports, BBP or parity candidate.rs. A blocked baseline cannot be fixed by an agent edit. If the staged inputs have changed, compare them against the previous stop before proposing the next recipe.
 Return action, helper and body along with all other required fields. Read cycle.next, current tests and source files prefixed P. Use a source quote from a P file to justify the selected change. Pick a real eligible case (BUILDER, OBJCHECK, IMAGES or another relevant open case). Cite the concrete evidence and explain why the implementation addresses it. Do not claim that a proposed change ran. A separate controller applies and verifies it after your research, inside an isolated build.
-Choose action equal to cycle.next when supported. native means replace the old cp rule with the staged Rust-enabled Kbuild and build three matched arms. crc16 then crc7_be add the displayed implementations one at a time. Each recipe runs C comparisons, native compilation and link checks. Use edit only if cycle.editable_helpers lists the helper. Before a verified native build this list is empty. Only corrected math bodies or integrated CRC step bodies can be edited. The isqrt method is not available. Return only the full Rust body inside the existing function, up to 3000 characters. Use local integers, let, if and allowlisted integer methods. Loops are limited to one for over 0..N with literal N up to 128, or int_pow while exp != 0 ending with exp >>= 1 and no other mutation of exp. No imports, macros, attributes, unsafe, new functions or external calls. For every non-edit action use empty strings for helper and body. Preserve INT_MIN parity=2 and corrected=11. For a completed pilot with no further justified change select finish and REPORTED, check the last build independently, then stop. For unresolved prerequisites or missing evidence choose hold and BLOCKED or FAILED. Never invent edits to fill a budget. The question must advance the work, not rephrase a previous question. No approval or promotion."""
+Choose action equal to cycle.next when supported. native means replace the old cp rule with the staged Rust-enabled Kbuild and build three matched arms. crc16 then crc7_be add the displayed implementations one at a time. Each recipe runs C comparisons, native compilation and link checks. Use edit only if cycle.editable_helpers lists the helper. Before a verified native build this list is empty. Only corrected math bodies or integrated CRC step bodies can be edited. The isqrt method is not available. Copy from corrected.rs for math or from the integrated CRC step. Return only the changed Rust body inside the existing function, up to 3000 characters. No comments (// or /* */), signature, enclosing braces or Markdown. Keep explanations in analysis. Use local integers, let, if and allowlisted integer methods. Loops are limited to one for over 0..N with literal N up to 128, or int_pow while exp != 0 ending with the exact statement `exp >>= 1;` and no other mutation of exp. No imports, macros, attributes, unsafe, new functions or external calls. For every non-edit action use empty strings for helper and body. Preserve INT_MIN parity=2 and corrected=11. For a completed pilot with no further justified change select finish and REPORTED, check the last build independently, then stop. For unresolved prerequisites or missing evidence choose hold and BLOCKED or FAILED. Never invent edits to fill a budget. The question must advance the work, not rephrase a previous question. No approval or promotion."""
 
 def directory(tag):
     need(re.fullmatch(r'(?:claude|codex)-[a-f0-9]{10}-[a-f0-9]{10}',tag),'Unexpected run name')
@@ -115,7 +116,7 @@ def annotate(packet,rows,info):
     keys=render(edits)
     old=previous_repeat(packet['previous_handoff'],rows[:-1],rows[-1])
     step=STEPS[current.get('stage',0)]
-    packet['cycle']=dict(next=step,editable_helpers=editable_helpers(current),release='1.3',previous_question_repeated=old or False,edits=list(edits),build=current,source_pin=kit.PIN,
+    packet['cycle']=dict(next=step,editable_helpers=editable_helpers(current),release=RELEASE,previous_question_repeated=old or False,edits=list(edits),build=current,source_pin=kit.PIN,
                          prior_outcome=info.get('last_outcome',''),prior_incident=info.get('incident',''))
     failure=retry_guard.latest_failure(rows)
     if failure:
@@ -172,7 +173,7 @@ def implement(relay,folder,v,packet,rows,cites,payload):
     edits=dict(cur['edits']) if cur else {}
     op=v['action']
     repeated=repeat(v['question'],rows,handoff.context(v['case'],op,cites))
-    audit=dict(release='1.3',action=op,edits=edits,previous=cur['id'] if cur else '',question_overlap=repeated,at=stamp(),result=None)
+    audit=dict(release=RELEASE,action=op,edits=edits,previous=cur['id'] if cur else '',question_overlap=repeated,at=stamp(),result=None)
     if packet.get('research_brief'):
         audit['brief_sha256']=packet['research_brief']['sha256']
     if op in ('hold','finish'):
@@ -356,13 +357,13 @@ def public(relay):
             need(job['id']==q['job'] and job['state']==q['state'] and job['qualification']['build']==q['build'] and job['qualification']['helpers']==q['helpers'] and len(job['done'])==q['tests'],'Stale qualification receipt')
             if q['state']=='complete':qualified_summary(job)
         result=c['result'] if c else {}
-        return dict(version=FORMAT,release='1.3',selected=selection(relay.lab),base=relay.original,current=bool(c),row=c['row'] if c else 0,
+        return dict(version=FORMAT,release=RELEASE,selected=selection(relay.lab),base=relay.original,current=bool(c),row=c['row'] if c else 0,
                     images=(result or relay.lab.coverage)['images'],compiled=result.get('compiled',[]),linked=result.get('linked',[]),
                     config=(result or relay.lab.coverage)['config'],archives=(result or relay.lab.coverage)['archives'],
                     booted=q['helpers'] if match and q['state']=='complete' else [],qualification=q,
                     next=STEPS[result.get('stage',0)],missing=kit.readiness(),promotion='HOLD')
     except Exception as err:
-        return dict(version=FORMAT,release='1.3',error=str(err)[:240],promotion='HOLD')
+        return dict(version=FORMAT,release=RELEASE,error=str(err)[:240],promotion='HOLD')
 
 
 def pause_type(reason):

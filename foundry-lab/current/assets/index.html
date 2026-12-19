@@ -259,6 +259,52 @@ function row(j,links=true){
  return '<div class="job"><div class="row"><h3>'+esc(names[j.kind])+'</h3><span class="mono '+(j.state==='blocked'?'danger':'fg')+'">'+esc(j.state)+' · '+j.finished+'/'+j.count+'</span></div><p>'+esc(j.actor)+' · '+esc(arms[j.target])+' · '+esc(j.mode)+' · '+esc(j.id)+'</p><p>'+esc(j.state==='running'&&last?.worker?.id===j.id?last.worker.text:j.detail)+'</p><div class="flex">'+(j.attempts?'<button class="link" data-cmd="log" data-job="'+j.id+'">View evidence ↗</button>':'')+buttons+'</div></div>'
 }
 function bars(id,val,total,max=64){const size=Math.min(max,total);put(id,Array.from({length:size},(_,i)=>'<i class="'+(i<Math.floor(val*size/total)?'allow':'')+'"></i>').join(''))}
+// Use the existing state poll for the pulse. No extra requests or job actions.
+const tabStatus=(()=>{
+ const icon=document.querySelector('link[rel="icon"]');
+ const idle=icon.href, prefix='data:image/svg+xml;base64,';
+ const mark=atob(idle.slice(prefix.length));
+ function badge(color){
+   const dot='<circle cx="37.5" cy="37.5" r="8.5" fill="'+color+'" stroke="#15181c" stroke-width="3"/>';
+   return prefix+btoa(mark.replace('</svg>',dot+'</svg>'));
+ }
+ const working=[badge('#a5abb3'),badge('#383c42')],ready=badge('#2289f5');
+ let prior,active=false,unread=false,beat=0;
+ const reading=()=>!document.hidden&&document.hasFocus();
+ function paint(){
+   const next=active?working[beat]:unread?ready:idle;
+   if(icon.href!==next)icon.href=next;
+ }
+ function acknowledge(){
+   if(reading()){unread=false;paint()}
+ }
+ window.addEventListener('focus',acknowledge);
+ document.addEventListener('visibilitychange',acknowledge);
+ return s=>{
+   if(!s){active=false;paint();return}
+   const r=s.relay||{};
+   const paused=s.standby||s.phase==='paused'||s.phase==='draining';
+   const blocked=s.queue.find(j=>j.state==='blocked');
+   const done=s.recent.find(j=>j.state==='complete');
+   // Key actual outcomes, so neither opening old history nor a routine poll creates an alert.
+   const batch=['complete','held'].includes(r.phase)?[r.batch,r.phase,r.count]:null;
+   const outcome={
+     turn:r.history?.[0]?.head,
+     batch:batch&&JSON.stringify(batch),
+     result:done?.id,
+     stop:blocked?.id,
+     issue:s.phase==='attention'||!!r.cycle?.error
+   };
+   if(reading())unread=false;
+   else if(prior&&Object.keys(outcome).some(k=>outcome[k]&&outcome[k]!==prior[k]))unread=true;
+   prior=outcome;
+   const busy=!paused&&!outcome.issue&&(r.active||s.worker||(!blocked&&s.queue.some(j=>['running','queued'].includes(j.state))));
+   beat=active&&busy?1-beat:0;
+   active=!!busy;
+   paint();
+ };
+})();
+
 function render(s){
  last=s;
  const phase=s.phase,waiting=phase==='draining'||phase==='opening',paused=phase==='paused',w=s.worker,r=s.resources,q=s.queue,err=q.find(j=>j.state==='blocked'),blocked=phase==='attention',ue=s.engine.length>0;
@@ -315,12 +361,13 @@ function render(s){
    put('queue','<p class="small">No work will start until you enable the lab and a test is submitted.</p>');
  }
  if(s.relay)renderTurns(s);
+ tabStatus(s);
  str('version','Bundle '+s.bundle.slice(0,12)+' · Local only');
 }
 async function refresh(){
  if(loading||action)return;loading=true;const v=serial;
  try{const s=await request();if(v===serial)render(s)}
- catch(e){if(v===serial){str('sync','Disconnected');alertBox(e.message+' • Last known state only.');el('resolve').disabled=el('qualify').disabled=el('turnControl').disabled=el('toggle').disabled=el('submit').disabled=true}}
+ catch(e){if(v===serial){tabStatus(null);str('sync','Disconnected');alertBox(e.message+' • Last known state only.');el('resolve').disabled=el('qualify').disabled=el('turnControl').disabled=el('toggle').disabled=el('submit').disabled=true}}
  finally{loading=false}
 }
 async function send(op,args={}){

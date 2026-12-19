@@ -10,15 +10,15 @@ mod implementation {
             if exp & 1 as u32 != 0 {
                 result = result.wrapping_mul(base);
             }
-            exp >>= 1 as i32;
             base = base.wrapping_mul(base);
+            exp >>= 1;
         }
         return result;
     }
+    // lib/math/int_sqrt.c, starting at the highest possible power of four.
+    // Extra leading rounds leave both x and the zero root unchanged.
     #[inline(always)]
     pub(super) fn int_sqrt(x: u64) -> u64 {
-        // lib/math/int_sqrt.c, starting at the highest possible power of four.
-        // Extra leading rounds leave both x and the zero root unchanged.
         let mut rem = x;
         let mut root = 0u64;
         let mut bit = 1u64 << 62;

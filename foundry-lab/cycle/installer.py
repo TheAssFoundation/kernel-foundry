@@ -127,6 +127,7 @@ def frozen(s):
          and not any((STORE/'logs').glob('*.live')),'Choose Pause & save and wait for an idle, paused lab with no queued jobs.')
     need(s['coverage']['promotion']=='HOLD','Unexpected promotion state')
 def previous(version):
+    if '-cycle132' in version:return '1.3.2'
     if '-cycle131' in version:return '1.3.1'
     if '-cycle13' in version:return '1.3'
     if '-cycle12' in version:return '1.2'
@@ -135,7 +136,8 @@ def previous(version):
 
 def running(s,enabled,prior=False):
     obj=s.get('relay',{}).get('cycle')
-    expected='1.3' if enabled or prior=='1.3.1' else (prior if prior in ('1.1','1.2','1.3') else None)
+    expected={'1.1':'1.1','1.2':'1.2','1.3':'1.3','1.3.1':'1.3','1.3.2':'1.3'}.get(prior)
+    if enabled:expected='1.3.3'
     good=bool(obj and obj.get('version')=='foundry-cycle-1' and obj.get('release')==expected and not obj.get('error'))
     need('relay' in s and (good if enabled or prior else obj is None),'Dashboard version or build receipt mismatch.')
 def bring_up(enabled,prior=False):
@@ -237,7 +239,7 @@ def change(files,wanted):
                 bring_up(active,previous(version))
                 raise RuntimeError('Previous release restored. '+str(exc)) from exc
             raise
-        print('Cycle 1.3.2 installed.' if wanted else 'Previous version restored. Saved builds and research kept.')
+        print('Cycle 1.3.3 installed.' if wanted else 'Previous version restored. Saved builds and research kept.')
         print('Still paused · MCP offline · no jobs started · ledger unchanged · HOLD')
         return True
 def prepare_source():
@@ -287,7 +289,7 @@ def main():
     version,active,*_=variants(files)
     s=dashboard()
     running(s,active,previous(version))
-    print('Verified',version,'·',s['phase'],'·',s.get('pause_cause') or 'no saved cause','·',('Cycle 1.3.2' if active else ('Cycle '+previous(version) if previous(version) else 'original Turns')))
+    print('Verified',version,'·',s['phase'],'·',s.get('pause_cause') or 'no saved cause','·',('Cycle 1.3.3' if active else ('Cycle '+previous(version) if previous(version) else 'original Turns')))
     if active:
         missing=s['relay']['cycle']['missing']
         if missing:print('Native builds need · '+', '.join(missing))

@@ -47,3 +47,8 @@ if sys.argv[3]=='full':
         print(arm, data['config'], data['image'])
 print('PASS',sys.argv[3],'· host Kbuild only · no lab or qualification credit · HOLD')
 PY
+# Test the objects produced above against the pinned C function and a separate oracle.
+bash "$pilot/../tests/power.sh" "$work/linux-7.3.8" "$work/out/1"
+if [[ "$mode" == full ]]; then
+    bash "$pilot/../tests/power.sh" "$work/linux-7.3.8" "$work/out/2"
+fi

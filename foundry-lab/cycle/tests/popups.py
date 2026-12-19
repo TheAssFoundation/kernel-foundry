@@ -65,6 +65,45 @@ def test(browser,path,touch):
         const pixels=new Uint32Array(ctx.getImageData(0,0,16,16).data.buffer);
         return pixels.filter(p=>p===0xffc6e98c).length>=15;
     }""")
+    # Use a delayed response fixture. Exercise the exact render path and decode the
+    # tab icons at 16 px inside Chromium, even when headless pages always have focus.
+    icons=page.evaluate("""() => {
+        const link=document.querySelector('link[rel="icon"]');
+        const read=()=>link.href;
+        const hidden=Object.getOwnPropertyDescriptor(document,'hidden');
+        const snapshot=last, active={...last.relay,phase:'building',batch:'new',active:true};
+        try {
+            Object.defineProperty(document,'hidden',{configurable:true,value:true});
+            const idle=read();
+            render({...snapshot,relay:active});
+            const light=read();
+            render({...snapshot,relay:active});
+            const dark=read();
+            render({...snapshot,relay:{...active,active:false,phase:'complete',count:2}});
+            const blue=read();
+            Object.defineProperty(document,'hidden',{configurable:true,value:false});
+            Object.defineProperty(document,'hasFocus',{configurable:true,value:()=>true});
+            window.dispatchEvent(new Event('focus'));
+            return [idle,light,dark,blue,read()];
+        } finally {
+            if(hidden)Object.defineProperty(document,'hidden',hidden);
+            else delete document.hidden;
+            delete document.hasFocus;
+            render(snapshot);
+        }
+    }""")
+    assert len(set(icons))==4 and icons[0]==icons[-1]
+    colors=page.evaluate("""async icons => Promise.all(icons.map(async src=>{
+        const icon=new Image(16,16);
+        icon.src=src;
+        await icon.decode();
+        const canvas=document.createElement('canvas');
+        canvas.width=canvas.height=16;
+        const ctx=canvas.getContext('2d');
+        ctx.drawImage(icon,0,0,16,16);
+        return [...ctx.getImageData(12,12,1,1).data];
+    }))""",icons[1:4])
+    assert colors==[[165,171,179,255],[56,60,66,255],[34,137,245,255]],colors
     dlg=page.get_by_role('dialog')
     close=dlg.get_by_role('button',name='Close',exact=True)
     def activate(control):
@@ -122,7 +161,7 @@ def test(browser,path,touch):
     outside()
     assert not errors, errors
     page.close()
-    print('PASS browser popup controls', 'touch' if touch else 'desktop',path,flush=True)
+    print('PASS browser tab states and popup controls', 'touch' if touch else 'desktop',path,flush=True)
 
 if __name__=='__main__':
     assert __debug__

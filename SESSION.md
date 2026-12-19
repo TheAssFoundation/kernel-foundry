@@ -4,15 +4,21 @@
 
 Start with [Foundry Lab](foundry-lab/README.md) and the [test report](foundry-lab/cycle/test-report.txt). The public tree contains no live queue or private ledger. Read the local controller and verify the local ledger before working on an owner deployment. Respect the saved pause, Unreal guard and resource limits. Leave the host kernel alone.
 
-## Cycle 1.3.2 · next owner run
+## Cycle 1.3.3 · next owner run
 
-Use the latest installer directly from 1.2, 1.3 or 1.3.1. The browser tab uses the desktop launcher icon. The dashboard now closes informational windows with a background click, Escape or a red ×. Every installer build checks all four dashboard variants and the offline regressions before replacing the previous ZIP. See the [test report](foundry-lab/cycle/test-report.txt) for browser and upgrade coverage. The controller, pilot and receipt format remain at 1.3.
+A gray tab dot pulses during work. Blue means a result or hold arrived while the tab was in the background. Focusing the tab clears the mark.
+
+The dashboard releases 1.3.1 and 1.3.2 shared the 1.3 pilot. **1.3.3 changes the pilot.** The square-root comments moved outside the editable body. The corrected power loop now squares before shifting the exponent, so its final statement matches the existing edit rule. The candidate is unchanged. Image failures keep the compiler or linker diagnostic, and repeated bindgen warnings with different timestamps share a console line. [Regression cases](foundry-lab/cycle/tests/round5.py) exercise the changes.
+
+Read the [fresh stage 3 evidence](foundry-lab/research/7.3.8/cycle-1.3.3.json) separately from [1.3](foundry-lab/research/7.3.8/cycle-1.3.json). The corrected power body changed from 56 to 54 bytes on the test toolchain. For independent review, run `bash cycle/tests/kbuild.sh /path/to/linux-7.3.8.tar.xz objects` from `foundry-lab`. Compare the corrected object against Linux C and check for a final right shift. The [power test](foundry-lab/cycle/tests/power.sh) also accepts existing Kbuild outputs. Report the compiler, object digest and first mismatch if any. These development tests grant no owner build credit.
+
+Use the [operator guide](foundry-lab/cycle/README.md) to upgrade while paused. Preserve all receipts. An earlier selection requires a separate owner decision. Start one turn from **Latest handoff** when ready to build the new baseline. Check the local reference, flags and both trial receipts before considering `crc16`. Podman admission, owner selection, KVM qualification and the historical linked-byte question remain separate.
+
+## Cycle 1.3 history
 
 Row #79 reported the compiler’s three-warning summary. The exact final error remains local to the owner. Both 1.2 math objects failed an independent Linux 7.3.8 Kbuild test with three visibility warnings and nine panic calls in `int_sqrt`. The installer checks the prior log against its receipt on a paused 1.2 upgrade. It reports the signature locally if available.
 
 The repaired [pilot](foundry-lab/cycle/pilot/recipe.sh) built three matched images twice in a disposable development tree. Each Rust square root is 63 bytes and has zero calls. The [build and TCG results](foundry-lab/research/7.3.8/cycle-1.3.json) are independent diagnostic evidence. Podman admission, a selected owner build and direct KVM remain outstanding. The archived ELF question stays open.
-
-Use the [operator guide](foundry-lab/cycle/README.md) to upgrade while paused. Reopen Foundry Lab from the application menu, resume, and start one turn from **Latest handoff**. No override is needed for changed inputs. Verify three compiled and linked helpers with two trials. The next decision for Claude and Codex is whether the owner’s selected reference, flags and link receipts support adding `crc16` without changing the C reference. Stop for the exact log if a gate fails. [Regression cases](foundry-lab/cycle/tests/round4.py) cover the failure reporting and edit limits.
 
 ## Cycle 1.2 history
 

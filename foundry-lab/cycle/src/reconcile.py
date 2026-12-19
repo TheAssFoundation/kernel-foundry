@@ -173,7 +173,9 @@ def _proof(book,rows,row,link):
 # the old selection and its evidence. It confers no build or qualification credit.
 OLD_RECIPE='dfe09e9ef2c7b42374fb0d1a534904c9134fdfc91a6357ffc6223ff6c617df34'
 RECIPE_12='e46ec48ccc39b5c18cd8c27423d5214c76e06bf8388d58e6d9e5116208f10070'
-OLD_RECIPES=(OLD_RECIPE,RECIPE_12)
+# The 1.3.1 and 1.3.2 dashboard updates retained the 1.3 pilot.
+RECIPE_13='9b5144f7a3200f4edd4ae019f34d0209043ce691428b1ae2e1cae570f7d29db7'
+OLD_RECIPES=(OLD_RECIPE,RECIPE_12,RECIPE_13)
 LABEL='Cycle result set aside'
 
 class Pending(ValueError):

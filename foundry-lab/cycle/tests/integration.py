@@ -29,7 +29,7 @@ b=H/'.local/bin'
 b.mkdir(parents=True)
 for n in ['codex','claude']:
     (b/n).write_text((D/'fixture_client.py').read_text().replace("if mode=='quote':","""op=data['cycle']['next']
-if data['cycle'].get('release')=='1.3':
+if data['cycle'].get('release') in ('1.3','1.3.3'):
     assert data['cycle']['editable_helpers']=={'native':[],'crc16':['int_pow','int_sqrt','num_digits'],'crc7_be':['int_pow','int_sqrt','num_digits','crc16'],'finish':['int_pow','int_sqrt','num_digits','crc16','crc7_be']}[op]
 file={'native':'Kbuild','crc16':'crc16.rs','crc7_be':'crc7_be.rs','finish':'new-build.json'}[op]
 k,f=next((k,f) for k,f in data['files'].items() if f['file']=='cycle/'+file)

@@ -4,13 +4,21 @@
 
 Cycle connects a research question to a bounded implementation, a build check and a recorded outcome. Codex and Claude alternate. The owner can pause the lab or stop after a turn. The dashboard records whether Unreal triggered a pause. A paused controller takes MCP offline intentionally.
 
-## Cycle 1.3.2
+## Cycle 1.3.3
+
+The Foundry tab keeps the mint cube. A gray dot pulses during a batch or a guest run. Blue marks an unseen result or a hold. Focusing the tab acknowledges the dot and leaves the result and all lab controls alone. Idle shows just the cube. This uses the dashboard’s existing status updates.
+
+A failed image build now reports the first specific compiler or linker error ahead of recursive make summaries. During Rust preparation the console folds repeated bindgen warnings across timestamps and retains a bounded set of recent messages. The compressed receipt still contains every original byte. The controller checks output limits during the build and after the final write.
+
+The instructions now spell out the comment and loop restrictions. All five editable bodies pass the existing rules. Moving the square-root comments and changing the order of two operations in corrected `int_pow` changes the pilot fingerprint. See the [fresh native results](research/7.3.8/cycle-1.3.3.json) and [remaining owner checks](cycle/README.md). Direct upgrades through 1.3.2 preserve old evidence. A new selection needs a fresh owner build.
+
+## Cycle 1.3.2 dashboard
 
 The pinned browser tab uses the same mint cube as the desktop launcher. The dashboard embeds it directly.
 
 Click or tap outside Run history, Turn history, Build details or Evidence to dismiss the window. Escape and the red × also close it. The × stays visible while scrolling. A late log response cannot reopen a dismissed window. Confirmation prompts for lab actions are unchanged.
 
-Upgrade directly from 1.2, 1.3 or 1.3.1. On a 1.3 or 1.3.1 installation only the dashboard and rollback origin change. The controller and kernel recipe stay at 1.3.
+The 1.3.1 and 1.3.2 dashboard releases kept the 1.3 controller and pilot.
 
 ## Cycle 1.3 build changes
 
@@ -41,13 +49,15 @@ cd foundry-lab
 python3 -B verify.py
 ```
 
-Both `verify.py` and a direct run of `cycle/pack.py` assemble a temporary installer, check the published snapshot, archive census, baseline configuration, TRACTOR inventory and 128 upgrade paths, then run the four dashboard variants and offline controller regressions. Only a passing candidate replaces `Foundry-Cycle.zip`. Stop on failure. An existing ZIP will still contain the previous version. The public tests use local fixtures and leave the live lab alone.
+Both `verify.py` and a direct run of `cycle/pack.py` assemble a temporary installer, check the published snapshot, archive census, baseline configuration, TRACTOR inventory and 256 upgrade paths, then run the four dashboard variants and offline controller regressions. Only a passing candidate replaces `Foundry-Cycle.zip`. Stop on failure. An existing ZIP will still contain the previous version. The public tests use local fixtures and leave the live lab alone.
 
 For release testing, install the Python Playwright package and set `FOUNDRY_TEST_CHROMIUM` to the path of a Chromium executable before running the same command. This adds [real mouse and touch checks](cycle/tests/popups.py) to the mandatory [dashboard checks](cycle/tests/panel.js). All browser requests use fixtures.
 
-When rustc, gcc, nm and objdump are available the build also runs `cycle/tests/exports.py`. This checks host objects at size optimization and compares BBP output with an independent formula. For the pinned source tree, use `bash cycle/tests/sqrt.sh /path/to/linux-7.3.8` to compare both Rust arms against Linux C and the mathematical floor bound.
+When rustc, gcc, nm and objdump are available the build also runs `cycle/tests/exports.py`. This checks host objects at size optimization and compares BBP output with an independent formula. For a pinned source tree, `bash cycle/tests/sqrt.sh /path/to/linux-7.3.8` checks both Rust arms against Linux C and the mathematical floor bound. `bash cycle/tests/power.sh /path/to/linux-7.3.8` compares both power implementations against Linux C and an independent left-to-right calculation modulo 2⁶⁴.
 
-For the actual kernel target, use `bash cycle/tests/kbuild.sh /path/to/linux-7.3.8.tar.xz`. This maintainer test extracts the verified source into a temporary directory, builds the target and core with Kbuild and audits the five objects. Append `full` to build and compare all three images twice. It requires the matching development tools, a non-root user and 4 GiB free in TMPDIR. JOBS defaults to 2 and accepts 1 through 4. It cleans up its scratch tree on exit. The lab controller always runs the full recipe in its isolated builder.
+For the actual kernel target, use `bash cycle/tests/kbuild.sh /path/to/linux-7.3.8.tar.xz`. This maintainer test extracts the verified source into a temporary directory, builds the target and core with Kbuild and audits the five objects. It runs the power comparison on both Kbuild math objects. Append `full` to build and compare all three images twice. It requires the matching development tools, a non-root user and 4 GiB free in TMPDIR. JOBS defaults to 2 and accepts 1 through 4. It cleans up its scratch tree on exit. The lab controller always runs the full recipe in its isolated builder.
+
+To repeat just the power test on trusted x86-64 Kbuild artifacts, pass the directory containing `check-candidate` and `check-corrected` as the second argument to `power.sh`. A third argument can name the matching reference `lib/math/int_pow.o`. The harness renames the C symbol in a temporary copy, checks that its machine code is unchanged and supplies the kernel return thunk only in the userspace test. Without the third argument it compiles the pinned Linux C body on the host. The comparison executes host code and gives no boot or timing credit.
 
 ## Source map
 

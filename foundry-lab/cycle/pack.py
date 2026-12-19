@@ -13,13 +13,14 @@ def assemble(candidate):
     icon=base64.b64encode((src/'assets/mark.svg').read_bytes()).decode('ascii')
     favicon=f'<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,{icon}">'
     versions={}
+    frozen132={}
     frozen131={}
     frozen={}
     frozen12={}
     frozen13={}
     legacy=D/'legacy'
     def previous(rel,revision='1.1'):
-        for version in ('1.1','1.2'):
+        for version in ('1.1','1.2','1.3'):
             saved=legacy/version/(rel+'.txt')
             if version>=revision and saved.exists():
                 return saved.read_bytes()
@@ -74,13 +75,32 @@ def assemble(candidate):
                         value=value.replace(b'NOTE_LIMIT=4000',b'NOTE_LIMIT=1600').replace(b'RECEIPT_LIMIT=32768',b'RECEIPT_LIMIT=32000')
                     group[k]=value
             v13=dict(dest)
+            # Dashboard releases through 1.3.2 shared the same controller and pilot.
+            for rel in ('src/cycle.py','src/reconcile.py','src/forge_build.py'):
+                v13[rel]=previous(rel,'1.3')
+            for name in ('build_log.py','corrected.rs'):
+                v13['src/cycle_pilot/'+name]=previous('pilot/'+name,'1.3')
+            v13['src/cycle-files.json']=json.dumps({k[16:]:sha(v) for k,v in v13.items()
+                if k.startswith('src/cycle_pilot/')},sort_keys=True,indent=2).encode()
             v131=dict(v13)
             page=i.dashboard(v13['assets/index.html'].decode())
             v131['assets/index.html']=page.encode()
             dest['assets/index.html']=i.once(page,'</title>', '</title>\n'+favicon).encode()
+            v132=dict(v131)
+            v132['assets/index.html']=dest['assets/index.html']
+            dest['assets/index.html']=i.tab_status(v132['assets/index.html'].decode()).encode()
             label=level+'-'+style
             def origin_tag(group,source):
                 group['src/cycle-origin.json']=json.dumps({'rollback':source}).encode()
+            def upgrade(route,prior,origin):
+                origin_tag(v132,origin)
+                past=manifest(prior)
+                last=manifest(v132)
+                frozen132[label+route]=dict(base=past,new=last,same=same)
+                origin_tag(dest,origin)
+                versions[label+route]=dict(base=past,new=manifest(dest),same=same)
+                origin_tag(dest,'Cycle 1.3.2 from '+origin)
+                versions[label+'-cycle132'+route]=dict(base=last,new=manifest(dest),same=same)
             for suffix,original,origin in [('-cycle1',old,'Cycle 1'),('',base,'Turns')]:
                 origin_tag(v11,origin)
                 frozen[label+suffix]=dict(base=manifest(original),new=manifest(v11),same=same)
@@ -96,10 +116,8 @@ def assemble(candidate):
                             (path,files,previous_name),('-cycle13'+path,v13,'Cycle 1.3 from '+previous_name)):
                             origin_tag(v131,origin_name)
                             frozen131[label+route]=dict(base=manifest(prior_files),new=manifest(v131),same=same)
-                            origin_tag(dest,origin_name)
-                            versions[label+route]=dict(base=manifest(prior_files),new=manifest(dest),same=same)
-                            origin_tag(dest,'Cycle 1.3.1 from '+origin_name)
-                            versions[label+'-cycle131'+route]=dict(base=manifest(v131),new=manifest(dest),same=same)
+                            upgrade(route,prior_files,origin_name)
+                            upgrade('-cycle131'+route,v131,'Cycle 1.3.1 from '+origin_name)
             # The public staging tree always represents a direct upgrade from Turns.
             origin_tag(dest,'Turns')
             if manifest(dest)!=versions[label]['new']:
@@ -116,13 +134,15 @@ def assemble(candidate):
         raise ValueError('Cycle 1.3 rollback inputs changed')
     if sha(json.dumps(frozen131,indent=2,sort_keys=True).encode())!='aa155b78f401bdf69ba5845ec8afe4690815253824f3cd49e544a610b0c0d539':
         raise ValueError('Cycle 1.3.1 rollback inputs changed')
+    if sha(json.dumps(frozen132,indent=2,sort_keys=True).encode())!='f62c8861224a26532ddf8a1f75f98b2037a3e4826e4efa304be18e5f1ff88e98':
+        raise ValueError('Cycle 1.3.2 rollback inputs changed')
     for f in legacy.rglob('*.txt'):
         data['source/'+f.relative_to(D).as_posix()]=f.read_bytes()
     data['manifest.json']=json.dumps(versions,indent=2,sort_keys=True).encode()
     data['__main__.py']=(D/'installer.py').read_bytes()
     for f in (D/'tests').glob('*'):
         if f.is_file():data['tests/'+f.name]=f.read_bytes()
-    for k in ['README.md','pack.py','integrate.py','panel.html','panel.js','panel.css','drawer.css','drawer.js','drawer.html','test-report.txt']:
+    for k in ['README.md','pack.py','integrate.py','panel.html','panel.js','panel.css','drawer.css','drawer.js','drawer.html','tab.js','test-report.txt']:
         if (D/k).exists():data['source/'+k]=(D/k).read_bytes()
     for k,v in dest.items():data['source/'+k]=v
     data['LICENSE']=P('ForgeLab/LICENSE').read_bytes()
