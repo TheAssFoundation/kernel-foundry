@@ -30,10 +30,11 @@ def check_candidate(archive):
     with zipfile.ZipFile(archive) as z:
         check(z.testzip() is None, "installer ZIP integrity")
         variants = json.loads(z.read("manifest.json"))
-        check(len(variants) == 64, "upgrade paths")
+        check(len(variants) == 128, "upgrade paths")
         checked = set()
         origins = ("", "-cycle1", "-cycle11", "-cycle11-v1", "-cycle12", "-cycle12-v1",
                    "-cycle12-v11", "-cycle12-v11-v1")
+        origins += tuple("-cycle13"+s for s in origins)
         pages = []
         for label in ("before-original", "before-staged", "after-original", "after-staged"):
             a, b = variants[label], variants[label+"-cycle1"]
@@ -45,7 +46,7 @@ def check_candidate(archive):
             page = ROOT/"cycle/stage"/level/style/"assets/index.html"
             check(sha(page) == a["new"]["assets/index.html"], "staged dashboard " + label)
             pages.append(page)
-            for suffix in origins + tuple("-cycle13"+s for s in origins):
+            for suffix in origins + tuple("-cycle131"+s for s in origins):
                 prev = variants[label+suffix]
                 check(prev["same"] == a["same"] and set(prev["new"]) == set(a["new"]),
                       "upgrade " + label + suffix)
@@ -61,7 +62,7 @@ def check_candidate(archive):
                         if digest not in checked:
                             check(hashlib.sha256(z.read("files/"+digest)).hexdigest() == digest, part+" "+path)
                             checked.add(digest)
-        check(len({v["new"]["src/cycle-origin.json"] for v in variants.values()}) == 16,
+        check(len({v["new"]["src/cycle-origin.json"] for v in variants.values()}) == 32,
               "unambiguous rollback history")
     stage = ROOT/'cycle/stage/after/staged'
     snapshot = ROOT/'current'

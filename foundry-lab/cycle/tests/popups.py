@@ -54,6 +54,17 @@ def test(browser,path,touch):
         document.body.appendChild(probe);
         if(document.elementFromPoint(4,4)!==probe)throw Error('Missing underlay');
     }""")
+    assert page.locator('link[rel="icon"]').evaluate("""async link => {
+        const icon=new Image(16,16);
+        icon.src=link.href;
+        await icon.decode();
+        const canvas=document.createElement('canvas');
+        canvas.width=canvas.height=16;
+        const ctx=canvas.getContext('2d');
+        ctx.drawImage(icon,0,0,16,16);
+        const pixels=new Uint32Array(ctx.getImageData(0,0,16,16).data.buffer);
+        return pixels.filter(p=>p===0xffc6e98c).length>=15;
+    }""")
     dlg=page.get_by_role('dialog')
     close=dlg.get_by_role('button',name='Close',exact=True)
     def activate(control):

@@ -4,9 +4,9 @@
 
 Start with [Foundry Lab](foundry-lab/README.md) and the [test report](foundry-lab/cycle/test-report.txt). The public tree contains no live queue or private ledger. Read the local controller and verify the local ledger before working on an owner deployment. Respect the saved pause, Unreal guard and resource limits. Leave the host kernel alone.
 
-## Cycle 1.3.1 · next owner run
+## Cycle 1.3.2 · next owner run
 
-Use the latest installer directly from either 1.2 or 1.3. The dashboard now closes informational windows with a background click, Escape or a red ×. Every installer build checks all four dashboard variants and the offline regressions before replacing the previous ZIP. See the [test report](foundry-lab/cycle/test-report.txt) for browser and upgrade coverage. The controller, pilot and receipt format remain at 1.3.
+Use the latest installer directly from 1.2, 1.3 or 1.3.1. The browser tab uses the desktop launcher icon. The dashboard now closes informational windows with a background click, Escape or a red ×. Every installer build checks all four dashboard variants and the offline regressions before replacing the previous ZIP. See the [test report](foundry-lab/cycle/test-report.txt) for browser and upgrade coverage. The controller, pilot and receipt format remain at 1.3.
 
 Row #79 reported the compiler’s three-warning summary. The exact final error remains local to the owner. Both 1.2 math objects failed an independent Linux 7.3.8 Kbuild test with three visibility warnings and nine panic calls in `int_sqrt`. The installer checks the prior log against its receipt on a paused 1.2 upgrade. It reports the signature locally if available.
 

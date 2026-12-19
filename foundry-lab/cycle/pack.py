@@ -1,4 +1,4 @@
-import hashlib,zipfile,json,sys,shutil,tempfile
+import base64,hashlib,zipfile,json,sys,shutil,tempfile
 from pathlib import Path as P
 import integrate as i
 D=P(__file__).parent.resolve()
@@ -10,7 +10,10 @@ def assemble(candidate):
         if p.is_file() and '__pycache__' not in p.parts:other['src/cycle_pilot/'+p.relative_to(D/'pilot').as_posix()]=p.read_bytes()
     other['src/cycle-files.json']=json.dumps({k[16:]:sha(v) for k,v in other.items()},sort_keys=True,indent=2).encode()
     for n in ['cycle.py','forge_build.py']:other['src/'+n]=(D/'src'/n).read_bytes()
+    icon=base64.b64encode((src/'assets/mark.svg').read_bytes()).decode('ascii')
+    favicon=f'<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,{icon}">'
     versions={}
+    frozen131={}
     frozen={}
     frozen12={}
     frozen13={}
@@ -41,8 +44,9 @@ def assemble(candidate):
             def manifest(group):
                 values={}
                 for k,v in group.items():
-                    if k.endswith('.py'):compile(v,k,'exec')
-                    values[k]=sha(v);data['files/'+sha(v)]=v
+                    values[k]=digest=sha(v)
+                    if k.endswith('.py') and 'files/'+digest not in data:compile(v,k,'exec')
+                    data['files/'+digest]=v
                 return values
             # Reconstruct the exact earlier releases, including every rollback origin.
             # An unchanged file can be shared. The historical hash below pins all bytes.
@@ -70,7 +74,10 @@ def assemble(candidate):
                         value=value.replace(b'NOTE_LIMIT=4000',b'NOTE_LIMIT=1600').replace(b'RECEIPT_LIMIT=32768',b'RECEIPT_LIMIT=32000')
                     group[k]=value
             v13=dict(dest)
-            dest['assets/index.html']=i.dashboard(v13['assets/index.html'].decode()).encode()
+            v131=dict(v13)
+            page=i.dashboard(v13['assets/index.html'].decode())
+            v131['assets/index.html']=page.encode()
+            dest['assets/index.html']=i.once(page,'</title>', '</title>\n'+favicon).encode()
             label=level+'-'+style
             def origin_tag(group,source):
                 group['src/cycle-origin.json']=json.dumps({'rollback':source}).encode()
@@ -87,8 +94,12 @@ def assemble(candidate):
                         frozen13[label+path]=dict(base=manifest(files),new=manifest(v13),same=same)
                         for route,prior_files,origin_name in (
                             (path,files,previous_name),('-cycle13'+path,v13,'Cycle 1.3 from '+previous_name)):
+                            origin_tag(v131,origin_name)
+                            frozen131[label+route]=dict(base=manifest(prior_files),new=manifest(v131),same=same)
                             origin_tag(dest,origin_name)
                             versions[label+route]=dict(base=manifest(prior_files),new=manifest(dest),same=same)
+                            origin_tag(dest,'Cycle 1.3.1 from '+origin_name)
+                            versions[label+'-cycle131'+route]=dict(base=manifest(v131),new=manifest(dest),same=same)
             # The public staging tree always represents a direct upgrade from Turns.
             origin_tag(dest,'Turns')
             if manifest(dest)!=versions[label]['new']:
@@ -103,6 +114,8 @@ def assemble(candidate):
         raise ValueError('Cycle 1.2 rollback inputs changed')
     if sha(json.dumps(frozen13,indent=2,sort_keys=True).encode())!='0609ff816046fa74e98f2b478ca2804da9faa9cbcf8e465e9589e8065f8dcec6':
         raise ValueError('Cycle 1.3 rollback inputs changed')
+    if sha(json.dumps(frozen131,indent=2,sort_keys=True).encode())!='aa155b78f401bdf69ba5845ec8afe4690815253824f3cd49e544a610b0c0d539':
+        raise ValueError('Cycle 1.3.1 rollback inputs changed')
     for f in legacy.rglob('*.txt'):
         data['source/'+f.relative_to(D).as_posix()]=f.read_bytes()
     data['manifest.json']=json.dumps(versions,indent=2,sort_keys=True).encode()

@@ -4,11 +4,13 @@
 
 Cycle connects a research question to a bounded implementation, a build check and a recorded outcome. Codex and Claude alternate. The owner can pause the lab or stop after a turn. The dashboard records whether Unreal triggered a pause. A paused controller takes MCP offline intentionally.
 
-## Cycle 1.3.1
+## Cycle 1.3.2
+
+The pinned browser tab uses the same mint cube as the desktop launcher. The dashboard embeds it directly.
 
 Click or tap outside Run history, Turn history, Build details or Evidence to dismiss the window. Escape and the red × also close it. The × stays visible while scrolling. A late log response cannot reopen a dismissed window. Confirmation prompts for lab actions are unchanged.
 
-Upgrade directly from 1.2 or 1.3. On a 1.3 installation only the dashboard and rollback origin change. The controller and kernel recipe stay at 1.3.
+Upgrade directly from 1.2, 1.3 or 1.3.1. On a 1.3 or 1.3.1 installation only the dashboard and rollback origin change. The controller and kernel recipe stay at 1.3.
 
 ## Cycle 1.3 build changes
 
@@ -39,7 +41,7 @@ cd foundry-lab
 python3 -B verify.py
 ```
 
-Both `verify.py` and a direct run of `cycle/pack.py` assemble a temporary installer, check the published snapshot, archive census, baseline configuration, TRACTOR inventory and 64 upgrade paths, then run the four dashboard variants and offline controller regressions. Only a passing candidate replaces `Foundry-Cycle.zip`. Stop on failure. An existing ZIP will still contain the previous version. The public tests use local fixtures and leave the live lab alone.
+Both `verify.py` and a direct run of `cycle/pack.py` assemble a temporary installer, check the published snapshot, archive census, baseline configuration, TRACTOR inventory and 128 upgrade paths, then run the four dashboard variants and offline controller regressions. Only a passing candidate replaces `Foundry-Cycle.zip`. Stop on failure. An existing ZIP will still contain the previous version. The public tests use local fixtures and leave the live lab alone.
 
 For release testing, install the Python Playwright package and set `FOUNDRY_TEST_CHROMIUM` to the path of a Chromium executable before running the same command. This adds [real mouse and touch checks](cycle/tests/popups.py) to the mandatory [dashboard checks](cycle/tests/panel.js). All browser requests use fixtures.
 

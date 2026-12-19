@@ -79,12 +79,13 @@ with tempfile.TemporaryDirectory(prefix='foundry-install-') as tmp:
         assert m.dashboard()['pause_cause']=='unreal' and not m.dashboard()['mcp']
         assert m.dashboard()['relay']['cycle']['release']=='1.3'
         assert b'id="drawerClose"' in tab.read_bytes()
+        assert b'<link rel="icon"' in tab.read_bytes()
         if prior=='1.3':
             assert {k for k,v in installed().items() if v!=before[k]}=={'assets/index.html','src/cycle-origin.json'}
         assert not (h/'calls').exists()
         assert not m.change(files,True)
         version=subprocess.check_output(['/usr/bin/python3','-I',str(z),'--check'],text=True).splitlines()[0]
-        assert 'Cycle 1.3.1' in version
+        assert 'Cycle 1.3.2' in version
         print(version)
         assert m.change(files,False)
         assert installed()==before

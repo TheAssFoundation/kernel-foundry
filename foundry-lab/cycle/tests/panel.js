@@ -64,6 +64,9 @@ async function run(){
 assert(process.argv.length>2,'Supply the assembled dashboard paths');
 for (const path of process.argv.slice(2)){
  const html=fs.readFileSync(path,'utf8'),nodes={};
+ const icons=[...html.split('</head>')[0].matchAll(/<link rel="icon" type="image\/svg\+xml" sizes="any" href="data:image\/svg\+xml;base64,([^"]+)">/g)];
+ assert.equal(icons.length,1,'Expected one Foundry tab icon');
+ assert.deepEqual(Buffer.from(icons[0][1],'base64'),fs.readFileSync(__dirname+'/../../ForgeLab/assets/mark.svg'));
  for(const [,id] of html.matchAll(/ id="([^"]+)"/g)){
    assert(!nodes[id],'duplicate '+id);
    nodes[id]={value:'',style:{},classList:{toggle(){}},children:[],dataset:{},setAttribute(){},
