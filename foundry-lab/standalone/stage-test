@@ -15,4 +15,17 @@ python3 -B - "$HOME/$state/journal.sqlite" "$stage/$state/journal.sqlite" <<'PY'
 import sqlite3,sys
 with sqlite3.connect('file:'+sys.argv[1]+'?mode=ro',uri=True) as a,sqlite3.connect(sys.argv[2]) as b:a.backup(b)
 PY
-bwrap --die-with-parent --unshare-all --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib /lib64 --symlink usr/bin /bin --ro-bind /etc /etc --dev /dev --proc /proc --ro-bind /sys /sys --tmpfs /tmp --dir /run --bind "$stage" "$HOME" --ro-bind "$HOME/$state/turns/runs" "$HOME/$state/turns/runs" --ro-bind "$PWD/fixtures.py" /fixtures.py --ro-bind "$PWD/staged.py" /test.py --clearenv --setenv HOME "$HOME" --setenv PATH /usr/bin --chdir "$HOME/$app/src" -- /usr/bin/python3 -B /test.py
+testfile=staged.py
+runs=(--ro-bind "$HOME/$state/turns/runs" "$HOME/$state/turns/runs")
+if [[ ${2:-} =~ ^(run-control|fresh-control|continuous|bounds|dashboard|unit|models|pause16|lost)$ ]]; then
+ testfile=control_test.py
+ runs=()
+ mkdir -p "$stage/$state/turns/runs"
+ for d in "$HOME/$state/turns/runs"/*; do
+   [[ -d $d ]] && runs+=(--ro-bind "$d" "$d")
+ done
+elif [[ ${2:-} == first-run ]]; then
+ testfile=first_run.py
+ runs=()
+fi
+bwrap --die-with-parent --unshare-all --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib /lib64 --symlink usr/bin /bin --ro-bind /etc /etc --dev /dev --proc /proc --ro-bind /sys /sys --tmpfs /tmp --dir /run --bind "$stage" "$HOME" "${runs[@]}" --ro-bind "$PWD/fixtures.py" /fixtures.py --ro-bind "$PWD/$testfile" /test.py --clearenv --setenv TEST_MODE "${2:-}" --setenv HOME "$HOME" --setenv PATH /usr/bin --chdir "$HOME/$app/src" -- /usr/bin/python3 -B /test.py

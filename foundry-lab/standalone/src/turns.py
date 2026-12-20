@@ -1,9 +1,9 @@
-import cycle
+import cycle,run_control
 """Owner-only handoff coordinator inside the existing Foundry Lab controller."""
 import json, os, re, time, threading, secrets, shutil
 from host import STORE, GUARD, atomic, unreal
 from journal import now, stamp
-from turn_packet import BRIEF, make_packet, check_result, pack, digest, need
+from turn_packet import BRIEF, ledger_receipt, make_packet, check_result, pack, digest, need
 import turn_worker as client
 import reconcile, retry_guard, fresh
 
@@ -132,8 +132,45 @@ class Relay:
         self.d.setdefault('changes',0)
         self.d.setdefault('last_outcome','')
 
+    def after_pass(self):
+        """Close only the idle batch covered by the current verified receipt."""
+        with self.lock:
+            d=self.d
+            if d['active'] or not self.quiet.is_set() or d['phase'] not in ('held','stopped','incomplete','complete'):
+                return
+            if not d['batch'] or d['head']!=head() or self.pending_result():return
+            q=cycle.last_qualification()
+            if q.get('state')!='complete' or q['build']!=cycle.selection(self.lab):return
+            j=self.lab.book.get(q['job'])
+            if (j['state']!='complete' or j['head']!=d['head'] or j['series']!=cycle.series_id()
+                or j['bundle']!=self.lab.bundle or j.get('turn_batch',j.get('auto_batch',d['batch']))!=d['batch']):return
+            # Older manual jobs have no batch field. Never retire a later attempt.
+            from datetime import datetime
+            if datetime.fromisoformat(j['created']).timestamp()<=d['started']:return
+            old=read_claim(d['head'])
+            if old and (old.get('phase')!='rejected' or old.get('tag')!=d['attempt'] or old['at']>=j['created']):return
+            if cycle.kit.read(cycle.ROOT/'qualifications'/q['receipt'])!=j:return
+            self.lab.book.verify()
+            cycle.qualified_summary(j)
+            # Preserve the entire prior state before releasing a rejected claim.
+            # Restart can finish either side of the two atomic replacements.
+            archive=STATE.with_name('qualified-'+j['id']+'.json')
+            if not archive.exists():atomic(archive,pack(dict(state=d,claim=old,job=j['id']))+'\n')
+            saved=cycle.kit.read(archive)
+            need(saved['state']==d and (not old or saved['claim']==old),'Conflicting qualified batch archive')
+            if old:
+                need(not archive.with_suffix('.claim').exists(),'Claim archive already exists')
+                receipt_path(d['head']).rename(archive.with_suffix('.claim'))
+            ready=self.defaults()
+            ready.update(history=d['history'],limit=d['limit'],provider=d['provider'],models=d.get('models') or {},
+                         qualified_job=j['id'],message='Qualification passed · 4/4. Ready for a new batch.')
+            atomic(STATE,pack(ready)+'\n')
+            self.d=ready
+            self.issue=None
+
     def scan_clients(self):
         self.checked=time.monotonic()
+        self.catalog=client.catalog()
         self.bins={}
         for k in ACTORS:
             try:self.bins[k]=bool(client.locate(k))
@@ -147,6 +184,16 @@ class Relay:
 
     def ticket(self):
         return str(self.lab.book.history(1)[0]['n']) if self.lab.book.history(1) else '0'
+    def pending_result(self):
+        d=self.d
+        if not d.get('batch') or not d.get('attempt') or not d.get('head') or d['head']==head():return False
+        claim_data=read_claim(d['head'])
+        if claim_data.get('phase')!='recording' or claim_data.get('tag')!=d['attempt']:return False
+        last=read_rows()[-1]
+        doc=ledger_receipt(ROOT,last)
+        return bool(doc and last['prev']==d['head'] and doc['run'].get('batch')==d['batch'] and
+                    doc['run'].get('series')==cycle.series_id() and doc['run']['id']==d['attempt'])
+
     def public(self):
         with self.lock:
             if not self.d['active'] and time.monotonic()-self.checked>8:
@@ -163,7 +210,8 @@ class Relay:
                         self.preview=dict(actor=who,seq=obj['seq'],hash=h,state=obj.get('state'),legacy=h==LEGACY[0],next=ACTORS.get(who,'') if obj['type']=='work' else '')
             except (OSError,ValueError,KeyError,IndexError,TypeError,AttributeError):
                 h='';c={}
-            return {**self.d,'brief_present':os.path.lexists(ROOT/BRIEF),'resolution':self.issue if self.issue and self.issue['head']==h and not self.d['active'] else None,
+            job=cycle.auto_job(self.lab,self.d) if self.d.get('limit')==16 and self.d.get('verified') and self.d['count']==16 else None
+            return {**self.d,'pending_result':not self.d['active'] and bool(h) and self.pending_result(),'job_id':job['id'] if job else '', 'job_state':job['state'] if job else '', 'catalog':self.catalog,'defaults':client.freeze(),'brief_present':os.path.lexists(ROOT/BRIEF),'resolution':self.issue if self.issue and self.issue['head']==h and not self.d['active'] else None,
                     'ticket':self.ticket(),'cycle':cycle.public(self),'live_head':h,'preview':self.preview if self.preview.get('hash')==h else {},'finishing':self.finish.is_set() and self.d['active'],
                     'claim':c.get('phase',''),'clients':self.bins,'cooldown':INTERVAL,
                     'retry':c.get('phase') in ('started','interrupted','rejected'),'last_tag':c.get('tag','')}
@@ -172,7 +220,7 @@ class Relay:
         if op=='turn_reset':
             return fresh.reset(self,args)
         if op=='turn_resolve':
-            need(type(args)==dict and set(args)-{'provider'}=={'head','batch','ticket','row','record','action'}
+            need(type(args)==dict and set(args)-{'provider','models'}=={'head','batch','ticket','row','record','action'}
                  and ('provider' not in args or args['action']=='retry'),'Unknown resolution')
             rows=status_rows()  # Exchange must run outside the controller lock
             with self.lock:
@@ -192,10 +240,13 @@ class Relay:
                      rows[prior[0]-1]['hash']==issue['record'],'Blocked build changed')
                 old=read_claim(args['head'])
                 request=dict(limit=1,start='current',head=args['head'],batch=args['batch'],retry=old.get('tag',''),
-                             provider=args.get('provider','alternate'))
+                             provider=args.get('provider','alternate'),models=args.get('models',self.d.get('models')))
                 return self._start(request,(prior[0],retry_guard.fingerprint(prior[1])))
         if op=='turn_qualify':
-            need(type(args)==dict and set(args)-{'review_provider'}=={'head','build','batch','ticket'},'Unknown qualification request')
+            # Reject a busy queue before entering the tracker. qualification()
+            # repeats admission under lock after validating all input evidence.
+            check_lab(self.lab.status())
+            need(type(args)==dict and set(args)-{'review_provider','models'}=={'head','build','batch','ticket'},'Unknown qualification request')
             if 'review_provider' in args:
                 need(args['review_provider'] in ('alternate','codex','claude'),'Unknown review provider')
                 for name in ACTORS if args['review_provider']=='alternate' else (args['review_provider'],):
@@ -205,13 +256,33 @@ class Relay:
             need(args['head']==rows[-1]['hash'] and args['batch']==self.d['batch'] and args['ticket']==self.ticket(),'Stale qualification request')
             return cycle.qualification(self,rows,args['build'],request=args)
         with self.lock:
+            if op in ('turn_extend','turn_resume'):
+                d=self.d
+                pending=op=='turn_resume' and self.pending_result()
+                need(args==dict(batch=d['batch'],head=d['head']) and (pending or d['head']==head()) and d.get('series')==cycle.series_id(),'Batch changed')
+                check_lab(self.lab.status())
+                if op=='turn_extend':
+                    need(d['active'] and d['phase']=='idle_work' and not d.get('extra'),'No optional checks available')
+                    self.save(extra=True,message='Checking parity dependencies')
+                    return
+                need(self.quiet.is_set() and not d['active'] and d['phase'] in ('held','stopped','incomplete') and
+                     (pending or d.get('verified')) and not d.get('review_job') and not read_claim(head()),'Resume requires a clean, unclaimed handoff')
+                need((pending or cycle.selection(self.lab)==d['verified'][-1]['build']) and not unreal(),'Selection changed or Unreal running')
+                need(not d['limit'] or d['count']<d['limit'] or (d['limit']==16 and not cycle.auto_job(self.lab,d)),'Batch already finished')
+                self.finish.clear();self.cancel.clear();self.quiet.clear()
+                try:
+                    self.save(active=True,phase='verifying',extra=d.get('extra',False) or d['phase']=='incomplete',message='Resuming verified batch')
+                    threading.Thread(target=self.run,args=(dict(start='current',head=head(),retry=''),),daemon=True).start()
+                except Exception:
+                    self.quiet.set();self.save(active=False,phase='held',message='Could not resume');raise
+                return
             if op=='turn_stop':
                 need(self.d['active'] and args=={'batch':self.d['batch']},'The batch has already changed.')
                 self.finish.set()
                 if not self.live_process and self.d['phase'] not in ('checking','saving'):
                     self.interrupt('Stopped by owner')
                 return
-            need(op=='turn_start' and type(args)==dict and set(args)-{'provider'}=={'limit','start','head','retry','batch'},'Unknown handoff control')
+            need(op=='turn_start' and type(args)==dict and set(args)-{'provider','models'}=={'limit','start','head','retry','batch'},'Unknown handoff control')
             return self._start(args,None)
 
     def review_failed(self,job):
@@ -237,7 +308,7 @@ class Relay:
                      job.get('series','')==cycle.series_id(),'Diagnostic job changed')
                 need(job['head']==head() and not read_claim(job['head']),'Handoff already consumed or changed')
                 check_lab(self.lab.status())
-                review=dict(limit=1,start='current',provider=req['provider'],head=job['head'],batch=req['batch'],retry='')
+                review=dict(limit=1,start='current',provider=req['provider'],models=req.get('models'),head=job['head'],batch=req['batch'],retry='')
                 book.event('lab','Review reserved','One diagnostic turn for '+job['id']+'. No build or boot credit.',
                            review_job=job['id'],receipt=last['receipt'],provider=req['provider'])
                 self._start(review,None,job)
@@ -268,16 +339,19 @@ class Relay:
             self.bins[k]=bool(client.locate(k))
             need(self.bins[k],'Missing '+k.title()+' client. Check the CLI paths in '+str(client.CONFIG))
         need(not unreal(),'Unreal is running')
-        if not review:need(not cycle.kit.readiness(),'Builder needs '+', '.join(cycle.kit.readiness()))
+        if not review and (cycle.read_current() or {}).get('result',{}).get('stage')!=5:need(not cycle.kit.readiness(),'Builder needs '+', '.join(cycle.kit.readiness()))
+        models=client.freeze(args.get('models'))
         self.cancel.clear()
         self.finish.clear()
         self.reason='Owner paused the lab'
         carry=bool(review and not review['review_request']['manual'])
         if review:args=dict(args,review_job=review['id'])
-        self.save(active=True,phase='verifying',message='Checking the ledger and selected clients',actor='',started=now(),provider=provider,
+        batch=self.d['batch'] if carry else secrets.token_hex(8)
+        self.lab.book.event('owner','Batch accepted',provider+' · '+str(args['limit']),limit=args['limit'],batch=batch,models=models,series=cycle.series_id(),head=h)
+        self.save(active=True,qualified_job=None,extra=False,models=models,series=cycle.series_id(),verified=[],task='',job_id='',last_outcome='',phase='verifying',message='Checking the ledger and selected clients',actor='',started=now(),provider=provider,
                   review_job=args.get('review_job',''),limit=self.d['limit'] if carry else args['limit'],
                   count=self.d['count'] if carry else 0,initial_build=cycle.selection(self.lab),
-                  changes=self.d['changes'] if carry else 0,batch=self.d['batch'] if carry else secrets.token_hex(8),
+                  changes=self.d['changes'] if carry else 0,batch=batch,
                   attempt='',head=h,seq=0,stage=1)
         self.permission=permission
         self.issue=None
@@ -388,10 +462,11 @@ class Relay:
             need(len(prompt.encode())<=230000,'Diagnostic review exceeds packet limit')
         self.save(brief_status=packet.get('brief_status',''))
         result,model=client.agent_call(actor,folder,prompt,self.lab.caps,lambda:self.guard(h),self.cancel,
-                                        lambda fn:self.launch(fn,h,tag,entry,retry))
+                                        lambda fn:self.launch(fn,h,tag,entry,retry),self.d.get('models'))
         self.save(phase='checking',stage=3,message='Checking citations against the original excerpts')
         atomic(folder/'response.json',pack(result)+'\n')
         payload,cites=check_result(result,packet,actor,context,dict(at=stamp(),id=tag,model=model,provider=provider,
+                                           batch=self.d['batch'],series=cycle.series_id(),requested=self.d['models'][actor] or 'CLI default',reported=model,
                                            reset_chain=self.series.get('chain',''),
                                            input_event_chain=entry['chain'],prompt_sha256=digest(prompt.encode())))
         self.guard(h)
@@ -418,7 +493,7 @@ class Relay:
              'New ledger record differs. Inspect it before proceeding.')
         e=journal_match(self.lab.book,r,entry['n'])
         need(e and e['n']==ack.get('event') and e['chain']==ack.get('chain'),'New journal entry differs. Check the recorded result.')
-        rec=dict(tag=tag,cycle=outcome,at=stamp(),actor=actor,model=model,provider=provider,seq=r['seq'],event=e['n'],chain=e['chain'],head=r['hash'],
+        rec=dict(tag=tag,cycle=outcome,at=stamp(),actor=actor,model=model,requested=self.d['models'][actor] or 'CLI default',provider=provider,seq=r['seq'],event=e['n'],chain=e['chain'],head=r['hash'],
                  case=r['case'],state=r['state'],text=r['note'],sources=cites,analysis=result['analysis'],receipt=r['artifacts'][0]['source'])
         reconcile.commit(self,new,e,rec,self.d['batch'])
         if reconcile.mirror_warning(ack):
@@ -435,6 +510,9 @@ class Relay:
             need(admissible(rows[-1]) or (args['start']=='current' and (rows[-1]['state']=='BLOCKED'
                  or rows[-1]['hash']==self.series.get('head'))),
                  'New work is blocked or failed. Inspect the saved evidence first.')
+            if self.d['limit'] and self.d['limit']==self.d['count']:
+                message=cycle.end_batch(self,rows)
+                return
             if self.d['provider']=='alternate':client.preflight()
             else:client.preflight(self.d['provider'])
             retry=args['retry']
@@ -442,6 +520,25 @@ class Relay:
                 if self.finish.is_set():raise Halt('Stopped before the next turn')
                 cur=cycle.read_current()
                 if not args.get('review_job') and (not cur or cur['result']['stage']!=5):cycle.kit.preflight()
+                if cur and cur['result']['stage']==5 and not args.get('review_job'):
+                    extra=self.d.get('extra',False)
+                    pending=run_control.queue(cur,rows,extra)
+                    atomic(STATE.with_name('questions.json'),pack(dict(build=cur['id'],head=rows[-1]['hash'],pending=pending)))
+                    if not pending:
+                        reason='No unchecked pilot evidence. '+('New verified evidence required.' if extra else 'Continue with parity dependency checks.')
+                        if self.d['limit']:
+                            phase='incomplete';message=f"Incomplete · {self.d['count']}/{self.d['limit']} · "+reason
+                            break
+                        self.save(phase='idle_work',stage=0,actor='',task='',message='Waiting for work · '+reason)
+                        while not self.finish.wait(1):
+                            self.guard()
+                            if head()!=rows[-1]['hash']:
+                                rows,entry=self.inputs(dict(head=rows[-1]['hash'],start='next',initial_event=entry['n']))
+                                break
+                            if self.d.get('extra')!=extra or cycle.selection(self.lab)!=cur['id']:break
+                        continue
+                    self.save(task=pending[0]['target']+' · '+pending[0]['question'])
+                else:self.save(task='Diagnostic review' if args.get('review_job') else cycle.STEPS[cur['result']['stage'] if cur else 0])
                 rows,entry=self.step(rows,entry,retry)
                 self.permission=None
                 retry=''
@@ -450,7 +547,7 @@ class Relay:
                 if args.get('review_job'):
                     message='Diagnostic review recorded for '+args['review_job']+'. Qualification remains on hold.'
                     break
-                if self.d['last_outcome']=='reviewed' or self.d['count']==self.d['limit']:
+                if self.d['limit'] and self.d['count']==self.d['limit']:
                     self.guard(rows[-1]['hash'])
                     message=cycle.end_batch(self,rows)
                     break

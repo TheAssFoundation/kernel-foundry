@@ -173,6 +173,10 @@ dialog{color:inherit;background:#171c20;max-width:min(95vw,850px);border:1px sol
 .readingGrid article{border-top:1px solid var(--line);padding:10px 0;font-size:13px;overflow-wrap:anywhere}
 .readingGrid a{color:var(--mint);font-weight:600;text-underline-offset:3px}
 .readingGrid small{display:block;color:var(--sub);margin:3px 0 7px}
+#runSummary{border-left:3px solid #69d5be;padding:6px 14px;margin:15px 0;line-height:1.6;overflow-wrap:anywhere}
+#modelOptions{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap}
+#modelOptions label{min-width:160px;flex:1}#modelOptions select{width:100%}
+#modelOptions [hidden]{display:none}#launchHelp{overflow-wrap:anywhere}
 </style></head>
 <body>
 <header><div><div class="flex logo"><svg viewBox="0 0 32 34" fill="currentColor"><path d="M1 8 16 0l15 8-15 8zm0 5 13 7v13L1 26zm17 7 13-7v6l-13 7zm0 10 9-5v4l-9 5z"/></svg>Foundry Lab</div><span id="sync" class="small live"><i class="dot"></i>Connecting</span></div></header>
@@ -196,6 +200,7 @@ dialog{color:inherit;background:#171c20;max-width:min(95vw,850px);border:1px sol
 <use href="#server" y="68" opacity=".55"/><use href="#server" y="34" opacity=".83"/><use href="#server"/>
 <g id="stackMark" fill="currentColor" transform="matrix(1 .5 -1 .5 208 90)"><path d="M-22-23h44v10h-33v10h24V7h-24v16h-11z"/></g></svg></div>
 <div class="copy"><div class="label live"><i class="dot"></i><span id="eyebrow">Local controller</span></div><h1 id="headline">Connecting to the lab</h1>
+<div id="progressScope" style="margin-top:12px"><strong id="kernelPercent"></strong><div id="pilotPercent" class="small"></div></div>
 <p id="description">Checking the worker and saved queue.</p>
 <div class="progress" id="progress" hidden><div class="row"><h3 id="progressTitle"></h3><span id="elapsed" class="mono"></span></div>
 <progress id="bar" max="100" value="0"></progress><div id="saveSteps" role="progressbar" aria-label="Pause progress" aria-valuemin="0" aria-valuemax="5" hidden></div><div id="progressInfo" class="small"></div></div>
@@ -223,8 +228,9 @@ dialog{color:inherit;background:#171c20;max-width:min(95vw,850px);border:1px sol
     <div><b>Claude</b><small id="claudeState">Standby</small></div>
    </div>
   </div>
-  <button class="link" id="turnResults">Turn history ↗</button>
+  <button class="link" id="turnResults">Recent turns ↗</button>
  </div>
+ <div id="runSummary"><strong id="accepted"></strong><div id="workItem"></div><div class="small" id="launchHelp"></div></div>
  <div class="turnRow">
   <div id="turnOptions">
    <label>Provider<select id="turnProvider" aria-describedby="turnRoute">
@@ -232,12 +238,14 @@ dialog{color:inherit;background:#171c20;max-width:min(95vw,850px);border:1px sol
    </select></label>
    <label>Start from<select id="turnStart"><option value="current">Latest handoff</option><option value="next">Next ledger update</option></select></label>
    <label>Turn limit<select id="turnLimit"><option value="1">1 turn</option><option value="2">2 turns</option><option value="4" selected>4 turns</option><option value="8">8 turns</option><option value="16">16 turns + auto qualify</option><option value="0">Until stopped</option></select></label>
+   <div id="modelOptions"><label>Codex model<select id="codexModel"></select></label><label>Claude model<select id="claudeModel"></select></label></div>
   </div>
   <div id="turnRun" hidden>
    <div class="row"><strong id="turnStatus"></strong><span class="mono" id="turnTime"></span></div>
    <div id="turnMeter" role="progressbar" aria-label="Current turn" aria-valuemin="0" aria-valuemax="5"><i></i><i></i><i></i><i></i><i></i></div>
   </div>
   <div id="turnActions">
+   <button id="continueRun" hidden>Resume batch</button>
    <button id="turnReset" type="button" disabled aria-describedby="resetReason">
     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v5h5M3 8a7.25 7.25 0 1 1 .6 5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
     Reset series
@@ -248,6 +256,10 @@ dialog{color:inherit;background:#171c20;max-width:min(95vw,850px);border:1px sol
  <div id="turnHints">
   <span id="turnRoute"></span><span id="resetReason" hidden></span>
  </div>
+ <div id="retryPrompt" class="cycleBar" hidden>
+  <span id="retryText"></span><button id="cancelRetry">Cancel</button><button id="confirmRetry" class="main">Confirm retry</button>
+ </div>
+ <div role="status" id="actionResult" class="small" hidden></div>
  <div id="turnBottom"><span id="turnInfo" aria-live="polite"></span><span id="turnHead" class="mono"></span></div>
  <div id="cycleLane">
  <div id="cycleStats" aria-label="Selected build progress">
@@ -262,7 +274,7 @@ dialog{color:inherit;background:#171c20;max-width:min(95vw,850px);border:1px sol
    <div class="flex"><b id="cycleTarget">Diagnostic build</b><span id="cyclePin" class="mono"></span></div>
    <div id="cycleDetail" class="small"></div>
   </div>
-  <button id="qualify" class="flex" disabled><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 1 18 4v5q0 6-8 10-8-4-8-10V4Z"/><path d="m6 10 3 3 5-6"/></svg>Run qualification</button>
+  <button id="qualify" class="flex" disabled><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 1 18 4v5q0 6-8 10-8-4-8-10V4Z"/><path d="m6 10 3 3 5-6"/></svg>Run qualification · no AI</button>
  </div>
  <div class="cycleBar"><span class="small" id="cycleOutcome" role="status"></span><button id="cycleInspect" class="link">Build details ↗</button></div>
  <div class="cycleBar" id="retryReview" hidden>
@@ -471,8 +483,12 @@ async function refresh(){
 }
 async function send(op,args={}){
  if(action)return;action=true;lockTurns('Waiting for confirmation.');serial++;noticeAt=0;el('toggle').disabled=el('submit').disabled=true;
- try{const s=await request(op,args);action=false;render(s)}
- catch(e){notice=e.message;noticeAt=Date.now()+12000;alertBox(notice)}
+ const turn=op.startsWith('turn_');
+ if(turn)feedback('Waiting for the controller…');
+ try{const s=await request(op,args);action=false;render(s);
+   if(turn)feedback(op==='turn_qualify'?'Qualification accepted · '+s.job_id:op==='turn_start'?'Batch accepted · '+routeLabel(s.relay.provider,s.relay.models):'');
+ }
+ catch(e){if(turn)feedback('No confirmation · '+e.message+' · Check activity before retrying.');notice=e.message;noticeAt=Date.now()+12000;alertBox(notice)}
  finally{action=false;refresh()}
 }
 el('toggle').onclick=()=>send(last.phase==='paused'?'resume':'pause');
@@ -577,7 +593,7 @@ function showCycle(s,on,alive,limit){
  const current=v.current, names=v.linked, pin=v.selected.slice(0,12);
  const q=v.qualification.build===v.selected?v.qualification:{}, inQ=s.queue.find(j=>j.kind==='qualification');
  const jobs=!!s.queue.length||s.worker;
- const needs=v.missing.length>0;
+ const needs=v.next!=='finish'&&v.missing.length>0;
  str('cycleTurns',String(r.count));
  str('cycleChanges',String(r.changes||0));
  str('cycleCompiled',current?String(v.compiled.length):'—');
@@ -601,7 +617,7 @@ function showCycle(s,on,alive,limit){
  }
  el('submit').disabled=el('submit').disabled||on||!!inQ;
  if(!on&&needs)el('turnControl').disabled=true;
- const step={native:'Native Kbuild',crc16:'Integrate crc16',crc7_be:'Integrate crc7_be',finish:'Review the five helpers'}[v.next];
+ const step={native:'Native Kbuild',crc16:'Integrate crc16',crc7_be:'Integrate crc7_be',finish:'Check remaining pilot evidence'}[v.next];
  let outcome=inQ?'Qualification · '+inQ.state+' · '+inQ.finished+' of '+inQ.count+' boots':q.job?'Last qualification · '+q.state+' · '+q.tests+'/4 · '+q.build.slice(0,12):v.qualification.job?'The last qualification belongs to another build. See Build details.':v.reset_after?'Fresh series · no qualification recorded yet.':'No qualification recorded yet.';
  const issues=bootIssues(q), latest=issues.at(-1);
  if(!inQ&&q.state==='failed'){
@@ -626,7 +642,7 @@ function showCycle(s,on,alive,limit){
  el('cycleOutcome').classList.toggle('hold',needs||!s.resources.kvm||(!inQ&&(q.state==='blocked'||q.state==='failed'))||inQ?.state==='blocked');
  if(!on&&s.phase==='open'&&r.phase==='off'&&alive)str('turnInfo','Next step · '+step);
  const sixteen=(on?r.limit:limit)===16;
- str('turnFoot',(sixteen?'16-turn batch · A new passing build triggers qualification. If the failure persists after retries, the next session uses one remaining turn to review it. ':'Qualification runs separately. ')+(on?'Pause & save interrupts the active stage.':'Each turn sends selected evidence to one signed-in model.'));
+ str('turnFoot',(sixteen?'16-turn batch · One qualification after 16 verified turns, including an unchanged eligible build. ':'Qualification runs separately. ')+(on?'Pause & save interrupts the active stage.':'Each turn sends selected evidence to one signed-in model.'));
  if(r.brief_present)str('turnFoot',el('turnFoot').textContent+' RESEARCH.md detected. Eligible content is shared as context '+(r.cycle.research_every_turn?'on every turn.':'once per version per agent.'));
  if(r.brief_present&&r.brief_status)str('turnFoot',el('turnFoot').textContent+' '+r.brief_status);
  if(on&&s.phase==='open'){
@@ -643,7 +659,7 @@ el('resolve').onclick=()=>{
  if(!confirm('Ledger #'+issue.row+' · '+issue.record.slice(0,12)+'\\n'+msg))return;
  el('resolve').disabled=true;
  const args={...issue,batch:r.batch,ticket:r.ticket};
- if(issue.action==='retry')args.provider=chosenProvider();
+ if(issue.action==='retry'){args.provider=chosenProvider();args.models=chosenModels()}
  send('turn_resolve',args);
 };
 function unavailableReviewers(r,route){
@@ -652,11 +668,12 @@ function unavailableReviewers(r,route){
 function startQualification(withReview){
  const r=last?.relay;
  if(action||!r||el('qualify').disabled)return;
+ clearRetry();
  const args={build:r.cycle.selected,head:r.live_head,batch:r.batch,ticket:r.ticket};
  if(withReview){
    const q=r.cycle.qualification, route=chosenProvider();
    if(el('qualifyReview').disabled||q.state!=='failed'||q.build!==args.build||unavailableReviewers(r,route).length)return;
-   args.review_provider=route;
+   args.review_provider=route;args.models=chosenModels();
  }
  el('qualifyReview').disabled=el('qualify').disabled=true;
  send('turn_qualify',args);
@@ -698,7 +715,7 @@ el('cycleInspect').onclick=()=>{
  const prior=v.reset_after?'<p class="small">Fresh series after ledger #'+esc(String(v.reset_after))+
    '. Earlier results are archived without credit.</p>':'';
  const recording=v.prior_recording?'<p class="small">Previous recording · '+esc(v.prior_recording)+'</p>':'';
- drawer('Build details',prior+recording+x);
+ drawer('Build details','<p>Conversion counts distinct linked C originals in the matching reference. Excludes modules, aliases and diagnostic helpers. Pilot and boots are separate.</p><pre>'+esc(JSON.stringify({pilot:v.pilot,configured:v.configured},null,2))+'</pre>'+prior+recording+x);
  button.disabled=el('turnReset').disabled;
  button.onclick=()=>{if(infoDialog.open&&!button.disabled)resetSeries(r)};
 };
@@ -743,10 +760,59 @@ function resetSeries(r){
 }
 el('turnReset').onclick=()=>resetSeries(last?.relay);
 
+const agents=['codex','claude'];
+function routeLabel(provider,models){
+ return (provider==='alternate'?agents:[provider]).map(a=>turnName(a)+' · '+(models?.[a]||'CLI default')).join(' / ');
+}
+function feedback(text){str('actionResult',text);show('actionResult',!!text)}
+let pendingRetry=null;
+function clearRetry(){pendingRetry=null;show('retryPrompt',false)}
+el('cancelRetry').onclick=()=>{clearRetry();el('turnControl').focus()};
+el('confirmRetry').onclick=()=>{
+ const req=pendingRetry;
+ if(!req||action||el('turnControl').disabled)return;
+ clearRetry();send('turn_start',req);
+};
+const chosenModels=()=>Object.fromEntries(agents.map(a=>[a,el(a+'Model').value]));
+let initialized=false;
+function renderChoices(r){
+ if(!initialized){
+   for(const [id,v] of [['turnProvider',r.provider],['turnLimit',r.limit]])el(id).value=localStorage.getItem('foundry.'+id)??String(v);
+   for(const a of agents){
+     const pick=el(a+'Model'), saved=localStorage.getItem('foundry.'+a)??r.models?.[a]??r.defaults?.[a]??'';
+     pick.add(new Option('CLI default',''));
+     for(const v of new Set([saved,r.defaults?.[a],...(r.catalog?.[a]||[])]))if(v)pick.add(new Option(a==='claude'?({sonnet:'Sonnet',opus:'Opus',haiku:'Haiku',fable:'Fable'})[v]||v:v,v));
+     pick.add(new Option('Custom ID…','@'));
+     pick.value=saved;
+     pick.onchange=()=>{
+       if(pick.value==='@'){
+         const v=prompt('Enter the exact model ID');
+         if(!v||!/^[a-zA-Z0-9][a-zA-Z0-9_.:+/-]{0,110}$/.test(v)){pick.value=localStorage.getItem('foundry.'+a)??saved;if(v)alertBox('Invalid model ID');return}
+         pick.add(new Option(v,v),pick.length-1);pick.value=v;
+       }
+       clearRetry();feedback('');localStorage.setItem('foundry.'+a,pick.value);renderTurns(last);
+     };
+     const icon=el('agent'+turnName(a));icon.tabIndex=0;
+     for(const event of ['focus','mouseenter'])icon.addEventListener(event,()=>str('launchHelp',icon.title));
+     for(const event of ['blur','mouseleave'])icon.addEventListener(event,()=>str('launchHelp',''));
+   }
+   initialized=true;
+ }
+ for(const a of agents){
+   el(a+'Model').parentElement.hidden=![a,'alternate'].includes(chosenProvider());
+   const v=(r.active?r.models:chosenModels())?.[a];
+   el('agent'+turnName(a)).title=(a==='codex'?'codex exec --ephemeral --sandbox read-only':'claude -p --restricted --tools ""')+(v?' --model '+v:' (CLI default)')+' …';
+ }
+ const c=r.cycle||{},p=c.pilot,k=c.configured;
+ str('accepted',(r.batch?(r.active?'Active · ':'Last batch · ')+(r.provider==='alternate'?'Alternate':turnName(r.provider))+' · '+(r.limit?r.count+'/'+r.limit+' verified':r.count+' verified · Until stopped'):r.qualified_job?(r.qualified_job===c.qualification?.job?'Qualification passed · 4/4 · ':'')+'Ready for a new batch':'No accepted batch')+(r.job_id?' · '+r.job_id+' · '+r.job_state:''));
+ str('workItem',r.active&&r.task?r.task:r.job_id?'Job '+r.job_id+' · '+r.job_state:r.phase==='held'||r.phase==='incomplete'?'Previous stop · '+r.message:'');
+ str('kernelPercent','Configured kernel converted · '+(k?.reason|| (k?k.n+'/'+k.d+' · '+k.percent+'%':'Unavailable')));
+ str('pilotPercent','Pilot linked · '+(p?p.n+'/5 · '+p.percent+'%':'Unavailable'));
+}
 function renderTurns(s){
  const r=s.relay;
  if(!r||action)return;
- show('turnPane',true);
+ show('turnPane',true);renderChoices(r);
  const on=r.active, wait=el('turnStart').value==='next',held=r.phase==='held';
  const blocker=resetBlocker(s);
  el('turnReset').disabled=!!blocker;
@@ -762,8 +828,13 @@ function renderTurns(s){
  const retry=!wait&&r.retry&&!on;
  const locked=!!r.claim&&!r.retry&&!wait&&!on;
  const limit=Number(el('turnLimit').value);
+ const extend=r.active&&r.phase==='idle_work'&&!r.extra;
+ const resume=!on&&['held','incomplete','stopped'].includes(r.phase)&&!r.claim&&!r.review_job&&!r.job_id&&(r.pending_result||(r.verified?.length&&r.head===r.live_head));
+ show('continueRun',extend||resume);str('continueRun',extend?'Check parity dependencies':r.count===16&&r.limit===16?'Resume qualification':'Resume batch');
+ el('continueRun').disabled=!alive||action;
+ el('continueRun').onclick=()=>{if(confirm('Continue the saved batch using its original provider and models?'))send(extend?'turn_extend':'turn_resume',{batch:r.batch,head:r.head})};
  el('turnPane').dataset.mode=on?'on':held?'held':'off';
- str('turnBadge',r.finishing?'Stopping':turnAction[r.phase]||'Off');
+ str('turnBadge',r.qualified_job?'Ready':r.phase==='idle_work'?'Waiting for work':r.finishing?'Stopping':turnAction[r.phase]||'Off');
  for(const agent of ['codex','claude']){
    const hot=agent===next;
    const label=single&&agent!==provider?'Unused':!r.clients[agent]?'Missing':hot?(on&&r.phase==='building'?'Building':on&&r.phase==='running'?'Researching':on&&['checking','saving'].includes(r.phase)?'Saving':'Up next'):on?'Waiting':'Ready';
@@ -775,15 +846,15 @@ function renderTurns(s){
  el('turnForward').classList.toggle('hot',next==='claude');
  el('turnBack').classList.toggle('hot',next==='codex');
  show('turnOptions',!on);show('turnRun',on);
- const idle=['handoff','verified','waiting'].includes(r.phase);
- const current=r.count+(idle?0:1);
+ const idle=['idle_work','handoff','verified','waiting'].includes(r.phase);
+ const current=Math.min(r.limit||Infinity,r.count+(idle||r.stage===5?0:1));
  str('turnStatus',r.phase==='waiting'?'Watching the ledger':idle?r.count+' saved':'Turn '+current+(r.limit?' of '+r.limit:'')+(r.actor?' · '+turnName(r.actor):''));
  str('turnTime',r.phase==='handoff'?Math.max(0,r.cooldown-s.now+r.since)+'s to start':duration(Math.max(0,s.now-r.since)));
  el('turnMeter').setAttribute('aria-valuenow',r.stage);
  Array.from(el('turnMeter').children).forEach((item,i)=>item.className=(r.stage===5||i+1<r.stage)?'done':i+1===r.stage?'current':'');
  const btn=el('turnControl');
  btn.disabled=!!(on?r.finishing:(!alive||!r.live_head||missing.length||locked));
- str('turnControl',on?(r.finishing?'Stopping…':['running','building','checking','saving'].includes(r.phase)?'Stop after this turn':'Stop handoff'):retry?'Retry this turn':wait?'Watch for next turn':'Start turns');
+ str('turnControl',on?(r.finishing?'Stopping…':['running','building','checking','saving'].includes(r.phase)?'Stop after this turn':'Stop handoff'):retry?'Retry this turn':wait?'Watch for next turn':r.qualified_job?'Start next batch':'Start turns');
  const lastResult=r.history[0];
  let details=(on||held||!r.count?'':r.count+' verified turn'+(r.count>1?'s':'')+' saved. ')+(r.message||'');
  if(!on&&wait)details='Waiting starts after confirmation. One new work record and its matching journal note are required.';
@@ -794,7 +865,7 @@ function renderTurns(s){
  const info=el('turnInfo');if(info.textContent!==details)info.textContent=details;
  str('turnHead',h?('Ledger '+(r.preview?.seq?'#'+r.preview.seq+' · ':'')+h.slice(0,12)):'Ledger unavailable');
  el('turnHead').title=h;
- str('turnResults',lastResult?'Turn history ('+r.history.length+') ↗':'Turn history ↗');
+ str('turnResults',lastResult?'Recent turns ('+r.history.length+') ↗':'Recent turns ↗');
  showCycle(s,on,alive,limit);
  if(!on&&r.phase==='off'&&(wait||locked))str('turnInfo',details);
  if(!on&&missing.length&&r.resolution?.action==='retry')el('resolve').disabled=true;
@@ -802,9 +873,17 @@ function renderTurns(s){
    'Codex and Claude alternate.'+(!on&&next?' '+turnName(next)+' goes first.':'');
  if(!on&&missing.length)route='Missing '+missing.map(turnName).join(' and ')+' CLI. Choose another provider or check clients.json.';
  if(!(on?r.limit:limit))route+=' Until stopped can use your remaining allowance.';
+ if(pendingRetry&&(on||!alive||r.batch!==pendingRetry.batch||r.live_head!==pendingRetry.head||!retry||r.last_tag!==pendingRetry.retry))clearRetry();
+ if(!on&&alive&&!locked){
+   const label=routeLabel(provider,chosenModels());
+   str('turnInfo','Next batch · '+label+' · '+(limit?limit+' turn'+(limit===1?'':'s'):'Until stopped'));
+   if(provider!=='codex')route+=' Claude aliases use --model. Account availability is unverified.';
+ }
  str('turnRoute',route);
 }
 for(const id of turnInputs)el(id).onchange=()=>{
+ clearRetry();feedback('');
+ if(id!=='turnStart')localStorage.setItem('foundry.'+id,el(id).value);
  if(last?.relay&&!el(id).disabled)renderTurns(last);
 };
 el('turnControl').onclick=()=>{
@@ -815,9 +894,13 @@ el('turnControl').onclick=()=>{
  if(start==='current'&&v.preview?.state==='BLOCKED'&&v.cycle?.reset_after!==v.preview?.seq&&!v.preview?.legacy&&!confirm('The latest handoff is blocked. Have '+providerName(provider,v.preview.next)+' investigate the blocker?'))return;
  if(!limit&&!confirm('Continue until stopped or a check fails? Each turn can use your signed-in account allowance.'))return;
  const retry=start==='current'&&v.retry?v.last_tag:'';
- if(retry&&!confirm('This input already started once. Inspect the last attempt in Turn history. Retry with a new client call?'))return;
- el('turnControl').disabled=true;
- send('turn_start',{limit,start,provider,head:v.live_head,retry,batch:v.batch});
+ const req={models:chosenModels(),limit,start,provider,head:v.live_head,retry,batch:v.batch};
+ if(retry){
+   pendingRetry=req;feedback('');
+   str('retryText','This input was already attempted. Start a new call using '+routeLabel(provider,req.models)+' · '+(limit?limit+' turns':'Until stopped')+'?');
+   show('retryPrompt',true);el('confirmRetry').focus();return;
+ }
+ send('turn_start',req);
 };
 el('turnResults').onclick=()=>{
  const r=last.relay;
@@ -827,7 +910,7 @@ el('turnResults').onclick=()=>{
     '<p class="small">'+esc(new Date(v.at).toLocaleString())+' · '+esc(v.model)+'</p><p>'+esc(v.text)+'</p><p class="small">Analysis</p><p>'+esc(v.analysis)+'</p>'+
     (v.cycle?'<h3>Implementation</h3><pre>'+esc(JSON.stringify(v.cycle,null,2))+'</pre>':'')+v.sources.map(s=>'<div class="turnSource"><span class="mono">'+esc(s.file)+' · line '+s.line+'</span><br>'+esc(s.quote)+'</div>').join('')+
     '<pre>Receipt  '+esc(v.receipt)+'\nLedger   '+esc(v.head)+'\nJournal  '+esc(v.chain)+'</pre></details>').join('');
- drawer('Turn history',summary+body+(body?'':'<p>No background turns have finished yet.</p>'));
+ drawer('Recent turns','<h3>Full batch history</h3>'+ (r.verified||[]).map(v=>'<p>#'+v.seq+' · '+esc(v.actor)+' · '+esc(v.summary)+' · '+esc(v.tag)+' · requested '+esc(v.requested)+' · reported '+esc(v.reported)+'</p>').join('')+'<h3>Recent turns</h3>'+summary+body+(body?'':'<p>No background turns have finished yet.</p>'));
 };
 
 refresh();setInterval(refresh,800);

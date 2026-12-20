@@ -97,20 +97,26 @@ def _selection(relay, rows, row, rec, folder, batch, recovered):
             atomic(dst,pack(rec)+'\n')
         if linked and not selected:
             cycle.publish(out,rec,batch)
-        # Count and history share one atomic status write. Recovery belongs to the
-        # preceding batch and cannot earn this batch automatic qualification.
+        # Recover credit only within the same explicitly resumed batch.
         added=not any(h['head']==row['hash'] for h in relay.d['history'])
-        count=int(added and not recovered)
+        verified=list(relay.d.get('verified',[]))
+        key=out.get('check',{}).get('id',row['hash'])
+        same_batch=batch==relay.d['batch']
+        count=int(added and same_batch and out['status'] in ('linked','reviewed') and all(v['id']!=key for v in verified))
+        if not recovered and out['status'] in ('linked','reviewed'):need(count,'Duplicate result. No further call.')
+        if count:
+            verified.append(dict(id=key,head=row['hash'],seq=row['seq'],tag=rec['tag'],actor=rec['actor'],status=out['status'],at=rec['at'],requested=rec.get('requested','legacy'),reported=rec['model'],
+                                 previous=out['previous'] or relay.lab.bundle,build=cycle.selection(relay.lab),summary=out['summary']))
         incident=''
         if out['status']=='blocked':
             hint=cycle.build_hint(out.get('failure_kind'),out['action'])
             incident=f"{hint} · {out['summary']} · turns/runs/{rec['tag']}/build.log"
-        fields=dict(last_outcome=out['status'],incident=incident,
+        fields=dict(verified=verified,last_outcome=out['status'],incident=incident,
                     history=([rec]+[h for h in relay.d['history'] if h['head']!=row['hash']])[:6],
                     changes=relay.d.get('changes',0)+count*int(linked),count=relay.d['count']+count,
                     head=row['hash'],seq=row['seq'],actor='',stage=5)
         if recovered:
-            fields.update(recovered_row=row['seq'],initial_build=cycle.selection(relay.lab),
+            fields.update(recovered_row=row['seq'],initial_build=relay.d['initial_build'] if same_batch else cycle.selection(relay.lab),
                           message=f"Recovered verified result for ledger #{row['seq']} without replay.")
         else:
             fields.update(phase='verified',message='Ledger and journal verified. Build state saved.')
@@ -177,6 +183,7 @@ def _proof(book,rows,row,link):
              text=row['note'],sources=doc['verified_excerpts'],analysis=response['analysis'],
              receipt=row['artifacts'][0]['source'])
     if 'provider' in run:rec['provider']=provider
+    if 'requested' in run:rec['requested']=run['requested']
     return rec
 
 
@@ -304,7 +311,10 @@ def reconcile(relay,rows):
     try:
         rec=_proof(book,rows,row,link)
         need(rec['cycle'],'Missing Cycle outcome')
-        _selection(relay,rows,row,rec,cycle.directory(rec['tag']),'recovered-'+row['hash'][:16],True)
+        run=ledger_receipt(ROOT,row)['run']
+        same=run.get('batch')==relay.d['batch'] and run.get('series')==cycle.series_id()
+        batch=relay.d['batch'] if same else 'recovered-'+row['hash'][:16]
+        _selection(relay,rows,row,rec,cycle.directory(rec['tag']),batch,True)
     except Exception as exc:
         from turns import Halt
         if isinstance(exc,Halt):raise

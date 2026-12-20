@@ -32,6 +32,7 @@ class Lab:
         self.bundle=(BASE/'proof/runtime.sha256').read_text().strip()
         self.ledger_ok=False;self.pending=set()
         self.relay=Relay(self)
+        self.relay.after_pass()
         if (STORE/'latest.json').exists():self.saved=json.loads((STORE/'latest.json').read_text())['at']
         for j in self.book.jobs(True):
             if j['state']=='running':
@@ -86,14 +87,18 @@ class Lab:
             time.sleep(.8)
     def verify_local(self):
         import turn_worker, turns
-        self.ledger_ok=False
-        demand(self.running_digest==runtime_digest(),'Installed version changed')
-        for name,h in json.loads((BASE/'standalone.json').read_text())['files'].items():
-            demand(sha(BASE/name)==h,'Installed file changed '+name)
-        self.book.verify()
-        x=turn_worker.exchange('verify-ledger')
-        demand(x.get('verified') and x.get('promotion')=='HOLD' and x.get('head')==turns.head(),'Tracker is unavailable')
-        self.ledger_ok=True
+        # Status, worker admission and turn guards share this reentrant lock.
+        # The offline verify-ledger verb does not call back into the controller.
+        # A failed check releases the lock with the gate closed.
+        with turn_worker.exchange_lock,self.lock:
+            self.ledger_ok=False
+            demand(self.running_digest==runtime_digest(),'Installed version changed')
+            for name,h in json.loads((BASE/'standalone.json').read_text())['files'].items():
+                demand(sha(BASE/name)==h,'Installed file changed '+name)
+            self.book.verify()
+            x=turn_worker.exchange('verify-ledger')
+            demand(x.get('verified') and x.get('promotion')=='HOLD' and x.get('head')==turns.head(),'Tracker is unavailable')
+            self.ledger_ok=True
     def status(self):
         with self.lock:
             return dict(phase=self.phase,pause_cause=self.pause_cause,message=self.message,stage=self.stage,since=self.since,saved=self.saved,
@@ -284,7 +289,9 @@ class Lab:
                     j.update(state='complete' if done else 'queued',detail='Protocol verified · promotion held' if done else 'Next boot queued')
                     self.book.event(j['actor'],'Run complete' if done else 'Boot verified',f"{slot['arm']} · {slot['layer']} · width {result['width']}",j,tag=tag,result=result,log=rec.get('sha256'))
                 if j['kind']=='qualification':
-                    try:cycle.snapshot(self,j)
+                    try:
+                        cycle.snapshot(self,j)
+                        if j['state']=='complete':self.relay.after_pass()
                     except Exception as e:
                         self.book.event('lab','Receipt needs attention',refuse(e))
                         self.pause('Qualification receipt could not be saved')

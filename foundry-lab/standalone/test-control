@@ -1,0 +1,20 @@
+#!/usr/bin/bash
+# Run from foundry-lab/standalone with the pinned pre-upgrade base.
+set -euo pipefail
+umask 077
+base=${1:?Supply the original pinned backup directory}
+if [[ ${2:-} == dashboard ]]; then
+  mkdir -p ../../out/run-control
+  out=$(mktemp -d ../../out/run-control/dashboard.XXXXXXXX)
+  profile=$(mktemp -d)
+  trap 'rm -rf -- "$profile"' EXIT
+  node dashboard_test.mjs "$base" "$profile" "$out" | tee "$out/result.log"
+  ffmpeg -loglevel error -framerate 1 -i "$out/shot-%03d.png" -vf 'fps=10,format=yuv420p' -threads 2 -c:v libvpx-vp9 -crf 24 -b:v 0 -speed 4 "$out/run.webm"
+  ffmpeg -loglevel error -i "$out/run.webm" -f null -
+  printf 'Frames and video in %s\n' "$out"
+  exit 0
+fi
+for mode in first-run unit models fresh-control run-control pause16 lost continuous bounds; do
+  echo "Test $mode"
+  bash stage-test "$base" "$mode"
+done

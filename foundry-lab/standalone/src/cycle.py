@@ -5,6 +5,7 @@ from host import BASE,STORE,GUARD,atomic,sha,encode,plan,admission,resources,unr
 from turn_packet import need,pack,digest,NOTE_LIMIT,RECEIPT_LIMIT,research_every_turn
 from journal import stamp,compact
 import forge_build as kit
+import run_control
 import handoff,edit_rules,retry_guard,turn_evidence
 from handoff import normalize,questions,repeat,previous_repeat
 
@@ -16,11 +17,11 @@ MATH=('int_pow','int_sqrt','num_digits')
 CRC=('crc16','crc7_be')
 STEPS={0:'native',3:'crc16',4:'crc7_be',5:'finish'}
 FORMAT='foundry-cycle-1'
-RELEASE='1.9.0'
+RELEASE='1.10.0'
 GUIDANCE="""A failed qualification has no boot credit. A qualification_failure refers to a saved job. Repeated references to the same receipt are one observation. A guest capture failure cannot be fixed by editing a Rust helper. Do not re-debate it without new evidence. Continue the next independent implementation step if supported. The owner requests research followed by an implementation in the SAME turn.
 Answer the previous question briefly using actual excerpts. Historical linked equivalence stays open without the exact old image. Prioritize fresh work on the diagnostic branch, independent of the old link investigation. Never spend another turn subdividing an old question. The overlap flag is advisory. Check the actual targets and flag false matches. Treat previous_review and cycle.failure as historical context only. Inspect the current pilot independently before proposing work. Only maintainers can change the pilot recipe, build flags, signatures, exports, BBP or parity candidate.rs. A blocked baseline cannot be fixed by an agent edit. If the staged inputs have changed, compare them against the previous stop before proposing the next recipe.
 Return action, helper and body along with all other required fields. Read cycle.next, current tests and source files prefixed P. Use a source quote from a P file to justify the selected change. Pick a real eligible case (BUILDER, OBJCHECK, IMAGES or another relevant open case). Cite the concrete evidence and explain why the implementation addresses it. Do not claim that a proposed change ran. A separate controller applies and verifies it after your research, inside an isolated build.
-Choose action equal to cycle.next when supported. native means replace the old cp rule with the staged Rust-enabled Kbuild and build three matched arms. crc16 then crc7_be add the displayed implementations one at a time. Each recipe runs C comparisons, native compilation and link checks. Use edit only if cycle.editable_helpers lists the helper. Before a verified native build this list is empty. Only corrected math bodies or integrated CRC step bodies can be edited. The isqrt method is not available. Copy from corrected.rs for math or from the integrated CRC step. Return only the changed Rust body inside the existing function, up to 3000 characters. No comments (// or /* */), signature, enclosing braces or Markdown. Keep explanations in analysis. Use local integers, let, if and allowlisted integer methods. Loops are limited to one for over 0..N with literal N up to 128, or int_pow while exp != 0 ending with the exact statement `exp >>= 1;` and no other mutation of exp. No imports, macros, attributes, unsafe, new functions or external calls. For every non-edit action use empty strings for helper and body. Preserve INT_MIN parity=2 and corrected=11. For a completed pilot with no further justified change select finish and REPORTED, check the last build independently, then stop. For unresolved prerequisites or missing evidence choose hold and BLOCKED or FAILED. Never invent edits to fill a budget. The question must advance the work, not rephrase a previous question. No approval or promotion."""
+Choose action equal to cycle.next when supported. native means replace the old cp rule with the staged Rust-enabled Kbuild and build three matched arms. crc16 then crc7_be add the displayed implementations one at a time. Each recipe runs C comparisons, native compilation and link checks. Use edit only if cycle.editable_helpers lists the helper. Before a verified native build this list is empty. Only corrected math bodies or integrated CRC step bodies can be edited. The isqrt method is not available. Copy from corrected.rs for math or from the integrated CRC step. Return only the changed Rust body inside the existing function, up to 3000 characters. No comments (// or /* */), signature, enclosing braces or Markdown. Keep explanations in analysis. Use local integers, let, if and allowlisted integer methods. Loops are limited to one for over 0..N with literal N up to 128, or int_pow while exp != 0 ending with the exact statement `exp >>= 1;` and no other mutation of exp. No imports, macros, attributes, unsafe, new functions or external calls. For every non-edit action use empty strings for helper and body. Preserve INT_MIN parity=2 and corrected=11. For cycle.assignment on a completed pilot inspect the named target and question, cite cycle/check.json and select finish and REPORTED for that item only. The controller independently verifies the result. For unresolved prerequisites or missing evidence choose hold and BLOCKED or FAILED. Never invent edits to fill a budget. The question must advance the work, not rephrase a previous question. No approval or promotion."""
 
 def directory(tag):
     need(re.fullmatch(r'(?:claude|codex)-[a-f0-9]{10}-[a-f0-9]{10}',tag),'Unexpected run name')
@@ -162,6 +163,10 @@ def annotate(packet,rows,info):
     keys['forge_build.py']=verifier[start:end]
     if c:
         proof=verified_images(c,rows,for_packet=True)
+        if current['stage']==5 and not info.get('review_job'):
+            item=run_control.queue(c,rows,info.get('extra',False))[0]
+            packet['cycle'].update(assignment=item,editable_helpers=[])
+            keys['check.json']=json.dumps(run_control.inspect(directory(c['tag'])/'out',item),sort_keys=True,indent=2)
         keys['build-receipts.json']=proof
         packet['cycle']['selected_evidence']=dict(row=c['row'],sha256=digest(proof.encode()),
             compiler_versions=json.loads(proof)['compiler_versions'],
@@ -215,6 +220,9 @@ def check_proposal(v,packet,rows,cites):
         need(op in ('hold','finish'),'Diagnostic review cannot edit a helper or launch another build')
         if op=='finish':
             need(any(x['file']=='cycle/qualification-report.json' for x in cites),'Cite the actual qualification report')
+    if isinstance(cycle.get('assignment'),dict) and op!='hold':
+        need(op=='finish' and any(v['file']=='cycle/check.json' for v in cites),'Cite the assigned object check')
+        return
     if op!='edit':need(k==body=='','Unexpected edit payload')
     else:
         need(k in editable_helpers(cycle['build']),'Only an integrated helper can be changed after selecting a verified native build')
@@ -268,6 +276,11 @@ def implement(relay,folder,v,packet,rows,cites,payload):
         audit['brief_sha256']=packet['research_brief']['sha256']
     if packet['cycle'].get('qualification_failure',{}).get('review_requested'):
         audit.update(summary='Diagnostic review · qualification still held',status='reviewed' if op=='finish' else 'held')
+    elif op=='finish' and isinstance(packet['cycle'].get('assignment'),dict):
+        item=packet['cycle']['assignment']
+        need(item==run_control.queue(cur,rows,relay.d.get('extra',False))[0],'Audit target changed')
+        observed=run_control.inspect(directory(cur['tag'])/'out',item)
+        audit.update(summary=item['target']+' · '+item['check']+' verified',status='reviewed',check=item,observation=observed['observed'])
     elif op in ('hold','finish'):
         audit.update(summary='No change · '+('pilot reviewed, stop here' if op=='finish' else 'evidence held'),status='reviewed' if op=='finish' else 'held')
     else:
@@ -323,7 +336,7 @@ def publish(audit,rec,batch):
     need(audit['status']=='linked','Ineligible implementation')
     r=audit['result']
     value=dict(tag=rec['tag'],row=rec['seq'],ledger=rec['head'],receipt=rec['receipt'],batch=batch,
-               at=stamp(),promotion='HOLD',edits=audit['edits'],result=r)
+               at=rec['at'],promotion='HOLD',edits=audit['edits'],result=r)
     value['id']=kit.hashval(value)
     atomic(CURRENT,pack(value))
     return value
@@ -371,8 +384,10 @@ def qualification(relay,rows,expected,auto=False,request=None):
         need(not lab.pending and not lab.stop.is_set() and not unreal(),'Lab needs to be idle')
         need(selection(lab)==expected and head()==h,'Build or ledger changed. No job queued.')
         if auto:
-            need(c and c['batch']==relay.d['batch'] and relay.d['limit']==16 and not relay.finish.is_set() and not relay.cancel.is_set(),'Batch has changed')
-            need(relay.d['active'] and relay.d['changes']>0,'No new linked work')
+            need(not relay.finish.is_set() and not relay.cancel.is_set() and c==read_current(),'Stopped or changed selection')
+            run_control.verify_batch(relay.d,c,rows,series_id())
+            existing=auto_job(lab,relay.d)
+            if existing:return existing['id']
         else:
             need(request and request['ticket']==relay.ticket() and request['batch']==relay.d['batch'],'Qualification request expired')
             need(relay.quiet.is_set() and not relay.d['active'],'Wait for handoff to finish')
@@ -381,31 +396,50 @@ def qualification(relay,rows,expected,auto=False,request=None):
         slots=job_plan(rc)
         for slot in slots:admission(rc,slot)
         fresh=c is not None
-        id=secrets.token_hex(6)
+        id=digest(pack([series_id(),relay.d['batch'],'qualification']).encode())[:12] if auto else secrets.token_hex(6)
         job=dict(id=id,actor='owner',series=series_id(),kind='qualification',mode='kvm',target='corrected',created=stamp(),state='queued',
                  detail='Waiting for direct KVM',plan=slots,attempts=[],done=[],bundle=lab.bundle,head=h,
                  qualification=dict(build=expected,tag=c['tag'] if fresh else '',config=spec['config'],images=spec['images'],
                                     helpers=spec['linked'] if fresh else relay.original,automatic=auto,promotion='HOLD'))
+        if auto:job['auto_batch']=relay.d['batch']
+        job['turn_batch']=relay.d['batch']
         job['retry_policy']='per-slot-v1'
         requested=(request or {}).get('review_provider')
         if requested:
+            import turn_worker
+            client_models=turn_worker.freeze(request.get('models'))
             prior=last_qualification()
             need(prior.get('state')=='failed' and prior['build']==expected,'Selected failure changed')
-        if requested or (auto and relay.d['count']<relay.d['limit']):
-            job['review_request']=dict(provider=requested or relay.d['provider'],batch=relay.d['batch'],
+        if requested:
+            job['review_request']=dict(models=client_models,provider=requested or relay.d['provider'],batch=relay.d['batch'],
                                        count=relay.d['count'],manual=bool(requested))
         lab.book.event('owner','Qualification queued',('16-turn batch' if auto else 'Manual')+' · '+expected[:12]+' · HOLD',job,build=expected)
         return id
+def auto_job(lab,state):
+    book=lab.book
+    with book.lock:
+        job_id=digest(pack([series_id(),state['batch'],'qualification']).encode())[:12]
+        row=book.db.execute('SELECT data FROM jobs WHERE id=?',(job_id,)).fetchone()
+        if row:
+            j=json.loads(row[0])
+            need(j.get('auto_batch')==state['batch'] and j['series']==state['series']==series_id() and
+                 j['head']==state['head'] and j['qualification']['build']==state['verified'][-1]['build'],'Job binding mismatch')
+            return j
+
 def auto_eligible(state,c,stopped=False):
-    return bool(c and state.get('limit')==16 and not stopped and state.get('changes',0)>0 and state.get('batch')==c['batch']
-                and state.get('initial_build')!=c['id'] and state.get('last_outcome') in ('linked','reviewed'))
+    return run_control.eligible(state,c,series_id(),stopped)
+
 def end_batch(relay,rows):
     state=relay.d
+    if state['limit']!=16:return 'Saved. Qualification is available separately.'
     c=read_current()
-    if not auto_eligible(state,c,relay.finish.is_set() or relay.cancel.is_set()):
-        return 'Saved. Qualification skipped. No new eligible build.' if state['limit']==16 else 'Saved. Qualification is available separately.'
-    job=qualification(relay,rows,c['id'],True)
-    return 'Queued qualification '+job+' for build '+c['id'][:12]+'. Promotion held.'
+    existing=auto_job(relay.lab,state)
+    valid=dict(state,active=True) if existing else state
+    need(auto_eligible(valid,c,not existing and (relay.finish.is_set() or relay.cancel.is_set())),'No eligible verified selection at turn 16')
+    run_control.verify_batch(valid,c,rows,series_id())
+    job=existing['id'] if existing else qualification(relay,rows,c['id'],True)
+    relay.save(job_id=job)
+    return 'Qualification '+job+' for build '+c['id'][:12]+'. See job status. Promotion held.'
 def image_mount(job,slot,rec):
     # Direct guests only. Nested initramfs contains the legacy images and is never used here.
     spec=job['qualification']
@@ -524,9 +558,15 @@ def public(relay):
         c=read_current()
         q=last_qualification()
         match=q and q['build']==selection(relay.lab)
+        if c:
+            import turns
+            validate(c,turns.read_rows())
+        if relay.d.get('limit')==16 and relay.d.get('verified') is not None:
+            job=auto_job(relay.lab,relay.d) if relay.d['count']==16 else None
+            match=match and job and job['id']==q['job'] and job['state']=='complete'
         result=c['result'] if c else {}
         series=getattr(relay,'series',{})
-        return dict(version=FORMAT,release=RELEASE,reset_after=series.get('row',0),
+        return dict(**run_control.metrics(c),version=FORMAT,release=RELEASE,reset_after=series.get('row',0),
                     prior_recording=series.get('diagnosis',''),research_every_turn=research_every_turn(STORE/'KernelFoundryTesting'),selected=selection(relay.lab),base=relay.original,current=bool(c),row=c['row'] if c else 0,
                     images=(result or relay.lab.coverage)['images'],compiled=result.get('compiled',[]),linked=result.get('linked',[]),
                     config=(result or relay.lab.coverage)['config'],archives=(result or relay.lab.coverage)['archives'],
@@ -563,6 +603,6 @@ def progress(relay):
     s=public(relay)
     test=release_test()
     if test:s['release_test']=test
-    return {k:s[k] for k in ('version','release','release_test','selected','row','base','current','compiled','linked','booted','next','missing','promotion','error') if k in s}
+    return {k:s[k] for k in ('pilot','configured','version','release','release_test','selected','row','base','current','compiled','linked','booted','next','missing','promotion','error') if k in s}
 
 # Upgrade origin for exact rollback: Cycle 1.8.1
