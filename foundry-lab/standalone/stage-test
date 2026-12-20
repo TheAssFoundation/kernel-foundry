@@ -1,0 +1,18 @@
+#!/usr/bin/bash
+set -euo pipefail
+umask 077
+stage=$(mktemp -d /tmp/foundry-local.XXXXXXXX)
+trap 'rm -rf -- "$stage"' EXIT
+test "$(findmnt -T "$stage" -n -o FSTYPE)" = tmpfs
+state=.local/state/foundry-lab
+app=.local/share/foundry-lab
+mkdir -p "$stage/$state/turns" "$stage/Documents"
+python3 -B build.py "$stage/$app" "${1:-$HOME/$app}"
+for f in KernelFoundryTesting cycle logs paused latest.json image.json turns/status.json turns/claims; do
+ if [[ -e $HOME/$state/$f ]]; then cp -a "$HOME/$state/$f" "$stage/$state/$f";fi
+done
+python3 -B - "$HOME/$state/journal.sqlite" "$stage/$state/journal.sqlite" <<'PY'
+import sqlite3,sys
+with sqlite3.connect('file:'+sys.argv[1]+'?mode=ro',uri=True) as a,sqlite3.connect(sys.argv[2]) as b:a.backup(b)
+PY
+bwrap --die-with-parent --unshare-all --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib /lib64 --symlink usr/bin /bin --ro-bind /etc /etc --dev /dev --proc /proc --ro-bind /sys /sys --tmpfs /tmp --dir /run --bind "$stage" "$HOME" --ro-bind "$HOME/$state/turns/runs" "$HOME/$state/turns/runs" --ro-bind "$PWD/fixtures.py" /fixtures.py --ro-bind "$PWD/staged.py" /test.py --clearenv --setenv HOME "$HOME" --setenv PATH /usr/bin --chdir "$HOME/$app/src" -- /usr/bin/python3 -B /test.py

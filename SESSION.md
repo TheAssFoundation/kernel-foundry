@@ -157,3 +157,7 @@ see `README.md` for bootstrapping and fresh replay.
    Rebuilds must retain upstream test vectors, original evidence, failed
    results and explicit unsupported statuses. Full migration, native UI,
    OS/subsystem, hardware, security and long-run gates are pending.
+
+## 2026-12-20 · lab/standalone-cycle
+
+Cycle 1.9.0 overlay in foundry-lab/standalone, starting at the 1.8.2 before-staged +181 layout. Paused upgrade, rollback and upgrade retained tracker head and all eight preexisting job histories. The user proxy was retired after the real guest pass. System bridge remains separately administered. Model-free KVM job fa35dbfd5268 failed with interrupted rounds, d7217058bb46 passed 4/4 after a separately compiled shutdown drain. See standalone/README.md. Promotion HOLD. Remaining work includes clean install generators, system bridge retirement, broader fault injection and translation experiments.
