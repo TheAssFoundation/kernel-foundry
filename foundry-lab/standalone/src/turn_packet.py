@@ -285,6 +285,11 @@ def prepare_result(result,packet):
         stop=challenge.rfind('. ',0,340)
         if stop>=30 and not re.search(r'[\x00-\x08\x0b-\x1f\x7f]',challenge):
             extra.append('Full challenge: '+challenge);v['challenge']=challenge[:stop+1]
+    question=v.get('question')
+    if isinstance(question,str) and 340<len(question)<=680 and not re.search(r'[\x00-\x08\x0b-\x1f\x7f]',question):
+        end=re.search(r'\?(?=\s)',question)
+        if end and 14<=end.end()<=340:
+            extra.append('Full question: '+question);v['question']=question[:end.end()]
     sources=v.get('sources')
     if type(sources)==list and 1<len(sources)<=4:
         kept=[]

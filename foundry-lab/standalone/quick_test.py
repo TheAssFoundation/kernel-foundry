@@ -45,6 +45,15 @@ class Tests(unittest.TestCase):
         result=dict(case='TEST',state='REPORTED',analysis='a'*80,finding='A complete finding.',challenge='A complete first sentence for review. '+'x'*350,question='What comes after this?',action='finish',helper='',body='',sources=[dict(id='F1',quote=q) for q in ['short_line','long verified evidence here']])
         prepared=tp.prepare_result(result,packet)
         self.assertIn(result['challenge'],prepared['analysis'])
+        first='What changes here '+('x'*279)+'?'
+        long=first+' '+('y'*54)+'?'
+        self.assertEqual(len(long),354)
+        split=tp.prepare_result(result|dict(question=long),packet)
+        self.assertEqual(split['question'],first)
+        self.assertIn(long,split['analysis'])
+        tp.check_result(split,packet,'codex',[],{})
+        for invalid in ('x'*354,first+' '+('x'*400),first+' '+('x'*55)+'\x00'):
+            with self.assertRaises(ValueError):tp.check_result(tp.prepare_result(result|dict(question=invalid),packet),packet,'codex',[],{})
         _,cites=tp.check_result(prepared,packet,'codex',[],{})
         self.assertEqual([v['line'] for v in cites],[2])
         for q in ['short_line','forged_line','not present in any evidence']:
