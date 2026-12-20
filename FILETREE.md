@@ -145,3 +145,21 @@ foundry-lab/standalone/
   stage-test — Network-isolated controller rehearsal
   staged.py — Staged CLI and restart assertions
 ```
+
+### TRACTOR pilot
+
+```
+foundry-lab/research/tractor/
+  MIT-LICENSE — Massachusetts Institute of Technology corpus notice
+  ZSTD-LICENSE — Zstandard line routine notice
+  Pilot.md — Procedures, measurements and outstanding research
+  Scoring.md — Foundry 1.8 input and reduction rules
+  score.py — Independent per-vector verdict reducer
+  test_score.py — Denominator and invalid-input controls
+  direct.rs — Rust program and line pointer contracts
+  pilot-pins.json — Source and draft digests
+  pilot.py — Three routes and controlled wrong writes
+  sqrt_checks.py — Bounded native and WebAssembly comparison
+  linked.py — Rust-enabled source and final ELF checks
+  ktap.py — Isolated KUnit output gate and synthetic controls
+```

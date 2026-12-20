@@ -17,6 +17,7 @@ def boot(slot,tag,stop,progress,a,job):
     if mode=='slow':
         if stop.wait(8):raise runner.Interrupted()
         raise AssertionError('Pause missing')
+    if mode=='wrong' and a['step']==1:value=value.replace('value=3','value=2')
     if mode=='failure' and a['step']==1:value='malformed test fragment'
     lines=['[    0.001] Run /init as init process',f'FOUNDRY_TIMING calls=786432 digest={oracle["digest"]} ns=1 width={width}',
            'FOUNDRY: int_pow=65536 int_sqrt=65536 num_digits=65536 upstream_vectors=30 PASS',
