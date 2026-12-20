@@ -1,0 +1,26 @@
+#!/usr/bin/bash
+# Exercise one model-free qualification, restoring the owner's pause.
+set -euo pipefail
+umask 077
+lab=$HOME/.local/bin/foundry-lab
+dest=$(mktemp -d "$HOME/.local/state/foundry-live-XXXXXXXX")
+echo "$dest"
+cd "$dest"
+"$lab" doctor --json >before.json
+python3 -c 'import json;s=json.load(open("before.json"));assert s["running"]=="1.9.0" and s["phase"]=="paused" and not (s["worker"] or s["turn_active"] or s["queue"])'
+restore() {
+    "$lab" pause --json >pause.json || exit 4
+    "$lab" verify --json >after.json || exit 4
+    echo Paused-and-verified
+}
+trap restore EXIT
+"$lab" resume --json >open.json
+"$lab" qualify --json |tee receipt.json
+j=$(python3 -c 'import json;print(json.load(open("receipt.json"))["job_id"])')
+verdict=0
+"$lab" wait --job "$j" --timeout 180 --json >wait.json || verdict=$?
+echo verdict=$verdict
+head -c 230 wait.json; echo
+for v in evidence report;do "$lab" "$v" --job "$j" --json >"$v.json";done
+"$lab" verify --json >verify.json
+exit "$verdict"

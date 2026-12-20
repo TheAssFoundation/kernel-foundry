@@ -111,3 +111,55 @@ kernel-foundry/
     ├── checked-folds.*/       Logs and any receipts produced by a retained-input replay
     └── checkpoints/           Dated backup of the owner brief before checkpoint notes
 ```
+
+### Standalone Cycle 1.9.0
+
+```
+foundry-lab/standalone/
+  README.md — Migration, evidence and rollback procedure
+  assets/index.html — Local dashboard with Cycle and bundle versions
+  base.json — Pinned overlay inputs
+  build.py — Build a private application tree from the verified 1.8.2 before-staged +181 layout.
+  fixtures.py — Disposable test only. Exercise controller state transitions with synthetic serial records.
+  migrate.py — Paused application upgrade. Never restores data over a live ledger.
+  qualify-once — Single model-free run with pause restoration
+  src/boot_diagnostics.py — Bounded observations about guest serial output. No recovery or validation decisions.
+  src/bridge.py — Private controller operations. Calls share a drain lock. This process cannot resume the lab.
+  src/controller.py — Worker, gate and HTTP control loop
+  src/cycle.py — Qualification, series and build selection
+  src/fresh.py — Owner-initiated clean starts. The journal is the commit point, even after a crash.
+  src/guest_recovery.py — Keep failed checks in history, never as permanent work at the head of the queue.
+  src/host.py — Host policy and deterministic experiment plans.
+  src/journal.py — Append-only event and job history
+  src/kft738_exchange.py — Local Foundry Lab 1.0 adapter for the KFT-738 tracker. One isolated invocation per operation.
+  src/owner.py — The owner CLI and the private controller client.
+  src/packets.py — Local diagnostic material has no power to grant a qualification.
+  src/quiet_boot.py — Keep kernel startup, PID 1 and Euler serial output apart on every direct qualification boot.
+  src/reconcile.py — Finish an interrupted local selection. Never append, replay Exchange or run a client.
+  src/research_methods.py — Offline reading list. Each check is a Foundry proposal, never a verified observation.
+  src/runner.py — Podman guest execution and strict serial validation
+  src/standby.py — Local owner commands for one Foundry controller. No proxy or provider needed for manual qualification.
+  src/turn_packet.py — Deterministic evidence packets and checked model responses for KFT-738.
+  src/turn_worker.py — Isolated exchange and local client execution
+  src/turns.py — Provider and turn budget management
+  stage-test — Network-isolated controller rehearsal
+  staged.py — Staged CLI and restart assertions
+```
+
+### TRACTOR pilot
+
+```
+foundry-lab/research/tractor/
+  MIT-LICENSE — Massachusetts Institute of Technology corpus notice
+  ZSTD-LICENSE — Zstandard line routine notice
+  Pilot.md — Procedures, measurements and outstanding research
+  Scoring.md — Foundry 1.8 input and reduction rules
+  score.py — Independent per-vector verdict reducer
+  test_score.py — Denominator and invalid-input controls
+  direct.rs — Rust program and line pointer contracts
+  pilot-pins.json — Source and draft digests
+  pilot.py — Three routes and controlled wrong writes
+  sqrt_checks.py — Bounded native and WebAssembly comparison
+  linked.py — Rust-enabled source and final ELF checks
+  ktap.py — Isolated KUnit output gate and synthetic controls
+```
