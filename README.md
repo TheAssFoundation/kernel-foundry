@@ -196,3 +196,7 @@ Start with [the migration record](evidence/7.3.8/migration.json),
 [the survey](evidence/7.3.8/survey/summary.json). Larger local artifacts
 are described in [FILETREE.md](FILETREE.md). See [SESSION.md](SESSION.md)
 for the exact resume point.
+
+## GitHub metrics
+
+[![TheAssFoundation GitHub metrics](https://raw.githubusercontent.com/TheAssFoundation/ass-reconnect/refs/heads/metrics/metrics.svg)](https://github.com/TheAssFoundation)
