@@ -12,8 +12,8 @@ if '--help' in sys.argv:print('--ignore-user-config --output-last-message --ephe
 claude='--restricted' in sys.argv
 if '--model' in sys.argv:assert sys.argv[sys.argv.index('--model')+1]==('sonnet' if claude else 'test-codex')
 with open('/tmp/argv','a') as log:print(json.dumps(sys.argv[1:]),file=log)
-p=json.loads(sys.stdin.read().splitlines()[-1]);op=p['cycle']['next'];item=p['cycle'].get('assignment');uid=item['id'] if item else op
-file={'native':'Kbuild','crc16':'crc16.rs','crc7_be':'crc7_be.rs','finish':'check.json'}[op]
+p=json.loads(sys.stdin.read().splitlines()[-1]);op=p['cycle']['next'];item=p['cycle'].get('assignment') or p['cycle'].get('conversion');uid=item['id'] if item else op
+file={'native':'Kbuild','crc16':'crc16.rs','crc7_be':'crc7_be.rs','finish':'check.json','convert':'conversion.json'}[op]
 k,f=next((k,f) for k,f in p['files'].items() if f['file']=='cycle/'+file)
 q=next(l.strip() for l in f['excerpts'][0]['text'].splitlines() if (uid in l if item else 14<len(l.strip())<180))
 r=dict(case=next(iter(p['eligible_cases'])),action=op,helper='',body='',finding='Synthetic fixture validates '+uid,analysis='Synthetic isolated fixture for the controller. Only the controller checks these archived objects.',challenge='Check the archived object',question='What other evidence follows '+uid+'?',state='REPORTED',sources=[dict(id=k,quote=q)])
@@ -46,10 +46,47 @@ for _ in range(200):
     time.sleep(.05)
 assert lab.ready() and not lab.book.jobs(True)
 c=cycle.read_current();rows=turns.status_rows();cycle.verified_images(c,rows)
+if mode=='history':
+    import sweep,checks,checkpoints
+    with patch.object(sweep,'resources',lambda:dict(host.resources(),kvm=True)):
+        plan=sweep.inputs(lab)
+    print('Archived gaps',[(x['row'],x['reason'][:100]) for x in plan['issues']],flush=True)
+    assert not plan['issues'],plan['issues']
+    old=[b for b in plan['builds'].values() if 'historical' in b['proof']]
+    assert sorted(n for b in old for n in b['rows'])==[80,81,82]
+    # Corrupt only the test reader's view of row 80. Never modify retained files.
+    target=next(b for b in old if b['rows']==[80]);folder=cycle.directory(target['tag'])
+    audit=cycle.kit.read(folder/'receipt.json')['cycle'];v=audit['result']
+    twin=cycle.directory(target['proof']['historical']['reader_origin'])
+    twins={v['manifest']:(twin,cycle.kit.verify_build(twin/'out',v['stage']))}
+    for path in (folder/'pilot/recipe.sh',folder/'out/1/candidate/foundry_math.o'):
+        assert path.is_file()
+        def tamper(p):return '0'*64 if p==path else host.sha(p)
+        with patch.object(sweep,'sha',tamper),patch.object(cycle.kit,'sha',tamper):
+            try:sweep.historical(folder,audit,v,twins)
+            except ValueError as e:assert 'Historical' in str(e)
+            else:raise AssertionError('Accepted altered artifact')
+    print('Historical matches' ,[(b['rows'],b['proof']['historical']['compared']) for b in old])
+    builds=list(plan['builds'].values());assert plan['inventory'] and any(b['build']==lab.bundle for b in builds)
+    assert {len(b['helpers']) for b in builds if b['tag']}=={3,4,5,6,7}
+    assert len(plan['cases'])==58*len(builds)
+    for b in builds:
+        if not b['tag']:continue
+        assert set(b['proof']['originals'])==set(b['helpers'])==set(b['proof']['linked'])
+        for arm in ('candidate','corrected','reference'):
+            slot=dict(layer='kvm',arm=arm);a={};image=cycle.image_mount(dict(frozen=True,qualification=b),slot,a)
+            assert host.sha(image)==b['images'][arm]==a['kernel']
+    assert cycle.read_current()==c and not Path('/tmp/argv').exists()
+    d=dict(limit=0,count=0,verified=[],series=cycle.series_id(),batch='idle',head=rows[-1]['hash'],initial_build=c['id'],provider='codex',models={})
+    cp=checkpoints.freeze(d,c,turns.next_actor('codex',rows[-1]['actor'].lower()),True)
+    checkpoints.validate(dict(d,checkpoint=cp),c,rows)
+    assert not checkpoints.due(dict(d,initial_checked=True),True)
+    print('PASS replayed frozen inputs',len(builds),'sets',len(plan['cases']),'planned only. Empty idle selection bound once.')
+    sys.exit()
 items=control.queue(c,rows)
 for item in items:control.inspect(cycle.directory(c['tag'])/'out',item)
 print('PASS actual archived checks',len(items),flush=True)
-assert len(items)>=16
+# An exhausted live queue must not make the next regression impossible.
 if mode=='unit':
     import inventory,standby
     objects=[(o,o[:-1]+'c',[(k,(1,0))]) for k,o in inventory.PILOT.items()]
@@ -65,6 +102,20 @@ if mode=='unit':
         raise AssertionError('Expected refusal')
     refuse(lambda:inventory.credit(data,'stale',[]));refuse(lambda:inventory.join(objects,final[:-1]))
     for n in (0,3,4,5):assert control.metrics(dict(c,result=dict(c['result'],linked=control.HELPERS[:n])) if n else None)['pilot']['percent']==20*n
+    import expansion
+    pilot=dict(c,result=dict(c['result'],linked=list(control.HELPERS)))
+    ext=expansion.queue(pilot,rows);assert ext['eligible'][0]['target']=='lcm' and len(ext['blocked'])==1
+    extended=dict(c,result=dict(c['result'],linked=list(control.HELPERS)+['lcm']))
+    assert expansion.queue(extended,rows)['eligible'][0]['target']=='lcm_not_zero'
+    sixth=('/work/linux-7.3.8/lib/math/lcm.c','lib/math/lcm.o','lcm')
+    base=dict(key=fixture,targets=data['targets'],originals=data['originals'][:24564]+[sixth])
+    arm=dict(name='lcm',size=66,linked_sha256='a'*64)
+    proof=dict(key=fixture,name='lcm',original=sixth,arms=dict(candidate=arm,corrected=arm))
+    assert inventory.credit(base,fixture,control.HELPERS,[proof])['percent']=='0.02035416'
+    assert inventory.credit(base,fixture,[*control.HELPERS,'lcm','lcm','extra'],[proof,proof])['percent']=='0.02442499'
+    assert inventory.credit(base,fixture,[*control.HELPERS,'lcm'])['n']==5
+    refuse(lambda:inventory.credit(base,fixture,['lcm'],[dict(proof,key='stale')]))
+    print('PASS two staged originals, census identity and dropped replacement',flush=True)
     # Real ELF symbol join with a tiny synthetic archive and no kernel build.
     from subprocess import run
     root=Path('/tmp/inventory');root.mkdir()
@@ -95,7 +146,10 @@ if mode=='unit':
     assert standby.status(s)['remaining'] is None
     print('PASS aliases, duplicate locals, clones, stale identity, tiny fractions, pilot, client defaults, model argv and missing Claude');sys.exit()
 
-if mode=='fresh-control':
+# Lock legacy relay regressions to the pilot. A fake client must never trigger a real rebuild.
+if mode not in ('unit','converted','integrated','rollback'):cycle.expansion.queue=lambda *_:dict(eligible=[],blocked=[],exhausted=0)
+seed=(mode in ('converted','integrated','rollback') and c['result']['stage']>5) or (len(items)<16 and mode!='fresh-control')
+if mode=='fresh-control' or seed:
     import fresh,shutil
     from turn_packet import ledger_receipt
     archive={}
@@ -115,6 +169,114 @@ caps=cycle.resources
 cycle.resources=lambda:dict(caps(),kvm=True)
 prior=turns.read_claim(turns.head())
 args=dict(start='current',provider='codex',limit=16,head=turns.head(),retry=prior.get('tag',''),batch=r.d['batch'],models={'codex':'test-codex'})
+if seed:
+    # Replay the pilot through the controller in a fresh isolated series. Never rewind the ledger.
+    import runpy,threading,guest_recovery
+    with patch.object(cycle.expansion,"queue",return_value=dict(eligible=[],blocked=[],exhausted=0)):
+        r.command('turn_start',dict(args,limit=4,qualify=False))
+        assert r.quiet.wait(90) and r.d['count']==4 and r.d['phase']=='complete' and not lab.book.jobs(True),r.d['message']
+    c=cycle.read_current();assert c['result']['stage']==5
+    rows=turns.status_rows()
+    jid=cycle.qualification(r,rows,c['id'],False,dict(ticket=r.ticket(),batch=r.d['batch']))
+    j=lab.book.get(jid);boot=runpy.run_path('/fixtures.py')['boot'];Path('/tmp/mode').write_text('success')
+    for n,slot in enumerate(j['plan'],1):
+        rec=dict(tag=os.urandom(12).hex(),step=n,slot=slot);j['attempts'].append(rec)
+        result=boot(slot,rec['tag'],threading.Event(),None,rec,j);guest_recovery.accept_slot(j,rec,result)
+        lab.book.event('lab','Synthetic pilot','Private fixture',j);cycle.snapshot(lab,j)
+    assert j['state']=='complete' and len(j['summary']['helpers'])==5
+    assert j['summary']['coverage']['complete'],j['summary']['coverage']['gaps']
+    assert all(n<=cycle.FLOOR for rr in j['reconciliation']['archived_origins'].values() for n in rr)
+    assert all(n>cycle.FLOOR for rr in j['reconciliation']['origins'].values() for n in rr)
+    r.after_pass();args.update(batch=r.d['batch'],head=turns.head(),retry='')
+    assert len(Path('/tmp/argv').read_text().splitlines())==4
+    Path('/tmp/argv').rename('/tmp/pilot-argv')
+    items=control.queue(c,rows);assert len(items)==24
+    print('PASS seeded private pilot, four synthetic turns, four simulated slots',flush=True)
+if mode=='batches':
+    # The second plan must not inherit the manual policy of the first.
+    for options in [dict(batches=2,limit=2,qualify=False),dict(batches=3,limit=1,qualify=True)]:
+        r.command('turn_start',dict(args,**options))
+        assert r.quiet.wait(70) and r.d['phase']=='complete',r.d['message']
+        assert r.d['count']==options['limit']*options['batches']==len(r.d['verified'])
+        assert len(lab.book.jobs(True))==int(options['qualify'])
+        args.update(batch=r.d['batch'],head=turns.head(),retry='')
+    assert len(Path('/tmp/argv').read_text().splitlines())==7
+    queued=cycle.auto_job(lab,r.d);assert queued['state']=='queued' and queued['turn_batch']==r.d['batch']
+    assert len([e for e in lab.book.history(50) if e['label']=='Batch verified' and e.get('batch')==r.d['batch']])==2
+    assert turns.Relay(lab).public()['job_id']==queued['id']
+    print('PASS 2 × 2 manual, 3 × 1 automatic, seven calls, one job and restart');sys.exit()
+if mode=='boundary':
+    import threading
+    lab.caps['kvm']=True
+    commit=turns.reconcile.commit
+    def reserve(*a):
+        commit(*a)
+        if r.d['count']==1:
+            lab.caps['kvm']=True
+            s=lab.sweep.command('start',{});assert s['state']=='waiting'
+    turns.reconcile.commit=reserve
+    r.command('turn_start',dict(args,limit=2));assert r.quiet.wait(30)
+    assert r.d['phase']=='sweep_wait' and r.d['count']==1,r.d['message']
+    with patch.object(lab.sweep,'step',lambda:lab.sweep.update(state='incomplete',reason='Synthetic end')):
+        assert lab.sweep.tick()
+    for _ in range(250):
+        if not r.d['active']:break
+        time.sleep(.1)
+    assert r.d['count']==2 and r.d['phase']=='complete' and len(Path('/tmp/argv').read_text().splitlines())==2,r.d['message']
+    print('PASS sweep queued inside a turn, yielded once, resumed without overlap or extra calls');sys.exit()
+if mode in ('converted','integrated','rollback'):
+    import expansion,checks,inventory
+    # Exercise the installed admission, Exchange, restart and verification paths in an offline copy.
+    cycle.kit.preflight=lambda:None
+    def forbidden(*a):raise AssertionError('Unexpected compiler fallback')
+    cycle.kit.execute=forbidden
+    if mode in ('integrated','rollback'):
+        import runpy,checkpoints,guest_recovery,threading
+        boot=runpy.run_path('/fixtures.py')['boot'];Path('/tmp/mode').write_text('success')
+        r.command('turn_start',dict(args,limit=0));assert r.quiet.wait(160)
+        assert r.d['count']==16 and r.d['phase']==checkpoints.WAIT,r.d['message']
+        checkpoints.poll(r);j=cycle.auto_job(lab,r.d);assert j and len(j['qualification']['helpers'])==7,r.d['message']
+        if mode=='rollback':
+            assert r.d['good']['selection']['id']==c['id']
+            j.update(state='failed',detail='Synthetic failure. No guest credit.')
+            lab.book.event('lab','Synthetic failure','No live job',j);cycle.snapshot(lab,j)
+            checkpoints.poll(r)
+            for _ in range(1800):
+                if not r.d['active'] or r.d['count']>=33:break
+                time.sleep(.1)
+            print('Rollback state',r.d['count'],r.d['phase'],r.d['message'][:140],flush=True)
+            assert cycle.read_current()==c and r.d['count']>=33 and r.d['checkpoint_at']==32
+            assert r.d['rollbacks'][-1]['job']==j['id'] and lab.book.get(j['id'])['state']=='failed'
+            assert not lab.book.jobs(True) and not expansion.queue(c,turns.read_rows())['eligible']
+            r.command('turn_stop',dict(batch=r.d['batch']));assert r.quiet.wait(25)
+            print('PASS simulated failed checkpoint, verified prior image restored, candidate excluded, independent work past 32 without another submission');sys.exit()
+        for n,slot in enumerate(j['plan'],1):
+            tag=os.urandom(12).hex();rec=dict(tag=tag,step=n,slot=slot);j['attempts'].append(rec)
+            result=boot(slot,tag,threading.Event(),None,rec,j);guest_recovery.accept_slot(j,rec,result)
+            lab.book.event('lab','Synthetic recording','Isolated protocol test',j);cycle.snapshot(lab,j)
+        assert j['state']=='complete' and len(j['summary']['helpers'])==7
+        assert len(Path('/tmp/argv').read_text().splitlines())==16
+        r=lab.relay=turns.Relay(lab);checkpoints.poll(r);checkpoints.poll(r)
+        for _ in range(1600):
+            if r.d['phase']=='idle_work' or not r.d['active']:break
+            time.sleep(.1)
+        print(r.d['phase'],r.d['message'],r.d['count'],flush=True)
+        assert r.d['phase']=='idle_work' and r.d['count']==27 and r.d['checkpoint_at']==27
+        assert len(Path('/tmp/argv').read_text().splitlines())==27 and not lab.book.jobs(True)
+        assert len([x for x in lab.book.jobs() if x.get('auto_batch')==r.d['batch']])==1
+        r.command('turn_stop',dict(batch=r.d['batch']));assert r.quiet.wait(10)
+        print('PASS continuous through two retained conversions, synthetic four-slot completion, restart before resume, 27 unique turns and one checkpoint');sys.exit()
+    for stage in (6,7):
+        assert len(list((host.STORE/'cycle/retained').glob('*')))>stage-6
+        r.command('turn_start',dict(args,limit=1,batch=r.d['batch'],head=turns.head(),retry=turns.read_claim(turns.head()).get('tag','')))
+        assert r.quiet.wait(65);print(stage,r.d['count'],r.d['phase'],r.d['message'][:160],flush=True)
+        assert r.d['count']==1 and r.d['phase']=='complete' and not lab.book.jobs(True)
+        r=lab.relay=turns.Relay(lab);candidate=cycle.read_current();cycle.verified_images(candidate,turns.status_rows())
+        assert candidate['result']['stage']==stage
+        view=cycle.public(r);assert view['pilot']['n']==5 and view['configured']['n']==stage and not view['booted'],view.get('error')
+        assert len(checks.reconcile(candidate,cycle.published(candidate))['mappings'])==stage
+        print('PASS retained build verified after restart, new direct credit zero',stage,view['configured'],flush=True)
+    sys.exit()
 if mode=='models':
     worker.locate=lambda name:str(fake)
     for route,limit,models in [('alternate',2,dict(codex='test-codex',claude='sonnet')),('claude',1,dict(claude='')),('codex',1,dict(codex=''))]:
@@ -122,12 +284,15 @@ if mode=='models':
         assert r.quiet.wait(30) and r.d['count']==limit,r.d['message']
         assert all(v['reported']==('fixture-reported' if v['actor']=='claude' else 'unreported') for v in r.d['verified'])
     argv=[json.loads(line) for line in Path('/tmp/argv').read_text().splitlines()]
-    assert len(argv)==4 and [a[a.index('--model')+1] if '--model' in a else '' for a in argv]==['sonnet','test-codex','','']
+    assert len(argv)==4 and [a[a.index('--model')+1] if '--model' in a else '' for a in argv]==(['sonnet','test-codex'] if rows[-1]['actor'].lower()=='codex' else ['test-codex','sonnet'])+['','']
     print('PASS alternate, explicit Claude and Codex, omitted --model and provider-reported IDs');sys.exit()
 if mode=='dashboard':
     import owner
+    fixture_start=turns.stamp()
     def send_state():
-        data=lab.status();relay=r.public();data.update(events=[],recent=[],relay=relay)
+        data=lab.status();relay=r.public();events=[{k:e[k] for k in ('at','actor','label','text')} for e in data['events'] if e['label'] in ('Batch accepted','Batch verified','Qualification queued','Qualification complete') and e.get('at','')>=fixture_start]
+        data.update(events=events,recent=[],relay=relay)
+        data['resources']['kvm']=True  # synthetic guest fixture
         relay.update(history=[],catalog={'codex':['test-codex'],'claude':['sonnet']},message='Previous Claude attempt reached its allowance.' if not relay['active'] and not relay.get('verified') else relay['message'])
         if relay.get('qualified_job'):
             assert not relay['retry'] and not relay['claim'] and relay['count']==0 and relay['phase']=='off'
@@ -136,7 +301,7 @@ if mode=='dashboard':
     send_state()
     request=json.loads(input())
     assert request['op']=='turn_start'
-    values=request['args'];assert values['models']['codex']=='test-codex' and values['provider']=='codex' and values['limit']==16
+    values=request['args'];assert values['models']['codex']=='test-codex' and values['provider']=='codex' and values['limit']==8 and values['batches']==2 and values['qualify'] is True
     assert values['head']==args['head'] and values['batch']==args['batch']
     assert values['retry']==args['retry']
     print('Browser retry ID matches controller',bool(values['retry']),flush=True)
@@ -145,32 +310,61 @@ if mode=='dashboard':
     while not r.quiet.wait(.15):
         if r.d['count']!=prev:prev=r.d['count'];send_state()
     send_state()
+elif mode=='checkpoint':
+    import checkpoints as cp
+    before=cycle.last_qualification
+    with patch.object(cp,'covered',return_value=False):
+        r.command('turn_start',dict(args,limit=0));assert r.quiet.wait(100)
+    assert r.d['phase']==cp.WAIT and r.d['count']==16 and not lab.book.jobs(True),r.d['message']
+    assert len(Path('/tmp/argv').read_text().splitlines())==16
+    r=lab.relay=turns.Relay(lab);cp.poll(r)
+    assert len(lab.book.jobs(True))==1,r.d['message']
+    job=cycle.auto_job(lab,r.d);assert job['checkpoint']==r.d['checkpoint']
+    r=lab.relay=turns.Relay(lab);assert cycle.auto_job(lab,r.d)==job
+    job.update(state='failed',detail='Simulated failure');lab.book.event('lab','Failure fixture','No boots',job)
+    cp.poll(r);assert r.d['phase']=='held' and not lab.book.jobs(True),r.d['message']
+    assert len(Path('/tmp/argv').read_text().splitlines())==16
+    print('PASS durable yield, restart before admission, lost reply, one job, failure held without a provider call')
+    d=dict(limit=0,verified=[],initial_build='seed',batch='simulated',series='offline',provider='alternate',models={'codex':'test-codex','claude':'sonnet'},checkpoint_at=0,active=True)
+    image=dict(c,id='seed',batch='simulated');jobs=[];q={}
+    for n in range(1,52):
+        prev=image['id'];changed=n in (16,48,51)
+        if changed:image=dict(image,id=str(n))
+        d.update(head=str(n),count=n);d['verified'].append(dict(head=str(n),id=str(n),status='linked' if changed else 'reviewed',previous=prev,build=image['id']))
+        if cp.due(d,n==51):
+            d['checkpoint']=cp.freeze(d,image,'codex' if n%2 else 'claude',n==51)
+            assert control.eligible(d,image,'offline') and not control.eligible(d,image,'offline',True)
+            if not cp.covered(q,image):
+                jobs.append(n);q=dict(build=image['id'],state='complete',coverage=dict(direct=image['result']['linked'],errors=[],untested=[]))
+            d['checkpoint_at']=n
+            assert not cp.due(d,True)
+    assert jobs==[16,48,51];print('PASS simulated 51-turn cadence, due',jobs,'unchanged 32 skipped');sys.exit()
 elif mode=='continuous':
     r.command('turn_start',dict(args,limit=0))
     for _ in range(1200):
         if not r.d['active'] or r.d['phase']=='idle_work':break
         time.sleep(.1)
     print(r.d['count'],r.d['phase'],r.d['message'][:145],flush=True)
-    assert r.d['count']==20 and r.d['phase']=='idle_work'
-    time.sleep(2);assert r.d['count']==20 and not lab.book.jobs(True)
+    assert r.d['count']==len(items) and r.d['phase']=='idle_work'
+    time.sleep(2);assert r.d['count']==len(items) and not lab.book.jobs(True)
     r.command('turn_extend',dict(head=turns.head(),batch=r.d['batch']))
     for _ in range(250):
-        if r.d['count']==25 and r.d['phase']=='idle_work':break
+        if r.d['count']==len(items)+5 and r.d['phase']=='idle_work':break
         time.sleep(.1)
-    assert r.d['count']==25 and not lab.book.jobs(True),r.d['message']
+    assert r.d['count']==len(items)+5 and not lab.book.jobs(True),r.d['message']
     print('PASS owner wake, five distinct parity dependency checks',flush=True)
     r.command('turn_stop',dict(batch=r.d['batch']));assert r.quiet.wait(4) and r.d['phase']=='stopped'
-    print('PASS idle at 20 and stop after 25 unique turns');sys.exit()
+    print('PASS idle and stop after all unique turns');sys.exit()
 if mode=='bounds':
     for n in (1,2,4,8,16):
         r.command('turn_start',dict(args,limit=n,retry=turns.read_claim(turns.head()).get('tag',''),head=turns.head(),batch=r.d['batch']))
         assert r.quiet.wait(60);print(n,r.d['count'],r.d['phase'],r.d['message'][:120],flush=True)
-        assert r.d['count']==min(n,5) if n==16 else r.d['count']==n
+        assert r.d['count']==min(n,len(items)-15) if n==16 else r.d['count']==n
         assert not lab.book.jobs(True)
     assert r.d['phase']=='incomplete'
     owner_batch=r.d['batch'];r.command('turn_resume',dict(batch=owner_batch,head=turns.head()))
-    assert r.quiet.wait(30) and r.d['batch']==owner_batch and r.d['count']==10 and not lab.book.jobs(True),r.d['message']
-    print('PASS incomplete resumed 5 to 10 without qualification');sys.exit()
+    assert r.quiet.wait(30) and r.d['batch']==owner_batch and r.d['count']==len(items)-15+5 and not lab.book.jobs(True),r.d['message']
+    print('PASS incomplete resumed with five additional checks without qualification');sys.exit()
 if mode=='lost':
     original_exchange=worker.exchange
     def lost(name='status',**kw):
@@ -203,13 +397,24 @@ assert r.d['count']==16 and len(lab.book.jobs(True))==1
 job=cycle.auto_job(lab,r.d);assert job['state']=='queued' and not job['done']
 assert cycle.end_batch(r,turns.read_rows()) and len(lab.book.jobs(True))==1
 c=cycle.read_current()
-assert len(control.queue(c,turns.read_rows()))==len(items)-(13 if mode=='fresh-control' else 16)
+assert len(control.queue(c,turns.read_rows()))==(len(control.QUESTIONS)*5-13 if mode=='fresh-control' else len(items)-16)
 print('PASS 16 verified Codex receipts, one synthetic submission, idempotent acknowledgement, no boots')
 
 assert r.public()['job_id']==job['id']
 restart=turns.Relay(lab)
 assert restart.public()['job_id']==job['id'] and len(lab.book.jobs(True))==1
 assert all(v['requested']=='test-codex' and v['reported']=='unreported' for v in r.d['verified'])
+if mode=='dashboard':
+    import runpy
+    Path('/tmp/mode').write_text('success')
+    controller.runner.execute=runpy.run_path('/fixtures.py')['boot']
+    controller.background(lambda:controller.Lab.worker(lab))
+    for _ in range(250):
+        if r.d.get('qualified_job')==job['id']:break
+        time.sleep(.1)
+    assert r.d.get('qualified_job')==job['id'] and lab.book.history(1)[0]['label']=='Qualification complete'
+    assert len(lab.book.get(job['id'])['done'])==4 and len(Path('/tmp/argv').read_text().splitlines())==16
+    send_state();print('PASS automatic qualification through worker, four synthetic slots, no extra provider call');sys.exit()
 job.update(state='failed',detail='Synthetic fixture only');lab.book.event('lab','Fixture failure','Private simulation only',job)
 assert restart.public()['job_state']=='failed' and not restart.public()['cycle']['booted']
 assert cycle.end_batch(restart,turns.read_rows()) and len([j for j in lab.book.jobs() if j.get('auto_batch')==r.d['batch']])==1

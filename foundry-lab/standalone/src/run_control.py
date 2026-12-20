@@ -5,6 +5,7 @@ from turn_packet import need, pack, digest, ledger_receipt
 
 HELPERS=('int_pow','int_sqrt','num_digits','crc16','crc7_be')
 QUESTIONS={
+ 'executable':'Does the ELF executable segment contain the verified linked function bytes at the recorded address?',
  'readers':'Do the independent Rust and Python object readers agree on the corrected function?',
  'dependencies':'Are all corrected relocations in the function and limited to the return thunk?',
  'repeat':'Does the second corrected link reproduce the address, size and linked code?',
@@ -41,6 +42,9 @@ def inspect(root,item):
         need(sha(p)==doc['object_sha256'] and name in doc['exports'],'Object or export mismatch')
         fn,=[v for v in doc['functions'] if v['name']==name]
         return fn
+    if kind=='executable':
+        from checks import linked_body
+        return dict(**item,observed=linked_body(root,name))
     first=read(1,'objcheck')
     if kind in ('readers','parity'):need(first==read(1,'audit'),'Readers disagree')
     if kind in ('repeat','parity'):need(first==read(2,'objcheck'),'Non-reproducible function')
@@ -49,23 +53,40 @@ def inspect(root,item):
                  re.fullmatch('__x86_return_thunk-0x0*4',sym) for off,typ,sym in first['relocations']),'Review relocation dependencies')
     return dict(**item,observed=first)
 
+def plan(args):
+    size=args['limit']; repeats=args.get('batches',1); qualify=args.get('qualify',size==16)
+    need(type(size)==int and size in (0,1,2,4,8,16),'Unexpected turn budget')
+    need(type(repeats)==int and 1<=repeats<=16 and type(qualify)==bool,'Invalid batch options')
+    need(size or (repeats==1 and not qualify),'Continuous mode already has checkpoints')
+    return dict(batch_size=size,batches=repeats,qualify=qualify,limit=size*repeats)
+
+def automatic(d):
+    n=d.get('limit');size=d.get('batch_size',n);repeats=d.get('batches',1)
+    return (type(n)==int and type(size)==int and size in (1,2,4,8,16) and type(repeats)==int
+            and 1<=repeats<=16 and n==size*repeats and d.get('qualify',n==16) is True)
+
 def eligible(state,c,series,stopped=False):
     history=state.get('verified',[])
-    if not (c and not stopped and state.get('active') and state.get('limit')==state.get('count')==len(history)==16
-            and state.get('series')==series and state.get('batch') and c['result']['stage']==5):return False
+    if not (c and not stopped and state.get('active') and state.get('count')==len(history)>0 and ((automatic(state) and state['limit']==len(history)) or (state.get('limit')==0 and (state.get('checkpoint') or {}).get('end')==len(history)))
+            and state.get('series')==series and state.get('batch') and c['result']['stage']>=5):return False
     selected=state['initial_build']; seen=set()
     if state['head']!=history[-1]['head']:return False
-    for v in history:
+    rollbacks={q['at']:q for q in state.get('rollbacks',[])}
+    for i,v in enumerate(history):
+        if i in rollbacks:
+            q=rollbacks[i]
+            if q['batch']!=state['batch'] or q['series']!=series or q['failed']!=selected or q['head']!=history[i-1]['head']:return False
+            selected=q['base']
         if v['previous']!=selected or v['id'] in seen or v['status'] not in ('linked','reviewed'):return False
         if v['status']=='linked':selected=v['build']
         elif selected!=v['build']:return False
         seen.add(v['id'])
-    return selected==c['id'] and (selected==state['initial_build'] or c['batch']==state['batch']) and len({v['head'] for v in history})==16
+    return selected==c['id'] and (selected==state['initial_build'] or c['batch']==state['batch']) and len({v['head'] for v in history})==len(history)
 
 def verify_batch(state,c,rows,series):
     need(eligible(state,c,series),'Incomplete, stale or duplicate batch')
     history=state['verified']
-    for row,v in zip(rows[-16:],history,strict=True):
+    for row,v in zip(rows[-len(history):],history,strict=True):
         need(row['hash']==v['head'] and row['state']=='REPORTED','Ledger changed during batch')
         doc=ledger_receipt(STORE/'KernelFoundryTesting',row)
         need(doc and doc['run']['id']==v['tag'] and doc['run']['batch']==state['batch'] and doc['run']['series']==series and
@@ -84,4 +105,4 @@ def verify_batch(state,c,rows,series):
 
 def metrics(c):
     linked=set(c['result']['linked'] if c else ()) & set(HELPERS)
-    return dict(pilot=dict(n=len(linked),d=5,percent=20*len(linked)),configured=inventory.summary(c,linked))
+    return dict(pilot=dict(n=len(linked),d=5,percent=20*len(linked)),configured=inventory.summary(c,set(c['result']['linked']) if c else set()))

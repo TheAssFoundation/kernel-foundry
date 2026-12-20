@@ -31,6 +31,8 @@ class Lab:
         self.coverage=json.loads((BASE/'proof/coverage.json').read_text())
         self.bundle=(BASE/'proof/runtime.sha256').read_text().strip()
         self.ledger_ok=False;self.pending=set()
+        import sweep
+        self.sweep=sweep.Sweep(self)
         self.relay=Relay(self)
         self.relay.after_pass()
         if (STORE/'latest.json').exists():self.saved=json.loads((STORE/'latest.json').read_text())['at']
@@ -101,7 +103,7 @@ class Lab:
             self.ledger_ok=True
     def status(self):
         with self.lock:
-            return dict(phase=self.phase,pause_cause=self.pause_cause,message=self.message,stage=self.stage,since=self.since,saved=self.saved,
+            return dict(sweep=self.sweep.state,phase=self.phase,pause_cause=self.pause_cause,message=self.message,stage=self.stage,since=self.since,saved=self.saved,
                         now=now(),error=self.error,worker=self.busy,engine=self.engine,resources=self.caps,
                         ready=self.ready(),running_cycle=cycle.RELEASE,running_digest=self.running_digest,series=cycle.series_id(),guard=GUARD.exists(),heartbeat=self.heartbeat,coverage=self.coverage,
                         queue=[queue_item(j) for j in self.book.jobs(True)],recent=[compact(j) for j in self.book.jobs()],
@@ -112,7 +114,7 @@ class Lab:
             # This flag also survives logout or a controller crash.
             if self.phase=='attention' and self.pause_cause=='unreal':reason='Unreal detected'
             self.pause_cause=cycle.pause_type(reason)
-            self.stop.set();self.relay.interrupt(reason);atomic(GUARD,reason)
+            self.sweep.stop.set();self.stop.set();self.relay.interrupt(reason);atomic(GUARD,reason)
             self.update('draining',1,'New calls blocked')
             self.book.event('lab','Pause requested',reason)
             background(self.drain,reason)
@@ -159,7 +161,7 @@ class Lab:
             atomic(GUARD,reason);self.stop.set()
             self.update('paused',5,reason,refuse(e));self.book.event('lab','Resume failed',refuse(e))
     def submit(self,actor,kind,mode,target):
-        demand(self.relay.quiet.is_set(),'Finish the current handoff before queuing a manual test.')
+        demand(not self.sweep.active() and self.relay.quiet.is_set(),'Finish the current handoff before queuing a manual test.')
         demand(actor in ACTORS,'Invalid actor')
         demand(self.phase=='open' and not self.stop.is_set() and not GUARD.exists(),'Lab paused')
         demand(now()-self.heartbeat<=6,'Monitor delayed')
@@ -218,6 +220,9 @@ class Lab:
     def worker(self):
         while True:
             time.sleep(.3)
+            if self.sweep.tick():continue
+            import checkpoints
+            if self.ledger_ok and not self.book.jobs(True):checkpoints.poll(self.relay)
             with self.lock:
                 if self.phase!='open' or self.stop.is_set() or GUARD.exists():continue
                 if not self.ledger_ok or not self.relay.quiet.is_set():continue
@@ -337,6 +342,8 @@ class HTTP(http.server.BaseHTTPRequestHandler):
                 demand(self.headers.get('Content-Type')=='application/json','Invalid request')
                 n=int(self.headers.get('Content-Length',0));demand(0<n<8192,'Request too long')
                 req=json.loads(self.rfile.read(n))
+                if req['op']=='sweep_report':return self.reply(200,lab.sweep.report(req['args']['id']))
+                if req['op']=='sweep':return self.reply(200,lab.sweep.command(req['args']['action'],req['args']))
                 if req['op']=='evidence':v=lab.book.evidence(**req['args'])
                 elif req['op'].startswith('turn_'):
                     result=lab.relay.command(req['op'],req.get('args',{}))

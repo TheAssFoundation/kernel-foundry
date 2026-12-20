@@ -66,11 +66,17 @@ def freeze(tree,result):
     else:atomic(dest,body)
     return dest
 
-def credit(data,key,linked):
+def credit(data,key,linked,mappings=()):
     need(data['key']==key and set(data['targets'])==set(PILOT),'Incompatible reference inventory')
     originals={tuple(v) for v in data['originals']}
     need(len(originals)==len(data['originals']) and all(tuple(v) in originals and v[1]==PILOT[k] for k,v in data['targets'].items()),'Invalid inventory')
-    n=len({tuple(data['targets'][k]) for k in linked if k in PILOT});d=len(originals)
+    verified={tuple(data['targets'][k]) for k in linked if k in PILOT}
+    for row in mappings:
+        original=tuple(row['original'])
+        need(row['key']==key and original in originals and original[2]==row['name'] and
+             set(row['arms'])=={'candidate','corrected'} and all(x['name']==row['name'] and x['size']>0 and x['linked_sha256'] for x in row['arms'].values()),'Unverified mapping')
+        if row['name'] in linked:verified.add(original)
+    n=len(verified);d=len(originals)
     return dict(n=n,d=d,percent=format(100*n/d,'.7g'),reference=key['reference'])
 
 def summary(c,linked):
@@ -79,5 +85,10 @@ def summary(c,linked):
         key=identity(c['result']);p=cache(key)
         if not p.is_file():return dict(reason='Unavailable · matching Kbuild function inventory missing')
         need(p.resolve()==p and p.stat().st_size<64000000,'Invalid inventory path')
-        return credit(json.loads(p.read_text()),key,linked)
+        mappings=[]
+        if set(linked)-PILOT.keys():
+            import checks,cycle
+            proof=checks.reconcile(c,cycle.published(c))
+            need(not proof['gaps'],'Unbound extra mapping');mappings=proof['mappings']
+        return credit(json.loads(p.read_text()),key,linked,mappings)
     except (OSError,ValueError,KeyError,TypeError,IndexError):return dict(reason='Unavailable · incompatible reference inventory')

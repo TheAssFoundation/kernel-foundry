@@ -1,5 +1,7 @@
 # Rustoration Kernel Foundry
 
+**Foundry Lab · Standalone Cycle 1.11.3** · [Operator guide](foundry-lab/standalone/README.md)
+
 Research CLI for incremental Linux-to-Rust migration. It inventories a source
 tree, joins it to one configured Kbuild output, stages C2Rust drafts, constructs
 checked Rust implementations, and measures them against the original objects.

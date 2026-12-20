@@ -3,7 +3,7 @@ import sys,os,json,time,hashlib
 from pathlib import Path
 assert __file__=='/fixtures.py' and Path('/test.py').is_file() and not Path('/dev/kvm').exists()
 sys.path.insert(0,str(Path.cwd()))
-import controller,runner,cycle,turn_worker,host,boot_diagnostics,turns
+import sweep,controller,runner,cycle,turn_worker,host,boot_diagnostics,turns
 from unittest.mock import patch
 
 
@@ -24,9 +24,16 @@ def boot(slot,tag,stop,progress,a,job):
            f'KF BEGIN tag={tag} pid=1 release=7.3.8-kf-pair cpus={n} usable=99999999999',
            f'KF6_MACHIN value={pi}','KF6_MACHIN_DONE',f'KF6_BBP value={pi}',value,'KF6_EULER_DONE','KF CHILD /euler code=0 signal=0',
            'KF CRC16=65536 CRC7_BE=65536 CHECK=bb3d,ea PASS']
+    if 'lcm' in spec['helpers']:lines.insert(1,'KF LCM=2048 LCM_NOT_ZERO=2048 PASS')
     lines.extend(f'KF ROUND tag={tag} round={i+1} of={r} workers={n} mib={n*slot["mb"]} atomic={32768*n}' for i in range(r))
     lines.extend(['KF TAINT value=0',f'KF SUMMARY tag={tag} status=0 errors=0 warnings=0',f'KF RESTART tag={tag}','reboot: Restarting system'])
+    if 'clock' in job:
+        a['clock']=job['clock']
+        sweep.guest_clock.mount(job['clock_dir'],a['clock'])
+        lines.insert(0,'Command line: tsc_early_khz=4000000')
     serial='\n'.join(lines)+'\n';(host.STORE/'logs'/(tag+'.log')).write_text(serial)
+    a['sha256']=host.sha(host.STORE/'logs'/(tag+'.log'))
+    if job.get('frozen'):cycle.image_mount(job,slot,a)
     result=runner.validate(serial,slot,tag,None);proof=boot_diagnostics.inspect_serial(serial,tag,slot)
     host.demand(proof['kind']=='recorded' and proof['checksum']=='consistent','Invalid synthetic record')
     result.update(build=a['build'],image=a['kernel']);return result
@@ -34,12 +41,13 @@ def boot(slot,tag,stop,progress,a,job):
 
 def unavailable(*args,**kwargs):raise AssertionError('Model path was reached')
 
-original_reply=controller.HTTP.reply
-def diagnostics(self,code,v):
-    if code==400:print("Fixture refusal",str(v.get("error",""))[:130],file=sys.stderr)
-    return original_reply(self,code,v)
-controller.HTTP.reply=diagnostics
-original=host.resources
-def caps():return dict(original(),kvm=True)
-with patch.object(controller,'resources',caps),patch.object(cycle,'resources',caps),patch.object(runner,'execute',boot),patch.object(turn_worker,'agent_call',unavailable),patch.object(turn_worker,'locate',lambda actor:''):
-    controller.serve()
+if __name__=='__main__':
+    original_reply=controller.HTTP.reply
+    def diagnostics(self,code,v):
+        if code==400:print("Fixture refusal",str(v.get("error",""))[:130],file=sys.stderr)
+        return original_reply(self,code,v)
+    controller.HTTP.reply=diagnostics
+    original=host.resources
+    def caps():return dict(original(),kvm=True)
+    with patch.object(sweep.guest_clock,'frequency',return_value=4000000),patch.object(sweep,'resources',caps),patch.object(controller,'resources',caps),patch.object(cycle,'resources',caps),patch.object(runner,'execute',boot),patch.object(turn_worker,'agent_call',unavailable),patch.object(turn_worker,'locate',lambda actor:''):
+        controller.serve()

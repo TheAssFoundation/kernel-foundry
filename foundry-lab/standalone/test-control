@@ -14,7 +14,7 @@ if [[ ${2:-} == dashboard ]]; then
   printf 'Frames and video in %s\n' "$out"
   exit 0
 fi
-for mode in first-run unit models fresh-control run-control pause16 lost continuous bounds; do
+for mode in first-run unit batches models fresh-control run-control pause16 lost checkpoint boundary continuous bounds; do
   echo "Test $mode"
   bash stage-test "$base" "$mode"
 done

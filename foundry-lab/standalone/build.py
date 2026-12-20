@@ -19,12 +19,16 @@ def build(base,dest):
     if any(p.is_symlink() for p in dest.rglob('*')):raise ValueError('Unexpected symlink in build')
     for name in ['assets/index.html',*[str(p.relative_to(HERE)) for p in (HERE/'src').glob('*.py')]]:
         shutil.copy2(HERE/name,dest/name)
+    shutil.copy2(HERE/'map_inventory.py',dest/'src/linkmap.py')
     src=dest/'src';adapter=src/'kft738_exchange.py';worker=src/'turn_worker.py'
+    sys.path.insert(0,str(HERE/'src'))
+    import expansion
+    expansion.extend_verifier(src)
     pins={n:sha(src/n) for n in ['bridge.py','host.py','journal.py','owner.py']}
     text=adapter.read_text();adapter.write_text(text[:text.index('PIN=')]+'PIN='+repr(pins)+'\n'+text[text.index('ACTIONS='):])
     worker.write_text(re.sub(r"(?m)^PIN='[0-9a-f]{64}'$",f"PIN='{sha(adapter)}'",worker.read_text()))
     for file in src.glob('*.py'):compile(file.read_bytes(),str(file),'exec')
-    manifest={'version':'1.10.0','base':'1.8.2','files':{str(p.relative_to(dest)):sha(p) for p in sorted(dest.rglob('*')) if p.is_file()}}
+    manifest={'version':'1.11.3','base':'1.8.2','files':{str(p.relative_to(dest)):sha(p) for p in sorted(dest.rglob('*')) if p.is_file()}}
     (dest/'standalone.json').write_text(json.dumps(manifest,sort_keys=True,indent=2)+'\n')
     print('Staged',len(manifest['files']),'files',sha(dest/'standalone.json'))
 if __name__=='__main__':

@@ -237,7 +237,11 @@ dialog{color:inherit;background:#171c20;max-width:min(95vw,850px);border:1px sol
     <option value="alternate">Alternate</option><option value="codex">Codex (GPT)</option><option value="claude">Claude</option>
    </select></label>
    <label>Start from<select id="turnStart"><option value="current">Latest handoff</option><option value="next">Next ledger update</option></select></label>
-   <label>Turn limit<select id="turnLimit"><option value="1">1 turn</option><option value="2">2 turns</option><option value="4" selected>4 turns</option><option value="8">8 turns</option><option value="16">16 turns + auto qualify</option><option value="0">Until stopped</option></select></label>
+   <label>Turn limit<select id="turnLimit"><option value="1">1 turn</option><option value="2">2 turns</option><option value="4" selected>4 turns</option><option value="8">8 turns</option><option value="16">16 turns</option><option value="0">Until stopped · Auto-qualify every 16 turns</option></select></label>
+   <div id="batchOptions" style="grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap">
+    <label>Batches<select id="batchCount"><option value="1">1 ×</option><option value="2">2 ×</option><option value="3">3 ×</option><option value="4">4 ×</option><option value="5">5 ×</option><option value="6">6 ×</option><option value="7">7 ×</option><option value="8">8 ×</option><option value="9">9 ×</option><option value="10">10 ×</option><option value="11">11 ×</option><option value="12">12 ×</option><option value="13">13 ×</option><option value="14">14 ×</option><option value="15">15 ×</option><option value="16">16 ×</option></select></label>
+    <label>After final batch<select id="batchEnd"><option value="auto">Qualify once · no AI</option><option value="manual">Manual qualification</option></select></label>
+   </div>
    <div id="modelOptions"><label>Codex model<select id="codexModel"></select></label><label>Claude model<select id="claudeModel"></select></label></div>
   </div>
   <div id="turnRun" hidden>
@@ -267,15 +271,18 @@ dialog{color:inherit;background:#171c20;max-width:min(95vw,850px);border:1px sol
   <div><small>New builds</small><strong id="cycleChanges">0</strong></div>
   <div><small>Compiled</small><strong id="cycleCompiled">—</strong></div>
   <div><small>Linked</small><strong id="cycleLinked">—</strong></div>
-  <div><small>Boot checked</small><strong id="cycleBooted">—</strong></div>
+  <div><small>Direct checks</small><strong id="cycleBooted">—</strong></div>
  </div>
  <div class="cycleBar">
   <div class="cycleInfo">
    <div class="flex"><b id="cycleTarget">Diagnostic build</b><span id="cyclePin" class="mono"></span></div>
    <div id="cycleDetail" class="small"></div>
   </div>
+  <button id="sweepAll" disabled>Requalify everything</button>
   <button id="qualify" class="flex" disabled><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 1 18 4v5q0 6-8 10-8-4-8-10V4Z"/><path d="m6 10 3 3 5-6"/></svg>Run qualification · no AI</button>
  </div>
+ <div class="cycleBar"><span class="small" id="sweepStatus" role="status"></span>
+ <button class="link" id="sweepPause" hidden>Pause</button><button class="link" id="sweepCancel" hidden>Cancel</button><button class="link" id="sweepView" hidden>View evidence ↗</button></div>
  <div class="cycleBar"><span class="small" id="cycleOutcome" role="status"></span><button id="cycleInspect" class="link">Build details ↗</button></div>
  <div class="cycleBar" id="retryReview" hidden>
   <span class="small" id="reviewHint"></span>
@@ -418,6 +425,39 @@ const tabStatus=(()=>{
  };
 })();
 
+let sweepBusy=false;
+function renderSweep(s){
+ const w=s.sweep||{},pending=['waiting','queued','running','paused'].includes(w.state);
+ el('sweepAll').disabled=sweepBusy||pending||!s.ready||!s.resources.kvm;
+ show('sweepPause',pending);show('sweepCancel',pending);show('sweepView',!!w.id);
+ str('sweepPause',w.state==='paused'?'Resume':'Pause');
+ str('sweepStatus',w.id?`${w.state} · ${w.id} · ${w.finished}/${w.total} boots processed · ${w.failed} failed · ${w.reason}`:'Full local sweep · 58 KVM boots per eligible image set · No AI');
+ if(pending){for(const id of ['submit','qualify','qualifyReview','turnReset','continueRun'])el(id).disabled=true;
+  el('turnControl').disabled=!(s.relay?.active||s.relay?.phase==='checkpoint_wait');}
+}
+async function controlSweep(action){
+ if(sweepBusy)return;
+ const id=last.sweep?.id||'';sweepBusy=true;
+ try{await request('sweep',{action,id,previous:id})}catch(e){notice=e.message;noticeAt=Date.now()+12000;alertBox(notice)}finally{sweepBusy=false;refresh()}
+}
+el('sweepAll').onclick=()=>{if(confirm('Run 58 direct KVM boots per eligible image set, including memory stress and timing? No model calls.'))controlSweep('start')};
+el('sweepPause').onclick=()=>controlSweep(last.sweep.state==='paused'?'resume':'pause');
+el('sweepCancel').onclick=()=>controlSweep('cancel');
+el('sweepView').onclick=async()=>{
+ try{
+ const v=await request('sweep_report',{id:last.sweep.id}),rows=v.functions||[];
+ const direct=rows.filter(x=>x[3]==='direct').length;
+ const summaries=(v.builds||[]).map(b=>{
+   const diff=v.changes?.[b.build];
+   return '<p><b>'+esc(b.selected?'Selected':'Retained')+' · '+esc(b.build.slice(0,12))+'</b><br>'+esc(`Boots ${b.boots}/4 · Direct checks ${b.direct.length}/${b.linked.length} · Untested ${b.untested.length} · Failed slots ${b.failed_slots.length}`)+
+    (b.untested.length?'<br>Missing · '+esc(b.untested.join(', ')):'')+(diff?'<br>Newly checked · '+esc(diff.newly_checked.join(', ')||'none')+'<br>Lost coverage · '+esc(diff.missing_now.join(', ')||'none'):'')+'</p>';
+ }).join('');
+ drawer('Sweep · '+v.status.id,'<p>'+esc(v.status.state)+' · '+direct+' / '+rows.length+' configured functions directly checked · '+(rows.length-direct)+' untested</p>'+summaries+'<p class="small">'+esc((v.separate_gates||[]).join(' · '))+'</p><button id="exportSweep">Export JSON</button> <input type="search" id="searchChecks" placeholder="Find function, build or failure"><pre id="matches"></pre>');
+ const list=[...(v.plan.issues||[]).map(x=>'Ledger '+x.row+' · '+x.reason),...v.results.map(a=>[a.state,a.case.suite,a.case.slot.arm,a.tag,a.error||'',a.diagnosis?JSON.stringify(a.diagnosis.hits):''].join(' · ')),...rows.map(r=>r.join(' · '))];
+ const search=()=>str('matches',list.filter(x=>x.toLowerCase().includes(el('searchChecks').value.toLowerCase())).slice(0,200).join('\n'));
+ el('searchChecks').oninput=search;search();el('exportSweep').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(v)],{type:'application/json'}));a.download=v.status.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+ }catch(e){drawer('Sweep evidence unavailable',esc(e.message))}
+};
 function render(s){
  last=s;
  const phase=s.phase,waiting=phase==='draining'||phase==='opening',paused=phase==='paused',w=s.worker,r=s.resources,q=s.queue,err=q.find(j=>j.state==='blocked'),blocked=phase==='attention',ue=s.engine.length>0;
@@ -471,7 +511,7 @@ function render(s){
    str('resourceNote','No guest or container is running. The limits apply when you start a test.');
    put('queue','<p class="small">No work will start until you enable the lab and a test is submitted.</p>');
  }
- if(s.relay)renderTurns(s);else lockTurns('Waiting for the controller.');
+ if(s.relay)renderTurns(s);else lockTurns('Waiting for the controller.');renderSweep(s);
  tabStatus(s);
  str('version','Cycle '+s.running_cycle+' · Bundle '+s.bundle.slice(0,12)+' · Local only');
 }
@@ -590,7 +630,7 @@ function showCycle(s,on,alive,limit){
  review.disabled=b.disabled=true;
  show('retryReview',false);
  if(!v||v.error){str('cycleOutcome',v?.error||'Refresh the dashboard to load this controller.');el('turnControl').disabled=!on;return}
- const current=v.current, names=v.linked, pin=v.selected.slice(0,12);
+ const current=v.current, names=current?v.linked:v.base, pin=v.selected.slice(0,12);
  const q=v.qualification.build===v.selected?v.qualification:{}, inQ=s.queue.find(j=>j.kind==='qualification');
  const jobs=!!s.queue.length||s.worker;
  const needs=v.next!=='finish'&&v.missing.length>0;
@@ -598,10 +638,11 @@ function showCycle(s,on,alive,limit){
  str('cycleChanges',String(r.changes||0));
  str('cycleCompiled',current?String(v.compiled.length):'—');
  str('cycleLinked',current?String(names.length):'—');
- str('cycleBooted',v.booted.length?String(v.booted.length):'—');
+ str('cycleBooted',v.booted.length+'/'+(current?names:v.base).length);
  str('cycleTarget',current?'Native diagnostic · ledger #'+v.row:'Original diagnostic · '+v.base.length+' archive helpers');
  str('cyclePin',pin);
- str('cycleDetail','Four direct KVM boots compare C, parity and corrected Rust, then stress the corrected image. Promotion stays on hold.');
+ const gaps=names.filter(n=>!v.booted.includes(n));
+ str('cycleDetail',`Boots ${inQ?inQ.finished:(q.tests||0)}/4 · Direct checks ${v.booted.length}/${names.length} · Untested ${gaps.length}${gaps.length?' · '+gaps.join(', '):''} · Promotion held`);
  if(current){
    str('coverage',names.length+' Rust helpers verified in the selected linked image. '+(v.archives.C||0).toLocaleString('en-US')+' C inputs in this archive.');
    str('scope',names.join(', ')+'. Config '+v.config.slice(0,12)+'. The original bundle and its historical identity checks remain separate.');
@@ -617,7 +658,7 @@ function showCycle(s,on,alive,limit){
  }
  el('submit').disabled=el('submit').disabled||on||!!inQ;
  if(!on&&needs)el('turnControl').disabled=true;
- const step={native:'Native Kbuild',crc16:'Integrate crc16',crc7_be:'Integrate crc7_be',finish:'Check remaining pilot evidence'}[v.next];
+ const step={native:'Native Kbuild',crc16:'Integrate crc16',crc7_be:'Integrate crc7_be',convert:'Convert '+(v.candidates?.eligible[0]?.target||'next scalar'),finish:'Check remaining evidence'}[v.next];
  let outcome=inQ?'Qualification · '+inQ.state+' · '+inQ.finished+' of '+inQ.count+' boots':q.job?'Last qualification · '+q.state+' · '+q.tests+'/4 · '+q.build.slice(0,12):v.qualification.job?'The last qualification belongs to another build. See Build details.':v.reset_after?'Fresh series · no qualification recorded yet.':'No qualification recorded yet.';
  const issues=bootIssues(q), latest=issues.at(-1);
  if(!inQ&&q.state==='failed'){
@@ -641,8 +682,8 @@ function showCycle(s,on,alive,limit){
  str('cycleOutcome',needs?'Build needs '+v.missing.join(', ')+'. '+outcome:outcome);
  el('cycleOutcome').classList.toggle('hold',needs||!s.resources.kvm||(!inQ&&(q.state==='blocked'||q.state==='failed'))||inQ?.state==='blocked');
  if(!on&&s.phase==='open'&&r.phase==='off'&&alive)str('turnInfo','Next step · '+step);
- const sixteen=(on?r.limit:limit)===16;
- str('turnFoot',(sixteen?'16-turn batch · One qualification after 16 verified turns, including an unchanged eligible build. ':'Qualification runs separately. ')+(on?'Pause & save interrupts the active stage.':'Each turn sends selected evidence to one signed-in model.'));
+ const auto=on?(r.qualify??r.limit===16):batchOptions().qualify;
+ str('turnFoot',(!(on?r.limit:limit)?'Check outstanding work every 16 verified turns and at exhaustion. ':auto?'One qualification after all verified turns. A hold or incomplete run cannot qualify. ':'Qualification runs separately. ')+(on?'Pause & save interrupts the active stage.':'Each turn sends selected evidence to one signed-in model.'));
  if(r.brief_present)str('turnFoot',el('turnFoot').textContent+' RESEARCH.md detected. Eligible content is shared as context '+(r.cycle.research_every_turn?'on every turn.':'once per version per agent.'));
  if(r.brief_present&&r.brief_status)str('turnFoot',el('turnFoot').textContent+' '+r.brief_status);
  if(on&&s.phase==='open'){
@@ -705,10 +746,11 @@ el('cycleInspect').onclick=()=>{
  const r=last.relay,v=r.cycle;
  if(!v||v.error){drawer('Build details',esc(v?.error||'Unavailable'));return}
  const q=v.qualification;
- const x='<p class="small">Counters cover the current or most recent batch and the selected Linux 7.3.8 build. A dash means no credited evidence at that stage.</p>'+
+ const work=v.candidates;
+ const x=(work?'<p>Conversions · '+work.eligible.length+' eligible · '+work.blocked.length+' blocked · '+work.exhausted+' exhausted</p><p class="small">'+esc(work.blocked.map(a=>a.target+' · '+a.reason).join(' / '))+'</p>':'')+'<p class="small">Counters cover the current or most recent batch and the selected Linux 7.3.8 build. A dash means no credited evidence at that stage.</p>'+
  '<h3>'+esc(v.current?'Native candidate':'Original diagnostic archive')+'</h3><p>'+esc((v.current?v.linked:v.base).join(', '))+'</p>'+
  '<pre>'+esc('Build   '+v.selected+'\nConfig  '+v.config+'\n'+Object.entries(v.images).map(([a,h])=>a.padEnd(11)+h).join('\n'))+'</pre>'+
- '<p class="small">The 16-turn option is a ceiling. A new native build, an integrated helper or a verified change in executable code qualifies once after a clean batch. Reviews, duplicate findings, failures, a pause or an owner stop never trigger it.</p>'+
+ '<p class="small">Fixed runs can qualify once at the final verified turn, even unchanged. Selecting 16 defaults to automatic qualification. Continuous mode checks outstanding images every 16 verified turns and at exhaustion. Stops and pauses do not flush a partial window.</p>'+
  '<p class="small">Ordinary queue tests use the original bundle. Qualification uses the build shown above. The 168-hour endurance test and final review are separate.</p>'+
  describeQualification(q,v.selected)+
  '<p class="small">Build records are under ~/.local/state/foundry-lab/turns/runs. Every recorded turn includes a receipt in the shared ledger.</p>';
@@ -724,7 +766,12 @@ const turnName=a=>({codex:'Codex',claude:'Claude'})[a]||'';
 const turnAction={off:'Off',verifying:'Verifying',waiting:'Watching',matching:'Matching',preparing:'Preparing',running:'Research',building:'Implementing',checking:'Checking',saving:'Saving',verified:'Verified',handoff:'Passing',complete:'Complete',held:'On hold',stopped:'Stopped'};
 const chosenProvider=()=>el('turnProvider').value||'alternate';
 const providerName=(provider,next)=>turnName(provider)||turnName(next)||'the next provider';
-const turnInputs=['turnProvider','turnStart','turnLimit'];
+const turnInputs=['turnProvider','turnStart','turnLimit','batchCount','batchEnd'];
+const batchOptions=()=>({batches:Number(el('batchCount').value),qualify:el('batchEnd').value==='auto'});
+function batchLabel(size){
+ const {batches,qualify}=batchOptions();
+ return size?`${batches} × ${size} = ${batches*size} turns · ${qualify?'qualify once at end':'manual qualification'}`:'Until stopped';
+}
 function lockTurns(reason){
  for(const id of [...turnInputs,'turnControl','turnReset','seriesReset','resolve','qualify','qualifyReview'])el(id).disabled=true;
  str('resetReason',reason);
@@ -777,7 +824,8 @@ const chosenModels=()=>Object.fromEntries(agents.map(a=>[a,el(a+'Model').value])
 let initialized=false;
 function renderChoices(r){
  if(!initialized){
-   for(const [id,v] of [['turnProvider',r.provider],['turnLimit',r.limit]])el(id).value=localStorage.getItem('foundry.'+id)??String(v);
+   for(const [id,v] of [['turnProvider',r.provider],['turnLimit',r.batch_size||r.limit],['batchCount',1]])el(id).value=localStorage.getItem('foundry.'+id)??String(v);
+   el('batchEnd').value=el('turnLimit').value==='16'?'auto':'manual';
    for(const a of agents){
      const pick=el(a+'Model'), saved=localStorage.getItem('foundry.'+a)??r.models?.[a]??r.defaults?.[a]??'';
      pick.add(new Option('CLI default',''));
@@ -804,7 +852,7 @@ function renderChoices(r){
    el('agent'+turnName(a)).title=(a==='codex'?'codex exec --ephemeral --sandbox read-only':'claude -p --restricted --tools ""')+(v?' --model '+v:' (CLI default)')+' …';
  }
  const c=r.cycle||{},p=c.pilot,k=c.configured;
- str('accepted',(r.batch?(r.active?'Active · ':'Last batch · ')+(r.provider==='alternate'?'Alternate':turnName(r.provider))+' · '+(r.limit?r.count+'/'+r.limit+' verified':r.count+' verified · Until stopped'):r.qualified_job?(r.qualified_job===c.qualification?.job?'Qualification passed · 4/4 · ':'')+'Ready for a new batch':'No accepted batch')+(r.job_id?' · '+r.job_id+' · '+r.job_state:''));
+ str('accepted',(r.batch?(r.active?'Active · ':'Last batch · ')+(r.provider==='alternate'?'Alternate':turnName(r.provider))+' · '+(r.limit?(r.batches>1?'Batch '+Math.min(r.batches,Math.floor(r.count/r.batch_size)+1)+'/'+r.batches+' · ':'')+r.count+'/'+r.limit+' verified':r.count+' verified · Until stopped'):r.qualified_job?(r.qualified_job===c.qualification?.job?'Qualification passed · 4/4 · ':'')+'Ready for a new batch':'No accepted batch')+(r.job_id?' · '+r.job_id+' · '+r.job_state:''));
  str('workItem',r.active&&r.task?r.task:r.job_id?'Job '+r.job_id+' · '+r.job_state:r.phase==='held'||r.phase==='incomplete'?'Previous stop · '+r.message:'');
  str('kernelPercent','Configured kernel converted · '+(k?.reason|| (k?k.n+'/'+k.d+' · '+k.percent+'%':'Unavailable')));
  str('pilotPercent','Pilot linked · '+(p?p.n+'/5 · '+p.percent+'%':'Unavailable'));
@@ -828,9 +876,10 @@ function renderTurns(s){
  const retry=!wait&&r.retry&&!on;
  const locked=!!r.claim&&!r.retry&&!wait&&!on;
  const limit=Number(el('turnLimit').value);
+ el('batchOptions').style.display=limit?'flex':'none';
  const extend=r.active&&r.phase==='idle_work'&&!r.extra;
  const resume=!on&&['held','incomplete','stopped'].includes(r.phase)&&!r.claim&&!r.review_job&&!r.job_id&&(r.pending_result||(r.verified?.length&&r.head===r.live_head));
- show('continueRun',extend||resume);str('continueRun',extend?'Check parity dependencies':r.count===16&&r.limit===16?'Resume qualification':'Resume batch');
+ show('continueRun',extend||resume);str('continueRun',extend?'Check parity dependencies':r.count===r.limit&&(r.qualify??r.limit===16)?'Resume qualification':'Resume batch');
  el('continueRun').disabled=!alive||action;
  el('continueRun').onclick=()=>{if(confirm('Continue the saved batch using its original provider and models?'))send(extend?'turn_extend':'turn_resume',{batch:r.batch,head:r.head})};
  el('turnPane').dataset.mode=on?'on':held?'held':'off';
@@ -867,6 +916,7 @@ function renderTurns(s){
  el('turnHead').title=h;
  str('turnResults',lastResult?'Recent turns ('+r.history.length+') ↗':'Recent turns ↗');
  showCycle(s,on,alive,limit);
+ if(r.phase==='checkpoint_wait'){btn.disabled=false;btn.textContent='Stop handoff';str('turnInfo',r.message);el('turnReset').disabled=true}
  if(!on&&r.phase==='off'&&(wait||locked))str('turnInfo',details);
  if(!on&&missing.length&&r.resolution?.action==='retry')el('resolve').disabled=true;
  let route=single?turnName(provider)+' only · Fresh session each turn. No cross-provider review.':
@@ -876,28 +926,29 @@ function renderTurns(s){
  if(pendingRetry&&(on||!alive||r.batch!==pendingRetry.batch||r.live_head!==pendingRetry.head||!retry||r.last_tag!==pendingRetry.retry))clearRetry();
  if(!on&&alive&&!locked){
    const label=routeLabel(provider,chosenModels());
-   str('turnInfo','Next batch · '+label+' · '+(limit?limit+' turn'+(limit===1?'':'s'):'Until stopped'));
+   str('turnInfo','Next batch · '+label+' · '+batchLabel(limit));
    if(provider!=='codex')route+=' Claude aliases use --model. Account availability is unverified.';
  }
  str('turnRoute',route);
 }
 for(const id of turnInputs)el(id).onchange=()=>{
  clearRetry();feedback('');
- if(id!=='turnStart')localStorage.setItem('foundry.'+id,el(id).value);
+ if(id==='turnLimit')el('batchEnd').value=el(id).value==='16'?'auto':'manual';
+ if(['turnProvider','turnLimit'].includes(id))localStorage.setItem('foundry.'+id,el(id).value);
  if(last?.relay&&!el(id).disabled)renderTurns(last);
 };
 el('turnControl').onclick=()=>{
  const v=last?.relay;
  if(!v||action||el('turnControl').disabled)return;
- if(v.active)return send('turn_stop',{batch:v.batch});
+ if(v.active||v.phase==='checkpoint_wait')return send('turn_stop',{batch:v.batch});
  const limit=Number(el('turnLimit').value), start=el('turnStart').value, provider=chosenProvider();
  if(start==='current'&&v.preview?.state==='BLOCKED'&&v.cycle?.reset_after!==v.preview?.seq&&!v.preview?.legacy&&!confirm('The latest handoff is blocked. Have '+providerName(provider,v.preview.next)+' investigate the blocker?'))return;
  if(!limit&&!confirm('Continue until stopped or a check fails? Each turn can use your signed-in account allowance.'))return;
  const retry=start==='current'&&v.retry?v.last_tag:'';
- const req={models:chosenModels(),limit,start,provider,head:v.live_head,retry,batch:v.batch};
+ const req={models:chosenModels(),limit,...(limit?batchOptions():{}),start,provider,head:v.live_head,retry,batch:v.batch};
  if(retry){
    pendingRetry=req;feedback('');
-   str('retryText','This input was already attempted. Start a new call using '+routeLabel(provider,req.models)+' · '+(limit?limit+' turns':'Until stopped')+'?');
+   str('retryText','This input was already attempted. Start a new call using '+routeLabel(provider,req.models)+' · '+batchLabel(limit)+'?');
    show('retryPrompt',true);el('confirmRetry').focus();return;
  }
  send('turn_start',req);

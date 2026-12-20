@@ -120,6 +120,12 @@ def execute(slot,tag,stop,progress,rec,job=None):
     if job:
         import cycle
         path=cycle.image_mount(job,slot,rec)
+        if 'clock' in job:
+            import guest_clock
+            demand(job.get('frozen') and slot['layer']=='kvm','Clock requires frozen KVM case')
+            launcher=guest_clock.mount(job['clock_dir'],job['clock'])
+            pos=cmd.index(ident);cmd[pos:pos]=['-v',cycle.kit.cmdpath(launcher)+':/lab/start:ro,nodev,nosuid']
+            rec['clock']=job['clock']
         if path:
             pos=cmd.index(ident)
             cmd[pos:pos]=['-v',cycle.kit.cmdpath(path)+':/lab/'+slot['arm']+'.bzImage:ro,nodev,nosuid,noexec']
@@ -198,6 +204,7 @@ def execute(slot,tag,stop,progress,rec,job=None):
             proof=inspect_serial(serial,tag,slot)
             demand(proof['kind']=='recorded' and proof['value_digits']==217 and
                    proof['checksum']=='consistent','Euler frame or checksum incomplete')
+        if 'clock' in job:guest_clock.verify(job['clock'],serial)
         cycle.verify_slot(job,rec,slot,serial)
         answer.update(build=rec['build'],image=rec['kernel'])
     return answer

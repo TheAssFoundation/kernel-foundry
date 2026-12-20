@@ -65,19 +65,23 @@ def _selection(relay, rows, row, rec, folder, batch, recovered):
         need(sha(kit.checked(folder/'build.log'))==result['log'],'Build log changed')
         proof=kit.verify_build(folder/'out',stage)
         need(all(result.get(k)==v for k,v in proof.items()),'Rechecked build differs from the ledger')
+        if stage>5:
+            import expansion
+            need(out['action']=='convert' and stage in (6,7) and out['target']==expansion.TARGETS[stage-6] and
+                 expansion.census(folder/'out',result)==result['inventory'],'Invalid extended conversion')
         if 'receipts_sha256' in result:
             cycle.turn_evidence.summary(folder/'out',result)
         if not selected:
             oldstage=current['result']['stage'] if current else 0
-            expected={'native':3,'crc16':4,'crc7_be':5}.get(out['action'],oldstage)
-            need((out['action']==cycle.STEPS[oldstage] or (out['action']=='edit' and oldstage))
+            expected={'native':3,'crc16':4,'crc7_be':5,'convert':oldstage+1}.get(out['action'],oldstage)
+            need((out['action']==cycle.STEPS[oldstage] or (out['action']=='convert' and oldstage in (5,6) and out['conversion']==expansion.queue(current,rows[:row['seq']-1])['eligible'][0]) or (out['action']=='edit' and oldstage))
                  and stage==expected and result['compiled']==kit.HELPERS[:stage] and
                  sorted(result['linked'])==sorted(result['compiled']),'Unexpected stage or helper set')
             if current:
                 cycle.verified_images(current,rows)
                 old=current['result']
                 need(all(result[k]==old[k] for k in ('config','flags')) and
-                     result['images']['reference']==old['images']['reference'] and
+                     (result['images']['reference']==old['images']['reference'] or (stage==6 and result['probe']!=old['probe'])) and
                      result['images']['corrected']!=old['images']['corrected'] and
                      result['code']!=old['code'],'Reference or executable proof mismatch')
     with relay.lock:
@@ -219,6 +223,13 @@ def decisions(book,rows):
                  and d['action'] in ('retire','supersede'),'Owner disposition differs from ledger')
             skipped.add(row['hash'])
             if d['action']=='retire':retired=max(retired,row['seq'])
+        import checkpoints
+        for (raw,) in book.db.execute("SELECT body FROM events WHERE json_extract(body,'$.actor')='lab' AND json_extract(body,'$.label')=?",(checkpoints.LABEL,)):
+            v=json.loads(raw)['rollback']
+            if v['series']!=cycle.series_id():continue
+            job=book.get(v['job']);need(job['state']=='failed' and job['checkpoint']['build']==v['failed'] and job['head']==v['head'],'Quarantine mismatch')
+            need(set(v['links'])<={r['hash'] for r in rows},'Quarantine outside ledger')
+            skipped.update(v['links'])
     return skipped,retired
 
 def set_aside(relay,rows,issue):

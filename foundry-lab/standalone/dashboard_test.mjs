@@ -24,6 +24,32 @@ try{
    assert(await run(`el('kernelPercent').getBoundingClientRect().bottom<innerHeight && el('pilotPercent').textContent.includes('Pilot linked')`));await capture('overview');
    await run(`el('turnPane').scrollIntoView({block:'start'});window.choose=(id,v)=>{el(id).value=v;el(id).dispatchEvent(new Event('change'))};choose('turnProvider','alternate');choose('claudeModel','sonnet')`);assert.equal(await run(`chosenModels().claude`),'sonnet');await capture('alternate');
    await run(`choose('turnProvider','codex');choose('turnLimit','16');choose('codexModel','test-codex');el('agentCodex').focus({preventScroll:true})`);await capture('picker');
+   // Same dashboard actions with a deterministic offline transport. Never start a host guest.
+   const init=`window.snap.resources.kvm=true;window.confirm=()=>true;
+     window.transport=window.fetch;window.fetch=async(path,opts)=>{
+       const req=opts.body&&JSON.parse(opts.body);
+       if(req?.op==='sweep_report')return {ok:true,json:async()=>({status:snap.sweep,plan:{issues:[]},results:[],functions:[['lib/math/int_pow.c','int_pow.o','int_pow','direct'],['lib/example.c','example.o','fixture_uncovered','untested · needs targeted probe']]})};
+       if(req?.op==='sweep'){
+         window.motion=req.args.action;
+         snap.sweep={id:'fixture00001',total:58,finished:window.motion==='start'?0:4,failed:0,state:window.motion==='pause'?'paused':'running',reason:window.motion==='pause'?'Owner request':'Direct KVM · simulated'};
+       }
+       return transport(path,opts)};render(snap);el('turnPane').scrollIntoView({block:'start'})`;
+   await run(init);await capture('sweep-idle');
+   for(const [button,op] of [['sweepAll','start'],['sweepPause','pause'],['sweepPause','resume']]){
+     await run(`el('${button}').click()`);await delay(250);assert.equal(await run('window.motion'),op);await capture('sweep-'+op);
+     if(op==='pause'){
+       const saved=await run('snap.sweep');await call('Page.reload');await delay(600);
+       await run(`snap.sweep=${JSON.stringify(saved)};`+init);assert.equal(await run(`el('sweepPause').innerText`),'Resume');await capture('sweep-reload');
+     }
+   }
+   await run(`Object.assign(snap.sweep,{finished:58,state:'incomplete',reason:'Missing direct probe'});render(snap)`);await capture('sweep-final');
+   await run(`el('sweepView').click()`);await delay(250);await run(`el('searchChecks').value='fixture_uncovered';el('searchChecks').oninput()`);
+   assert.match(await run(`el('matches').innerText`),/untested/);await capture('sweep-gap');
+   await run(`infoDialog.close();snap.sweep={};render(snap);window.choose=(id,v)=>{el(id).value=v;el(id).dispatchEvent(new Event('change'))};choose('turnProvider','codex');choose('turnLimit','16');choose('codexModel','test-codex')`);
+   assert.equal(await run(`el('batchEnd').value`),'auto');
+   await run(`choose('turnLimit','8');choose('batchCount','2')`);await capture('manual');
+   await run(`choose('batchEnd','auto')`);
+   assert.match(await run(`el('turnInfo').textContent`),/2 × 8 = 16/);await capture('repeat');
    if(data.relay.qualified_job){assert.equal(await run(`el('turnControl').textContent`),'Start next batch');assert(!data.relay.retry)}
    await run(`window.snap.resources.kvm=true;render(window.snap);el('qualify').click()`);await delay(80);
    const manual=await run(`window.post`);assert.equal(manual.op,'turn_qualify');assert.deepEqual(Object.keys(manual.args).sort(),['batch','build','head','ticket']);
@@ -38,7 +64,16 @@ try{
    const req=await run(`window.post`);assert.equal(req?.op,'turn_start');stage.stdin.end(JSON.stringify(req)+'\n');
   }else{
    await run(`window.snap=${JSON.stringify(data)};render(window.snap);el('turnPane').scrollIntoView({block:'start'})`);
-   await capture(data.relay.count===7?'seven':!data.relay.active?'queued':null);
+   if(data.relay.qualified_job){
+     assert.match(await run(`el('events').innerText`),/Qualification complete[\s\S]*Automatic/);
+     assert.match(await run(`el('accepted').textContent`),/4\/4/);await capture('passed');
+     await run(`el('events').scrollIntoView({block:'center'})`);await capture('completed');
+   }else await capture(data.relay.count===7?'seven':!data.relay.active?'queued':null);
+   if(!data.relay.active&&data.relay.job_id){
+     assert.match(await run(`el('cycleDetail').textContent`),/Boots 0\/4/);
+     assert.match(await run(`el('events').innerText`),/Qualification queued[\s\S]*Automatic/);
+     await run(`el('events').scrollIntoView({block:'center'})`);await capture('activity');
+   }
    console.log(await run(`el('accepted').textContent`));
   }
  }

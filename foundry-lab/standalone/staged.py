@@ -95,6 +95,47 @@ try:
             assert json.loads(turns.STATE.with_name('qualified-'+job+'.claim').read_text())['tag']==tag
             print('PASS prior pass and failures preserved retry, later 4/4 archived it and reset the count',flush=True)
         print('Synthetic',mode,'attempts',len(a),'verified slots',result['verified_slots'],flush=True)
+    import checks,cycle,host
+    saved=owner.dashboard()['relay']['cycle']['qualification']
+    verified=json.loads((host.STORE/'cycle/qualifications'/saved['receipt']).read_text())
+    # Exercise exactly the five pilot probes plus one missing probe, even on expanded installations.
+    helpers=verified['qualification']['helpers']
+    assert set(checks.MATH+checks.CRC)<=set(helpers)
+    assert len(saved['coverage']['direct'])==len(set(helpers))
+    verified['qualification']['helpers']=[*checks.MATH,*checks.CRC,'sixth']
+    report=cycle.qualified_summary(verified)['coverage']
+    assert len(report['direct'])==5 and report['untested']==['sixth'],report['errors']
+    assert not report['complete']
+    print('PASS six linked with only five probe results',flush=True)
+    import runner,expansion
+    spec=verified['qualification'];spec['helpers'][-1]='lcm'
+    rec=verified['attempts'][1];slot=rec['slot'];raw=(host.STORE/'logs'/(rec['tag']+'.log')).read_text()
+    marker='KF LCM=2048 LCM_NOT_ZERO=2048 PASS\n';raw=raw.replace(marker,'');extended=marker+raw
+    assert len(checks.probe_rows(spec,slot,rec,extended))==6
+    for text in [raw,marker+extended,extended.replace('LCM=2048','LCM=2047'),extended.replace('int_pow=65536','int_pow=65535'),
+                 extended.replace('CHECK=bb3d','CHECK=bb3e'),extended.replace('KF6_EULER ','missing '),extended+'WARNING: fixture\n']:
+        try:checks.probe_rows(spec,slot,rec,text)
+        except (ValueError,runner.Fault):pass
+        else:raise AssertionError('Negative probe control credited')
+    try:checks.probe_rows(spec,slot,dict(rec,kernel='stale'),extended)
+    except ValueError:pass
+    else:raise AssertionError('Wrong image credited')
+    print('PASS sixth synthetic marker and eight negative controls',flush=True)
+    def sweep(*args):return invoke('requalify',*args)
+    first=sweep('--all');jid=first['id'];assert sweep('--all')['id']==jid
+    for _ in range(600):
+        sw=owner.dashboard()['sweep']
+        if sw['finished']>=4 or sw['state']=='paused':break
+        time.sleep(.15)
+    assert sw['finished']>=4 and not sw['failed'],sw
+    assert sweep('pause','--job',jid)['state']=='paused'
+    time.sleep(.5);ev=sweep('evidence','--job',jid)
+    assert len(ev['functions'])>5 and ev['status']['digest'] and len(ev['results'])>=4
+    assert sweep('resume','--job',jid)['state']=='queued'
+    time.sleep(.5);assert sweep('cancel','--job',jid)['state']=='cancelled'
+    time.sleep(.5);second=sweep('--all');assert second['id']!=jid
+    sweep('cancel','--job',second['id']);assert owner.dashboard()['relay']['cycle']['qualification']==saved
+    print('PASS provider-free sweep, dedup, four synthetic boots, evidence, pause resume cancel, new ID',flush=True)
     assert invoke('pause')['phase']=='paused'
 finally:
     if proc.poll() is None:proc.terminate()
