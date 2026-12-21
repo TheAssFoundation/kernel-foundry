@@ -27,6 +27,11 @@ def boot(slot,tag,stop,progress,a,job):
     if 'lcm' in spec['helpers']:lines.insert(1,'KF LCM=2048 LCM_NOT_ZERO=2048 PASS')
     lines.extend(f'KF ROUND tag={tag} round={i+1} of={r} workers={n} mib={n*slot["mb"]} atomic={32768*n}' for i in range(r))
     lines.extend(['KF TAINT value=0',f'KF SUMMARY tag={tag} status=0 errors=0 warnings=0',f'KF RESTART tag={tag}','reboot: Restarting system'])
+    if mode=='pit' and a['step']==3 and len(job['attempts'])<=4:
+        a['command']=['simulated-guest']
+        lines=lines[:next(i for i,l in enumerate(lines) if l.startswith('KF BEGIN'))+1]+[
+          'KF KMSG 4,109,36000,-;tsc: Unable to calibrate against PIT',
+          f'KF SUMMARY tag={tag} status=1 errors=0 warnings=1',f'KF RESTART tag={tag}','reboot: Restarting system']
     if 'clock' in job:
         a['clock']=job['clock']
         sweep.guest_clock.mount(job['clock_dir'],a['clock'])

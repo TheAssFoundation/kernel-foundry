@@ -281,6 +281,10 @@ dialog{color:inherit;background:#171c20;max-width:min(95vw,850px);border:1px sol
   <button id="sweepAll" disabled>Requalify everything</button>
   <button id="qualify" class="flex" disabled><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 1 18 4v5q0 6-8 10-8-4-8-10V4Z"/><path d="m6 10 3 3 5-6"/></svg>Run qualification · no AI</button>
  </div>
+ <div class="cycleBar" id="enduranceRow" style="border-top:1px solid var(--line);padding-top:12px;gap:12px;flex-wrap:wrap">
+  <div style="flex:1;min-width:220px"><b>VM endurance · 168 hours</b><div id="enduranceState" class="small" role="status"></div></div>
+  <button id="enduranceStart" disabled>Start endurance</button>
+ </div>
  <div class="cycleBar"><span class="small" id="sweepStatus" role="status"></span>
  <button class="link" id="sweepPause" hidden>Pause</button><button class="link" id="sweepCancel" hidden>Cancel</button><button class="link" id="sweepView" hidden>View evidence ↗</button></div>
  <div class="cycleBar"><span class="small" id="cycleOutcome" role="status"></span><button id="cycleInspect" class="link">Build details ↗</button></div>
@@ -362,7 +366,7 @@ const el=id=>document.getElementById(id),fmt=t=>new Date(t).toLocaleTimeString([
 const fragment=location.hash.slice(1);
 if(fragment){sessionStorage.setItem('ticket',fragment);history.replaceState(null,'','/')}
 const token=sessionStorage.getItem('ticket')||'';
-const names={qualification:'Qualification',smoke:'Quick boot',stress:'CPU and memory stress',compare:'C and Rust comparison',timing:'Timing comparison',soak:'8-boot soak'}, arms={candidate:'Rust parity',corrected:'Corrected Rust',reference:'Reference C'}, modes={tcg:'Software · TCG',kvm:'Direct KVM',nested:'Nested KVM'};
+const names={endurance:'168-hour endurance',qualification:'Qualification',smoke:'Quick boot',stress:'CPU and memory stress',compare:'C and Rust comparison',timing:'Timing comparison',soak:'8-boot soak'}, arms={candidate:'Rust parity',corrected:'Corrected Rust',reference:'Reference C'}, modes={tcg:'Software · TCG',kvm:'Direct KVM',nested:'Nested KVM'};
 let last,loading=false,action=false,serial=0,notice='',noticeAt=0;
 const str=(id,value)=>el(id).textContent=value;
 const put=(id,html)=>{if(el(id).innerHTML!==html)el(id).innerHTML=html};
@@ -614,6 +618,7 @@ function attemptName(a){
 }
 function showCycle(s,on,alive,limit){
  showPause(s);
+ renderEndurance(s,alive,on);
  const r=s.relay,v=r.cycle;
  const issue=r.resolution;
  const resolve=el('resolve');
@@ -719,6 +724,24 @@ function startQualification(withReview){
  el('qualifyReview').disabled=el('qualify').disabled=true;
  send('turn_qualify',args);
 }
+function renderEndurance(s,alive,on){
+ const v=s.relay.cycle,q=v?.qualification, b=el('enduranceStart');
+ const good=v?.current&&q?.build===v.selected&&q.state==='complete'&&q.tests===4&&q.coverage?.complete;
+ const busy=s.worker?.kind==='endurance',queued=s.queue.some(j=>j.kind==='endurance');
+ const prev=s.recent?.find(j=>j.kind==='endurance');
+ const reason=busy?s.worker.text+' · Pause ends this attempt':queued?'Waiting for the worker':
+  !good?'Requires a clean 4/4 and all direct checks on this build. Run qualification first.':
+  !s.resources.kvm?'Direct KVM unavailable':!alive||on||['queued','waiting','running','paused'].includes(s.sweep?.state)?'Waiting for an idle lab':
+  'One uninterrupted guest · Pause ends the attempt · Promotion stays on HOLD';
+ b.disabled=!good||busy||queued||!alive||on||!s.resources.kvm||reason==='Waiting for an idle lab';
+ str('enduranceState',reason+(prev&&!busy&&!queued?' · Last job '+prev.id+' · '+prev.detail:''));
+}
+el('enduranceStart').onclick=()=>{
+ const r=last.relay,v=r.cycle;
+ if(action||el('enduranceStart').disabled||!confirm(`Reserve direct KVM for 168 hours on ${v.selected.slice(0,12)}? One guest runs CPU and memory checks every 30 seconds. Pause, restart or Unreal ends this attempt with no credit. No automatic promotion or host kernel changes.`))return;
+ el('enduranceStart').disabled=true;
+ send('endurance',{build:v.selected,receipt:v.qualification.receipt,ticket:r.ticket,seconds:604800});
+};
 el('qualify').onclick=()=>startQualification(false);
 el('qualifyReview').onclick=()=>startQualification(true);
 function describeQualification(q,selected){

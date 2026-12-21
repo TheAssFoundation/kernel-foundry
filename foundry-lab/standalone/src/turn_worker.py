@@ -150,6 +150,12 @@ def claude_limit(path):
         return isinstance(result,str) and 'limit' in result.lower() and 'reset' in result.lower()
     except (ValueError,OSError):return False
 
+class BadAnswer(ValueError):pass
+
+def answer_json(raw):
+    try:return clean_json(raw)
+    except ValueError as exc:raise BadAnswer('Malformed JSON response') from exc
+
 def agent_call(actor, folder, prompt, caps, check, cancel, launch, models=None):
     work=folder/'empty'
     work.mkdir(mode=0o700)
@@ -177,10 +183,10 @@ def agent_call(actor, folder, prompt, caps, check, cancel, launch, models=None):
     need(p.returncode==0,actor.title()+' exited '+str(p.returncode)+'. '+detail)
     path=work/'answer.json' if actor=='codex' else out
     need(path.is_file() and not path.is_symlink() and 0<path.stat().st_size<=1048576,detail)
-    data=clean_json(path.read_text())
+    data=answer_json(path.read_text())
     reported='unreported'
     if actor=='claude':
         need(type(data)==dict and data.get('type')=='result' and data.get('subtype')=='success' and data.get('is_error') is False,detail)
         reported=','.join(k for k in list((data.get('modelUsage') or {}).keys())[:3] if valid_model(k)) or reported
-        data=clean_json(data.get('structured_output') or data.get('result'))
+        data=answer_json(data.get('structured_output') or data.get('result'))
     return data,reported

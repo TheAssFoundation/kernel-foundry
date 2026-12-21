@@ -89,6 +89,24 @@ class Tests(unittest.TestCase):
         return job
 
     def test_probes(self):
+        import endurance
+        tag='b'*24
+        clock=[0]
+        def beat(w,i):w.line(f'KF ENDURE {tag} {i} {i*30000}'.encode(),lambda msg:None)
+        with patch.object(endurance.time,'monotonic',side_effect=lambda:clock[0]):
+            w=endurance.Watch(tag);beat(w,0)
+            with self.assertRaises(ValueError):beat(w,0)
+            with self.assertRaises(ValueError):beat(w,2)
+            with self.assertRaises(ValueError):w.finish(604800)
+            clock[0]=101
+            with self.assertRaises(ValueError):w.tick()
+            clock[0]=0;w=endurance.Watch(tag)
+            for i in range(20161):
+                clock[0]=i*30;beat(w,i)
+            with self.assertRaises(ValueError):w.finish(604799)
+            self.assertEqual(w.finish(604800)['checks'],20161)
+            with self.assertRaises(ValueError):beat(w,20161)
+
         j=self.fixture();a=checks.replay(j);self.assertEqual(a['errors'],[]);self.assertEqual(a['untested'],['unprobed']);self.assertEqual(len(a['direct']),5)
         j['qualification']['helpers'][-1]='lcm'
         for rec in j['attempts']:

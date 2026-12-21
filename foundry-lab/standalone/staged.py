@@ -83,7 +83,7 @@ try:
         invoke('qualify',expect=4)
         result=invoke('wait','--job',job,'--timeout','25',expect=expected)
         a=result['attempts'];assert len({x['tag'] for x in a})==len(a)
-        assert len(a)==(5 if mode=='failure' else 4) and result['verified_slots']==(3 if expected else 4)
+        assert len(a)==(6 if mode=='failure' else 4) and result['verified_slots']==(3 if expected else 4)
         if expected:
             assert invoke('diagnose','--latest')['job_id']==job
             invoke('evidence','--job',job);invoke('report','--job',job)

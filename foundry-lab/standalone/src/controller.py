@@ -1,4 +1,4 @@
-import cycle
+import cycle,endurance
 """Local owner control plane and serialized worker."""
 from host import *
 from journal import Journal,stamp,now,compact,threading,secrets
@@ -42,6 +42,10 @@ class Lab:
                 a.update(status='interrupted',end=stamp(),reason='Controller restart')
                 j.update(state='queued',detail='Interrupted boot will replay')
                 self.book.event('lab','Recovery',j['detail'],j)
+            if j['kind']=='endurance':
+                j.update(state='failed',detail='Controller restarted. No uptime credit. Start a fresh run.')
+                self.book.event('lab','Endurance interrupted',j['detail'],j)
+                continue
             if j['bundle']!=self.bundle:
                 j.update(state='blocked',detail='Bundle changed. Cancel and submit a new job.')
                 self.book.event('lab','Blocked',j['detail'],j)
@@ -202,6 +206,7 @@ class Lab:
         with self.lock:
             if op=='pause':self.pause('Paused by owner')
             elif op=='resume':self.resume()
+            elif op=='endurance':endurance.enqueue(self,args)
             elif op=='queue':self.submit('owner',args['kind'],args['mode'],args['target'])
             elif op in ('cancel','retry'):
                 j=self.book.get(args['job'])
@@ -251,7 +256,11 @@ class Lab:
                 atomic(marker,j['id']);self.pending.add(tag)
             result=None;fault=None;interrupted=False
             try:
-                result=runner.execute(slot,tag,self.stop,self.progress,rec,j if j['kind']=='qualification' else None)
+                if j['kind']=='endurance':endurance.verify(j)
+                result=runner.execute(slot,tag,self.stop,self.progress,rec,j if j['kind'] in ('qualification','endurance') else None)
+                if j['kind']=='endurance':
+                    endurance.verify(j)
+                    demand(not self.stop.is_set() and not unreal(),'Interrupted before endurance verification')
             except runner.Interrupted:interrupted=True
             except Exception as e:
                 fault=refuse(e);rec['traceback']=traceback.format_exc()[-2400:]
@@ -276,7 +285,12 @@ class Lab:
                         if len(j['done'])==len(j['plan']):j['summary']=runner.summarize(j)
                     except Exception as e:
                         j['done'].pop();fault=refuse(e)
-                if fault:
+                if j['kind']=='endurance' and (fault or interrupted or self.stop.is_set()):
+                    rec.update(status='failed' if fault else 'interrupted',reason=fault or 'Interrupted')
+                    j['done']=[];j.pop('summary',None)
+                    j.update(state='failed',detail=rec['reason']+' · No uptime credit. Start a fresh run.')
+                    self.book.event('lab','Endurance stopped',j['detail'],j,tag=tag)
+                elif fault:
                     rec.update(status='failed',reason=fault)
                     j.update(state='blocked',detail=fault)
                     self.book.event('lab','Blocked',fault,j,tag=tag,log=rec.get('sha256'))
@@ -292,7 +306,10 @@ class Lab:
                     done='summary' in j
                     rec.update(status='verified')
                     j.update(state='complete' if done else 'queued',detail='Protocol verified · promotion held' if done else 'Next boot queued')
-                    self.book.event(j['actor'],'Run complete' if done else 'Boot verified',f"{slot['arm']} · {slot['layer']} · width {result['width']}",j,tag=tag,result=result,log=rec.get('sha256'))
+                    if done and j['kind']=='endurance':
+                        j['detail']='168 h verified · Final review pending · HOLD'
+                        self.book.event('lab','Endurance complete',j['detail'],j,tag=tag,log=rec['sha256'])
+                    else:self.book.event(j['actor'],'Run complete' if done else 'Boot verified',f"{slot['arm']} · {slot['layer']} · width {result['width']}",j,tag=tag,result=result,log=rec.get('sha256'))
                 if j['kind']=='qualification':
                     try:
                         cycle.snapshot(self,j)

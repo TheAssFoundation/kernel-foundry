@@ -20,6 +20,7 @@ GRACE=24
 ACTORS={'codex':'claude','claude':'codex'}
 KEY=re.compile('[0-9a-f]{64}')
 class Halt(Exception):pass
+class InvalidProposal(ValueError):pass
 
 def next_actor(provider,previous):
     need(previous in ACTORS and provider in ('alternate',*ACTORS),'Unknown handoff provider')
@@ -450,6 +451,27 @@ class Relay:
             return fn()
 
     def step(self,rows,entry,retry):
+        h=rows[-1]['hash'];reason=''
+        for attempt in range(3):
+            try:return self.propose(rows,entry,retry,reason)
+            except InvalidProposal as exc:
+                if attempt==2 or self.d.get('review_job'):raise
+                self.guard(h)
+                with self.lock:
+                    retry=self.d['attempt'];prior=read_claim(h)
+                    need(prior.get('tag')==retry and prior.get('phase')=='started','Attempt no longer retryable')
+                    self.live_process=False
+                    claim(h,retry,'rejected',self.d['provider'])
+                    reason=str(exc)[:160]
+                    atomic(DIR/'runs'/retry/'end.json',pack(dict(phase='rejected',message=reason,at=stamp()))+'\n')
+                    message=f"Turn {self.d['count']+1} · retry {attempt+1}/2 · {reason}"
+                    self.lab.book.event('lab','Proposal rejected',message,batch=self.d['batch'])
+                    self.save(phase='checking',message=message)
+                if self.finish.wait(2**attempt):raise Halt('Stopped before retry')
+                self.guard(h)
+                need(status_rows()==rows and journal_match(self.lab.book,rows[-1])==entry,'Changed input before retry')
+
+    def propose(self,rows,entry,retry,reason):
         row=rows[-1];self.row=row
         need(admissible(row) or row['state']=='BLOCKED' or row['hash']==self.series.get('head'),'The previous check failed. Resolve it before continuing.')
         h=row['hash']
@@ -478,8 +500,12 @@ class Relay:
                     packet['cycle']['assignment']+'\n'+body)
             need(len(prompt.encode())<=230000,'Diagnostic review exceeds packet limit')
         self.save(brief_status=packet.get('brief_status',''))
-        result,model=client.agent_call(actor,folder,prompt,self.lab.caps,lambda:self.guard(h),self.cancel,
+        if reason:
+            correction='Previous proposal rejected. Correct this validation error: '+reason+'\n'
+            if len((correction+prompt).encode())<=230000:prompt=correction+prompt
+        try:result,model=client.agent_call(actor,folder,prompt,self.lab.caps,lambda:self.guard(h),self.cancel,
                                         lambda fn:self.launch(fn,h,tag,entry,retry),self.d.get('models'))
+        except client.BadAnswer as exc:raise InvalidProposal('Malformed JSON response') from exc
         with self.lock:
             self.live_process=False
             self.save(phase='checking',stage=3,message='Checking citations against the original excerpts')
@@ -489,10 +515,13 @@ class Relay:
             atomic(folder/'original-response.json',pack(result)+'\n')
             result=prepared
         atomic(folder/'response.json',pack(result)+'\n')
-        payload,cites=check_result(result,packet,actor,context,dict(at=stamp(),id=tag,model=model,provider=provider,
-                                           batch=self.d['batch'],series=cycle.series_id(),requested=self.d['models'][actor] or 'CLI default',reported=model,
-                                           reset_chain=self.series.get('chain',''),
-                                           input_event_chain=entry['chain'],prompt_sha256=digest(prompt.encode())))
+        try:
+            payload,cites=check_result(result,packet,actor,context,dict(at=stamp(),id=tag,model=model,provider=provider,
+                                               batch=self.d['batch'],series=cycle.series_id(),requested=self.d['models'][actor] or 'CLI default',reported=model,
+                                               reset_chain=self.series.get('chain',''),
+                                               input_event_chain=entry['chain'],prompt_sha256=digest(prompt.encode())))
+            cycle.check_proposal(result,packet,context,cites)
+        except ValueError as exc:raise InvalidProposal(str(exc)) from exc
         self.guard(h)
         need(status_rows()==rows and journal_match(self.lab.book,row)==entry,'Inputs changed before implementation.')
         outcome=cycle.implement(self,folder,result,packet,context,cites,payload)

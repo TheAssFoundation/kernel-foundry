@@ -35,6 +35,15 @@ try{
        }
        return transport(path,opts)};render(snap);el('turnPane').scrollIntoView({block:'start'})`;
    await run(init);await capture('sweep-idle');
+   await run(`window.beforeEnd=structuredClone(snap);window.showEnd=()=>{render(snap);el('enduranceRow').scrollIntoView({block:'center'})};snap.relay.cycle.qualification={};showEnd()`);
+   assert(await run(`el('enduranceStart').disabled`));await capture('end-blocked');
+   await run(`snap.relay.cycle.current=true;snap.relay.cycle.qualification={build:snap.relay.cycle.selected,receipt:'fixture',state:'complete',tests:4,coverage:{complete:true}};showEnd()`);
+   assert(!await run(`el('enduranceStart').disabled`));await capture('end-ready');
+   await run(`window.confirm=()=>false;el('enduranceStart').click();window.confirm=()=>true;window.originalSend=send;send=(op,args)=>window.endRequest={op,args};el('enduranceStart').click();send=originalSend`);
+   assert.equal(await run('endRequest.args.seconds'),604800);assert.equal(await run('endRequest.op'),'endurance');
+   await run(`snap.worker={kind:'endurance',text:'Endurance · 1 h 30 min / 168 h · 181 checks'};renderEndurance(snap,false,false)`);await capture('end-active');
+   await run(`snap.worker=null;snap.recent=[{kind:'endurance',id:'fixture',detail:'Interrupted · No uptime credit. Start a fresh run.'}];renderEndurance(snap,true,false)`);await capture('end-stop');
+   await run(`window.snap=beforeEnd;render(snap);el('turnPane').scrollIntoView({block:'start'})`);
    for(const [button,op] of [['sweepAll','start'],['sweepPause','pause'],['sweepPause','resume']]){
      await run(`el('${button}').click()`);await delay(250);assert.equal(await run('window.motion'),op);await capture('sweep-'+op);
      if(op==='pause'){

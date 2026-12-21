@@ -1,12 +1,20 @@
-# Standalone Cycle 1.11.3
+# Standalone Cycle 1.11.4
 
 This overlay upgrades the pinned 1.8.2 installation. Keep the archive and the private installation backup. The older installers elsewhere in this repository describe earlier releases and can restore proxy dependencies. Do not run them against this installation.
+
+## VM endurance
+
+After a matching 4/4 qualification with every linked replacement checked, choose **Start endurance** in Research & implement and confirm the build. This reserves the local worker for one continuous corrected-arm KVM guest. The guest exercises memory, arithmetic and SMP every 30 seconds for 168 hours, then completes the standard eight stress rounds. The controller checks the guest sequence, elapsed time, heartbeat, original probes, warning count and shutdown. Missing prerequisites leave the control disabled. A missing endurance init aborts before boot.
+
+**Pause & save** ends the attempt. Unreal, an interrupted guest, a controller restart or a failed check cannot carry partial uptime to a new run. Keep the job ID for `foundry-lab evidence --job ID --json`. Restart explicitly from zero. The qualification remains separate. Endurance leaves promotion on HOLD for independent review and hardware comparison. No host installation or automatic promotion occurs.
 
 ## Fixed batches
 
 Select turns per batch and 1–16 batches. Pick **Qualify once · no AI** or **Manual qualification**. Selecting 16 turns defaults to automatic qualification. For example, `foundry-lab turn start --provider codex --limit 8 --batches 2 --qualify --json` requests two groups of eight distinct verified turns and one final local qualification. Use `--no-qualify` for manual operation. The controller freezes one run identity, provider and model map across all groups. The next group continues from the last verified ledger head. The active run survives a dashboard reload. New dashboard sessions default to one batch.
 
 Activity records each intermediate boundary and identifies automatic and manual jobs. A held or incomplete run reports its verified count and reason. A separate manual qualification does not finish missing research turns. Repeats cannot create new work when the evidence queue is exhausted. An explicit retry starts a new plan. Continuous mode keeps its own checkpoints.
+
+An invalid ordinary research proposal gets at most two new attempts on the same ledger input with the same actor and model. Malformed answers consume allowance but earn no verified turns. Login failures, provider limits, stops, single diagnostic reviews and uncertain commits do not trigger automatic resubmission. Recoverable KVM capture faults and an isolated early PIT calibration warning allow up to two reboots of just the affected qualification slot. Only a new clean recording earns credit. Numeric disagreements and conflicting evidence stay failed. Prior failures remain in the journal.
 
 Short, unique and exact supplemental lines of 10–11 characters can be retained in analysis without citation credit. A full primary citation is still required. The controller can use a complete opening sentence for a long challenge and keep its full wording in analysis. Both the original and normalized responses are retained privately on changes. Invalid evidence still holds the run.
 
@@ -35,7 +43,7 @@ bash test-control "$original_base"
 bash test-control "$original_base" dashboard
 ```
 
-A matching four-slot pass with complete probe evidence closes a finished bounded batch. Start next batch uses the selected provider and model with fresh counters. The controller preserves prior turns and the qualified build. It archives an older rejected claim only on the same input. A failed qualification or a later rejected attempt keeps retry available. No client starts automatically.
+A matching four-slot pass with complete probe evidence closes a finished bounded batch. Start next batch uses the selected provider and model with fresh counters. The controller preserves prior turns and the qualified build. It archives an older rejected claim only on the same input. A failed qualification or a later rejected attempt keeps retry available. A completed fixed batch does not start another batch automatically.
 
 The controller accepts 1, 2, 4, 8 or 16 verified turns. The CLI defaults to one turn. An explicit `--limit 0` keeps the relay open and returns null remaining. Fixed 16 automatically qualifies the eligible selection, including an unchanged image. Continuous mode checks outstanding work at every 16 verified receipts and once on natural exhaustion of a dirty partial window. It releases the relay before waiting. Stop, manual pause and Unreal activity inhibit new admissions. A failed linked candidate is quarantined if the controller can verify the prior passing selection. Without a trustworthy base the run holds for inspection. That request checks the ledger suffix, series, selection history and exact build. Its ID is stable per series, batch and checkpoint boundary. Inspect the displayed job ID and state after a lost response. Four matching verified KVM slots are required for qualification. A separate diagnostic review uses one turn.
 

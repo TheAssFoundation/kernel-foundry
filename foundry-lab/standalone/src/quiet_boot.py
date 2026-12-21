@@ -36,7 +36,7 @@ def digest(buf):
     return hashlib.sha256(buf).hexdigest()
 
 
-def build(probe,folder):
+def build(probe,folder,long_run=False):
     demand(sha(BASE/'src/archive.py')=='f0d9fe1aceaccccb17af584e56d999f5b07c09d3194fe1f51d8f8b4f04c65377',
            'Archive helper changed')
     from archive import cpio
@@ -57,6 +57,9 @@ def build(probe,folder):
     # This is a separately measured guest init, not the stock Debian binary.
     source=(BASE/'guest/init.c').read_bytes()
     demand(digest(source)=='dde8ccd1c3e967681f5dca72b89ed437ce6bf40f78197b385f83a4a3a8f77449','Guest init source changed')
+    if long_run:
+        import endurance
+        source=endurance.instrument(source)
     reboot=b'    reboot(RB_AUTOBOOT);'
     demand(source.count(reboot)==1,'Unexpected reboot sequence')
     patched=source.replace(reboot,b'    while (tcdrain(STDOUT_FILENO) < 0) if (errno != EINTR) _exit(125);\n'+reboot)
@@ -75,7 +78,7 @@ def build(probe,folder):
 def prepare(job,rec):
     """Use the same console control for all arms, including first attempts."""
     old=job.get('replay_of')
-    if job['kind']!='qualification':return None
+    if job['kind'] not in ('qualification','endurance'):return None
     demand(rec['slot']['layer']=='kvm','Unexpected qualification mode')
     if old:
         failed=[a for a in job['attempts'] if a['tag']==old and a['status']=='failed']
@@ -99,7 +102,7 @@ def prepare(job,rec):
     try:
         with tempfile.TemporaryDirectory(dir=root,prefix='quiet-') as tmp:
             work=Path(tmp)
-            data,meta=build(probe,work)
+            data,meta=build(probe,work,job['kind']=='endurance')
             dst=root/'retry-probe.cpio'
             with (work/'probe').open('xb') as out:
                 out.write(data)

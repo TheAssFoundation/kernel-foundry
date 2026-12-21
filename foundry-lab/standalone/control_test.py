@@ -17,6 +17,9 @@ file={'native':'Kbuild','crc16':'crc16.rs','crc7_be':'crc7_be.rs','finish':'chec
 k,f=next((k,f) for k,f in p['files'].items() if f['file']=='cycle/'+file)
 q=next(l.strip() for l in f['excerpts'][0]['text'].splitlines() if (uid in l if item else 14<len(l.strip())<180))
 r=dict(case=next(iter(p['eligible_cases'])),action=op,helper='',body='',finding='Synthetic fixture validates '+uid,analysis='Synthetic isolated fixture for the controller. Only the controller checks these archived objects.',challenge='Check the archived object',question='What other evidence follows '+uid+'?',state='REPORTED',sources=[dict(id=k,quote=q)])
+counter=pathlib.Path('/tmp/reject-first')
+if counter.exists() and int(counter.read_text()):
+    counter.write_text(str(int(counter.read_text())-1));r['sources']=[]
 if claude:print(json.dumps(dict(type='result',subtype='success',is_error=False,modelUsage={'fixture-reported':{}},result=json.dumps(r))))
 else:pathlib.Path('answer.json').write_text(json.dumps(r))
 ''');fake.chmod(0o700)
@@ -205,6 +208,7 @@ if mode=='batches':
             else:raise AssertionError('unexpected acceptance')
             assert call.call_count==n
     print('PASS transient and persistent verification lock, unknown failure, no write retry')
+    Path('/tmp/reject-first').write_text('2')
     # The second plan must not inherit the manual policy of the first.
     for options in [dict(batches=2,limit=2,qualify=False),dict(batches=3,limit=1,qualify=True)]:
         r.command('turn_start',dict(args,**options))
@@ -212,11 +216,12 @@ if mode=='batches':
         assert r.d['count']==options['limit']*options['batches']==len(r.d['verified'])
         assert len(lab.book.jobs(True))==int(options['qualify'])
         args.update(batch=r.d['batch'],head=turns.head(),retry='')
-    assert len(Path('/tmp/argv').read_text().splitlines())==7
+    assert len(Path('/tmp/argv').read_text().splitlines())==9
+    assert len([e for e in lab.book.history(100) if e['label']=='Proposal rejected'])==2
     queued=cycle.auto_job(lab,r.d);assert queued['state']=='queued' and queued['turn_batch']==r.d['batch']
     assert len([e for e in lab.book.history(50) if e['label']=='Batch verified' and e.get('batch')==r.d['batch']])==2
     assert turns.Relay(lab).public()['job_id']==queued['id']
-    print('PASS 2 × 2 manual, 3 × 1 automatic, seven calls, one job and restart');sys.exit()
+    print('PASS 2 × 2 manual, 3 × 1 automatic, seven verified, two rejected retries, one job and restart');sys.exit()
 if mode=='boundary':
     import threading
     lab.caps['kvm']=True
@@ -418,15 +423,28 @@ assert restart.public()['job_id']==job['id'] and len(lab.book.jobs(True))==1
 assert all(v['requested']=='test-codex' and v['reported']=='unreported' for v in r.d['verified'])
 if mode=='dashboard':
     import runpy
-    Path('/tmp/mode').write_text('success')
+    Path('/tmp/mode').write_text('pit')
     controller.runner.execute=runpy.run_path('/fixtures.py')['boot']
+    controller.runner.halt=lambda tag:None  # synthetic worker has no Podman instance
     controller.background(lambda:controller.Lab.worker(lab))
     for _ in range(250):
         if r.d.get('qualified_job')==job['id']:break
         time.sleep(.1)
+    print("Guest attempts",[(a["step"],a["status"],a.get("reason","")[:80]) for a in lab.book.get(job["id"])["attempts"]],flush=True)
     assert r.d.get('qualified_job')==job['id'] and lab.book.history(1)[0]['label']=='Qualification complete'
     assert len(lab.book.get(job['id'])['done'])==4 and len(Path('/tmp/argv').read_text().splitlines())==16
-    send_state();print('PASS automatic qualification through worker, four synthetic slots, no extra provider call');sys.exit()
+    assert [a['step'] for a in lab.book.get(job['id'])['attempts']]==[1,2,3,3,3,4]
+    send_state();print('PASS automatic qualification through worker, two discarded PIT attempts, four synthetic slots, no extra provider call')
+    import endurance
+    q=cycle.last_qualification();req=dict(build=q['build'],receipt=q['receipt'],ticket=r.ticket(),seconds=604800)
+    assert not endurance.eligible(dict(q,tests=3),cycle.read_current())
+    with lab.lock,patch.object(host,'resources',lambda:dict(lab.caps,kvm=True)):
+        lab.ui('endurance',req);j=lab.book.jobs(True)[0];assert j['kind']=='endurance'
+        try:lab.ui('endurance',req)
+        except (ValueError,RuntimeError):pass
+        else:raise AssertionError('duplicate accepted')
+        lab.ui('cancel',dict(job=j['id']));assert not lab.book.jobs(True)
+    print('PASS gated endurance enqueue, duplicate refusal and cancel');sys.exit()
 job.update(state='failed',detail='Synthetic fixture only');lab.book.event('lab','Fixture failure','Private simulation only',job)
 assert restart.public()['job_state']=='failed' and not restart.public()['cycle']['booted']
 assert cycle.end_batch(restart,turns.read_rows()) and len([j for j in lab.book.jobs() if j.get('auto_batch')==r.d['batch']])==1
