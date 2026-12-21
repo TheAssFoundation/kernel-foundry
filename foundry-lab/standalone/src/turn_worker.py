@@ -27,7 +27,17 @@ def exchange(name='status', **args):
 def _exchange(name, **args):
     need(EXCHANGE.is_file() and not EXCHANGE.is_symlink() and sha(EXCHANGE)==PIN,'Foundry Exchange version changed. Check the installed adapter.')
     need(name in ('status','note','coverage','evidence','review','submit','verify-ledger'),'Unsupported operation')
-    p=subprocess.run(['/usr/bin/python3','-I','-S','-B',str(EXCHANGE),name],input=pack(args),capture_output=True,timeout=19,text=True)
+    # track.py uses LOCK_NB. Retry only explicit contention on the read-only probe.
+    for delay in (0,.08,.2,.4):
+        if delay:time.sleep(delay)
+        p=subprocess.run(['/usr/bin/python3','-I','-S','-B',str(EXCHANGE),name],input=pack(args),capture_output=True,timeout=19,text=True)
+        if name!='verify-ledger' or p.returncode!=1:break
+        try:failure=json.loads(p.stdout)
+        except ValueError:break
+        if not isinstance(failure,dict) or not str(failure.get('error','')).startswith('BlockingIOError during local exchange.'):break
+    if name=='verify-ledger' and (p.returncode or not p.stdout):
+        reason='ledger lock busy' if p.returncode==1 and 'BlockingIOError during local exchange.' in p.stdout else 'unconfirmed result'
+        raise ValueError(f'Ledger verification failed ({reason}, exit {p.returncode}). Reconcile before retrying.')
     need(p.returncode==0 and p.stdout,'No confirmed exchange result. Reconcile ledger and journal before retrying.')
     resp=json.loads(p.stdout)
     need(type(resp)==dict and set(resp)=={'result'},'Missing Exchange result')

@@ -193,6 +193,18 @@ if seed:
     items=control.queue(c,rows);assert len(items)==24
     print('PASS seeded private pilot, four synthetic turns, four simulated slots',flush=True)
 if mode=='batches':
+    import subprocess
+    busy=subprocess.CompletedProcess([],1,'{"error":"BlockingIOError during local exchange. Check pause, ledger and journal before retrying."}')
+    ok=subprocess.CompletedProcess([],0,'{"result":{"verified":true}}')
+    with patch.object(worker.subprocess,'run',side_effect=[busy,ok]) as call:
+        assert worker.exchange('verify-ledger')['verified'] and call.call_count==2
+    for name,error,n in [('verify-ledger',busy,4),('submit',busy,1),('verify-ledger',subprocess.CompletedProcess([],1,'{}'),1)]:
+        with patch.object(worker.subprocess,'run',return_value=error) as call:
+            try:worker.exchange(name)
+            except ValueError:pass
+            else:raise AssertionError('unexpected acceptance')
+            assert call.call_count==n
+    print('PASS transient and persistent verification lock, unknown failure, no write retry')
     # The second plan must not inherit the manual policy of the first.
     for options in [dict(batches=2,limit=2,qualify=False),dict(batches=3,limit=1,qualify=True)]:
         r.command('turn_start',dict(args,**options))

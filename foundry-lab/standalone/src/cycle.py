@@ -479,7 +479,7 @@ def end_batch(relay,rows):
     valid=dict(state,active=True) if existing else state
     need(auto_eligible(valid,c,not existing and (relay.finish.is_set() or relay.cancel.is_set())),'No eligible verified selection at the final turn')
     run_control.verify_batch(valid,c,rows,series_id())
-    job=existing['id'] if existing else qualification(relay,rows,c['id'],True)
+    job=existing['id'] if existing else relay.qualify(dict(head=rows[-1]['hash'],batch=state['batch'],build=c['id']),automatic=True)
     relay.save(job_id=job)
     return 'Qualification '+job+' for build '+c['id'][:12]+'. See job status. Promotion held.'
 def image_mount(job,slot,rec):

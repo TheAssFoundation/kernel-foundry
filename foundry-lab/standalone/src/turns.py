@@ -219,6 +219,16 @@ class Relay:
                     'claim':c.get('phase',''),'clients':self.bins,'cooldown':INTERVAL,
                     'retry':c.get('phase') in ('started','interrupted','rejected'),'last_tag':c.get('tag','')}
 
+    def qualify(self,args,*,automatic=False):
+        # Both the button and the final fixed turn re-read the same live evidence.
+        # Only the controller may set automatic. The HTTP caller cannot opt into it.
+        check_lab(self.lab.status())
+        rows=status_rows()
+        reconcile.require_settled(rows,self.lab.book)
+        need(args['head']==rows[-1]['hash'] and args['batch']==self.d['batch'],'Stale qualification request')
+        if not automatic:need(args['ticket']==self.ticket(),'Stale qualification request')
+        return cycle.qualification(self,rows,args['build'],auto=automatic,request=None if automatic else args)
+
     def command(self,op,args):
         need(op=='turn_stop' or not self.lab.sweep.active(),"Finish or cancel the local sweep first")
         if self.d['phase']==checkpoints.WAIT:
@@ -260,10 +270,7 @@ class Relay:
                 need(args['review_provider'] in ('alternate','codex','claude'),'Unknown review provider')
                 for name in ACTORS if args['review_provider']=='alternate' else (args['review_provider'],):
                     need(client.locate(name),'Review client unavailable')
-            rows=status_rows()
-            reconcile.require_settled(rows,self.lab.book)
-            need(args['head']==rows[-1]['hash'] and args['batch']==self.d['batch'] and args['ticket']==self.ticket(),'Stale qualification request')
-            return cycle.qualification(self,rows,args['build'],request=args)
+            return self.qualify(args)
         with self.lock:
             if op in ('turn_extend','turn_resume'):
                 d=self.d
