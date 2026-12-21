@@ -35,6 +35,56 @@ try{
        }
        return transport(path,opts)};render(snap);el('turnPane').scrollIntoView({block:'start'})`;
    await run(init);await capture('sweep-idle');
+   const matrix=await run(`(()=>{
+     const old=send,clients=snap.relay.clients,prompt0=window.prompt,results=[];
+     let sent;
+     try{
+       send=(op,args)=>{if(op!=='turn_start')throw Error(op);sent=args};
+       snap.relay.clients={codex:true,claude:true};
+       for(const provider of ['alternate','codex','claude']){
+         choose('turnProvider',provider);
+         for(const start of ['current','next']){
+           choose('turnStart',start);
+           for(const limit of [1,2,4,8,16,0]){
+             choose('turnLimit',String(limit));
+             for(let batches=1;batches<=(limit?16:1);batches++){
+               for(const end of limit?['manual','auto']:['checkpoint']){
+                 if(limit){choose('batchCount',String(batches));choose('batchEnd',end)}
+                 const model=batches%3===0?'':batches%3===1?'explicit':'custom';
+                 for(const a of ['codex','claude'])if(provider==='alternate'||a===provider){
+                   window.prompt=()=>a+'-fixture';choose(a+'Model',model==='custom'?'@':model?(a==='codex'?'test-codex':'sonnet'):'');
+                   if(el(a+'Model').value!==(model==='custom'?a+'-fixture':model?(a==='codex'?'test-codex':'sonnet'):''))throw Error('model');
+                 }
+                 sent=null;el('turnControl').click();if(!el('retryPrompt').hidden)el('confirmRetry').click();
+                 if(!sent||sent.start!==start||sent.provider!==provider||sent.limit!==limit||JSON.stringify(sent.models)!==JSON.stringify(chosenModels())||
+                    (limit?sent.batches!==batches||sent.qualify!==(end==='auto'):'batches' in sent||'qualify' in sent))throw Error(JSON.stringify({provider,start,limit,batches,end,sent}));
+                 results.push([provider,start,limit,batches,end,model]);
+               }
+             }
+           }
+         }
+       }
+       choose('turnStart','current');choose('turnProvider','codex');choose('turnLimit','2');choose('batchCount','13');choose('batchEnd','auto');
+       el('batchCount').value='1';restoreChoice('batchCount',1);choose('turnLimit','4');choose('turnLimit','2');
+       if(el('batchCount').value!=='13'||el('batchEnd').value!=='auto')throw Error('lost batch preferences');
+       snap.relay.clients.claude=false;renderTurns(snap);if(el('turnControl').disabled)throw Error('codex blocked');
+       choose('turnProvider','alternate');if(!el('turnControl').disabled)throw Error('missing CLI allowed');
+       return results;
+     }finally{
+       send=old;window.prompt=prompt0;snap.relay.clients=clients;
+       localStorage.removeItem('foundry.batchEnd.8');localStorage.removeItem('foundry.batchEnd.16');
+       choose('turnStart','current');choose('turnProvider','codex');choose('turnLimit','16');choose('batchCount','1');choose('codexModel','test-codex');
+     }
+   })()`);
+   assert.equal(matrix.length,966);assert.equal(new Set(matrix.map(JSON.stringify)).size,966);
+   fs.writeFileSync(dir+'/matrix.json',JSON.stringify(matrix));console.log('PASS 966 dropdown requests, missing CLI and preferences');
+   await run(`window.ledgerSnap=snap.relay.cycle;window.oldSweep=snap.sweep;
+     snap.relay.cycle={...ledgerSnap,selected_direct:undefined,configured:{n:7,d:24565,percent:'0.02849583'},candidates:{eligible:[],blocked:[],exhausted:2,reviews:534},linked:['int_pow','int_sqrt','num_digits','crc16','crc7_be','lcm','lcm_not_zero'],compiled:['int_pow','int_sqrt','num_digits','crc16','crc7_be','lcm','lcm_not_zero'],booted:['int_pow','int_sqrt','num_digits','crc16','crc7_be','lcm','lcm_not_zero']};
+     snap.sweep={id:'fixture00001',total:522,finished:522,failed:0,state:'incomplete',reason:'Unprobed C functions and separate release gates remain'};render(snap);scrollTo(0,0)`);
+   assert.match(await run(`el('sweepCount').textContent`),/522\/522.*0 failed.*incomplete/);
+   assert.match(await run(`el('kernelPercent').textContent`),/7\/24565/);await capture('counts');
+   await run(`choose('turnLimit','0');el('turnPane').scrollIntoView({block:'start'})`);await capture('continuous');
+   await run(`snap.relay.cycle=ledgerSnap;snap.sweep=oldSweep;choose('turnLimit','16');render(snap)`);
    await run(`window.baseSweep=snap.sweep;window.topSweep=(state,total,finished,failed=0)=>{snap.sweep={id:'fixture00001',state,total,finished,failed,reason:state==='paused'?'Interrupted':'Soak · Rust parity'};render(snap);scrollTo(0,0)};topSweep('queued',0,0)`);
    assert(await run(`!el('bar').hasAttribute('value')`));await capture('plan');
    await run(`topSweep('running',522,18)`);assert.equal(await run(`el('elapsed').textContent`),'3.4%');await capture('total');
@@ -88,7 +138,7 @@ try{
      await run(`el('events').scrollIntoView({block:'center'})`);await capture('completed');
    }else await capture(data.relay.count===7?'seven':!data.relay.active?'queued':null);
    if(!data.relay.active&&data.relay.job_id){
-     assert.match(await run(`el('cycleDetail').textContent`),/Boots 0\/4/);
+     assert.match(await run(`el('cycleDetail').textContent`),/Current job · Boots 0\/4 · Last qualification · Boots 4\/4 · Direct checks 5\/5/);
      assert.match(await run(`el('events').innerText`),/Qualification queued[\s\S]*Automatic/);
      await run(`el('events').scrollIntoView({block:'center'})`);await capture('activity');
    }

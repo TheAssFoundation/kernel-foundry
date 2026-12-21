@@ -200,7 +200,7 @@ dialog{color:inherit;background:#171c20;max-width:min(95vw,850px);border:1px sol
 <use href="#server" y="68" opacity=".55"/><use href="#server" y="34" opacity=".83"/><use href="#server"/>
 <g id="stackMark" fill="currentColor" transform="matrix(1 .5 -1 .5 208 90)"><path d="M-22-23h44v10h-33v10h24V7h-24v16h-11z"/></g></svg></div>
 <div class="copy"><div class="label live"><i class="dot"></i><span id="eyebrow">Local controller</span></div><h1 id="headline">Connecting to the lab</h1>
-<div id="progressScope" style="margin-top:12px"><strong id="kernelPercent"></strong><div id="pilotPercent" class="small"></div></div>
+<div id="progressScope" style="margin-top:12px"><strong id="kernelPercent"></strong><div id="pilotPercent" class="small"></div><div id="sweepCount" class="small"></div></div>
 <p id="description">Checking the worker and saved queue.</p>
 <div class="progress" id="progress" hidden><div class="row"><h3 id="progressTitle"></h3><span id="elapsed" class="mono"></span></div>
 <progress aria-labelledby="progressTitle" id="bar" max="100" value="0"></progress><div id="saveSteps" role="progressbar" aria-label="Pause progress" aria-valuemin="0" aria-valuemax="5" hidden></div><div id="progressInfo" class="small"></div></div>
@@ -665,11 +665,12 @@ function showCycle(s,on,alive,limit){
  str('cycleChanges',String(r.changes||0));
  str('cycleCompiled',current?String(v.compiled.length):'—');
  str('cycleLinked',current?String(names.length):'—');
- str('cycleBooted',v.booted.length+'/'+(current?names:v.base).length);
+ const checked=v.selected_direct??v.booted;
+ str('cycleBooted',checked.length+'/'+(current?names:v.base).length);
  str('cycleTarget',current?'Native diagnostic · ledger #'+v.row:'Original diagnostic · '+v.base.length+' archive helpers');
  str('cyclePin',pin);
- const gaps=names.filter(n=>!v.booted.includes(n));
- str('cycleDetail',`Boots ${inQ?inQ.finished:(q.tests||0)}/4 · Direct checks ${v.booted.length}/${names.length} · Untested ${gaps.length}${gaps.length?' · '+gaps.join(', '):''} · Promotion held`);
+ const gaps=names.filter(n=>!checked.includes(n));
+ str('cycleDetail',(inQ?`Current job · Boots ${inQ.finished}/4 · `:'')+`Last qualification · Boots ${q.tests||0}/4 · Direct checks ${checked.length}/${names.length} · Untested ${gaps.length}${gaps.length?' · '+gaps.join(', '):''} · Promotion held`);
  if(current){
    str('coverage',names.length+' Rust helpers verified in the selected linked image. '+(v.archives.C||0).toLocaleString('en-US')+' C inputs in this archive.');
    str('scope',names.join(', ')+'. Config '+v.config.slice(0,12)+'. The original bundle and its historical identity checks remain separate.');
@@ -792,7 +793,7 @@ el('cycleInspect').onclick=()=>{
  if(!v||v.error){drawer('Build details',esc(v?.error||'Unavailable'));return}
  const q=v.qualification;
  const work=v.candidates;
- const x=(work?'<p>Conversions · '+work.eligible.length+' eligible · '+work.blocked.length+' blocked · '+work.exhausted+' exhausted</p><p class="small">'+esc(work.blocked.map(a=>a.target+' · '+a.reason).join(' / '))+'</p>':'')+'<p class="small">Counters cover the current or most recent batch and the selected Linux 7.3.8 build. A dash means no credited evidence at that stage.</p>'+
+ const x=(work?'<p>Conversions · '+work.eligible.length+' eligible · '+work.blocked.length+' blocked · '+work.exhausted+' exhausted · '+(work.reviews??'—')+' pending reviews</p><p class="small">'+esc(work.blocked.map(a=>a.target+' · '+a.reason).join(' / '))+'</p>':'')+'<p class="small">Counters cover the current or most recent batch and the selected Linux 7.3.8 build. A dash means no credited evidence at that stage.</p>'+
  '<h3>'+esc(v.current?'Native candidate':'Original diagnostic archive')+'</h3><p>'+esc((v.current?v.linked:v.base).join(', '))+'</p>'+
  '<pre>'+esc('Build   '+v.selected+'\nConfig  '+v.config+'\n'+Object.entries(v.images).map(([a,h])=>a.padEnd(11)+h).join('\n'))+'</pre>'+
  '<p class="small">Fixed runs can qualify once at the final verified turn, even unchanged. Selecting 16 defaults to automatic qualification. Continuous mode checks outstanding images every 16 verified turns and at exhaustion. Stops and pauses do not flush a partial window.</p>'+
@@ -815,7 +816,7 @@ const turnInputs=['turnProvider','turnStart','turnLimit','batchCount','batchEnd'
 const batchOptions=()=>({batches:Number(el('batchCount').value),qualify:el('batchEnd').value==='auto'});
 function batchLabel(size){
  const {batches,qualify}=batchOptions();
- return size?`${batches} × ${size} = ${batches*size} turns · ${qualify?'qualify once at end':'manual qualification'}`:'Until stopped';
+ return size?`${batches} × ${size} = ${batches*size} turns · ${qualify?'qualify once at end':'manual qualification'}`:'Until stopped · qualify outstanding builds every 16 turns';
 }
 function lockTurns(reason){
  for(const id of [...turnInputs,'turnControl','turnReset','seriesReset','resolve','qualify','qualifyReview'])el(id).disabled=true;
@@ -867,10 +868,19 @@ el('confirmRetry').onclick=()=>{
 };
 const chosenModels=()=>Object.fromEntries(agents.map(a=>[a,el(a+'Model').value]));
 let initialized=false;
+function restoreChoice(id,fallback,key=id){
+ const select=el(id), saved=localStorage.getItem('foundry.'+key);
+ for(const value of [saved,String(fallback)])if([...select.options].some(o=>o.value===value)){select.value=value;return}
+ select.selectedIndex=0;
+}
+function restorePolicy(){
+ const size=el('turnLimit').value;
+ restoreChoice('batchEnd',size==='16'?'auto':'manual','batchEnd.'+size);
+}
 function renderChoices(r){
  if(!initialized){
-   for(const [id,v] of [['turnProvider',r.provider],['turnLimit',r.batch_size||r.limit],['batchCount',1]])el(id).value=localStorage.getItem('foundry.'+id)??String(v);
-   el('batchEnd').value=el('turnLimit').value==='16'?'auto':'manual';
+   for(const [id,v] of [['turnProvider',r.provider],['turnLimit',r.batch_size??r.limit??4],['batchCount',1]])restoreChoice(id,v);
+   restorePolicy();
    for(const a of agents){
      const pick=el(a+'Model'), saved=localStorage.getItem('foundry.'+a)??r.models?.[a]??r.defaults?.[a]??'';
      pick.add(new Option('CLI default',''));
@@ -899,13 +909,16 @@ function renderChoices(r){
  const c=r.cycle||{},p=c.pilot,k=c.configured;
  str('accepted',(r.batch?(r.active?'Active · ':'Last batch · ')+(r.provider==='alternate'?'Alternate':turnName(r.provider))+' · '+(r.limit?(r.batches>1?'Batch '+Math.min(r.batches,Math.floor(r.count/r.batch_size)+1)+'/'+r.batches+' · ':'')+r.count+'/'+r.limit+' verified':r.count+' verified · Until stopped'):r.qualified_job?(r.qualified_job===c.qualification?.job?'Qualification passed · 4/4 · ':'')+'Ready for a new batch':'No accepted batch')+(r.job_id?' · '+r.job_id+' · '+r.job_state:''));
  str('workItem',r.active&&r.task?r.task:r.job_id?'Job '+r.job_id+' · '+r.job_state:r.phase==='held'||r.phase==='incomplete'?'Previous stop · '+r.message:'');
- str('kernelPercent','Configured kernel converted · '+(k?.reason|| (k?k.n+'/'+k.d+' · '+k.percent+'%':'Unavailable')));
- str('pilotPercent','Pilot linked · '+(p?p.n+'/5 · '+p.percent+'%':'Unavailable'));
+ str('kernelPercent','Rust replacements · '+(k?.reason|| (k?k.n+'/'+k.d+' · '+k.percent+'%':'Unavailable')));
+ str('pilotPercent','Pilot linked · '+(p?p.n+'/5 · '+p.percent+'%':'Unavailable')+(k?.d?' · '+(k.d-k.n).toLocaleString('en-US')+' configured originals remaining':''));
 }
 function renderTurns(s){
  const r=s.relay;
  if(!r||action)return;
  show('turnPane',true);renderChoices(r);
+ const sweep=s.sweep;
+ str('sweepCount',sweep?.total?`Sweep slots passed · ${sweep.finished-sweep.failed}/${sweep.total} · ${sweep.failed} failed · ${sweep.state==='incomplete'?'coverage incomplete':sweep.state}`:'');
+ el('sweepCount').title='Repeated boots across retained builds do not add distinct Rust replacements.';
  const on=r.active, wait=el('turnStart').value==='next',held=r.phase==='held';
  const blocker=resetBlocker(s);
  el('turnReset').disabled=!!blocker;
@@ -922,11 +935,10 @@ function renderTurns(s){
  const locked=!!r.claim&&!r.retry&&!wait&&!on;
  const limit=Number(el('turnLimit').value);
  el('batchOptions').style.display=limit?'flex':'none';
- const extend=r.active&&r.phase==='idle_work'&&!r.extra;
  const resume=!on&&['held','incomplete','stopped'].includes(r.phase)&&!r.claim&&!r.review_job&&!r.job_id&&(r.pending_result||(r.verified?.length&&r.head===r.live_head));
- show('continueRun',extend||resume);str('continueRun',extend?'Check parity dependencies':r.count===r.limit&&(r.qualify??r.limit===16)?'Resume qualification':'Resume batch');
+ show('continueRun',resume);str('continueRun',r.count===r.limit&&(r.qualify??r.limit===16)?'Resume qualification':'Resume saved batch');
  el('continueRun').disabled=!alive||action;
- el('continueRun').onclick=()=>{if(confirm('Continue the saved batch using its original provider and models?'))send(extend?'turn_extend':'turn_resume',{batch:r.batch,head:r.head})};
+ el('continueRun').onclick=()=>{if(confirm('Continue the saved batch using its original provider and models?'))send('turn_resume',{batch:r.batch,head:r.head})};
  el('turnPane').dataset.mode=on?'on':held?'held':'off';
  str('turnBadge',r.qualified_job?'Ready':r.phase==='idle_work'?'Waiting for work':r.finishing?'Stopping':turnAction[r.phase]||'Off');
  for(const agent of ['codex','claude']){
@@ -971,15 +983,18 @@ function renderTurns(s){
  if(pendingRetry&&(on||!alive||r.batch!==pendingRetry.batch||r.live_head!==pendingRetry.head||!retry||r.last_tag!==pendingRetry.retry))clearRetry();
  if(!on&&alive&&!locked){
    const label=routeLabel(provider,chosenModels());
-   str('turnInfo','Next batch · '+label+' · '+batchLabel(limit));
+   str('turnInfo',(wait?'Wait for a new ledger record before starting · ':'Next batch · ')+label+' · '+batchLabel(limit));
    if(provider!=='codex')route+=' Claude aliases use --model. Account availability is unverified.';
  }
+ const work=r.cycle?.candidates;
+ if(work?.reviews!=null)route+=' '+work.eligible.length+' conversions available · '+work.reviews+' reviews left. Reviews do not add conversions.';
  str('turnRoute',route);
 }
 for(const id of turnInputs)el(id).onchange=()=>{
  clearRetry();feedback('');
- if(id==='turnLimit')el('batchEnd').value=el(id).value==='16'?'auto':'manual';
- if(['turnProvider','turnLimit'].includes(id))localStorage.setItem('foundry.'+id,el(id).value);
+ if(id==='turnLimit')restorePolicy();
+ if(id==='batchEnd')localStorage.setItem('foundry.batchEnd.'+el('turnLimit').value,el(id).value);
+ if(['turnProvider','turnLimit','batchCount'].includes(id))localStorage.setItem('foundry.'+id,el(id).value);
  if(last?.relay&&!el(id).disabled)renderTurns(last);
 };
 el('turnControl').onclick=()=>{

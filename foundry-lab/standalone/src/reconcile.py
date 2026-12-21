@@ -55,6 +55,9 @@ def _selection(relay, rows, row, rec, folder, batch, recovered):
         cycle.validate(current, rows)
     else:
         need(out['previous']==(current['id'] if current else ''),'Prior build differs. Do not replace it.')
+    if recovered and out.get('check',{}).get('check')=='serial':
+        import run_control
+        need(run_control.serial(out['check'])==out['observation'],'Recovered serial review changed')
     if recovered and linked:
         # The build has been out of the controller's custody. Re-read the raw evidence.
         result=out['result']

@@ -27,6 +27,25 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):credit(data,key,linked,[proof|dict(arms={'candidate':arm})])
 
     def test_cadence(self):
+        import turn_packet as tp
+        packet=dict(eligible_cases=['T'],files={},ledger='x',journal={},bundle='b')
+        # Observed question lengths plus the full allowed combined note.
+        for n in (341,344,354,512,513):
+            value=dict(action='hold',helper='',body='',case='T',finding='f'*690,challenge='c'*340,
+                       analysis='a'*60,question='q'*(n-1)+'?',state='BLOCKED',sources=[])
+            if n>512:
+                with self.assertRaisesRegex(ValueError,'oversized question'):tp.check_result(value,packet,'codex',[],{})
+            else:
+                self.assertEqual(tp.prepare_result(value,packet),value)
+                payload,_=tp.check_result(value,packet,'codex',[],{})
+                self.assertTrue(payload['text'].endswith(value['question']) and len(payload['text'])<=tp.NOTE_LIMIT)
+        for size in (1,2,4,8,16):
+            for batches in range(1,17):
+                for end in (True,False):
+                    plan=run_control.plan(dict(limit=size,batches=batches,qualify=end))
+                    self.assertEqual(plan['limit'],size*batches)
+                    self.assertEqual(run_control.automatic(plan),end)
+        self.assertFalse(run_control.automatic(run_control.plan(dict(limit=0))))
         c=dict(id='a',result=dict(stage=5));v=[dict(id=i,head=i,previous='a',build='a',status='reviewed') for i in range(16)]
         d=dict(active=True,batch='b',series='s',head=15,limit=16,initial_build='a',count=16,verified=v)
         ok=lambda **k:run_control.eligible(d|k,c,'s')

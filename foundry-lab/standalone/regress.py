@@ -4,8 +4,8 @@ from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
 FAST='syntax census cadence probes tampering vectors sweep'.split()
-CONTROL='first-run unit batches models fresh-control run-control pause16 lost checkpoint boundary continuous bounds converted integrated rollback history'.split()
-SUITES=dict(quick=FAST,batches=['cadence','batches','run-control','pause16','lost','dashboard'],controller=CONTROL,dashboard=['dashboard'],offline=FAST+CONTROL+['dashboard'],live=['kvm'])
+CONTROL='first-run unit batches models fresh-control run-control pause16 lost checkpoint boundary continuous bounds converted integrated rollback history evidence'.split()
+SUITES=dict(quick=FAST,batches=['cadence','batches','run-control','pause16','lost','dashboard'],controller=CONTROL,dashboard=['dashboard'],offline=FAST+['dashboard','unit','boundary','evidence']+[x for x in CONTROL if x not in ('unit','boundary','evidence')],live=['kvm'])
 
 def freeze(out):
     """Run every offline case against one source snapshot, including long shell stages."""
@@ -61,10 +61,11 @@ def main():
                 try:rc=subprocess.run(cmd,cwd=work,stdout=f,stderr=subprocess.STDOUT).returncode
                 except OSError as e:print(e,file=f);rc=127
             else:print('Missing verified 1.8.2 backup. Specify --base /path/to/original',file=f);rc=None
-        state='PASS' if rc==0 else ('BLOCKED' if rc is None else 'FAIL')
-        row=dict(case=name,status=state,exit=rc,seconds=round(time.monotonic()-start,3),log=log.name,retry=shlex.join(retry))
+        thread_error=any(line.startswith(b'Exception in thread ') for line in log.read_bytes().splitlines())
+        state='PASS' if rc==0 and not thread_error else ('BLOCKED' if rc is None else 'FAIL')
+        row=dict(case=name,status=state,exit=rc,thread_error=thread_error,seconds=round(time.monotonic()-start,3),log=log.name,retry=shlex.join(retry))
         report['results'].append(row);save();print(state,name,row['seconds'],row['retry'] if rc!=0 else '',flush=True)
-    ok=all(x['exit']==0 for x in report['results']);report['state']='passed' if ok else 'attention';save()
+    ok=all(x['status']=='PASS' for x in report['results']);report['state']='passed' if ok else 'attention';save()
     return int(not ok)
 
 if __name__=='__main__':sys.exit(main())

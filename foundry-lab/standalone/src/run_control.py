@@ -1,5 +1,6 @@
 """Controller-only checks over the two native builds. No model-supplied paths or commands."""
-import json,re,inventory
+import json,re,inventory,expansion
+from functools import lru_cache
 from host import STORE, atomic, sha
 from turn_packet import need, pack, digest, ledger_receipt
 
@@ -14,7 +15,60 @@ QUESTIONS={
 
 EXTRA={'parity-dependencies':'Are parity relocations bounded and free of calls beyond the return thunk?'}
 
-def queue(c,rows,extra=False):
+def sweep_stamp():
+    try:return (STORE/'sweeps/current.json').stat().st_mtime_ns
+    except FileNotFoundError:return 0
+
+@lru_cache(maxsize=2)
+def review_index(folder,seal,stamp,selection,series):
+    # Discovery only. Reopen and verify the raw evidence at both dispatch and commit.
+    import sweep
+    p=sweep.read(folder/'plan.json')
+    if p['series']!=series or p['selection']!=selection:return p,[]
+    need(sweep.key(p)==seal,'Sweep plan changed')
+    items=[];seen=set()
+    for n,case in enumerate(p['cases']):
+        a=sweep.read(folder/f'{n}.json')
+        if a['state']!='verified':continue
+        need(a['tag'] not in seen and a['plan']==seal and a['case']==case and a['step']==n+1,'Duplicate or mismatched sweep result')
+        seen.add(a['tag'])
+        items.append(review_item(p,n,a,folder.name))
+    return p,items
+
+def review_item(p,n,a,run):
+    case=p['cases'][n];spec=p['builds'][case['identity']];slot=case['slot']
+    scope='selected' if spec['build']==p['selection'] else 'historical'
+    target=f"{scope} {spec['build'][:12]} · {case['suite']} #{n+1}"
+    question=f"Does the {slot['arm']} serial record confirm {slot['rounds']} rounds, expected width and clean completion?"
+    proof=digest(pack(a).encode())
+    return dict(id=digest(pack(['serial',a['tag'],a['sha256']]).encode()),target=target,check='serial',question=question,
+                requires=p['selection'],evidence=proof,sweep=run,step=n+1)
+
+def reviews(c,rows):
+    import sweep,cycle,checks
+    if not sweep_stamp():return []
+    status=sweep.read(STORE/'sweeps/current.json');run=status['id']
+    if not status.get('total') or status['state'] not in ('complete','incomplete','failed') or status['finished']!=status['total']:return []
+    need(re.fullmatch('[a-f0-9]{12}',run),'Invalid sweep ID')
+    folder=STORE/'sweeps'/run
+    p,items=review_index(folder,status['digest'],sweep_stamp(),c['id'],cycle.series_id())
+    if not items or p['contract']!=checks.CONTRACT:return []
+    need(p['head'] in {r['hash'] for r in rows} and len(p['cases'])==status['total'],'Sweep outside ledger')
+    spec,=[b for b in p['builds'].values() if b['build']==c['id']]
+    need(all(spec[k]==c['result'][k] for k in ('images','config','manifest')),'Sweep selection changed')
+    return sorted(items,key=lambda v:v['target'].startswith('historical'))
+
+def serial(item):
+    import sweep
+    run=item['sweep'];n=item['step']-1
+    need(re.fullmatch('[a-f0-9]{12}',run) and type(n)==int and n>=0,'Invalid serial assignment')
+    folder=STORE/'sweeps'/run
+    p=sweep.read(folder/'plan.json');a=sweep.read(folder/f'{n}.json')
+    need(a['state']=='verified' and item==review_item(p,n,a,run),'Serial receipt changed')
+    sweep.verify_result(p,n,a,set())
+    return dict(result=a['result'],probe_names=[v['name'] for v in a['probes']],serial_sha256=a['sha256'])
+
+def queue(c,rows,extra=True):
     done=set()
     for row in rows[c['row']:]:
         doc=ledger_receipt(STORE/'KernelFoundryTesting',row)
@@ -24,15 +78,17 @@ def queue(c,rows,extra=False):
                 done.add(audit['check']['id'])
     pending=[]
     for check,question in (QUESTIONS | (EXTRA if extra else {})).items():
-        for name in HELPERS:
+        for name in HELPERS+tuple(x for x in expansion.TARGETS if x in c['result']['linked']):
             key=digest(pack([c['id'],c['result']['manifest'],name,check,question]).encode())
             if key not in done:
                 pending.append(dict(id=key,target=name,check=check,question=question,requires=c['id'],evidence=c['result']['manifest']))
+    pending.extend(v for v in reviews(c,rows) if v['id'] not in done)
     return pending
 
 def inspect(root,item):
     name=item['target']; kind=item['check']
-    need(name in HELPERS and kind in (QUESTIONS | EXTRA),'Unknown audit')
+    if kind=='serial':return dict(**item,observed=serial(item))
+    need(name in HELPERS+expansion.TARGETS and kind in (QUESTIONS | EXTRA),'Unknown audit')
     stem='foundry_'+('math' if name in HELPERS[:3] else name)+'.o'
     def read(trial,reader):
         p=root/str(trial)/('candidate' if kind.startswith('parity') else 'corrected')/stem
@@ -96,6 +152,7 @@ def verify_batch(state,c,rows,series):
         need((audit['previous'] or state['initial_build'])==v['previous'],'Prior selection mismatch')
         if v['status']=='reviewed':
             check=audit.get('check',{})
+            if check.get('check')=='serial':need(serial(check)==audit['observation'],'Changed serial review')
             need(check.get('requires')==v['build'] and audit['action']=='finish','Unverified review')
         else:
             import cycle
