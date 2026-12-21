@@ -203,7 +203,8 @@ dialog{color:inherit;background:#171c20;max-width:min(95vw,850px);border:1px sol
 <div id="progressScope" style="margin-top:12px"><strong id="kernelPercent"></strong><div id="pilotPercent" class="small"></div></div>
 <p id="description">Checking the worker and saved queue.</p>
 <div class="progress" id="progress" hidden><div class="row"><h3 id="progressTitle"></h3><span id="elapsed" class="mono"></span></div>
-<progress id="bar" max="100" value="0"></progress><div id="saveSteps" role="progressbar" aria-label="Pause progress" aria-valuemin="0" aria-valuemax="5" hidden></div><div id="progressInfo" class="small"></div></div>
+<progress aria-labelledby="progressTitle" id="bar" max="100" value="0"></progress><div id="saveSteps" role="progressbar" aria-label="Pause progress" aria-valuemin="0" aria-valuemax="5" hidden></div><div id="progressInfo" class="small"></div></div>
+<button class="thin" id="resumeSweep" hidden>Resume sweep</button>
 <div class="actions flex"><button id="toggle" disabled class="main">Pause &amp; save</button><span id="hint"></span></div>
 </div></div>
 <div class="rail">
@@ -422,7 +423,7 @@ const tabStatus=(()=>{
    if(reading())unread=false;
    else if(prior&&Object.keys(outcome).some(k=>outcome[k]&&outcome[k]!==prior[k]))unread=true;
    prior=outcome;
-   const busy=!paused&&!outcome.issue&&(r.active||s.worker||(!blocked&&s.queue.some(j=>['running','queued'].includes(j.state))));
+   const busy=!paused&&!outcome.issue&&(r.active||s.worker||s.sweep?.state==='running'||(!blocked&&s.queue.some(j=>['running','queued'].includes(j.state))));
    beat=active&&busy?1-beat:0;
    active=!!busy;
    paint();
@@ -432,6 +433,26 @@ const tabStatus=(()=>{
 let sweepBusy=false;
 function renderSweep(s){
  const w=s.sweep||{},pending=['waiting','queued','running','paused'].includes(w.state);
+ const held=w.state==='paused', known=w.total>0;
+ const foreground=pending&&!s.worker&&!s.standby&&['open','paused'].includes(s.phase);
+ const canResume=held&&s.phase==='open'&&s.ready&&!sweepBusy;
+ show('resumeSweep',foreground&&held&&s.phase==='open');
+ el('resumeSweep').disabled=!canResume;
+ el('sweepPause').disabled=sweepBusy||(held&&!canResume);
+ if(foreground){
+   const running=w.state==='running', title=held?'Sweep paused':running?'Requalifying builds':w.state==='waiting'?'Sweep waiting':'Preparing sweep';
+   if(s.phase==='open'){
+     str('headline',title);str('eyebrow',held?'Paused':running?'Working':'Queued');
+     str('description',held?'Your completed boots are saved. Resume the sweep to continue.':w.reason);
+   }
+   show('progress',true);show('bar',true);show('saveSteps',false);
+   const bar=el('bar');
+   if(known)bar.value=100*w.finished/w.total;else bar.removeAttribute('value');
+   str('progressTitle',known?`${w.finished} / ${w.total} boots processed`:'Preparing boot plan');
+   str('elapsed',known?`${(Math.floor(1000*w.finished/w.total)/10).toFixed(1)}%`:'');
+   str('progressInfo',`${w.failed||0} failed · `+(s.phase==='paused'?'Resume the lab, then resume the sweep.':held?w.reason:running&&known&&w.finished<w.total?`Boot ${w.finished+1} in progress · Direct KVM`:'Requalify everything'));
+   if(held)str('hint','Sweep requires a separate resume');
+ }
  el('sweepAll').disabled=sweepBusy||pending||!s.ready||!s.resources.kvm;
  show('sweepPause',pending);show('sweepCancel',pending);show('sweepView',!!w.id);
  str('sweepPause',w.state==='paused'?'Resume':'Pause');
@@ -445,6 +466,7 @@ async function controlSweep(action){
  try{await request('sweep',{action,id,previous:id})}catch(e){notice=e.message;noticeAt=Date.now()+12000;alertBox(notice)}finally{sweepBusy=false;refresh()}
 }
 el('sweepAll').onclick=()=>{if(confirm('Run 58 direct KVM boots per eligible image set, including memory stress and timing? No model calls.'))controlSweep('start')};
+el('resumeSweep').onclick=()=>controlSweep('resume');
 el('sweepPause').onclick=()=>controlSweep(last.sweep.state==='paused'?'resume':'pause');
 el('sweepCancel').onclick=()=>controlSweep('cancel');
 el('sweepView').onclick=async()=>{

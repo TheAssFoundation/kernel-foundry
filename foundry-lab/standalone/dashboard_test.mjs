@@ -35,6 +35,15 @@ try{
        }
        return transport(path,opts)};render(snap);el('turnPane').scrollIntoView({block:'start'})`;
    await run(init);await capture('sweep-idle');
+   await run(`window.baseSweep=snap.sweep;window.topSweep=(state,total,finished,failed=0)=>{snap.sweep={id:'fixture00001',state,total,finished,failed,reason:state==='paused'?'Interrupted':'Soak · Rust parity'};render(snap);scrollTo(0,0)};topSweep('queued',0,0)`);
+   assert(await run(`!el('bar').hasAttribute('value')`));await capture('plan');
+   await run(`topSweep('running',522,18)`);assert.equal(await run(`el('elapsed').textContent`),'3.4%');await capture('total');
+   await run(`topSweep('running',522,261,2)`);assert(await run(`el('bar').value===50 && el('progressInfo').textContent.includes('2 failed')`));await capture('half');
+   await run(`topSweep('paused',522,261,2)`);assert(await run(`!el('resumeSweep').hidden && el('bar').value===50`));await capture('held');
+   await run(`el('resumeSweep').click()`);await delay(250);assert.equal(await run('window.motion'),'resume');
+   await run(`topSweep('running',522,262,2)`);await capture('continued');
+   await run(`topSweep('incomplete',522,522,2)`);assert(await run(`el('progress').hidden&&el('resumeSweep').hidden`));
+   await run(`snap.sweep=baseSweep;render(snap);el('turnPane').scrollIntoView({block:'start'})`);
    await run(`window.beforeEnd=structuredClone(snap);window.showEnd=()=>{render(snap);el('enduranceRow').scrollIntoView({block:'center'})};snap.relay.cycle.qualification={};showEnd()`);
    assert(await run(`el('enduranceStart').disabled`));await capture('end-blocked');
    await run(`snap.relay.cycle.current=true;snap.relay.cycle.qualification={build:snap.relay.cycle.selected,receipt:'fixture',state:'complete',tests:4,coverage:{complete:true}};showEnd()`);
