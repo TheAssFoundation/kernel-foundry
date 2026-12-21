@@ -4,7 +4,7 @@ b.stdio[4].on('data',data=>{buf+=data;let parts=buf.split('\0');buf=parts.pop();
 const call=async(method,params={})=>{let id=++next;let r=await new Promise(resolve=>{pending.set(id,resolve);b.stdio[3].write(JSON.stringify({method,id,params,sessionId})+'\0')});if(r.error)throw Error(r.error.message);return r.result};
 import readline from 'node:readline';
 import {once} from 'node:events';
-const dir=process.argv[4], stage=spawn('bash',['stage-test',process.argv[2],'dashboard'],{stdio:['pipe','pipe','inherit']});
+const dir=process.argv[4], stage=spawn('bash',['stage-test',process.argv[2],process.env.CAPTURE?'interrupted':'dashboard'],{stdio:['pipe','pipe','inherit']});
 const exit=once(stage,'exit');
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function run(expression){const r=await call('Runtime.evaluate',{expression,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception.description);return r.result.value}
@@ -12,10 +12,27 @@ let i=0;
 async function capture(label){await delay(180);const {data}=await call('Page.captureScreenshot',{format:'png'});const png=Buffer.from(data,'base64');fs.writeFileSync(`${dir}/shot-${String(i++).padStart(3,'0')}.png`,png);if(label)fs.writeFileSync(`${dir}/${label}.png`,png)}
 try{
  const {targetId}=await call('Target.createTarget',{url:'about:blank'});({sessionId}=await call('Target.attachToTarget',{targetId,flatten:true}));
- await call('Emulation.setDeviceMetricsOverride',{width:1240,height:910,deviceScaleFactor:1,mobile:false});
+ await call('Emulation.setDeviceMetricsOverride',{width:process.env.CAPTURE?890:1240,height:910,deviceScaleFactor:1,mobile:false});
  for await(const line of readline.createInterface({input:stage.stdout})){
   if(!line.startsWith('FRAME ')){console.log(line);continue}
   const data=JSON.parse(line.slice(6));
+  if(process.env.CAPTURE){
+   if(!i){
+    await call('Page.enable');
+    await call('Page.addScriptToEvaluateOnNewDocument',{source:`window.snap=${JSON.stringify(data)};window.fetch=async(path,opts)=>{if(opts.body)window.post=JSON.parse(opts.body);return {ok:true,json:async()=>window.snap}}`});
+    await call('Page.navigate',{url:pathToFileURL('assets/index.html').href});await delay(600);
+    await run(`render(snap);el('turnPane').scrollIntoView();window.confirm=()=>false;el('continueRun').click()`);
+    assert(await run(`!window.post && el('continueRun').innerText==='Resume at turn 100' && !el('continueRun').disabled`));
+    await capture('before');
+    await run(`window.confirm=()=>true;el('continueRun').focus();el('continueRun').click()`);
+    const request=await run('window.post');assert.equal(request.op,'turn_resume');
+    stage.stdin.write(JSON.stringify({op:request.op,args:request.args})+'\n');await capture('retry');
+   }else{
+    await run(`window.snap=${JSON.stringify(data)};render(snap);el('turnPane').scrollIntoView()`);
+    assert.equal(data.relay.count,100);await capture('after');
+   }
+   continue;
+  }
   if(!i){
    await call('Page.enable');
    await call('Page.addScriptToEvaluateOnNewDocument',{source:`window.snap=${JSON.stringify(data)};window.fetch=async(path,opts)=>{if(opts.body){window.post=JSON.parse(opts.body);if(window.rejectOnce){window.rejectOnce=false;return {ok:false,json:async()=>({error:"Fixture refusal"})}}}return {ok:true,json:async()=>window.snap}};`});
@@ -145,5 +162,5 @@ try{
    console.log(await run(`el('accepted').textContent`));
   }
  }
- assert.equal((await exit)[0],0);assert(i>=15);console.log('PASS',i,'dashboard frames');
+ assert.equal((await exit)[0],0);assert(process.env.CAPTURE?i===3:i>=15);console.log('PASS',i,'dashboard frames');
 }finally{stage.stdin.end();await call('Browser.close')}

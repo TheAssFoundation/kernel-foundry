@@ -171,3 +171,12 @@ foundry-lab/research/tractor/
   linked.py — Rust-enabled source and final ELF checks
   ktap.py — Isolated KUnit output gate and synthetic controls
 ```
+
+## 2026-12-21 · Interrupted resume
+
+- `foundry-lab/standalone/src/turns.py` — match stopped attempt and resume with the prior tag.
+- `foundry-lab/standalone/assets/index.html` — separate Resume from new batch.
+- `foundry-lab/standalone/stage-test` — isolate the interrupted snapshot with sweep inputs.
+- `foundry-lab/standalone/control_test.py` — compare preserved history after one simulated retry.
+- `foundry-lab/standalone/dashboard_test.mjs` — drive isolated resume action and capture frames.
+- `out/resume/final/review.html` — local self-contained review with captures and test notes.

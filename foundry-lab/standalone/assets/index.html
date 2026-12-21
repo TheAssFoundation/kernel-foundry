@@ -935,10 +935,16 @@ function renderTurns(s){
  const locked=!!r.claim&&!r.retry&&!wait&&!on;
  const limit=Number(el('turnLimit').value);
  el('batchOptions').style.display=limit?'flex':'none';
- const resume=!on&&['held','incomplete','stopped'].includes(r.phase)&&!r.claim&&!r.review_job&&!r.job_id&&(r.pending_result||(r.verified?.length&&r.head===r.live_head));
- show('continueRun',resume);str('continueRun',r.count===r.limit&&(r.qualify??r.limit===16)?'Resume qualification':'Resume saved batch');
+ const interrupted=r.resume_interrupted&&!on;
+ const resume=!on&&['held','incomplete','stopped'].includes(r.phase)&&(!r.claim||interrupted)&&!r.review_job&&!r.job_id&&(r.pending_result||(r.verified?.length&&r.head===r.live_head));
+ el('continueRun').classList.toggle('main',!!(resume&&interrupted));
+ el('turnControl').classList.toggle('main',!(resume&&interrupted));
+ show('continueRun',resume);str('continueRun',interrupted?`Resume at turn ${r.count+1}`:r.count===r.limit&&(r.qualify??r.limit===16)?'Resume qualification':'Resume saved batch');
  el('continueRun').disabled=!alive||action;
- el('continueRun').onclick=()=>{if(confirm('Continue the saved batch using its original provider and models?'))send('turn_resume',{batch:r.batch,head:r.head})};
+ el('continueRun').onclick=()=>{
+   const text=interrupted?`Keep ${r.count} verified turns and retry turn ${r.count+1} with the saved provider and models? This makes a new call and continues the original batch.`:'Continue the saved batch using its original provider and models?';
+   if(confirm(text))send('turn_resume',{batch:r.batch,head:r.head,...(interrupted?{retry:r.last_tag}:{})});
+ };
  el('turnPane').dataset.mode=on?'on':held?'held':'off';
  str('turnBadge',r.qualified_job?'Ready':r.phase==='idle_work'?'Waiting for work':r.finishing?'Stopping':turnAction[r.phase]||'Off');
  for(const agent of ['codex','claude']){
@@ -960,9 +966,10 @@ function renderTurns(s){
  Array.from(el('turnMeter').children).forEach((item,i)=>item.className=(r.stage===5||i+1<r.stage)?'done':i+1===r.stage?'current':'');
  const btn=el('turnControl');
  btn.disabled=!!(on?r.finishing:(!alive||!r.live_head||missing.length||locked));
- str('turnControl',on?(r.finishing?'Stopping…':['running','building','checking','saving'].includes(r.phase)?'Stop after this turn':'Stop handoff'):retry?'Retry this turn':wait?'Watch for next turn':r.qualified_job?'Start next batch':'Start turns');
+ str('turnControl',on?(r.finishing?'Stopping…':['running','building','checking','saving'].includes(r.phase)?'Stop after this turn':'Stop handoff'):interrupted&&!wait?'Start new batch':retry?'Retry this turn':wait?'Watch for next turn':r.qualified_job?'Start next batch':'Start turns');
  const lastResult=r.history[0];
  let details=(on||held||!r.count?'':r.count+' verified turn'+(r.count>1?'s':'')+' saved. ')+(r.message||'');
+ if(interrupted&&resume)details=`Resume keeps ${r.count} verified turns and the original settings. A new batch starts at zero.`;
  if(!on&&wait)details='Waiting starts after confirmation. One new work record and its matching journal note are required.';
  if(!on&&!alive)details=s.phase==='paused'?'Resume the lab to start a new batch.':s.worker||s.queue.length?'Finish the guest queue before starting a handoff.':'Waiting for an open lab, a verified ledger and a clear Unreal guard.';
  if(!on&&locked)details='This input has a pending or completed write. Check ledger and journal before another turn.';
@@ -983,7 +990,7 @@ function renderTurns(s){
  if(pendingRetry&&(on||!alive||r.batch!==pendingRetry.batch||r.live_head!==pendingRetry.head||!retry||r.last_tag!==pendingRetry.retry))clearRetry();
  if(!on&&alive&&!locked){
    const label=routeLabel(provider,chosenModels());
-   str('turnInfo',(wait?'Wait for a new ledger record before starting · ':'Next batch · ')+label+' · '+batchLabel(limit));
+   if(!interrupted||!resume||wait)str('turnInfo',(wait?'Wait for a new ledger record before starting · ':'Next batch · ')+label+' · '+batchLabel(limit));
    if(provider!=='codex')route+=' Claude aliases use --model. Account availability is unverified.';
  }
  const work=r.cycle?.candidates;
