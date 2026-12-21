@@ -1,4 +1,4 @@
-# Standalone Cycle 1.11.4
+# Standalone Cycle 1.11.5
 
 This overlay upgrades the pinned 1.8.2 installation. Keep the archive and the private installation backup. The older installers elsewhere in this repository describe earlier releases and can restore proxy dependencies. Do not run them against this installation.
 
@@ -8,9 +8,17 @@ After a matching 4/4 qualification with every linked replacement checked, choose
 
 **Pause & save** ends the attempt. Unreal, an interrupted guest, a controller restart or a failed check cannot carry partial uptime to a new run. Keep the job ID for `foundry-lab evidence --job ID --json`. Restart explicitly from zero. The qualification remains separate. Endurance leaves promotion on HOLD for independent review and hardware comparison. No host installation or automatic promotion occurs.
 
+## Reading progress
+
+The configured percentage counts distinct linked replacements in the selected image. Direct checks use the last matching qualification. A new run has its own job ID and must earn its own result. Sweep slots count final verified boots across retained images, including repeated timing and soak samples. A complete set of slots can still leave coverage incomplete.
+
+Conversions take priority. After conversion, object and parity reviews run without a separate button for all supported linked helpers. Next come individual verified serial records from the latest finished sweep for this series and selection, selected image first. The controller validates the plan, replays serial evidence and checks probes. Historical reviews cannot switch builds, grant boot credit or raise the conversion percentage. Each recorded attempt can contribute one review. A new sweep can supply additional evidence. Inspect the pending count before requesting a long batch. If work runs out, fixed runs report incomplete and continuous runs wait without inference.
+
+`python3 -B regress.py --case evidence` requires a finished matching sweep and at least 16 unused serial records. It replays a private copy with simulated providers, no new guests. The browser and admission matrices check 966 plans independently up to dispatch. The full controller fixtures run selected paths through fake clients.
+
 ## Fixed batches
 
-Select turns per batch and 1–16 batches. Pick **Qualify once · no AI** or **Manual qualification**. Selecting 16 turns defaults to automatic qualification. For example, `foundry-lab turn start --provider codex --limit 8 --batches 2 --qualify --json` requests two groups of eight distinct verified turns and one final local qualification. Use `--no-qualify` for manual operation. The controller freezes one run identity, provider and model map across all groups. The next group continues from the last verified ledger head. The active run survives a dashboard reload. New dashboard sessions default to one batch.
+Select turns per batch and 1–16 batches. Pick **Qualify once · no AI** or **Manual qualification**. Selecting 16 turns defaults to automatic qualification. For example, `foundry-lab turn start --provider codex --limit 8 --batches 2 --qualify --json` requests two groups of eight distinct verified turns and one final local qualification. Use `--no-qualify` for manual operation. The controller freezes one run identity, provider and model map across all groups. The next group continues from the last verified ledger head. The active run survives a dashboard reload. The dashboard remembers the repeat count and qualification preference per turn size in this browser. Start from defaults to Latest handoff. Next ledger update deliberately waits for an external record and matching journal entry. Resume saved batch retains its original settings.
 
 Activity records each intermediate boundary and identifies automatic and manual jobs. A held or incomplete run reports its verified count and reason. A separate manual qualification does not finish missing research turns. Repeats cannot create new work when the evidence queue is exhausted. An explicit retry starts a new plan. Continuous mode keeps its own checkpoints.
 

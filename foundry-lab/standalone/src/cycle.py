@@ -17,11 +17,11 @@ MATH=('int_pow','int_sqrt','num_digits')
 CRC=('crc16','crc7_be')
 STEPS={0:'native',3:'crc16',4:'crc7_be',5:'finish',6:'finish',7:'finish'}
 FORMAT='foundry-cycle-1'
-RELEASE='1.11.4'
+RELEASE='1.11.5'
 GUIDANCE="""A failed qualification has no boot credit. A qualification_failure refers to a saved job. Repeated references to the same receipt are one observation. A guest capture failure cannot be fixed by editing a Rust helper. Do not re-debate it without new evidence. Continue the next independent implementation step if supported. The owner requests research followed by an implementation in the SAME turn.
 Answer the previous question briefly using actual excerpts. Historical linked equivalence stays open without the exact old image. Prioritize fresh work on the diagnostic branch, independent of the old link investigation. Never spend another turn subdividing an old question. The overlap flag is advisory. Check the actual targets and flag false matches. Treat previous_review and cycle.failure as historical context only. Inspect the current pilot independently before proposing work. Only maintainers can change the pilot recipe, build flags, signatures, exports, BBP or parity candidate.rs. A blocked baseline cannot be fixed by an agent edit. If the staged inputs have changed, compare them against the previous stop before proposing the next recipe.
 Return action, helper and body along with all other required fields. Read cycle.next, current tests and source files prefixed P. Use a source quote from a P file to justify the selected change. Pick a real eligible case (BUILDER, OBJCHECK, IMAGES or another relevant open case). Cite the concrete evidence and explain why the implementation addresses it. Do not claim that a proposed change ran. A separate controller applies and verifies it after your research, inside an isolated build.
-Choose action equal to cycle.next when supported. For convert inspect cycle/conversion.json and cite its target and dependency. The controller alone selects and builds the next typed scalar recipe. No helper, body or commands. native means replace the old cp rule with the staged Rust-enabled Kbuild and build three matched arms. crc16 then crc7_be add the displayed implementations one at a time. Each recipe runs C comparisons, native compilation and link checks. Use edit only if cycle.editable_helpers lists the helper. Before a verified native build this list is empty. Only corrected math bodies or integrated CRC step bodies can be edited. The isqrt method is not available. Copy from corrected.rs for math or from the integrated CRC step. Return only the changed Rust body inside the existing function, up to 3000 characters. No comments (// or /* */), signature, enclosing braces or Markdown. Keep explanations in analysis. Use local integers, let, if and allowlisted integer methods. Loops are limited to one for over 0..N with literal N up to 128, or int_pow while exp != 0 ending with the exact statement `exp >>= 1;` and no other mutation of exp. No imports, macros, attributes, unsafe, new functions or external calls. For every non-edit action use empty strings for helper and body. Preserve INT_MIN parity=2 and corrected=11. For cycle.assignment on a completed pilot inspect the named target and question, cite cycle/check.json and select finish and REPORTED for that item only. The controller independently verifies the result. For unresolved prerequisites or missing evidence choose hold and BLOCKED or FAILED. Never invent edits to fill a budget. The question must advance the work, not rephrase a previous question. No approval or promotion."""
+Choose action equal to cycle.next when supported. For convert inspect cycle/conversion.json and cite its target and dependency. The controller alone selects and builds the next typed scalar recipe. No helper, body or commands. native means replace the old cp rule with the staged Rust-enabled Kbuild and build three matched arms. crc16 then crc7_be add the displayed implementations one at a time. Each recipe runs C comparisons, native compilation and link checks. Use edit only if cycle.editable_helpers lists the helper. Before a verified native build this list is empty. Only corrected math bodies or integrated CRC step bodies can be edited. The isqrt method is not available. Copy from corrected.rs for math or from the integrated CRC step. Return only the changed Rust body inside the existing function, up to 3000 characters. No comments (// or /* */), signature, enclosing braces or Markdown. Keep explanations in analysis. Use local integers, let, if and allowlisted integer methods. Loops are limited to one for over 0..N with literal N up to 128, or int_pow while exp != 0 ending with the exact statement `exp >>= 1;` and no other mutation of exp. No imports, macros, attributes, unsafe, new functions or external calls. For every non-edit action use empty strings for helper and body. Preserve INT_MIN parity=2 and corrected=11. For a serial assignment, review that individual recorded slot, including its results and limits. Historical evidence does not change the selected build. For cycle.assignment inspect the named target and question, cite cycle/check.json and select finish and REPORTED for that item only. The controller independently verifies the result. For unresolved prerequisites or missing evidence choose hold and BLOCKED or FAILED. Never invent edits to fill a budget. The question must advance the work, not rephrase a previous question. No approval or promotion."""
 
 def directory(tag):
     need(re.fullmatch(r'(?:claude|codex)-[a-f0-9]{10}-[a-f0-9]{10}',tag),'Unexpected run name')
@@ -171,7 +171,7 @@ def annotate(packet,rows,info):
                 keys['conversion.json']=json.dumps(item,sort_keys=True,indent=2)
                 keys['replacement.rs']=expansion.rust(item['target'])
             else:
-                item=run_control.queue(c,rows,info.get('extra',False))[0]
+                item=run_control.queue(c,rows)[0]
                 packet['cycle'].update(assignment=item,editable_helpers=[])
                 keys['check.json']=json.dumps(run_control.inspect(directory(c['tag'])/'out',item),sort_keys=True,indent=2)
         keys['build-receipts.json']=proof
@@ -234,7 +234,7 @@ def check_proposal(v,packet,rows,cites):
         need(op=='convert' and k==body=='' and any(x['file']=='cycle/conversion.json' for x in cites),'Cite the fixed scalar recipe. No agent code allowed')
         return
     if isinstance(cycle.get('assignment'),dict) and op!='hold':
-        need(op=='finish' and any(v['file']=='cycle/check.json' for v in cites),'Cite the assigned object check')
+        need(op=='finish' and any(v['file']=='cycle/check.json' for v in cites),'Cite the assigned evidence check')
         return
     if op!='edit':need(k==body=='','Unexpected edit payload')
     else:
@@ -291,7 +291,11 @@ def implement(relay,folder,v,packet,rows,cites,payload):
         audit.update(summary='Diagnostic review · qualification still held',status='reviewed' if op=='finish' else 'held')
     elif op=='finish' and isinstance(packet['cycle'].get('assignment'),dict):
         item=packet['cycle']['assignment']
-        need(item==run_control.queue(cur,rows,relay.d.get('extra',False))[0],'Audit target changed')
+        if item.get('check')=='serial':
+            # A sweep queued during a call can replace current.json. Recheck the
+            # pinned prior receipt, never substitute the newly requested sweep.
+            need(item['requires']==cur['id'] and packet['ledger']==rows[-1]['hash'],'Serial assignment changed')
+        else:need(item==run_control.queue(cur,rows)[0],'Audit target changed')
         observed=run_control.inspect(directory(cur['tag'])/'out',item)
         audit.update(summary=item['target']+' · '+item['check']+' verified',status='reviewed',check=item,observation=observed['observed'])
     elif op in ('hold','finish'):
@@ -618,17 +622,20 @@ def public(relay):
         if c:
             import turns
             validate(c,turns.read_rows())
+        # The last matching image's direct checks survive an unrelated pending batch.
+        selected_direct=q['coverage']['direct'] if match and q['state']=='complete' else []
         if run_control.automatic(relay.d) and relay.d.get('verified') is not None:
             job=auto_job(relay.lab,relay.d) if relay.d['count']==relay.d['limit'] else None
             match=match and job and job['id']==q['job'] and job['state']=='complete'
         result=c['result'] if c else {}
         series=getattr(relay,'series',{})
         candidates=expansion.queue(c,turns.read_rows()) if c and result['stage']>=5 else dict(eligible=[],blocked=[],exhausted=0)
+        if c and result['stage']>=5:candidates['reviews']=len(run_control.queue(c,turns.read_rows()))
         return dict(candidates=candidates,**run_control.metrics(c),version=FORMAT,release=RELEASE,reset_after=series.get('row',0),
                     prior_recording=series.get('diagnosis',''),research_every_turn=research_every_turn(STORE/'KernelFoundryTesting'),selected=selection(relay.lab),base=relay.original,current=bool(c),row=c['row'] if c else 0,
                     images=(result or relay.lab.coverage)['images'],compiled=result.get('compiled',[]),linked=result.get('linked',[]),
                     config=(result or relay.lab.coverage)['config'],archives=(result or relay.lab.coverage)['archives'],
-                    booted=q['coverage']['direct'] if match and q['state']=='complete' else [],qualification=q,
+                    selected_direct=selected_direct,booted=selected_direct if match else [],qualification=q,
                     next='convert' if candidates['eligible'] else STEPS[result.get('stage',0)],missing=kit.readiness(),promotion='HOLD')
     except Exception as err:
         return dict(version=FORMAT,release=RELEASE,error=str(err)[:240],promotion='HOLD')
@@ -661,6 +668,6 @@ def progress(relay):
     s=public(relay)
     test=release_test()
     if test:s['release_test']=test
-    return {k:s[k] for k in ('pilot','configured','version','release','release_test','selected','row','base','current','compiled','linked','booted','candidates','next','missing','promotion','error') if k in s}
+    return {k:s[k] for k in ('pilot','configured','version','release','release_test','selected','row','base','current','compiled','linked','booted','selected_direct','candidates','next','missing','promotion','error') if k in s}
 
 # Upgrade origin for exact rollback: Cycle 1.8.1

@@ -43,6 +43,7 @@ def prepare(r,rows,entry,empty=False):
     cp=freeze(d,c,next_actor(d['provider'],entry['actor']),empty)
     validate(dict(d,checkpoint=cp),c,rows)
     if covered(cycle.last_qualification(),c) or (d.get('rollbacks') and good(r.lab,d.get('good'),rows)==c):
+        r.lab.book.event('lab','Checkpoint verified',f"{d['count']} verified turns · selected build already qualified · no new boots",batch=d['batch'])
         r.save(good=bookmark(r.lab) or d.get('good'),initial_checked=True,checkpoint_at=d['count'],checkpoint=None,message='Current probes already verified')
         return False
     with r.lock:

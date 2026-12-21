@@ -37,7 +37,8 @@ def check_lab(s):
     need(s['phase']=='open' and not s['guard'] and not s.get('standby') and not s['error']
          and not s['engine'] and not GUARD.exists(),'Lab paused, unavailable or Unreal detected')
     need(s['bundle']==BUNDLE and s['coverage']['promotion']=='HOLD','Diagnostic bundle or promotion status changed')
-    need(s['ready'] and 0<=now()-s['heartbeat']<=6,'Local worker or ledger unavailable or monitor delayed')
+    need(0<=now()-s['heartbeat']<=6,'Monitor heartbeat delayed. Check the controller before resuming.')
+    need(s['ready'],'Worker or ledger verification unavailable. Check doctor and verify before resuming.')
     need(s.get('sweep',{}).get('deferred') or s.get('sweep',{}).get('state') not in ('queued','running','paused'),'Local sweep reserved')
     need(not s['queue'] and not s['worker'],'A guest job has priority. Resume auto handoff when the queue is empty.')
     r=s['resources']
@@ -280,7 +281,7 @@ class Relay:
                 check_lab(self.lab.status())
                 if op=='turn_extend':
                     need(d['active'] and d['phase']=='idle_work' and not d.get('extra'),'No optional checks available')
-                    self.save(extra=True,message='Checking parity dependencies')
+                    self.save(extra=True,message='Checking for new evidence')
                     return
                 need(self.quiet.is_set() and not d['active'] and d['phase'] in ('held','stopped','incomplete') and
                      (pending or d.get('verified')) and not d.get('review_job') and not read_claim(head()),'Resume requires a clean, unclaimed handoff')
@@ -356,7 +357,7 @@ class Relay:
             self.bins[k]=bool(client.locate(k))
             need(self.bins[k],'Missing '+k.title()+' client. Check the CLI paths in '+str(client.CONFIG))
         need(not unreal(),'Unreal is running')
-        if not review and (cycle.read_current() or {}).get('result',{}).get('stage')!=5:need(not cycle.kit.readiness(),'Builder needs '+', '.join(cycle.kit.readiness()))
+        if not review and (cycle.read_current() or {}).get('result',{}).get('stage',0)<5:need(not cycle.kit.readiness(),'Builder needs '+', '.join(cycle.kit.readiness()))
         models=client.freeze(args.get('models'))
         self.cancel.clear()
         self.finish.clear()
@@ -365,7 +366,7 @@ class Relay:
         if carry:plan=dict(batch_size=self.d['limit'],limit=self.d['limit'],batches=1,qualify=False)
         if review:args=dict(args,review_job=review['id'])
         batch=self.d['batch'] if carry else secrets.token_hex(8)
-        self.lab.book.event('owner','Batch accepted',provider+f" · {plan['batches']} × {plan['batch_size']}"+(' · qualify at end' if plan['qualify'] else ''),**plan,batch=batch,models=models,series=cycle.series_id(),head=h)
+        self.lab.book.event('owner','Batch accepted',provider+(f" · {plan['batches']} × {plan['batch_size']}" if plan['limit'] else " · Until stopped · 16-turn checkpoints")+(' · qualify at end' if plan['qualify'] else ''),**plan,batch=batch,models=models,series=cycle.series_id(),head=h)
         self.save(active=True,qualified_job=None,rollbacks=[],good=checkpoints.bookmark(self.lab) if not args['limit'] else None,initial_checked=False,checkpoint_at=0,checkpoint=None,extra=False,models=models,series=cycle.series_id(),verified=[],task='',job_id='',last_outcome='',phase='verifying',message='Checking the ledger and selected clients',actor='',started=now(),provider=provider,
                   review_job=args.get('review_job',''),**plan,
                   count=self.d['count'] if carry else 0,initial_build=cycle.selection(self.lab),
@@ -595,11 +596,13 @@ class Relay:
                 if cur and cur['result']['stage']>=5 and not args.get('review_job'):
                     extra=self.d.get('extra',False)
                     candidates=cycle.expansion.queue(cur,rows)
-                    pending=candidates['eligible'] or run_control.queue(cur,rows,extra)
+                    sweep_version=run_control.sweep_stamp()
+                    pending=candidates['eligible'] or run_control.queue(cur,rows)
                     if candidates['eligible']:cycle.kit.preflight()
                     atomic(STATE.with_name('questions.json'),pack(dict(build=cur['id'],head=rows[-1]['hash'],pending=pending,candidates=candidates)))
                     if not pending:
-                        reason='No unchecked pilot evidence. '+('New verified evidence required.' if extra else 'Continue with parity dependency checks.')
+                        reason='No eligible conversions or remaining reviews. A completed sweep can supply new serial evidence.'
+                        self.lab.book.event('lab','Work exhausted',reason,batch=self.d['batch'],count=self.d['count'])
                         if self.d['limit']:
                             phase='incomplete';message=f"Incomplete · {self.d['count']}/{self.d['limit']} · "+reason
                             break
@@ -612,7 +615,7 @@ class Relay:
                             if head()!=rows[-1]['hash']:
                                 rows,entry=self.inputs(dict(head=rows[-1]['hash'],start='next',initial_event=entry['n']))
                                 break
-                            if self.d.get('extra')!=extra or cycle.selection(self.lab)!=cur['id']:break
+                            if run_control.sweep_stamp()!=sweep_version or self.d.get('extra')!=extra or cycle.selection(self.lab)!=cur['id']:break
                         continue
                     self.save(task=pending[0]['target']+' · '+pending[0].get('question','Convert and compare against compiled C'))
                 else:self.save(task='Diagnostic review' if args.get('review_job') else cycle.STEPS[cur['result']['stage'] if cur else 0])
@@ -664,7 +667,7 @@ class Relay:
                     self.save(active=False,phase=phase,message=message,actor='',stage=0)
                     if phase in ('held','incomplete','stopped') and self.d['limit']:
                         progress=f"{self.d['count']}/{self.d['limit']} verified"
-                        if run_control.automatic(self.d):progress+=' · auto-qualification not confirmed'
+                        if run_control.automatic(self.d):progress+=' · qualification not due yet' if self.d['count']<self.d['limit'] else ' · auto-qualification not confirmed'
                         self.lab.book.event('lab','Batch '+phase,progress+' · '+message[:180],batch=self.d['batch'])
                     elif phase=='complete' and self.d['limit'] and not self.d.get('review_job') and not run_control.automatic(self.d):
                         self.lab.book.event('lab','Batch complete',f"{self.d['count']} verified · manual qualification",batch=self.d['batch'])
