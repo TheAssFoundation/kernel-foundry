@@ -10,7 +10,7 @@ fake.write_text('''#!/usr/bin/python3
 import sys,json,pathlib
 if '--help' in sys.argv:print('--ignore-user-config --output-last-message --ephemeral --output-schema --skip-git-repo-check --sandbox --restricted --tools --strict-mcp-config --permission-mode --no-session-persistence --output-format');sys.exit()
 claude='--restricted' in sys.argv
-if '--model' in sys.argv:assert sys.argv[sys.argv.index('--model')+1]==('sonnet' if claude else 'test-codex')
+if '--model' in sys.argv:assert sys.argv[sys.argv.index('--model')+1]==(('opus' if pathlib.Path('/tmp/interrupted').exists() else 'sonnet') if claude else 'test-codex')
 with open('/tmp/argv','a') as log:print(json.dumps(sys.argv[1:]),file=log)
 p=json.loads(sys.stdin.read().splitlines()[-1]);op=p['cycle']['next'];item=p['cycle'].get('assignment') or p['cycle'].get('conversion');uid=item['id'] if item else op
 file={'native':'Kbuild','crc16':'crc16.rs','crc7_be':'crc7_be.rs','finish':'check.json','convert':'conversion.json'}[op]
@@ -53,6 +53,45 @@ for _ in range(200):
     time.sleep(.05)
 assert lab.ready() and not lab.book.jobs(True)
 c=cycle.read_current();rows=turns.status_rows();cycle.verified_images(c,rows)
+if mode=='interrupted':
+    # Only in the disposable clone. Host runs are mounted read-only.
+    import copy
+    Path('/tmp/interrupted').touch()
+    worker.locate=lambda name:str(fake)
+    r.scan_clients()
+    before=copy.deepcopy(r.d)
+    assert before['phase']=='stopped' and before['count']==len(before['verified'])==99
+    assert before['checkpoint_at']==96 and before['provider']=='alternate' and before['limit']==0
+    assert turns.read_claim(before['head'])['phase']=='interrupted'
+    args=dict(batch=before['batch'],head=before['head'])
+    def frame():
+        if os.environ.get('CAPTURE'):
+            data=lab.status();data.update(relay=r.public(),events=[],recent=[])
+            print('FRAME '+json.dumps(data),flush=True)
+    frame()
+    if not r.public().get('resume_interrupted'):
+        r.command('turn_resume',args)
+        raise AssertionError('Missing explicit retry check')
+    for bad in [args,dict(args,retry='stale')]:
+        try:r.command('turn_resume',bad)
+        except ValueError:pass
+        else:raise AssertionError('Accepted stale retry')
+    assert not Path('/tmp/argv').exists()
+    commit=turns.reconcile.commit
+    def stop_after(*a):
+        commit(*a);r.finish.set()
+    turns.reconcile.commit=stop_after
+    req=dict(op='turn_resume',args=dict(args,retry=before['attempt']))
+    if os.environ.get('CAPTURE'):assert json.loads(input())==req
+    r.command(req['op'],req['args'])
+    assert r.quiet.wait(60) and r.d['count']==100,r.d['message']
+    assert r.d['verified'][:99]==before['verified'] and r.d['verified'][-1]['actor']=='claude'
+    assert all(r.d[k]==before[k] for k in ('provider','models','batch','checkpoint_at','series','limit'))
+    assert len(Path('/tmp/argv').read_text().splitlines())==1
+    assert turns.Relay(lab).d['verified']==r.d['verified']
+    frame()
+    print('PASS interrupted 99 to 100, checkpoint 96 retained, one fake Claude call, restart and stale retry checks')
+    sys.exit()
 if mode=='history':
     import sweep,checks,checkpoints
     with patch.object(sweep,'resources',lambda:dict(host.resources(),kvm=True)):

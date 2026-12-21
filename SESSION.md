@@ -165,3 +165,7 @@ Cycle 1.9.0 overlay in foundry-lab/standalone, starting at the 1.8.2 before-stag
 ### 2026-12-20 · Experimental comparison
 
 The two-case TRACTOR pilot matched all 180 public vectors on C, staged and direct routes twice. See foundry-lab/research/tractor/Pilot.md for the restricted Foundry subset, 174 staged warnings and bounded controls. Follow-up staging rejected unavailable clients and stale inputs. A wrong Euler value caused quarantine with no retry, while a missing capture got one retry. Native int_sqrt passed the existing ELF audit. Next obtain approval for a separate KUnit-enabled build, check the actual KTAP format and keep promotion held. No host kernel change.
+
+## 2026-12-21 · Standalone 1.11.6
+
+Integrated CLI selection evidence and interrupted batch recovery on the 1.11.5 research merge. Isolated quick tests, model checks, interrupted resume, lost acknowledgement and alternating evidence tests passed with simulated clients. Run `bash stage-test` against the original base before refreshing an idle installation. Continue a stopped call only on explicit confirmation. Promotion remains on hold.

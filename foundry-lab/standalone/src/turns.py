@@ -198,6 +198,20 @@ class Relay:
         return bool(doc and last['prev']==d['head'] and doc['run'].get('batch')==d['batch'] and
                     doc['run'].get('series')==cycle.series_id() and doc['run']['id']==d['attempt'])
 
+    def interrupted_retry(self,h,prior):
+        """Only an owner-stopped call on the last verified input can be retried here."""
+        d=self.d
+        if not (prior.get('phase')=='interrupted' and d['phase']=='stopped' and not d['active']
+                and d.get('verified') and len(d['verified'])==d['count'] and not d.get('review_job')
+                and d['head']==h==d['verified'][-1]['head'] and prior.get('provider')==d['provider']
+                and d['attempt'] and prior.get('tag')==d['attempt']):return ''
+        try:
+            folder=cycle.directory(d['attempt'])
+            if any(os.path.lexists(folder/name) for name in ('receipt.json','exchange.json','verified.json','outcome.json')):return ''
+            if cycle.kit.read(folder/'end.json')['phase']!='stopped':return ''
+            return d['attempt']
+        except (ValueError,OSError,KeyError,TypeError):return ''
+
     def public(self):
         with self.lock:
             if not self.d['active'] and time.monotonic()-self.checked>8:
@@ -218,7 +232,7 @@ class Relay:
             if self.d['phase']==checkpoints.WAIT:job=cycle.auto_job(self.lab,self.d)
             return {**self.d,'pending_result':not self.d['active'] and bool(h) and self.pending_result(),'job_id':job['id'] if job else '', 'job_state':job['state'] if job else '', 'catalog':self.catalog,'defaults':client.freeze(),'brief_present':os.path.lexists(ROOT/BRIEF),'resolution':self.issue if self.issue and self.issue['head']==h and not self.d['active'] else None,
                     'ticket':self.ticket(),'cycle':cycle.public(self),'live_head':h,'preview':self.preview if self.preview.get('hash')==h else {},'finishing':self.finish.is_set() and self.d['active'],
-                    'claim':c.get('phase',''),'clients':self.bins,'cooldown':INTERVAL,
+                    'resume_interrupted':bool(self.interrupted_retry(h,c)),'claim':c.get('phase',''),'clients':self.bins,'cooldown':INTERVAL,
                     'retry':c.get('phase') in ('started','interrupted','rejected'),'last_tag':c.get('tag','')}
 
     def qualify(self,args,*,automatic=False):
@@ -277,20 +291,24 @@ class Relay:
             if op in ('turn_extend','turn_resume'):
                 d=self.d
                 pending=op=='turn_resume' and self.pending_result()
-                need(args==dict(batch=d['batch'],head=d['head']) and (pending or d['head']==head()) and d.get('series')==cycle.series_id(),'Batch changed')
+                prior=read_claim(head()) if op=='turn_resume' else {}
+                retry=self.interrupted_retry(d['head'],prior) if prior and not pending else ''
+                expected=dict(batch=d['batch'],head=d['head'])
+                if retry:expected['retry']=retry
+                need(args==expected and (pending or d['head']==head()) and d.get('series')==cycle.series_id(),'Batch changed')
                 check_lab(self.lab.status())
                 if op=='turn_extend':
                     need(d['active'] and d['phase']=='idle_work' and not d.get('extra'),'No optional checks available')
                     self.save(extra=True,message='Checking for new evidence')
                     return
                 need(self.quiet.is_set() and not d['active'] and d['phase'] in ('held','stopped','incomplete') and
-                     (pending or d.get('verified')) and not d.get('review_job') and not read_claim(head()),'Resume requires a clean, unclaimed handoff')
+                     (pending or d.get('verified')) and not d.get('review_job') and (not prior or retry),'Resume requires a clean handoff or matching interruption')
                 need((pending or cycle.selection(self.lab)==d['verified'][-1]['build']) and not unreal(),'Selection changed or Unreal running')
                 need(not d['limit'] or d['count']<d['limit'] or (run_control.automatic(d) and not cycle.auto_job(self.lab,d)),'Batch already finished')
                 self.finish.clear();self.cancel.clear();self.quiet.clear()
                 try:
                     self.save(active=True,phase='verifying',extra=d.get('extra',False) or d['phase']=='incomplete',message='Resuming verified batch')
-                    threading.Thread(target=self.run,args=(dict(start='current',head=head(),retry=''),),daemon=True).start()
+                    threading.Thread(target=self.run,args=(dict(start='current',head=head(),retry=retry),),daemon=True).start()
                 except Exception:
                     self.quiet.set();self.save(active=False,phase='held',message='Could not resume');raise
                 return

@@ -171,3 +171,14 @@ foundry-lab/research/tractor/
   linked.py — Rust-enabled source and final ELF checks
   ktap.py — Isolated KUnit output gate and synthetic controls
 ```
+
+## Standalone 1.11.6
+
+- `foundry-lab/standalone/src/turn_worker.py` — CLI selection evidence.
+- `foundry-lab/standalone/src/turns.py` — bind evidence and retry a matching interrupted attempt.
+- `foundry-lab/standalone/src/reconcile.py` — recheck recovered model records.
+- `foundry-lab/standalone/src/run_control.py` — compare batch identity with saved evidence.
+- `foundry-lab/standalone/assets/index.html` — separate continuation from starting over.
+- `foundry-lab/standalone/control_test.py` — exercise isolated retries and model evidence.
+- `foundry-lab/standalone/dashboard_test.mjs` — capture the dashboard inside a fixture.
+- `foundry-lab/standalone/stage-test` — stage a disposable copy for tests.

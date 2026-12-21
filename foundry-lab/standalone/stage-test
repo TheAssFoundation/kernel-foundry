@@ -17,10 +17,10 @@ with sqlite3.connect('file:'+sys.argv[1]+'?mode=ro',uri=True) as a,sqlite3.conne
 PY
 testfile=staged.py
 runs=(--ro-bind "$HOME/$state/turns/runs" "$HOME/$state/turns/runs")
-if [[ ${2:-} =~ ^(batches|run-control|fresh-control|continuous|bounds|dashboard|unit|models|pause16|lost|checkpoint|converted|integrated|rollback|history|evidence|boundary)$ ]]; then
+if [[ ${2:-} =~ ^(interrupted|batches|run-control|fresh-control|continuous|bounds|dashboard|unit|models|pause16|lost|checkpoint|converted|integrated|rollback|history|evidence|boundary)$ ]]; then
  # Controller fixtures have no host containers. Never ask the private lab to drain a live host sweep.
  find "$stage/$state/logs" -maxdepth 1 -type f -name '*.live' -delete
- if [[ $2 == evidence ]]; then
+ if [[ $2 == evidence || $2 == interrupted ]]; then
    id=$(python3 -c 'import json,sys,re;s=json.load(open(sys.argv[1]));assert s["state"] in ("complete","incomplete","failed") and re.fullmatch("[0-9a-f]{12}",s["id"]);print(s["id"])' "$HOME/$state/sweeps/current.json")
    mkdir -p "$stage/$state/sweeps"
    cp -a "$HOME/$state/sweeps/"{current.json,"$id"} "$stage/$state/sweeps/"
@@ -37,4 +37,4 @@ elif [[ ${2:-} == first-run ]]; then
  runs=()
 elif [[ -n ${2:-} ]]; then echo "Unknown stage test" >&2; exit 2
 fi
-bwrap --die-with-parent --unshare-all --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib /lib64 --symlink usr/bin /bin --ro-bind /etc /etc --dev /dev --proc /proc --ro-bind /sys /sys --tmpfs /tmp --dir /run --bind "$stage" "$HOME" "${runs[@]}" --ro-bind "$PWD/fixtures.py" /fixtures.py --ro-bind "$PWD/$testfile" /test.py --clearenv --setenv TEST_MODE "${2:-}" --setenv HOME "$HOME" --setenv PATH /usr/bin --chdir "$HOME/$app/src" -- /usr/bin/python3 -B /test.py
+bwrap --die-with-parent --unshare-all --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib /lib64 --symlink usr/bin /bin --ro-bind /etc /etc --dev /dev --proc /proc --ro-bind /sys /sys --tmpfs /tmp --dir /run --bind "$stage" "$HOME" "${runs[@]}" --ro-bind "$PWD/fixtures.py" /fixtures.py --ro-bind "$PWD/$testfile" /test.py --clearenv --setenv CAPTURE "${CAPTURE:-}" --setenv TEST_MODE "${2:-}" --setenv HOME "$HOME" --setenv PATH /usr/bin --chdir "$HOME/$app/src" -- /usr/bin/python3 -B /test.py
