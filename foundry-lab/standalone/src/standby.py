@@ -21,12 +21,16 @@ def verify_journal(job=None):
 def status(s):
     c=s['relay']['cycle']; manifest=BASE/'standalone.json';m=json.loads(manifest.read_text())
     changed=[name for name,h in m['files'].items() if not (BASE/name).is_file() or sha(BASE/name)!=h]
+    r=s['relay']
     current=s.get('running_cycle',c.get('release'))
-    return dict(installed=m['version'],running=current,bundle=s['bundle'],series=s.get('series'),phase=s['phase'],
+    return dict(sweep=s.get('sweep',{}),checks=c.get('qualification',{}).get('coverage',{}) if c.get('qualification',{}).get('build')==c.get('selected') else {},installed=m['version'],running=current,bundle=s['bundle'],series=s.get('series'),phase=s['phase'],
                 ready=s.get('ready',False),stale=bool(changed or current!=m['version'] or s.get('running_digest')!=sha(manifest)),
                 changed=changed,build=c.get('selected'),promotion=c.get('promotion'),providers=s['relay']['clients'],
                 queue=len(s['queue']),worker=bool(s['worker']),turn_active=s['relay']['active'],
-                provider=s['relay']['provider'],remaining=max(0,s['relay']['limit']-s['relay']['count']))
+                provider=r['provider'],remaining=max(0,r['limit']-r['count']) if r['limit'] else None,
+                mode='continuous' if not r['limit'] else 'fixed',pilot=c.get('pilot'),configured=c.get('configured'),candidates=c.get('candidates'),
+                run={k:r.get(k) for k in ('batch','phase','count','limit','batch_size','batches','qualify','task','message','models','verified','job_id','job_state','checkpoint_at','checkpoint')},
+                next=c.get('next'))
 
 
 def verify(s):
@@ -69,7 +73,7 @@ def verdict(j,state):
         demand(j['kind']=='qualification' and q.get('job')==j['id'] and q['state']=='complete' and j['series']==state['series'] and
                j['qualification']['build']==state['relay']['cycle']['selected'] and j['bundle']==state['bundle'] and
                not j.get('skipped') and not j.get('quarantine') and len(j['done'])==len(j['plan'])==4,'Incomplete or stale qualification')
-        cycle.qualified_summary(j);verify(state);return 0
+        proof=cycle.qualified_summary(j);verify(state);return 0 if proof['coverage']['complete'] else 2
     if j['state']=='failed':return 1
     if j['state'] in ('cancelled','blocked') or state['phase']!='open':return 2
     return None
@@ -82,6 +86,17 @@ def run(a):
         controller.serve();return {},0
     if v=='open':ctl('start',UNIT);display();return {},0
     s=dashboard();r=s['relay'];c=r['cycle']
+    if v=='requalify':
+        current=s.get('sweep',{});jid=a.job or current.get('id','')
+        if a.all:
+            demand(not a.action and not a.job,'Choose start or job control')
+            return dashboard('sweep',dict(action='start',previous=jid)),0
+        if a.action=='evidence':return dashboard('sweep_report',dict(id=jid)),0
+        if a.action in ('pause','resume','cancel'):
+            demand(a.job,'Specify --job ID')
+            return dashboard('sweep',dict(action=a.action,id=jid)),0
+        demand(not a.action and (not a.job or a.job==current.get('id')),'Use evidence --job ID for history')
+        return current,0
     if v=='status':return status(s),0
     if v in ('verify','doctor'):return verify(s),0
     if v=='jobs':return {'jobs':[{k:j.get(k) for k in ('id','kind','state','attempts','finished','count')} for j in s['recent']]},0
@@ -122,9 +137,13 @@ def run(a):
         return status(wait_for(lambda:ensure_state(goal),90)),0
     if v=='cancel':
         demand(a.job,'Expected a job ID');dashboard('cancel',dict(job=a.job));return dict(job_id=a.job,state='cancelled'),0
+    if v=='turn' and a.action in ('extend','resume'):
+        return status(dashboard('turn_'+a.action,dict(batch=r['batch'],head=r['head']))),0
     if v=='turn' and a.action=='stop':dashboard('turn_stop',dict(batch=r['batch']));return {'requested':'stop'},0
     verify(s)
     fields=dict(head=r['live_head'],batch=r['batch'],ticket=r['ticket'])
+    models={k:v for k,v in [('codex',a.codex_model),('claude',a.claude_model)] if v is not None}
+    if models and (v=='turn' or a.review_provider):fields['models']=models
     if v=='qualify':
         fields['build']=c['selected']
         if a.review_provider:fields['review_provider']=a.review_provider
@@ -136,17 +155,20 @@ def run(a):
         demand(r.get('resolution'),'No resolution pending');fields.update(r['resolution']);op='turn_resolve'
     else:
         demand(v=='turn' and a.action=='start' and a.provider,'Choose an explicit provider');op='turn_start'
-        print(encode(dict(provider=a.provider,maximum_additional_turns=a.limit)),file=sys.stderr)
-        fields.pop('ticket');fields.update(provider=a.provider,limit=a.limit,start='current',retry=r['last_tag'] if r['retry'] else '')
+        print(encode(dict(provider=a.provider,maximum_additional_turns=a.limit*a.batches)),file=sys.stderr)
+        fields.pop('ticket');fields.update(provider=a.provider,batches=a.batches,qualify=a.limit==16 if a.qualify is None else a.qualify,limit=a.limit,start='current',retry=r['last_tag'] if r['retry'] else '')
     return status(dashboard(op,fields)),0
 
 
 def main():
     os.umask(0o077)
-    p=argparse.ArgumentParser();p.add_argument('command',nargs='?',default='open',choices='open serve doctor status jobs verify pause resume diagnose qualify evidence report wait cancel turn reset'.split())
-    p.add_argument('action',nargs='?',choices=['start','stop','resolve']);p.add_argument('--json',action='store_true');p.add_argument('--latest',action='store_true');p.add_argument('--job');p.add_argument('--series')
-    p.add_argument('--timeout',type=int,default=1800);p.add_argument('--limit',type=int,choices=[1,2,4,8,16],default=1)
+    p=argparse.ArgumentParser();p.add_argument('command',nargs='?',default='open',choices='open serve doctor status jobs verify pause resume diagnose qualify requalify evidence report wait cancel turn reset'.split())
+    p.add_argument('action',nargs='?',choices=['start','stop','resolve','resume','extend','pause','cancel','evidence']);p.add_argument('--all',action='store_true',help='Force a fresh local sweep with requalify');p.add_argument('--json',action='store_true');p.add_argument('--latest',action='store_true');p.add_argument('--job');p.add_argument('--series')
+    p.add_argument('--batches',type=int,choices=range(1,17),default=1)
+    p.add_argument('--qualify',action=argparse.BooleanOptionalAction)
+    p.add_argument('--timeout',type=int,default=1800);p.add_argument('--limit',type=int,choices=[0,1,2,4,8,16],default=1)
     for name in ('--provider','--review-provider'):p.add_argument(name,choices=['codex','claude','alternate'])
+    for name in ('codex','claude'):p.add_argument('--'+name+'-model',help='Model ID or empty string for CLI default')
     a=p.parse_args()
     try:
         out,code=run(a)

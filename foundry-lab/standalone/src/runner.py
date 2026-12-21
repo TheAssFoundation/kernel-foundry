@@ -57,6 +57,11 @@ def summarize(j):
     if j['kind']=='qualification':
         import cycle
         answer.update(cycle.qualified_summary(j))
+    if j['kind']=='endurance':
+        import endurance
+        demand(len(rows)==1 and rows[0]['endurance']['seconds']==endurance.SECONDS and
+               rows[0]['image']==j['qualification']['images']['corrected'],'Missing endurance proof')
+        answer.update(endurance=rows[0]['endurance'],build=rows[0]['build'],image=rows[0]['image'])
     if j['kind']=='timing':
         ratio=[2*b['ns']/(a['ns']+c['ns']) for a,b,c in zip(rows[::3],rows[1::3],rows[2::3])]
         answer.update(median_ratio=statistics.median(ratio),ratios=ratio,scope='Exploratory mixed helper loop. Five C/Rust/C blocks. No speed or promotion verdict.')
@@ -110,6 +115,7 @@ def image(progress,stop):
     ident=match[1];atomic(cache,encode(dict(archive=digest,id=ident)))
     return ident
 def execute(slot,tag,stop,progress,rec,job=None):
+    long_run=job and job['kind']=='endurance'
     out=STORE/'logs'/(tag+'.log')
     caps=resources();admission(caps,slot)
     ident=image(progress,stop);rec['image']=ident
@@ -120,12 +126,19 @@ def execute(slot,tag,stop,progress,rec,job=None):
     if job:
         import cycle
         path=cycle.image_mount(job,slot,rec)
+        if 'clock' in job:
+            import guest_clock
+            demand(job.get('frozen') and slot['layer']=='kvm','Clock requires frozen KVM case')
+            launcher=guest_clock.mount(job['clock_dir'],job['clock'])
+            pos=cmd.index(ident);cmd[pos:pos]=['-v',cycle.kit.cmdpath(launcher)+':/lab/start:ro,nodev,nosuid']
+            rec['clock']=job['clock']
         if path:
             pos=cmd.index(ident)
             cmd[pos:pos]=['-v',cycle.kit.cmdpath(path)+':/lab/'+slot['arm']+'.bzImage:ro,nodev,nosuid,noexec']
-        if job['kind']=='qualification':
+        if job['kind'] in ('qualification','endurance'):
             import quiet_boot
             probe=quiet_boot.prepare(job,rec)
+            demand(probe or not long_run,'Endurance init unavailable')
             if probe:
                 pos=cmd.index(ident)
                 cmd[pos:pos]=['-v',cycle.kit.cmdpath(probe)+':/lab/probe.cpio:ro,nodev,nosuid,noexec']
@@ -135,6 +148,9 @@ def execute(slot,tag,stop,progress,rec,job=None):
     progress('Starting the guest')
     start=time.monotonic();sent=0;forced=False
     maxsec=900 if slot['layer']!='tcg' else 1500
+    if long_run:
+        import endurance
+        watch=endurance.Watch(tag);maxsec=endurance.SECONDS+300
     stderr=bytearray()
     with out.open('xb',buffering=0) as log:
         try:
@@ -154,12 +170,17 @@ def execute(slot,tag,stop,progress,rec,job=None):
                             chunk+=b
                             while b'\n' in chunk:
                                 line,chunk=chunk.split(b'\n',1)
+                                if long_run:
+                                    watch.line(line,progress)
+                                    errors=diagnostics(line.decode(errors='replace'))
+                                    if errors:raise Fault(errors[0])
                                 m=re.search(rb'KF ROUND .*?round=(\d+) of=(\d+)',line)
                                 if m:progress('Verifying memory and SMP',int(m[1]))
                                 elif b'KF BEGIN tag=' in line:progress('Running PID 1 checks')
                                 elif b'Linux version ' in line:progress('Booting Linux 7.3.8')
                                 elif b'KF LIMITS' in line:progress('Container limits verified')
                         t=time.monotonic()
+                        if long_run and not sent:watch.tick()
                         if stop.is_set() and not sent:
                             sent=t
                             try:proc.stdin.write(b'P')
@@ -192,12 +213,14 @@ def execute(slot,tag,stop,progress,rec,job=None):
         why=stderr.decode(errors='replace')[-530:] or serial[-420:]
         raise Fault(f'Podman exit {rc} • {why}')
     answer=validate(serial,slot,tag,caps)
+    if long_run:answer['endurance']=watch.finish(time.monotonic()-start)
     if job:
-        if job.get('retry_policy')=='per-slot-v1':
+        if long_run or job.get('retry_policy')=='per-slot-v1':
             from boot_diagnostics import inspect_serial
             proof=inspect_serial(serial,tag,slot)
             demand(proof['kind']=='recorded' and proof['value_digits']==217 and
                    proof['checksum']=='consistent','Euler frame or checksum incomplete')
+        if 'clock' in job:guest_clock.verify(job['clock'],serial)
         cycle.verify_slot(job,rec,slot,serial)
         answer.update(build=rec['build'],image=rec['kernel'])
     return answer

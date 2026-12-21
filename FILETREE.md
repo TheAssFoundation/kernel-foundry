@@ -116,10 +116,18 @@ kernel-foundry/
 
 ```
 foundry-lab/standalone/
+  control_test.py — Private controller rehearsal with deterministic provider processes and archived native evidence
+  dashboard_test.mjs — Held retry, confirmation, manual request and Brave dashboard interaction over pipes with staged controller state and frame capture
+  test-control — Regression and dashboard entry point using the original private base
+  collect_inventory.py — Capture matching Kbuild records and ELF symbols in the RAM scope
+  map_inventory.py — Replay GNU ld addresses and source identities into a candidate reference census
+  src/inventory.py — Reference ELF and Kbuild object census, identity binding and conversion credit
+  src/run_control.py — Evidence queue, per-function object checks and batch eligibility proofs
   README.md — Migration, evidence and rollback procedure
   assets/index.html — Local dashboard with Cycle and bundle versions
   base.json — Pinned overlay inputs
   build.py — Build a private application tree from the verified 1.8.2 before-staged +181 layout.
+  first_run.py — Private reset, first packet, verification race and provider error regressions.
   fixtures.py — Disposable test only. Exercise controller state transitions with synthetic serial records.
   migrate.py — Paused application upgrade. Never restores data over a live ledger.
   qualify-once — Single model-free run with pause restoration
@@ -143,7 +151,7 @@ foundry-lab/standalone/
   src/turn_worker.py — Isolated exchange and local client execution
   src/turns.py — Provider and turn budget management
   stage-test — Network-isolated controller rehearsal
-  staged.py — Staged CLI and restart assertions
+  staged.py — Staged CLI, restart and qualification rollover checks
 ```
 
 ### TRACTOR pilot

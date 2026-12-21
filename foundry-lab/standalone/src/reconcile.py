@@ -65,19 +65,23 @@ def _selection(relay, rows, row, rec, folder, batch, recovered):
         need(sha(kit.checked(folder/'build.log'))==result['log'],'Build log changed')
         proof=kit.verify_build(folder/'out',stage)
         need(all(result.get(k)==v for k,v in proof.items()),'Rechecked build differs from the ledger')
+        if stage>5:
+            import expansion
+            need(out['action']=='convert' and stage in (6,7) and out['target']==expansion.TARGETS[stage-6] and
+                 expansion.census(folder/'out',result)==result['inventory'],'Invalid extended conversion')
         if 'receipts_sha256' in result:
             cycle.turn_evidence.summary(folder/'out',result)
         if not selected:
             oldstage=current['result']['stage'] if current else 0
-            expected={'native':3,'crc16':4,'crc7_be':5}.get(out['action'],oldstage)
-            need((out['action']==cycle.STEPS[oldstage] or (out['action']=='edit' and oldstage))
+            expected={'native':3,'crc16':4,'crc7_be':5,'convert':oldstage+1}.get(out['action'],oldstage)
+            need((out['action']==cycle.STEPS[oldstage] or (out['action']=='convert' and oldstage in (5,6) and out['conversion']==expansion.queue(current,rows[:row['seq']-1])['eligible'][0]) or (out['action']=='edit' and oldstage))
                  and stage==expected and result['compiled']==kit.HELPERS[:stage] and
                  sorted(result['linked'])==sorted(result['compiled']),'Unexpected stage or helper set')
             if current:
                 cycle.verified_images(current,rows)
                 old=current['result']
                 need(all(result[k]==old[k] for k in ('config','flags')) and
-                     result['images']['reference']==old['images']['reference'] and
+                     (result['images']['reference']==old['images']['reference'] or (stage==6 and result['probe']!=old['probe'])) and
                      result['images']['corrected']!=old['images']['corrected'] and
                      result['code']!=old['code'],'Reference or executable proof mismatch')
     with relay.lock:
@@ -97,20 +101,26 @@ def _selection(relay, rows, row, rec, folder, batch, recovered):
             atomic(dst,pack(rec)+'\n')
         if linked and not selected:
             cycle.publish(out,rec,batch)
-        # Count and history share one atomic status write. Recovery belongs to the
-        # preceding batch and cannot earn this batch automatic qualification.
+        # Recover credit only within the same explicitly resumed batch.
         added=not any(h['head']==row['hash'] for h in relay.d['history'])
-        count=int(added and not recovered)
+        verified=list(relay.d.get('verified',[]))
+        key=out.get('check',{}).get('id',row['hash'])
+        same_batch=batch==relay.d['batch']
+        count=int(added and same_batch and out['status'] in ('linked','reviewed') and all(v['id']!=key for v in verified))
+        if not recovered and out['status'] in ('linked','reviewed'):need(count,'Duplicate result. No further call.')
+        if count:
+            verified.append(dict(id=key,head=row['hash'],seq=row['seq'],tag=rec['tag'],actor=rec['actor'],status=out['status'],at=rec['at'],requested=rec.get('requested','legacy'),reported=rec['model'],
+                                 previous=out['previous'] or relay.lab.bundle,build=cycle.selection(relay.lab),summary=out['summary']))
         incident=''
         if out['status']=='blocked':
             hint=cycle.build_hint(out.get('failure_kind'),out['action'])
             incident=f"{hint} · {out['summary']} · turns/runs/{rec['tag']}/build.log"
-        fields=dict(last_outcome=out['status'],incident=incident,
+        fields=dict(verified=verified,last_outcome=out['status'],incident=incident,
                     history=([rec]+[h for h in relay.d['history'] if h['head']!=row['hash']])[:6],
                     changes=relay.d.get('changes',0)+count*int(linked),count=relay.d['count']+count,
                     head=row['hash'],seq=row['seq'],actor='',stage=5)
         if recovered:
-            fields.update(recovered_row=row['seq'],initial_build=cycle.selection(relay.lab),
+            fields.update(recovered_row=row['seq'],initial_build=relay.d['initial_build'] if same_batch else cycle.selection(relay.lab),
                           message=f"Recovered verified result for ledger #{row['seq']} without replay.")
         else:
             fields.update(phase='verified',message='Ledger and journal verified. Build state saved.')
@@ -177,6 +187,7 @@ def _proof(book,rows,row,link):
              text=row['note'],sources=doc['verified_excerpts'],analysis=response['analysis'],
              receipt=row['artifacts'][0]['source'])
     if 'provider' in run:rec['provider']=provider
+    if 'requested' in run:rec['requested']=run['requested']
     return rec
 
 
@@ -212,6 +223,13 @@ def decisions(book,rows):
                  and d['action'] in ('retire','supersede'),'Owner disposition differs from ledger')
             skipped.add(row['hash'])
             if d['action']=='retire':retired=max(retired,row['seq'])
+        import checkpoints
+        for (raw,) in book.db.execute("SELECT body FROM events WHERE json_extract(body,'$.actor')='lab' AND json_extract(body,'$.label')=?",(checkpoints.LABEL,)):
+            v=json.loads(raw)['rollback']
+            if v['series']!=cycle.series_id():continue
+            job=book.get(v['job']);need(job['state']=='failed' and job['checkpoint']['build']==v['failed'] and job['head']==v['head'],'Quarantine mismatch')
+            need(set(v['links'])<={r['hash'] for r in rows},'Quarantine outside ledger')
+            skipped.update(v['links'])
     return skipped,retired
 
 def set_aside(relay,rows,issue):
@@ -304,7 +322,10 @@ def reconcile(relay,rows):
     try:
         rec=_proof(book,rows,row,link)
         need(rec['cycle'],'Missing Cycle outcome')
-        _selection(relay,rows,row,rec,cycle.directory(rec['tag']),'recovered-'+row['hash'][:16],True)
+        run=ledger_receipt(ROOT,row)['run']
+        same=run.get('batch')==relay.d['batch'] and run.get('series')==cycle.series_id()
+        batch=relay.d['batch'] if same else 'recovered-'+row['hash'][:16]
+        _selection(relay,rows,row,rec,cycle.directory(rec['tag']),batch,True)
     except Exception as exc:
         from turns import Halt
         if isinstance(exc,Halt):raise

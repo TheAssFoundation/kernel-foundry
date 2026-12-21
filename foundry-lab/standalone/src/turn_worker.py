@@ -2,6 +2,7 @@
 from host import APP, HOME, STORE, atomic, sha
 from pathlib import Path
 from turn_packet import need, clean_json, pack, SCHEMA
+import threading
 import os, time, shutil, signal, json, subprocess, sys, re
 
 DIR=STORE/'turns'
@@ -16,10 +17,27 @@ TASKSET='/usr/bin/taskset'
 FLAGS={'codex':('--ignore-user-config','--output-last-message','--ephemeral','--output-schema','--skip-git-repo-check','--sandbox'),
        'claude':('--restricted','--strict-mcp-config','--no-session-persistence','--permission-mode','--output-format','--tools')}
 
+# A monitor verification and an append otherwise race for track.py's
+# nonblocking lock. Take this before the controller lock (HTTP callbacks).
+exchange_lock=threading.RLock()
+
 def exchange(name='status', **args):
+    with exchange_lock:return _exchange(name,**args)
+
+def _exchange(name, **args):
     need(EXCHANGE.is_file() and not EXCHANGE.is_symlink() and sha(EXCHANGE)==PIN,'Foundry Exchange version changed. Check the installed adapter.')
     need(name in ('status','note','coverage','evidence','review','submit','verify-ledger'),'Unsupported operation')
-    p=subprocess.run(['/usr/bin/python3','-I','-S','-B',str(EXCHANGE),name],input=pack(args),capture_output=True,timeout=19,text=True)
+    # track.py uses LOCK_NB. Retry only explicit contention on the read-only probe.
+    for delay in (0,.08,.2,.4):
+        if delay:time.sleep(delay)
+        p=subprocess.run(['/usr/bin/python3','-I','-S','-B',str(EXCHANGE),name],input=pack(args),capture_output=True,timeout=19,text=True)
+        if name!='verify-ledger' or p.returncode!=1:break
+        try:failure=json.loads(p.stdout)
+        except ValueError:break
+        if not isinstance(failure,dict) or not str(failure.get('error','')).startswith('BlockingIOError during local exchange.'):break
+    if name=='verify-ledger' and (p.returncode or not p.stdout):
+        reason='ledger lock busy' if p.returncode==1 and 'BlockingIOError during local exchange.' in p.stdout else 'unconfirmed result'
+        raise ValueError(f'Ledger verification failed ({reason}, exit {p.returncode}). Reconcile before retrying.')
     need(p.returncode==0 and p.stdout,'No confirmed exchange result. Reconcile ledger and journal before retrying.')
     resp=json.loads(p.stdout)
     need(type(resp)==dict and set(resp)=={'result'},'Missing Exchange result')
@@ -62,11 +80,28 @@ def preflight(actor=None):
         need(not missing,'Update '+actor+' CLI first. Missing '+', '.join(missing))
     need(os.access(SYSTEMD,os.X_OK) and os.access(TASKSET,os.X_OK),'This worker needs systemd-run and taskset.')
 
-def command(actor, work, caps):
+def valid_model(v):
+    return isinstance(v,str) and (not v or bool(re.fullmatch('[A-Za-z0-9][A-Za-z0-9_.:/+-]{0,110}',v)))
+
+def freeze(overrides=None):
+    cfg=config()
+    if overrides is None:overrides={}
+    need(type(overrides)==dict and set(overrides)<=set(FLAGS),'Unexpected model map')
+    result={a:overrides.get(a,cfg.get(a+'_model','fable' if a=='claude' else '')) for a in FLAGS}
+    need(all(valid_model(v) for v in result.values()),'Invalid model ID')
+    return result
+
+def catalog():
+    try:
+        entries=json.loads((HOME/'.codex/models_cache.json').read_text())['models']
+        ids=[m['slug'] for m in entries if m.get('visibility')=='list' and valid_model(m.get('slug'))]
+    except (OSError,ValueError,KeyError,TypeError,AttributeError):ids=[]
+    return dict(codex=ids[:80],claude=['sonnet','opus','haiku','fable'])
+
+def command(actor, work, caps, models=None):
     exe=locate(actor)
     need(exe,'The '+actor+' executable is unavailable.')
-    cfg=config()
-    model=cfg.get(actor+'_model','fable' if actor=='claude' else '')
+    model=freeze(models)[actor]
     need(isinstance(model,str) and (not model or re.fullmatch('[A-Za-z0-9][A-Za-z0-9_.:/+-]{0,110}',model)), 'Invalid model name')
     which=['--model',model] if model else []
     if actor=='codex':
@@ -105,10 +140,26 @@ def terminate(p):
     except ProcessLookupError:pass
     p.wait(3)
 
-def agent_call(actor, folder, prompt, caps, check, cancel, launch):
+def claude_limit(path):
+    # Report only a fixed diagnosis. Never forward CLI output to the dashboard.
+    try:
+        if path.is_symlink() or path.stat().st_size>1048576:return False
+        response=json.loads(path.read_bytes())
+        if not isinstance(response,dict) or response.get('is_error') is not True:return False
+        result=response.get('result')
+        return isinstance(result,str) and 'limit' in result.lower() and 'reset' in result.lower()
+    except (ValueError,OSError):return False
+
+class BadAnswer(ValueError):pass
+
+def answer_json(raw):
+    try:return clean_json(raw)
+    except ValueError as exc:raise BadAnswer('Malformed JSON response') from exc
+
+def agent_call(actor, folder, prompt, caps, check, cancel, launch, models=None):
     work=folder/'empty'
     work.mkdir(mode=0o700)
-    args,env,model=command(actor,work,caps)
+    args,env,model=command(actor,work,caps,models)
     atomic(folder/'request.txt',prompt)
     atomic(folder/'client.json',pack(dict(actor=actor,model=model,limit_seconds=MAX_TIME)))
     out,err=folder/'client.out',folder/'client.err'
@@ -127,12 +178,15 @@ def agent_call(actor, folder, prompt, caps, check, cancel, launch):
             raise
     check()
     detail='Check '+actor+' login, access and the private client log in '+folder.name+'.'
+    if p.returncode and actor=='claude' and claude_limit(out):
+        raise ValueError('Claude usage limit reached. Wait for the allowance to reset or select Codex explicitly. No automatic retry.')
     need(p.returncode==0,actor.title()+' exited '+str(p.returncode)+'. '+detail)
     path=work/'answer.json' if actor=='codex' else out
     need(path.is_file() and not path.is_symlink() and 0<path.stat().st_size<=1048576,detail)
-    data=clean_json(path.read_text())
+    data=answer_json(path.read_text())
+    reported='unreported'
     if actor=='claude':
         need(type(data)==dict and data.get('type')=='result' and data.get('subtype')=='success' and data.get('is_error') is False,detail)
-        model=','.join(list((data.get('modelUsage') or {}).keys())[:3])[:160] or model
-        data=clean_json(data.get('structured_output') or data.get('result'))
-    return data,model
+        reported=','.join(k for k in list((data.get('modelUsage') or {}).keys())[:3] if valid_model(k)) or reported
+        data=answer_json(data.get('structured_output') or data.get('result'))
+    return data,reported

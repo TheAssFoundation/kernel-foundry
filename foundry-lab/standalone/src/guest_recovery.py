@@ -117,6 +117,12 @@ def serial_report(attempt):
     if (not replay and attempt.get('exit')==0 and attempt.get('forced_stop') is False
         and not report['diagnostics'] and hits['done']==hits['value']==hits['child']==1):
         replay=missing_start_only(text,attempt,kind)
+    # Only an isolated pre-work PIT calibration failure can be discarded.
+    pit=r'KF KMSG 4,\d+,\d+,-;tsc: Unable to calibrate against PIT'
+    report['pit_only']=bool(kind=='exact' and report['diagnostics']==1 and re.fullmatch(pit,attempt.get('reason',''))
+        and runner.diagnostics(text)==[attempt['reason']] and not report['conflicts']
+        and hits['restart']==hits['reset']==1 and text.count('KF SUMMARY ')==1 and not hits['rounds'] and not hits['child']
+        and f'KF SUMMARY tag={tag} status=1 errors=0 warnings=1' in text)
     return report, replay
 
 
@@ -198,7 +204,7 @@ def finish_incomplete(job):
 
 
 def recover_slot(lab,job,attempt,report,replay):
-    """One fresh attempt per failed slot. A genuine disagreement stays disqualified."""
+    """Two retries per recoverable slot. A genuine disagreement stays disqualified."""
     import cycle
     step=attempt['step']
     slot=attempt['slot']
@@ -223,14 +229,16 @@ def recover_slot(lab,job,attempt,report,replay):
     retryable=(same and not attempt.get('forced_stop') and
                'command' in attempt and 'exit' in attempt and not lab.pending)
     retryable=retryable or clean
+    if same and report.get('pit_only') and attempt.get('exit')==0 and attempt.get('forced_stop') is False and count<=2:
+        recoverable=True
     if not recoverable:
         job.setdefault('quarantine',{})[str(step)]=attempt['tag']
-    if count==1 and retryable and recoverable:
+    if count<=2 and retryable and recoverable:
         job.update(state='queued',replay_of=attempt['tag'],
-                   detail=f'Repeating boot {step} once. Failed attempt excluded.'+
+                   detail=f'Repeating boot {step} (retry {count}/2). Failed attempt excluded.'+
                    ('' if recoverable else ' Diagnostic only.'))
         label='Qualification retry queued'
-        decision='Discarded. Retry once.' if recoverable else 'Diagnostic retry only. Slot held.'
+        decision='Discarded. Retry same slot.' if recoverable else 'Diagnostic retry only. Slot held.'
     else:
         job.setdefault('skipped',[]).append(step)
         if step<len(job['plan']) and same and retryable:

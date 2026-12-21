@@ -72,6 +72,7 @@ STAGES = {
     'native': ('width', 'sactor', 'c2safer', 'sel4'),
     'crc16': ('scylla', 'laertes', 'sactor'),
     'crc7_be': ('alias', 'scylla', 'laertes'),
+    'convert': ('width', 'retest', 'tractor'),
     'finish': ('retest', 'tractor', 'sel4'),
 }
 

@@ -1,4 +1,4 @@
-import cycle
+import cycle,endurance
 """Local owner control plane and serialized worker."""
 from host import *
 from journal import Journal,stamp,now,compact,threading,secrets
@@ -31,7 +31,10 @@ class Lab:
         self.coverage=json.loads((BASE/'proof/coverage.json').read_text())
         self.bundle=(BASE/'proof/runtime.sha256').read_text().strip()
         self.ledger_ok=False;self.pending=set()
+        import sweep
+        self.sweep=sweep.Sweep(self)
         self.relay=Relay(self)
+        self.relay.after_pass()
         if (STORE/'latest.json').exists():self.saved=json.loads((STORE/'latest.json').read_text())['at']
         for j in self.book.jobs(True):
             if j['state']=='running':
@@ -39,6 +42,10 @@ class Lab:
                 a.update(status='interrupted',end=stamp(),reason='Controller restart')
                 j.update(state='queued',detail='Interrupted boot will replay')
                 self.book.event('lab','Recovery',j['detail'],j)
+            if j['kind']=='endurance':
+                j.update(state='failed',detail='Controller restarted. No uptime credit. Start a fresh run.')
+                self.book.event('lab','Endurance interrupted',j['detail'],j)
+                continue
             if j['bundle']!=self.bundle:
                 j.update(state='blocked',detail='Bundle changed. Cancel and submit a new job.')
                 self.book.event('lab','Blocked',j['detail'],j)
@@ -86,17 +93,21 @@ class Lab:
             time.sleep(.8)
     def verify_local(self):
         import turn_worker, turns
-        self.ledger_ok=False
-        demand(self.running_digest==runtime_digest(),'Installed version changed')
-        for name,h in json.loads((BASE/'standalone.json').read_text())['files'].items():
-            demand(sha(BASE/name)==h,'Installed file changed '+name)
-        self.book.verify()
-        x=turn_worker.exchange('verify-ledger')
-        demand(x.get('verified') and x.get('promotion')=='HOLD' and x.get('head')==turns.head(),'Tracker is unavailable')
-        self.ledger_ok=True
+        # Status, worker admission and turn guards share this reentrant lock.
+        # The offline verify-ledger verb does not call back into the controller.
+        # A failed check releases the lock with the gate closed.
+        with turn_worker.exchange_lock,self.lock:
+            self.ledger_ok=False
+            demand(self.running_digest==runtime_digest(),'Installed version changed')
+            for name,h in json.loads((BASE/'standalone.json').read_text())['files'].items():
+                demand(sha(BASE/name)==h,'Installed file changed '+name)
+            self.book.verify()
+            x=turn_worker.exchange('verify-ledger')
+            demand(x.get('verified') and x.get('promotion')=='HOLD' and x.get('head')==turns.head(),'Tracker is unavailable')
+            self.ledger_ok=True
     def status(self):
         with self.lock:
-            return dict(phase=self.phase,pause_cause=self.pause_cause,message=self.message,stage=self.stage,since=self.since,saved=self.saved,
+            return dict(sweep=self.sweep.state,phase=self.phase,pause_cause=self.pause_cause,message=self.message,stage=self.stage,since=self.since,saved=self.saved,
                         now=now(),error=self.error,worker=self.busy,engine=self.engine,resources=self.caps,
                         ready=self.ready(),running_cycle=cycle.RELEASE,running_digest=self.running_digest,series=cycle.series_id(),guard=GUARD.exists(),heartbeat=self.heartbeat,coverage=self.coverage,
                         queue=[queue_item(j) for j in self.book.jobs(True)],recent=[compact(j) for j in self.book.jobs()],
@@ -107,7 +118,7 @@ class Lab:
             # This flag also survives logout or a controller crash.
             if self.phase=='attention' and self.pause_cause=='unreal':reason='Unreal detected'
             self.pause_cause=cycle.pause_type(reason)
-            self.stop.set();self.relay.interrupt(reason);atomic(GUARD,reason)
+            self.sweep.stop.set();self.stop.set();self.relay.interrupt(reason);atomic(GUARD,reason)
             self.update('draining',1,'New calls blocked')
             self.book.event('lab','Pause requested',reason)
             background(self.drain,reason)
@@ -154,7 +165,7 @@ class Lab:
             atomic(GUARD,reason);self.stop.set()
             self.update('paused',5,reason,refuse(e));self.book.event('lab','Resume failed',refuse(e))
     def submit(self,actor,kind,mode,target):
-        demand(self.relay.quiet.is_set(),'Finish the current handoff before queuing a manual test.')
+        demand(not self.sweep.active() and self.relay.quiet.is_set(),'Finish the current handoff before queuing a manual test.')
         demand(actor in ACTORS,'Invalid actor')
         demand(self.phase=='open' and not self.stop.is_set() and not GUARD.exists(),'Lab paused')
         demand(now()-self.heartbeat<=6,'Monitor delayed')
@@ -195,6 +206,7 @@ class Lab:
         with self.lock:
             if op=='pause':self.pause('Paused by owner')
             elif op=='resume':self.resume()
+            elif op=='endurance':endurance.enqueue(self,args)
             elif op=='queue':self.submit('owner',args['kind'],args['mode'],args['target'])
             elif op in ('cancel','retry'):
                 j=self.book.get(args['job'])
@@ -213,6 +225,9 @@ class Lab:
     def worker(self):
         while True:
             time.sleep(.3)
+            if self.sweep.tick():continue
+            import checkpoints
+            if self.ledger_ok and not self.book.jobs(True):checkpoints.poll(self.relay)
             with self.lock:
                 if self.phase!='open' or self.stop.is_set() or GUARD.exists():continue
                 if not self.ledger_ok or not self.relay.quiet.is_set():continue
@@ -241,7 +256,11 @@ class Lab:
                 atomic(marker,j['id']);self.pending.add(tag)
             result=None;fault=None;interrupted=False
             try:
-                result=runner.execute(slot,tag,self.stop,self.progress,rec,j if j['kind']=='qualification' else None)
+                if j['kind']=='endurance':endurance.verify(j)
+                result=runner.execute(slot,tag,self.stop,self.progress,rec,j if j['kind'] in ('qualification','endurance') else None)
+                if j['kind']=='endurance':
+                    endurance.verify(j)
+                    demand(not self.stop.is_set() and not unreal(),'Interrupted before endurance verification')
             except runner.Interrupted:interrupted=True
             except Exception as e:
                 fault=refuse(e);rec['traceback']=traceback.format_exc()[-2400:]
@@ -266,7 +285,12 @@ class Lab:
                         if len(j['done'])==len(j['plan']):j['summary']=runner.summarize(j)
                     except Exception as e:
                         j['done'].pop();fault=refuse(e)
-                if fault:
+                if j['kind']=='endurance' and (fault or interrupted or self.stop.is_set()):
+                    rec.update(status='failed' if fault else 'interrupted',reason=fault or 'Interrupted')
+                    j['done']=[];j.pop('summary',None)
+                    j.update(state='failed',detail=rec['reason']+' · No uptime credit. Start a fresh run.')
+                    self.book.event('lab','Endurance stopped',j['detail'],j,tag=tag)
+                elif fault:
                     rec.update(status='failed',reason=fault)
                     j.update(state='blocked',detail=fault)
                     self.book.event('lab','Blocked',fault,j,tag=tag,log=rec.get('sha256'))
@@ -282,9 +306,14 @@ class Lab:
                     done='summary' in j
                     rec.update(status='verified')
                     j.update(state='complete' if done else 'queued',detail='Protocol verified · promotion held' if done else 'Next boot queued')
-                    self.book.event(j['actor'],'Run complete' if done else 'Boot verified',f"{slot['arm']} · {slot['layer']} · width {result['width']}",j,tag=tag,result=result,log=rec.get('sha256'))
+                    if done and j['kind']=='endurance':
+                        j['detail']='168 h verified · Final review pending · HOLD'
+                        self.book.event('lab','Endurance complete',j['detail'],j,tag=tag,log=rec['sha256'])
+                    else:self.book.event(j['actor'],'Run complete' if done else 'Boot verified',f"{slot['arm']} · {slot['layer']} · width {result['width']}",j,tag=tag,result=result,log=rec.get('sha256'))
                 if j['kind']=='qualification':
-                    try:cycle.snapshot(self,j)
+                    try:
+                        cycle.snapshot(self,j)
+                        if j['state']=='complete':self.relay.after_pass()
                     except Exception as e:
                         self.book.event('lab','Receipt needs attention',refuse(e))
                         self.pause('Qualification receipt could not be saved')
@@ -330,6 +359,8 @@ class HTTP(http.server.BaseHTTPRequestHandler):
                 demand(self.headers.get('Content-Type')=='application/json','Invalid request')
                 n=int(self.headers.get('Content-Length',0));demand(0<n<8192,'Request too long')
                 req=json.loads(self.rfile.read(n))
+                if req['op']=='sweep_report':return self.reply(200,lab.sweep.report(req['args']['id']))
+                if req['op']=='sweep':return self.reply(200,lab.sweep.command(req['args']['action'],req['args']))
                 if req['op']=='evidence':v=lab.book.evidence(**req['args'])
                 elif req['op'].startswith('turn_'):
                     result=lab.relay.command(req['op'],req.get('args',{}))
