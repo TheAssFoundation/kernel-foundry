@@ -148,6 +148,14 @@ def verify_batch(state,c,rows,series):
         need(doc and doc['run']['id']==v['tag'] and doc['run']['batch']==state['batch'] and doc['run']['series']==series and
              doc['cycle']['status']==v['status'] and doc['cycle'].get('check',{}).get('id',row['hash'])==v['id'], 'Batch proof mismatch')
 
+        actor=row['actor'].lower()
+        need(actor==doc['actor']==v['actor'],'Batch actor mismatch')
+        if actor=='codex':
+            import cycle,turn_worker
+            run=doc['run']
+            need(run['requested']==v['requested']==(state['models']['codex'] or 'CLI default') and
+                 run['reported']==v['reported'],'Batch Codex model mismatch')
+            turn_worker.verify_codex(cycle.directory(v['tag']),run)
         audit=doc['cycle']
         need((audit['previous'] or state['initial_build'])==v['previous'],'Prior selection mismatch')
         if v['status']=='reviewed':

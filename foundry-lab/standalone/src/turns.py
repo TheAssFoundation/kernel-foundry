@@ -516,9 +516,14 @@ class Relay:
             atomic(folder/'original-response.json',pack(result)+'\n')
             result=prepared
         atomic(folder/'response.json',pack(result)+'\n')
+        evidence={}
+        if actor=='codex':
+            proof=client.codex_evidence(folder,self.d['models'][actor] or 'CLI default')
+            need(proof['selected']==model,'Codex selection changed')
+            evidence['model_evidence']=proof
         try:
             payload,cites=check_result(result,packet,actor,context,dict(at=stamp(),id=tag,model=model,provider=provider,
-                                               batch=self.d['batch'],series=cycle.series_id(),requested=self.d['models'][actor] or 'CLI default',reported=model,
+                                               batch=self.d['batch'],series=cycle.series_id(),requested=self.d['models'][actor] or 'CLI default',reported=model,**evidence,
                                                reset_chain=self.series.get('chain',''),
                                                input_event_chain=entry['chain'],prompt_sha256=digest(prompt.encode())))
             cycle.check_proposal(result,packet,context,cites)

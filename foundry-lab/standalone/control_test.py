@@ -21,7 +21,11 @@ counter=pathlib.Path('/tmp/reject-first')
 if counter.exists() and int(counter.read_text()):
     counter.write_text(str(int(counter.read_text())-1));r['sources']=[]
 if claude:print(json.dumps(dict(type='result',subtype='success',is_error=False,modelUsage={'fixture-reported':{}},result=json.dumps(r))))
-else:pathlib.Path('answer.json').write_text(json.dumps(r))
+else:
+    selected='test-codex' if '--model' in sys.argv else 'fixture-default'
+    for line in ['OpenAI Codex v0.179.0','--------','workdir: /tmp','model: '+selected,'--------','user']:
+        print(line,file=sys.stderr)
+    pathlib.Path('answer.json').write_text(json.dumps(r))
 ''');fake.chmod(0o700)
 worker.locate=lambda name:str(fake) if name=='codex' else ''
 real_run=worker.subprocess.run
@@ -356,11 +360,28 @@ if mode in ('converted','integrated','rollback'):
         print('PASS retained build verified after restart, new direct credit zero',stage,view['configured'],flush=True)
     sys.exit()
 if mode=='models':
+    folder=Path('/tmp/model-test');folder.mkdir()
+    header='OpenAI Codex v0.179.0\n--------\nmodel: test-codex\n--------\nuser\n'
+    for bad in ['', 'user\n'+header, header.replace('test-codex','other'), header+'model rerouted: test-codex -> other',
+                header.replace('model:', 'model: extra\nmodel:'),header.replace('model: test-codex','')+'model: test-codex']:
+        (folder/'client.err').write_text(bad)
+        try:worker.codex_evidence(folder,'test-codex')
+        except ValueError:continue
+        raise AssertionError('Invalid model evidence accepted')
+    (folder/'client.err').write_text(header+'model: forged')
+    (folder/'client.json').write_text(json.dumps(dict(actor='codex',model='test-codex')))
+    proof=worker.codex_evidence(folder,'test-codex')
+    run=dict(requested='test-codex',reported='test-codex',model='test-codex',model_evidence=proof)
+    assert worker.verify_codex(folder,run)['selected']=='test-codex'
+    (folder/'client.err').write_text(header)
+    try:worker.verify_codex(folder,run)
+    except ValueError:pass
+    else:raise AssertionError('Modified log accepted')
     worker.locate=lambda name:str(fake)
     for route,limit,models in [('alternate',2,dict(codex='test-codex',claude='sonnet')),('claude',1,dict(claude='')),('codex',1,dict(codex=''))]:
         r.command('turn_start',dict(args,provider=route,limit=limit,models=models,batch=r.d['batch'],head=turns.head(),retry=turns.read_claim(turns.head()).get('tag','')))
         assert r.quiet.wait(30) and r.d['count']==limit,r.d['message']
-        assert all(v['reported']==('fixture-reported' if v['actor']=='claude' else 'unreported') for v in r.d['verified'])
+        assert all(v['reported']==('fixture-reported' if v['actor']=='claude' else ('fixture-default' if v['requested']=='CLI default' else 'test-codex')) for v in r.d['verified'])
     argv=[json.loads(line) for line in Path('/tmp/argv').read_text().splitlines()]
     assert len(argv)==4 and [a[a.index('--model')+1] if '--model' in a else '' for a in argv]==(['sonnet','test-codex'] if rows[-1]['actor'].lower()=='codex' else ['test-codex','sonnet'])+['','']
     print('PASS alternate, explicit Claude and Codex, omitted --model and provider-reported IDs');sys.exit()
@@ -489,7 +510,17 @@ if mode=='evidence':
     assert {v['id'] for v in r.d['verified']}=={i['id'] for i in items[:16]}
     assert [v['actor'] for v in r.d['verified']].count('claude')==8 and len(Path('/tmp/argv').read_text().splitlines())==16
     print('PASS alternating 16 after exhausted pilot, tamper refusal, restart, unique job',job['id']);sys.exit()
-assert all(v['requested']=='test-codex' and v['reported']=='unreported' for v in r.d['verified'])
+assert all(v['requested']=='test-codex' and v['reported']=='test-codex' for v in r.d['verified'])
+if mode=='lost':
+    state=dict(r.d,active=True)
+    rows=turns.read_rows()
+    control.verify_batch(state,c,rows,cycle.series_id())
+    changed=[dict(v) for v in state['verified']]
+    changed[-1]['reported']='wrong-model'
+    try:control.verify_batch(dict(state,verified=changed),c,rows,cycle.series_id())
+    except ValueError as exc:assert str(exc)=='Batch Codex model mismatch'
+    else:raise AssertionError('Changed batch model accepted')
+    print('PASS rejected changed batch model after recovery')
 if mode=='dashboard':
     import runpy
     Path('/tmp/mode').write_text('pit')

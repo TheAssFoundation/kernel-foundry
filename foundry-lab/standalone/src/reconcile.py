@@ -146,6 +146,9 @@ def _proof(book,rows,row,link):
     need(doc and doc['bundle']==BUNDLE and row['seq']>=2,'Missing matching turn receipt')
     # Never trust a tag, filename, ACK or standalone outcome as a build receipt.
     run=doc['run']
+    if row['actor'].lower()=='codex':
+        import turn_worker
+        turn_worker.verify_codex(folder,run)
     import fresh
     d=fresh.marker(book,rows)
     if d and row['seq']>d['row']:

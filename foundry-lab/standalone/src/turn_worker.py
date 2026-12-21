@@ -156,6 +156,38 @@ def answer_json(raw):
     try:return clean_json(raw)
     except ValueError as exc:raise BadAnswer('Malformed JSON response') from exc
 
+def codex_evidence(folder, requested):
+    """Only the CLI preamble identifies selection. Never infer it from generated text."""
+    path=folder/'client.err'
+    need(path.is_file() and not path.is_symlink() and path.stat().st_size<=8*1024**2,
+         'Codex CLI log missing or oversized')
+    raw=path.read_bytes()
+    header,sep,_=raw[:16384].partition(b'\nuser\n')
+    lines=header.decode('utf8','replace').splitlines()
+    starts=[i for i,line in enumerate(lines) if re.fullmatch(r'OpenAI Codex v[0-9]+\.[0-9]+\.[0-9]+',line)]
+    need(sep and 'user' not in lines and len(starts)==1 and lines[starts[0]+1:starts[0]+2]==['--------'] and
+         lines[-1]=='--------' and lines.count('--------')==2,'Codex CLI startup header missing or ambiguous')
+    ids=[line[6:].strip() for line in lines[starts[0]+2:-1] if line.startswith('model:')]
+    need(len(ids)==1 and ids[0] and valid_model(ids[0]) and ids[0]!='unreported','Codex CLI model missing or ambiguous')
+    need(b'model rerouted:' not in raw,'Codex reported a possible model reroute. Review the run.')
+    need(requested=='CLI default' or ids[0]==requested,'Codex CLI selected a different model')
+    from turn_packet import digest
+    return dict(source='codex-cli-header',selected=ids[0],server_confirmed=None,stderr_sha256=digest(raw))
+
+def verify_codex(folder,run):
+    requested=run.get('requested','CLI default')
+    proof=codex_evidence(folder,requested)
+    client=json.loads((folder/'client.json').read_text())
+    need(client.get('actor')=='codex' and client.get('model')==requested,'Codex request differs')
+    # Historical receipts remain immutable. Recheck their original CLI evidence.
+    if 'model_evidence' not in run:
+        need((run.get('reported'),run['model']) in ((None,'CLI default'),('unreported','unreported')),
+             'Missing Codex model evidence')
+    else:
+        need(run['model_evidence']==proof and run['reported']==run['model']==proof['selected'],
+             'Codex model evidence changed')
+    return proof
+
 def agent_call(actor, folder, prompt, caps, check, cancel, launch, models=None):
     work=folder/'empty'
     work.mkdir(mode=0o700)
@@ -185,6 +217,12 @@ def agent_call(actor, folder, prompt, caps, check, cancel, launch, models=None):
     need(path.is_file() and not path.is_symlink() and 0<path.stat().st_size<=1048576,detail)
     data=answer_json(path.read_text())
     reported='unreported'
+    if actor=='codex':
+        try:proof=codex_evidence(folder,model)
+        except ValueError as exc:
+            atomic(folder/'model-review.json',pack(dict(requested=model,reason=str(exc))))
+            raise
+        reported=proof['selected']
     if actor=='claude':
         need(type(data)==dict and data.get('type')=='result' and data.get('subtype')=='success' and data.get('is_error') is False,detail)
         reported=','.join(k for k in list((data.get('modelUsage') or {}).keys())[:3] if valid_model(k)) or reported
