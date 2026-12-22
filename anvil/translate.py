@@ -1,0 +1,240 @@
+# SPDX-License-Identifier: GPL-2.0-only
+"""Ask a model for one whole function and read its answer forgivingly.
+
+The request always contains a complete function and its complete
+dependencies; the answer is always a complete replacement. There is no patch
+format and no partial edit: a repair is the previous whole answer plus the
+reason it was rejected, and the reply is again a whole function.
+
+Nothing a model writes can stop the engine. A reply without usable code is
+simply a failed attempt."""
+import json, os, re, time, urllib.request, urllib.error
+from pathlib import Path
+from . import contract as contracts
+from .engine import Transient, Limited, Infra
+from .proc import run
+
+PROMPT_VERSION = 3
+SYSTEM = 'You translate Linux kernel C functions to Rust. Reply only with the code requested.'
+
+RULES = '''You are translating ONE complete Linux kernel function from C to Rust. The result is compiled and run against the original C on thousands of inputs, including hidden ones, and must match bit for bit.
+
+Rules:
+1. Reply with exactly one ```rust code block containing the complete translation. No explanation.
+2. The code is `no_std`: use only `core`. No `std`, no `alloc`, no external crates, no `#![...]` crate attributes, no panic handler.
+3. The exported function must have exactly this signature (C ABI):
+{signature}
+4. Translate the whole function: every branch, every loop, every early return. Do not simplify, "fix" or modernise behaviour, even if the C looks odd.
+5. C integer semantics must be kept exactly. Unsigned arithmetic wraps: use wrapping_add / wrapping_sub / wrapping_mul / wrapping_neg / wrapping_shl where a value can overflow. The kernel is built with -fno-strict-overflow, so signed arithmetic wraps too. The Rust build has overflow checks ON: an overflow panic is a failure. Keep every implicit conversion: `char` is UNSIGNED 8-bit in the kernel, `int` is i32, `long` and `size_t` are 64-bit, comparisons and arithmetic on mixed types promote exactly as in C.
+6. BUG(), BUG_ON(cond) and panic() become `panic!()`. WARN*/pr_*/printk produce no code, but keep the value of the condition if it is used.
+7. Helper functions shown as "static helpers" must be translated too, as private Rust functions in the same code block. {extern_rule}
+8. Use raw pointers only at the boundary; index/offset with `.add()`, never create a slice longer than the stated buffer. Never read past a NUL terminator of a C string.
+{pointer_notes}'''
+
+
+def pointer_notes(c):
+    notes = []
+    for p in c['params']:
+        if p['role'] != 'buf':
+            continue
+        if p['len'] == 'cstr':
+            notes.append(f"- `{p['name']}`: NUL-terminated C string" + ('' if p['const'] else ' in a writable buffer with room for the result'))
+        elif 'by' in p['len']:
+            by = c['params'][p['len']['by']]['name']
+            unit = 'bytes' if p['elem'] == 1 else f"elements of {p['elem']} bytes"
+            notes.append(f"- `{p['name']}`: buffer of `{by}` {unit}" + (' (read-only)' if p['const'] else ' (writable)'))
+        else:
+            notes.append(f"- `{p['name']}`: pointer to one {'read-only ' if p['const'] else ''}value of {p['elem'] * 8} bits")
+    if c['ret']['kind'] == 'ptr':
+        notes.append('- the returned pointer is NULL or points into one of the argument buffers; cast it to `*mut u8`')
+    return ('Pointer arguments:\n' + '\n'.join(notes)) if notes else ''
+
+
+def build_prompt(rec, oracle, ctx, original, previous=None, feedback=None):
+    c = oracle['contract']
+    callable_ = [e for e in ctx['externs'] if e in set(oracle.get('callable', []))]
+    extern_rule = ('You may call these kernel functions through an `extern "C"` block: ' + ', '.join(callable_) + '. Call nothing else.') if callable_ \
+        else 'Call no external functions: write everything inline.'
+    parts = [RULES.format(signature=contracts.rust_signature(c), extern_rule=extern_rule, pointer_notes=pointer_notes(c)).strip()]
+    if original:
+        parts.append(f"## The function as written ({rec['file']}:{rec['line']})\n```c\n{original}\n```")
+    parts.append('## The same function after preprocessing (exactly what the compiler saw; macros are expanded here)\n```c\n' + ctx['pre'] + '\n```')
+    if ctx['deps']:
+        label = 'Declarations it depends on' + (' (static helpers to translate: ' + ', '.join(ctx['helpers']) + ')' if ctx['helpers'] else '')
+        parts.append(f'## {label}\n```c\n{ctx["deps"]}\n```')
+    if previous:
+        parts.append('## Your previous translation\n```rust\n' + previous.strip() + '\n```')
+        parts.append('## Why it was rejected\n' + (feedback or 'It did not match the C original.') +
+                     '\n\nReply with the complete corrected translation (the whole function again, not a patch).')
+    return '\n\n'.join(parts) + '\n'
+
+
+FENCE = re.compile(r'```[ \t]*([A-Za-z0-9_+-]*)[ \t]*\n(.*?)```', re.S)
+
+
+def extract_rust(reply, name):
+    """Find the translation in a model reply. Accepts fenced code in any style, or bare code. Returns '' if there is none."""
+    blocks = FENCE.findall(reply or '')
+    rust = [b for lang, b in blocks if lang.lower() in ('rust', 'rs', '')]
+    with_fn = [b for b in rust if re.search(r'\bfn\s+' + re.escape(name) + r'\b', b)]
+    if with_fn:
+        return max(with_fn, key=len).strip() + '\n'
+    if rust:
+        joined = '\n'.join(rust)
+        if re.search(r'\bfn\s+' + re.escape(name) + r'\b', joined):
+            return joined.strip() + '\n'
+    # an unterminated fence or no fence at all
+    m = re.search(r'```[ \t]*(?:rust|rs)?[ \t]*\n(.*)$', reply or '', re.S)
+    body = m.group(1) if m else (reply or '')
+    if re.search(r'\bfn\s+' + re.escape(name) + r'\s*\(', body):
+        start = min([i for i in (body.find('#[no_mangle]'), body.find('use core'), body.find('extern "C"'), body.find('pub unsafe'), body.find('const '), body.find('fn '), body.find('#[inline')) if i >= 0] or [0])
+        return body[start:].replace('```', '').strip() + '\n'
+    return ''
+
+
+# ---- providers ----------------------------------------------------------------
+class Replay:
+    """Recorded answers: DIR/<function>[.N].rs, where N is the attempt number (1 = first). Used for tests and for
+    translations written by a person or an earlier session."""
+
+    def __init__(self, folder, **_):
+        self.folder = Path(folder)
+
+    def ask(self, prompt, model, meta):
+        path, _, fn = meta['key'].partition('::')
+        base = re.sub(r'[^A-Za-z0-9_.@-]', '_', fn)
+        # an exported tree (DIR/<source path>/<function>.rs) or a flat folder
+        for p in (self.folder / path / f"{base}.{meta['attempt']}.rs", self.folder / path / f'{base}.rs',
+                  self.folder / f"{base}.{meta['attempt']}.rs", self.folder / f'{base}.rs'):
+            if p.exists():
+                return '```rust\n' + p.read_text() + '\n```'
+        return 'I have no recorded translation for this function.'
+
+
+class Ollama:
+    def __init__(self, url='http://127.0.0.1:11434', timeout=600, **_):
+        self.url, self.timeout = url, timeout
+
+    def ask(self, prompt, model, meta):
+        body = json.dumps(dict(model=model, prompt=prompt, stream=False, options=dict(temperature=0.2 + 0.15 * (meta['attempt'] - 1), num_ctx=16384))).encode()
+        req = urllib.request.Request(self.url + '/api/generate', data=body, headers={'Content-Type': 'application/json'})
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                return json.loads(r.read()).get('response', '')
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                raise Infra('provider:ollama', f'model {model} is not installed in Ollama') from e
+            raise Transient(f'ollama http {e.code}') from e
+        except (urllib.error.URLError, ConnectionError) as e:
+            raise Infra('provider:ollama', f'Ollama is not answering at {self.url}: {e}') from e
+        except TimeoutError as e:
+            raise Transient('ollama timed out') from e
+        except ValueError as e:
+            raise Transient('ollama returned unreadable JSON') from e
+
+
+def _client_env(exe):
+    keep = ('HOME', 'USER', 'LOGNAME', 'LANG', 'LC_ALL', 'XDG_RUNTIME_DIR', 'DBUS_SESSION_BUS_ADDRESS', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'XDG_STATE_HOME')
+    env = {k: os.environ[k] for k in keep if k in os.environ}
+    # No API keys or provider overrides are passed on: only the signed-in plan is used.
+    env.update(PATH=str(Path(exe).parent) + ':/usr/local/bin:/usr/bin:/bin', TERM='dumb', NO_COLOR='1', DISABLE_AUTOUPDATER='1')
+    return env
+
+
+def _find(name, configured=''):
+    home = Path.home()
+    for p in [configured, home / '.local/bin' / name, home / '.npm-global/bin' / name, home / '.bun/bin' / name, Path('/usr/bin') / name, Path('/usr/local/bin') / name]:
+        if p and Path(p).is_file() and os.access(p, os.X_OK):
+            return str(p)
+    raise Infra('provider:' + name, f'the {name} command line client is not installed where Anvil looks for it')
+
+
+RESET = re.compile(r'resets?\s+(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?', re.I)
+
+
+def _limit_until(text, now):
+    """Best effort: when does the allowance come back? Falls back to one hour."""
+    m = RESET.search(text or '')
+    if m:
+        h, mi, ap = int(m.group(1)), int(m.group(2) or 0), (m.group(3) or '').lower()
+        if ap == 'pm' and h < 12:
+            h += 12
+        if ap == 'am' and h == 12:
+            h = 0
+        lt = time.localtime(now)
+        target = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, h % 24, mi, 0, 0, 0, -1))
+        if target <= now:
+            target += 86400
+        return target + 60
+    return now + 3600
+
+
+class Claude:
+    """The signed-in Claude Code CLI, with every tool switched off. One prompt in, one text out."""
+
+    def __init__(self, path='', timeout=900, **_):
+        self.path, self.timeout = path, timeout
+
+    def ask(self, prompt, model, meta):
+        exe = _find('claude', self.path)
+        # --system-prompt replaces the agent's large default prompt: the call is one question, one answer, no tools.
+        args = [exe, '-p', '--restricted', '--tools', '', '--strict-mcp-config', '--disable-slash-commands', '--permission-mode', 'dontAsk',
+                '--no-session-persistence', '--output-format', 'json', '--system-prompt', SYSTEM]
+        if model:
+            args += ['--model', model]
+        r = run(args, timeout=self.timeout, stdin=prompt.encode(), env=_client_env(exe), cwd=meta['work'], tool='claude')
+        if r.timed_out:
+            raise Transient('claude did not answer in time')
+        try:
+            data = json.loads(r.out)
+        except ValueError:
+            data = None
+        text = (data or {}).get('result') if isinstance(data, dict) else None
+        blob = (r.out + r.err)[-2000:]
+        if (isinstance(data, dict) and data.get('is_error')) or r.code:
+            low = (str(text or '') + blob).lower()
+            if 'limit' in low and ('reset' in low or 'usage' in low):
+                raise Limited('provider:claude', _limit_until(str(text or '') + blob, time.time()), 'Claude usage limit reached')
+            if 'login' in low or 'authenticat' in low or 'unauthorized' in low or 'credit' in low:
+                raise Infra('provider:claude', 'Claude is not signed in or not allowed to run: ' + low[-200:])
+            if 'overloaded' in low or '529' in low or '503' in low or 'timeout' in low or 'econn' in low or 'network' in low:
+                raise Transient('claude: service busy')
+            raise Transient('claude exited ' + str(r.code) + ': ' + blob[-200:])
+        if not isinstance(text, str):
+            raise Transient('claude returned no text')
+        u = data.get('usage') or {}
+        meta['tokens'] = [int(u.get('input_tokens', 0)) + int(u.get('cache_creation_input_tokens', 0)) + int(u.get('cache_read_input_tokens', 0)),
+                          int(u.get('output_tokens', 0))]
+        meta['served_by'] = ','.join(list((data.get('modelUsage') or {}).keys())[:3])
+        return text
+
+
+class Codex:
+    """The signed-in Codex CLI in read-only mode with tools disabled."""
+
+    def __init__(self, path='', timeout=900, **_):
+        self.path, self.timeout = path, timeout
+
+    def ask(self, prompt, model, meta):
+        exe = _find('codex', self.path)
+        out = Path(meta['work']) / 'codex-answer.txt'
+        out.unlink(missing_ok=True)
+        args = [exe, 'exec', '--ignore-user-config', '--skip-git-repo-check', '--ephemeral', '--sandbox', 'read-only',
+                '-c', 'project_doc_max_bytes=0', '-c', 'web_search="disabled"', '-c', 'features.shell_tool=false',
+                '--output-last-message', str(out)]
+        if model:
+            args += ['--model', model]
+        r = run([*args, '-'], timeout=self.timeout, stdin=prompt.encode(), env=_client_env(exe), cwd=meta['work'], tool='codex')
+        if r.timed_out:
+            raise Transient('codex did not answer in time')
+        if r.code or not out.exists():
+            low = (r.out + r.err)[-3000:].lower()
+            if 'usage limit' in low or 'rate limit' in low or 'quota' in low:
+                raise Limited('provider:codex', _limit_until(low, time.time()), 'Codex usage limit reached')
+            if 'login' in low or 'unauthorized' in low or 'not logged in' in low:
+                raise Infra('provider:codex', 'Codex is not signed in')
+            raise Transient('codex exited ' + str(r.code) + ': ' + low[-200:])
+        return out.read_text(errors='replace')
+
+
+PROVIDERS = dict(replay=Replay, ollama=Ollama, claude=Claude, codex=Codex)

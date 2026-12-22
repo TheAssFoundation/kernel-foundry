@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Build one configured Linux tree with LLVM in RAM and keep only what Anvil
+# needs afterwards: every preprocessed C translation unit, its exact compiler
+# command, the config and the linked symbol table. Nothing is installed.
+#
+#   anvil/bin/corpus lab|defconfig [JOBS]
+#
+# Run on the desktop (it needs systemd --user and /tmp/opencode on tmpfs).
+set -euo pipefail
+name=${1:?usage: corpus lab|defconfig [jobs]}
+jobs=${2:-8}
+root=$(cd "$(dirname "$0")/../.." && pwd)
+out=$root/out/anvil
+url=https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.8.tar.xz
+pin=92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec
+case "$name" in lab|defconfig) ;; *) echo "unknown config $name" >&2; exit 2 ;; esac
+dest=$out/corpus/$name
+[[ ! -e $dest ]] || { echo "corpus $dest already exists; move it away first" >&2; exit 1; }
+mkdir -p "$out/cache" "$out/corpus" /tmp/opencode
+tar=$out/cache/linux-7.3.8.tar.xz
+if [[ ! -f $tar ]]; then
+    curl -fsSL --retry 5 --retry-delay 3 -o "$tar.part" "$url"
+    echo "$pin  $tar.part" | sha256sum -c - >/dev/null
+    mv "$tar.part" "$tar"
+fi
+echo "$pin  $tar" | sha256sum -c - >/dev/null
+work=$(mktemp -d /tmp/opencode/anvil-corpus.XXXXXX)
+trap 'rm -rf -- "$work"' EXIT
+[[ $(findmnt -T "$work" -n -o FSTYPE) == tmpfs ]] || { echo "need tmpfs at $work" >&2; exit 1; }
+stage=$out/corpus/.$name.$$
+rm -rf -- "$stage"; mkdir -p "$stage"
+systemd-run --user --scope --quiet --collect --unit="anvil-corpus-$name-$$" \
+    -p MemoryHigh=20G -p MemoryMax=28G -p MemorySwapMax=4G -p CPUWeight=20 -p IOWeight=20 \
+    nice -n 12 env -i PATH=/usr/bin:/bin LANG=C HOME="$work" TMPDIR="$work" \
+    KBUILD_BUILD_USER=anvil KBUILD_BUILD_HOST=anvil KBUILD_BUILD_TIMESTAMP='2026-12-06 00:00:00 UTC' \
+    KBUILD_BUILD_VERSION=1 \
+    bash -euo pipefail -c '
+    work=$1 tar=$2 name=$3 jobs=$4 stage=$5 root=$6
+    cd "$work"
+    xz -dc -T4 "$tar" | tar xf - --no-same-owner --no-same-permissions
+    src=$work/linux-7.3.8
+    k() { make -s -C "$src" ARCH=x86_64 LLVM=1 O="$work/build" "$@"; }
+    if [[ $name == lab ]]; then
+        k tinyconfig
+        "$src/scripts/config" --file build/.config -e 64BIT -e PRINTK -e TTY -e SERIAL_8250 \
+            -e SERIAL_8250_CONSOLE -e BINFMT_ELF -e BLK_DEV_INITRD -e MULTIUSER -e HIGH_RES_TIMERS \
+            -e KALLSYMS -e KERNEL_GZIP -d KERNEL_XZ -d MODULES -d RANDOMIZE_BASE -d DEBUG_KERNEL -d SMP
+        k olddefconfig
+    else
+        k defconfig
+        "$src/scripts/config" --file build/.config -d MODULES -d DEBUG_INFO_BTF
+        k olddefconfig
+    fi
+    k -j"$jobs" vmlinux
+    /usr/bin/python3 -I -B "$root/anvil/corpus_collect.py" "$work" "$stage" "$jobs"
+    ' corpus "$work" "$tar" "$name" "$jobs" "$stage" "$root"
+mv "$stage" "$dest"
+echo "corpus ready: $dest"
+du -sh "$dest" | cut -f1

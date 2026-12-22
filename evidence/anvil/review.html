@@ -1,0 +1,306 @@
+<!doctype html><meta charset="utf-8"><title>Anvil · evidence · 22 December 2026</title>
+<style>
+body{background:#0d0f12;color:#f2f2f2;font:16px/1.55 system-ui,sans-serif;max-width:1080px;margin:2rem auto;padding:0 1.2rem}
+h1{font-size:1.7rem}h2{margin-top:2.4rem;border-bottom:1px solid #333;padding-bottom:.3rem}
+table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #333;padding:.35rem .7rem;text-align:left;vertical-align:top}
+th{background:#181c22}td.n{text-align:right;font-variant-numeric:tabular-nums}
+pre{background:#14181d;border:1px solid #2a2f37;padding:.8rem;overflow:auto;font-size:13px;line-height:1.4}
+code{background:#14181d;padding:0 .25rem}.ok{color:#7ee787}.warn{color:#f0b866}.bad{color:#ff8a80}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.note{color:#b9c0c8}
+</style>
+<h1>Anvil: whole-function C to Rust engine for Kernel Foundry</h1>
+<p class="note">22 December 2026 · branch <code>research</code> · Linux 7.3.8 x86-64 · nothing installed, the old Foundry Cycle 1.11.6 untouched and still paused ·
+this round has no user interface, so there are no screenshots; the evidence is command output.</p>
+
+<h2>Summary</h2>
+<table>
+<tr><th>Fault in the old Foundry (from its own journal, 18–22 Dec)</th><th>What Anvil does instead</th><th>Status</th></tr>
+<tr><td>92 pauses and 24 blocked qualifications in 5 days; every block was a flaky guest-serial signature, none was caused by translated code</td>
+    <td>A problem belongs to one item or one resource. The loop only ever waits (owner pause, memory, a resting provider). No hold state exists.</td>
+    <td class="ok">Verified: 15 engine tests, the real pipeline killed with SIGKILL 6 and 8 times with identical end state, two live runs with 0 stops</td></tr>
+<tr><td>Models wrote notes and questions (684 notes, 23 proposals rejected for form); 7 functions converted</td>
+    <td>A model receives one whole function with its whole context and returns one whole Rust function. A bad answer costs one attempt.</td>
+    <td class="ok">Verified live: 95 functions verified + 12 matched-but-weak from 110 Claude Sonnet calls in 2 min 27 s</td></tr>
+<tr><td>The only oracle was a 4-boot kernel qualification</td>
+    <td>The original C, isolated from the build's own preprocessed unit and run in a process with sanitizers, is the oracle for each function.</td>
+    <td class="ok">Verified: 682 real kernel functions isolated; 401,604 input comparisons behind the verified set</td></tr>
+<tr><td>No check of the check</td>
+    <td>Hidden inputs, damaged copies that must be rejected, and a separate <code>weak</code> state.</td>
+    <td class="ok">Verified: 528 of 578 damaged copies rejected; 12 functions honestly filed as weak</td></tr>
+<tr><td>One boot per change cannot scale</td>
+    <td>Batches, one boot per batch, automatic bisection, a base-image control so a flaky boot blames nobody.</td>
+    <td class="warn">Candidate: logic built and tested against a simulated kernel only (7 tests). No real kernel was linked or booted in this round.</td></tr>
+</table>
+
+<h2>Numbers</h2>
+<table>
+<tr><th>Step</th><th>Result</th></tr>
+<tr><td>Kernel units captured (one RAM build, 81 s)</td><td class="n">593</td></tr>
+<tr><td>Whole functions found by the compiler's parser</td><td class="n">35,840</td></tr>
+<tr><td>In the tiers this version can express (integers and byte buffers), .c files</td><td class="n">2,112</td></tr>
+<tr><td>C isolated and validated</td><td class="n">682</td></tr>
+<tr><td>Set aside with a reason</td><td class="n">1,430</td></tr>
+<tr><td>Claude Sonnet: verified / weak / still queued</td><td class="n">95 / 12 / 575</td></tr>
+<tr><td>First attempt / needed repair (verified)</td><td class="n">94 / 1</td></tr>
+<tr><td>Tokens for the verified set (in / out)</td><td class="n">199,272 / 35,433</td></tr>
+<tr><td>Local 7B model (qwen2.5-coder, 100 calls): verified / refused after 4 attempts / still queued</td>
+    <td class="n">13 / 19 / 11</td></tr>
+<tr><td>…of those verified, repaired automatically from compiler feedback</td><td class="n">5</td></tr>
+<tr><td>Engine stops, holds, manual steps in both live runs</td><td class="n">0</td></tr>
+</table>
+<p>One-line testers (desktop, repository root):</p>
+<pre>python3 -B anvil/tests/test_engine.py &amp;&amp; python3 -B anvil/tests/test_qualify.py &amp;&amp; python3 -B anvil/tests/test_pipeline.py
+bash anvil/tests/chaos_live.sh 6          # kill -9 the real pipeline six times, compare with an undisturbed run
+anvil/bin/anvil report                    # live totals;  anvil/bin/anvil show lib/string.c::strstr --code</pre>
+
+<h2>A function, before and after</h2>
+<div class="two"><div><b>lib/string.c · as written</b><pre>/**
+ * strstr - Find the first substring in a %NUL terminated string
+ * @s1: The string to be searched
+ * @s2: The string to search for
+ */
+char *strstr(const char *s1, const char *s2)
+{
+	size_t l1, l2;
+
+	l2 = strlen(s2);
+	if (!l2)
+		return (char *)s1;
+	l1 = strlen(s1);
+	while (l1 &gt;= l2) {
+		l1--;
+		if (!memcmp(s1, s2, l2))
+			return (char *)s1;
+		s1++;
+	}
+	return NULL;
+}</pre></div>
+<div><b>Accepted Rust (Claude Sonnet, first attempt; 4,500 inputs, 8 of 8 damaged copies rejected)</b><pre>extern &quot;C&quot; {
+    fn strlen(s: *const u8) -&gt; usize;
+    fn memcmp(a: *const u8, b: *const u8, n: usize) -&gt; i32;
+}
+
+#[no_mangle]
+pub unsafe extern &quot;C&quot; fn strstr(s1: *const u8, s2: *const u8) -&gt; *mut u8 {
+    let mut s1 = s1;
+    let l2 = strlen(s2);
+    if l2 == 0 {
+        return s1 as *mut u8;
+    }
+    let mut l1 = strlen(s1);
+    while l1 &gt;= l2 {
+        l1 = l1.wrapping_sub(1);
+        if memcmp(s1, s2, l2) == 0 {
+            return s1 as *mut u8;
+        }
+        s1 = s1.add(1);
+    }
+    core::ptr::null_mut()
+}
+</pre></div></div>
+
+<h2>Automatic error correction, as it happened</h2>
+<p>Feedback sent back to the weak local model for <code>lib/bcd.c::_bin2bcd</code> (it never got it right in 4 attempts, so the function was refused, not accepted):</p>
+<pre>2991 of 3150 test inputs give a different result than the C original.
+input 1:
+  C original:
+    args: val=255
+    95
+  your Rust:
+    args: val=255
+    0
+input 2:
+  C original:
+    args: val=256
+    96
+  your Rust:
+    args: val=256
+    0
+input 3:
+  C original:
+    args: val=257
+    97
+  your Rust:
+    args: val=257
+    0</pre>
+<p>Functions the weak model got right only after the engine fed the compiler's errors back:</p>
+<pre>lib/math/int_pow.c::int_pow  after: compile, compile
+lib/string.c::bcmp  after: compile
+lib/string.c::strnstr  after: compile
+lib/string.c::strpbrk  after: compile
+lib/string.c::strspn  after: compile, compile, compile</pre>
+
+<h2>Matched the C but filed as weak (not counted)</h2>
+<pre>lib/bitmap-str.c::bitmap_find_region_reverse  ·  tests rejected only 3 of 8 damaged copies
+lib/errseq.c::errseq_check  ·  tests rejected only 4 of 8 damaged copies
+lib/errseq.c::errseq_sample  ·  tests rejected only 4 of 8 damaged copies
+lib/find_bit.c::_find_first_and_bit  ·  tests rejected only 4 of 8 damaged copies
+lib/find_bit.c::_find_first_zero_bit  ·  tests rejected only 4 of 8 damaged copies
+lib/find_bit.c::find_next_clump8  ·  tests rejected only 3 of 8 damaged copies
+lib/xarray.c::max_index  ·  tests rejected only 3 of 8 damaged copies
+lib/xarray.c::xa_zero_to_null  ·  tests rejected only 1 of 2 damaged copies
+lib/zstd/common/entropy_common.c::FSE_isError  ·  tests rejected only 0 of 1 damaged copies
+lib/zstd/common/entropy_common.c::HUF_isError  ·  tests rejected only 0 of 1 damaged copies
+lib/zstd/common/zstd_common.c::ZSTD_isError  ·  tests rejected only 1 of 2 damaged copies
+lib/zstd/decompress/zstd_decompress.c::ZSTD_findFrameCompressedSize  ·  tests rejected only 0 of 8 damaged copies</pre>
+<p class="note">Example: the zstd frame functions matched on every input, but no generated input was a valid frame, so the tests could not tell the
+translation from damaged copies. They need coverage-guided inputs (planned).</p>
+
+<h2>Crash test on the real pipeline</h2>
+<pre>{
+ &quot;functions&quot;: 107,
+ &quot;replay_files&quot;: 107,
+ &quot;kills&quot;: 6,
+ &quot;clean_run_seconds&quot;: 88,
+ &quot;states_clean&quot;: {
+  &quot;verified&quot;: 95,
+  &quot;weak&quot;: 12
+ },
+ &quot;states_after_kills&quot;: {
+  &quot;verified&quot;: 95,
+  &quot;weak&quot;: 12
+ },
+ &quot;identical&quot;: true,
+ &quot;differing&quot;: []
+}</pre>
+
+<h2>Unit and end-to-end tests</h2>
+<pre>test_bad_stage_return_and_base_exceptions ... ok
+test_guard_throttles_and_broken_guard_is_survivable ... ok
+test_happy ... ok
+test_hung_stage_is_abandoned ... ok
+test_infra_outage_charges_nobody ... ok
+test_item_bug_is_isolated ... ok
+test_kill_9_loses_nothing ... ok
+test_limit_rests_only_that_provider ... ok
+test_pause_file_is_the_only_stop ... ok
+test_random_chaos ... ok
+test_reader_never_releases_a_lease
+test_stale_step_commits_once ... ok
+test_systemic_bug_rests_stage_then_recovers ... ok
+test_transient_storm ... ok
+test_unsupported_returns_with_capability ... ok
+Ran 15 tests in 3.235s
+OK
+test_all_good_is_logarithmic ... ok
+test_broken_base_is_infra ... ok
+test_clashing_pair_costs_one_function ... ok
+test_culprits_found_exactly ... ok
+test_everything_bad ... ok
+test_flaky_and_bad_together ... ok
+test_flaky_boots_blame_nobody ... ok
+Ran 7 tests in 0.002s
+OK
+test_provider_trouble_never_costs_an_item ... ok
+test_repair_exhaust_and_unsupported ... ok
+Ran 2 tests in 30.041s
+OK
+</pre>
+
+<h2>Full reports</h2>
+<div class="two"><div><b>Claude Sonnet run</b><pre>{
+ &quot;counts&quot;: {
+  &quot;translate:claude&quot;: 575,
+  &quot;unsupported&quot;: 1430,
+  &quot;verified&quot;: 95,
+  &quot;weak&quot;: 12
+ },
+ &quot;verified&quot;: 95,
+ &quot;quality&quot;: {
+  &quot;first_attempt&quot;: 94,
+  &quot;needed_repair&quot;: 1,
+  &quot;inputs_checked&quot;: 401604,
+  &quot;hidden_inputs_checked&quot;: 128907,
+  &quot;mutants_tried&quot;: 578,
+  &quot;mutants_rejected&quot;: 528,
+  &quot;too_small_to_damage&quot;: 7,
+  &quot;tokens_in&quot;: 199272,
+  &quot;tokens_out&quot;: 35433,
+  &quot;model_calls&quot;: 96,
+  &quot;extra_boundary_inputs&quot;: 3999,
+  &quot;pointer_free&quot;: 26,
+  &quot;can_panic&quot;: 1,
+  &quot;by_provider&quot;: {
+   &quot;claude:sonnet&quot;: 95
+  },
+  &quot;lines&quot;: 2177
+ },
+ &quot;weak_why&quot;: {
+  &quot;tests rejected only N of N damaged copies&quot;: 12
+ },
+ &quot;unsupported_why&quot;: {
+  &quot;needs \u2026&quot;: 1158,
+  &quot;no input contract under which the C runs cleanly (best N% of inputs valid)&quot;: 169,
+  &quot;reads or writes kernel state: \u2026&quot;: 57,
+  &quot;signature: returns pointer to \u2026&quot;: 32,
+  &quot;ambiguous \u2026&quot;: 7,
+  &quot;closure spans more than N units (first missing: __wake_up)&quot;: 2,
+  &quot;closure spans more than N units (first missing: init_task)&quot;: 2,
+  &quot;closure spans more than N units (first missing: dput)&quot;: 2,
+  &quot;sanitized build does not link: kc_current_task&quot;: 1
+ }
+}</pre></div>
+<div><b>Local model run</b><pre>{
+ &quot;counts&quot;: {
+  &quot;exhausted&quot;: 19,
+  &quot;translate:ollama&quot;: 11,
+  &quot;verified&quot;: 13
+ },
+ &quot;verified&quot;: 13,
+ &quot;quality&quot;: {
+  &quot;first_attempt&quot;: 8,
+  &quot;needed_repair&quot;: 5,
+  &quot;inputs_checked&quot;: 52191,
+  &quot;hidden_inputs_checked&quot;: 17185,
+  &quot;mutants_tried&quot;: 73,
+  &quot;mutants_rejected&quot;: 71,
+  &quot;too_small_to_damage&quot;: 1,
+  &quot;tokens_in&quot;: 0,
+  &quot;tokens_out&quot;: 0,
+  &quot;model_calls&quot;: 21,
+  &quot;extra_boundary_inputs&quot;: 0,
+  &quot;pointer_free&quot;: 2,
+  &quot;can_panic&quot;: 0,
+  &quot;by_provider&quot;: {
+   &quot;ollama:qwen2.5-coder:7b&quot;: 13
+  },
+  &quot;lines&quot;: 183
+ },
+ &quot;exhausted_why&quot;: {
+  &quot;last failure: compile \u00b7 attempts: compile, compile, compile, compile&quot;: 11,
+  &quot;last failure: behaviour \u00b7 attempts: compile, behaviour, behaviour, behaviour&quot;: 4,
+  &quot;last failure: behaviour \u00b7 attempts: behaviour, behaviour, behaviour, behaviour&quot;: 4
+ }
+}</pre></div></div>
+<p>Distinct problems the engine recorded (the first four rows are from the very first run and led to the lease fix below):</p>
+<pre>     7  new                infra      tool:drv_san
+     6  new                bug        FileNotFoundError@oracle.py:build
+     6  translate:claude   limited    provider:claude
+     2  new                infra      tool:drv_c
+</pre>
+
+<h2>Found and fixed during this round</h2>
+<ul>
+<li><b>Lease reset by a reader.</b> My <code>status</code> command opened the store and released every work lease, so the first long run processed items twice in parallel.
+Fixed in <code>store.py</code> (only the engine clears leases), commits are now compare-and-swap, regression tests added. <span class="ok">Verified.</span></li>
+<li><b>Privileged instruction read as BUG().</b> The harness treated any illegal instruction as the kernel's deliberate <code>ud2</code>. It now inspects the faulting bytes. <span class="ok">Verified by re-validating the 22 affected oracles.</span></li>
+<li><b>Functions that hang in a process</b> cost minutes each. A 48-input probe and a hang budget now reject them in seconds. <span class="ok">Verified: the remaining 703 oracles took 2 minutes.</span></li>
+<li><b>Crash dumps.</b> My first prototype run (before the driver disabled core dumps) left 4,257 small entries in the system's coredump journal (about 45 MB, they expire by themselves).
+No run after the fix produced any. One early version of the crash-test script used <code>pkill -f</code> on its own private scratch path; that line is removed.</li>
+</ul>
+
+<h2>Not done, not verified</h2>
+<ul>
+<li>No kernel image was built with Rust from Anvil, nothing was booted. Promotion stays on HOLD. The integration bisector has only met a simulated kernel.</li>
+<li>Structure arguments, kernel globals, allocation, locking: 14,870 of the 16,982 functions in .c files are outside what this version can check. They are counted, not hidden.</li>
+<li>Header functions (18,858) are in the census but were not queued.</li>
+<li>Kani, IR equivalence and benchmarks are not wired in. The Codex provider is written but was not exercised live.</li>
+<li>The live Claude run used 110 calls. 575 validated functions are queued and waiting for the next <code>anvil run</code>.</li>
+</ul>
+
+<h2>AssCode harness notes</h2>
+<ul>
+<li>Sandbox Bash does not copy back files under a Git-ignored folder (<code>out/</code>), so a census written there vanished from the host. Workaround: run on the desktop. A line in the tool description would have saved one 4-minute run.</li>
+<li>No other friction. Desktop Bash with background jobs worked as documented.</li>
+</ul>
+<p class="note">Design and paper synthesis: <code>anvil/DESIGN.md</code>. Verified translations with their evidence: <code>anvil/results/lab-7.3.8/</code>.</p>

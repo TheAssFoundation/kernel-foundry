@@ -1,0 +1,184 @@
+# SPDX-License-Identifier: GPL-2.0-only
+"""The life of one function.
+
+    new ──oracle──▶ translate:<provider> ──▶ check ──▶ verified
+                         ▲                    │
+                         └──── feedback ◀─────┘   (whole function again, next attempt)
+
+    attempts on a route used up  ──▶ next route ──▶ ... ──▶ exhausted
+    C cannot be isolated honestly ──▶ unsupported (returns when the engine learns that tier)
+
+`verified` means: checked alone against the original C. Linking into a kernel
+image and booting it is the integration phase and has its own states."""
+import hashlib, json, os, shutil, tempfile
+from pathlib import Path
+from . import census, check as checker, context, oracle as oracles, translate
+import time
+from .engine import Engine, Stage, Step, Unsupported, Transient, Limited
+
+# Raise when the engine can isolate or express more than before: items set aside as unsupported get another go.
+CAPABILITY = 'scalar+buffer/1'
+DEFAULT_CONFIG = dict(
+    corpus='lab',
+    workers=6,
+    routes=[dict(provider='claude', model='sonnet', attempts=4), dict(provider='codex', model='', attempts=3)],
+    providers=dict(claude=dict(concurrency=2), codex=dict(concurrency=2), ollama=dict(concurrency=1), replay=dict(concurrency=4)),
+    mutants=8,
+    min_inputs=150,
+)
+
+
+def load_config(out):
+    cfg = json.loads(json.dumps(DEFAULT_CONFIG))
+    p = Path(out) / 'config.json'
+    if p.exists():
+        try:
+            user = json.loads(p.read_text())
+            for k, v in user.items():
+                if isinstance(v, dict) and isinstance(cfg.get(k), dict):
+                    cfg[k].update(v)
+                else:
+                    cfg[k] = v
+        except ValueError:
+            pass   # an unreadable config never stops the engine: the defaults apply and status says so
+    return cfg
+
+
+class Pipeline:
+    def __init__(self, out, store, cfg=None, providers=None):
+        self.out, self.store = Path(out), store
+        self.cfg = cfg or load_config(out)
+        self.corpus = self.out / 'corpus' / self.cfg['corpus']
+        self.units = oracles.Units(self.corpus, self.out / 'objcache')
+        self.fns = {f['key']: f for f in census.load(self.corpus)}
+        self.providers = providers or {}
+        self.scratch = Path(os.environ.get('ANVIL_SCRATCH') or tempfile.gettempdir())
+        self.calls = {}
+        self.routes_id = hashlib.sha256(json.dumps([self.cfg['routes'], translate.PROMPT_VERSION], sort_keys=True).encode()).hexdigest()[:12]
+
+    # ---- helpers ---------------------------------------------------------
+    def provider(self, name):
+        if name not in self.providers:
+            self.providers[name] = translate.PROVIDERS[name](**{k: v for k, v in self.cfg['providers'].get(name, {}).items() if k != 'concurrency'})
+        return self.providers[name]
+
+    def work(self, key, label):
+        d = self.scratch / (hashlib.sha256(f'{key}:{label}:{os.getpid()}'.encode()).hexdigest()[:20])
+        shutil.rmtree(d, ignore_errors=True)
+        d.mkdir(parents=True)
+        return d
+
+    def fn_text(self, rec):
+        row = self.units.rows[rec['tu']]
+        return census.load_i(self.corpus, row['i'])[rec['start']:rec['stop']].decode('utf8', 'replace')
+
+    def route_state(self, i):
+        return 'translate:' + self.cfg['routes'][i]['provider']
+
+    # ---- stages ----------------------------------------------------------
+    def st_oracle(self, item, eng):
+        rec = self.fns.get(item['key'])
+        if rec is None:
+            raise Unsupported('not in the census of corpus ' + self.cfg['corpus'])
+        w = self.work(item['key'], 'oracle')
+        try:
+            o = oracles.build(rec, self.units, w, self.fn_text(rec), key=item['key'])
+        finally:
+            shutil.rmtree(w, ignore_errors=True)
+        o['callable'] = sorted(n for n in rec['calls'] if n != rec['name'] and any(u in o['units'] for u in self.units.symbols.get(n, [])))
+        data = dict(item['data'], oracle=self.store.put_json(o), stats=o['stats'], route=0, attempt=1, routes_id=self.routes_id, history=[])
+        return Step(self.route_state(0), data=data)
+
+    def st_translate(self, item, eng):
+        d = item['data']
+        rec = self.fns[item['key']]
+        route = self.cfg['routes'][d['route']]
+        o = self.store.get_json(d['oracle'])
+        ctx = context.gather(self.corpus, self.units.rows[rec['tu']], rec)
+        prev = self.store.get(d['cand']).decode() if d.get('cand') and d.get('feedback') else None
+        prompt = translate.build_prompt(rec, o, ctx, context.original(self.corpus, rec), prev, d.get('feedback'))
+        name = route['provider']
+        cap = self.cfg['providers'].get(name, {}).get('max_calls')
+        if cap is not None and self.calls.get(name, 0) >= cap:
+            # The owner's allowance is a resource like any other: when this run's share is spent the provider rests, the queue stays.
+            raise Limited('provider:' + name, time.time() + 10 * 365 * 86400, f'this run was allowed {cap} calls to {name}')
+        self.calls[name] = self.calls.get(name, 0) + 1
+        w = self.work(item['key'], 'ask')
+        meta = dict(key=item['key'], attempt=d['attempt'], work=str(w))
+        try:
+            reply = self.provider(name).ask(prompt, route.get('model', ''), meta)
+        finally:
+            shutil.rmtree(w, ignore_errors=True)
+        code = translate.extract_rust(reply, rec['name'])
+        tok = d.get('tokens', [0, 0]); new = meta.get('tokens', [0, 0])
+        data = dict(d, prompt_chars=len(prompt), tokens=[tok[0] + new[0], tok[1] + new[1]], calls=d.get('calls', 0) + 1)
+        if meta.get('served_by'):
+            data['served_by'] = meta['served_by']
+        if not code:
+            # Not an error of the machine: the model answered without a function. It costs that attempt.
+            return self._failed(item, data, 'reply', 'The reply contained no Rust function named `' + rec['name'] + '`. Reply with one ```rust block containing the complete translation.', None)
+        data['cand'] = self.store.put(code)
+        return Step('check', data=data)
+
+    def st_check(self, item, eng):
+        d = item['data']
+        rec = self.fns[item['key']]
+        o = self.store.get_json(d['oracle'])
+        src = self.store.get(d['cand']).decode()
+        w = self.work(item['key'], 'check')
+        try:
+            v = checker.check(o, self.units, rec, src, w, mutants=self.cfg['mutants'])
+        finally:
+            shutil.rmtree(w, ignore_errors=True)
+        if v.passed:
+            route = self.cfg['routes'][d['route']]
+            result = dict(rust=d['cand'], provider=route['provider'], model=route.get('model', ''), route=d['route'], attempt=d['attempt'],
+                          attempts_total=len(d.get('history', [])) + 1, tokens=d.get('tokens', [0, 0]), calls=d.get('calls', 0),
+                          served_by=d.get('served_by', ''), **v['stats'])
+            keep = {k: d[k] for k in ('oracle', 'stats', 'routes_id') if k in d}
+            if not v['stats']['strong']:
+                # Matches the C on every input, but the inputs could not tell it from damaged copies. Kept, not counted as verified.
+                return Step('weak', data=dict(keep, result=result, history=d.get('history', [])),
+                            reason=f"tests rejected only {v['stats']['killed']} of {v['stats']['mutants']} damaged copies", event='weak')
+            return Step('verified', data=dict(keep, result=result, history=d.get('history', [])), event='verified')
+        return self._failed(item, d, v['stage'], v['feedback'], d['cand'])
+
+    def _failed(self, item, d, stage, feedback, cand):
+        """One attempt is spent. Decide where the function goes next."""
+        route = self.cfg['routes'][d['route']]
+        hist = d.get('history', []) + [dict(route=d['route'], attempt=d['attempt'], stage=stage)]
+        data = dict(d, history=hist, feedback=feedback)
+        if cand:
+            data['cand'] = cand
+        if d['attempt'] < route['attempts']:
+            data['attempt'] = d['attempt'] + 1
+            return Step(self.route_state(d['route']), data=data)
+        if d['route'] + 1 < len(self.cfg['routes']):
+            # A fresh translator starts from the C alone, not from another model's mistakes.
+            data.update(route=d['route'] + 1, attempt=1)
+            data.pop('feedback', None); data.pop('cand', None)
+            return Step(self.route_state(d['route'] + 1), data=data)
+        stages = [h['stage'] for h in hist]
+        return Step('exhausted', data=data, reason='last failure: ' + stage + ' · attempts: ' + ', '.join(stages), event='exhausted')
+
+    # ---- assembly --------------------------------------------------------
+    def stages(self):
+        st = {'new': Stage(self.st_oracle, resources=('tool:clang',), lease=1500),
+              'check': Stage(self.st_check, resources=('tool:rustc',), lease=1500)}
+        for name in {r['provider'] for r in self.cfg['routes']}:
+            st['translate:' + name] = Stage(self.st_translate, resources=('provider:' + name,),
+                                            concurrency=self.cfg['providers'].get(name, {}).get('concurrency', 1), lease=1200)
+        return st
+
+    def engine(self, **kw):
+        eng = Engine(self.store, self.stages(), workers=self.cfg['workers'], capability=CAPABILITY, **kw)
+        self._requeue_exhausted()
+        return eng
+
+    def _requeue_exhausted(self):
+        """New routes or a new prompt are a new chance for everything that ran out of attempts."""
+        for it in self.store.select(state='exhausted'):
+            if it['data'].get('routes_id') != self.routes_id and it['data'].get('oracle'):
+                data = {k: it['data'][k] for k in ('oracle', 'stats') if k in it['data']}
+                data.update(route=0, attempt=1, routes_id=self.routes_id, history=it['data'].get('history', []))
+                self.store.move(it['key'], self.route_state(0), data=data, event='requeued: routes changed')

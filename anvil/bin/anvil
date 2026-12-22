@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Run Anvil on the desktop inside a capped, named systemd scope with its
+# scratch space in RAM. The scratch folder is removed on every exit.
+#
+#   anvil/bin/anvil COMMAND [ARGS]        e.g.  anvil/bin/anvil status
+#
+# ANVIL_MEM_HIGH / ANVIL_MEM_MAX override the default 16G / 24G cap.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/../.." && pwd)
+case "${1:-}" in
+status|faults|show|report|pause|resume|"")
+    # read-only or instant commands need no scope
+    cd "$root"; exec /usr/bin/python3 -B -m anvil "$@" ;;
+esac
+mkdir -p /tmp/opencode "$root/out/anvil"
+scratch=$(mktemp -d /tmp/opencode/anvil.XXXXXX)
+trap 'rm -rf -- "$scratch"' EXIT
+[[ $(findmnt -T "$scratch" -n -o FSTYPE) == tmpfs ]] || { echo "scratch $scratch is not in RAM" >&2; exit 1; }
+unit="anvil-$1-$$"
+echo "scope $unit · scratch $scratch" >&2
+cd "$root"
+systemd-run --user --scope --quiet --collect --unit="$unit" \
+    -p MemoryHigh="${ANVIL_MEM_HIGH:-16G}" -p MemoryMax="${ANVIL_MEM_MAX:-24G}" -p MemorySwapMax=4G \
+    -p CPUWeight=20 -p IOWeight=20 \
+    nice -n 10 env ANVIL_SCRATCH="$scratch" TMPDIR="$scratch" PYTHONDONTWRITEBYTECODE=1 \
+    /usr/bin/python3 -B -m anvil "$@"

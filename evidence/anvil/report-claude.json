@@ -1,0 +1,42 @@
+{
+ "counts": {
+  "translate:claude": 575,
+  "unsupported": 1430,
+  "verified": 95,
+  "weak": 12
+ },
+ "verified": 95,
+ "quality": {
+  "first_attempt": 94,
+  "needed_repair": 1,
+  "inputs_checked": 401604,
+  "hidden_inputs_checked": 128907,
+  "mutants_tried": 578,
+  "mutants_rejected": 528,
+  "too_small_to_damage": 7,
+  "tokens_in": 199272,
+  "tokens_out": 35433,
+  "model_calls": 96,
+  "extra_boundary_inputs": 3999,
+  "pointer_free": 26,
+  "can_panic": 1,
+  "by_provider": {
+   "claude:sonnet": 95
+  },
+  "lines": 2177
+ },
+ "weak_why": {
+  "tests rejected only N of N damaged copies": 12
+ },
+ "unsupported_why": {
+  "needs \u2026": 1158,
+  "no input contract under which the C runs cleanly (best N% of inputs valid)": 169,
+  "reads or writes kernel state: \u2026": 57,
+  "signature: returns pointer to \u2026": 32,
+  "ambiguous \u2026": 7,
+  "closure spans more than N units (first missing: __wake_up)": 2,
+  "closure spans more than N units (first missing: init_task)": 2,
+  "closure spans more than N units (first missing: dput)": 2,
+  "sanitized build does not link: kc_current_task": 1
+ }
+}

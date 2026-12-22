@@ -1,0 +1,303 @@
+# SPDX-License-Identifier: GPL-2.0-only
+"""Judge one Rust candidate against its oracle.
+
+A candidate passes only if it compiles without std, exports the exact ABI,
+reproduces every in-contract output on the visible inputs and on the held-out
+inputs it could never have been repaired against, and if the same test set
+demonstrably rejects damaged copies of it (a check that cannot fail proves
+nothing). Every failure comes back as text a translator can act on."""
+import random, re
+from pathlib import Path
+from . import contract as contracts, vectors
+from .oracle import ENTRY, link, run_driver, read_lines, LIBC
+from .engine import Transient
+from .proc import run
+
+PRELUDE = '''#![no_std]
+#![allow(unused, non_snake_case, non_camel_case_types, non_upper_case_globals, unused_unsafe, unsafe_op_in_unsafe_fn)]
+extern "C" { fn abort() -> !; }
+#[panic_handler]
+fn __anvil_panic(_: &core::panic::PanicInfo) -> ! { unsafe { abort() } }
+// ---- candidate ----
+'''
+RUSTC = ['rustc', '--edition', '2021', '--crate-type', 'staticlib', '--crate-name', 'cand', '-C', 'panic=abort', '-C', 'opt-level=2',
+         '-C', 'overflow-checks=on', '-C', 'debug-assertions=off', '-C', 'codegen-units=1', '--cap-lints', 'allow']
+HOST_OK = {'abort', 'memcpy', 'memmove', 'memset', 'memcmp', 'bcmp', 'strlen', '_Unwind_Resume', 'rust_eh_personality'}
+
+
+class Verdict(dict):
+    @property
+    def passed(self):
+        return self['verdict'] == 'pass'
+
+
+def fail(stage, feedback, **extra):
+    return Verdict(verdict='fail', stage=stage, feedback=feedback[:6000], **extra)
+
+
+def clean(src):
+    """Remove what belongs to the harness, not to the function: crate attributes and a panic handler."""
+    src = re.sub(r'^\s*#!\[[^\]]*\]\s*$', '', src, flags=re.M)
+    src = re.sub(r'#\[panic_handler\]\s*(?:pub\s+)?fn\s+\w+\s*\([^)]*\)\s*->\s*!\s*\{(?:[^{}]|\{[^{}]*\})*\}', '', src)
+    return src.strip() + '\n'
+
+
+def compile_rust(src, work, name='cand'):
+    work = Path(work)
+    rs = work / f'{name}.rs'
+    rs.write_text(PRELUDE + clean(src))
+    lib = work / f'lib{name}.a'
+    r = run([*RUSTC, '-o', lib, rs], timeout=180, cwd=work)
+    if r.timed_out:
+        raise Transient('rustc timed out')
+    if not r.ok:
+        err = re.sub(r'\n\s*= note: .*', '', r.err)
+        err = err.replace(str(rs), 'candidate.rs')
+        # line numbers must refer to what the translator wrote
+        shift = PRELUDE.count('\n')
+        err = re.sub(r'candidate\.rs:(\d+):', lambda m: f'candidate.rs:{max(1, int(m.group(1)) - shift)}:', err)
+        err = re.sub(r'^(\s*)(\d+)(\s*\|)', lambda m: f'{m.group(1)}{max(1, int(m.group(2)) - shift)}{m.group(3)}', err, flags=re.M)
+        return None, err
+    return lib, ''
+
+
+def externals(lib):
+    """(defined, undefined-outside-the-archive, can_panic) for a static library."""
+    r = run(['llvm-nm', '--format=posix', lib], timeout=120)
+    if not r.ok:
+        raise Transient('llvm-nm: ' + r.text(200))
+    defined, own_undefined, panics = set(), set(), False
+    member, first = '', None
+    for line in r.out.splitlines():
+        if line.endswith(':') and len(line.split()) == 1:
+            member = line; first = first or member
+            continue
+        parts = line.split()
+        if len(parts) < 2:
+            continue
+        if parts[1] in 'Uw':
+            # only what the candidate's own object asks for; the Rust runtime members bring their own baggage
+            if member == first:
+                own_undefined.add(parts[0])
+                if 'panicking' in parts[0] or 'panic' in parts[0]:
+                    panics = True
+        else:
+            defined.add(parts[0])
+    return defined, own_undefined - defined, panics
+
+
+def compare(expected, got):
+    bad = []
+    counted = 0
+    for i, (e, g) in enumerate(zip(expected, got)):
+        if e == '~':
+            continue
+        counted += 1
+        if e == '!trap':
+            if not g.startswith(('!sig 6', '!bug', '!sig 4')):    # a Rust panic aborts; an explicit trap is also a stop
+                bad.append(i)
+        elif e != g:
+            bad.append(i)
+    return counted, bad
+
+
+def explain(oracle, work, indices, got):
+    """Human-readable account of a few failing inputs, from verbose runs of both sides."""
+    out = []
+    for i in indices[:3]:
+        c = run([work / 'drv_c', work / 'tune.bin', work / 'x', str(i)], timeout=20)
+        r = run([work / 'drv_rs', work / 'tune.bin', work / 'x', str(i)], timeout=20)
+        want = c.out.strip() if c.ok else 'the C function stops the kernel here (BUG); the Rust must panic'
+        if oracle['tune_expected'][i] == '!trap':
+            want = (c.out.strip().split('\n')[0] + '\nthe C function stops the kernel here (BUG); the Rust must panic!()').strip()
+        have = r.out.strip() if r.ok else (r.out.strip() + f"\n{_how(got[i])}").strip()
+        out.append(f'input {len(out) + 1}:\n  C original:\n    ' + want.replace('\n', '\n    ') + '\n  your Rust:\n    ' + have.replace('\n', '\n    '))
+    return '\n'.join(out)
+
+
+def _how(line):
+    return {'!sig 6': 'panicked (overflow check, bounds check, unwrap or explicit panic)', '!sig 11': 'crashed with a segmentation fault',
+            '!sig 14': 'did not return within 1 second', '!sig 4': 'executed an illegal instruction / unreachable', '!lost': 'never returned'}.get(line, 'ended with ' + line)
+
+
+def build_candidate(oracle, units, rec, src, work, name='cand'):
+    """Compile and link the candidate's driver. Returns (exe, Verdict-or-None, facts)."""
+    work = Path(work)
+    c = oracle['contract']
+    lib, err = compile_rust(src, work, name)
+    if lib is None:
+        return None, fail('compile', 'rustc rejected the translation:\n' + err[-3500:]), {}
+    defined, undefined, panics = externals(lib)
+    if c['name'] not in defined:
+        return None, fail('abi', f"the compiled output does not export `{c['name']}`. Declare it exactly as:\n{contracts.rust_signature(c)}"), {}
+    redef = [f"--redefine-sym={c['name']}=kr_{c['name']}"]
+    for u in sorted(undefined):
+        if u in HOST_OK or u.startswith(('_ZN4core', '_RN', '__rust', '_ZN', '__')):
+            continue
+        owners = units.symbols.get(u, [])
+        if any(o in oracle['units'] for o in owners) or u in LIBC:
+            redef.append(f'--redefine-sym={u}=kc_{u}')
+        else:
+            return None, fail('link', f'the translation calls `{u}`, which is not available. Use only `core` and the kernel functions listed in the task; '
+                              'write everything else inline.'), {}
+    lib2 = work / f'lib{name}2.a'
+    r = run(['llvm-objcopy', *redef, lib, lib2], timeout=120)
+    if not r.ok:
+        raise Transient('llvm-objcopy: ' + r.text(200))
+    entry = work / f'{name}_entry.c'
+    entry.write_text(f"extern void kr_{c['name']}(void);\nvoid *const kc_{ENTRY}{c['name']} = (void*)kr_{c['name']};\n"
+                     "void rust_eh_personality(void) {}\n")
+    objs = [units.obj(n, 'plain', work=work) for n in oracle['units']]
+    exe = work / f'drv_{name}'
+    ok, undef, lerr = link(units, [lib2, *objs], [work / 'drv.c', entry, work / 'shim.c'], exe, work, 'plain')
+    if not ok:
+        if undef:
+            return None, fail('link', 'the translation refers to undefined symbols: ' + ', '.join(u.removeprefix('kc_') for u in undef[:6])), {}
+        raise Transient('candidate link failed: ' + lerr[-300:])
+    return exe, None, dict(can_panic=panics)
+
+
+def prepare(oracle, units, rec, work):
+    """Recreate the oracle's files in a scratch folder (driver source, shims, vectors, C driver for explanations)."""
+    from . import driver as drv
+    from .oracle import Closure
+    work = Path(work); work.mkdir(parents=True, exist_ok=True)
+    (work / 'drv.c').write_text(drv.generate(oracle['contract'], 'kc_' + ENTRY + rec['name']))
+    cl = Closure(units, rec, work)
+    cl.names, cl.shims, cl.traps = list(oracle['units']), list(oracle['shims']), list(oracle['traps'])
+    (work / 'shim.c').write_text(cl.shim_source())
+    (work / 'tune.bin').write_bytes(vectors.pack([bytes.fromhex(v) for v in oracle['tune']]))
+    (work / 'held.bin').write_bytes(vectors.pack([bytes.fromhex(v) for v in oracle['held']]))
+    ok, undef, err = link(units, cl.objects('plain'), [work / 'drv.c', work / 'shim.c'], work / 'drv_c', work, 'plain')
+    if not ok:
+        raise Transient('oracle driver no longer links: ' + err[-300:])
+
+
+def check(oracle, units, rec, src, work, mutants=8, seed=0):
+    work = Path(work)
+    c = oracle['contract']
+    problem = contracts.abi_problem(c, src)
+    if problem:
+        return fail('abi', problem + f"\nRequired signature:\n{contracts.rust_signature(c)}")
+    prepare(oracle, units, rec, work)
+    exe, verdict, facts = build_candidate(oracle, units, rec, src, work, 'rs')
+    if verdict:
+        return verdict
+    n = len(oracle['tune'])
+    got = run_driver(exe, work / 'tune.bin', work / 'tune.rs.out', n, timeout=180)
+    counted, bad = compare(oracle['tune_expected'], got)
+    if bad:
+        return fail('behaviour', f'{len(bad)} of {counted} test inputs give a different result than the C original.\n' + explain(oracle, work, bad, got),
+                    failed=len(bad), of=counted)
+    hn = len(oracle['held'])
+    hgot = run_driver(exe, work / 'held.bin', work / 'held.rs.out', hn, timeout=180)
+    hcount, hbad = compare(oracle['held_expected'], hgot)
+    if hbad:
+        return fail('held-out', f'The translation matches the visible tests but differs from the C original on {len(hbad)} of {hcount} hidden inputs. '
+                    'Re-derive every branch, loop bound, comparison and integer width from the C source; do not special-case test values.',
+                    failed=len(hbad), of=hcount)
+    killed, tried, alive = mutation_score(oracle, units, rec, src, work, mutants, seed)
+    extra = 0
+    if not strong(killed, tried, src):
+        # The tests could not tell the translation from damaged copies of it. Before calling that weak, aim new inputs
+        # at the constants the translation itself uses and ask the C what it does there.
+        more = augment(oracle, units, rec, src, work)
+        if more:
+            vecs, exp = more
+            got = run_driver(exe, work / 'extra.bin', work / 'extra.rs.out', len(vecs), timeout=120)
+            counted2, bad2 = compare(exp, got)
+            extra = counted2
+            if bad2:
+                (work / 'tune.bin').write_bytes((work / 'extra.bin').read_bytes())
+                oracle = dict(oracle, tune_expected=exp)
+                return fail('behaviour', f'{len(bad2)} of {counted2} additional boundary inputs give a different result than the C original.\n'
+                            + explain(oracle, work, bad2, got), failed=len(bad2), of=counted2)
+            for k, m in alive:
+                mexe, verdict, _ = build_candidate(oracle, units, rec, m, work, f'x{k}')
+                if verdict is None and compare(exp, run_driver(mexe, work / 'extra.bin', work / f'x{k}.out', len(vecs), timeout=60))[1]:
+                    killed += 1
+    stats = dict(tune=counted, held=hcount, extra=extra, mutants=tried, killed=killed, strong=strong(killed, tried, src),
+                 raw_pointer_uses=len(re.findall(r'\*\s*(?:const|mut)\b', src)), lines=src.count('\n') + 1, **facts)
+    return Verdict(verdict='pass', stage='done', feedback='', stats=stats)
+
+
+def strong(killed, tried, src):
+    """Did the test set prove it can tell this translation from a wrong one?"""
+    if tried >= 4:
+        return killed / tried >= 0.6
+    if tried >= 1:
+        return killed == tried
+    return src.count('\n') <= 14      # nothing to damage in a one-line body: thousands of matching outputs are the evidence
+
+
+def augment(oracle, units, rec, src, work):
+    """Extra inputs built around the candidate's own constants, with the C's answers. None if the C cannot be consulted."""
+    from .oracle import Closure, expected, SAN_ENV
+    from . import vectors as vec
+    c = oracle['contract']
+    vs, _ = vec.make(c, src, rec['key'] + ':extra', tune=4000, held=0)
+    seen = set(oracle['tune']) | set(oracle['held'])
+    vs = [v for v in vs if v.hex() not in seen]
+    if not vs:
+        return None
+    cl = Closure(units, rec, work)
+    cl.names, cl.shims, cl.traps = list(oracle['units']), list(oracle['shims']), list(oracle['traps'])
+    ok, undef, err = link(units, cl.objects('san'), ['-DSAN', work / 'drv.c', work / 'shim.c'], work / 'drv_san', work, 'san')
+    if not ok:
+        return None
+    (work / 'extra.bin').write_bytes(vec.pack(vs))
+    plain = run_driver(work / 'drv_c', work / 'extra.bin', work / 'extra.c.out', len(vs))
+    san = run_driver(work / 'drv_san', work / 'extra.bin', work / 'extra.san.out', len(vs), env=SAN_ENV)
+    return vs, expected(plain, san)
+
+
+# ---- does the test set have teeth? ----------------------------------------------
+MUTATIONS = [(r'(?<![<>=!+\-*/&|^])<(?![<=])', '<='), (r'<=', '<'), (r'(?<![<>=!\-])>(?![>=])', '>='), (r'>=', '>'), (r'==', '!='), (r'!=', '=='),
+             (r'\bwrapping_add\b', 'wrapping_sub'), (r'\bwrapping_sub\b', 'wrapping_add'), (r'(?<![&])&&(?![&])', '||'), (r'\|\|', '&&'),
+             (r'<<', '>>'), (r'>>', '<<'), (r'(?<![\w.])1(?![\w.])', '2'), (r'(?<![\w.])0(?![\w.x])', '1'), (r'\+ 1\b', '+ 2'), (r'- 1\b', '- 2'),
+             (r'(?<![&\w])&(?![&=\w\s*m])', '|'), (r'\bbreak\b', 'continue'), (r'\breturn\s+([^;]+);', r'return Default::default();')]
+
+
+def mutants_of(src, n, seed):
+    """Up to n single-edit variants of the candidate, never inside the signature line, comments or strings."""
+    rng = random.Random(seed)
+    body_start = src.find('{', src.find('fn '))
+    spots = []
+    masked = re.sub(r'//[^\n]*|"(?:[^"\\]|\\.)*"', lambda m: ' ' * len(m.group()), src)
+    for pat, rep in MUTATIONS:
+        for m in re.finditer(pat, masked):
+            if m.start() > body_start:
+                spots.append((m.start(), m.end(), pat, rep))
+    rng.shuffle(spots)
+    out, seen = [], set()
+    for a, b, pat, rep in spots:
+        new = src[:a] + re.sub(pat, rep, src[a:b], count=1) + src[b:]
+        if new != src and new not in seen:
+            seen.add(new); out.append(new)
+        if len(out) >= n * 3:
+            break
+    return out
+
+
+def mutation_score(oracle, units, rec, src, work, want, seed):
+    """Count how many compilable damaged copies the visible+hidden tests reject."""
+    killed = tried = 0
+    alive = []
+    n, hn = len(oracle['tune']), len(oracle['held'])
+    for k, m in enumerate(mutants_of(src, want, seed)):
+        if tried >= want:
+            break
+        exe, verdict, _ = build_candidate(oracle, units, rec, m, work, f'm{k}')
+        if verdict:      # does not compile or link: not a meaningful mutant
+            continue
+        tried += 1
+        got = run_driver(exe, work / 'tune.bin', work / f'm{k}.out', n, timeout=60)
+        if compare(oracle['tune_expected'], got)[1]:
+            killed += 1
+            continue
+        got = run_driver(exe, work / 'held.bin', work / f'm{k}.out', hn, timeout=60)
+        if compare(oracle['held_expected'], got)[1]:
+            killed += 1
+        else:
+            alive.append((k, m))
+    return killed, tried, alive

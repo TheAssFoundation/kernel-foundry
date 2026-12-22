@@ -1,0 +1,149 @@
+# SPDX-License-Identifier: GPL-2.0-only
+"""An input contract says how to call a function legally: which integers are
+free, which pointer is a string, which length governs which buffer.
+
+Anvil does not trust any single guess. It proposes a few candidate contracts
+from the signature and lets the original C, built with sanitizers, vote: the
+contract under which the C runs cleanly on the most generated inputs wins.
+A function for which no contract is clean enough is set aside, not guessed."""
+import re
+
+SIZE_NAME = re.compile(r'^(n|len|length|count|cnt|size|sz|bytes|nbytes|num|nr|maxlen|max|limit|nbits|bits|.*(_len|len|_size|size|_count|count|_bytes|_max|_nr))$', re.I)
+MAXCAP = 256      # governed buffer bytes
+MAXSTR = 200      # generated C string length
+SLACK = 1024      # spare room behind a writable string
+
+
+def supported(rec):
+    """None if the scalar/buffer harness can express this signature, else the reason."""
+    if rec.get('variadic'):
+        return 'variadic'
+    r = rec['ret']
+    if r['kind'] not in ('int', 'bool', 'void', 'ptr'):
+        return 'returns ' + r.get('canon', r['kind'])
+    if r['kind'] == 'ptr' and r.get('to') not in ('int', 'void'):
+        return 'returns pointer to ' + r.get('to', '?')
+    for p in rec['params']:
+        if p['kind'] in ('int', 'bool'):
+            continue
+        if p['kind'] == 'ptr' and p.get('to') in ('int', 'void'):
+            continue
+        return f"parameter {p['name']}: {p['c']}"
+    if r['kind'] == 'ptr' and not any(p['kind'] == 'ptr' for p in rec['params']):
+        return 'returns a pointer it did not receive'
+    return None
+
+
+def _base(rec):
+    ret = {k: rec['ret'][k] for k in ('kind', 'bits', 'signed') if k in rec['ret']}
+    return dict(name=rec['name'], ret=ret, params=[])
+
+
+def candidates(rec):
+    """Ordered list of contracts to try."""
+    ps = rec['params']
+    sizes = [i for i, p in enumerate(ps) if p['kind'] == 'int' and not p['signed'] and p['bits'] >= 32 and SIZE_NAME.match(p['name'])]
+    ptrs = [i for i, p in enumerate(ps) if p['kind'] == 'ptr']
+    if not sizes:  # an unnamed size: the only wide unsigned integer after a pointer
+        late = [i for i, p in enumerate(ps) if p['kind'] == 'int' and not p['signed'] and p['bits'] == 64 and ptrs and i > ptrs[0]]
+        if len(late) == 1:
+            sizes = late
+
+    def build(governed, label):
+        c = _base(rec); c['variant'] = label
+        claimed = {}
+        if governed:
+            prev = -1
+            for s in sizes:
+                for i in ptrs:
+                    if prev < i < s and i not in claimed:
+                        claimed[i] = s
+                prev = s
+        for i, p in enumerate(ps):
+            if p['kind'] in ('int', 'bool'):
+                c['params'].append(dict(name=p['name'], role='int', bits=p['bits'], signed=p['signed'], bool=p['kind'] == 'bool',
+                                        governs=i in claimed.values()))
+                continue
+            elem = 1 if p['to'] == 'void' else p['bits'] // 8
+            d = dict(name=p['name'], role='buf', const=p['const'], elem=elem, char=bool(p.get('char')) or p['to'] == 'void')
+            if i in claimed:
+                d['len'] = dict(by=claimed[i])
+            elif p.get('char'):
+                d['len'] = 'cstr'
+            else:
+                d['len'] = dict(fixed=1)   # a single object: int *res, u64 *out
+            c['params'].append(d)
+        return c
+
+    out = [build(True, 'governed')] if sizes and ptrs else []
+    plain = build(False, 'strings')
+    if not out or plain['params'] != out[0]['params']:
+        out.append(plain)
+    return out
+
+
+# ---- Rust side of the ABI -------------------------------------------------
+def rust_type(p):
+    if p.get('role') == 'buf':
+        t = {1: 'u8', 2: 'u16', 4: 'u32', 8: 'u64'}[p['elem']]
+        return ('*const ' if p['const'] else '*mut ') + t
+    if p.get('bool'):
+        return 'bool'
+    return ('i' if p['signed'] else 'u') + str(p['bits'])
+
+
+def rust_signature(c):
+    args = ', '.join(f"{_ident(p['name'])}: {rust_type(p)}" for p in c['params'])
+    r = c['ret']
+    ret = '' if r['kind'] == 'void' else ' -> ' + ('bool' if r['kind'] == 'bool' else '*mut u8' if r['kind'] == 'ptr' else ('i' if r['signed'] else 'u') + str(r['bits']))
+    return f'#[no_mangle]\npub unsafe extern "C" fn {c["name"]}({args}){ret}'
+
+
+RUST_KEYWORDS = {'as', 'box', 'break', 'const', 'continue', 'crate', 'dyn', 'else', 'enum', 'extern', 'false', 'fn', 'for', 'if', 'impl', 'in',
+                 'let', 'loop', 'match', 'mod', 'move', 'mut', 'pub', 'ref', 'return', 'self', 'static', 'struct', 'super', 'trait', 'true', 'type',
+                 'unsafe', 'use', 'where', 'while', 'async', 'await', 'abstract', 'become', 'do', 'final', 'macro', 'override', 'priv', 'try',
+                 'typeof', 'unsized', 'virtual', 'yield'}
+
+
+def _ident(n):
+    return n + '_' if n in RUST_KEYWORDS else n
+
+
+ALIAS = {'usize': 'u64', 'isize': 'i64', 'c_int': 'i32', 'c_uint': 'u32', 'c_long': 'i64', 'c_ulong': 'u64', 'c_longlong': 'i64',
+         'c_ulonglong': 'u64', 'c_short': 'i16', 'c_ushort': 'u16', 'c_char': 'u8', 'c_uchar': 'u8', 'c_schar': 'i8', 'size_t': 'u64',
+         'c_void': 'u8', 'i8': 'i8'}
+
+
+def _norm(t):
+    t = re.sub(r'\b(?:core|std)::(?:ffi|os::raw)::', '', t.strip())
+    t = re.sub(r'\s+', ' ', t)
+    m = re.match(r'^\*\s*(const|mut)\s+(.+)$', t)
+    if m:
+        return '*'  # any pointee: only pointer-ness is ABI
+    return ALIAS.get(t, t)
+
+
+def abi_problem(c, rust_src):
+    """Compare the exported function's Rust signature with the contract. Returns a message for the translator or None."""
+    m = re.search(r'\bfn\s+' + re.escape(c['name']) + r'\s*\(([^)]*)\)\s*(?:->\s*([^{]+?))?\s*(?:where\b[^{]*)?\{', rust_src, re.S)
+    if not m:
+        return f"the output must define `{c['name']}` exactly once as a function with a body"
+    head = rust_src[max(0, m.start() - 200):m.start()]
+    if 'extern "C"' not in head.split('}')[-1] + rust_src[m.start() - 30:m.start()] or 'no_mangle' not in head.split('}')[-1]:
+        return f'`{c["name"]}` must be declared `#[no_mangle] pub unsafe extern "C" fn`'
+    args = [a for a in re.split(r',(?![^<(]*[>)])', m.group(1)) if a.strip()]
+    want = [rust_type(p) for p in c['params']]
+    if len(args) != len(want):
+        return f"`{c['name']}` must take {len(want)} parameters ({', '.join(want)}), found {len(args)}"
+    for a, w, p in zip(args, want, c['params']):
+        got = _norm(a.split(':', 1)[1]) if ':' in a else '?'
+        if got != _norm(w) and not (w == 'bool' and got == 'bool'):
+            return f"parameter `{p['name']}` must have type `{w}` (C ABI), found `{a.split(':', 1)[-1].strip()}`"
+    r = c['ret']
+    want_r = None if r['kind'] == 'void' else 'bool' if r['kind'] == 'bool' else '*' if r['kind'] == 'ptr' else ('i' if r['signed'] else 'u') + str(r['bits'])
+    got_r = _norm(m.group(2)) if m.group(2) else None
+    if got_r == '()':
+        got_r = None
+    if want_r != got_r:
+        return f"`{c['name']}` must return `{want_r or '()'}`, found `{(m.group(2) or '()').strip()}`"
+    return None

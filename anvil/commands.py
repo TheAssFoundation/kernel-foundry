@@ -1,0 +1,258 @@
+# SPDX-License-Identifier: GPL-2.0-only
+"""Run, inspect and steer the engine."""
+import collections, fcntl, json, os, re, signal, sys, time
+from pathlib import Path
+
+
+def _out():
+    from .cli import OUT
+    return OUT
+
+
+STATE = os.environ.get('ANVIL_STATE', 'state')
+
+
+def _store():
+    from .store import Store
+    return Store(_out() / STATE)
+
+
+def guard():
+    """How many workers the desktop can spare right now. Never raises a stop: it only slows down."""
+    avail = 0
+    for line in Path('/proc/meminfo').read_text().splitlines():
+        if line.startswith('MemAvailable:'):
+            avail = int(line.split()[1]) // 1024
+    if avail < 4096:
+        return 0, f'waiting for memory ({avail} MiB available)'
+    try:
+        psi = Path('/proc/pressure/memory').read_text().splitlines()[1].split()
+        if float(psi[1].split('=')[1]) > 5:
+            return 1, 'memory pressure on the desktop'
+    except (OSError, IndexError, ValueError):
+        pass
+    for p in Path('/proc').iterdir():
+        if p.name.isdecimal():
+            try:
+                if (p / 'comm').read_text().strip().lower().startswith(('unrealeditor', 'ue4editor', 'ue5editor', 'shadercompilew')):
+                    return 2, 'Unreal is running: two workers only'
+            except OSError:
+                continue
+    return 10 ** 6, ''
+
+
+def cmd_srcpack(a):
+    from . import context
+    from .cli import corpus_dir
+    got, want = context.build_srcpack(corpus_dir(a.corpus), _out() / 'cache/linux-7.3.8.tar.xz')
+    print(json.dumps(dict(files=got, wanted=want)))
+
+
+def cmd_add(a):
+    from . import census, contract
+    from .cli import corpus_dir
+    from .pipeline import load_config
+    cfg = load_config(_out())
+    fns = census.load(corpus_dir(cfg['corpus']))
+    store = _store()
+    pat = re.compile(a.match) if a.match else None
+    tiers = set(a.tier.split(',')) if a.tier else None
+    added = skipped = 0
+    for f in fns:
+        if tiers and f['tier'] not in tiers:
+            continue
+        if not a.headers and not f['own']:
+            continue
+        if pat and not pat.search(f['key']):
+            continue
+        if a.limit and added >= a.limit:
+            break
+        # small functions first: quick wins, and their Rust is there when callers are translated
+        if store.add(f['key'], 'new', priority=-min(10 ** 6, f['stop'] - f['start'])):
+            added += 1
+        else:
+            skipped += 1
+    print(json.dumps(dict(added=added, already_known=skipped, total=sum(store.counts().values()))))
+
+
+def cmd_run(a):
+    from .pipeline import Pipeline, load_config
+    out = _out()
+    (out / 'state').mkdir(parents=True, exist_ok=True)
+    lock = open(out / 'state' / 'engine.lock', 'a')
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print('an engine is already running on this state folder; use `anvil status`')
+        return 0
+    cfg = load_config(out)
+    if a.config:
+        cfg.update(json.loads(Path(a.config).read_text()))
+    if a.workers:
+        cfg['workers'] = a.workers
+    pipe = Pipeline(out, _store(), cfg)
+    eng = pipe.engine(guard=None if a.no_guard else guard)
+    if a.only:
+        from .engine import PARKED
+        keep = set(a.only.split(',')) | {PARKED}
+        eng.stages = {k: v for k, v in eng.stages.items() if k in keep}
+    signal.signal(signal.SIGTERM, lambda *_: eng.stop.set())
+    signal.signal(signal.SIGINT, lambda *_: eng.stop.set())
+    s = eng.run(until_idle=a.until_idle, max_seconds=a.max_seconds)
+    print(json.dumps(s, indent=1, sort_keys=True))
+    if eng.lost:
+        os._exit(0)   # an abandoned stage thread must not keep the process alive
+
+
+def cmd_status(a):
+    store = _store()
+    c = store.counts()
+    p = _out() / STATE / 'status.json'
+    live = json.loads(p.read_text()) if p.exists() else {}
+    fresh = live and time.time() - live.get('at', 0) < 15
+    print(json.dumps(dict(engine='running' if fresh else 'not running', waiting=live.get('waiting', '') if fresh else '',
+                          breakers=live.get('breakers', {}) if fresh else {}, counts=dict(sorted(c.items())),
+                          paused=(_out() / STATE / 'pause').exists()), indent=1))
+
+
+def cmd_faults(a):
+    for f in _store().faults()[:a.limit]:
+        print(f"{f['n']:6}  {f['stage']:<18} {f['cls']:<10} {f['sig'][:70]}")
+        if a.verbose:
+            print('        ' + f['sample'].strip().replace('\n', '\n        ')[-1500:])
+
+
+def cmd_show(a):
+    store = _store()
+    it = store.item(a.key) or next(iter(store.select(like='%' + a.key + '%', limit=1)), None)
+    if not it:
+        sys.exit('no such item')
+    d = it['data']
+    print(json.dumps({k: v for k, v in it.items() if k != 'data'} | {'data': {k: v for k, v in d.items() if k not in ('feedback',)}}, indent=1))
+    if d.get('feedback'):
+        print('--- last feedback ---\n' + d['feedback'])
+    h = (d.get('result') or {}).get('rust') or d.get('cand')
+    if h and a.code:
+        print('--- rust ---\n' + store.get(h).decode())
+
+
+def cmd_pause(a):
+    (_out() / STATE).mkdir(parents=True, exist_ok=True)
+    (_out() / STATE / 'pause').write_text('paused by owner\n')
+    print('paused: running steps finish, nothing new starts. `anvil resume` continues.')
+
+
+def cmd_resume(a):
+    (_out() / STATE / 'pause').unlink(missing_ok=True)
+    print('resumed')
+
+
+def cmd_report(a):
+    from .report import summary
+    print(json.dumps(summary(_store()), indent=1))
+
+
+def cmd_export(a):
+    """Write every verified translation as a file, with the evidence beside it."""
+    store = _store()
+    dest = Path(a.dest) if a.dest else _out() / 'verified'
+    n = 0
+    for it in store.select(state='verified') + (store.select(state='weak') if a.weak else []):
+        r = it['data']['result']
+        path, name = it['key'].split('::')
+        d = dest / path
+        d.mkdir(parents=True, exist_ok=True)
+        base = re.sub(r'[^A-Za-z0-9_.@-]', '_', name)
+        (d / (base + '.rs')).write_bytes(store.get(r['rust']))
+        (d / (base + '.json')).write_text(json.dumps(dict(key=it['key'], oracle=it['data']['oracle'], inputs=it['data']['stats'], **r), indent=1, sort_keys=True))
+        n += 1
+    print(json.dumps(dict(exported=n, to=str(dest))))
+
+
+def cmd_gc(a):
+    """Delete stored blobs nothing refers to any more (rejected candidates, superseded oracles)."""
+    store = _store()
+    live = set()
+    for it in store.select():
+        d = it['data']
+        for h in (d.get('oracle'), d.get('cand'), (d.get('result') or {}).get('rust')):
+            if h:
+                live.add(h)
+    removed = freed = 0
+    for p in (store.root / 'cas').glob('*/*.zst'):
+        if p.name[:-4] not in live:
+            freed += p.stat().st_size; removed += 1
+            if not a.dry_run:
+                p.unlink()
+    print(json.dumps(dict(removed=removed, freed_bytes=freed, kept=len(live), dry_run=a.dry_run)))
+
+
+def cmd_retry(a):
+    """Give set-aside items another go now (after a fix, a new model or a new capability)."""
+    store = _store()
+    n = 0
+    for state in a.states.split(','):
+        for it in store.select(state=state):
+            d = it['data']
+            if a.match and not re.search(a.match, it['key'] + ' ' + it['reason']):
+                continue
+            back = 'new' if not d.get('oracle') else d.get('resume') or 'new'
+            if state == 'exhausted':
+                d = {k: d[k] for k in ('oracle', 'stats') if k in d} | dict(route=0, attempt=1, history=d.get('history', []))
+                back = None
+            if back is None:
+                from .pipeline import load_config
+                back = 'translate:' + load_config(_out())['routes'][0]['provider']
+            store.move(it['key'], back, data=d, event='retry by owner')
+            n += 1
+    print(json.dumps(dict(requeued=n)))
+
+
+def cmd_recheck(a):
+    """Run the checker again on stored translations (after the checker itself improved). No model is called."""
+    store = _store()
+    n = 0
+    for state in ('verified', 'weak'):
+        for it in store.select(state=state):
+            d = it['data']; r = d['result']
+            data = {k: d[k] for k in ('oracle', 'stats', 'routes_id') if k in d}
+            data.update(cand=r['rust'], route=r.get('route', 0), attempt=r.get('attempt', 1), history=d.get('history', []),
+                        tokens=r.get('tokens', [0, 0]), calls=r.get('calls', 0), served_by=r.get('served_by', ''))
+            store.move(it['key'], 'check', data=data, event='recheck')
+            n += 1
+    print(json.dumps(dict(queued_for_check=n)))
+
+
+def cmd_prio(a):
+    store = _store()
+    n = 0
+    for it in store.select():
+        if re.search(a.match, it['key']):
+            with store.lock, store.db:
+                store.db.execute('UPDATE items SET priority=? WHERE key=?', (a.value, it['key']))
+            n += 1
+    print(json.dumps(dict(changed=n)))
+
+
+def register(sub):
+    def add(name, fn, help, *args):
+        s = sub.add_parser(name, help=help)
+        for flags, kw in args:
+            s.add_argument(*flags, **kw)
+        s.set_defaults(fn=fn)
+    add('srcpack', cmd_srcpack, 'keep the original source text of every function file', (('corpus',), {}))
+    add('add', cmd_add, 'queue functions from the census', (('--tier',), dict(default='T0,T1')), (('--match',), {}), (('--limit',), dict(type=int)),
+        (('--headers',), dict(action='store_true', help='include functions defined in headers')))
+    add('run', cmd_run, 'run the engine', (('--until-idle',), dict(action='store_true')), (('--max-seconds',), dict(type=float)),
+        (('--workers',), dict(type=int)), (('--config',), {}), (('--only',), dict(help='run only these stages, e.g. new')), (('--no-guard',), dict(action='store_true')))
+    add('status', cmd_status, 'what the engine is doing')
+    add('faults', cmd_faults, 'distinct problems seen, most frequent first', (('--limit',), dict(type=int, default=30)), (('-v', '--verbose'), dict(action='store_true')))
+    add('show', cmd_show, 'one function', (('key',), {}), (('--code',), dict(action='store_true')))
+    add('pause', cmd_pause, 'stop starting new work')
+    add('resume', cmd_resume, 'continue')
+    add('report', cmd_report, 'totals and quality numbers')
+    add('export', cmd_export, 'write verified translations as files', (('--dest',), {}), (('--weak',), dict(action='store_true')))
+    add('gc', cmd_gc, 'delete unreferenced stored blobs', (('--dry-run',), dict(action='store_true')))
+    add('recheck', cmd_recheck, 'check stored translations again without calling a model')
+    add('prio', cmd_prio, 'run matching functions first (higher value first)', (('--match',), dict(required=True)), (('--value',), dict(type=int, default=1000)))
+    add('retry', cmd_retry, 'requeue set-aside items', (('--states',), dict(default='parked,unsupported,exhausted')), (('--match',), {}))
