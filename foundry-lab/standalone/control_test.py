@@ -583,14 +583,28 @@ if mode=='dashboard':
     import sweep as _sw,time as _t
     # The worker retries every sweep.AUTO_EVERY seconds; allow two tries so a first 'wait' cannot time the check out.
     _bid=cycle.read_current()['id'];_end=_t.time()+2*_sw.AUTO_EVERY+15
+    # The fixture has no /dev/kvm. The controller refreshes lab.caps from resources() every few ticks, which used to
+    # overwrite the kvm=True set earlier and made this check fail about one run in four ("KVM unavailable").
+    import controller as _ctl
+    _res=_ctl.resources;_ctl.resources=lambda:dict(_res(),kvm=True);lab.caps['kvm']=True
     def _auto():
         # The record appears only once the worker has made its try; a missing file means not yet.
         try:return _sw.read(_sw.AUTO)
         except FileNotFoundError:return {}
     while _t.time()<_end and not str(_auto().get(_bid,{}).get('state','')).startswith('started'):_t.sleep(.2)
-    assert str(_auto().get(_bid,{}).get('state','')).startswith('started'),'Automatic sweep did not start for the qualified build'
+    if not str(_auto().get(_bid,{}).get('state','')).startswith('started'):
+        # Say why: the saved record, what the decision is right now, and the sweep's own state.
+        lab.sweep.next_auto=0
+        raise AssertionError('Automatic sweep did not start for the qualified build · record '+repr(_auto().get(_bid))+' · decision now '+repr(lab.sweep.automatic())+' · sweep '+repr({k:lab.sweep.state.get(k) for k in ('id','state','reason')})+' · selected '+repr(_bid)+' · keys '+repr(sorted(_auto())))
     assert lab.sweep.active(),'Automatic sweep recorded as started but not active'
     lab.sweep.command('cancel',{'id':lab.sweep.state['id']});assert not lab.sweep.active()
+    _ctl.resources=_res
+    # A cancelled sweep may leave a slot to clean up and the ticket may have rotated: wait for a truly idle worker
+    # and use the current ticket, as the dashboard does after its next poll.
+    _end=_t.time()+30
+    while _t.time()<_end and (lab.pending or lab.sweep.active() or not r.quiet.is_set() or r.d['active'] or lab.stop.is_set()):_t.sleep(.2)
+    _why=dict(pending=bool(lab.pending),sweep=lab.sweep.active(),quiet=r.quiet.is_set(),active=r.d['active'],stop=lab.stop.is_set(),ticket=req['ticket']==r.ticket())
+    req['ticket']=r.ticket();print('Idle after cancel',_why,flush=True)
     print('PASS automatic sweep try started once for the qualified build, then cancelled for the endurance gate')
     with lab.lock,patch.object(host,'resources',lambda:dict(lab.caps,kvm=True)):
         lab.ui('endurance',req);j=lab.book.jobs(True)[0];assert j['kind']=='endurance'

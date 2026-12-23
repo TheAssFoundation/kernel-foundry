@@ -2,6 +2,10 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-23 · Cycle 1.11.10 (installed): "Sweep passed" only for a clean, gap-free sweep
+
+1.11.9 would also have said "passed" for a sweep whose plan had gaps or a non-standard reason. Now the passed wording needs: all boots finished, 0 failed, 0 gaps and the standard reason; anything else shows the old raw line. `control_test.py` automatic-sweep check: keeps `kvm=True` in the controller's resource refresh while it waits, waits two retry periods, reports the decision when it fails, waits for an idle worker and takes the current ticket after cancelling. Dashboard suite 8/8, quick 11, stage test PASS, refresh verified 1.11.10, pause restored. Backup printed by the refresh.
+
 ## 2026-12-23 · Cycle 1.11.9: clean sweep no longer reads "incomplete" (installed)
 
 A finished sweep with no failures was always shown as "incomplete · … · Unprobed C functions and separate release gates remain" (hard-coded in `src/sweep.py`). The dashboard now shows "Sweep passed · ID · N/N boots · 0 failed · Kernel coverage and release gates still open"; the stored state name stays `incomplete` because other modules bind to it, and the reason text for new sweeps changed. Failed and running sweeps show as before. Also widened the automatic-sweep wait in `control_test.py` (it equalled the 30 s retry period and timed out once in four runs). Checks: quick 11 PASS, dashboard suite PASS three times after the change, stage test PASS, refresh verified 1.11.9, pause restored. Backup printed by the refresh.

@@ -4,6 +4,16 @@
 <p><b>Fault:</b> the project is called Anvil, but the dashboard still had the old mint "Foundry Lab" look and cube logo.<br>
 <b>Fix (installed and running):</b> blacksmith theme (soot and iron surfaces, ember accent, spark-yellow attention colour), a new anvil logo in the header, browser tab and app-menu icon, and an anvil, hammer and hot billet in the hero. Version raised to 1.11.8 so the running copy is identifiable.</p>
 <p><b>Tester:</b> <code>~/.local/bin/foundry-lab open</code> (reload the tab if it is already open).</p>
+<h2>Update · Cycle 1.11.10: clean sweep line</h2>
+<p><b>Fault:</b> a sweep that finished with every boot passing was always shown as "incomplete" (hard-coded).<br><b>Fix (installed and running 1.11.10):</b> the line now reads as below. No screenshot of this exact line: it sits below the captured area of the test frames. The text was produced by the page's own expression with your live sweep's values.</p>
+<pre style="background:#221c18;padding:12px;border-radius:8px;white-space:pre-wrap">before: incomplete · 798f8ef1f288 · 522/522 boots processed · 0 failed · Unprobed C functions and separate release gates remain
+after:  Sweep passed · 798f8ef1f288 · 522/522 boots · 0 failed · Kernel coverage and release gates still open
+
+unchanged on purpose:
+incomplete · … · 522/522 boots processed · 0 failed · (any plan gaps, or any other reason such as "Missing direct probe")
+failed · … · 522/522 boots processed · 2 failed · …
+running · … · 18/522 boots processed · 0 failed · …</pre>
+<p>Dashboard suite after the change: 8 passes in 8 runs. Before, it failed about one run in four for two reasons unrelated to the wording, both in the 22 December automatic-sweep check: the controller overwrote the fixture's "KVM available" flag, and the check reused a ticket that the sweep had rotated. Both fixed in <code>control_test.py</code>; product code for the automatic sweep is unchanged.</p>
 <h2>Dashboard (test fixture data, real page, rendered by the dashboard test)</h2>
 <img src="overview.png" alt="overview">
 <div class="g"><div><img src="passed.png" alt="passed"></div><div><img src="activity.png" alt="activity"></div><div><img src="held.png" alt="held"></div><div><img src="picker.png" alt="picker"></div></div>

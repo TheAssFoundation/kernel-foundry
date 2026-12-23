@@ -475,7 +475,7 @@ function renderSweep(s){
  el('sweepAll').disabled=sweepBusy||pending||!s.ready||!s.resources.kvm;
  show('sweepPause',pending);show('sweepCancel',pending);show('sweepView',!!w.id);
  str('sweepPause',w.state==='paused'?'Resume':'Pause');
- str('sweepStatus',w.id?(w.state==='incomplete'&&w.total&&w.finished===w.total&&!w.failed?`Sweep passed · ${w.id} · ${w.finished}/${w.total} boots · 0 failed · Kernel coverage and release gates still open`:`${w.state} · ${w.id} · ${w.finished}/${w.total} boots processed · ${w.failed} failed · ${w.reason}`):'Full local sweep · 58 KVM boots per eligible image set · No AI');
+ str('sweepStatus',w.id?(w.state==='incomplete'&&w.total&&w.finished===w.total&&!w.failed&&!w.gaps&&/^(Unprobed C functions and separate release gates remain|Sweep passed\. Kernel coverage and release gates still open)$/.test(w.reason||'')?`Sweep passed · ${w.id} · ${w.finished}/${w.total} boots · 0 failed · Kernel coverage and release gates still open`:`${w.state} · ${w.id} · ${w.finished}/${w.total} boots processed · ${w.failed} failed · ${w.reason}`):'Full local sweep · 58 KVM boots per eligible image set · No AI');
  if(pending){for(const id of ['submit','qualify','qualifyReview','turnReset','continueRun'])el(id).disabled=true;
   el('turnControl').disabled=!(s.relay?.active||s.relay?.phase==='checkpoint_wait');}
 }
