@@ -177,6 +177,8 @@ foundry-lab/research/tractor/
 
 ## Standalone 1.11.6
 
+- `foundry-lab/standalone/src/anvil_bridge.py` — reads `anvil dash`, starts, pauses and continues Anvil for the dashboard.
+- `evidence/anvil-panel/` — review page, screenshots and video for the Anvil panel (Cycle 1.12.0).
 - `foundry-lab/standalone/src/turn_worker.py` — CLI selection evidence.
 - `foundry-lab/standalone/src/turns.py` — bind evidence and retry a matching interrupted attempt.
 - `foundry-lab/standalone/src/reconcile.py` — recheck recovered model records.

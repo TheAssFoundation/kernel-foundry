@@ -1,6 +1,6 @@
 # Rustoration Kernel Foundry
 
-**Foundry Lab · Standalone Cycle 1.11.10** · [Operator guide](foundry-lab/standalone/README.md)
+**Foundry Lab · Standalone Cycle 1.12.0** · [Operator guide](foundry-lab/standalone/README.md)
 
 **Anvil 0.1.0** · [Design and results](anvil/DESIGN.md) · whole-function conversion engine: the original C judges every Rust candidate, and no fault stops the run. Run it with `anvil/bin/anvil`. Not yet linked into a kernel.
 

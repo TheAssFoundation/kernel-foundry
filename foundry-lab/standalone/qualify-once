@@ -7,7 +7,7 @@ dest=$(mktemp -d "$HOME/.local/state/foundry-live-XXXXXXXX")
 echo "$dest"
 cd "$dest"
 "$lab" doctor --json >before.json
-python3 -c 'import json;s=json.load(open("before.json"));assert s["running"]=="1.11.10" and s["phase"]=="paused" and s.get("sweep",{}).get("state") not in ("paused","waiting","queued","running") and not (s["worker"] or s["turn_active"] or s["queue"])'
+python3 -c 'import json;s=json.load(open("before.json"));assert s["running"]=="1.12.0" and s["phase"]=="paused" and s.get("sweep",{}).get("state") not in ("paused","waiting","queued","running") and not (s["worker"] or s["turn_active"] or s["queue"])'
 restore() {
     "$lab" pause --json >pause.json || exit 4
     "$lab" verify --json >after.json || exit 4

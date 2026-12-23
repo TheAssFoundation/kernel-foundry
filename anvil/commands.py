@@ -330,6 +330,36 @@ def cmd_watch(a):
             termios.tcsetattr(0, termios.TCSADRAIN, old)
 
 
+def cmd_dash(a):
+    """One JSON object for dashboards. Reads only, never raises on a missing state."""
+    from . import VERSION
+    root = _out() / STATE
+    out = dict(version=VERSION, state=str(root), engine='not running', paused=False, counts={}, latest=[], waiting='', resting={})
+    try:
+        store = _store()
+        L, fresh, paused = _snapshot(store)
+        c = store.counts()
+        live = {}
+        p = root / 'status.json'
+        if p.exists():
+            try: live = json.loads(p.read_text())
+            except ValueError: live = {}
+        cfg = {}
+        try: cfg = json.loads((_out() / 'config.json').read_text())
+        except (OSError, ValueError): pass
+        aside = sum(v for k, v in c.items() if k in ('unsupported', 'exhausted', 'parked'))
+        waiting = sum(v for k, v in c.items() if k not in ('verified', 'weak', 'unsupported', 'exhausted', 'parked'))
+        out.update(engine='running' if fresh else 'not running', paused=paused, counts=dict(sorted(c.items())),
+                   verified=c.get('verified', 0), weak=c.get('weak', 0), queued=waiting, set_aside=aside,
+                   max_calls=_find(cfg, 'max_calls', None),
+                   routes=[f"{r.get('provider')} {r.get('model', '')}".strip() for r in cfg.get('routes', []) if isinstance(r, dict)],
+                   waiting=live.get('waiting', '') if fresh else '', resting=live.get('breakers', {}) if fresh else {},
+                   latest=[dict(at=at, kind=kind, name=key.split('::')[-1], detail=detail[:120]) for at, key, kind, detail in store.events(10)])
+    except Exception as e:   # a dashboard must get an answer
+        out['error'] = f'{type(e).__name__}: {e}'[:200]
+    print(json.dumps(out))
+
+
 def register(sub):
     def add(name, fn, help, *args):
         s = sub.add_parser(name, help=help)
@@ -343,6 +373,7 @@ def register(sub):
         (('--workers',), dict(type=int)), (('--config',), {}), (('--only',), dict(help='run only these stages, e.g. new')), (('--no-guard',), dict(action='store_true')))
     add('status', cmd_status, 'what the engine is doing')
     add('watch', cmd_watch, 'live view with keys to run, pause and continue', (('--once',), dict(action='store_true')), (('--interval',), dict(type=float, default=2.0)))
+    add('dash', cmd_dash, 'one JSON object with everything a dashboard shows')
     add('faults', cmd_faults, 'distinct problems seen, most frequent first', (('--limit',), dict(type=int, default=30)), (('-v', '--verbose'), dict(action='store_true')))
     add('show', cmd_show, 'one function', (('key',), {}), (('--code',), dict(action='store_true')))
     add('pause', cmd_pause, 'stop starting new work')

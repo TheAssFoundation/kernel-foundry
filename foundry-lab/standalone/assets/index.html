@@ -77,11 +77,11 @@ dialog{color:inherit;background:#201b17;max-width:min(95vw,850px);border:1px sol
 @media(max-width:370px){#turnOptions{display:grid}#turnOptions select{width:100%}#turnPane{padding:17px}.turnTop .flex{flex-wrap:wrap}#turnTitle{font-size:16px}}
 
 #cycleLane{border-top:1px solid var(--line);margin-top:17px;padding-top:18px}
-#cycleStats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 16px}
-#cycleStats>div{padding:1px 12px 1px 18px;border-left:1px solid #483d35}
-#cycleStats>div:first-child{border:0;padding-left:0}
-#cycleStats small{display:block;color:#c3b5ab;font-size:12px;line-height:1.4}
-#cycleStats strong{display:block;font:550 22px/1.42 var(--mono);color:var(--text);margin-top:3px}
+#cycleStats,#anvilStats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 16px}
+#cycleStats>div,#anvilStats>div{padding:1px 12px 1px 18px;border-left:1px solid #483d35}
+#cycleStats>div:first-child,#anvilStats>div:first-child{border:0;padding-left:0}
+#cycleStats small,#anvilStats small{display:block;color:#c3b5ab;font-size:12px;line-height:1.4}
+#cycleStats strong,#anvilStats strong{display:block;font:550 22px/1.42 var(--mono);color:var(--text);margin-top:3px}
 #cycleStats #cycleLinked,#cycleStats #cycleBooted{color:var(--mint)}
 .cycleBar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .cycleInfo{flex:1;min-width:200px}.cycleInfo .flex{gap:10px;flex-wrap:wrap}
@@ -195,6 +195,11 @@ header{border-bottom:1px solid #3a2a1e;box-shadow:0 1px 0 #ff9a3d14,0 12px 30px 
 .panel{box-shadow:0 1px 0 #ffffff08 inset}
 progress::-webkit-progress-value{background:var(--hot)}.segment .allow,#saveSteps .done{background:linear-gradient(180deg,#ffc76b,#ff8a2a)}
 @keyframes flicker{50%{filter:drop-shadow(0 0 11px #ff8a2a99)}}.logo svg{animation:flicker 3.2s ease-in-out infinite}
+#anvilPane{margin-top:20px;background:linear-gradient(98deg,#2a1d14 0,#221c18 55%)}#anvilStats{margin:19px 0 14px}#anvilStats #anvilVerified{color:var(--mint)}
+#anvilPane[data-mode=on] #anvilBadge{background:#4a2c12;color:var(--mint)}#anvilPane[data-mode=held] #anvilBadge{color:var(--orange);background:#3e3227}
+#anvilStart{min-width:183px;padding:10px 17px;min-height:42px;font-size:14px}#anvilLatest{max-height:170px;margin-top:6px}#anvilLatest article{padding:8px 0;grid-template-columns:72px 92px 1fr}
+#anvilLatest b{font:12px var(--mono);font-weight:500;padding-top:4px}#anvilLatest p{margin:0;padding-top:2px}#reviewOnlyRow{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--orange)}#reviewOnlyRow input{width:16px;height:16px;accent-color:var(--mint)}
+@media(max-width:640px){#anvilStats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}#anvilStats>div{border:0;padding-left:0}}
 </style></head>
 <body>
 <header><div><div class="flex logo"><svg viewBox="0 0 32 34" aria-hidden="true"><defs><linearGradient id="hot" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd27a"/><stop offset=".55" stop-color="#ff9a3d"/><stop offset="1" stop-color="#e2571c"/></linearGradient></defs><path fill="url(#hot)" d="M2 9.2C6 8.6 9 8 12.5 8H30v4h-5c-2.2 0-3.8 1.7-3.8 4v2.6c0 2.3 1.6 3.9 4.6 4.4V27H7.2v-4c3-.5 4.6-2.1 4.6-4.4v-2C8.4 16 4.6 13.6 2 9.2zM5 28.6h22.5V32H5z"/></svg><span>Anvil<small class="forge">Kernel Foundry</small></span></div><span id="sync" class="small live"><i class="dot"></i>Connecting</span></div></header>
@@ -231,6 +236,21 @@ progress::-webkit-progress-value{background:var(--hot)}.segment .allow,#saveStep
 <div class="flex"><svg viewBox="0 0 24 24"><path d="M12 2 3 6v6q1 6 9 10 8-4 9-10V6zM8 11l3 3 5-5"/></svg><b>Unreal guard</b><small id="engine">Checking</small></div>
 <div class="flex"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 22h8m-4-4v4M7 9l3 2-3 2m5 0h4"/></svg><b>Guest</b><small id="accel">Checking</small></div>
 </div></section>
+<section id="anvilPane" class="panel pad" aria-labelledby="anvilTitle" hidden>
+ <div class="turnTop">
+  <div class="flex"><h2 id="anvilTitle">Convert functions</h2><span id="anvilBadge" class="pill">Idle</span><span id="anvilVersion" class="small mono"></span></div>
+  <div class="flex"><button id="anvilPause" class="thin" disabled>Pause</button><button id="anvilStart" class="main" disabled>Start converting</button></div>
+ </div>
+ <div id="anvilStats" aria-label="Anvil queue">
+  <div><small>Verified</small><strong id="anvilVerified">—</strong></div>
+  <div><small>Matched, weak tests</small><strong id="anvilWeak">—</strong></div>
+  <div><small>Waiting</small><strong id="anvilQueued">—</strong></div>
+  <div><small>Set aside</small><strong id="anvilAside">—</strong></div>
+  <div><small>Model calls per run</small><strong id="anvilCap">—</strong></div>
+ </div>
+ <div id="anvilInfo" class="small" aria-live="polite"></div>
+ <div id="anvilLatest" class="log"></div>
+</section>
 <section id="turnPane" class="panel pad" aria-labelledby="turnTitle" hidden>
  <div class="turnTop">
   <div class="flex">
@@ -283,6 +303,7 @@ progress::-webkit-progress-value{background:var(--hot)}.segment .allow,#saveStep
  <div id="retryPrompt" class="cycleBar" hidden>
   <span id="retryText"></span><button id="cancelRetry">Cancel</button><button id="confirmRetry" class="main">Confirm retry</button>
  </div>
+ <label id="reviewOnlyRow" class="small" hidden><input type="checkbox" id="reviewOnly"><span>Allow review-only batches here. They convert nothing and use model allowance.</span></label>
  <div role="status" id="actionResult" class="small" hidden></div>
  <div id="turnBottom"><span id="turnInfo" aria-live="polite"></span><span id="turnHead" class="mono"></span></div>
  <div id="cycleLane">
@@ -503,8 +524,31 @@ el('sweepView').onclick=async()=>{
  el('searchChecks').oninput=search;search();el('exportSweep').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(v)],{type:'application/json'}));a.download=v.status.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
  }catch(e){drawer('Sweep evidence unavailable',esc(e.message))}
 };
+function renderAnvil(s){
+ const a=s.anvil;
+ if(!a){show('anvilPane',false);return}
+ show('anvilPane',true);
+ const pane=el('anvilPane'),start=el('anvilStart'),pause=el('anvilPause');
+ if(!a.available){
+   pane.dataset.mode='off';str('anvilBadge','Unavailable');str('anvilInfo',a.reason||'Anvil is not installed.');put('anvilLatest','');
+   for(const id of ['anvilVerified','anvilWeak','anvilQueued','anvilAside','anvilCap'])str(id,'—');
+   start.disabled=pause.disabled=true;return}
+ const running=a.engine==='running',lab=s.phase==='paused'||s.guard;
+ pane.dataset.mode=a.paused?'held':running?'on':'off';
+ str('anvilBadge',a.paused&&running?'Paused':running?'Converting':a.paused?'Paused':'Idle');str('anvilVersion','Anvil '+a.version);
+ str('anvilVerified',a.verified??0);str('anvilWeak',a.weak??0);str('anvilQueued',a.queued??0);str('anvilAside',a.set_aside??0);str('anvilCap',a.max_calls??'No limit');
+ const rest=Object.entries(a.resting||{}).map(([k,v])=>k+' ('+v+')').join(', ');
+ str('anvilInfo',a.error?'Anvil reported: '+a.error:
+   running?(a.paused?'Paused. Running steps finish, nothing new starts.':'Working through the queue on '+((a.routes||[]).join(', ')||'the default route')+'.')+(rest?' Resting: '+rest+'.':'')+(a.waiting?' '+a.waiting:''):
+   !a.queued?'Nothing is waiting. Queue more functions with: anvil add':
+   lab?'Resume the lab to start. '+a.queued+' functions are validated and waiting.':
+   a.queued+' functions are validated and waiting. One run uses at most '+(a.max_calls??'unlimited')+' model calls on '+((a.routes||[]).join(', ')||'the default route')+', then stops by itself.');
+ start.disabled=action||running||!a.queued||lab;
+ pause.disabled=action||!(running||a.paused);pause.textContent=a.paused?'Continue':'Pause';
+ put('anvilLatest',(a.latest||[]).slice(0,8).map(e=>'<article><time>'+fmt(e.at*1000)+'</time><b class="'+(e.kind==='verified'?'fg':e.kind==='weak'?'amber':'')+'">'+esc(e.kind)+'</b><p>'+esc(e.name)+(e.detail?' · '+esc(e.detail):'')+'</p></article>').join(''));
+}
 function render(s){
- last=s;
+ last=s;renderAnvil(s);
  const phase=s.phase,waiting=phase==='draining'||phase==='opening',paused=phase==='paused',w=s.worker,r=s.resources,q=s.queue,err=q.find(j=>j.state==='blocked'),blocked=phase==='attention',ue=s.engine.length>0;
  const age=s.now-s.heartbeat;
  document.documentElement.style.setProperty('--a',blocked||err&&!paused?'#ffa389':paused||waiting?'#ffc187':'#ff9a3d');
@@ -1034,6 +1078,13 @@ function renderTurns(s){
  const work=r.cycle?.candidates;
  if(work?.reviews!=null)route+=' '+work.eligible.length+' conversions available · '+work.reviews+' reviews left. Reviews do not add conversions.';
  if(r.cycle?.work?.state&&r.cycle.work.state!=='eligible'&&r.cycle.work.state!=='unavailable')route+=' Work: '+r.cycle.work.label+'.';
+ // This engine has nothing left to convert: a batch here would only re-read boot logs. Make that a choice, not a default.
+ const none=!!work&&Array.isArray(work.eligible)&&!work.eligible.length, busy=r.active||r.phase==='checkpoint_wait';
+ show('reviewOnlyRow',none&&!busy);
+ if(none&&!busy&&!el('reviewOnly').checked){
+   btn.disabled=true;if(el('continueRun'))el('continueRun').disabled=true;
+   route='Nothing left to convert in this engine. New conversions run in "Convert functions" above. '+route;
+ }
  str('turnRoute',route);
 }
 for(const id of turnInputs)el(id).onchange=()=>{
@@ -1043,6 +1094,10 @@ for(const id of turnInputs)el(id).onchange=()=>{
  if(['turnProvider','turnLimit','batchCount'].includes(id))localStorage.setItem('foundry.'+id,el(id).value);
  if(last?.relay&&!el(id).disabled)renderTurns(last);
 };
+el('anvilStart').onclick=()=>{if(!el('anvilStart').disabled)send('anvil',{action:'start'})};
+el('anvilPause').onclick=()=>{if(!el('anvilPause').disabled)send('anvil',{action:last?.anvil?.paused?'resume':'pause'})};
+el('reviewOnly').checked=localStorage.getItem('foundry.reviewOnly')==='1';
+el('reviewOnly').onchange=()=>{localStorage.setItem('foundry.reviewOnly',el('reviewOnly').checked?'1':'0');if(last?.relay)renderTurns(last)};
 el('turnControl').onclick=()=>{
  const v=last?.relay;
  if(!v||action||el('turnControl').disabled)return;

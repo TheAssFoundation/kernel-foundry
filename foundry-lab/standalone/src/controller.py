@@ -1,4 +1,4 @@
-import cycle,endurance
+import cycle,endurance,anvil_bridge
 """Local owner control plane and serialized worker."""
 from host import *
 from journal import Journal,stamp,now,compact,threading,secrets
@@ -116,7 +116,7 @@ class Lab:
                         now=now(),error=self.error,worker=self.busy,engine=self.engine,resources=self.caps,
                         ready=self.ready(),running_cycle=cycle.RELEASE,running_digest=self.running_digest,series=cycle.series_id(),guard=GUARD.exists(),heartbeat=self.heartbeat,coverage=self.coverage,
                         queue=[queue_item(j) for j in self.book.jobs(True)],recent=[compact(j) for j in self.book.jobs()],
-                        events=self.book.history(),bundle=self.bundle)
+                        events=self.book.history(),bundle=self.bundle,anvil=anvil_bridge.snapshot())
     def pause(self,reason,recover=False):
         with self.lock:
             if self.phase in ('draining','opening') or (self.phase=='paused' and not recover):return
@@ -124,6 +124,7 @@ class Lab:
             if self.phase=='attention' and self.pause_cause=='unreal':reason='Unreal detected'
             self.pause_cause=cycle.pause_type(reason)
             self.sweep.stop.set();self.stop.set();self.relay.interrupt(reason);atomic(GUARD,reason)
+            anvil_bridge.pause()  # the lab pause blocks every model call, Anvil's too
             self.update('draining',1,'New calls blocked')
             self.book.event('lab','Pause requested',reason)
             background(self.drain,reason)
@@ -154,7 +155,7 @@ class Lab:
         with self.lock:
             demand(self.phase=='paused' and not self.pending,'Finish saving first')
             self.engine=unreal();demand(not self.engine,'Close Unreal before resuming')
-            self.update('opening',0,'Verifying local ledger');background(self.reopen)
+            self.update('opening',0,'Verifying local ledger');anvil_bridge.resume();background(self.reopen)
     def reopen(self):
         try:
             self.verify_local()
@@ -212,6 +213,18 @@ class Lab:
             if op=='pause':self.pause('Paused by owner')
             elif op=='resume':self.resume()
             elif op=='endurance':endurance.enqueue(self,args)
+            elif op=='anvil':
+                act=args.get('action');demand(act in ('start','pause','resume'),'Unknown Anvil action')
+                if act=='start':
+                    # Same protection as every other model call: not while the lab is paused or Unreal runs.
+                    self.engine=unreal();demand(not self.engine,'Close Unreal before starting conversions')
+                    demand(self.phase!='paused' and not GUARD.exists(),'Resume the lab first')
+                    anvil_bridge.resume();r=anvil_bridge.start();self.book.event('owner','Anvil started','Queue run started from the dashboard · '+r['log'])
+                elif act=='pause':
+                    demand(anvil_bridge.pause(),'Anvil did not confirm the pause');self.book.event('owner','Anvil paused','No new functions start; running steps finish')
+                else:
+                    demand(anvil_bridge.resume(),'Anvil did not confirm');self.book.event('owner','Anvil continued','Pause lifted')
+                import time as _time;_time.sleep(.4);anvil_bridge.refresh()
             elif op=='queue':self.submit('owner',args['kind'],args['mode'],args['target'])
             elif op in ('cancel','retry'):
                 j=self.book.get(args['job'])

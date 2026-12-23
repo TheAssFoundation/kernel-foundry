@@ -19,7 +19,7 @@ try{
   if(process.env.CAPTURE){
    if(!i){
     await call('Page.enable');
-    await call('Page.addScriptToEvaluateOnNewDocument',{source:`window.snap=${JSON.stringify(data)};window.fetch=async(path,opts)=>{if(opts.body)window.post=JSON.parse(opts.body);return {ok:true,json:async()=>window.snap}}`});
+    await call('Page.addScriptToEvaluateOnNewDocument',{source:`addEventListener('DOMContentLoaded',()=>{const c=document.getElementById('reviewOnly');if(c)c.checked=true});window.snap=${JSON.stringify(data)};window.fetch=async(path,opts)=>{if(opts.body)window.post=JSON.parse(opts.body);return {ok:true,json:async()=>window.snap}}`});
     await call('Page.navigate',{url:pathToFileURL('assets/index.html').href});await delay(600);
     await run(`render(snap);el('turnPane').scrollIntoView();window.confirm=()=>false;el('continueRun').click()`);
     assert(await run(`!window.post && el('continueRun').innerText==='Resume at turn 100' && !el('continueRun').disabled`));
@@ -35,10 +35,24 @@ try{
   }
   if(!i){
    await call('Page.enable');
-   await call('Page.addScriptToEvaluateOnNewDocument',{source:`window.snap=${JSON.stringify(data)};window.fetch=async(path,opts)=>{if(opts.body){window.post=JSON.parse(opts.body);if(window.rejectOnce){window.rejectOnce=false;return {ok:false,json:async()=>({error:"Fixture refusal"})}}}return {ok:true,json:async()=>window.snap}};`});
+   await call('Page.addScriptToEvaluateOnNewDocument',{source:`addEventListener('DOMContentLoaded',()=>{const c=document.getElementById('reviewOnly');if(c)c.checked=true});window.snap=${JSON.stringify(data)};window.fetch=async(path,opts)=>{if(opts.body){window.post=JSON.parse(opts.body);if(window.rejectOnce){window.rejectOnce=false;return {ok:false,json:async()=>({error:"Fixture refusal"})}}}return {ok:true,json:async()=>window.snap}};`});
    await call('Page.navigate',{url:pathToFileURL('assets/index.html').href});await delay(550);await run(`if(!window.snap)throw Error("Missing fixture transport");render(window.snap)`);
    console.log(await run(`el('alert').innerText`));
    assert(await run(`el('kernelPercent').getBoundingClientRect().bottom<innerHeight && el('pilotPercent').textContent.includes('Pilot linked')`));await capture('overview');
+   // Anvil pane: real numbers shown, Start sends the anvil op, and the old engine cannot start a review-only batch by accident.
+   await run(`snap.anvil={available:true,version:'0.1.0',engine:'not running',paused:false,verified:145,weak:59,queued:478,set_aside:1430,max_calls:600,routes:['claude sonnet'],latest:[{at:1798017376,kind:'verified',name:'mmio_insb',detail:''},{at:1798017370,kind:'weak',name:'ZSTD_isError',detail:'tests rejected only 1 of 2 damaged copies'}]};render(snap);el('anvilPane').scrollIntoView({block:'start'})`);
+   assert.equal(await run(`el('anvilVerified').textContent+'/'+el('anvilQueued').textContent+'/'+el('anvilCap').textContent`),'145/478/600');
+   assert(await run(`!el('anvilPane').hidden && !el('anvilStart').disabled && el('anvilPause').disabled`));await capture('anvil');
+   await run(`window.post=null;el('anvilStart').click()`);await delay(250);
+   assert.deepEqual(await run(`window.post`),{op:'anvil',args:{action:'start'}});
+   await run(`snap.anvil.engine='running';render(snap)`);assert(await run(`el('anvilStart').disabled && !el('anvilPause').disabled && el('anvilBadge').textContent==='Converting'`));await capture('anvil-running');
+   await run(`snap.anvil={available:false,reason:'Anvil is not installed'};render(snap)`);assert(await run(`el('anvilStart').disabled && el('anvilBadge').textContent==='Unavailable'`));
+   await run(`el('reviewOnly').checked=false;renderTurns(snap);el('turnPane').scrollIntoView({block:'start'})`);
+   if(await run(`!el('reviewOnlyRow').hidden`)){
+     assert(await run(`el('turnControl').disabled && el('turnRoute').textContent.startsWith('Nothing left to convert')`));await capture('review-guard');
+     await run(`el('reviewOnly').checked=true;renderTurns(snap)`);assert(await run(`!el('turnRoute').textContent.startsWith('Nothing left to convert')`));
+   }else console.log('Review guard not shown: this fixture has conversions available');
+   await run(`delete snap.anvil;render(snap);scrollTo(0,0)`);
    await run(`el('turnPane').scrollIntoView({block:'start'});window.choose=(id,v)=>{el(id).value=v;el(id).dispatchEvent(new Event('change'))};choose('turnProvider','alternate');choose('claudeModel','sonnet')`);assert.equal(await run(`chosenModels().claude`),'sonnet');await capture('alternate');
    await run(`choose('turnProvider','codex');choose('turnLimit','16');choose('codexModel','test-codex');el('agentCodex').focus({preventScroll:true})`);await capture('picker');
    // Same dashboard actions with a deterministic offline transport. Never start a host guest.

@@ -2,6 +2,14 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-23 · Cycle 1.12.0 (installed): the dashboard runs Anvil, review-only Start guarded
+
+The owner pressed Start and got 198 research turns with 0 new builds: the old engine's list (`lcm`, `lcm_not_zero`) is used up, so every batch was review only. Now: `anvil dash` prints one JSON status; `src/anvil_bridge.py` reads it every 4 s and can start `anvil run --until-idle`, pause and continue; the controller adds an `anvil` status key and UI operation (Start refused while the lab is paused or Unreal runs; lab pause also pauses Anvil, lab resume lifts it); the dashboard has a "Convert functions" panel, and the old Start/Continue are disabled when nothing is eligible unless "Allow review-only batches here" is ticked.
+- Checked: quick 11, dashboard suite twice (48 frames), stage test, bridge with a fake launcher, refresh verified 1.12.0, live status shows 145/59/478/1,430/600, live Pause/Continue, Start refused while paused, installed files equal the repository. Lab left paused, Anvil not paused, as before.
+- Not checked: a real Start from the dashboard (up to 600 Claude calls, the owner's to press), the live page in a browser, the offline suite.
+- Next: owner resumes the lab and presses Start converting (or `r` in `anvil watch`); afterwards look at why many results are `weak` (tests rejecting 0 of 8 damaged copies).
+- Evidence `evidence/anvil-panel/review.html`.
+
 ## 2026-12-23 · Backups with bup (running)
 
 `tools/foundry-backup` saves everything Foundry and Anvil keep (this repository with `out/`, the mirror and resume folders, the installed Cycle app and its whole state folder, all `foundry-backup-*` and `foundry-live-*` folders, launchers, units) into a bup repository on the 4 TB drive, branch `foundry`. Settings in `~/.config/foundry-backup.conf` (`DEST`, `HOURS=12`). The user timer `foundry-backup.timer` ticks every 30 minutes and counts only time the computer is on; after 12 hours of that the backup runs (the same idea as the owner's Kup plans). No notifications; log in `~/.local/state/anvil-bup/log`.

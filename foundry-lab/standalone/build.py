@@ -28,7 +28,7 @@ def build(base,dest):
     text=adapter.read_text();adapter.write_text(text[:text.index('PIN=')]+'PIN='+repr(pins)+'\n'+text[text.index('ACTIONS='):])
     worker.write_text(re.sub(r"(?m)^PIN='[0-9a-f]{64}'$",f"PIN='{sha(adapter)}'",worker.read_text()))
     for file in src.glob('*.py'):compile(file.read_bytes(),str(file),'exec')
-    manifest={'version':'1.11.10','base':'1.8.2','files':{str(p.relative_to(dest)):sha(p) for p in sorted(dest.rglob('*')) if p.is_file()}}
+    manifest={'version':'1.12.0','base':'1.8.2','files':{str(p.relative_to(dest)):sha(p) for p in sorted(dest.rglob('*')) if p.is_file()}}
     (dest/'standalone.json').write_text(json.dumps(manifest,sort_keys=True,indent=2)+'\n')
     print('Staged',len(manifest['files']),'files',sha(dest/'standalone.json'))
 if __name__=='__main__':
