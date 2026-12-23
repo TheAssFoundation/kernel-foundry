@@ -30,6 +30,8 @@ def cmd_census(a):
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog='anvil')
+    from . import VERSION
+    p.add_argument('--version', action='version', version='anvil ' + VERSION)
     sub = p.add_subparsers(dest='cmd', required=True)
     s = sub.add_parser('census', help='parse every unit of a corpus into whole-function records')
     s.add_argument('corpus'); s.add_argument('--jobs', type=int, default=8); s.set_defaults(fn=cmd_census)
