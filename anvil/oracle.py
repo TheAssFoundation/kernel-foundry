@@ -106,7 +106,7 @@ def _first_error(err):
     return err.strip()[-200:]
 
 
-UNDEF = re.compile(r'undefined symbol: (\S+)')
+UNDEF = re.compile(r'undefined (?:hidden |protected |internal )?symbol: (\S+)')
 DUP = re.compile(r'duplicate symbol: (\S+)')
 
 
@@ -228,24 +228,24 @@ def expected(plain, san):
     for p, s in zip(plain, san):
         if s.startswith('!'):
             out.append('!trap' if s == '!bug' and p == '!bug' else '~')   # ud2 is BUG(): defined behaviour, the kernel stops
-        elif p != s or '!wrote-outside' in p or '!const-written' in p or p.startswith('outside'):
+        elif p != s or '!wrote-outside' in p or '!const-written' in p or p.startswith('outside') or '!ptr-outside' in p:
             out.append('~')    # unstable, out of bounds, or a pointer into memory the harness cannot name
         else:
             out.append(p)
     return out
 
 
-def build(rec, units, work, fn_text, key=None):
+def build(rec, units, work, fn_text, key=None, layouts=None):
     """Build and validate the oracle for one function. Returns a dict that fully describes how to check a candidate."""
     work = Path(work); work.mkdir(parents=True, exist_ok=True)
-    why = contracts.supported(rec)
+    why = contracts.supported(rec, layouts)
     if why:
         raise Unsupported('signature: ' + why)
     key = key or rec['key']
     sym = 'kc_' + ENTRY + rec['name']
     best = None
     closure, live = None, None
-    for c in contracts.candidates(rec):
+    for c in contracts.candidates(rec, layouts):
         drv = work / f"drv_{c['variant']}.c"
         drv.write_text(driver.generate(c, sym))
         if closure is None:

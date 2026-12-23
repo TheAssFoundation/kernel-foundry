@@ -14,20 +14,25 @@ MAXSTR = 200      # generated C string length
 SLACK = 1024      # spare room behind a writable string
 
 
-def supported(rec):
-    """None if the scalar/buffer harness can express this signature, else the reason."""
+def supported(rec, layouts=None):
+    """None if the harness can express this signature, else the reason. `layouts` (layout.params) describes record pointers."""
+    layouts = layouts or {}
     if rec.get('variadic'):
         return 'variadic'
     r = rec['ret']
     if r['kind'] not in ('int', 'bool', 'void', 'ptr'):
         return 'returns ' + r.get('canon', r['kind'])
-    if r['kind'] == 'ptr' and r.get('to') not in ('int', 'void'):
+    if r['kind'] == 'ptr' and r.get('to') not in ('int', 'void') and not layouts:
         return 'returns pointer to ' + r.get('to', '?')
-    for p in rec['params']:
+    for i, p in enumerate(rec['params']):
         if p['kind'] in ('int', 'bool'):
             continue
         if p['kind'] == 'ptr' and p.get('to') in ('int', 'void'):
             continue
+        if isinstance(layouts.get(i), dict):
+            continue
+        if isinstance(layouts.get(i), str):
+            return f"parameter {p['name']}: {layouts[i]}"
         return f"parameter {p['name']}: {p['c']}"
     if r['kind'] == 'ptr' and not any(p['kind'] == 'ptr' for p in rec['params']):
         return 'returns a pointer it did not receive'
@@ -39,8 +44,51 @@ def _base(rec):
     return dict(name=rec['name'], ret=ret, params=[])
 
 
-def candidates(rec):
+REC_VARIANTS = ('kids', 'ring', 'self', 'null')
+
+
+def _rec_param(p, lay, variant, i, same):
+    """Contract entry for a record pointer. Every pointer field gets a mode the driver can carry out."""
+    d = dict(name=p['name'], role='rec', const=lay['const'], size=lay['size'], tname=lay['tname'], cname=lay['cname'], data=lay['data'],
+             leaves=[l for l in lay['leaves'] if l['kind'] != 'ptr'], ptrs=[], opaque=bool(lay.get('opaque')))
+    for l in lay['leaves']:
+        if l['kind'] != 'ptr':
+            continue
+        s = dict(off=l['off'], path=l['path'], to=l['to'], mode='null')
+        if variant != 'null' and 'self' in l:
+            s.update(mode='self', at=l['self'])
+            if variant == 'ring' and len(same) > 1:
+                # records of one type handed in together form a ring in argument order: a well-formed list
+                k = same.index(i)
+                last = l['path'].rsplit('.', 1)[-1]
+                if last in ('next', 'prev'):
+                    s.update(mode='peer', peer=same[(k + (1 if last == 'next' else -1)) % len(same)])
+        elif variant == 'kids' and str(l['off']) in lay['kids']:
+            s.update(mode='kid', kid=lay['kids'][str(l['off'])])
+        d['ptrs'].append(s)
+    return d
+
+
+def candidates(rec, layouts=None):
     """Ordered list of contracts to try."""
+    layouts = {i: l for i, l in (layouts or {}).items() if isinstance(l, dict)}
+    if layouts:
+        plain = dict(rec, params=[p if i not in layouts else dict(p, kind='int', bits=64, signed=True) for i, p in enumerate(rec['params'])])
+        base = _candidates(plain)[0]
+        out, seen = [], []
+        for v in REC_VARIANTS:
+            c = dict(base, variant=base['variant'] + '+' + v, params=list(base['params']))
+            for i, lay in layouts.items():
+                same = [j for j, o in layouts.items() if o['tname'] == lay['tname'] and o['size'] == lay['size'] and not o.get('opaque')]
+                c['params'][i] = _rec_param(rec['params'][i], lay, v, i, same)
+            shape = [[(s['mode'], s.get('peer')) for s in p['ptrs']] for p in c['params'] if p['role'] == 'rec']
+            if shape not in seen:
+                seen.append(shape); out.append(c)
+        return out
+    return _candidates(rec)
+
+
+def _candidates(rec):
     ps = rec['params']
     sizes = [i for i, p in enumerate(ps) if p['kind'] == 'int' and not p['signed'] and p['bits'] >= 32 and SIZE_NAME.match(p['name'])]
     ptrs = [i for i, p in enumerate(ps) if p['kind'] == 'ptr']
@@ -84,6 +132,8 @@ def candidates(rec):
 
 # ---- Rust side of the ABI -------------------------------------------------
 def rust_type(p):
+    if p.get('role') == 'rec':
+        return ('*const ' if p['const'] else '*mut ') + p['tname']
     if p.get('role') == 'buf':
         t = {1: 'u8', 2: 'u16', 4: 'u32', 8: 'u64'}[p['elem']]
         return ('*const ' if p['const'] else '*mut ') + t

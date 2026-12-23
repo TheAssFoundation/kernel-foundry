@@ -210,7 +210,7 @@ The existing 32 GB tmpfs on a 64 GB machine is enough. Nothing needs changing.
 
 ## 9. What is next, in order of value
 
-1. **Structure arguments (tier T2: 8,117 functions in `.c` files).** Generate instances from the compiler's layout, compare every
+1. **Done in 0.2.0 (see `layout.py`): structure arguments.** Was: Structure arguments (tier T2: 8,117 functions in `.c` files). Generate instances from the compiler's layout, compare every
    field afterwards. This is the largest unlock.
 2. **Kernel state as an input (T3: 4,016).** Treat a global the function reads as one more argument, and a call to an unavailable
    function as a recorded stub whose arguments are compared.

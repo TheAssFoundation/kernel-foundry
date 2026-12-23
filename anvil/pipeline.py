@@ -12,12 +12,12 @@
 image and booting it is the integration phase and has its own states."""
 import hashlib, json, os, shutil, tempfile
 from pathlib import Path
-from . import census, check as checker, context, oracle as oracles, translate
+from . import census, check as checker, context, layout, oracle as oracles, translate
 import time
 from .engine import Engine, Stage, Step, Unsupported, Transient, Limited
 
 # Raise when the engine can isolate or express more than before: items set aside as unsupported get another go.
-CAPABILITY = 'scalar+buffer/1'
+CAPABILITY = 'scalar+buffer+record/2'
 DEFAULT_CONFIG = dict(
     corpus='lab',
     workers=6,
@@ -80,9 +80,10 @@ class Pipeline:
         rec = self.fns.get(item['key'])
         if rec is None:
             raise Unsupported('not in the census of corpus ' + self.cfg['corpus'])
+        lay = layout.params(self.corpus, self.units.rows[rec['tu']], rec) if layout.needed(rec) else None
         w = self.work(item['key'], 'oracle')
         try:
-            o = oracles.build(rec, self.units, w, self.fn_text(rec), key=item['key'])
+            o = oracles.build(rec, self.units, w, self.fn_text(rec), key=item['key'], layouts=lay)
         finally:
             shutil.rmtree(w, ignore_errors=True)
         o['callable'] = sorted(n for n in rec['calls'] if n != rec['name'] and any(u in o['units'] for u in self.units.symbols.get(n, [])))

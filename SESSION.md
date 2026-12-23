@@ -2,6 +2,14 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-23 · Anvil 0.2.0 + Cycle 1.12.2 (installed): structure arguments (tier T2)
+
+Owner finished every T0/T1 function (3,690 verified, 280 weak, 6 exhausted, 8 parked, 2,298 unsupported of 6,282) and said go for the next stage. New `anvil/layout.py` reads record layouts from libclang; contracts gain role `rec` (data ranges, pointer slots with modes null/self/peer/kid; variants kids, ring, self, null voted on by the C); `vectors.py` generates field values; `driver.py` builds instances, compares data bytes and classifies every pointer slot (`!ptr-outside` makes an input invalid); prompt carries the exact layout (PROMPT_VERSION 4); capability `scalar+buffer+record/2` (revives unsupported items on next run); `strong()` ignores struct declarations when counting lines; undefined hidden symbols are now `Unsupported`, not transient; `add`/`next` default to T0,T1,T2; the bridge queues without naming tiers.
+- Checked: 25 Anvil tests (new `test_record_arguments`), private dry run of a random 400 T2 functions: 120 reach translation, 280 unsupported, no bug faults; 28 Claude Sonnet calls there: 28 matched first try (13 verified, 15 weak). Foundry quick 11, dashboard 49 frames, stage test, refresh verified 1.12.2. Live: 20,120 queued through the dashboard operation.
+- Not checked: the full live queue, header T2 functions, records above 4,096 bytes (set aside), kid objects' inner pointer writes.
+- Next: owner presses Start converting (600 calls per run). Then T3 (kernel state as input, 4,809), weak-result analysis, real kernel integration.
+- Evidence `evidence/anvil-t2/review.html`.
+
 ## 2026-12-23 · Cycle 1.12.1 (installed): "Queue N more" when the Anvil queue is empty
 
 The owner's dashboard run finished the whole queue (478: 415 verified, 58 weak, 5 exhausted; totals 560 / 117 / 5 / 1,430 set aside; no new faults) and then nothing could be started: Anvil had no work and the old Start is guarded. New: `anvil next` counts supported (T0, T1) functions not in the store; the bridge shows that count when the queue is empty; the Start button becomes "Queue N more" (`anvil add --headers --tier T0,T1`, no model calls); with nothing left it says the rest needs the next Anvil stage. Pressed through the live control path: 4,170 header functions queued.

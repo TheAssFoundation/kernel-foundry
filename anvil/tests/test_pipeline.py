@@ -56,6 +56,19 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(get('lib/string.c::no_such_function')['state'], 'unsupported')
         self.assertFalse([f for f in store.faults() if f['cls'] == 'bug'], store.faults())
 
+    def test_record_arguments(self):
+        """A function taking structures by pointer: layout from the compiler, list pointers set up, every field compared."""
+        store = self.run_pipeline(['kernel/signal.c::sigqueue_dequeue_pending', 'lib/list_sort.c::list_sort'])
+        a = store.item('kernel/signal.c::sigqueue_dequeue_pending')
+        self.assertEqual(a['state'], 'verified', a.get('reason'))
+        o = store.get_json(a['data']['oracle'])
+        recs = [p for p in o['contract']['params'] if p['role'] == 'rec']
+        self.assertEqual([p['size'] for p in recs], [24, 16]); self.assertTrue(all(s['mode'] != 'null' for p in recs for s in p['ptrs']))
+        self.assertGreater(a['data']['result']['killed'], 0)
+        b = store.item('lib/list_sort.c::list_sort')
+        self.assertEqual(b['state'], 'unsupported'); self.assertIn('function', b['reason'])
+        self.assertFalse([f for f in store.faults() if f['cls'] == 'bug'], store.faults())
+
     def test_provider_trouble_never_costs_an_item(self):
         from anvil import translate
         from anvil.engine import Limited, Transient, Infra

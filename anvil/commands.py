@@ -48,6 +48,9 @@ def cmd_srcpack(a):
     print(json.dumps(dict(files=got, wanted=want)))
 
 
+SUPPORTED_TIERS = 'T0,T1,T2'   # what this version can check alone: scalars, buffers, records by pointer
+
+
 def cmd_add(a):
     from . import census, contract
     from .cli import corpus_dir
@@ -77,7 +80,8 @@ def cmd_add(a):
 
 def cmd_next(a):
     """How many functions this version can work on are not in the store yet (own files and headers)."""
-    out = dict(addable=0, tiers='T0,T1')
+    out = dict(addable=0, tiers=SUPPORTED_TIERS)
+    tiers = set(SUPPORTED_TIERS.split(','))
     try:
         from . import census
         from .cli import corpus_dir
@@ -90,8 +94,8 @@ def cmd_next(a):
             known = {r[0] for r in c.execute('select key from items')}
             c.close()
         fns = census.load(corpus_dir(load_config(_out())['corpus']))
-        out['addable'] = sum(1 for f in fns if f['tier'] in ('T0', 'T1') and f['key'] not in known)
-        out['later'] = sum(1 for f in fns if f['tier'] not in ('T0', 'T1'))
+        out['addable'] = sum(1 for f in fns if f['tier'] in tiers and f['key'] not in known)
+        out['later'] = sum(1 for f in fns if f['tier'] not in tiers)
     except Exception as err:  # a status reader never fails its caller
         out['error'] = str(err)[:200]
     print(json.dumps(out))
@@ -389,7 +393,7 @@ def register(sub):
             s.add_argument(*flags, **kw)
         s.set_defaults(fn=fn)
     add('srcpack', cmd_srcpack, 'keep the original source text of every function file', (('corpus',), {}))
-    add('add', cmd_add, 'queue functions from the census', (('--tier',), dict(default='T0,T1')), (('--match',), {}), (('--limit',), dict(type=int)),
+    add('add', cmd_add, 'queue functions from the census', (('--tier',), dict(default=SUPPORTED_TIERS)), (('--match',), {}), (('--limit',), dict(type=int)),
         (('--headers',), dict(action='store_true', help='include functions defined in headers')))
     add('run', cmd_run, 'run the engine', (('--until-idle',), dict(action='store_true')), (('--max-seconds',), dict(type=float)),
         (('--workers',), dict(type=int)), (('--config',), {}), (('--only',), dict(help='run only these stages, e.g. new')), (('--no-guard',), dict(action='store_true')))

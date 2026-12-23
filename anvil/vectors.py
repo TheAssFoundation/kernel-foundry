@@ -93,6 +93,19 @@ class Gen:
         out = b''.join(struct.pack('<Q', ints[i]) for i in sorted(ints))
         prev = None
         for i, p in enumerate(c['params']):
+            if p['role'] == 'rec':
+                out += bytes([rng.randrange(256)]) + b'\0\0' + self.record(p)
+                for s in p['ptrs']:
+                    if s['mode'] == 'kid':
+                        k = s['kid']
+                        if k['kind'] == 'str':
+                            body = self.text(rng.choice(LENGTHS))[:k['size'] - 1].replace(b'\x00', b'\x01')
+                            out += struct.pack('<H', len(body)) + (body + bytes(k['size']))[:k['size']]
+                        else:
+                            r = rng.random()
+                            body = bytes(k['size']) if r < .4 else rng.randbytes(k['size']) if r < .7 else (self.text(k['size']) + bytes(k['size']))[:k['size']]
+                            out += b'\0\0' + body
+                continue
             if p['role'] != 'buf':
                 continue
             alias = rng.randrange(256)
@@ -109,6 +122,31 @@ class Gen:
                 out += bytes([alias]) + b'\0\0' + body
             prev = body
         return out
+
+    def record(self, p):
+        """Bytes of one record: every scalar field gets a value chosen like an integer argument."""
+        rng = self.rng
+        r = rng.random()
+        body = bytearray(p['size']) if r < .5 else bytearray(rng.randbytes(p['size']))
+        if r < .08:
+            return bytes(body)      # all zero / all noise also happen
+        for l in p['leaves']:
+            if l['kind'] == 'int':
+                n = l['bits'] // 8
+                v = self.integer(dict(bits=l['bits'], signed=l['signed'], governs=False, bool=l.get('bool')))
+                body[l['off']:l['off'] + n] = (v & ((1 << l['bits']) - 1)).to_bytes(n, 'little')
+            elif l['kind'] == 'bits':
+                a, b = l['bit'] // 8, (l['bit'] + l['width'] + 7) // 8
+                cur = int.from_bytes(body[a:b], 'little')
+                sh, mask = l['bit'] - a * 8, (1 << l['width']) - 1
+                v = rng.choice([0, 1, mask, rng.getrandbits(l['width'])]) & mask
+                body[a:b] = ((cur & ~(mask << sh)) | (v << sh)).to_bytes(b - a, 'little')
+            elif l.get('elem') and rng.random() < .6:
+                e = l['elem']
+                for k in range(0, l['size'] - e + 1, e):
+                    v = self.integer(dict(bits=e * 8, signed=False, governs=False))
+                    body[l['off'] + k:l['off'] + k + e] = (v & ((1 << (e * 8)) - 1)).to_bytes(e, 'little')
+        return bytes(body)
 
     def relate(self, a):
         rng = self.rng
@@ -149,6 +187,9 @@ def exhaustive(c):
 
 def make(c, fn_text, key, tune=3000, held=1500):
     seed = int.from_bytes(hashlib.sha256(key.encode()).digest()[:8], 'little')
+    big = sum(p['size'] + sum(s['kid']['size'] for s in p['ptrs'] if s['mode'] == 'kid') for p in c['params'] if p['role'] == 'rec')
+    if big > 1000:      # large records: fewer inputs, the same megabytes
+        tune, held = max(400, tune * 1000 // big), (max(200, held * 1000 // big) if held else 0)
     sets = []
     for label, n in (('tune', tune), ('held', held)):
         g = Gen(c, fn_text, f'{seed}:{label}')

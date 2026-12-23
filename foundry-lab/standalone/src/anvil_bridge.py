@@ -61,7 +61,7 @@ def resume():return _quiet('resume')
 def queue_more():
     """Queue every function this Anvil version supports that is not in its store yet. Spends no model calls."""
     if not available():raise ValueError('Anvil is not installed')
-    try:p=sp.run([str(LAUNCHER),'add','--headers','--tier','T0,T1'],capture_output=True,text=True,timeout=180,stdin=sp.DEVNULL)
+    try:p=sp.run([str(LAUNCHER),'add','--headers'],capture_output=True,text=True,timeout=300,stdin=sp.DEVNULL)
     except (OSError,sp.TimeoutExpired) as err:raise ValueError('Anvil could not queue functions: '+str(err)[:120])
     if p.returncode:raise ValueError('Anvil could not queue functions: '+(p.stderr or p.stdout).strip()[-160:])
     _more['key']=None

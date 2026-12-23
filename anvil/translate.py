@@ -14,7 +14,7 @@ from . import contract as contracts
 from .engine import Transient, Limited, Infra
 from .proc import run
 
-PROMPT_VERSION = 3
+PROMPT_VERSION = 4
 SYSTEM = 'You translate Linux kernel C functions to Rust. Reply only with the code requested.'
 
 RULES = '''You are translating ONE complete Linux kernel function from C to Rust. The result is compiled and run against the original C on thousands of inputs, including hidden ones, and must match bit for bit.
@@ -35,6 +35,9 @@ Rules:
 def pointer_notes(c):
     notes = []
     for p in c['params']:
+        if p['role'] == 'rec':
+            notes.append(record_note(c, p))
+            continue
         if p['role'] != 'buf':
             continue
         if p['len'] == 'cstr':
@@ -46,8 +49,45 @@ def pointer_notes(c):
         else:
             notes.append(f"- `{p['name']}`: pointer to one {'read-only ' if p['const'] else ''}value of {p['elem'] * 8} bits")
     if c['ret']['kind'] == 'ptr':
-        notes.append('- the returned pointer is NULL or points into one of the argument buffers; cast it to `*mut u8`')
+        notes.append('- the returned pointer is NULL or points into one of the argument buffers or records; cast it to `*mut u8`')
     return ('Pointer arguments:\n' + '\n'.join(notes)) if notes else ''
+
+
+def record_note(c, p):
+    """The exact C layout of one record argument, so the Rust side can declare it without guessing."""
+    if p.get('opaque'):
+        return f"- `{p['name']}`: pointer to `{p['cname']}`, whose contents are not visible here. Never read or write through it; only pass it on or compare it."
+    if p['tname'].startswith('*'):
+        s = p['ptrs'][0]
+        return f"- `{p['name']}`: pointer to one pointer ({'read-only' if p['const'] else 'writable'}); on entry it {_mode(c, s)}"
+    L = [f"- `{p['name']}`: pointer to one {'read-only ' if p['const'] else ''}`{p['cname']}` of {p['size']} bytes. Declare `#[repr(C)] struct {p['tname']}` (and any nested "
+         f"struct) so that every field sits at exactly these byte offsets; write only the fields the C writes:"]
+    rows = []
+    for l in p['leaves']:
+        if l['kind'] == 'int':
+            rows.append((l['off'], f"    offset {l['off']}: `{l['path']}` {'bool' if l.get('bool') else ('i' if l['signed'] else 'u') + str(l['bits'])}"))
+        elif l['kind'] == 'bits':
+            rows.append((l['bit'] // 8, f"    bit-field `{l['path']}`: {l['width']} bit(s) starting at bit {l['bit'] % 8} of byte {l['bit'] // 8} ({'signed' if l['signed'] else 'unsigned'})"))
+        else:
+            rows.append((l['off'], f"    offset {l['off']}: `{l['path']}` {l['size']} bytes (array, union or other plain data)"))
+    for s in p['ptrs']:
+        rows.append((s['off'], f"    offset {s['off']}: `{s['path']}` pointer; on entry it {_mode(c, s)}"))
+    rows.sort(key=lambda r: r[0])
+    if len(rows) > 60:
+        rows = rows[:60] + [(0, f'    ... and {len(rows) - 60} more fields (see the C declaration)')]
+    return '\n'.join(L + [r[1] for r in rows])
+
+
+def _mode(c, s):
+    if s['mode'] == 'self':
+        return 'points back into this same record (offset %d), like an empty list' % s['at']
+    if s['mode'] == 'peer':
+        return 'points to the record passed as `%s`' % c['params'][s['peer']]['name']
+    if s['mode'] == 'kid':
+        k = s['kid']
+        return {'str': 'points to a NUL-terminated string', 'blob': f"points to {k['size']} bytes of plain data",
+                'rec': f"points to one separate object of {k['size']} bytes"}[k['kind']]
+    return 'is NULL'
 
 
 def build_prompt(rec, oracle, ctx, original, previous=None, feedback=None):

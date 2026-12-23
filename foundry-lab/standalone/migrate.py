@@ -55,7 +55,7 @@ def swap(target,save,info,version):
             time.sleep(.25)
         else:raise RuntimeError('Controller did not return with the expected version and ledger head')
         check(attempts()==info['attempts'],'Attempt history changed')
-        if version=='1.12.1':sp.run([home/'.local/bin/foundry-lab','doctor','--json'],check=True,stdout=sp.DEVNULL)
+        if version=='1.12.2':sp.run([home/'.local/bin/foundry-lab','doctor','--json'],check=True,stdout=sp.DEVNULL)
         print('Verified',phase,version,'same head and attempts',len(info['attempts']),'jobs',flush=True)
     except BaseException:
         ctl('stop',lab)
@@ -68,19 +68,19 @@ if __name__=='__main__':
     if sys.argv[1:]==['upgrade']:
         root=Path(tempfile.mkdtemp(prefix='foundry-backup-',dir=state.parent));print('Backup',root,flush=True)
         build(app,root/'stage');info=snapshot(root)
-        swap(root/'stage',root/'original',info,'1.12.1')
+        swap(root/'stage',root/'original',info,'1.12.2')
         swap(root/'original',root/'stage',info,'1.8.2')
-        swap(root/'stage',root/'original',info,'1.12.1')
+        swap(root/'stage',root/'original',info,'1.12.2')
     elif len(sys.argv)==3 and sys.argv[1]=='refresh':
         base=Path(sys.argv[2]).resolve(strict=True)
         check(base.parent==state.parent and base.name.startswith('foundry-backup-'),'Unexpected backup')
-        check(standby()[0] in ('1.9.0','1.10.0','1.11.0','1.11.1','1.11.2','1.11.3','1.11.4','1.11.5','1.11.6','1.11.7','1.11.8','1.11.9','1.11.10','1.12.0','1.12.1'),'Expected standalone install')
+        check(standby()[0] in ('1.9.0','1.10.0','1.11.0','1.11.1','1.11.2','1.11.3','1.11.4','1.11.5','1.11.6','1.11.7','1.11.8','1.11.9','1.11.10','1.12.0','1.12.1','1.12.2'),'Expected standalone install')
         root=Path(tempfile.mkdtemp(prefix='foundry-backup-',dir=state.parent));print('Backup',root,flush=True)
         build(base/'original',root/'stage')
         info=dict(head=standby()[1],attempts=attempts())
         with journal() as db,sqlite3.connect(root/'journal.sqlite') as dest:db.backup(dest)
         (root/'before.json').write_text(json.dumps(info))
-        swap(root/'stage',root/'original',info,'1.12.1')
+        swap(root/'stage',root/'original',info,'1.12.2')
     elif len(sys.argv)==3 and sys.argv[1]=='rollback':
         root=Path(sys.argv[2]).resolve(strict=True);check(root.parent==state.parent and root.name.startswith('foundry-backup-'),'Unexpected backup')
         info=json.loads((root/'before.json').read_text())

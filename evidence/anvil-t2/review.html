@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><title>Anvil 0.2 · structure arguments</title>
+<style>body{background:#111317;color:#fff;font:16px/1.5 system-ui,sans-serif;max-width:1000px;margin:24px auto;padding:0 20px}
+h1,h2{font-weight:600}.now{border:2px solid #ff9a3d;border-radius:10px;padding:14px 18px;background:#1b1d22}
+code,pre{background:#22252b;padding:2px 5px;border-radius:4px}pre{padding:12px;overflow:auto}td,th{border:1px solid #444;padding:6px 10px;text-align:left}table{border-collapse:collapse}</style>
+<h1>Anvil 0.2 · functions that take structures by pointer</h1>
+<div class="now"><b>Now</b><ul>
+<li><b>Installed and running:</b> Anvil 0.2.0 (runs from the repository) and Foundry Lab Cycle 1.12.2. Lab open, Anvil idle and not paused.</li>
+<li><b>Queued:</b> 20,120 functions with structure arguments (8,117 in <code>.c</code> files, 12,003 in headers). Totals so far: 3,690 verified, 280 matched with weak tests.</li>
+<li><b>What you do next:</b> reload the dashboard, press <b>Start converting</b>. No reboot or logout. The first start also re-validates the 2,298 set-aside functions (the engine learned something new), so expect a long validation phase before model calls begin; each run still stops at 600 model calls.</li>
+<li><b>Not yet seen working:</b> the full queue. Tested on a random sample of 400 and 28 model calls only (below).</li>
+<li><b>Check:</b> <code>anvil status</code></li></ul></div>
+<h2>How far along is the conversion</h2>
+<table><tr><th>Measure</th><th>Number</th></tr>
+<tr><td>Functions in the kernel build Anvil mapped</td><td>35,840</td></tr>
+<tr><td>Verified alone against the original C</td><td>3,690 (10.3%)</td></tr>
+<tr><td>Matched, tests too weak to count</td><td>280 (0.8%)</td></tr>
+<tr><td>Rust functions linked into a kernel image that boots (old engine)</td><td>7</td></tr></table>
+<p>"Verified" means each function, alone, gives the same results as the C on thousands of inputs including hidden ones. It does not mean those functions are in a kernel. By count the first 10% are the smallest functions, so by lines of code the share is lower (not measured).</p>
+<h2>What Anvil 0.2 does</h2>
+<ul>
+<li>Reads each structure's exact layout from the compiler (size, every field's offset, bit-fields, pointer fields).</li>
+<li>Builds a real instance for every call: scalar fields get test values; pointer fields are set up by a policy the original C votes on (separate small object, pointing back into itself like an empty list, a ring of the records passed together, or NULL).</li>
+<li>Afterwards compares every data byte of every structure and where every pointer field points. Padding is not compared.</li>
+<li>Gives the model the exact layout so it declares a matching <code>#[repr(C)]</code> struct.</li></ul>
+<h2>Results of the trial (private folder, not your live data)</h2>
+<table><tr><th>Step</th><th>Result</th></tr>
+<tr><td>Random 400 of the 8,117, validation only, 0 model calls</td><td>120 ready for translation (30%), 280 set aside (most need kernel state such as the current task), 0 engine faults</td></tr>
+<tr><td>28 Claude Sonnet calls on those</td><td>28 of 28 matched the C on the first attempt: 13 verified, 15 weak (mostly one-line stubs with nothing to damage; the weak rule was then corrected to ignore struct declarations when counting code lines)</td></tr>
+<tr><td>Anvil tests</td><td>25 pass, including a new end-to-end record test</td></tr>
+<tr><td>Foundry quick suite, dashboard suite, stage test</td><td>11 pass, 49 frames pass, pass</td></tr></table>
+<p>Example verified result, <code>sigqueue_dequeue_pending</code> (two structures, list splice):</p>
+<pre>#[repr(C)] pub struct list_head { pub next: *mut list_head, pub prev: *mut list_head }
+#[repr(C)] pub struct sigset_t { pub sig: [u64; 1] }
+#[repr(C)] pub struct sigpending { pub list: list_head, pub signal: sigset_t }
+...
+pub unsafe extern "C" fn sigqueue_dequeue_pending(queue: *mut sigpending, head: *mut list_head) {
+    sigemptyset(&mut (*queue).signal);
+    list_splice_init(&mut (*queue).list, head);
+}</pre>
+<h2>Limits, stated plainly</h2>
+<ul><li>Structures over 4,096 bytes, function-pointer arguments and structures passed by value are set aside.</li>
+<li>Objects hung off pointer fields are one level deep; their own pointer fields are NULL or self-pointing, and writes to those inner pointer fields are only partly checked.</li>
+<li>Expected yield from the sample: roughly 30% of <code>.c</code> functions pass validation; the header share is unknown (simple header functions passed at 73%).</li>
+<li>Also fixed: link errors on missing kernel symbols were retried forever; they are now set aside with the reason.</li></ul>

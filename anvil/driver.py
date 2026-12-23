@@ -40,6 +40,17 @@ static int guard_bad(const buf_t*b){
   if(b->shared)return 0;for(int i=0;i<GUARD;i++)if(b->raw[i]!=0xC3||b->base[b->cap+i]!=0xC3)return 1;return 0;
 #endif
 }
+/* regions a pointer may legitimately point into: argument buffers, records and the objects hung off them */
+#define NREG 96
+static const uint8_t*rg_b[NREG];static size_t rg_n[NREG];static const char*rg_nm[NREG];static int rg_c;
+static void reg(const uint8_t*b,size_t n,const char*nm){if(rg_c<NREG){rg_b[rg_c]=b;rg_n[rg_c]=n;rg_nm[rg_c]=nm;rg_c++;}}
+static int where(char*o,size_t m,const uint8_t*p,int*outside){if(!p)return snprintf(o,m,"null");
+  for(int i=0;i<rg_c;i++)if(p>=rg_b[i]&&p<=rg_b[i]+rg_n[i])return snprintf(o,m,"%s+%zu",rg_nm[i],(size_t)(p-rg_b[i]));
+  if(outside)*outside=1;return snprintf(o,m,"outside");}
+static uint64_t fnv2(uint64_t h,const uint8_t*p,size_t n){for(size_t i=0;i<n;i++){h^=p[i];h*=1099511628211ull;}return h;}
+static const uint8_t*slot(const uint8_t*b,size_t off){const uint8_t*v;memcpy(&v,b+off,8);return v;}
+static void setp(uint8_t*b,size_t off,const uint8_t*v){memcpy(b+off,&v,8);}
+static unsigned long long leaf(const uint8_t*b,size_t off,int n){unsigned long long v=0;memcpy(&v,b+off,n);return v;}
 static void show(FILE*o,const uint8_t*p,size_t n){size_t m=n<96?n:96;fputc('"',o);for(size_t i=0;i<m;i++){uint8_t c=p[i];
   if(c>=32&&c<127&&c!='"'&&c!='\\')fputc(c,o);else fprintf(o,"\\x%02x",c);}fputc('"',o);if(n>m)fprintf(o,"...(%zu bytes)",n);}
 '''
@@ -95,16 +106,47 @@ def ctype(p):
     return ('int' if p['signed'] else 'uint') + str(p['bits']) + '_t'
 
 
+def _show_rec(i, p, o):
+    """Verbose text for one record: its first scalar fields by name and where each pointer field points."""
+    L = [f'    fprintf({o}," {p["name"]}={{");']
+    shown = 0
+    for l in p['leaves']:
+        if shown >= 24:
+            break
+        if l['kind'] == 'int':
+            n = l['bits'] // 8
+            if l['signed']:
+                L.append(f'    fprintf({o},"{l["path"]}=%lld ",(long long)(int{l["bits"]}_t)leaf(b{i}.base,{l["off"]},{n}));')
+            else:
+                L.append(f'    fprintf({o},"{l["path"]}=%llu ",leaf(b{i}.base,{l["off"]},{n}));')
+            shown += 1
+        elif l['kind'] == 'bits' and l['width'] <= 56:
+            a = l['bit'] // 8
+            n = (l['bit'] + l['width'] + 7) // 8 - a
+            L.append(f'    fprintf({o},"{l["path"]}=%llu ",(leaf(b{i}.base,{a},{n})>>{l["bit"] - a * 8})&{(1 << l["width"]) - 1}ull);')
+            shown += 1
+        elif l['kind'] == 'raw' and l['path']:
+            L.append(f'    fprintf({o},"{l["path"]}=");show({o},b{i}.base+{l["off"]},{min(l["size"], 32)});fputc(\' \',{o});')
+            shown += 1
+    for s in p['ptrs'][:12]:
+        L.append(f'    {{char t[64];where(t,sizeof t,slot(b{i}.base,{s["off"]}),0);fprintf({o},"{s["path"]}->%s ",t);}}')
+    L.append(f'    fprintf({o},"}}");')
+    return L
+
+
 def generate(c, symbol):
     """C source of the driver for contract c calling `symbol`. `symbol` is a pointer-to-function object."""
     ps = c['params']
     r = c['ret']
     rt = 'void' if r['kind'] == 'void' else 'void*' if r['kind'] == 'ptr' else '_Bool' if r['kind'] == 'bool' else ('int' if r['signed'] else 'uint') + str(r['bits']) + '_t'
-    proto = ', '.join('void*' if p['role'] == 'buf' else ctype(p) for p in ps) or 'void'
+    proto = ', '.join('void*' if p['role'] in ('buf', 'rec') else ctype(p) for p in ps) or 'void'
     L = [PRELUDE, f'typedef {rt} target_fn({proto});', f'extern target_fn *const {symbol};',
          'static void run_one(const uint8_t*b,size_t n,FILE*o,int verbose){', '  blob=b;blen=n;pos=0;char line[4096];int w=0;']
     ints = [i for i, p in enumerate(ps) if p['role'] == 'int']
     bufs = [i for i, p in enumerate(ps) if p['role'] == 'buf']
+    recs = [i for i, p in enumerate(ps) if p['role'] == 'rec']
+    if recs:
+        L.append('  rg_c=0;')
     for i in ints:
         p = ps[i]
         L.append(f'  uint64_t i{i}=take(8);')
@@ -123,6 +165,33 @@ def generate(c, symbol):
         else:
             size = f'(size_t)i{ln["by"]}*{p["elem"]}' if 'by' in ln else str(ln['fixed'] * p['elem'])
             L += [f'  {{size_t cap={size};balloc(&b{i},cap);for(size_t k=0;k<cap;k++)b{i}.base[k]=take(1);}}']
+    kids = []     # (record index, slot, variable)
+    for i in recs:
+        p = ps[i]
+        L.append(f'  buf_t b{i};uint8_t alias{i}=take(1);uint64_t own{i}=take(2);(void)alias{i};(void)own{i};')
+        L.append(f'  balloc(&b{i},{p["size"]});for(size_t k=0;k<{p["size"]};k++)b{i}.base[k]=take(1);reg(b{i}.base,{p["size"]},"p{i}");')
+        for n, s in enumerate(p['ptrs']):
+            if s['mode'] == 'kid':
+                k, v = s['kid'], f'k{i}_{n}'
+                L.append(f'  buf_t {v};uint64_t o{v}=take(2);(void)o{v};balloc(&{v},{k["size"]});for(size_t k=0;k<{k["size"]};k++){v}.base[k]=take(1);reg({v}.base,{k["size"]},"{v}");')
+                if k['kind'] == 'str':
+                    L.append(f'  for(size_t k=0;k<{k["size"]};k++)if(!{v}.base[k])${v}.base[k]=1;{v}.base[o{v}%{k["size"]}]=0;{v}.base[{k["size"] - 1}]=0;'.replace('$', ''))
+                for off, at in k.get('selfs', []):
+                    L.append(f'  setp({v}.base,{off},{v}.base+{at});')
+                for off in k.get('nulls', []):
+                    L.append(f'  setp({v}.base,{off},0);')
+                kids.append((i, s, v))
+    for i in recs:      # pointer fields, once every record exists
+        for n, s in enumerate(ps[i]['ptrs']):
+            tgt = {'null': '0', 'self': f'b{i}.base+{s.get("at", 0)}', 'peer': f'b{s.get("peer", i)}.base+{s.get("at", 0)}', 'kid': f'k{i}_{n}.base'}[s['mode']]
+            L.append(f'  setp(b{i}.base,{s["off"]},{tgt});')
+    for i, s, v in kids:
+        L.append(f'  {v}.before=fnv({v}.base,{v}.cap);')
+    for i in recs:
+        L.append(f'  b{i}.before=fnv(b{i}.base,b{i}.cap);')
+    if recs:
+        for i in bufs:
+            L.append(f'  reg(b{i}.base,b{i}.cap,"p{i}");')
     # Now and then two read-only buffers of the same shape are the very same memory.
     for n, i in enumerate(bufs):
         for j in bufs[:n]:
@@ -137,11 +206,13 @@ def generate(c, symbol):
         if p['role'] == 'int':
             fmt = f'(long long)({ctype(p)})i{i}' if p['signed'] else f'(unsigned long long)({ctype(p)})i{i}'
             L.append(f'    fprintf(o," {p["name"]}={"%lld" if p["signed"] else "%llu"}",{fmt});')
+        elif p['role'] == 'rec':
+            L += _show_rec(i, p, 'o')
         else:
             n = f'strlen((char*)b{i}.base)' if p['len'] == 'cstr' else f'b{i}.cap'
             L.append(f'    fprintf(o," {p["name"]}=");show(o,b{i}.base,{n});')
     L.append('    fprintf(o,"\\n");fflush(o);}')
-    args = ', '.join(f'b{i}.base' if p['role'] == 'buf' else f'({ctype(p)})i{i}' for i, p in enumerate(ps))
+    args = ', '.join(f'b{i}.base' if p['role'] in ('buf', 'rec') else f'({ctype(p)})i{i}' for i, p in enumerate(ps))
     if r['kind'] == 'void':
         L.append(f'  {symbol}({args});w+=snprintf(line+w,sizeof line-w,"void");')
     elif r['kind'] == 'ptr':
@@ -149,7 +220,10 @@ def generate(c, symbol):
         L.append('  if(!r)w+=snprintf(line+w,sizeof line-w,"null");')
         for i in bufs:
             L.append(f'  else if(r>=b{i}.base&&r<=b{i}.base+b{i}.cap)w+=snprintf(line+w,sizeof line-w,"p{i}+%zu",(size_t)(r-b{i}.base));')
-        L.append('  else w+=snprintf(line+w,sizeof line-w,"outside");')
+        if recs:
+            L.append('  else w+=where(line+w,sizeof line-w,r,0);')
+        else:
+            L.append('  else w+=snprintf(line+w,sizeof line-w,"outside");')
     else:
         cast = '(uint8_t)' if r['kind'] == 'bool' else f'(uint{r["bits"]}_t)'
         L.append(f'  w+=snprintf(line+w,sizeof line-w,"%llx",(unsigned long long){cast}{symbol}({args}));')
@@ -160,6 +234,27 @@ def generate(c, symbol):
         else:
             L.append(f'  w+=snprintf(line+w,sizeof line-w," {p["name"]}=%016llx",(unsigned long long)fnv(b{i}.base,b{i}.cap));')
         L.append(f'  if(guard_bad(&b{i}))w+=snprintf(line+w,sizeof line-w," !wrote-outside:{p["name"]}");')
+    if recs:
+        L.append('  int po=0;')
+    for i in recs:
+        p = ps[i]
+        if p['const']:
+            L.append(f'  if(fnv(b{i}.base,b{i}.cap)!=b{i}.before)w+=snprintf(line+w,sizeof line-w," !const-written:{p["name"]}");')
+        else:
+            L.append('  {uint64_t h=1469598103934665603ull;' + ''.join(f'h=fnv2(h,b{i}.base+{a},{n});' for a, n in p['data']) +
+                     f'w+=snprintf(line+w,sizeof line-w," {p["name"]}=%016llx",(unsigned long long)h);}}')
+            for s in p['ptrs']:
+                L.append(f'  if(w<3800){{w+=snprintf(line+w,sizeof line-w," {p["name"]}.{s["path"]}>");w+=where(line+w,sizeof line-w,slot(b{i}.base,{s["off"]}),&po);}}')
+        L.append(f'  if(guard_bad(&b{i}))w+=snprintf(line+w,sizeof line-w," !wrote-outside:{p["name"]}");')
+    for i, s, v in kids:
+        k = s['kid']
+        L.append('  {uint64_t h=1469598103934665603ull;' + ''.join(f'h=fnv2(h,{v}.base+{a},{n});' for a, n in k['data']) +
+                 f'if(w<3800)w+=snprintf(line+w,sizeof line-w," {v}=%016llx",(unsigned long long)h);}}')
+        for off, at in k.get('selfs', []):
+            L.append(f'  if(w<3800){{w+=snprintf(line+w,sizeof line-w," {v}@{off}>");w+=where(line+w,sizeof line-w,slot({v}.base,{off}),&po);}}')
+        L.append(f'  if(guard_bad(&{v}))w+=snprintf(line+w,sizeof line-w," !wrote-outside:{ps[i]["name"]}.{s["path"]}");')
+    if recs:
+        L.append('  if(po)w+=snprintf(line+w,sizeof line-w," !ptr-outside");')
     L.append('  line[w++]=\'\\n\';fwrite(line,1,w,o);')
     L.append('  if(verbose){')
     for i in bufs:
@@ -167,9 +262,18 @@ def generate(c, symbol):
         if not p['const']:
             n = f'strnlen((char*)b{i}.base,b{i}.cap)' if p['len'] == 'cstr' else f'b{i}.cap'
             L.append(f'    fprintf(o,"after: {p["name"]}=");show(o,b{i}.base,{n});fprintf(o,"\\n");')
+    for i in recs:
+        if not ps[i]['const']:
+            L.append(f'    fprintf(o,"after:");')
+            L += _show_rec(i, ps[i], 'o')
+            L.append('    fprintf(o,"\\n");')
     L.append('  }')
     for i in bufs:
         L.append(f'  if(!b{i}.shared)free(b{i}.raw);')
+    for i in recs:
+        L.append(f'  free(b{i}.raw);')
+    for i, s, v in kids:
+        L.append(f'  free({v}.raw);')
     L.append('}')
     L.append(MAIN)
     return '\n'.join(L)

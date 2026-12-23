@@ -177,6 +177,9 @@ foundry-lab/research/tractor/
 
 ## Standalone 1.11.6
 
+- `anvil/layout.py` — record layouts from the compiler for structure-pointer arguments (Anvil 0.2).
+- `anvil/tests/replay/sigqueue_dequeue_pending.rs` — recorded translation for the record test.
+- `evidence/anvil-t2/review.html` — review page for structure arguments.
 - `foundry-lab/standalone/src/anvil_bridge.py` — reads `anvil dash`, starts, pauses and continues Anvil for the dashboard.
 - `evidence/anvil-panel/` — review page, screenshots and video for the Anvil panel (Cycle 1.12.0).
 - `foundry-lab/standalone/src/turn_worker.py` — CLI selection evidence.

@@ -227,7 +227,9 @@ def strong(killed, tried, src):
         return killed / tried >= 0.6
     if tried >= 1:
         return killed == tried
-    return src.count('\n') <= 14      # nothing to damage in a one-line body: thousands of matching outputs are the evidence
+    # declarations of records are not behaviour: only the code counts
+    code = re.sub(r'(?:#\[[^\]]*\]\s*)*(?:pub\s+)?(?:struct|union)\s+\w+\s*\{[^{}]*\}', '', src)
+    return len([l for l in code.split('\n') if l.strip()]) <= 14      # nothing to damage in a one-line body: thousands of matching outputs are the evidence
 
 
 def augment(oracle, units, rec, src, work):

@@ -540,7 +540,7 @@ function renderAnvil(s){
  const rest=Object.entries(a.resting||{}).map(([k,v])=>k+' ('+v+')').join(', ');
  str('anvilInfo',a.error?'Anvil reported: '+a.error:
    running?(a.paused?'Paused. Running steps finish, nothing new starts.':'Working through the queue on '+((a.routes||[]).join(', ')||'the default route')+'.')+(rest?' Resting: '+rest+'.':'')+(a.waiting?' '+a.waiting:''):
-   !a.queued?(a.addable?'Queue empty. '+a.addable+' more functions this Anvil version supports are not queued yet (mostly in headers). Queueing spends no model calls.':'Everything this Anvil version supports is done. '+(a.later?a.later+' functions need the next Anvil stage (structure arguments, kernel state).':'')):
+   !a.queued?(a.addable?'Queue empty. '+a.addable+' more functions this Anvil version supports are not queued yet (mostly in headers). Queueing spends no model calls.':'Everything this Anvil version supports is done. '+(a.later?a.later+' functions need the next Anvil stage (kernel state, function pointers).':'')):
    lab?'Resume the lab to start. '+a.queued+' functions are validated and waiting.':
    a.queued+' functions are validated and waiting. One run uses at most '+(a.max_calls??'unlimited')+' model calls on '+((a.routes||[]).join(', ')||'the default route')+', then stops by itself.');
  const fill=!running&&!a.queued&&a.addable>0;start.dataset.fill=fill?'1':'';start.textContent=fill?'Queue '+a.addable+' more':'Start converting';
