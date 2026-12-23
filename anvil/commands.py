@@ -234,6 +234,102 @@ def cmd_prio(a):
     print(json.dumps(dict(changed=n)))
 
 
+def _find(obj, name, default):
+    if isinstance(obj, dict):
+        if name in obj:
+            return obj[name]
+        for v in obj.values():
+            r = _find(v, name, None)
+            if r is not None:
+                return r
+    return default
+
+
+def _snapshot(store):
+    """Plain-text live view. Reads only."""
+    from . import VERSION
+    root = _out() / STATE
+    p = root / 'status.json'
+    try:
+        live = json.loads(p.read_text()) if p.exists() else {}
+    except ValueError:
+        live = {}
+    fresh = bool(live) and time.time() - live.get('at', 0) < 15
+    paused = (root / 'pause').exists()
+    c = store.counts()
+    cfg = {}
+    try:
+        cfg = json.loads((_out() / 'config.json').read_text())
+    except (OSError, ValueError):
+        pass
+    L = [f"Anvil {VERSION}  ·  state {root}",
+         f"engine: {'RUNNING' if fresh else 'not running'}{'  ·  PAUSED' if paused else ''}"
+         f"{'  ·  ' + str(live.get('waiting')) if fresh and live.get('waiting') else ''}",
+         f"model calls allowed per run: {_find(cfg, 'max_calls', 'no limit')}  ·  routes: "
+         + (', '.join(f"{r.get('provider')} {r.get('model', '')}".strip() for r in cfg.get('routes', []) if isinstance(r, dict)) or 'default'), '']
+    done = c.get('verified', 0)
+    L.append(f"verified {done}   weak {c.get('weak', 0)}   set aside {c.get('unsupported', 0) + c.get('exhausted', 0) + c.get('parked', 0)}")
+    for k, v in sorted(c.items()):
+        if k not in ('verified', 'weak', 'unsupported'):
+            L.append(f"  {k:<22} {v}")
+    br = live.get('breakers', {}) if fresh else {}
+    if br:
+        L += ['', 'resources resting: ' + ', '.join(f'{k} ({v})' for k, v in br.items())]
+    L += ['', 'latest:']
+    for at, key, kind, detail in store.events(12):
+        L.append(f"  {time.strftime('%H:%M:%S', time.localtime(at))}  {kind:<10} {key.split('::')[-1][:38]:<38} {detail[:60]}")
+    return L, fresh, paused
+
+
+def cmd_watch(a):
+    """Live view; with a terminal: r run the queue, p pause, c continue, q quit."""
+    import select, subprocess
+    store = _store()
+    tty = sys.stdin.isatty() and sys.stdout.isatty() and not a.once
+    old = None
+    if tty:
+        import termios, tty as ttymod
+        old = termios.tcgetattr(0)
+        ttymod.setcbreak(0)
+    note = ''
+    try:
+        while True:
+            L, fresh, paused = _snapshot(store)
+            if tty:
+                L += ['', 'keys:  r run the queue   p pause   c continue   q quit (a run keeps going)', note]
+                sys.stdout.write('\x1b[H\x1b[2J' + '\n'.join(L) + '\n')
+            else:
+                print('\n'.join(L))
+            sys.stdout.flush()
+            if a.once:
+                return
+            if not tty:
+                time.sleep(a.interval)
+                continue
+            if not select.select([0], [], [], a.interval)[0]:
+                continue
+            k = os.read(0, 1).decode(errors='ignore').lower()
+            if k == 'q':
+                return
+            if k == 'p':
+                (_out() / STATE / 'pause').write_text('paused from watch\n'); note = 'paused: nothing new starts'
+            elif k == 'c':
+                (_out() / STATE / 'pause').unlink(missing_ok=True); note = 'continuing'
+            elif k == 'r':
+                if fresh:
+                    note = 'already running'
+                else:
+                    launcher = Path(__file__).resolve().parent / 'bin' / 'anvil'
+                    log = _out() / 'run.log'
+                    with open(log, 'ab') as f:
+                        subprocess.Popen([str(launcher), 'run', '--until-idle'], stdin=subprocess.DEVNULL, stdout=f, stderr=f, start_new_session=True)
+                    note = f'started; output in {log}'
+    finally:
+        if old is not None:
+            import termios
+            termios.tcsetattr(0, termios.TCSADRAIN, old)
+
+
 def register(sub):
     def add(name, fn, help, *args):
         s = sub.add_parser(name, help=help)
@@ -246,6 +342,7 @@ def register(sub):
     add('run', cmd_run, 'run the engine', (('--until-idle',), dict(action='store_true')), (('--max-seconds',), dict(type=float)),
         (('--workers',), dict(type=int)), (('--config',), {}), (('--only',), dict(help='run only these stages, e.g. new')), (('--no-guard',), dict(action='store_true')))
     add('status', cmd_status, 'what the engine is doing')
+    add('watch', cmd_watch, 'live view with keys to run, pause and continue', (('--once',), dict(action='store_true')), (('--interval',), dict(type=float, default=2.0)))
     add('faults', cmd_faults, 'distinct problems seen, most frequent first', (('--limit',), dict(type=int, default=30)), (('-v', '--verbose'), dict(action='store_true')))
     add('show', cmd_show, 'one function', (('key',), {}), (('--code',), dict(action='store_true')))
     add('pause', cmd_pause, 'stop starting new work')
