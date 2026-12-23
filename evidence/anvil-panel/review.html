@@ -3,14 +3,16 @@
 h1,h2{font-weight:600}.now{border:2px solid #ff9a3d;border-radius:10px;padding:14px 18px;background:#1b1d22}
 img,video{max-width:100%;border:1px solid #444;border-radius:8px;margin:8px 0}code{background:#22252b;padding:2px 5px;border-radius:4px}
 .sim{color:#ffe07a}td,th{border:1px solid #444;padding:6px 10px;text-align:left}table{border-collapse:collapse}</style>
-<h1>Cycle 1.12.0 · the dashboard now runs Anvil</h1>
+<h1>Cycle 1.12.1 · the dashboard runs Anvil and refills its queue</h1>
 <div class="now"><b>Now</b>
 <ul>
-<li><b>Installed and running:</b> Foundry Lab Cycle 1.12.0 (refresh verified, same head and attempts, 38 jobs). The lab is paused, as it was before. Anvil is not paused and not running: 145 verified, 59 matched with weak tests, 478 waiting, 1,430 set aside, 600 model calls per run.</li>
-<li><b>What you do next:</b> nothing to reboot or log out. Reload the dashboard page (<code>~/.local/bin/foundry-lab open</code>), press Resume lab, then <b>Start converting</b> in the new "Convert functions" panel. That starts the same run as <code>r</code> in <code>anvil watch</code>.</li>
-<li><b>Fixed but not yet seen working live:</b> the Start converting button itself (it spends up to 600 Claude Sonnet calls, so it was left for you), and the page in your own browser.</li>
-<li><b>Check:</b> <code>~/.local/bin/foundry-lab status | grep -i cycle</code> and <code>anvil status</code></li>
+<li><b>Installed and running:</b> Foundry Lab Cycle 1.12.1, lab open. Anvil: 560 verified, 117 matched with weak tests, 5 gave up after three tries, 1,430 set aside, <b>4,170 newly queued</b> (header functions), not running, not paused.</li>
+<li><b>What you do next:</b> reload the dashboard page and press <b>Start converting</b>. No reboot or logout. The first minutes are validation (no model calls); roughly a quarter of header functions were set aside in a dry run of 1,600.</li>
+<li><b>Why it looked stuck:</b> nothing was gated. Your run finished the whole queue (478 functions: 415 verified, 58 weak, 5 gave up), so there was nothing to start; and the old engine's Start is greyed on purpose (it only makes review-only batches now). 1.12.1 adds a "Queue N more" button for exactly this moment; it was pressed through the live control path and queued the 4,170.</li>
+<li><b>Not yet seen working:</b> model translation of header functions (only the no-model validation stage was dry-run), and the page in your own browser.</li>
+<li><b>Check:</b> <code>anvil status</code></li>
 </ul></div>
+<p>Empty queue with the new button <span class="sim">(test fixture data)</span>:</p><img src="anvil-empty.png">
 <h2>What was wrong, what changed</h2>
 <ul>
 <li><b>Fault:</b> the dashboard's Start only drove the old engine, whose candidate list is two functions, both used up. Pressing it ran review-only batches: 198 research turns, 0 new builds, model allowance spent. The numbers were right; the button was the trap.</li>
@@ -33,4 +35,4 @@ img,video{max-width:100%;border:1px solid #444;border-radius:8px;margin:8px 0}co
 <tr><td>Anvil tests</td><td>24 pass</td></tr></table>
 <h2>Not checked</h2>
 <ul><li>A real Start from the dashboard (spends model calls).</li><li>The live page in a real browser.</li><li>The offline suite after the version bump.</li><li>A lab pause arriving in the middle of a running Anvil job (Anvil's own pause was tested earlier from the terminal).</li></ul>
-<h2>History</h2><p>Earlier rounds: <a href="../forge/review.html" style="color:#ff9a3d">forge theme</a>, <a href="../anvil/review.html" style="color:#ff9a3d">Anvil 0.1</a>.</p>
+<h2>History</h2><p>1.12.0 (earlier today): the panel, the review-only guard and lab pause covering Anvil, described above.</p><p>Earlier rounds: <a href="../forge/review.html" style="color:#ff9a3d">forge theme</a>, <a href="../anvil/review.html" style="color:#ff9a3d">Anvil 0.1</a>.</p>

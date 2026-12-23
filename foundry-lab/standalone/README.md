@@ -1,4 +1,4 @@
-# Standalone Cycle 1.12.0
+# Standalone Cycle 1.12.1
 
 This overlay upgrades the pinned 1.8.2 installation. Keep the archive and the private installation backup. The older installers elsewhere in this repository describe earlier releases and can restore proxy dependencies. Do not run them against this installation.
 

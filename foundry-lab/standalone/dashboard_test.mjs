@@ -46,6 +46,9 @@ try{
    await run(`window.post=null;el('anvilStart').click()`);await delay(250);
    assert.deepEqual(await run(`window.post`),{op:'anvil',args:{action:'start'}});
    await run(`snap.anvil.engine='running';render(snap)`);assert(await run(`el('anvilStart').disabled && !el('anvilPause').disabled && el('anvilBadge').textContent==='Converting'`));await capture('anvil-running');
+   await run(`snap.anvil.engine='not running';snap.anvil.queued=0;snap.anvil.addable=4170;snap.anvil.later=31558;render(snap)`);assert(await run(`!el('anvilStart').disabled && el('anvilStart').textContent==='Queue 4170 more'`));await capture('anvil-empty');
+   await run(`window.post=null;el('anvilStart').click()`);await delay(250);assert.deepEqual(await run(`window.post`),{op:'anvil',args:{action:'queue'}});
+   await run(`snap.anvil.addable=0;render(snap)`);assert(await run(`el('anvilStart').disabled && el('anvilStart').textContent==='Start converting' && el('anvilInfo').textContent.startsWith('Everything this Anvil version supports is done')`));
    await run(`snap.anvil={available:false,reason:'Anvil is not installed'};render(snap)`);assert(await run(`el('anvilStart').disabled && el('anvilBadge').textContent==='Unavailable'`));
    await run(`el('reviewOnly').checked=false;renderTurns(snap);el('turnPane').scrollIntoView({block:'start'})`);
    if(await run(`!el('reviewOnlyRow').hidden`)){

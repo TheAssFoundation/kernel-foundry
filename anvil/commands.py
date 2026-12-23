@@ -75,6 +75,28 @@ def cmd_add(a):
     print(json.dumps(dict(added=added, already_known=skipped, total=sum(store.counts().values()))))
 
 
+def cmd_next(a):
+    """How many functions this version can work on are not in the store yet (own files and headers)."""
+    out = dict(addable=0, tiers='T0,T1')
+    try:
+        from . import census
+        from .cli import corpus_dir
+        from .pipeline import load_config
+        store = _store()
+        known = set(store.keys()) if hasattr(store, 'keys') else None
+        if known is None:
+            import sqlite3
+            c = sqlite3.connect('file:%s?mode=ro' % (_out() / 'state' / 'anvil.sqlite'), uri=True)
+            known = {r[0] for r in c.execute('select key from items')}
+            c.close()
+        fns = census.load(corpus_dir(load_config(_out())['corpus']))
+        out['addable'] = sum(1 for f in fns if f['tier'] in ('T0', 'T1') and f['key'] not in known)
+        out['later'] = sum(1 for f in fns if f['tier'] not in ('T0', 'T1'))
+    except Exception as err:  # a status reader never fails its caller
+        out['error'] = str(err)[:200]
+    print(json.dumps(out))
+
+
 def cmd_run(a):
     from .pipeline import Pipeline, load_config
     out = _out()
@@ -373,6 +395,7 @@ def register(sub):
         (('--workers',), dict(type=int)), (('--config',), {}), (('--only',), dict(help='run only these stages, e.g. new')), (('--no-guard',), dict(action='store_true')))
     add('status', cmd_status, 'what the engine is doing')
     add('watch', cmd_watch, 'live view with keys to run, pause and continue', (('--once',), dict(action='store_true')), (('--interval',), dict(type=float, default=2.0)))
+    add('next', cmd_next, 'how many supported functions are not queued yet')
     add('dash', cmd_dash, 'one JSON object with everything a dashboard shows')
     add('faults', cmd_faults, 'distinct problems seen, most frequent first', (('--limit',), dict(type=int, default=30)), (('-v', '--verbose'), dict(action='store_true')))
     add('show', cmd_show, 'one function', (('key',), {}), (('--code',), dict(action='store_true')))

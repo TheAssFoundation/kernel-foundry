@@ -2,6 +2,14 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-23 · Cycle 1.12.1 (installed): "Queue N more" when the Anvil queue is empty
+
+The owner's dashboard run finished the whole queue (478: 415 verified, 58 weak, 5 exhausted; totals 560 / 117 / 5 / 1,430 set aside; no new faults) and then nothing could be started: Anvil had no work and the old Start is guarded. New: `anvil next` counts supported (T0, T1) functions not in the store; the bridge shows that count when the queue is empty; the Start button becomes "Queue N more" (`anvil add --headers --tier T0,T1`, no model calls); with nothing left it says the rest needs the next Anvil stage. Pressed through the live control path: 4,170 header functions queued.
+- Checked: quick 11, dashboard suite 49 frames, stage test, bridge with a fake launcher, refresh verified 1.12.1, live queue op. Dry run of 1,600 header functions with 0 model calls in a private folder: 1,176 reached translation, 416 set aside, 6 parked on link errors (undefined `kc_*` symbols, classed transient; should be "unsupported").
+- Not checked: model translation of header functions; a real browser.
+- Known: a lab pause also pauses Anvil, but a pause ended by a service restart does not lift Anvil's pause (Start lifts it; Continue button shows). The first attempt at this change had a syntax error in `controller.py`, caught by the quick suite before install.
+- Next: owner presses Start converting; then weak-result analysis (117) and T2 structure arguments (8,117 own + 12,003 header functions).
+
 ## 2026-12-23 · Cycle 1.12.0 (installed): the dashboard runs Anvil, review-only Start guarded
 
 The owner pressed Start and got 198 research turns with 0 new builds: the old engine's list (`lcm`, `lcm_not_zero`) is used up, so every batch was review only. Now: `anvil dash` prints one JSON status; `src/anvil_bridge.py` reads it every 4 s and can start `anvil run --until-idle`, pause and continue; the controller adds an `anvil` status key and UI operation (Start refused while the lab is paused or Unreal runs; lab pause also pauses Anvil, lab resume lifts it); the dashboard has a "Convert functions" panel, and the old Start/Continue are disabled when nothing is eligible unless "Allow review-only batches here" is ticked.

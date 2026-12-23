@@ -540,10 +540,11 @@ function renderAnvil(s){
  const rest=Object.entries(a.resting||{}).map(([k,v])=>k+' ('+v+')').join(', ');
  str('anvilInfo',a.error?'Anvil reported: '+a.error:
    running?(a.paused?'Paused. Running steps finish, nothing new starts.':'Working through the queue on '+((a.routes||[]).join(', ')||'the default route')+'.')+(rest?' Resting: '+rest+'.':'')+(a.waiting?' '+a.waiting:''):
-   !a.queued?'Nothing is waiting. Queue more functions with: anvil add':
+   !a.queued?(a.addable?'Queue empty. '+a.addable+' more functions this Anvil version supports are not queued yet (mostly in headers). Queueing spends no model calls.':'Everything this Anvil version supports is done. '+(a.later?a.later+' functions need the next Anvil stage (structure arguments, kernel state).':'')):
    lab?'Resume the lab to start. '+a.queued+' functions are validated and waiting.':
    a.queued+' functions are validated and waiting. One run uses at most '+(a.max_calls??'unlimited')+' model calls on '+((a.routes||[]).join(', ')||'the default route')+', then stops by itself.');
- start.disabled=action||running||!a.queued||lab;
+ const fill=!running&&!a.queued&&a.addable>0;start.dataset.fill=fill?'1':'';start.textContent=fill?'Queue '+a.addable+' more':'Start converting';
+ start.disabled=action||running||(fill?false:!a.queued||lab);
  pause.disabled=action||!(running||a.paused);pause.textContent=a.paused?'Continue':'Pause';
  put('anvilLatest',(a.latest||[]).slice(0,8).map(e=>'<article><time>'+fmt(e.at*1000)+'</time><b class="'+(e.kind==='verified'?'fg':e.kind==='weak'?'amber':'')+'">'+esc(e.kind)+'</b><p>'+esc(e.name)+(e.detail?' · '+esc(e.detail):'')+'</p></article>').join(''));
 }
@@ -1094,7 +1095,7 @@ for(const id of turnInputs)el(id).onchange=()=>{
  if(['turnProvider','turnLimit','batchCount'].includes(id))localStorage.setItem('foundry.'+id,el(id).value);
  if(last?.relay&&!el(id).disabled)renderTurns(last);
 };
-el('anvilStart').onclick=()=>{if(!el('anvilStart').disabled)send('anvil',{action:'start'})};
+el('anvilStart').onclick=()=>{if(!el('anvilStart').disabled)send('anvil',{action:el('anvilStart').dataset.fill?'queue':'start'})};
 el('anvilPause').onclick=()=>{if(!el('anvilPause').disabled)send('anvil',{action:last?.anvil?.paused?'resume':'pause'})};
 el('reviewOnly').checked=localStorage.getItem('foundry.reviewOnly')==='1';
 el('reviewOnly').onchange=()=>{localStorage.setItem('foundry.reviewOnly',el('reviewOnly').checked?'1':'0');if(last?.relay)renderTurns(last)};

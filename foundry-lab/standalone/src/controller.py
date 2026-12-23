@@ -214,7 +214,7 @@ class Lab:
             elif op=='resume':self.resume()
             elif op=='endurance':endurance.enqueue(self,args)
             elif op=='anvil':
-                act=args.get('action');demand(act in ('start','pause','resume'),'Unknown Anvil action')
+                act=args.get('action');demand(act in ('start','pause','resume','queue'),'Unknown Anvil action')
                 if act=='start':
                     # Same protection as every other model call: not while the lab is paused or Unreal runs.
                     self.engine=unreal();demand(not self.engine,'Close Unreal before starting conversions')
@@ -222,8 +222,10 @@ class Lab:
                     anvil_bridge.resume();r=anvil_bridge.start();self.book.event('owner','Anvil started','Queue run started from the dashboard · '+r['log'])
                 elif act=='pause':
                     demand(anvil_bridge.pause(),'Anvil did not confirm the pause');self.book.event('owner','Anvil paused','No new functions start; running steps finish')
-                else:
+                elif act=='resume':
                     demand(anvil_bridge.resume(),'Anvil did not confirm');self.book.event('owner','Anvil continued','Pause lifted')
+                else:
+                    r=anvil_bridge.queue_more();self.book.event('owner','Anvil queue filled',str(r.get('added'))+' functions queued for validation · no model calls yet')
                 import time as _time;_time.sleep(.4);anvil_bridge.refresh()
             elif op=='queue':self.submit('owner',args['kind'],args['mode'],args['target'])
             elif op in ('cancel','retry'):
