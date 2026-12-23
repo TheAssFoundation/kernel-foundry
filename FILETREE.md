@@ -229,3 +229,9 @@ foundry-lab/standalone/assets/mark.svg — Anvil logo used as the app-menu icon 
 evidence/forge/review.html — Evidence page for the Anvil theme, with screenshots and the test video
 evidence/forge/forge.py — One-off script that converted the dashboard palette and inserted the logo and art
 ```
+
+### Backup (23 December 2026)
+
+```
+tools/foundry-backup — Back up all Foundry and Anvil data with bup; `--if-due` for the 12-hours-of-use timer, `--list` to show backups
+```

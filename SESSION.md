@@ -2,6 +2,15 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-23 · Backups with bup (running)
+
+`tools/foundry-backup` saves everything Foundry and Anvil keep (this repository with `out/`, the mirror and resume folders, the installed Cycle app and its whole state folder, all `foundry-backup-*` and `foundry-live-*` folders, launchers, units) into a bup repository on the 4 TB drive, branch `foundry`. Settings in `~/.config/foundry-backup.conf` (`DEST`, `HOURS=12`). The user timer `foundry-backup.timer` ticks every 30 minutes and counts only time the computer is on; after 12 hours of that the backup runs (the same idea as the owner's Kup plans). No notifications; log in `~/.local/state/anvil-bup/log`.
+- Live databases are copied with SQLite's backup call (`*.snapshot`) and the live files with their `-wal`/`-shm` are left out. Left out as well: `ticket`, `worker.key`, `*.key`, `*.pem`, `*.env`, lock files, `__pycache__`, `out/anvil/objcache` (rebuildable).
+- Checked: three backups (36 s first, 1.3 GB), a restore compared identical for `anvil/` and all 903 stored blobs, both database copies pass `integrity_check`, no secret or live database file in the backup, recovery data (par2) written, `bup fsck --quick` passed, the 12-hour counter and the "computer was off" case.
+- Not checked: a backup while a model run is writing, a restore of the whole tree, behaviour with the drive unplugged (the script skips when the destination is not on a mounted drive; that path was not exercised).
+- Restore: `BUP_DIR=<DEST> bup restore -C /some/empty/folder foundry/latest/home/gamer/Documents/kernel-foundry`. List: `tools/foundry-backup --list`.
+- The owner's Kup plans (Unreal projects, projects, BOTM, Documents) last completed on 20 and 21 December; `kup-daemon` is not running under the current desktop. Not changed.
+
 ## 2026-12-23 · Cycle 1.11.10 (installed): "Sweep passed" only for a clean, gap-free sweep
 
 1.11.9 would also have said "passed" for a sweep whose plan had gaps or a non-standard reason. Now the passed wording needs: all boots finished, 0 failed, 0 gaps and the standard reason; anything else shows the old raw line. `control_test.py` automatic-sweep check: keeps `kvm=True` in the controller's resource refresh while it waits, waits two retry periods, reports the decision when it fails, waits for an idle worker and takes the current ticket after cancelling. Dashboard suite 8/8, quick 11, stage test PASS, refresh verified 1.11.10, pause restored. Backup printed by the refresh.

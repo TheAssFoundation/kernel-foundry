@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Back up everything Foundry and Anvil keep (source, results, logs, state, old backups) into a bup repository.
+#
+#   tools/foundry-backup            back up now
+#   tools/foundry-backup --if-due   count this tick as running time; back up after HOURS of it (for the timer)
+#   tools/foundry-backup --list     show the saved backups
+#
+# Settings: ~/.config/foundry-backup.conf with DEST=/path/to/repository (required) and HOURS=12 (optional).
+# Quiet by design: no notifications. Everything goes to ~/.local/state/anvil-bup/log.
+set -uo pipefail
+conf=${FOUNDRY_BACKUP_CONF:-$HOME/.config/foundry-backup.conf}
+state=$HOME/.local/state/anvil-bup
+HOURS=12; DEST=
+[[ -r $conf ]] && . "$conf"
+mkdir -p "$state"; log=$state/log
+say() { printf '%s %s\n' "$(date '+%F %T')" "$*" | tee -a "$log"; }
+[[ -n $DEST ]] || { say "no DEST in $conf"; exit 2; }
+export BUP_DIR=$DEST
+
+if [[ ${1:-} == --list ]]; then exec bup ls -l foundry; fi
+
+exec 9>"$state/lock"; flock -n 9 || exit 0
+
+if [[ ${1:-} == --if-due ]]; then
+    # Like Kup's "active usage time": only time the computer was on counts. A gap longer than one tick
+    # (shutdown, suspend) adds nothing.
+    now=$(date +%s); last=0; used=0
+    [[ -r $state/usage ]] && read -r last used < "$state/usage"
+    step=$(( now - last )); (( step < 0 || step > 2400 )) && step=0
+    used=$(( used + step ))
+    if (( used < HOURS * 3600 )); then echo "$now $used" > "$state/usage"; exit 0; fi
+fi
+
+# The destination must be a mounted drive, never a plain folder on the system disk.
+parent=$(dirname "$DEST")
+if [[ ! -d $parent || $(findmnt -T "$parent" -n -o TARGET) == / || $(findmnt -T "$parent" -n -o TARGET) == /home ]]; then
+    say "skipped: $parent is not on the backup drive (not mounted?)"; exit 0
+fi
+[[ -f $log && $(tail -c 300000 "$log" | wc -c) -ge 300000 ]] && { tail -c 150000 "$log" > "$log.new"; mv "$log.new" "$log"; }
+say "backup starting → $DEST"
+[[ -d $DEST/objects ]] || bup init >>"$log" 2>&1 || { say "FAILED: bup init"; exit 1; }
+
+sources=()
+for p in "$HOME/Documents/kernel-foundry" "$HOME/Documents/KernelFoundryTesting" "$HOME/Documents/foundry-resume" \
+         "$HOME/Documents/Foundry-Proof-of-Concept.zip" "$HOME/Documents/to-do tasks/high priority/Kernel-Foundry-Research.md" \
+         "$HOME/.local/state/foundry-lab" "$HOME"/.local/state/foundry-backup-* "$HOME"/.local/state/foundry-live-* \
+         "$HOME/.local/state/foundry-checks" "$HOME/.local/share/foundry-lab" "$HOME/.config/systemd/user/foundry-lab.service" \
+         "$HOME/.local/bin/foundry-lab" "$HOME/.local/bin/anvil" "$HOME/.local/share/applications/foundry-lab.desktop" \
+         "$HOME/.local/share/applications/anvil.desktop" "$conf"; do
+    [[ -e $p ]] && sources+=("$p")
+done
+
+# Databases that are being written cannot be copied safely as files. Take a consistent copy of each with
+# SQLite's own backup call, save that copy, and leave the live file (and its -wal/-shm) out.
+snap=$state/snap; rm -rf -- "$snap"; mkdir -p "$snap"
+python3 -I -B - "$snap" "${sources[@]}" >>"$log" 2>&1 <<'PY'
+import os, sqlite3, sys
+snap, roots = sys.argv[1], sys.argv[2:]
+n = bad = 0
+for root in roots:
+    for d, dirs, files in os.walk(root):
+        dirs[:] = [x for x in dirs if x not in ('objcache', '__pycache__', '.git')]
+        for f in files:
+            if not f.endswith(('.sqlite', '.db')): continue
+            src = os.path.join(d, f); dst = snap + src + '.snapshot'
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            try:
+                with sqlite3.connect('file:' + src + '?mode=ro', uri=True, timeout=20) as a, sqlite3.connect(dst) as b:
+                    a.backup(b)
+                n += 1
+            except sqlite3.Error as e:
+                bad += 1; print('database not copied:', src, e)
+                try: os.unlink(dst)
+                except OSError: pass
+print(f'databases copied consistently: {n}, not copied: {bad}')
+PY
+sources+=("$snap")
+
+filter=$state/exclude-rx
+cat > "$filter" <<'RX'
+\.(sqlite|db)(-wal|-shm|-journal)?$
+/(ticket|worker\.key|gate|lock|engine\.lock)$
+\.(key|pem|env|lock)$
+/__pycache__/
+/out/anvil/objcache/
+/\.cache/
+RX
+bup index --exclude-rx-from "$filter" "${sources[@]}" >>"$log" 2>&1; irc=$?
+bup save -q -n foundry "${sources[@]}" >"$state/last-save.log" 2>&1; rc=$?
+warn=$(grep -ci 'error\|warning' "$state/last-save.log" || true)
+tail -n 15 "$state/last-save.log" >> "$log"
+if (( rc == 0 )); then say "saved (index exit $irc)"
+elif bup ls foundry/latest >/dev/null 2>&1 && (( rc == 1 )); then say "saved with $warn file(s) skipped because they changed or vanished while being read (see last-save.log)"
+else say "FAILED: bup save exit $rc"; exit 1; fi
+# Recovery data for new packs and a damage check, like Kup's "check backups".
+if command -v par2 >/dev/null; then bup fsck -g >>"$log" 2>&1 && say "recovery data written" || say "WARNING: bup fsck -g reported a problem"; fi
+bup fsck --quick >>"$log" 2>&1 && say "repository check passed" || say "WARNING: bup fsck reported a problem"
+echo "$(date +%s) 0" > "$state/usage"
+say "done · repository $(du -sh "$DEST" | cut -f1)"
