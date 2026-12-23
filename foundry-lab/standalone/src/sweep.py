@@ -299,7 +299,7 @@ class Sweep:
         if n==len(p['cases']):
             with lab.lock:
                 if not self.stop.is_set() and self.active():
-                    self.update(state='failed' if self.state['failed'] else 'incomplete',reason='Unprobed C functions and separate release gates remain')
+                    self.update(state='failed' if self.state['failed'] else 'incomplete',reason='Sweep passed. Kernel coverage and release gates still open')
             return
         case=p['cases'][n];spec=p['builds'][case['identity']];slot=case['slot'];tag=secrets.token_hex(12)
         from host import admission

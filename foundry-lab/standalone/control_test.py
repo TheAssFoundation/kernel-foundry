@@ -581,7 +581,8 @@ if mode=='dashboard':
     # Endurance must refuse while a sweep is active, so check the real automatic start, then cancel the
     # sweep as the owner could, before the endurance gate is tested.
     import sweep as _sw,time as _t
-    _bid=cycle.read_current()['id'];_end=_t.time()+30
+    # The worker retries every sweep.AUTO_EVERY seconds; allow two tries so a first 'wait' cannot time the check out.
+    _bid=cycle.read_current()['id'];_end=_t.time()+2*_sw.AUTO_EVERY+15
     def _auto():
         # The record appears only once the worker has made its try; a missing file means not yet.
         try:return _sw.read(_sw.AUTO)

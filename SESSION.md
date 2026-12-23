@@ -2,6 +2,10 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-23 · Cycle 1.11.9: clean sweep no longer reads "incomplete" (installed)
+
+A finished sweep with no failures was always shown as "incomplete · … · Unprobed C functions and separate release gates remain" (hard-coded in `src/sweep.py`). The dashboard now shows "Sweep passed · ID · N/N boots · 0 failed · Kernel coverage and release gates still open"; the stored state name stays `incomplete` because other modules bind to it, and the reason text for new sweeps changed. Failed and running sweeps show as before. Also widened the automatic-sweep wait in `control_test.py` (it equalled the 30 s retry period and timed out once in four runs). Checks: quick 11 PASS, dashboard suite PASS three times after the change, stage test PASS, refresh verified 1.11.9, pause restored. Backup printed by the refresh.
+
 ## 2026-12-23 · Cycle 1.11.8: Anvil forge theme and logo (installed)
 
 Dashboard rebranded: title "Anvil · Kernel Foundry", ember-on-iron palette, anvil logo (header, tab icon, `assets/mark.svg` menu icon), anvil and hammer hero art. Installed by refresh: `foundry-lab status` shows installed and running 1.11.8; pause restored afterwards. Checks: quick 11 PASS, dashboard suite PASS (45 frames), stage test PASS. Fixed a race in `control_test.py` (automatic-sweep record read before it existed) that made the dashboard suite fail. Evidence `evidence/forge/review.html` (fixture data; live page not captured). Backup `foundry-backup-n39ih7uc`.
