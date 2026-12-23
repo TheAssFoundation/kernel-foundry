@@ -1,4 +1,4 @@
-import cycle,run_control,checkpoints
+import cycle,run_control,checkpoints,work_state
 """Owner-only handoff coordinator inside the existing Foundry Lab controller."""
 import json, os, re, time, threading, secrets, shutil
 from host import STORE, GUARD, atomic, unreal
@@ -622,10 +622,14 @@ class Relay:
                     sweep_version=run_control.sweep_stamp()
                     pending=candidates['eligible'] or run_control.queue(cur,rows)
                     if candidates['eligible']:cycle.kit.preflight()
-                    atomic(STATE.with_name('questions.json'),pack(dict(build=cur['id'],head=rows[-1]['hash'],pending=pending,candidates=candidates)))
+                    work=work_state.build(cur,candidates,[] if candidates['eligible'] else pending,STORE,cycle.series_id(),
+                                          work_state.inventory_of(run_control.metrics(cur)['configured']))
+                    atomic(STATE.with_name('questions.json'),pack(dict(build=cur['id'],head=rows[-1]['hash'],pending=pending,candidates=candidates,work=work)))
                     if not pending:
-                        reason='No eligible conversions or remaining reviews. A completed sweep can supply new serial evidence.'
-                        self.lab.book.event('lab','Work exhausted',reason,batch=self.d['batch'],count=self.d['count'])
+                        # The state names the actual cause: evidence, dependencies, retry limit, infrastructure,
+                        # an owner decision, or a genuinely exhausted frontier. The scheduling below is unchanged.
+                        reason=work['headline']
+                        self.lab.book.event('lab','Work exhausted' if work['state']=='frontier_exhausted' else work['label'],reason,batch=self.d['batch'],count=self.d['count'])
                         if self.d['limit']:
                             phase='incomplete';message=f"Incomplete · {self.d['count']}/{self.d['limit']} · "+reason
                             break

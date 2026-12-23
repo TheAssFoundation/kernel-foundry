@@ -149,6 +149,164 @@ class Tests(unittest.TestCase):
         p.write_text(s);self.assertTrue(checks.replay(j)['errors']);a['sha256']=checks.sha(p);a['kernel']='wrong';self.assertTrue(checks.replay(j)['errors'])
         a['kernel']='candidate';j['attempts'].append(a);self.assertTrue(checks.replay(j)['errors'])
 
+    def test_work(self):
+        # Work-state accounting: every exclusion has an explicit reason, and evidence never crosses builds.
+        import work_state as ws
+        sel,old,ser,oldser='b'*64,'a'*64,'s1','s0'
+        cur=dict(id=sel,result=dict(linked=['int_pow','int_sqrt','num_digits','crc16','crc7_be','lcm','lcm_not_zero'],manifest='m'*64))
+        done=dict(eligible=[],blocked=[],exhausted=2)
+        # The recorded live condition: the only finished sweep belongs to another selection and series.
+        old_sweep=dict(id='19bba8cd13e4',state='incomplete',total=522,finished=522,failed=0,selection=old,series=oldser)
+        bound=dict(old_sweep,selection=sel,series=ser)
+        def run(**kw):
+            base=dict(selection=sel,series=ser,linked=cur['result']['linked'],candidates=done,reviews=[],sweep=old_sweep,
+                      stale_records=522,inventory=dict(total=24565,credited=7),held='',contract='m')
+            base.update(kw);return ws.classify(base)
+        # Reproduction: waiting for evidence, not generic exhaustion; a sweep is useful and 522 records are unusable.
+        r=run()
+        self.assertEqual(r['state'],'waiting_for_evidence')
+        self.assertTrue(r['next']['sweep_useful'])
+        self.assertEqual(r['counts']['waiting_for_evidence'],7)
+        self.assertEqual((r['evidence']['produced'],r['evidence']['unusable'],r['progress']['bound']),(522,522,False))
+        self.assertNotIn('No eligible conversions',r['headline'])
+        # Completed sweep bound to this build, nothing pending: unexplored inventory is an owner decision.
+        r=run(sweep=bound,stale_records=0)
+        self.assertEqual((r['state'],r['counts']['owner_decision']),('owner_decision',24558))
+        self.assertFalse(r['next']['sweep_useful'])
+        self.assertEqual((r['progress']['completed'],r['progress']['total'],r['progress']['bound']),(522,522,True))
+        # Legitimate exhaustion: every reference function is credited and nothing is pending.
+        r=run(sweep=bound,stale_records=0,inventory=dict(total=7,credited=7))
+        self.assertEqual((r['state'],r['counts']['frontier_exhausted']),('frontier_exhausted',1))
+        # Pending reviews come before any evidence or exhaustion judgement.
+        r=run(sweep=bound,stale_records=0,reviews=[dict(target='lcm',check='serial',id='x')])
+        self.assertEqual((r['state'],r['unlocked']['serial_reviews']),('waiting_for_review',1))
+        # Eligible work wins; an eligible item bound to an older build is excluded and reported.
+        r=run(sweep=bound,candidates=dict(eligible=[dict(target='lcm',requires=sel,id='e'),dict(target='crc',requires=old,id='o')],blocked=[],exhausted=0))
+        self.assertEqual((r['state'],r['counts']['eligible'],r['unlocked']['stale_eligible']),('eligible',1,['crc']))
+        r=run(sweep=bound,stale_records=0,candidates=dict(eligible=[dict(target='crc',requires=old,id='o')],blocked=[],exhausted=0))
+        self.assertNotEqual(r['state'],'eligible')
+        # Dependency change is reported as a dependency, never as retry exhaustion.
+        r=run(sweep=bound,stale_records=0,candidates=dict(eligible=[],blocked=[dict(target='lcm_not_zero',reason='Missing dependency or ambiguous identity')],exhausted=1))
+        self.assertEqual((r['state'],r['counts']['waiting_for_dependencies']),('waiting_for_dependencies',1))
+        # A prior failure on this selection is retry-limited, not blindly retried.
+        r=run(sweep=bound,stale_records=0,candidates=dict(eligible=[],blocked=[dict(target='lcm',reason='Prior failure')],exhausted=1))
+        self.assertEqual((r['state'],r['candidates']['retry_limited']),('retry_limit',['lcm']))
+        # Infrastructure: failed slots in the bound sweep, or a held message.
+        r=run(sweep=dict(bound,failed=3),stale_records=0)
+        self.assertEqual((r['state'],r['counts']['infrastructure']),('infrastructure',3))
+        self.assertEqual(run(sweep=bound,stale_records=0,held='Local worker unavailable')['state'],'infrastructure')
+        # An unknown inventory cannot prove exhaustion; an unfinished sweep is not evidence.
+        self.assertEqual(run(sweep=bound,stale_records=0,inventory={})['state'],'owner_decision')
+        self.assertEqual(run(sweep=dict(bound,finished=10),stale_records=0)['state'],'waiting_for_evidence')
+        import turn_packet
+        turn_packet.pack(run(sweep=bound,stale_records=0))
+        # Disk path: a readable stale sweep is counted, a corrupt index is named, not hidden.
+        import json,tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/'sweeps';(root/'19bba8cd13e4').mkdir(parents=True)
+            (root/'current.json').write_text(json.dumps(dict(id='19bba8cd13e4',state='incomplete',total=2,finished=2,failed=0,reason='x')))
+            (root/'19bba8cd13e4'/'plan.json').write_text(json.dumps(dict(selection=old,series=oldser,cases=[1,2])))
+            (root/'19bba8cd13e4'/'status.json').write_text(json.dumps(dict(state='incomplete',total=2,finished=2,failed=0)))
+            facts=ws.sweep_facts(tmp,sel,ser)
+            self.assertEqual((facts['latest']['selection'],facts['stale_records']),(old,2))
+            b=ws.build(cur,done,[],tmp,ser,dict(total=24565,credited=7))
+            self.assertEqual((b['state'],b['evidence']['unusable']),('waiting_for_evidence',2))
+            self.assertIn('all sweeps bound to other selections',b['evidence']['note'])
+            (root/'current.json').write_text('{bad')
+            b=ws.build(cur,done,[],tmp,ser,{})
+            self.assertIn('Sweep index unreadable',b['evidence']['note'])
+            self.assertEqual(b['state'],'waiting_for_evidence')
+        # A malformed input (no result) is reported as unavailable, never raised into the status path.
+        self.assertEqual(ws.build(dict(id=sel),done,[],'/nonexistent-store',ser,{})['state'],'unavailable')
+        # A missing store means no sweep has run: evidence is missing, which is reported, not hidden.
+        b=ws.build(cur,done,[],'/nonexistent-store',ser,dict(total=24565,credited=7))
+        self.assertEqual((b['state'],b['evidence']['note'][:20]),('waiting_for_evidence','No sweep has run. No'))
+
+    def test_auto(self):
+        # One automatic sweep per selected build. Only a clear lab may consume the single try.
+        from types import SimpleNamespace as NS
+        with patch.dict(sys.modules,{'cycle':NS(selection=lambda lab:'b',series_id=lambda:'s'),'turns':NS(head=lambda:'h')}):
+            import importlib;sweep=importlib.import_module('sweep')
+        base=dict(selected='b'*64,series='s1',recorded={},bound=False,active=False,paused=False,opened=True,hits=[],kvm=True)
+        def decide(**kw):return sweep.auto_decision(**(base|kw))
+        self.assertEqual(decide(),('start','One automatic sweep for this build'))
+        # Every waiting condition leaves the try unused and says why.
+        for kw,word in [(dict(paused=True),'paused'),(dict(opened=False),'not ready'),(dict(hits=['ue']),'Unreal'),(dict(kvm=False),'KVM')]:
+            action,reason=decide(**kw)
+            self.assertEqual(action,'wait');self.assertIn(word,reason);self.assertIn('uses no try',reason)
+        # The owner's pause wins even when every other condition is met.
+        self.assertEqual(decide(paused=True,opened=True,kvm=True)[0],'wait')
+        # Once tried, or already bound, or active, nothing starts again.
+        self.assertEqual(decide(recorded={'b'*64:dict(state='started x')})[0],'none')
+        self.assertEqual(decide(bound=True)[0],'none')
+        self.assertEqual(decide(active=True)[0],'none')
+        self.assertEqual(decide(selected='')[0],'none')
+        # A different build is a new try, even after an earlier one for another build.
+        self.assertEqual(decide(recorded={'a'*64:dict(state='started x')})[0],'start')
+        # The disk record is written by automatic(); a fresh folder with no record starts once.
+        import tempfile,json
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Path(tmp)
+            (store/'sweeps').mkdir()
+            (store/'sweeps'/'auto.json').write_text(json.dumps({'b'*64:dict(series='s1',at='x',state='started y')}))
+            import work_state as ws
+            rec=ws.build(dict(id='b'*64,result=dict(linked=['int_pow'],manifest='m'*64)),dict(eligible=[],blocked=[],exhausted=1),[],str(store),'s1',{})
+            self.assertIn('Automatic try for selection bbbbbbbbbbbb: started y',rec['states'][0]['next'])
+
+    def test_restart(self):
+        # Owner decision: a restart ends an owner, stale or closed-Unreal pause when nothing is running.
+        import host
+        clears=host.restart_clears
+        self.assertTrue(clears('Paused by owner',[],set()))
+        self.assertTrue(clears('Recovered saved state',[],set()))
+        self.assertTrue(clears('Unreal detected',[],set()))
+        # A running Unreal process, an interrupted job or container cleanup keeps the pause.
+        self.assertFalse(clears('Unreal detected',['UnrealEditor · 1'],set()))
+        self.assertFalse(clears('Paused by owner',[],{'a'*24}))
+        # Integrity and cleanup pauses always hold, and so does a missing marker.
+        for marker in ['Monitor error No confirmed exchange result. Reconcile ledger and journal','Confirm container cleanup',
+                       'Resume failed','Unreal started during resume','Monitor delayed','']:
+            self.assertFalse(clears(marker,[],set()),marker)
+
+    def test_auto_flow(self):
+        # End to end on a disposable store: a pause consumes nothing, a clear lab starts exactly once.
+        import importlib,threading,tempfile,json
+        from types import SimpleNamespace as NS
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Path(tmp);root=store/'sweeps';root.mkdir()
+            build='b'*64;cur=dict(id=build,result=dict(stage=7,linked=['int_pow']))
+            cyc=NS(read_current=lambda:cur,series_id=lambda:'s1',selection=lambda lab:build)
+            events=[]
+            lab=NS(book=NS(event=lambda *a,**k:events.append((a,k)),jobs=lambda active:[]),lock=threading.RLock(),busy=False,
+                   pending=set(),caps={'kvm':True},ready=lambda:True,phase='open',stop=threading.Event(),
+                   relay=NS(quiet=threading.Event()),quiet=threading.Event(),running_digest='test',bundle='bundle')
+            lab.relay.quiet.set()
+            with patch.dict(sys.modules,{'cycle':cyc,'turns':NS(head=lambda:'h')}):
+                sw=importlib.import_module('sweep')
+            with patch.object(sw,'cycle',cyc),patch.object(sw,'STORE',store),patch.object(sw,'ROOT',root),\
+                 patch.object(sw,'AUTO',root/'auto.json'),patch.object(sw,'GUARD',store/'paused'),patch.object(sw,'unreal',lambda:[]):
+                parent=sw.Sweep(lab)
+                # The owner's pause: waits, writes no record, uses no try.
+                (store/'paused').write_text('Paused by owner')
+                parent.next_auto=0
+                self.assertEqual(parent.automatic()[0],'wait')
+                self.assertFalse((root/'auto.json').exists())
+                (store/'paused').unlink()
+                # Lab clear: one start, recorded before and after.
+                parent.next_auto=0
+                action,outcome=parent.automatic()
+                self.assertEqual(action,'start');self.assertTrue(outcome.startswith('started '),outcome)
+                record=json.loads((root/'auto.json').read_text())
+                self.assertEqual(list(record),[build]);self.assertTrue(record[build]['state'].startswith('started '))
+                self.assertEqual(events[-1][0][:3],('lab','Automatic sweep',outcome))
+                # Later calls for the same build never start again.
+                parent.next_auto=0
+                self.assertEqual(parent.automatic()[0],'none')
+                self.assertEqual(sum(1 for a,_ in events if a[1]=='Automatic sweep'),1)
+                # Rate limit: a call within the interval does nothing.
+                parent.next_auto=float('inf')
+                self.assertIsNone(parent.automatic())
+
     def test_sweep(self):
         import importlib,threading,host
         from types import SimpleNamespace as NS

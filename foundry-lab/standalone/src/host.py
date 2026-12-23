@@ -11,6 +11,12 @@ if not PROJECT.is_dir() and (HOME/"projects/Kernel-foundry/kernel-foundry/.git")
 UNIT='foundry-lab.service'
 PORT=30861
 GUARD=STORE/'paused'
+# A controller restart ends only these pause markers: the owner's pause, a stale marker from an older
+# controller, and an Unreal pause whose editor has closed. Integrity and cleanup pauses always hold.
+RESTART_CLEARS=('Paused by owner','Recovered saved state','Unreal detected')
+def restart_clears(marker,engine,pending):
+    """True only when no Unreal process runs and no interrupted job or container cleanup is pending."""
+    return marker in RESTART_CLEARS and not engine and not pending
 ACTORS=('codex','claude','owner')
 ARMS=('reference','candidate','corrected')
 def demand(test,reason):

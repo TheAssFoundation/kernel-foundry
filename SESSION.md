@@ -2,6 +2,65 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-23 · Cycle 1.11.7 installed (refresh), Anvil installed as a command
+
+**Installed and running:** Foundry Lab Cycle **1.11.7** (`foundry-lab status`: installed 1.11.7, running 1.11.7, phase open, promotion HOLD).
+It is the 22 December work (work-state accounting, automatic sweep try, restart ends the owner's pause) that had been staged but never
+deployed, so the dashboard kept showing the old 1.11.6 bundle. The version was raised so the dashboard shows which copy runs.
+
+**Owner rule:** whenever Foundry source changes, refresh the installed service in the same round:
+from `foundry-lab/standalone` run `bash stage-test ~/.local/state/foundry-backup-56hco51h/original`, then `foundry-lab pause`, then
+`python3 -B migrate.py refresh ~/.local/state/foundry-backup-56hco51h`, then check `foundry-lab status` shows the new version. Raise
+`RELEASE` (`src/cycle.py`, `build.py`, `migrate.py`, `qualify-once`, both READMEs) with every change.
+
+**Fixed on the way (tests and installer did not know the restart rule):**
+- `staged.py`: accepts a lab that a restart opened (checks the recorded "Pause ended by restart" event), and cancels the automatic sweep try before the qualification checks.
+- `migrate.py`: after the swap it accepts a healthy controller that is paused or open; before, a refresh of this version could only roll itself back.
+- Checked: quick suite 11 PASS, `stage-test` PASS on the final files, two live refreshes (same ledger head, 38 jobs unchanged). Backups `foundry-backup-2yri_9o4` (1.11.6 bundle) and `foundry-backup-3xr3qr5l`.
+- Not checked: the offline suite after the bump, a live batch or guest on 1.11.7, the dashboard in a browser.
+
+**Anvil** is a separate program, not part of the dashboard: `anvil` (in `/usr/local/bin`), menu entry Anvil, `anvil watch`.
+
+## 2026-12-22 · Anvil 0.1 (new conversion engine, staged in `anvil/`, nothing installed)
+
+**Stage:** built, tested, two live translation runs done. Not integrated with the kernel build. The old Foundry Cycle 1.11.6 was not
+touched and is still paused. Read [the design](anvil/DESIGN.md) and [the evidence page](evidence/anvil/review.html) first.
+
+**Why:** the owner asked for a redesign that cannot be stopped by its own mistakes, works on one whole function at a time, and combines
+the 18 research papers (`foundry-lab/standalone/src/research_methods.py`) into one design. The live journal showed 92 pauses, 24 blocked
+qualifications (all guest-serial flakes) and 7 converted functions in five days.
+
+**What exists**
+- `anvil/bin/corpus lab` builds Linux 7.3.8 with LLVM in RAM and keeps every preprocessed unit and its command (593 units, 81 s).
+- `anvil census` reads every unit with libclang: 35,840 whole functions, tiers T0–T4.
+- Oracle: the original C of one function isolated in a process (plain and sanitized builds), input contract chosen by the C itself.
+- Translate: whole function plus whole context in, whole Rust function out. Providers: claude, codex, ollama, replay.
+- Check: no_std compile, C ABI, visible and hidden inputs, damaged copies, `weak` state.
+- Engine: SQLite item store, retries, breakers, parking, leases, compare-and-swap commits. The only stop is `anvil pause`.
+- `qualify.py`: batch integration with bisection, tested against a simulated kernel only.
+
+**Measured on this machine**
+- 2,112 integer/buffer functions queued: 682 isolated and validated, 1,430 set aside with reasons.
+- Claude Sonnet, 110 calls, 2 min 27 s: 95 verified, 12 weak, 0 stops. 575 validated functions still queued in `out/anvil/state`.
+- Local qwen2.5-coder:7b, 100 calls: 13 verified (5 after automatic repair), 19 refused, 0 stops (`out/anvil/state-ollama`).
+- 24 tests pass; `bash anvil/tests/chaos_live.sh 6` (SIGKILL on the real pipeline) ends identical to a clean run.
+- Verified Rust with evidence: `anvil/results/lab-7.3.8/` (95 functions).
+
+**Not done:** real kernel link and boot (promotion stays on HOLD), structure arguments (T2), kernel state (T3), header functions,
+Kani, IR equivalence, benchmarks. The Codex provider was not run live.
+
+**Next steps**
+1. Owner: `anvil/bin/anvil run --until-idle` continues the 575 queued functions. `max_calls` in `out/anvil/config.json` (now 110 per run) is the allowance guard.
+2. Tier T2 (structure arguments): 8,117 functions in .c files. Largest unlock.
+3. Real integration backend: source surgery by census line range, Rust-enabled Kbuild, vectors replayed in a guest.
+4. Coverage-guided inputs (libFuzzer on the C side) for the `weak` functions.
+
+**Notes for whoever continues**
+- Run Anvil on the desktop, not in the AssCode sandbox: `out/` is Git-ignored and sandbox Bash does not copy it back.
+- Never open the store for writing from a reader. `Store.clear_leases()` is for the engine only (regression test exists).
+- The first prototype run left about 4,257 small entries in the system coredump journal (before the driver disabled core dumps). They expire by themselves.
+- `git status` also shows another session's uncommitted Cycle changes (auto sweep, work state). They are not part of this work.
+
 Start with [Foundry Lab](foundry-lab/README.md) and the [test report](foundry-lab/cycle/test-report.txt). The public tree contains no live queue or private ledger. Read the local controller and verify the local ledger before working on an owner deployment. Respect the saved pause, Unreal guard and resource limits. Leave the host kernel alone.
 
 ## Cycle 1.5 · next owner run
@@ -169,3 +228,13 @@ The two-case TRACTOR pilot matched all 180 public vectors on C, staged and direc
 ## 2026-12-21 · Standalone 1.11.6
 
 Integrated CLI selection evidence and interrupted batch recovery on the 1.11.5 research merge. Isolated quick tests, model checks, interrupted resume, lost acknowledgement and alternating evidence tests passed with simulated clients. Run `bash stage-test` against the original base before refreshing an idle installation. Continue a stopped call only on explicit confirmation. Promotion remains on hold.
+
+## 2026-12-22 · Work-state accounting for "Work exhausted"
+
+**Finding.** The read-only live state reproduces the stop. Active build `bfa017319d3c` (series `1f9c76…`, stage 7) has seven linked replacements. The enumerated conversion frontier is two fixed names (`lcm`, `lcm_not_zero`), both already linked, so `expansion.queue` returns no eligible and no blocked items. Its `exhausted` count means "already linked", not "exhausted". Serial reviews need a finished sweep bound to the same series and selection (see `foundry-lab/standalone/README.md`). The latest sweep `19bba8cd13e4` (522 of 522 verified) is bound to selection `6594d9e98336`, and `25a83eda0115` (229 verified, 3 failed) to `807ed8df68b8`. No sweep is bound to `bfa017…`, so `run_control.reviews()` returns nothing and the loop logs one generic message. Seven such events were logged on 22 Dec 2026. The reference inventory holds 24,565 functions. 7 are credited, and 24,558 are not enumerated as candidates. The enumerated frontier is a fixed two-name tuple, so "research exhausted" is true only of that tuple.
+
+**Change (repo only, not deployed).** `src/work_state.py` is new. `classify()` is pure and sorts the situation into eligible, waiting for review, waiting for evidence, waiting for dependencies, retry limit, infrastructure, owner decision or frontier exhausted, with counts and a next action for each. `sweep_facts()` only reads and caches sweep files. `build()` never raises into the status path. `cycle.py` adds `work` to the status payload. `turns.py` writes the classified state to `questions.json` and the journal. The scheduling branch is unchanged. `assets/index.html` renders scope, progress, evidence, unlocked work, next action, candidates and states in the inspect drawer. The route line names the state. `quick_test.py` gains `test_work` (11 checks, including the live reproduction and corrupt-index handling). `regress.py` adds `work` to the quick suite.
+
+**Verification.** Quick suite 8/8 on the final files (sandbox). Offline suite on the desktop: 25 of 26 pass on the final snapshot. The one failure is `evidence`, and it fails identically on untouched `HEAD` 094dc72. Its fixture needs at least 16 serial records from a finished sweep bound to its synthetic series and selection. None exists, so `reviews()` correctly returns 0 and the `>=16` precondition fails. This is the evidence-starvation pattern in the test's own setup. It is reported, not weakened. Not verified: the new controller running live (the installed service is untouched and still paused), the dashboard in a live browser session, and the physical display. Render evidence uses the real `workHtml` in headless Brave.
+
+**Owner decisions pending.** (1) Authorise one bounded serial sweep of `bfa017…`. (2) Choose a frontier expansion phase for the 24,558 unenumerated functions. (3) Decide whether to deploy the change to the paused installed service. Evidence: `evidence/review.html`.

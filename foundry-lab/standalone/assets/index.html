@@ -177,6 +177,12 @@ dialog{color:inherit;background:#171c20;max-width:min(95vw,850px);border:1px sol
 #modelOptions{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap}
 #modelOptions label{min-width:160px;flex:1}#modelOptions select{width:100%}
 #modelOptions [hidden]{display:none}#launchHelp{overflow-wrap:anywhere}
+table.work{width:100%;border-collapse:collapse;margin:8px 0}
+table.work th{text-align:left;font-weight:600;color:var(--sub);width:24%;padding:7px 12px 7px 0;vertical-align:top;border-top:1px solid var(--line)}
+table.work td{padding:7px 0;border-top:1px solid var(--line);vertical-align:top}
+ul.states{list-style:none;padding:0;margin:10px 0}
+ul.states li{padding:7px 10px;margin:5px 0;border-left:3px solid var(--line);background:var(--panel);border-radius:4px}
+ul.states li.current{border-left-color:var(--mint)}
 </style></head>
 <body>
 <header><div><div class="flex logo"><svg viewBox="0 0 32 34" fill="currentColor"><path d="M1 8 16 0l15 8-15 8zm0 5 13 7v13L1 26zm17 7 13-7v6l-13 7zm0 10 9-5v4l-9 5z"/></svg>Foundry Lab</div><span id="sync" class="small live"><i class="dot"></i>Connecting</span></div></header>
@@ -785,6 +791,25 @@ function describeQualification(q,selected){
    (q.packet?'<p class="small">Diagnostic packet · '+esc(q.packet.receipt)+'</p>':'')+
    (q.receipt?'<p class="small">Receipt · '+esc(q.receipt)+'</p>':'');
 }
+function workHtml(w){
+ if(!w)return '';
+ if(w.state==='unavailable')return '<p class="small">Work state unavailable · '+esc(w.error||w.headline||'')+'</p>';
+ const row=(k,h)=>'<tr><th scope="row">'+esc(k)+'</th><td>'+h+'</td></tr>';
+ const p=w.progress,e=w.evidence,u=w.unlocked,c=w.candidates,inv=w.inventory||{};
+ const slots=p.total?esc(p.completed+' of '+p.total+' slots complete')+' · '+esc(p.note):esc(p.note);
+ return '<h3>'+esc(w.label)+'</h3>'+
+  '<table class="work"><tbody>'+
+  row('Sweep scope',esc(w.scope.what)+(w.scope.selection?' Build '+esc(w.scope.selection.slice(0,12))+'.':''))+
+  row('Progress',slots)+
+  row('Evidence produced',esc(e.produced+' records · '+e.usable+' usable for this build · '+e.unusable+' unusable')+'<br><span class="small">'+esc(e.note)+'</span>')+
+  row('Work unlocked',esc(u.reviews+' reviews now, '+u.conversions+' conversions. A sweep unlocks reviews only, never conversions.'))+
+  row('Next action',esc(w.next.text)+'<br><span class="small">Another sweep '+(w.next.sweep_useful?'adds new serial evidence for this build.':'would repeat evidence already reviewed, so it adds nothing.')+'</span>')+
+  row('Candidates',esc(c.enumerated+' enumerated · '+c.eligible+' eligible · '+c.qualified+' qualified · '+c.awaiting_evidence+' awaiting evidence · '+c.awaiting_dependencies+' awaiting dependencies · '+c.retry_limited.length+' retry-limited'))+
+  '</tbody></table>'+
+  '<ul class="states">'+w.states.map(s=>'<li'+(s.current?' class="current"':'')+'><b>'+esc(s.label)+'</b> · '+esc(s.count)+' · '+esc(s.next)+'</li>').join('')+'</ul>'+
+  (c.rejected.length?'<p class="small">Rejected: '+esc(c.rejected.map(x=>x.target+' · '+x.reason).join(' / '))+'</p>':'')+
+  '<p class="small">Reference functions: '+esc(inv.credited)+' credited of '+esc(inv.total)+'; '+esc(inv.unexplored)+' not enumerated as candidates. '+esc(c.reconsider_note||'')+'</p>';
+}
 el('cycleInspect').onclick=()=>{
  const button=el('seriesReset');
  button.disabled=true;
@@ -793,7 +818,7 @@ el('cycleInspect').onclick=()=>{
  if(!v||v.error){drawer('Build details',esc(v?.error||'Unavailable'));return}
  const q=v.qualification;
  const work=v.candidates;
- const x=(work?'<p>Conversions · '+work.eligible.length+' eligible · '+work.blocked.length+' blocked · '+work.exhausted+' exhausted · '+(work.reviews??'—')+' pending reviews</p><p class="small">'+esc(work.blocked.map(a=>a.target+' · '+a.reason).join(' / '))+'</p>':'')+'<p class="small">Counters cover the current or most recent batch and the selected Linux 7.3.8 build. A dash means no credited evidence at that stage.</p>'+
+ const x=v.work?workHtml(v.work):(work?'<p>Conversions · '+work.eligible.length+' eligible · '+work.blocked.length+' blocked · '+work.exhausted+' exhausted · '+(work.reviews??'—')+' pending reviews</p><p class="small">'+esc(work.blocked.map(a=>a.target+' · '+a.reason).join(' / '))+'</p>':'')+'<p class="small">Counters cover the current or most recent batch and the selected Linux 7.3.8 build. A dash means no credited evidence at that stage.</p>'+
  '<h3>'+esc(v.current?'Native candidate':'Original diagnostic archive')+'</h3><p>'+esc((v.current?v.linked:v.base).join(', '))+'</p>'+
  '<pre>'+esc('Build   '+v.selected+'\nConfig  '+v.config+'\n'+Object.entries(v.images).map(([a,h])=>a.padEnd(11)+h).join('\n'))+'</pre>'+
  '<p class="small">Fixed runs can qualify once at the final verified turn, even unchanged. Selecting 16 defaults to automatic qualification. Continuous mode checks outstanding images every 16 verified turns and at exhaustion. Stops and pauses do not flush a partial window.</p>'+
@@ -995,6 +1020,7 @@ function renderTurns(s){
  }
  const work=r.cycle?.candidates;
  if(work?.reviews!=null)route+=' '+work.eligible.length+' conversions available · '+work.reviews+' reviews left. Reviews do not add conversions.';
+ if(r.cycle?.work?.state&&r.cycle.work.state!=='eligible'&&r.cycle.work.state!=='unavailable')route+=' Work: '+r.cycle.work.label+'.';
  str('turnRoute',route);
 }
 for(const id of turnInputs)el(id).onchange=()=>{

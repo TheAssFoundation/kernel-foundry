@@ -64,6 +64,8 @@ kernel-foundry/
 │   ├── folds.py               Pinned CRC extraction and isolated comparison orchestration
 │   ├── fold_probe.rs          Test-only C calls, polynomial oracle and direct timers
 │   └── archive.py             Offline check of committed evidence
+├── evidence/review.html         Work-state investigation: summary, screenshots, accounting, owner decisions
+├── evidence/work-state/         Render harness, capture script, generator and live read-only snapshot
 ├── evidence/7.3.8/
 │   ├── inventory.json         Whole-tree summary, registry and config hashes
 │   ├── migration.json         Per-method source, ABI, result, link and guest records
@@ -123,6 +125,7 @@ foundry-lab/standalone/
   map_inventory.py — Replay GNU ld addresses and source identities into a candidate reference census
   src/inventory.py — Reference ELF and Kbuild object census, identity binding and conversion credit
   src/run_control.py — Evidence queue, per-function object checks and batch eligibility proofs
+  src/work_state.py — Read-only work-state accounting: primary state, counts, sweep scope, progress, evidence, unlocked work and next action
   README.md — Migration, evidence and rollback procedure
   assets/index.html — Local dashboard with Cycle and bundle versions
   base.json — Pinned overlay inputs
@@ -182,3 +185,39 @@ foundry-lab/research/tractor/
 - `foundry-lab/standalone/control_test.py` — exercise isolated retries and model evidence.
 - `foundry-lab/standalone/dashboard_test.mjs` — capture the dashboard inside a fixture.
 - `foundry-lab/standalone/stage-test` — stage a disposable copy for tests.
+
+### Anvil 0.1 · whole-function conversion engine (22 December 2026)
+
+```
+anvil/
+  DESIGN.md — Why, how, measured results, the 18 papers as one design, answers to the owner's questions
+  __init__.py, __main__.py, cli.py — Package and command line entry (`python3 -m anvil` or `anvil/bin/anvil`)
+  bin/corpus — Build one kernel configuration with LLVM in RAM; keep each preprocessed unit and its command
+  bin/anvil — Run a command in a capped systemd scope with RAM scratch
+  corpus_collect.py — Inside the build scope: preprocess every unit, record flags, config and symbol table
+  census.py — libclang: every function as one whole unit, features, tiers, symbol index
+  context.py — Original source text, preprocessed text and complete dependencies of one function for the translator
+  contract.py — Candidate input contracts from a signature, the Rust C-ABI signature, ABI check
+  vectors.py — Deterministic visible and hidden inputs: boundaries, the function's own constants, structured strings
+  driver.py — Generator of the C test driver shared by the C side and the Rust side
+  oracle.py — Isolate the original C in a process, validate inputs with sanitizers, record expected outputs
+  check.py — Judge a Rust candidate: compile, ABI, behaviour, hidden inputs, damaged copies, extra boundary inputs
+  translate.py — Prompt, forgiving reply parsing, providers (claude, codex, ollama, replay)
+  pipeline.py — Stages and routes that connect oracle, translator and checker to the engine
+  engine.py — Supervisor: fault classes, breakers, backoff, parking, leases; no failed state
+  store.py — SQLite items, events, aggregated fault ledger, content-addressed artifacts
+  proc.py — Every external program: time limit, own process group, tool faults classified
+  qualify.py — Batch integration with bisection and a base-image control (simulated backend only so far)
+  commands.py, report.py — add, run, status, faults, show, report, export, recheck, retry, prio, gc, pause, resume
+  results/lab-7.3.8/ — 95 verified Rust functions, each with its evidence JSON
+  tests/test_engine.py — 15 supervisor abuse cases including kill -9
+  tests/test_qualify.py — 7 bisector cases against a simulated kernel
+  tests/test_pipeline.py — End to end on real kernel functions with recorded answers (needs the lab corpus)
+  tests/replay/ — Recorded right and wrong translations for the end-to-end test
+  tests/chaos_live.sh — SIGKILL the real pipeline repeatedly and compare with an undisturbed run
+evidence/anvil/
+  review.html — Evidence page for Anvil 0.1 (summary first)
+  make_review.py — Regenerates the page from live state
+  tests.txt, chaos.json, report-claude.json, report-ollama.json, faults.txt — Captured outputs shown on the page
+out/anvil/ (ignored) — corpus/, cache/ (kernel tarball), objcache/, state/ (main queue), state-ollama/, config.json
+```

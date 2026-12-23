@@ -3,7 +3,7 @@ import argparse,hashlib,fcntl,json,os,shlex,subprocess,sys,tempfile,time
 from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
-FAST='syntax census cadence probes tampering vectors sweep'.split()
+FAST='syntax census cadence probes tampering vectors sweep work auto auto_flow restart'.split()
 CONTROL='first-run unit batches models fresh-control run-control pause16 lost checkpoint boundary continuous bounds converted integrated rollback history evidence'.split()
 SUITES=dict(quick=FAST,batches=['cadence','batches','run-control','pause16','lost','dashboard'],controller=CONTROL,dashboard=['dashboard'],offline=FAST+['dashboard','unit','boundary','evidence']+[x for x in CONTROL if x not in ('unit','boundary','evidence')],live=['kvm'])
 

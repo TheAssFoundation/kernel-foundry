@@ -51,6 +51,11 @@ class Lab:
                 self.book.event('lab','Blocked',j['detail'],j)
         for q in (STORE/'logs').glob('*.live'):
             if re.fullmatch('[a-f0-9]{24}',q.stem):self.pending.add(q.stem)
+        startup_marker=GUARD.read_text(errors='replace')[:180].strip() if GUARD.exists() else ''
+        if restart_clears(startup_marker,self.engine,self.pending):
+            # Owner decision: a restart ends the pause when nothing is running. Integrity holds stay.
+            GUARD.unlink(missing_ok=True)
+            self.book.event('lab','Pause ended by restart',startup_marker+' · no Unreal process and no interrupted job')
         if GUARD.exists() or self.engine or self.pending:
             marker=GUARD.read_text(errors='replace')[:180].strip() if GUARD.exists() else ''
             if marker=='Recovered saved state':
@@ -225,6 +230,8 @@ class Lab:
     def worker(self):
         while True:
             time.sleep(.3)
+            try:self.sweep.automatic()
+            except Exception as err:self.book.event('lab','Automatic sweep error',str(err)[:160])
             if self.sweep.tick():continue
             import checkpoints
             if self.ledger_ok and not self.book.jobs(True):checkpoints.poll(self.relay)

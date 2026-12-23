@@ -15,6 +15,22 @@ def read(p):
     return json.loads(p.read_text())
 def save(p,v):atomic(p,encode(v))
 
+# One automatic sweep per selected build. The record is written before the start, so a refused or
+# failed start uses the single try. Waiting states never use it, and the owner's pause always wins.
+AUTO=ROOT/'auto.json'
+AUTO_EVERY=30.0
+def auto_decision(*,selected,series,recorded,bound,active,paused,opened,hits,kvm):
+    """Return (action, reason). Only 'start' may consume the try; 'wait' and 'none' never do."""
+    if not selected:return 'none','No selected build'
+    if selected in recorded:return 'none','Automatic try already used for this build'
+    if bound:return 'none','A finished sweep is already bound to this build'
+    if active:return 'none','A sweep is already active'
+    if paused:return 'wait','Lab paused. The automatic sweep waits and uses no try'
+    if not opened:return 'wait','Controller not ready. The automatic sweep waits and uses no try'
+    if hits:return 'wait','Unreal detected. The automatic sweep waits and uses no try'
+    if not kvm:return 'wait','KVM unavailable. The automatic sweep waits and uses no try'
+    return 'start','One automatic sweep for this build'
+
 def object_proof(folder,v):
     # Replay both ELF mappings independently of the current selection.
     functions={}
@@ -209,6 +225,36 @@ class Sweep:
                 else:
                     demand(op in ('pause','cancel'),'Unknown sweep action');self.stop.set();self.update(state='paused' if op=='pause' else 'cancelled',reason='Owner request')
             return self.state
+    def automatic(self):
+        """Start the one automatic sweep for the selected build when the lab is idle. Rate-limited."""
+        import time,work_state
+        now=time.monotonic()
+        if now<getattr(self,'next_auto',0):return None
+        self.next_auto=now+AUTO_EVERY
+        lab=self.lab
+        cur=cycle.read_current()
+        selected=cur['id'] if cur and cur['result']['stage']>=5 else ''
+        series=cycle.series_id()
+        recorded=read(AUTO) if AUTO.exists() else {}
+        latest=work_state.sweep_facts(STORE,selected,series)['latest'] or {}
+        bound=bool(selected and latest.get('selection')==selected and latest.get('series')==series
+                   and latest.get('state') in ('complete','incomplete','failed') and latest.get('total',0)>0
+                   and latest.get('finished')==latest.get('total'))
+        action,reason=auto_decision(selected=selected,series=series,recorded=recorded,bound=bound,active=self.active(),
+                                    paused=GUARD.exists(),opened=lab.ready(),hits=unreal(),kvm=bool(lab.caps.get('kvm')))
+        if action!='start':return action,reason
+        before=self.state.get('id','')
+        recorded[selected]=dict(series=series,at=stamp(),state='attempted',previous=before)
+        save(AUTO,recorded)
+        try:
+            after=self.command('start',dict(previous=before))
+            outcome='started '+after['id'] if after.get('id')!=before else 'not started: '+str(after.get('reason',''))[:120]
+        except Exception as err:
+            outcome='refused: '+str(err)[:160]
+        recorded[selected]['state']=outcome
+        save(AUTO,recorded)
+        lab.book.event('lab','Automatic sweep',outcome,build=selected,series=series)
+        return action,outcome
     def tick(self):
         lab=self.lab
         with lab.lock:

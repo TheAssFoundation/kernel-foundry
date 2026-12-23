@@ -577,6 +577,16 @@ if mode=='dashboard':
     import endurance
     q=cycle.last_qualification();req=dict(build=q['build'],receipt=q['receipt'],ticket=r.ticket(),seconds=604800)
     assert not endurance.eligible(dict(q,tests=3),cycle.read_current())
+    # The worker's automatic sweep try starts one sweep for this build after qualification (sweep.automatic).
+    # Endurance must refuse while a sweep is active, so check the real automatic start, then cancel the
+    # sweep as the owner could, before the endurance gate is tested.
+    import sweep as _sw,time as _t
+    _bid=cycle.read_current()['id'];_end=_t.time()+30
+    while _t.time()<_end and not str(_sw.read(_sw.AUTO).get(_bid,{}).get('state','')).startswith('started'):_t.sleep(.2)
+    assert str(_sw.read(_sw.AUTO).get(_bid,{}).get('state','')).startswith('started'),'Automatic sweep did not start for the qualified build'
+    assert lab.sweep.active(),'Automatic sweep recorded as started but not active'
+    lab.sweep.command('cancel',{'id':lab.sweep.state['id']});assert not lab.sweep.active()
+    print('PASS automatic sweep try started once for the qualified build, then cancelled for the endurance gate')
     with lab.lock,patch.object(host,'resources',lambda:dict(lab.caps,kvm=True)):
         lab.ui('endurance',req);j=lab.book.jobs(True)[0];assert j['kind']=='endurance'
         try:lab.ui('endurance',req)

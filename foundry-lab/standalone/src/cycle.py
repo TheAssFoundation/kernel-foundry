@@ -5,7 +5,7 @@ from host import BASE,STORE,GUARD,atomic,sha,encode,plan,admission,resources,unr
 from turn_packet import need,pack,digest,NOTE_LIMIT,RECEIPT_LIMIT,research_every_turn
 from journal import stamp,compact
 import forge_build as kit
-import run_control,expansion
+import run_control,expansion,work_state
 import handoff,edit_rules,retry_guard,turn_evidence
 from handoff import normalize,questions,repeat,previous_repeat
 
@@ -17,7 +17,7 @@ MATH=('int_pow','int_sqrt','num_digits')
 CRC=('crc16','crc7_be')
 STEPS={0:'native',3:'crc16',4:'crc7_be',5:'finish',6:'finish',7:'finish'}
 FORMAT='foundry-cycle-1'
-RELEASE='1.11.6'
+RELEASE='1.11.7'
 GUIDANCE="""A failed qualification has no boot credit. A qualification_failure refers to a saved job. Repeated references to the same receipt are one observation. A guest capture failure cannot be fixed by editing a Rust helper. Do not re-debate it without new evidence. Continue the next independent implementation step if supported. The owner requests research followed by an implementation in the SAME turn.
 Answer the previous question briefly using actual excerpts. Historical linked equivalence stays open without the exact old image. Prioritize fresh work on the diagnostic branch, independent of the old link investigation. Never spend another turn subdividing an old question. The overlap flag is advisory. Check the actual targets and flag false matches. Treat previous_review and cycle.failure as historical context only. Inspect the current pilot independently before proposing work. Only maintainers can change the pilot recipe, build flags, signatures, exports, BBP or parity candidate.rs. A blocked baseline cannot be fixed by an agent edit. If the staged inputs have changed, compare them against the previous stop before proposing the next recipe.
 Return action, helper and body along with all other required fields. Read cycle.next, current tests and source files prefixed P. Use a source quote from a P file to justify the selected change. Pick a real eligible case (BUILDER, OBJCHECK, IMAGES or another relevant open case). Cite the concrete evidence and explain why the implementation addresses it. Do not claim that a proposed change ran. A separate controller applies and verifies it after your research, inside an isolated build.
@@ -630,8 +630,11 @@ def public(relay):
         result=c['result'] if c else {}
         series=getattr(relay,'series',{})
         candidates=expansion.queue(c,turns.read_rows()) if c and result['stage']>=5 else dict(eligible=[],blocked=[],exhausted=0)
-        if c and result['stage']>=5:candidates['reviews']=len(run_control.queue(c,turns.read_rows()))
-        return dict(candidates=candidates,**run_control.metrics(c),version=FORMAT,release=RELEASE,reset_after=series.get('row',0),
+        work=None
+        if c and result['stage']>=5:
+            pending=run_control.queue(c,turns.read_rows());candidates['reviews']=len(pending)
+            work=work_state.build(c,candidates,pending,STORE,series_id(),work_state.inventory_of(run_control.metrics(c)['configured']))
+        return dict(candidates=candidates,work=work,**run_control.metrics(c),version=FORMAT,release=RELEASE,reset_after=series.get('row',0),
                     prior_recording=series.get('diagnosis',''),research_every_turn=research_every_turn(STORE/'KernelFoundryTesting'),selected=selection(relay.lab),base=relay.original,current=bool(c),row=c['row'] if c else 0,
                     images=(result or relay.lab.coverage)['images'],compiled=result.get('compiled',[]),linked=result.get('linked',[]),
                     config=(result or relay.lab.coverage)['config'],archives=(result or relay.lab.coverage)['archives'],

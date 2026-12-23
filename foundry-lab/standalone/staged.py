@@ -34,8 +34,14 @@ for n in range(2):
             except RuntimeError:time.sleep(.15)
         else:raise RuntimeError('No controller')
         time.sleep(.6);s=invoke('doctor');print('Doctor',s['phase'],s['installed'],s['running'],s['series'],s['entries'],flush=True)
-        assert s['phase']=='paused' and not s['stale'] and not s['queue'] and not s['turn_active']
         import sqlite3
+        if s['phase']=='open':
+            # Restart rule (owner decision, 22 Dec 2026): a restart ends the owner's pause when nothing is pending.
+            with sqlite3.connect('file:'+str(Path.home()/'.local/state/foundry-lab/journal.sqlite')+'?mode=ro',uri=True) as db:
+                assert db.execute("select count(*) from events where json_extract(body,'$.label')='Pause ended by restart'").fetchone()[0]>n,'Open without a recorded restart'
+            print('PASS restart ended the owner pause and recorded it',flush=True)
+            assert invoke('pause')['phase']=='paused';s=invoke('doctor')
+        assert s['phase']=='paused' and not s['stale'] and not s['queue'] and not s['turn_active']
         with sqlite3.connect('file:'+str(Path.home()/'.local/state/foundry-lab/journal.sqlite')+'?mode=ro',uri=True) as db:
             failed=db.execute("select id from jobs where json_extract(data,'$.state')='failed' and json_extract(data,'$.kind')='qualification' and json_extract(data,'$.series')=? order by rowid desc limit 1",(s['series'],)).fetchone()
         if failed:
@@ -63,7 +69,18 @@ previous.update(head=h,batch='0123456789abcdef',phase='held',attempt=tag,count=2
 turns.atomic(turns.STATE,json.dumps(previous));turns.claim(h,tag,'rejected')
 proc=sp.Popen(['/usr/bin/python3','-B','/fixtures.py'],stdout=sp.DEVNULL)
 try:
-    time.sleep(1);assert not any(invoke('doctor')['providers'].values());assert invoke('resume')['ready']
+    time.sleep(1);d=invoke('doctor');assert not any(d['providers'].values())
+    # After the restart rule the lab may already be open here; resume only a paused lab.
+    assert d['ready'] if d['phase']=='open' else invoke('resume')['ready']
+    # The restart rule also lets the automatic sweep try start (sweep.automatic). Cancel it as the owner could,
+    # so the qualification checks below run against an idle lab.
+    end=time.time()+8;auto=False
+    while time.time()<end:
+        q=invoke('requalify')
+        if q.get('state') in ('running','starting','paused'):
+            auto=True;invoke('requalify','cancel','--job',q['id']);break
+        time.sleep(.4)
+    print('Automatic sweep after restart:', 'started and cancelled' if auto else 'not started',flush=True)
     assert owner.dashboard()['relay']['retry'], 'Earlier pass cleared a later failure'
     controls()
     invoke('turn','start','--provider','claude',expect=4)
