@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Anvil forge theme · Cycle 1.11.8</title>
+<style>body{background:#121010;color:#fff;font:16px/1.55 system-ui,sans-serif;max-width:1100px;margin:32px auto;padding:0 20px}h1,h2{letter-spacing:-.5px}img,video{max-width:100%;border:1px solid #3a302a;border-radius:10px;margin:8px 0 20px}code{background:#221c18;padding:2px 6px;border-radius:5px}a{color:#ffb561}.g{display:grid;grid-template-columns:1fr 1fr;gap:16px}td,th{border-bottom:1px solid #3a302a;padding:6px 10px;text-align:left}</style>
+<h1>Anvil forge theme and logo · Foundry Lab Cycle 1.11.8</h1>
+<p><b>Fault:</b> the project is called Anvil, but the dashboard still had the old mint "Foundry Lab" look and cube logo.<br>
+<b>Fix (installed and running):</b> blacksmith theme (soot and iron surfaces, ember accent, spark-yellow attention colour), a new anvil logo in the header, browser tab and app-menu icon, and an anvil, hammer and hot billet in the hero. Version raised to 1.11.8 so the running copy is identifiable.</p>
+<p><b>Tester:</b> <code>~/.local/bin/foundry-lab open</code> (reload the tab if it is already open).</p>
+<h2>Dashboard (test fixture data, real page, rendered by the dashboard test)</h2>
+<img src="overview.png" alt="overview">
+<div class="g"><div><img src="passed.png" alt="passed"></div><div><img src="activity.png" alt="activity"></div><div><img src="held.png" alt="held"></div><div><img src="picker.png" alt="picker"></div></div>
+<h2>Logo at 256, 48 and 24 px</h2><img src="mark.png" alt="logo">
+<h2>Motion (dashboard test run, fixture data)</h2><video src="run.webm" controls muted></video>
+<h2>What was checked</h2>
+<table><tr><th>Check</th><th>Result</th></tr>
+<tr><td>Quick suite</td><td>11 PASS</td></tr>
+<tr><td>Dashboard suite in headless Brave (<code>bash test-control BASE dashboard</code>)</td><td>PASS, 45 frames</td></tr>
+<tr><td>Stage test before install</td><td>PASS</td></tr>
+<tr><td>Live refresh</td><td>installed 1.11.8, running 1.11.8, same ledger head, 38 jobs unchanged; installed assets identical to the repo</td></tr></table>
+<h2>Not verified / simulated</h2>
+<ul><li>All screenshots and the video use the test fixture's data, not your live ledger. A headless capture of the live page timed out (the page polls continuously), so the live page was not captured.</li>
+<li>Not seen on your physical display, HDR or at other zoom levels. Narrow (phone-width) layout not re-checked.</li>
+<li>The app-menu icon may show the old picture until the desktop refreshes its icon cache.</li>
+<li>The glowing logo has a slow flicker animation; it is off when the system asks for reduced motion.</li></ul>
+<h2>Technical</h2>
+<ul><li><code>foundry-lab/standalone/assets/index.html</code>: palette converted (cool greys to warm iron, green accents to ember), forge CSS block appended, header logo, favicon and hero art replaced. Colour conversion script kept as <code>evidence/forge/forge.py</code>.</li>
+<li><code>foundry-lab/standalone/assets/mark.svg</code> is new and <code>build.py</code> installs it.</li>
+<li><code>control_test.py</code>: the automatic-sweep check read its record before the file existed and crashed the dashboard suite; it now treats a missing file as "not yet".</li>
+<li>Menu entries: "Anvil (Foundry Lab)" opens the dashboard; "Anvil Watch" opens the terminal view of the new engine. Both use the anvil icon.</li></ul>

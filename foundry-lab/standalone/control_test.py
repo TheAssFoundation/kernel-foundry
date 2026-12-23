@@ -582,8 +582,12 @@ if mode=='dashboard':
     # sweep as the owner could, before the endurance gate is tested.
     import sweep as _sw,time as _t
     _bid=cycle.read_current()['id'];_end=_t.time()+30
-    while _t.time()<_end and not str(_sw.read(_sw.AUTO).get(_bid,{}).get('state','')).startswith('started'):_t.sleep(.2)
-    assert str(_sw.read(_sw.AUTO).get(_bid,{}).get('state','')).startswith('started'),'Automatic sweep did not start for the qualified build'
+    def _auto():
+        # The record appears only once the worker has made its try; a missing file means not yet.
+        try:return _sw.read(_sw.AUTO)
+        except FileNotFoundError:return {}
+    while _t.time()<_end and not str(_auto().get(_bid,{}).get('state','')).startswith('started'):_t.sleep(.2)
+    assert str(_auto().get(_bid,{}).get('state','')).startswith('started'),'Automatic sweep did not start for the qualified build'
     assert lab.sweep.active(),'Automatic sweep recorded as started but not active'
     lab.sweep.command('cancel',{'id':lab.sweep.state['id']});assert not lab.sweep.active()
     print('PASS automatic sweep try started once for the qualified build, then cancelled for the endurance gate')

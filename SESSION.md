@@ -2,6 +2,10 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-23 · Cycle 1.11.8: Anvil forge theme and logo (installed)
+
+Dashboard rebranded: title "Anvil · Kernel Foundry", ember-on-iron palette, anvil logo (header, tab icon, `assets/mark.svg` menu icon), anvil and hammer hero art. Installed by refresh: `foundry-lab status` shows installed and running 1.11.8; pause restored afterwards. Checks: quick 11 PASS, dashboard suite PASS (45 frames), stage test PASS. Fixed a race in `control_test.py` (automatic-sweep record read before it existed) that made the dashboard suite fail. Evidence `evidence/forge/review.html` (fixture data; live page not captured). Backup `foundry-backup-n39ih7uc`.
+
 ## 2026-12-23 · Cycle 1.11.7 installed (refresh), Anvil installed as a command
 
 **Installed and running:** Foundry Lab Cycle **1.11.7** (`foundry-lab status`: installed 1.11.7, running 1.11.7, phase open, promotion HOLD).

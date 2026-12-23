@@ -221,3 +221,11 @@ evidence/anvil/
   tests.txt, chaos.json, report-claude.json, report-ollama.json, faults.txt — Captured outputs shown on the page
 out/anvil/ (ignored) — corpus/, cache/ (kernel tarball), objcache/, state/ (main queue), state-ollama/, config.json
 ```
+
+### Forge theme (23 December 2026)
+
+```
+foundry-lab/standalone/assets/mark.svg — Anvil logo used as the app-menu icon (installed by build.py)
+evidence/forge/review.html — Evidence page for the Anvil theme, with screenshots and the test video
+evidence/forge/forge.py — One-off script that converted the dashboard palette and inserted the logo and art
+```
