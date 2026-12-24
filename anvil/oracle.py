@@ -38,6 +38,13 @@ LIBC = {'memcpy': 'void*(void*d,const void*s,unsigned long n){return memcpy(d,s,
 # Calls that mean "the kernel would stop here".
 TRAPS = ('panic', '__fortify_panic', '__stack_chk_fail', 'fortify_panic', '__ubsan_handle_out_of_bounds', 'do_exit', '__list_add_valid_or_report')
 ENTRY = '__anvil_entry_'
+# The kernel announces what its inline assembly is about to touch (`kasan_check_read(addr + BIT_WORD(nr), 8)`) for its
+# own sanitizer; in a kernel without KASAN the hook is empty. In the sanitized build it gets a body: a bit number
+# that reaches outside the bitmap is then seen, like any other access outside an object.
+HOOK = re.compile(rb'(\bbool\s+_{0,2}kasan_check_(?:read|write)\s*\(const volatile void \*p, unsigned int size\)\s*)\{\s*return true;\s*\}')
+HOOK_BODY = (rb'\1{ extern void *__asan_region_is_poisoned(void *, unsigned long); '
+             rb'void *at = size ? __asan_region_is_poisoned((void *)p, size) : (void *)0; '
+             rb'if (at) (void)*(const volatile char *)at; return true; }')
 VALID_SHARE, VALID_MIN = 0.5, 150
 
 
@@ -58,13 +65,16 @@ class Units:
         """Object for unit `name`. `entries` are functions that must be callable from outside."""
         row = self.rows[name]
         tail = ''.join(f'\n__typeof__({e}) *const {ENTRY}{e} __attribute__((used)) = {e};' for e in entries)
-        ident = hashlib.sha256(json.dumps([row['i'], variant, flags(row), tail, 3]).encode()).hexdigest()[:32]
+        ident = hashlib.sha256(json.dumps([row['i'], variant, flags(row), tail, 4 if variant == 'san' else 3]).encode()).hexdigest()[:32]
         out = self.cache / f'{ident}.o'
         if out.exists():
             return out
         work = Path(work or os.environ.get('ANVIL_SCRATCH') or '/tmp')
         src = work / f'{ident}.i'
-        src.write_bytes(census.load_i(self.corpus, row['i']) + tail.encode())
+        text = census.load_i(self.corpus, row['i'])
+        if variant == 'san':
+            text = HOOK.sub(HOOK_BODY, text)
+        src.write_bytes(text + tail.encode())
         raw = work / f'{ident}.raw.o'
         try:
             r = run(['clang', *BASE, *VARIANT[variant], *flags(row), '-o', raw, src], timeout=600)

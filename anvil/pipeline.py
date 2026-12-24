@@ -86,7 +86,8 @@ class Pipeline:
             o = oracles.build(rec, self.units, w, self.fn_text(rec), key=item['key'], layouts=lay)
         finally:
             shutil.rmtree(w, ignore_errors=True)
-        o['callable'] = sorted(n for n in rec['calls'] if n != rec['name'] and any(u in o['units'] for u in self.units.symbols.get(n, [])))
+        # What the C calls in other files, also through its inline helpers: the prompt shows only a prototype of those.
+        o['callable'] = sorted(n for n in {*rec['calls'], *(o['live'] or [])} if n != rec['name'] and any(u in o['units'] for u in self.units.symbols.get(n, [])))
         data = dict(item['data'], oracle=self.store.put_json(o), stats=o['stats'], route=0, attempt=1, routes_id=self.routes_id, history=[])
         again = item['data'].get('again')
         if again:      # `anvil rebuild`: the stored translation is judged on the new inputs, no model is asked

@@ -87,7 +87,8 @@ def _rec_param(p, lay, variant, i, same):
     return d
 
 
-INPUTS = 2     # 2: buffers off alignment, lists with entries. Recorded in every contract, so older oracles can be told apart.
+INPUTS = 3     # 2: buffers off alignment, lists with entries. 3: bit numbers outside a bitmap are seen (oracle.HOOK), index-sized
+               # integers. Recorded in every contract, so that older oracles can be told apart.
 
 
 def candidates(rec, layouts=None):

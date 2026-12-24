@@ -270,12 +270,9 @@ def recheck(store, states=('verified', 'weak'), match=None, fresh=None, limit=No
 
 
 def outdated(oracle):
-    """Were these inputs made by a driver that could not yet start a buffer off alignment or put entries on a list?"""
+    """Were these inputs made by an older driver or sanitizer build than today's?"""
     from . import contract as contracts
-    c = oracle['contract']
-    return c.get('inputs', 1) < contracts.INPUTS and any(
-        (p['role'] == 'buf' and p['elem'] < 8) or
-        (p['role'] == 'rec' and any(s['mode'] in ('self', 'peer') and s['path'].rsplit('.', 1)[-1] == 'next' for s in p['ptrs'])) for p in c['params'])
+    return oracle['contract'].get('inputs', 1) < contracts.INPUTS
 
 
 def cmd_recheck(a):

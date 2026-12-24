@@ -13,7 +13,8 @@ import clang.cindex as ci
 from clang.cindex import CursorKind as K
 from . import census
 
-BUDGET = 48_000      # characters of dependency text
+BUDGET = 48_000      # characters of declarations
+HELPERS = 48_000     # characters of helper functions: counted apart, or one huge struct hides what the code calls
 BIG_DECL = 8_000     # a single declaration larger than this is summarised by its first line
 
 
@@ -96,12 +97,14 @@ def gather(corpus, row, rec):
     if target is None:
         raise LookupError('function not found in its unit: ' + rec['key'])
     order, seen, helpers, externs = [], set(), [], []
-    budget = [BUDGET]
+    budget, bodies = [BUDGET], [HELPERS]
+    used, cut = {}, set()       # enum constants the code names, by enum; declarations that did not fit
 
     def add(decl, depth):
         if decl is None or decl.kind == K.TRANSLATION_UNIT:
             return
         if decl.kind == K.ENUM_CONSTANT_DECL:
+            used.setdefault(decl.semantic_parent.extent.start.offset, {})[decl.spelling] = decl.enum_value
             decl = decl.semantic_parent
         if decl.kind in (K.FIELD_DECL, K.PARM_DECL):
             return
@@ -118,8 +121,8 @@ def gather(corpus, row, rec):
                     return
                 seen.add(key)
                 body = _text(src, d)
-                if len(body) <= budget[0] and depth < 6:
-                    budget[0] -= len(body)
+                if len(body) <= bodies[0] and depth < 6:
+                    bodies[0] -= len(body)
                     walk(d, depth + 1)           # what the helper needs comes first
                     order.append((d.extent.start.offset, body)); helpers.append(name)
                     return
@@ -139,6 +142,7 @@ def gather(corpus, row, rec):
             body = _text(src, d)
             if len(body) > BIG_DECL or len(body) > budget[0]:
                 body = body.split('\n')[0][:300] + ' /* ... definition omitted: too large ... */'
+                cut.add(d.extent.start.offset)
             else:
                 if depth < 3:
                     walk(d, depth + 1)
@@ -156,5 +160,7 @@ def gather(corpus, row, rec):
                     add(r, depth)
 
     walk(target, 0)
+    for at in sorted(cut & set(used)):      # the enum is too long to show; the values the code uses are not
+        order.append((at + 1, 'enum { /* the constants used here */ ' + ', '.join(f'{n} = {v}' for n, v in used[at].items()) + ' }'))
     order.sort()
     return dict(pre=_text(src, target), deps='\n\n'.join(_squash(t) for _, t in order), helpers=helpers, externs=externs)

@@ -180,7 +180,7 @@ class PipelineTests(unittest.TestCase):
 
     def test_rebuild_judges_the_stored_rust_on_new_inputs(self):
         """An oracle from before unaligned buffers accepted a wrong memchr_inv. `recheck --rebuild` finds it out without a
-        model call, keeps who wrote a good one, and leaves oracles alone that have nothing to gain."""
+        model call, keeps who wrote a good one, and leaves oracles alone that are up to date."""
         from anvil import commands, contract
         from unittest import mock
         key, plain = 'lib/string.c::memchr_inv', 'lib/math/int_pow.c::int_pow'
@@ -191,11 +191,13 @@ class PipelineTests(unittest.TestCase):
             store = self.run_pipeline([key, plain], routes=[dict(provider='replay', model='sonnet', attempts=1)])
         self.assertEqual(store.item(key)['state'], 'verified', 'the old inputs miss it')
         self.assertEqual(commands.recheck(store, fresh=commands.outdated), 2)
-        self.assertEqual((store.item(key)['state'], store.item(plain)['state']), ('new', 'check'))
+        self.assertEqual((store.item(key)['state'], store.item(plain)['state']), ('new', 'new'))
         self.again(store, routes=[dict(provider='replay', model='fable', attempts=1)])
         self.assertEqual(store.item(key)['state'], 'exhausted')
         r = store.item(plain)['data']['result']
         self.assertEqual((store.item(plain)['state'], r['model']), ('verified', 'sonnet'))
+        commands.recheck(store, fresh=commands.outdated)
+        self.assertEqual(store.item(plain)['state'], 'check', 'up to date: only judged again')
         self.assertFalse([f for f in store.faults() if f['cls'] == 'bug'], store.faults())
 
     def test_a_kernel_function_with_two_underscores_can_be_called(self):
@@ -232,6 +234,31 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(v.passed); self.assertEqual(v['stats']['unstable'], 3)
         gone = dict(o, tune_expected=['7' if e != '~' else e for e in o['tune_expected']], held_expected=['7' if e != '~' else e for e in o['held_expected']])
         self.assertFalse(check.check(gone, pipe.units, pipe.fns[key], src, Path(self.tmp.name) / 'gone')['stats']['strong'], 'nothing left to judge by')
+
+    def test_bits_outside_a_bitmap_do_not_count(self):
+        """`bt` on a one-word mask on the stack: bit 64 and up, or below 0, is whatever the compiler put beside it. Up to
+        0.3.0 that was expected of the Rust as well: the plain answer was refused and one that carried a made-up copy of the
+        C's stack frame was verified. The kernel's own KASAN hook names the word, so the sanitized build now sees it."""
+        key = 'include/linux/mm.h::vma_test_atomic_flag'
+        it = self.run_pipeline([key]).item(key)
+        self.assertEqual((it['state'], it['data']['result']['attempt']), ('verified', 1), it.get('reason'))
+
+    def test_the_prompt_names_functions_reached_through_a_helper(self):
+        """is_x86_event lives in another file and is called by an inline helper. The prompt showed its prototype and said
+        'call no external functions', so every model had to guess what it does."""
+        from anvil import translate
+        asked = []
+
+        class Listening(translate.Replay):
+            def ask(self, prompt, model, meta):
+                asked.append(prompt)
+                return super().ask(prompt, model, meta)
+        key = 'arch/x86/events/intel/../perf_event.h::is_pebs_counter_event_group'
+        it = self.run_pipeline([key], providers={'replay': Listening(Path(__file__).parent / 'replay')}).item(key)
+        self.assertRegex(asked[0], r'You may call these kernel functions[^\n]*: is_x86_event\.')
+        self.assertIn('return is_x86_event(leader) ?', asked[0], 'the helper itself, although struct perf_event fills the allowance')
+        self.assertIn('PERF_X86_EVENT_PEBS_CNTR = 128', asked[0], 'its enum is too long to show, the value is not')
+        self.assertIn(it['state'], ('verified', 'weak'), it.get('reason')); self.assertEqual(len(asked), 1)
 
     def test_recheck_can_be_narrowed(self):
         from anvil import commands

@@ -14,7 +14,7 @@ from . import contract as contracts
 from .engine import Transient, Limited, Infra
 from .proc import run
 
-PROMPT_VERSION = 4
+PROMPT_VERSION = 5
 SYSTEM = 'You translate Linux kernel C functions to Rust. Reply only with the code requested.'
 
 RULES = '''You are translating ONE complete Linux kernel function from C to Rust. The result is compiled and run against the original C on thousands of inputs, including hidden ones, and must match bit for bit.
