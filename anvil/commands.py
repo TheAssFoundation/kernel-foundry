@@ -186,7 +186,7 @@ def cmd_export(a):
     for it in store.select(state='verified') + (store.select(state='weak') if a.weak else []):
         r = it['data']['result']
         path, name = it['key'].split('::')
-        d = dest / path
+        d = dest / path.lstrip('/')      # a function from a system header has an absolute path; it still belongs under dest
         d.mkdir(parents=True, exist_ok=True)
         base = re.sub(r'[^A-Za-z0-9_.@-]', '_', name)
         (d / (base + '.rs')).write_bytes(store.get(r['rust']))

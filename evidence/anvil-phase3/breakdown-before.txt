@@ -1,0 +1,95 @@
+state folder: out/anvil/state   items: 26402
+
+1. items per state
+    11997  verified
+    11784  unsupported
+     2562  weak
+       59  exhausted
+  dashboard "set aside" = unsupported 11784 + exhausted 59 + parked 0 = 11843
+  only the exhausted ones were ever shown to a model; unsupported ones stop at the oracle and cost no call
+
+2a. weak (2562): rejected K of N damaged copies
+      306  1 of 8
+      286  0 of 1
+      279  0 of 8
+      244  2 of 8
+      182  4 of 8
+      178  3 of 8
+      153  2 of 4
+      133  0 of 0
+      116  1 of 2
+       89  2 of 3
+       83  0 of 2
+       77  1 of 3
+       75  2 of 7
+       45  0 of 4
+       38  1 of 5
+       38  0 of 5
+       35  0 of 3
+       34  1 of 4
+       32  2 of 5
+       30  1 of 6
+      109  (in 7 more rows)
+  rejected none at all: 922 (35%)
+
+2b. weak: where the function is defined
+     1740  header (.h)
+      822  own (.c)
+
+2c. weak: files with the most
+      244  include/linux/atomic/atomic-instrumented.h
+       97  include/linux/page-flags.h
+       54  include/linux/spinlock.h
+       54  include/linux/device.h
+       40  include/linux/mm.h
+       39  include/linux/skbuff.h
+       39  include/linux/buffer_head.h
+       34  kernel/events/core.c
+       33  include/linux/pagemap.h
+       32  lib/maple_tree.c
+       32  arch/x86/include/asm/svm.h
+       31  include/linux/pm_runtime.h
+       28  kernel/sched/sched.h
+       25  kernel/sched/fair.c
+       22  include/linux/page_ref.h
+     1758  (in 506 more rows)
+
+2d. weak results that already got the 4,000 extra boundary inputs: 2527 of 2562
+    median lines of Rust: weak 45, verified 13
+
+3. verified (11997): accepted without any damaged copy tried (14 lines or fewer): 7136 (59%)
+
+4a. who wrote the stored results (provider:model as recorded · served_by)
+     8371  claude:sonnet · claude-sonnet-5-6
+     6188  claude:sonnet · claude-sonnet-5-5
+
+4b. route number recorded with them
+    14559  route 0
+
+4c. against out/anvil/config.json (1 route(s): claude sonnet)
+    results whose route number does not exist today: 0   (Anvil 0.2.0 `recheck` parks these as bug:IndexError)
+    results whose route means another model today:   0   (Anvil 0.2.0 `recheck` relabels these to today's model)
+
+5. exhausted (59) by the routes they are stamped with
+       59  d19b7a8b2258
+   at engine start every exhausted item whose stamp differs from today's routes+prompt goes to route 0 again
+   today's stamp is d19b7a8b2258: the next engine start sends 0 of them to route 0 (claude sonnet)
+
+   last failing stage
+       48  last failure: behaviour
+        6  last failure: link
+        3  last failure: held-out
+        2  last failure: reply
+
+unsupported (11784): why
+     7651  needs …
+     2118  no input contract under which the C runs cleanly (best N% of inputs valid)
+     1511  signature: parameter …
+      286  reads or writes kernel state: …
+       84  signature: returns pointer to …
+       42  arch/xN/mm/extable.o does not compile for user space (plain): call to '__bad_mas
+       17  ambiguous …
+       13  sanitized build does not link: kc_current_task
+        5  sanitized build does not link: kc_bcmp
+        5  fs/exec.o does not compile for user space (plain): call to '__compiletime_assert
+       52  (in 31 more rows)

@@ -80,6 +80,25 @@ class Operators(unittest.TestCase):
         loud = copies('    /* a & b | 1 << 0, a + b - 1 */\n    return a; // a ^ b, !a, a += 1')
         self.assertEqual(len(quiet), len(loud))
 
+    def test_a_statement_is_left_out(self):
+        self.assertIn('    g(a, v);\n\n    return b;', copies('    g(a, v);\n    *v = a;\n    return b;'))
+        self.assertIn('\n    *v = a;\n    return b;', copies('    g(a, v);\n    *v = a;\n    return b;'))
+        self.assertIn('    (*v).n = 0;\n\n    return b;', copies('    (*v).n = 0;\n    (*v).m |= a;\n    return b;'))
+
+    def test_a_declaration_or_a_return_is_not_left_out(self):
+        for body in ('    let x = g(a);\n    return x;', '    if a == b { return a; }\n    return b;', '    while a != b {\n        break;\n    }\n    return b;'):
+            want = [l for l in body.split('\n') if l.strip()]
+            for c in copies(body):
+                self.assertEqual(len([l for l in c.split('\n') if l.strip()]), len(want), c)
+
+    def test_assembly_is_damaged_only_in_its_instructions(self):
+        body = '    core::arch::asm!(\n        "lock or qword ptr [{p}], {i}",\n        p = in(reg) v,\n        i = in(reg) a,\n        options(nostack)\n    );\n    return b;'
+        got = copies(body)
+        self.assertIn(body.replace('lock or qword', 'lock and qword'), got)
+        self.assertIn('\n    return b;', got)
+        self.assertFalse([c for c in copies('    say("or a, b");\n    return b;') if '"and' in c], 'an ordinary string is text')
+        self.assertIn(body.replace('lock or qword', 'xaddq x').replace('xaddq x', 'xchgq x'), copies(body.replace('lock or qword', 'xaddq x')))
+
     def test_the_signature_is_never_damaged(self):
         for m in check.mutants_of(SIG + '    return a + b;\n}\n', 200, 0):
             self.assertTrue(m.startswith(SIG), m)

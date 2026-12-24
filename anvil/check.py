@@ -303,6 +303,14 @@ MUTATIONS = [(r'(?<![<>=!+\-*/&|^])<(?![<=])', '<='), (r'<=', '<'), (r'(?<![<>=!
              (LEFT + r'\+(?![+=])', r'\1-'), (LEFT + r'-(?![-=>])', r'\1+'), (r'\+=', '-='), (r'-=', '+='),
              (r'\bfetch_or\b', 'fetch_and'), (r'\bfetch_and\b', 'fetch_or'), (r'\bfetch_xor\b', 'fetch_or'), (r'\bfetch_add\b', 'fetch_sub'), (r'\bfetch_sub\b', 'fetch_add'),
              (TAIL, r'\1!(\2)\3'), (TAIL, r'\1(\2).wrapping_add(1)\3')]
+# A statement that stands on its own line and does something (a call, a store, an assembly block) is left out. The commonest
+# shape of a translated kernel helper is one call passed down through empty wrappers: no operator, so nothing else damages it.
+DROPPED = r'(?m)^[ \t]*+(?!let\b|return\b|break\b|continue\b|const\b|static\b|use\b|type\b|extern\b)(?:[\w:]+!?[ \t]*\([^;{}]*\)|\(?\*?[^;{}\n=<>!]*[^;{}\n=<>!+\-*/&|^%][ \t]*(?:[+\-*/&|^%]|<<|>>)?=[^=;{}][^;{}]*)[ \t]*;[ \t]*$'
+# Assembly is text in a string, which is otherwise left alone. Only instructions with an equally typed opposite are swapped.
+ASM = re.compile(r'\basm!\s*\((?:[^()"]|"(?:[^"\\]|\\.)*"|\((?:[^()"]|"(?:[^"\\]|\\.)*"|\([^()"]*\))*\))*\)')
+ASM_SWAP = {'or': 'and', 'and': 'or', 'xor': 'or', 'add': 'sub', 'sub': 'add', 'inc': 'dec', 'dec': 'inc', 'bts': 'btr', 'btr': 'bts', 'btc': 'bts',
+            'shl': 'shr', 'shr': 'shl', 'xadd': 'xchg', 'neg': 'not', 'not': 'neg'}
+ASM_OP = re.compile(r'(?<![\w%{}\[])(' + '|'.join(ASM_SWAP) + r')([bwlq]?)(?=[ \t]+[\w\[{%$])')
 POOL = 8      # mutation_score looks at up to POOL times as many copies as it wants to count: most may be the same program
 
 
@@ -316,10 +324,20 @@ def mutants_of(src, n, seed, limit=None):
         for m in re.finditer(pat, masked):
             if m.start() > body_start:
                 spots.append((m.start(), m.end(), pat, rep))
+    blocks = list(ASM.finditer(src))
+    for m in re.finditer(DROPPED, masked):
+        if m.start() > body_start and not any(b.start() < m.start() < b.end() for b in blocks):     # an operand line of asm! is no statement
+            spots.append((m.start(), m.end(), None, ''))
+    for block in blocks:
+        for text in re.finditer(r'"(?:[^"\\]|\\.)*"', block.group()):
+            for m in ASM_OP.finditer(text.group()):
+                a = block.start() + text.start() + m.start()
+                if a > body_start:
+                    spots.append((a, a + len(m.group()), ASM_OP.pattern.split('(?=')[0], ASM_SWAP[m.group(1)] + r'\2'))
     rng.shuffle(spots)
     out, seen = [], set()
     for a, b, pat, rep in spots:
-        new = src[:a] + re.sub(pat, rep, src[a:b], count=1) + src[b:]
+        new = src[:a] + (re.sub(pat, rep, src[a:b], count=1) if pat else rep) + src[b:]
         if new != src and new not in seen:
             seen.add(new); out.append(new)
         if len(out) >= (limit or n * 3):

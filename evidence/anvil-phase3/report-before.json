@@ -1,0 +1,64 @@
+{
+ "counts": {
+  "exhausted": 59,
+  "unsupported": 11784,
+  "verified": 11997,
+  "weak": 2562
+ },
+ "verified": 11997,
+ "quality": {
+  "first_attempt": 11832,
+  "needed_repair": 165,
+  "inputs_checked": 39848861,
+  "hidden_inputs_checked": 12762513,
+  "mutants_tried": 16178,
+  "mutants_rejected": 14755,
+  "too_small_to_damage": 7136,
+  "tokens_in": 100194131,
+  "tokens_out": 4332224,
+  "model_calls": 12175,
+  "extra_boundary_inputs": 54188,
+  "pointer_free": 2946,
+  "can_panic": 77,
+  "by_provider": {
+   "claude:sonnet": 11997
+  },
+  "lines": 229373
+ },
+ "weak_why": {
+  "tests rejected only N of N damaged copies": 2562
+ },
+ "unsupported_why": {
+  "needs \u2026": 7651,
+  "no input contract under which the C runs cleanly (best N% of inputs valid)": 2118,
+  "signature: parameter \u2026": 1511,
+  "reads or writes kernel state: \u2026": 286,
+  "signature: returns pointer to \u2026": 84,
+  "arch/xN/mm/extable.o does not compile for user space (plain): call to '__bad_mask' declare": 42,
+  "ambiguous \u2026": 17,
+  "sanitized build does not link: kc_current_task": 13,
+  "fs/exec.o does not compile for user space (plain): call to '__compiletime_assert_N' declar": 5,
+  "sanitized build does not link: kc_bcmp": 5,
+  "mm/rmap.o does not compile for user space (plain): call to '__compiletime_assert_N' declar": 4,
+  "closure spans more than N units (first missing: init_task)": 3,
+  "closure spans more than N units (first missing: dput)": 3,
+  "arch/xN/entry/common.o does not compile for user space (plain): call to '__compiletime_ass": 3,
+  "closure spans more than N units (first missing: put_task_exec_state)": 3
+ },
+ "exhausted_why": {
+  "last failure: behaviour \u00b7 attempts: behaviour, behaviour, behaviour": 35,
+  "last failure: link \u00b7 attempts: link, link, link": 5,
+  "last failure: behaviour \u00b7 attempts: behaviour, held-out, behaviour": 3,
+  "last failure: behaviour \u00b7 attempts: reply, behaviour, behaviour": 2,
+  "last failure: behaviour \u00b7 attempts: behaviour, behaviour, behaviour, behaviour, behaviour,": 2,
+  "last failure: held-out \u00b7 attempts: held-out, held-out, held-out": 2,
+  "last failure: behaviour \u00b7 attempts: held-out, behaviour, behaviour": 2,
+  "last failure: behaviour \u00b7 attempts: reply, reply, behaviour": 2,
+  "last failure: behaviour \u00b7 attempts: held-out, held-out, behaviour": 1,
+  "last failure: reply \u00b7 attempts: reply, link, reply": 1,
+  "last failure: held-out \u00b7 attempts: behaviour, behaviour, held-out": 1,
+  "last failure: reply \u00b7 attempts: compile, compile, reply": 1,
+  "last failure: behaviour \u00b7 attempts: behaviour, behaviour, behaviour, held-out, behaviour, ": 1,
+  "last failure: link \u00b7 attempts: link, link, link, link, link, link, link, link, link": 1
+ }
+}

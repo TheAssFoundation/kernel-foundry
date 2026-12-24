@@ -74,7 +74,11 @@ class PipelineTests(unittest.TestCase):
         """A function taking structures by pointer: layout from the compiler, list pointers set up, every field compared."""
         store = self.run_pipeline(['kernel/signal.c::sigqueue_dequeue_pending', 'lib/list_sort.c::list_sort'])
         a = store.item('kernel/signal.c::sigqueue_dequeue_pending')
-        self.assertEqual(a['state'], 'verified', a.get('reason'))
+        # Every list head the driver makes is empty, so list_splice_init never splices: with that call left out the output
+        # is the same on every input. The translation is right and matches, but these inputs do not prove it: weak.
+        # (0.2.0 called it verified.) It becomes verified when the driver builds lists with entries.
+        self.assertEqual(a['state'], 'weak', a.get('reason'))
+        self.assertEqual(a['data']['stats']['distinct_outputs'], 1)
         o = store.get_json(a['data']['oracle'])
         recs = [p for p in o['contract']['params'] if p['role'] == 'rec']
         self.assertEqual([p['size'] for p in recs], [24, 16]); self.assertTrue(all(s['mode'] != 'null' for p in recs for s in p['ptrs']))
@@ -214,6 +218,20 @@ class PipelineTests(unittest.TestCase):
         self.again(store, sonnet, providers={'replay': Counting()})
         self.again(store, sonnet, providers={'replay': Counting()})
         self.assertEqual(asked[6:], ['sonnet'] * 3)
+
+    def test_export_never_leaves_its_folder(self):
+        from anvil import commands
+        from unittest import mock
+        import argparse
+        store = self.run_pipeline(['lib/math/int_pow.c::int_pow'])
+        d = store.item('lib/math/int_pow.c::int_pow')['data']
+        outside = Path(self.tmp.name) / 'outside.h'
+        store.add(f'{outside}::int_pow', 'new'); store.move(f'{outside}::int_pow', 'verified', data=d)
+        dest = Path(self.tmp.name) / 'export'
+        with mock.patch.object(commands, '_store', lambda: store):
+            commands.cmd_export(argparse.Namespace(dest=str(dest), weak=False))
+        self.assertFalse(outside.exists())
+        self.assertEqual(len(list(dest.rglob('int_pow.rs'))), 2)
 
     def test_retry_can_be_limited(self):
         from anvil import commands
