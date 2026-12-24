@@ -34,6 +34,20 @@ class PipelineTests(unittest.TestCase):
             time.sleep(1)
         return store
 
+    def again(self, store, routes, providers=None):
+        """The same state folder under another config, as after the owner edited config.json."""
+        from anvil.pipeline import Pipeline, load_config
+        from anvil import translate
+        cfg = load_config('/nonexistent')
+        cfg.update(routes=routes, workers=4)
+        eng = Pipeline(OUT, store, cfg, providers=providers or {'replay': translate.Replay(Path(__file__).parent / 'replay')}).engine()
+        for _ in range(8):
+            eng.run(until_idle=True, horizon=5)
+            if all(s in ('verified', 'weak', 'exhausted', 'unsupported') for s in store.counts()):
+                break
+            time.sleep(1)
+        return store
+
     def tearDown(self):
         self.tmp.cleanup()
 
@@ -101,6 +115,65 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(v.passed)
         s = v['stats']
         self.assertEqual((s['mutants'], s['killed'], s['strong']), (8, 0, False), s)
+
+    def test_recheck_keeps_who_wrote_it(self):
+        """A recheck judges the stored Rust again. It must not credit the translation to whichever model the routes name today."""
+        from anvil import commands
+        key = 'lib/math/int_pow.c::int_pow'
+        store = self.run_pipeline([key], routes=[dict(provider='replay', model='sonnet', attempts=3)])
+        before = store.item(key)['data']['result']
+        self.assertEqual((before['provider'], before['model']), ('replay', 'sonnet'))
+        self.assertEqual(commands.recheck(store), 1)
+        self.assertEqual(store.item(key)['state'], 'check')
+        self.again(store, routes=[dict(provider='replay', model='fable', attempts=3)])
+        it = store.item(key); after = it['data']['result']
+        self.assertEqual(it['state'], 'verified')
+        self.assertEqual((after['provider'], after['model'], after['rust']), ('replay', 'sonnet', before['rust']))
+
+    def test_recheck_when_the_route_it_came_from_is_gone(self):
+        """Accepted on the second route; the config now has one. The stored result must be judged, not parked as a bug."""
+        from anvil import commands, translate
+        key = 'lib/math/int_pow.c::int_pow'
+        nothing = tempfile.TemporaryDirectory(); self.addCleanup(nothing.cleanup)
+        good = translate.Replay(Path(__file__).parent / 'replay')
+        store = self.run_pipeline([key], providers={'ollama': translate.Replay(nothing.name), 'replay': good},
+                                  routes=[dict(provider='ollama', model='tiny', attempts=1), dict(provider='replay', model='sonnet', attempts=3)])
+        self.assertEqual(store.item(key)['data']['result']['route'], 1)
+        commands.recheck(store)
+        self.again(store, routes=[dict(provider='replay', model='sonnet', attempts=3)])
+        it = store.item(key)
+        self.assertEqual(it['state'], 'verified', it['reason'])
+        self.assertEqual((it['data']['result']['provider'], it['data']['result']['model']), ('replay', 'sonnet'))
+        self.assertFalse([f for f in store.faults() if f['cls'] == 'bug'], store.faults())
+
+    def test_recheck_of_a_result_that_no_longer_passes(self):
+        """The checker got stricter, or the stored Rust was never right: the item goes back to a translator that exists
+        today, with the reason, and the next answer is credited to that translator."""
+        from anvil import commands, translate
+        key = 'lib/math/int_pow.c::int_pow'
+        nothing = tempfile.TemporaryDirectory(); self.addCleanup(nothing.cleanup)
+        good = translate.Replay(Path(__file__).parent / 'replay')
+        store = self.run_pipeline([key], providers={'ollama': translate.Replay(nothing.name), 'replay': good},
+                                  routes=[dict(provider='ollama', model='tiny', attempts=1), dict(provider='replay', model='sonnet', attempts=3)])
+        it = store.item(key)
+        wrong = store.put(store.get(it['data']['result']['rust']).decode().replace('wrapping_mul(base);\n        }', 'wrapping_add(base);\n        }'))
+        self.assertNotEqual(wrong, it['data']['result']['rust'])
+        store.move(key, 'verified', data=dict(it['data'], result=dict(it['data']['result'], rust=wrong)))
+        commands.recheck(store)
+        self.again(store, routes=[dict(provider='replay', model='fable', attempts=3)])
+        it = store.item(key)
+        self.assertEqual(it['state'], 'verified', it['reason'])
+        self.assertEqual(it['data']['history'][-1]['stage'], 'behaviour', 'the stored Rust was rejected')
+        self.assertEqual((it['data']['result']['provider'], it['data']['result']['model']), ('replay', 'fable'))
+        self.assertFalse([f for f in store.faults() if f['cls'] == 'bug'], store.faults())
+
+    def test_recheck_can_be_narrowed(self):
+        from anvil import commands
+        a, b = 'lib/math/int_pow.c::int_pow', 'include/linux/atomic/atomic-instrumented.h::atomic_long_or'
+        store = self.run_pipeline([a, b])
+        self.assertEqual(commands.recheck(store, states=('weak',)), 0)
+        self.assertEqual(commands.recheck(store, match='atomic_long'), 1)
+        self.assertEqual((store.item(a)['state'], store.item(b)['state']), ('verified', 'check'))
 
     def test_provider_trouble_never_costs_an_item(self):
         from anvil import translate

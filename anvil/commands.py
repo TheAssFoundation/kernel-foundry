@@ -234,19 +234,28 @@ def cmd_retry(a):
     print(json.dumps(dict(requeued=n)))
 
 
-def cmd_recheck(a):
-    """Run the checker again on stored translations (after the checker itself improved). No model is called."""
-    store = _store()
+def recheck(store, states=('verified', 'weak'), match=None):
+    """Queue stored translations for the checker again. Returns how many."""
     n = 0
-    for state in ('verified', 'weak'):
+    for state in states:
         for it in store.select(state=state):
+            if match and not re.search(match, it['key'] + ' ' + it['reason']):
+                continue
             d = it['data']; r = d['result']
             data = {k: d[k] for k in ('oracle', 'stats', 'routes_id') if k in d}
+            # The routes in config.json may have changed since this was accepted: who wrote it travels with it.
             data.update(cand=r['rust'], route=r.get('route', 0), attempt=r.get('attempt', 1), history=d.get('history', []),
-                        tokens=r.get('tokens', [0, 0]), calls=r.get('calls', 0), served_by=r.get('served_by', ''))
+                        tokens=r.get('tokens', [0, 0]), calls=r.get('calls', 0), served_by=r.get('served_by', ''),
+                        written_by=dict(provider=r.get('provider', ''), model=r.get('model', '')))
             store.move(it['key'], 'check', data=data, event='recheck')
             n += 1
-    print(json.dumps(dict(queued_for_check=n)))
+    return n
+
+
+def cmd_recheck(a):
+    """Run the checker again on stored translations (after the checker itself improved). No model is called."""
+    states = [s for s in a.states.split(',') if s in ('verified', 'weak')]
+    print(json.dumps(dict(queued_for_check=recheck(_store(), states, a.match))))
 
 
 def cmd_prio(a):
@@ -408,6 +417,7 @@ def register(sub):
     add('report', cmd_report, 'totals and quality numbers')
     add('export', cmd_export, 'write verified translations as files', (('--dest',), {}), (('--weak',), dict(action='store_true')))
     add('gc', cmd_gc, 'delete unreferenced stored blobs', (('--dry-run',), dict(action='store_true')))
-    add('recheck', cmd_recheck, 'check stored translations again without calling a model')
+    add('recheck', cmd_recheck, 'check stored translations again without calling a model', (('--states',), dict(default='verified,weak')),
+        (('--match',), dict(help='only keys or reasons matching this pattern')))
     add('prio', cmd_prio, 'run matching functions first (higher value first)', (('--match',), dict(required=True)), (('--value',), dict(type=int, default=1000)))
     add('retry', cmd_retry, 'requeue set-aside items', (('--states',), dict(default='parked,unsupported,exhausted')), (('--match',), {}))

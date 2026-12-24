@@ -132,7 +132,8 @@ class Pipeline:
         finally:
             shutil.rmtree(w, ignore_errors=True)
         if v.passed:
-            route = self.cfg['routes'][d['route']]
+            # A rechecked candidate names its writer itself; the route it came from may be gone or mean another model now.
+            route = d.get('written_by') or self.cfg['routes'][d['route']]
             result = dict(rust=d['cand'], provider=route['provider'], model=route.get('model', ''), route=d['route'], attempt=d['attempt'],
                           attempts_total=len(d.get('history', [])) + 1, tokens=d.get('tokens', [0, 0]), calls=d.get('calls', 0),
                           served_by=d.get('served_by', ''), **v['stats'])
@@ -146,8 +147,12 @@ class Pipeline:
 
     def _failed(self, item, d, stage, feedback, cand):
         """One attempt is spent. Decide where the function goes next."""
-        route = self.cfg['routes'][d['route']]
         hist = d.get('history', []) + [dict(route=d['route'], attempt=d['attempt'], stage=stage)]
+        if d.get('written_by') or d['route'] >= len(self.cfg['routes']):
+            # A stored result failed its recheck. The next answer is a new one: it starts on today's first route, with
+            # the reason, and is credited to whoever writes it.
+            d = {k: v for k, v in d.items() if k != 'written_by'} | dict(route=0, attempt=0)
+        route = self.cfg['routes'][d['route']]
         data = dict(d, history=hist, feedback=feedback)
         if cand:
             data['cand'] = cand
