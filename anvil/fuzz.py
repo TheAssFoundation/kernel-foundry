@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: GPL-2.0-only
+"""Inputs that reach code the generated ones never did.
+
+Random values do not make a valid zstd frame or a string that passes three checks in a row. libFuzzer watches which
+branches of the original C an input takes and which constants it is compared with, and works towards the rest. It runs on
+the C alone, starts from the inputs the function already has, and its finds are then answered by the C like any other input
+(`oracle.expected`: plain and sanitized run must agree). Only functions still called weak get here."""
+import hashlib
+from pathlib import Path
+from . import vectors
+from .oracle import link
+from .proc import run
+
+SECONDS, RUNS, SEEDS, KEEP = 12, 400_000, 400, 3000
+
+
+def explore(oracle, cl, work, seconds=SECONDS):
+    """New inputs for this function as byte strings, or [] when it cannot be fuzzed. `cl` is its Closure."""
+    work = Path(work)
+    obj, exe, corpus = work / 'drv_fuzz.o', work / 'drv_fuzz', work / 'corpus'
+    r = run(['clang', '-O1', '-w', '-DFUZZ', '-c', '-o', obj, work / 'drv.c'], timeout=120)       # uninstrumented: the driver's own branches are no goal
+    if not r.ok:
+        return []
+    ok, _, _ = link(cl.units, cl.objects('fuzz'), [obj, work / 'shim.c'], exe, work, 'fuzz')
+    if not ok:
+        return []
+    corpus.mkdir(exist_ok=True)
+    good = [v for v, e in zip(oracle['tune'], oracle['tune_expected']) if e != '~']
+    known = set()
+    seeds = [bytes.fromhex(v) for v in good[::max(1, len(good) // SEEDS)][:SEEDS]]
+    for b in seeds + vectors.shapes(oracle['contract'], seeds, 'fuzz', SEEDS):
+        name = hashlib.sha1(b).hexdigest(); known.add(name)
+        (corpus / name).write_bytes(b)
+    size = max(map(len, seeds), default=8) + 4 + sum(len(p['ptrs']) for p in oracle['contract']['params'] if p['role'] == 'rec')
+    run([exe, f'-max_total_time={seconds}', f'-runs={RUNS}', '-seed=1', f'-max_len={max(size, 8)}', '-len_control=0', '-reduce_inputs=0', '-timeout=0',
+         '-rss_limit_mb=1024', '-use_value_profile=1', '-print_final_stats=0', '-verbosity=0', '-close_fd_mask=3',
+         *(f'-handle_{s}=0' for s in ('segv', 'bus', 'abrt', 'ill', 'fpe')), corpus], timeout=seconds + 30, cwd=work)
+    found = sorted((p for p in corpus.iterdir() if p.name not in known), key=lambda p: p.name)
+    old = set(oracle['tune']) | set(oracle['held'])
+    out = [b for b in (p.read_bytes() for p in found) if b and b.hex() not in old]
+    return out[::max(1, -(-len(out) // KEEP))]

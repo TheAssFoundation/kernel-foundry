@@ -213,5 +213,20 @@ def make(c, fn_text, key, tune=3000, held=1500):
     return sets[0], sets[1]
 
 
+def shapes(c, vs, key, n=3000):
+    """The given inputs again with other pointer shapes: a NULL here, a record that points to itself there, a second object
+    behind the first (driver.py, `mix`). Whether the C copes with a shape is for the C to say."""
+    slots = sum(len(p['ptrs']) for p in c['params'] if p['role'] == 'rec')
+    if not slots or not vs:
+        return []
+    rng, out = random.Random(key + ':shapes'), []
+    for i in range(n):
+        m = bytearray(slots)
+        for k in ([i % slots] if i % 3 else [i % slots, *(rng.randrange(slots) for _ in range(rng.randint(1, 4)))]):      # mostly one change at a time
+            m[k] = rng.choice((1, 1, 2, 3, 3))
+        out.append(vs[rng.randrange(len(vs))] + bytes(m) + b'MIX!')
+    return out
+
+
 def pack(vs):
     return struct.pack('<I', len(vs)) + b''.join(struct.pack('<I', len(v)) + v for v in vs)

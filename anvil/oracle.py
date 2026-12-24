@@ -25,6 +25,7 @@ VARIANT = {
     'plain': ['-O2'],
     'san': ['-O1', '-fno-omit-frame-pointer', '-fsanitize=address,bounds,shift,integer-divide-by-zero,unreachable,null,return,vla-bound,bool',
             '-fno-sanitize-recover=all'],
+    'fuzz': ['-O1', '-fsanitize=fuzzer-no-link'],
     'cov': ['-O1', '-fprofile-instr-generate', '-fcoverage-mapping'],
 }
 RUNTIME = re.compile(r'^kc_(__asan|___asan|__ubsan|__sanitizer|__llvm_prof|__llvm_cov|__sancov|__start_|__stop_|__lsan|__msan)')
@@ -126,6 +127,9 @@ def link(units, objs, extra, out, work, variant, map_file=None):
             *extra, *objs]
     if variant == 'san':
         args += ['-fsanitize=address,undefined']
+    if variant == 'fuzz':
+        # The coverage tables name every function of a unit: they must not keep one alive that nothing calls.
+        args = [a for a in args if a != '-Wl,-z,nostart-stop-gc'] + ['-fsanitize=fuzzer']
     if variant == 'cov':
         args += ['-fprofile-instr-generate']
     if map_file:

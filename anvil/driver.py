@@ -75,6 +75,24 @@ static void show(FILE*o,const uint8_t*p,size_t n){size_t m=n<96?n:96;fputc('"',o
   if(c>=32&&c<127&&c!='"'&&c!='\\')fputc(c,o);else fprintf(o,"\\x%02x",c);}fputc('"',o);if(n>m)fprintf(o,"...(%zu bytes)",n);}
 '''
 
+FUZZ_MAIN = r'''
+/* The same calls under libFuzzer (`-DFUZZ`, see fuzz.py): only to find inputs that reach new code in the C. A crash or a
+   hang is not a finding here, the next input simply follows; what an input is worth is decided afterwards by the
+   ordinary plain and sanitized runs. */
+#include <setjmp.h>
+#include <sys/time.h>
+static sigjmp_buf back;static FILE*nul;static char alt[1<<16];
+static void on_fz(int s){(void)s;siglongjmp(back,1);}
+int LLVMFuzzerInitialize(int*c,char***v){(void)c;(void)v;nul=fopen("/dev/null","w");
+  stack_t ss={.ss_sp=alt,.ss_size=sizeof alt};sigaltstack(&ss,0);
+  struct sigaction sa;memset(&sa,0,sizeof sa);sa.sa_handler=on_fz;sa.sa_flags=SA_ONSTACK;
+  int sigs[]={SIGILL,SIGSEGV,SIGBUS,SIGFPE,SIGABRT,SIGVTALRM,SIGTRAP};for(unsigned k=0;k<sizeof sigs/sizeof*sigs;k++)sigaction(sigs[k],&sa,0);return 0;}
+int LLVMFuzzerTestOneInput(const uint8_t*d,size_t n){
+  struct itimerval t={{0,0},{0,100000}},off={{0,0},{0,0}};
+  if(!sigsetjmp(back,1)){setitimer(ITIMER_VIRTUAL,&t,0);run_one(d,n,nul,0);}
+  setitimer(ITIMER_VIRTUAL,&off,0);return 0;}
+'''
+
 MAIN = r'''
 static int out_fd=-1;
 static void on_sig(int s,siginfo_t*si,void*uc){(void)uc;char m[16];int n=0;
@@ -165,8 +183,13 @@ def generate(c, symbol):
     ints = [i for i, p in enumerate(ps) if p['role'] == 'int']
     bufs = [i for i, p in enumerate(ps) if p['role'] == 'buf']
     recs = [i for i, p in enumerate(ps) if p['role'] == 'rec']
+    slots = [(i, n) for i in recs for n in range(len(ps[i]['ptrs']))]
     if recs:
         L.append('  rg_c=0;')
+        # An input may end in one byte per pointer slot and "MIX!": 1 = NULL here, 2 = back to this record, 3 = the object
+        # has a second one of its kind behind its first pointer. Without that ending every slot is as the contract says.
+        L.append(f'  static const uint8_t none[{max(1, len(slots))}];const uint8_t*mix=none;'
+                 f'if(blen>={len(slots) + 4}&&!memcmp(blob+blen-4,"MIX!",4)){{blen-={len(slots) + 4};mix=blob+blen;}}(void)mix;')
     for i in ints:
         p = ps[i]
         L.append(f'  uint64_t i{i}=take(8);')
@@ -209,7 +232,14 @@ def generate(c, symbol):
     for i in recs:      # pointer fields, once every record exists
         for n, s in enumerate(ps[i]['ptrs']):
             tgt = {'null': '0', 'self': f'b{i}.base+{s.get("at", 0)}', 'peer': f'b{s.get("peer", i)}.base+{s.get("at", 0)}', 'kid': f'k{i}_{n}.base'}[s['mode']]
-            L.append(f'  setp(b{i}.base,{s["off"]},{tgt});')
+            m = slots.index((i, n))
+            L.append(f'  setp(b{i}.base,{s["off"]},mix[{m}]==1?0:mix[{m}]==2?b{i}.base:{tgt});')
+            if s['mode'] == 'kid':
+                k, v = s['kid'], f'k{i}_{n}'
+                at = next(iter([*k.get('nulls', []), *[o for o, _ in k.get('selfs', [])]]), None)
+                L.append(f'  buf_t c{v};int h{v}=0;')
+                if at is not None:
+                    L.append(f'  if(mix[{m}]==3){{h{v}=1;balloc(&c{v},{k["size"]});memcpy(c{v}.base,{v}.base,{k["size"]});reg(c{v}.base,{k["size"]},"{v}\'");setp({v}.base,{at},c{v}.base);}}')
         for n, off in enumerate(ps[i].get('lists', [])):      # a circular list: the head, then its entries in order
             v = f'l{i}_{n}'
             names = ','.join(f'"{v}.{k}"' for k in range(MAX_NODES))
@@ -284,6 +314,12 @@ def generate(c, symbol):
         for off, at in k.get('selfs', []):
             L.append(f'  if(w<3800){{w+=snprintf(line+w,sizeof line-w," {v}@{off}>");w+=where(line+w,sizeof line-w,slot({v}.base,{off}),&po);}}')
         L.append(f'  if(guard_bad(&{v}))w+=snprintf(line+w,sizeof line-w," !wrote-outside:{ps[i]["name"]}.{s["path"]}");')
+        slot = [*k.get('nulls', []), *[o for o, _ in k.get('selfs', [])]][:1]
+        if slot:
+            L.append(f'  if(h{v}){{uint64_t h=1469598103934665603ull;' + ''.join(f'h=fnv2(h,c{v}.base+{a},{n});' for a, n in k['data']) +
+                     f'if(w<3700){{w+=snprintf(line+w,sizeof line-w," {v}\'=%016llx>",(unsigned long long)h);w+=where(line+w,sizeof line-w,slot({v}.base,{slot[0]}),&po);'
+                     f'w+=snprintf(line+w,sizeof line-w,">");w+=where(line+w,sizeof line-w,slot(c{v}.base,{slot[0]}),&po);}}'
+                     f'if(guard_bad(&c{v}))w+=snprintf(line+w,sizeof line-w," !wrote-outside:{ps[i]["name"]}.{s["path"]}");bfree(c{v}.raw);}}')
     for i in recs:
         for n, off in enumerate(ps[i].get('lists', [])):
             v = f'l{i}_{n}'
@@ -319,5 +355,5 @@ def generate(c, symbol):
         for n, off in enumerate(ps[i].get('lists', [])):
             L.append(f'  for(int k=0;k<n{i}_{n};k++)bfree(l{i}_{n}[k].raw);')
     L.append('}')
-    L.append(MAIN)
+    L.append('#ifdef FUZZ' + FUZZ_MAIN + '#else' + MAIN + '#endif')
     return '\n'.join(L)

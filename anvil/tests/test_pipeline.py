@@ -121,7 +121,7 @@ class PipelineTests(unittest.TestCase):
         o = oracles.build(rec, pipe.units, work / 'oracle', pipe.fn_text(rec))
         blind = dict(o, tune_expected=['~'] * len(o['tune']), held_expected=['~'] * len(o['held']))
         src = (Path(__file__).parent / 'replay' / 'int_pow.rs').read_text()
-        with mock.patch.object(check, 'augment', lambda *a, **k: None):     # extra inputs would cure the blindness
+        with mock.patch.object(check, 'augment', lambda *a, **k: None), mock.patch.object(check, 'reach', lambda *a, **k: None):     # extra inputs would cure the blindness
             v = check.check(blind, pipe.units, rec, src, work / 'check')
         self.assertTrue(v.passed)
         s = v['stats']
@@ -269,6 +269,15 @@ class PipelineTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         o = pool.Here(units)('oracle', rec, Path(self.tmp.name) / 'w', key)
         self.assertGreater(o['stats']['tune_valid'], 1500)
+
+    def test_inputs_that_values_alone_never_make(self):
+        """Random data is no zstd frame and no 'skippable frame' magic number: libFuzzer finds both. And a tree root that is
+        never NULL leaves half of __genradix_ptr untested: other pointer shapes reach it. Both were weak up to 0.3.3."""
+        frame, tree = 'lib/zstd/decompress/zstd_decompress.c::ZSTD_isFrame', 'lib/generic-radix-tree.c::__genradix_ptr'
+        store = self.run_pipeline([frame, tree])
+        a, b = store.item(frame), store.item(tree)
+        self.assertEqual((a['state'], b['state']), ('verified', 'verified'), (a['reason'], b['reason']))
+        self.assertGreater(a['data']['result']['fuzzed'], 0); self.assertGreater(b['data']['result']['shaped'], 0)
 
     def test_recheck_can_be_narrowed(self):
         from anvil import commands

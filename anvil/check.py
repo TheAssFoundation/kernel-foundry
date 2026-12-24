@@ -256,28 +256,35 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0):
                     'Re-derive every branch, loop bound, comparison and integer width from the C source; do not special-case test values.',
                     failed=len(hbad), of=hcount)
     killed, tried, alive, same = mutation_score(oracle, units, rec, src, work, mutants, seed, seen)
-    extra = 0
-    if not strong(killed, tried, src):
-        # The tests could not tell the translation from damaged copies of it. Before calling that weak, aim new inputs
-        # at the constants the translation itself uses and ask the C what it does there.
-        more = augment(oracle, units, rec, src, work)
-        if more:
-            vecs, exp = more
-            got = run_driver(exe, work / 'extra.bin', work / 'extra.rs.out', len(vecs), timeout=120)
-            counted2, bad2 = compare(exp, got)
-            extra = counted2
-            if bad2:
-                (work / 'tune.bin').write_bytes((work / 'extra.bin').read_bytes())
-                oracle = dict(oracle, tune_expected=exp)
-                return fail('behaviour', f'{len(bad2)} of {counted2} additional boundary inputs give a different result than the C original.\n'
-                            + explain(oracle, work, bad2, got), failed=len(bad2), of=counted2)
-            for k, m in alive:
-                mexe, verdict, _ = build_candidate(oracle, units, rec, m, work, f'x{k}')
-                if verdict is None and compare(exp, run_driver(mexe, work / 'extra.bin', work / f'x{k}.out', len(vecs), timeout=60))[1]:
-                    killed += 1
+    extra = {}
+    for tier in (augment, reshape, reach):
+        if strong(killed, tried, src) or not (alive or tried == 0):
+            break
+        # The tests could not tell the translation from damaged copies of it. Before calling that weak: new inputs, first
+        # around the constants the translation itself uses, then with other pointer shapes, then wherever libFuzzer finds
+        # unvisited code in the C.
+        more = tier(oracle, units, rec, src, work)
+        if not more:
+            continue
+        vecs, exp = more
+        got = run_driver(exe, work / 'extra.bin', work / 'extra.rs.out', len(vecs), timeout=120)
+        extra[tier.__name__], bad2 = compare(exp, got)
+        if bad2:
+            (work / 'tune.bin').write_bytes((work / 'extra.bin').read_bytes())
+            oracle = dict(oracle, tune_expected=exp)
+            return fail('behaviour', f'{len(bad2)} of {extra[tier.__name__]} additional inputs give a different result than the C original.\n'
+                        + explain(oracle, work, bad2, got), failed=len(bad2), of=extra[tier.__name__])
+        left = []
+        for k, m in alive:
+            mexe, verdict, _ = build_candidate(oracle, units, rec, m, work, f'x{k}')
+            if verdict is None and compare(exp, run_driver(mexe, work / 'extra.bin', work / f'x{k}.out', len(vecs), timeout=60))[1]:
+                killed += 1
+            else:
+                left.append((k, m))
+        alive = left
     # If the C took back more than half of its answers, what is left is no evidence, however well it matches.
     settled = unstable <= counted + hcount
-    stats = dict(tune=counted, held=hcount, extra=extra, mutants=tried, killed=killed, strong=settled and strong(killed, tried, src),
+    stats = dict(tune=counted, held=hcount, extra=extra.get('augment', 0), shaped=extra.get('reshape', 0), fuzzed=extra.get('reach', 0), mutants=tried, killed=killed, strong=settled and strong(killed, tried, src),
                  equivalent=same['translation'], duplicate=same['copy'], unstable=unstable,
                  raw_pointer_uses=len(re.findall(r'\*\s*(?:const|mut)\b', src)), lines=src.count('\n') + 1, **facts)
     return Verdict(verdict='pass', stage='done', feedback='', stats=stats)
@@ -296,20 +303,41 @@ def strong(killed, tried, src):
 
 def augment(oracle, units, rec, src, work):
     """Extra inputs built around the candidate's own constants, with the C's answers. None if the C cannot be consulted."""
-    from .oracle import Closure, expected, SAN_ENV
     from . import vectors as vec
-    c = oracle['contract']
-    vs, _ = vec.make(c, src, rec['key'] + ':extra', tune=4000, held=0)
+    vs, _ = vec.make(oracle['contract'], src, rec['key'] + ':extra', tune=4000, held=0)
     seen = set(oracle['tune']) | set(oracle['held'])
-    vs = [v for v in vs if v.hex() not in seen]
-    if not vs:
-        return None
+    return _answered([v for v in vs if v.hex() not in seen], _closure(oracle, units, rec, work), work)
+
+
+def reshape(oracle, units, rec, src, work):
+    """Inputs the C accepts, with a pointer or two changed to NULL, to the record itself or to a chain of two."""
+    good = [bytes.fromhex(v) for v, e in zip(oracle['tune'], oracle['tune_expected']) if e != '~']
+    return _answered(vectors.shapes(oracle['contract'], good, rec['key']), _closure(oracle, units, rec, work), work)
+
+
+def reach(oracle, units, rec, src, work):
+    """Extra inputs that take the C into code none of the others reached, with its answers."""
+    from . import fuzz
+    cl = _closure(oracle, units, rec, work)
+    return _answered(fuzz.explore(oracle, cl, work), cl, work)
+
+
+def _closure(oracle, units, rec, work):
+    from .oracle import Closure
     cl = Closure(units, rec, work)
     cl.names, cl.shims, cl.traps = list(oracle['units']), list(oracle['shims']), list(oracle['traps'])
-    ok, undef, err = link(units, cl.objects('san'), ['-DSAN', work / 'drv.c', work / 'shim.c'], work / 'drv_san', work, 'san')
+    return cl
+
+
+def _answered(vs, cl, work):
+    """(inputs, what the C says to each); leaves them in extra.bin."""
+    from .oracle import expected, SAN_ENV
+    if not vs:
+        return None
+    ok, undef, err = link(cl.units, cl.objects('san'), ['-DSAN', work / 'drv.c', work / 'shim.c'], work / 'drv_san', work, 'san')
     if not ok:
         return None
-    (work / 'extra.bin').write_bytes(vec.pack(vs))
+    (work / 'extra.bin').write_bytes(vectors.pack(vs))
     plain = run_driver(work / 'drv_c', work / 'extra.bin', work / 'extra.c.out', len(vs))
     san = run_driver(work / 'drv_san', work / 'extra.bin', work / 'extra.san.out', len(vs), env=SAN_ENV)
     return vs, expected(plain, san)
