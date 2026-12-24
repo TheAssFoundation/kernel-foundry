@@ -87,7 +87,7 @@ def _squash(t):
 
 
 def gather(corpus, row, rec):
-    """Return dict(pre, deps, helpers, externs) for the function described by rec."""
+    """Return dict(pre, deps, helpers, externs, fields) for the function described by rec."""
     src, tu = _parse(corpus, row)
     target = None
     for cur in tu.cursor.get_children():
@@ -98,6 +98,7 @@ def gather(corpus, row, rec):
         raise LookupError('function not found in its unit: ' + rec['key'])
     order, seen, helpers, externs = [], set(), [], []
     budget, bodies = [BUDGET], [HELPERS]
+    fields = {}                 # 'struct x' -> {member: (byte, bit or None)}: every member the code names, laid out by the compiler
     used, cut = {}, set()       # enum constants the code names, by enum; declarations that did not fit
 
     def add(decl, depth):
@@ -149,8 +150,22 @@ def gather(corpus, row, rec):
             budget[0] -= len(body)
             order.append((d.extent.start.offset, body.rstrip().rstrip(';') + ';'))
 
+    def place(expr):
+        base = next(iter(expr.get_children()), None)
+        t = base.type.get_canonical() if base is not None else None
+        if t is not None and t.kind == ci.TypeKind.POINTER:
+            t = t.get_pointee().get_canonical()
+        if t is None or t.kind != ci.TypeKind.RECORD or not expr.spelling:
+            return
+        bits = t.get_offset(expr.spelling)
+        if bits >= 0:
+            name = re.sub(r'^(const |volatile )+', '', t.spelling)
+            fields.setdefault(re.sub(r' at /k/[^)]*', '', name), {})[expr.spelling] = (bits // 8, bits % 8 or None)
+
     def walk(cur, depth):
         for c in cur.walk_preorder():
+            if c.kind == K.MEMBER_REF_EXPR:
+                place(c)
             if c.kind in (K.DECL_REF_EXPR, K.TYPE_REF, K.CALL_EXPR, K.MEMBER_REF_EXPR):
                 try:
                     r = c.referenced
@@ -163,4 +178,4 @@ def gather(corpus, row, rec):
     for at in sorted(cut & set(used)):      # the enum is too long to show; the values the code uses are not
         order.append((at + 1, 'enum { /* the constants used here */ ' + ', '.join(f'{n} = {v}' for n, v in used[at].items()) + ' }'))
     order.sort()
-    return dict(pre=_text(src, target), deps='\n\n'.join(_squash(t) for _, t in order), helpers=helpers, externs=externs)
+    return dict(pre=_text(src, target), deps='\n\n'.join(_squash(t) for _, t in order), helpers=helpers, externs=externs, fields=fields)

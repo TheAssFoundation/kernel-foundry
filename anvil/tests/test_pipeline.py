@@ -279,6 +279,22 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual((a['state'], b['state']), ('verified', 'verified'), (a['reason'], b['reason']))
         self.assertGreater(a['data']['result']['fuzzed'], 0); self.assertGreater(b['data']['result']['shaped'], 0)
 
+    def test_a_translation_that_searches_for_a_field_is_refused(self):
+        """struct net is too large to show and its field list was cut, so the model never saw where ipv4.rt_genid sits. Its
+        answer looks for an empty list in the record and counts back 36 bytes. 0.4.0 called that verified. The prompt now
+        gives the compiler's offset of every field the code names, and every function has to pass other pointer shapes."""
+        from anvil import translate
+        asked = []
+
+        class Listening(translate.Replay):
+            def ask(self, prompt, model, meta):
+                asked.append(prompt)
+                return super().ask(prompt, model, meta)
+        key = 'include/net/net_namespace.h::rt_genid_ipv4'
+        it = self.run_pipeline([key], providers={'replay': Listening(Path(__file__).parent / 'replay')}).item(key)
+        self.assertEqual(it['state'], 'exhausted'); self.assertEqual({h['stage'] for h in it['data']['history']}, {'behaviour'})
+        self.assertIn('`struct netns_ipv4`: `rt_genid` 572', asked[0]); self.assertIn('`struct net`: `ipv4` 640', asked[0])
+
     def test_recheck_can_be_narrowed(self):
         from anvil import commands
         a, b = 'lib/math/int_pow.c::int_pow', 'include/linux/atomic/atomic-instrumented.h::atomic_long_or'

@@ -14,7 +14,7 @@ from . import contract as contracts
 from .engine import Transient, Limited, Infra
 from .proc import run
 
-PROMPT_VERSION = 5
+PROMPT_VERSION = 6
 SYSTEM = 'You translate Linux kernel C functions to Rust. Reply only with the code requested.'
 
 RULES = '''You are translating ONE complete Linux kernel function from C to Rust. The result is compiled and run against the original C on thousands of inputs, including hidden ones, and must match bit for bit.
@@ -50,6 +50,8 @@ def pointer_notes(c):
             notes.append(f"- `{p['name']}`: pointer to one {'read-only ' if p['const'] else ''}value of {p['elem'] * 8} bits")
     if c['ret']['kind'] == 'ptr':
         notes.append('- the returned pointer is NULL or points into one of the argument buffers or records; cast it to `*mut u8`')
+    if any(p['role'] == 'rec' and p['ptrs'] for p in c['params']):
+        notes.append('- some inputs also have NULL in one of these pointer fields, or an object that leads to a second one of its kind: keep every NULL check and loop the C has')
     return ('Pointer arguments:\n' + '\n'.join(notes)) if notes else ''
 
 
@@ -104,6 +106,9 @@ def build_prompt(rec, oracle, ctx, original, previous=None, feedback=None):
     if ctx['deps']:
         label = 'Declarations it depends on' + (' (static helpers to translate: ' + ', '.join(ctx['helpers']) + ')' if ctx['helpers'] else '')
         parts.append(f'## {label}\n```c\n{ctx["deps"]}\n```')
+    if ctx.get('fields'):
+        parts.append('## Where the fields used here sit (byte offsets inside their own struct, from the compiler; do not guess or search for others)\n' + '\n'.join(
+            f'- `{t}`: ' + ', '.join(f'`{n}` {a}' + (f' (bit {b})' if b else '') for n, (a, b) in m.items()) for t, m in sorted(ctx['fields'].items())))
     if previous:
         parts.append('## Your previous translation\n```rust\n' + previous.strip() + '\n```')
         parts.append('## Why it was rejected\n' + (feedback or 'It did not match the C original.') +

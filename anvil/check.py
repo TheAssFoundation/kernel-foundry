@@ -255,15 +255,30 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0):
         return fail('held-out', f'The translation matches the visible tests but differs from the C original on {len(hbad)} of {hcount} hidden inputs. '
                     'Re-derive every branch, loop bound, comparison and integer width from the C source; do not special-case test values.',
                     failed=len(hbad), of=hcount)
+    # The same inputs in other pointer shapes. Every function has to pass these, not only one whose tests look weak: a
+    # translation that did not know a field's offset found it by searching the record for a list that points to itself.
+    shaped = reshape(oracle, units, rec, src, work)
+    if shaped:
+        (work / 'shapes.bin').write_bytes((work / 'extra.bin').read_bytes())
+        got = run_driver(exe, work / 'shapes.bin', work / 'shapes.rs.out', len(shaped[0]), timeout=120)
+        scount, sbad = compare(shaped[1], got)
+        if sbad:
+            (work / 'tune.bin').write_bytes((work / 'shapes.bin').read_bytes())
+            return fail('behaviour', f'{len(sbad)} of {scount} inputs with a NULL, a self-reference or a second object behind a pointer give a different result than the C original.\n'
+                        + explain(dict(oracle, tune_expected=shaped[1]), work, sbad, got), failed=len(sbad), of=scount)
     killed, tried, alive, same = mutation_score(oracle, units, rec, src, work, mutants, seed, seen)
     extra = {}
-    for tier in (augment, reshape, reach):
+    for tier in (augment, reshape, reach) if shaped else (augment, reach):
         if strong(killed, tried, src) or not (alive or tried == 0):
             break
         # The tests could not tell the translation from damaged copies of it. Before calling that weak: new inputs, first
         # around the constants the translation itself uses, then with other pointer shapes, then wherever libFuzzer finds
         # unvisited code in the C.
-        more = tier(oracle, units, rec, src, work)
+        if tier is reshape:
+            more = shaped
+            (work / 'extra.bin').write_bytes((work / 'shapes.bin').read_bytes())
+        else:
+            more = tier(oracle, units, rec, src, work)
         if not more:
             continue
         vecs, exp = more
@@ -284,7 +299,7 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0):
         alive = left
     # If the C took back more than half of its answers, what is left is no evidence, however well it matches.
     settled = unstable <= counted + hcount
-    stats = dict(tune=counted, held=hcount, extra=extra.get('augment', 0), shaped=extra.get('reshape', 0), fuzzed=extra.get('reach', 0), mutants=tried, killed=killed, strong=settled and strong(killed, tried, src),
+    stats = dict(tune=counted, held=hcount, extra=extra.get('augment', 0), shaped=scount if shaped else 0, fuzzed=extra.get('reach', 0), mutants=tried, killed=killed, strong=settled and strong(killed, tried, src),
                  equivalent=same['translation'], duplicate=same['copy'], unstable=unstable,
                  raw_pointer_uses=len(re.findall(r'\*\s*(?:const|mut)\b', src)), lines=src.count('\n') + 1, **facts)
     return Verdict(verdict='pass', stage='done', feedback='', stats=stats)
