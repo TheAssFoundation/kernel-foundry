@@ -175,6 +175,55 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(commands.recheck(store, match='atomic_long'), 1)
         self.assertEqual((store.item(a)['state'], store.item(b)['state']), ('verified', 'check'))
 
+    def test_out_of_attempts_costs_one_round_per_route_list(self):
+        """Running out of attempts is final until the routes or the prompt change, however the item got there: queued
+        before the owner edited the routes, or sent back with `anvil retry`."""
+        from anvil import commands, translate
+        from anvil.engine import PARKED
+        from anvil.pipeline import Pipeline, load_config
+        from anvil.store import Store
+        real = translate.Replay(Path(__file__).parent / 'replay')
+        asked = []
+
+        class Counting:
+            def ask(self, prompt, model, meta):
+                asked.append(model)
+                return real.ask(prompt, model, meta)
+        key = 'lib/string.c::strcmp'                      # its recorded answer is always wrong
+        sonnet, fable = [dict(provider='replay', model='sonnet', attempts=3)], [dict(provider='replay', model='fable', attempts=3)]
+        self.tmp = tempfile.TemporaryDirectory(); os.environ['ANVIL_SCRATCH'] = self.tmp.name
+        store = Store(Path(self.tmp.name) / 'state'); store.add(key, 'new')
+        cfg = load_config('/nonexistent'); cfg.update(routes=sonnet, workers=2)
+        eng = Pipeline(OUT, store, cfg, providers={'replay': Counting()}).engine()
+        eng.stages = {k: v for k, v in eng.stages.items() if k in ('new', PARKED)}       # `anvil run --only new`: it waits for a translator
+        eng.run(until_idle=True, horizon=5)
+        self.assertEqual((store.item(key)['state'], asked), ('translate:replay', []))
+        # the owner edits the routes while it waits
+        self.again(store, fable, providers={'replay': Counting()})
+        self.assertEqual((store.item(key)['state'], asked), ('exhausted', ['fable'] * 3))
+        self.again(store, fable, providers={'replay': Counting()})
+        self.assertEqual(asked, ['fable'] * 3, 'the same routes are not a new chance')
+        # the owner sends it back by hand
+        cfg = load_config('/nonexistent'); cfg.update(routes=fable)
+        self.assertEqual(commands.retry(store, cfg, ['exhausted']), 1)
+        self.again(store, fable, providers={'replay': Counting()})
+        self.assertEqual((store.item(key)['state'], len(asked)), ('exhausted', 6))
+        self.again(store, fable, providers={'replay': Counting()})
+        self.assertEqual(len(asked), 6, 'one retry is one round')
+        # new routes are a new chance, once
+        self.again(store, sonnet, providers={'replay': Counting()})
+        self.again(store, sonnet, providers={'replay': Counting()})
+        self.assertEqual(asked[6:], ['sonnet'] * 3)
+
+    def test_retry_can_be_limited(self):
+        from anvil import commands
+        from anvil.pipeline import load_config
+        store = self.run_pipeline(['lib/string.c::strcmp', 'lib/math/gcd.c::gcd', 'lib/string.c::no_such_function'])
+        self.assertEqual(store.counts(), {'exhausted': 1, 'unsupported': 2})
+        cfg = load_config('/nonexistent'); cfg.update(routes=[dict(provider='replay', model='', attempts=3)])
+        self.assertEqual(commands.retry(store, cfg, ['unsupported', 'exhausted'], limit=1), 1)
+        self.assertEqual(store.counts(), {'exhausted': 1, 'unsupported': 1, 'new': 1})
+
     def test_provider_trouble_never_costs_an_item(self):
         from anvil import translate
         from anvil.engine import Limited, Transient, Infra

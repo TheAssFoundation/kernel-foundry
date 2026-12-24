@@ -213,25 +213,29 @@ def cmd_gc(a):
     print(json.dumps(dict(removed=removed, freed_bytes=freed, kept=len(live), dry_run=a.dry_run)))
 
 
-def cmd_retry(a):
-    """Give set-aside items another go now (after a fix, a new model or a new capability)."""
-    store = _store()
+def retry(store, cfg, states, match=None, limit=None):
+    """Send set-aside items back to work. Returns how many. `limit` stops after that many (in key order)."""
     n = 0
-    for state in a.states.split(','):
+    for state in states:
         for it in store.select(state=state):
+            if limit is not None and n >= limit:
+                return n
             d = it['data']
-            if a.match and not re.search(a.match, it['key'] + ' ' + it['reason']):
+            if match and not re.search(match, it['key'] + ' ' + it['reason']):
                 continue
             back = 'new' if not d.get('oracle') else d.get('resume') or 'new'
             if state == 'exhausted':
                 d = {k: d[k] for k in ('oracle', 'stats') if k in d} | dict(route=0, attempt=1, history=d.get('history', []))
-                back = None
-            if back is None:
-                from .pipeline import load_config
-                back = 'translate:' + load_config(_out())['routes'][0]['provider']
+                back = 'translate:' + cfg['routes'][0]['provider']
             store.move(it['key'], back, data=d, event='retry by owner')
             n += 1
-    print(json.dumps(dict(requeued=n)))
+    return n
+
+
+def cmd_retry(a):
+    """Give set-aside items another go now (after a fix, a new model or a new capability)."""
+    from .pipeline import load_config
+    print(json.dumps(dict(requeued=retry(_store(), load_config(_out()), a.states.split(','), a.match, a.limit))))
 
 
 def recheck(store, states=('verified', 'weak'), match=None):
@@ -420,4 +424,5 @@ def register(sub):
     add('recheck', cmd_recheck, 'check stored translations again without calling a model', (('--states',), dict(default='verified,weak')),
         (('--match',), dict(help='only keys or reasons matching this pattern')))
     add('prio', cmd_prio, 'run matching functions first (higher value first)', (('--match',), dict(required=True)), (('--value',), dict(type=int, default=1000)))
-    add('retry', cmd_retry, 'requeue set-aside items', (('--states',), dict(default='parked,unsupported,exhausted')), (('--match',), {}))
+    add('retry', cmd_retry, 'requeue set-aside items', (('--states',), dict(default='parked,unsupported,exhausted')), (('--match',), {}),
+        (('--limit',), dict(type=int, help='at most this many, in key order: a trial before the whole pile')))

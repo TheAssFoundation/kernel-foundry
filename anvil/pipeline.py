@@ -165,6 +165,9 @@ class Pipeline:
             data.pop('feedback', None); data.pop('cand', None)
             return Step(self.route_state(d['route'] + 1), data=data)
         stages = [h['stage'] for h in hist]
+        # These are the routes it ran out on, whichever were configured when it was queued or sent back: only other
+        # routes or another prompt are a new chance (_requeue_exhausted).
+        data['routes_id'] = self.routes_id
         return Step('exhausted', data=data, reason='last failure: ' + stage + ' · attempts: ' + ', '.join(stages), event='exhausted')
 
     # ---- assembly --------------------------------------------------------
