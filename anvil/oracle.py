@@ -273,8 +273,9 @@ def build(rec, units, work, fn_text, key=None, layouts=None):
         tune, held = vectors.make(c, fn_text, key + ':' + c['variant'])
         # A quick look before the full run: a function that mostly hangs, traps or faults under this contract is not worth minutes.
         probe = work / 'probe.bin'
-        probe.write_bytes(vectors.pack(tune[:48]))
-        first = run_driver(work / 'drv_san', probe, work / 'probe.out', min(48, len(tune)), timeout=25, env=SAN_ENV)
+        look = tune[::max(1, len(tune) // 48)][:48]      # from the whole range: the first ones are all tiny or all extreme
+        probe.write_bytes(vectors.pack(look))
+        first = run_driver(work / 'drv_san', probe, work / 'probe.out', len(look), timeout=25, env=SAN_ENV)
         if sum(l.startswith('!') and l != '!bug' for l in first) > 0.6 * len(first):
             cand = dict(contract=c, share=0.0, valid=0, res=None)
             best = best or cand

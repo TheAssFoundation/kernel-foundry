@@ -42,14 +42,14 @@ def clean(src):
     return src.strip() + '\n'
 
 
-def compile_rust(src, work, name='cand'):
+def compile_rust(src, work, name='cand', timeout=180):
     work = Path(work)
     rs = work / f'{name}.rs'
     rs.write_text(PRELUDE + clean(src))
     lib = work / f'lib{name}.a'
     # Panic messages name the source file. Give every compilation the same name, so that the same text always becomes
     # the same object code wherever it lies (object_id compares byte for byte).
-    r = run([*RUSTC, f'--remap-path-prefix={rs}=candidate.rs', '-o', lib, rs], timeout=180, cwd=work)
+    r = run([*RUSTC, f'--remap-path-prefix={rs}=candidate.rs', '-o', lib, rs], timeout=timeout, cwd=work)
     if r.timed_out:
         raise Transient('rustc timed out')
     if not r.ok:
@@ -150,7 +150,13 @@ def build_candidate(oracle, units, rec, src, work, name='cand', seen=None, role=
     'same-code', with the earlier role as feedback. A new fingerprint is recorded under `role`."""
     work = Path(work)
     c = oracle['contract']
-    lib, err = compile_rust(src, work, name)
+    try:
+        lib, err = compile_rust(src, work, name, **({} if role == 'translation' else dict(timeout=45)))
+    except Transient:
+        if role == 'translation':
+            raise
+        # The damage hit something evaluated at compile time (a table built by a loop that now never ends).
+        return None, fail('compile', 'the copy does not finish compiling'), {}
     if lib is None:
         return None, fail('compile', 'rustc rejected the translation:\n' + err[-3500:]), {}
     if seen is not None:

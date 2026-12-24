@@ -260,6 +260,16 @@ class PipelineTests(unittest.TestCase):
         self.assertIn('PERF_X86_EVENT_PEBS_CNTR = 128', asked[0], 'its enum is too long to show, the value is not')
         self.assertIn(it['state'], ('verified', 'weak'), it.get('reason')); self.assertEqual(len(asked), 1)
 
+    def test_a_function_that_refuses_only_tiny_inputs_is_supported(self):
+        """kmalloc_size_roundup needs a live cache for sizes up to 8 KiB and computes the rest. The quick look used the
+        first 48 inputs, which are all tiny, and gave up on it."""
+        from anvil import pool, census, oracle
+        units = oracle.Units(OUT / 'corpus/lab', OUT / 'objcache'); key = 'mm/slab_common.c::kmalloc_size_roundup'
+        rec = next(f for f in census.load(OUT / 'corpus/lab') if f['key'] == key)
+        self.tmp = tempfile.TemporaryDirectory()
+        o = pool.Here(units)('oracle', rec, Path(self.tmp.name) / 'w', key)
+        self.assertGreater(o['stats']['tune_valid'], 1500)
+
     def test_recheck_can_be_narrowed(self):
         from anvil import commands
         a, b = 'lib/math/int_pow.c::int_pow', 'include/linux/atomic/atomic-instrumented.h::atomic_long_or'

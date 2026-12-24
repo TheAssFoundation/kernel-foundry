@@ -165,6 +165,17 @@ class SameCode(unittest.TestCase):
         self.assertEqual(self.object_of(CHECKED, 'rs'), self.object_of(CHECKED.replace('(1 << 2)', '(2 << 2)'), 'm8'))
         self.assertNotEqual(self.object_of(CHECKED, 'rs'), self.object_of(CHECKED.replace('a + b', 'a - b'), 'm9'))
 
+    def test_a_copy_the_compiler_never_finishes_is_skipped(self):
+        """crc32_be builds its table at compile time. Without the loop's `i += 1` rustc never ends; 0.3.1 took that for a
+        busy machine and put the whole function back in the queue, for ever."""
+        from unittest import mock
+        from anvil.engine import Transient
+        with mock.patch.object(check, 'compile_rust', side_effect=Transient('rustc timed out')):
+            exe, verdict, _ = check.build_candidate(dict(contract={}), None, {}, '', self.work, 'm0')
+            self.assertIsNone(exe); self.assertEqual(verdict['stage'], 'compile')
+            with self.assertRaises(Transient):
+                check.build_candidate(dict(contract={}), None, {}, '', self.work, 'rs', role='translation')
+
     def test_compile_errors_still_name_the_translators_lines(self):
         lib, err = check.compile_rust('#[no_mangle]\npub unsafe extern "C" fn f() -> u32 {\n    let x: u32 = "no";\n    x\n}\n', self.work)
         self.assertIsNone(lib)
