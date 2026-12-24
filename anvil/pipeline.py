@@ -88,6 +88,10 @@ class Pipeline:
             shutil.rmtree(w, ignore_errors=True)
         o['callable'] = sorted(n for n in rec['calls'] if n != rec['name'] and any(u in o['units'] for u in self.units.symbols.get(n, [])))
         data = dict(item['data'], oracle=self.store.put_json(o), stats=o['stats'], route=0, attempt=1, routes_id=self.routes_id, history=[])
+        again = item['data'].get('again')
+        if again:      # `anvil rebuild`: the stored translation is judged on the new inputs, no model is asked
+            data.pop('again')
+            return Step('check', data=dict(data, **again))
         return Step(self.route_state(0), data=data)
 
     def st_translate(self, item, eng):
@@ -168,6 +172,7 @@ class Pipeline:
         # These are the routes it ran out on, whichever were configured when it was queued or sent back: only other
         # routes or another prompt are a new chance (_requeue_exhausted).
         data['routes_id'] = self.routes_id
+        data['ran_out'] = sorted({*d.get('ran_out', []), self.routes_id})
         return Step('exhausted', data=data, reason='last failure: ' + stage + ' · attempts: ' + ', '.join(stages), event='exhausted')
 
     # ---- assembly --------------------------------------------------------
@@ -179,15 +184,16 @@ class Pipeline:
                                             concurrency=self.cfg['providers'].get(name, {}).get('concurrency', 1), lease=1200)
         return st
 
-    def engine(self, **kw):
+    def engine(self, revive=True, **kw):
         eng = Engine(self.store, self.stages(), workers=self.cfg['workers'], capability=CAPABILITY, **kw)
-        self._requeue_exhausted()
+        if revive:
+            self._requeue_exhausted()
         return eng
 
     def _requeue_exhausted(self):
         """New routes or a new prompt are a new chance for everything that ran out of attempts."""
         for it in self.store.select(state='exhausted'):
-            if it['data'].get('routes_id') != self.routes_id and it['data'].get('oracle'):
-                data = {k: it['data'][k] for k in ('oracle', 'stats') if k in it['data']}
+            if self.routes_id not in (it['data'].get('routes_id'), *it['data'].get('ran_out', [])) and it['data'].get('oracle'):
+                data = {k: it['data'][k] for k in ('oracle', 'stats', 'ran_out') if k in it['data']}
                 data.update(route=0, attempt=1, routes_id=self.routes_id, history=it['data'].get('history', []))
                 self.store.move(it['key'], self.route_state(0), data=data, event='requeued: routes changed')

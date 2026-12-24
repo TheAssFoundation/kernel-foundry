@@ -74,15 +74,22 @@ class PipelineTests(unittest.TestCase):
         """A function taking structures by pointer: layout from the compiler, list pointers set up, every field compared."""
         store = self.run_pipeline(['kernel/signal.c::sigqueue_dequeue_pending', 'lib/list_sort.c::list_sort'])
         a = store.item('kernel/signal.c::sigqueue_dequeue_pending')
-        # Every list head the driver makes is empty, so list_splice_init never splices: with that call left out the output
-        # is the same on every input. The translation is right and matches, but these inputs do not prove it: weak.
-        # (0.2.0 called it verified.) It becomes verified when the driver builds lists with entries.
-        self.assertEqual(a['state'], 'weak', a.get('reason'))
-        self.assertEqual(a['data']['stats']['distinct_outputs'], 1)
+        # 0.2.0 made only empty lists: list_splice_init never spliced, one distinct output for 3,000 inputs, and leaving
+        # the splice out went unnoticed. Lists now have entries.
+        self.assertEqual(a['state'], 'verified', a.get('reason'))
+        self.assertGreater(a['data']['stats']['distinct_outputs'], 10)
         o = store.get_json(a['data']['oracle'])
         recs = [p for p in o['contract']['params'] if p['role'] == 'rec']
         self.assertEqual([p['size'] for p in recs], [24, 16]); self.assertTrue(all(s['mode'] != 'null' for p in recs for s in p['ptrs']))
         self.assertGreater(a['data']['result']['killed'], 0)
+        self.assertTrue(any(p['lists'] for p in recs), 'the C runs cleanly on lists with entries')
+        from anvil import check
+        from anvil.pipeline import Pipeline, load_config
+        pipe = Pipeline(OUT, store, load_config('/nonexistent')); good = store.get(a['data']['result']['rust']).decode()
+        broken = good.replace('    list_splice_init(&mut (*queue).list, head);\n', '')
+        self.assertNotEqual(broken, good)
+        v = check.check(o, pipe.units, pipe.fns[a['key']], broken, Path(self.tmp.name) / 'broken')
+        self.assertEqual((v['verdict'], v['stage']), ('fail', 'behaviour'), 'a translation that never splices is rejected')
         b = store.item('lib/list_sort.c::list_sort')
         self.assertEqual(b['state'], 'unsupported'); self.assertIn('function', b['reason'])
         self.assertFalse([f for f in store.faults() if f['cls'] == 'bug'], store.faults())
@@ -171,6 +178,26 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual((it['data']['result']['provider'], it['data']['result']['model']), ('replay', 'fable'))
         self.assertFalse([f for f in store.faults() if f['cls'] == 'bug'], store.faults())
 
+    def test_rebuild_judges_the_stored_rust_on_new_inputs(self):
+        """An oracle from before unaligned buffers accepted a wrong memchr_inv. `recheck --rebuild` finds it out without a
+        model call, keeps who wrote a good one, and leaves oracles alone that have nothing to gain."""
+        from anvil import commands, contract
+        from unittest import mock
+        key, plain = 'lib/string.c::memchr_inv', 'lib/math/int_pow.c::int_pow'
+        real = contract._candidates
+        def old(rec):
+            return [dict(c, params=[{k: v for k, v in p.items() if k != 'shift'} for p in c['params']]) for c in real(rec)]
+        with mock.patch.object(contract, '_candidates', old), mock.patch.object(contract, 'INPUTS', 1):
+            store = self.run_pipeline([key, plain], routes=[dict(provider='replay', model='sonnet', attempts=1)])
+        self.assertEqual(store.item(key)['state'], 'verified', 'the old inputs miss it')
+        self.assertEqual(commands.recheck(store, fresh=commands.outdated), 2)
+        self.assertEqual((store.item(key)['state'], store.item(plain)['state']), ('new', 'check'))
+        self.again(store, routes=[dict(provider='replay', model='fable', attempts=1)])
+        self.assertEqual(store.item(key)['state'], 'exhausted')
+        r = store.item(plain)['data']['result']
+        self.assertEqual((store.item(plain)['state'], r['model']), ('verified', 'sonnet'))
+        self.assertFalse([f for f in store.faults() if f['cls'] == 'bug'], store.faults())
+
     def test_recheck_can_be_narrowed(self):
         from anvil import commands
         a, b = 'lib/math/int_pow.c::int_pow', 'include/linux/atomic/atomic-instrumented.h::atomic_long_or'
@@ -218,6 +245,9 @@ class PipelineTests(unittest.TestCase):
         self.again(store, sonnet, providers={'replay': Counting()})
         self.again(store, sonnet, providers={'replay': Counting()})
         self.assertEqual(asked[6:], ['sonnet'] * 3)
+        # and going back to routes it already ran out on is not
+        self.again(store, fable, providers={'replay': Counting()})
+        self.assertEqual(len(asked), 9)
 
     def test_export_never_leaves_its_folder(self):
         from anvil import commands
@@ -242,15 +272,13 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(commands.retry(store, cfg, ['unsupported', 'exhausted'], limit=1), 1)
         self.assertEqual(store.counts(), {'exhausted': 1, 'unsupported': 1, 'new': 1})
 
-    @unittest.expectedFailure
     def test_an_error_that_needs_an_unaligned_buffer_is_caught(self):
-        """KNOWN HOLE, not fixed by this change. driver.py takes every buffer from malloc and hands over malloc's
-        pointer plus 32, so every pointer a function receives is 16-byte aligned and the code it runs only for an
-        unaligned one is never executed. The recorded answer returns NULL for every `start` that is not 8-byte aligned
-        and is accepted as verified. Remove the decorator when the driver varies the offset of a buffer."""
+        """The recorded answer returns NULL for every `start` that is not 8-byte aligned. 0.2.0 called it verified: every
+        buffer came from malloc and was 16-byte aligned. Half of the byte buffers now start off alignment."""
         key = 'lib/string.c::memchr_inv'
         store = self.run_pipeline([key])
-        self.assertNotEqual(store.item(key)['state'], 'verified')
+        it = store.item(key)
+        self.assertEqual(it['state'], 'exhausted'); self.assertEqual({h['stage'] for h in it['data']['history']}, {'behaviour'})
 
     def test_provider_trouble_never_costs_an_item(self):
         from anvil import translate

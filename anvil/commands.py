@@ -117,7 +117,7 @@ def cmd_run(a):
     if a.workers:
         cfg['workers'] = a.workers
     pipe = Pipeline(out, _store(), cfg)
-    eng = pipe.engine(guard=None if a.no_guard else guard)
+    eng = pipe.engine(revive=not a.no_revive, guard=None if a.no_guard else guard)
     if a.only:
         from .engine import PARKED
         keep = set(a.only.split(',')) | {PARKED}
@@ -225,7 +225,7 @@ def retry(store, cfg, states, match=None, limit=None):
                 continue
             back = 'new' if not d.get('oracle') else d.get('resume') or 'new'
             if state == 'exhausted':
-                d = {k: d[k] for k in ('oracle', 'stats') if k in d} | dict(route=0, attempt=1, history=d.get('history', []))
+                d = {k: d[k] for k in ('oracle', 'stats', 'routes_id', 'ran_out') if k in d} | dict(route=0, attempt=1, history=d.get('history', []))
                 back = 'translate:' + cfg['routes'][0]['provider']
             store.move(it['key'], back, data=d, event='retry by owner')
             n += 1
@@ -238,28 +238,44 @@ def cmd_retry(a):
     print(json.dumps(dict(requeued=retry(_store(), load_config(_out()), a.states.split(','), a.match, a.limit))))
 
 
-def recheck(store, states=('verified', 'weak'), match=None):
-    """Queue stored translations for the checker again. Returns how many."""
+def recheck(store, states=('verified', 'weak'), match=None, fresh=None, limit=None):
+    """Queue stored translations for the checker again. Returns how many. `fresh(oracle)` true: the inputs are made anew
+    first, with today's contracts and driver; an oracle that is not true keeps its inputs."""
     n = 0
     for state in states:
         for it in store.select(state=state):
             if match and not re.search(match, it['key'] + ' ' + it['reason']):
                 continue
+            if limit is not None and n >= limit:
+                return n
             d = it['data']; r = d['result']
             data = {k: d[k] for k in ('oracle', 'stats', 'routes_id') if k in d}
             # The routes in config.json may have changed since this was accepted: who wrote it travels with it.
             data.update(cand=r['rust'], route=r.get('route', 0), attempt=r.get('attempt', 1), history=d.get('history', []),
                         tokens=r.get('tokens', [0, 0]), calls=r.get('calls', 0), served_by=r.get('served_by', ''),
                         written_by=dict(provider=r.get('provider', ''), model=r.get('model', '')))
-            store.move(it['key'], 'check', data=data, event='recheck')
+            if fresh and fresh(store.get_json(d['oracle'])):
+                again = {k: v for k, v in data.items() if k not in ('oracle', 'stats')}
+                store.move(it['key'], 'new', data=dict(again=again), event='rebuild')
+            else:
+                store.move(it['key'], 'check', data=data, event='recheck')
             n += 1
     return n
+
+
+def outdated(oracle):
+    """Were these inputs made by a driver that could not yet start a buffer off alignment or put entries on a list?"""
+    from . import contract as contracts
+    c = oracle['contract']
+    return c.get('inputs', 1) < contracts.INPUTS and any(
+        (p['role'] == 'buf' and p['elem'] < 8) or
+        (p['role'] == 'rec' and any(s['mode'] in ('self', 'peer') and s['path'].rsplit('.', 1)[-1] == 'next' for s in p['ptrs'])) for p in c['params'])
 
 
 def cmd_recheck(a):
     """Run the checker again on stored translations (after the checker itself improved). No model is called."""
     states = [s for s in a.states.split(',') if s in ('verified', 'weak')]
-    print(json.dumps(dict(queued_for_check=recheck(_store(), states, a.match))))
+    print(json.dumps(dict(queued_for_check=recheck(_store(), states, a.match, outdated if a.rebuild else None, a.limit))))
 
 
 def cmd_prio(a):
@@ -409,7 +425,8 @@ def register(sub):
     add('add', cmd_add, 'queue functions from the census', (('--tier',), dict(default=SUPPORTED_TIERS)), (('--match',), {}), (('--limit',), dict(type=int)),
         (('--headers',), dict(action='store_true', help='include functions defined in headers')))
     add('run', cmd_run, 'run the engine', (('--until-idle',), dict(action='store_true')), (('--max-seconds',), dict(type=float)),
-        (('--workers',), dict(type=int)), (('--config',), {}), (('--only',), dict(help='run only these stages, e.g. new')), (('--no-guard',), dict(action='store_true')))
+        (('--workers',), dict(type=int)), (('--config',), {}), (('--only',), dict(help='run only these stages, e.g. new')), (('--no-guard',), dict(action='store_true')),
+        (('--no-revive',), dict(action='store_true', help='leave exhausted items where they are although the routes changed (for a trial with `retry --limit`)')))
     add('status', cmd_status, 'what the engine is doing')
     add('watch', cmd_watch, 'live view with keys to run, pause and continue', (('--once',), dict(action='store_true')), (('--interval',), dict(type=float, default=2.0)))
     add('next', cmd_next, 'how many supported functions are not queued yet')
@@ -422,7 +439,8 @@ def register(sub):
     add('export', cmd_export, 'write verified translations as files', (('--dest',), {}), (('--weak',), dict(action='store_true')))
     add('gc', cmd_gc, 'delete unreferenced stored blobs', (('--dry-run',), dict(action='store_true')))
     add('recheck', cmd_recheck, 'check stored translations again without calling a model', (('--states',), dict(default='verified,weak')),
-        (('--match',), dict(help='only keys or reasons matching this pattern')))
+        (('--match',), dict(help='only keys or reasons matching this pattern')), (('--limit',), dict(type=int)),
+        (('--rebuild',), dict(action='store_true', help='make new inputs first where the stored ones predate unaligned buffers and lists with entries')))
     add('prio', cmd_prio, 'run matching functions first (higher value first)', (('--match',), dict(required=True)), (('--value',), dict(type=int, default=1000)))
     add('retry', cmd_retry, 'requeue set-aside items', (('--states',), dict(default='parked,unsupported,exhausted')), (('--match',), {}),
         (('--limit',), dict(type=int, help='at most this many, in key order: a trial before the whole pile')))

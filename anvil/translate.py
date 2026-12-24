@@ -71,14 +71,16 @@ def record_note(c, p):
         else:
             rows.append((l['off'], f"    offset {l['off']}: `{l['path']}` {l['size']} bytes (array, union or other plain data)"))
     for s in p['ptrs']:
-        rows.append((s['off'], f"    offset {s['off']}: `{s['path']}` pointer; on entry it {_mode(c, s)}"))
+        rows.append((s['off'], f"    offset {s['off']}: `{s['path']}` pointer; on entry it {_mode(c, s, p)}"))
     rows.sort(key=lambda r: r[0])
     if len(rows) > 60:
         rows = rows[:60] + [(0, f'    ... and {len(rows) - 60} more fields (see the C declaration)')]
     return '\n'.join(L + [r[1] for r in rows])
 
 
-def _mode(c, s):
+def _mode(c, s, p=None):
+    if p and any(s['off'] in (at, at + 8) for at in p.get('lists', [])):
+        return 'belongs to a circular doubly linked list headed here: empty (pointing back to offset %d) or with further `list_head` entries' % s['at']
     if s['mode'] == 'self':
         return 'points back into this same record (offset %d), like an empty list' % s['at']
     if s['mode'] == 'peer':

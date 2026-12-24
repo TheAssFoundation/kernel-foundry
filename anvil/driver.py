@@ -6,7 +6,7 @@ to write, and whether it wrote anywhere else.
 The same source is built against the original C and against the Rust
 candidate, so both sides decode inputs and report results identically. A call
 that crashes or hangs costs one line ("!sig N"), not the run."""
-from .contract import MAXCAP, MAXSTR, SLACK
+from .contract import MAXCAP, MAXSTR, SLACK, MAX_NODES
 
 PRELUDE = r'''
 #include <stdint.h>
@@ -33,11 +33,19 @@ static void balloc(buf_t*b,size_t cap){b->cap=cap;b->shared=0;
   b->raw=malloc(cap+2*GUARD);memset(b->raw,0xC3,cap+2*GUARD);b->base=b->raw+GUARD;
 #endif
 }
+/* the same, `shift` bytes (0..7) past a 16-byte boundary */
+static void balloc_at(buf_t*b,size_t cap,int shift){b->cap=cap;b->shared=0;
+#ifdef SAN
+  b->raw=malloc(cap+shift+(cap?0:1));b->base=b->raw+shift+(cap?0:1);
+#else
+  b->raw=malloc(cap+2*GUARD+shift);memset(b->raw,0xC3,cap+2*GUARD+shift);b->base=b->raw+GUARD+shift;
+#endif
+}
 static int guard_bad(const buf_t*b){
 #ifdef SAN
   (void)b;return 0;
 #else
-  if(b->shared)return 0;for(int i=0;i<GUARD;i++)if(b->raw[i]!=0xC3||b->base[b->cap+i]!=0xC3)return 1;return 0;
+  if(b->shared)return 0;for(int i=0;i<GUARD;i++)if(b->base[-1-i]!=0xC3||b->base[b->cap+i]!=0xC3)return 1;return 0;
 #endif
 }
 /* regions a pointer may legitimately point into: argument buffers, records and the objects hung off them */
@@ -158,13 +166,16 @@ def generate(c, symbol):
         p = ps[i]
         L.append(f'  buf_t b{i};uint8_t alias{i}=take(1);uint64_t own{i}=take(2);(void)alias{i};(void)own{i};')
         ln = p['len']
+        # Half of the inputs keep malloc's alignment; the others start at every multiple of the element size below 8.
+        # An oracle stored before contracts had `shift` gets the driver it was made with.
+        new = f'balloc_at(&b{i},cap,alias{i}>=128?0:(alias{i}>>4)/{p["shift"]}*{p["shift"]});' if p.get('shift') else f'balloc(&b{i},cap);'
         if ln == 'cstr':
-            L += [f'  {{size_t len=own{i}%{MAXSTR + 1};size_t cap=len+1+{0 if p["const"] else SLACK};balloc(&b{i},cap);',
+            L += [f'  {{size_t len=own{i}%{MAXSTR + 1};size_t cap=len+1+{0 if p["const"] else SLACK};' + new,
                   f'   for(size_t k=0;k<len;k++){{uint8_t ch=take(1);b{i}.base[k]=ch?ch:1;}}b{i}.base[len]=0;',
                   f'   for(size_t k=len+1;k<cap;k++)b{i}.base[k]=0xA5;}}']
         else:
             size = f'(size_t)i{ln["by"]}*{p["elem"]}' if 'by' in ln else str(ln['fixed'] * p['elem'])
-            L += [f'  {{size_t cap={size};balloc(&b{i},cap);for(size_t k=0;k<cap;k++)b{i}.base[k]=take(1);}}']
+            L += [f'  {{size_t cap={size};' + new + f'for(size_t k=0;k<cap;k++)b{i}.base[k]=take(1);}}']
     kids = []     # (record index, slot, variable)
     for i in recs:
         p = ps[i]
@@ -181,10 +192,18 @@ def generate(c, symbol):
                 for off in k.get('nulls', []):
                     L.append(f'  setp({v}.base,{off},0);')
                 kids.append((i, s, v))
+        for n, off in enumerate(p.get('lists', [])):
+            L.append(f'  uint8_t n{i}_{n}=take(1)%{MAX_NODES + 1};')
     for i in recs:      # pointer fields, once every record exists
         for n, s in enumerate(ps[i]['ptrs']):
             tgt = {'null': '0', 'self': f'b{i}.base+{s.get("at", 0)}', 'peer': f'b{s.get("peer", i)}.base+{s.get("at", 0)}', 'kid': f'k{i}_{n}.base'}[s['mode']]
             L.append(f'  setp(b{i}.base,{s["off"]},{tgt});')
+        for n, off in enumerate(ps[i].get('lists', [])):      # a circular list: the head, then its entries in order
+            v = f'l{i}_{n}'
+            names = ','.join(f'"{v}.{k}"' for k in range(MAX_NODES))
+            L.append(f'  buf_t {v}[{MAX_NODES}];{{static const char*const nm[]={{{names}}};uint8_t*at=b{i}.base+{off};'
+                     f'for(int k=0;k<n{i}_{n};k++){{balloc(&{v}[k],16);uint8_t*e={v}[k].base;reg(e,16,nm[k]);setp(at,0,e);setp(e,8,at);at=e;}}'
+                     f'setp(at,0,b{i}.base+{off});setp(b{i}.base,{off}+8,at);}}')
     for i, s, v in kids:
         L.append(f'  {v}.before=fnv({v}.base,{v}.cap);')
     for i in recs:
@@ -253,6 +272,12 @@ def generate(c, symbol):
         for off, at in k.get('selfs', []):
             L.append(f'  if(w<3800){{w+=snprintf(line+w,sizeof line-w," {v}@{off}>");w+=where(line+w,sizeof line-w,slot({v}.base,{off}),&po);}}')
         L.append(f'  if(guard_bad(&{v}))w+=snprintf(line+w,sizeof line-w," !wrote-outside:{ps[i]["name"]}.{s["path"]}");')
+    for i in recs:
+        for n, off in enumerate(ps[i].get('lists', [])):
+            v = f'l{i}_{n}'
+            L.append(f'  for(int k=0;k<n{i}_{n};k++)if(w<3700){{w+=snprintf(line+w,sizeof line-w," {v}.%d>",k);w+=where(line+w,sizeof line-w,slot({v}[k].base,0),&po);'
+                     f'w+=snprintf(line+w,sizeof line-w,"<");w+=where(line+w,sizeof line-w,slot({v}[k].base,8),&po);'
+                     f'if(guard_bad(&{v}[k]))w+=snprintf(line+w,sizeof line-w," !wrote-outside:{ps[i]["name"]}.list");}}')
     if recs:
         L.append('  if(po)w+=snprintf(line+w,sizeof line-w," !ptr-outside");')
     L.append('  line[w++]=\'\\n\';fwrite(line,1,w,o);')
@@ -267,6 +292,10 @@ def generate(c, symbol):
             L.append(f'    fprintf(o,"after:");')
             L += _show_rec(i, ps[i], 'o')
             L.append('    fprintf(o,"\\n");')
+        for n, off in enumerate(ps[i].get('lists', [])):
+            v = f'l{i}_{n}'
+            L.append(f'    for(int k=0;k<n{i}_{n};k++){{char t[64],u[64];where(t,sizeof t,slot({v}[k].base,0),0);where(u,sizeof u,slot({v}[k].base,8),0);'
+                     f'fprintf(o,"after: entry {v}.%d next->%s prev->%s\\n",k,t,u);}}')
     L.append('  }')
     for i in bufs:
         L.append(f'  if(!b{i}.shared)free(b{i}.raw);')
@@ -274,6 +303,9 @@ def generate(c, symbol):
         L.append(f'  free(b{i}.raw);')
     for i, s, v in kids:
         L.append(f'  free({v}.raw);')
+    for i in recs:
+        for n, off in enumerate(ps[i].get('lists', [])):
+            L.append(f'  for(int k=0;k<n{i}_{n};k++)free(l{i}_{n}[k].raw);')
     L.append('}')
     L.append(MAIN)
     return '\n'.join(L)

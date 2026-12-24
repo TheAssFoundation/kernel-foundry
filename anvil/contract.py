@@ -44,7 +44,21 @@ def _base(rec):
     return dict(name=rec['name'], ret=ret, params=[])
 
 
-REC_VARIANTS = ('kids', 'ring', 'self', 'null')
+REC_VARIANTS = ('lists', 'kids', 'ring', 'self', 'null')
+MAX_LISTS = 4     # list heads per record that may get entries
+MAX_NODES = 3     # entries on one list
+
+
+def _lists(lay):
+    """Offsets of the `struct list_head`s inside a record: a next/prev pair whose pointers refer to list heads."""
+    ptr = {l['off']: l for l in lay['leaves'] if l['kind'] == 'ptr'}
+    out = []
+    for off, l in sorted(ptr.items()):
+        q = ptr.get(off + 8)
+        if (q and l.get('rec') == q.get('rec') == 'list_head' and l.get('self') == q.get('self') == off
+                and l['path'].rsplit('.', 1)[-1] == 'next' and q['path'].rsplit('.', 1)[-1] == 'prev'):
+            out.append(off)
+    return out[:MAX_LISTS]
 
 
 def _rec_param(p, lay, variant, i, same):
@@ -63,25 +77,38 @@ def _rec_param(p, lay, variant, i, same):
                 last = l['path'].rsplit('.', 1)[-1]
                 if last in ('next', 'prev'):
                     s.update(mode='peer', peer=same[(k + (1 if last == 'next' else -1)) % len(same)])
-        elif variant == 'kids' and str(l['off']) in lay['kids']:
+        elif variant in ('lists', 'kids') and str(l['off']) in lay['kids']:
             s.update(mode='kid', kid=lay['kids'][str(l['off'])])
         d['ptrs'].append(s)
+    if variant == 'lists':
+        # Entries are bare list heads. A function that looks at the object around an entry leaves the entry's memory, the
+        # sanitizer reports it, and that input does not count: then another variant wins the vote.
+        d['lists'] = _lists(lay)
     return d
+
+
+INPUTS = 2     # 2: buffers off alignment, lists with entries. Recorded in every contract, so older oracles can be told apart.
 
 
 def candidates(rec, layouts=None):
     """Ordered list of contracts to try."""
+    return [dict(c, inputs=INPUTS) for c in _variants(rec, layouts)]
+
+
+def _variants(rec, layouts=None):
     layouts = {i: l for i, l in (layouts or {}).items() if isinstance(l, dict)}
     if layouts:
         plain = dict(rec, params=[p if i not in layouts else dict(p, kind='int', bits=64, signed=True) for i, p in enumerate(rec['params'])])
         base = _candidates(plain)[0]
         out, seen = [], []
         for v in REC_VARIANTS:
+            if v == 'lists' and not any(_lists(l) for l in layouts.values()):
+                continue
             c = dict(base, variant=base['variant'] + '+' + v, params=list(base['params']))
             for i, lay in layouts.items():
                 same = [j for j, o in layouts.items() if o['tname'] == lay['tname'] and o['size'] == lay['size'] and not o.get('opaque')]
                 c['params'][i] = _rec_param(rec['params'][i], lay, v, i, same)
-            shape = [[(s['mode'], s.get('peer')) for s in p['ptrs']] for p in c['params'] if p['role'] == 'rec']
+            shape = [[(s['mode'], s.get('peer')) for s in p['ptrs']] + [p.get('lists', [])] for p in c['params'] if p['role'] == 'rec']
             if shape not in seen:
                 seen.append(shape); out.append(c)
         return out
@@ -114,6 +141,8 @@ def _candidates(rec):
                 continue
             elem = 1 if p['to'] == 'void' else p['bits'] // 8
             d = dict(name=p['name'], role='buf', const=p['const'], elem=elem, char=bool(p.get('char')) or p['to'] == 'void')
+            if elem < 8:
+                d['shift'] = elem     # the buffer may start at any multiple of its element size, not only where malloc puts it
             if i in claimed:
                 d['len'] = dict(by=claimed[i])
             elif p.get('char'):

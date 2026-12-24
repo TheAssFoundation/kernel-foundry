@@ -105,6 +105,8 @@ class Gen:
                             r = rng.random()
                             body = bytes(k['size']) if r < .4 else rng.randbytes(k['size']) if r < .7 else (self.text(k['size']) + bytes(k['size']))[:k['size']]
                             out += b'\0\0' + body
+                for _ in p.get('lists', []):
+                    out += bytes([rng.choice([0, 1, 1, 2, 3])])      # entries on this list
                 continue
             if p['role'] != 'buf':
                 continue
