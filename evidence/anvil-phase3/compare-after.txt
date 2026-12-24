@@ -5,12 +5,12 @@ moves
      719 weak -> weak
      167 unsupported -> translate:claude
      108 verified -> weak
-      45 exhausted -> verified
+      48 exhausted -> verified
       23 weak -> unsupported
       16 weak -> translate:claude
-       8 exhausted -> exhausted
        6 exhausted -> weak
        5 verified -> translate:claude
+       5 exhausted -> exhausted
        4 verified -> unsupported
 left verified/weak:
    unsupported fs/seq_file.c::seq_mangle_path | no input contract under which the C runs cleanly (best 0% of inputs valid)
@@ -62,6 +62,6 @@ left verified/weak:
    unsupported lib/maple_tree.c::mte_is_leaf | no input contract under which the C runs cleanly (best 0% of inputs valid)
    translate:claude lib/../mm/internal.h::vma_is_single_threaded_private | 6 of 2849 additional inputs give a different result than the C original. input 1:   C original:     args: vma={union vm_area_struct::(anonymous at /k/
 parked:
-results 14562 unstable inputs in 3 functions; no countable damaged copy: 3743
+results 14565 unstable inputs in 4 functions; no countable damaged copy: 3743
 one distinct output: Counter({'verified': 3083, 'weak': 134, 'translate:claude': 1})
-inputs version {3: 14562} index-sized integers 51
+inputs version {3: 14565} index-sized integers 54

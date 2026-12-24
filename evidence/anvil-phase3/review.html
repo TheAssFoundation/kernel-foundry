@@ -2,15 +2,15 @@
 <style>body{background:#101114;color:#f2f2f2;font:16px/1.55 sans-serif;max-width:1050px;margin:2rem auto;padding:0 1rem}.now{border:1px solid #d9822b;background:#261a10;padding:1rem 1.3rem;border-radius:8px}table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #444;padding:.35rem .8rem;text-align:left}td.n{text-align:right}code{background:#22252b;padding:.1em .35em;border-radius:4px}.b{height:16px;border-radius:3px;display:inline-block}</style>
 <h1>Anvil phase 3 · 24 December 2026</h1>
 <div class=now><b>Now</b><ul>
-<li>Anvil <b>0.4.1</b> is what <code>anvil</code> and the dashboard run. No reboot or login needed. Nothing is running.</li>
-<li><b>Your decision:</b> 188 functions wait for a translator, plus 8 that failed. "Start converting" gives them to Sonnet.</li>
+<li>Anvil <b>0.4.2</b> is what <code>anvil</code> and the dashboard run. No reboot or login needed. Nothing is running.</li>
+<li><b>Your decision:</b> 188 functions wait for a translator, plus 5 that failed. "Start converting" gives them to Sonnet.</li>
 <li>Not seen working yet: the improved prompt with a real model. No kernel was linked or booted. Promotion stays on HOLD.</li>
 <li>Check: <code>anvil status</code></li></ul></div>
 <h2>Result</h2>
 <table><tr><th><th>Before<th>After<th></tr>
-<tr><td>Verified<td class=n>11,997<td class=n><b>13,729</b><td><span class=b style="width:400px;background:#3aa76d"></span>
+<tr><td>Verified<td class=n>11,997<td class=n><b>13,732</b><td><span class=b style="width:400px;background:#3aa76d"></span>
 <tr><td>Weak<td class=n>2,562<td class=n><b>833</b><td><span class=b style="width:24px;background:#d9b52b"></span>
-<tr><td>Failed<td class=n>59<td class=n><b>8</b><td>
+<tr><td>Failed<td class=n>59<td class=n><b>5</b><td>
 <tr><td>Ready to translate<td class=n>0<td class=n><b>188</b><td><span class=b style="width:6px;background:#5aa0e0"></span>
 <tr><td>Set aside (cannot run alone yet)<td class=n>11,784<td class=n><b>11,644</b><td><span class=b style="width:339px;background:#777"></span></table>
 <p>Total 26,402 both times: nothing left the count. Both rechecks used no model. The only model calls were the 28 of the Fable trial.</p>
@@ -21,7 +21,7 @@
 <li><b>Wrong results called right.</b> 21 stored results now fail. 5 of them had been verified. One of the 21, <code>cpuid</code>, is a false alarm: the instruction answers differently per processor core.</li>
 <li><b>The prompt hid things.</b> With huge structs the model did not see helper bodies, constants or field positions. One answer searched memory for its field.</li>
 <li><b>Speed.</b> Anvil used one processor core. It now uses many: 193 functions a minute instead of 31.</li></ul>
-<h2>What "verified" does not say</h2><p>3,672 of the 13,729 are too small to damage, and 3,083 gave the same output on every input (mostly empty hooks). They match the C, but that is easy.</p>
+<h2>What "verified" does not say</h2><p>3,672 of the 13,732 are too small to damage, and 3,083 gave the same output on every input (mostly empty hooks). They match the C, but that is easy.</p>
 <h2>Fable trial</h2><p>15 functions, 28 calls (limit 45), about 1% of the weekly allowance. 10 matched the C, 5 did not. For those 5 the cause was found in Anvil's inputs or prompt.</p>
 <table><tr><th>Function<th>Result right after the trial<th>Calls</tr><tr><td>is_pebs_counter_event_group<td>failed<td>3<tr><td>is_branch_counters_group<td>failed<td>3<tr><td>is_pebs_counter_event_group<td>failed<td>3<tr><td>__vma_atomic_valid_flag<td>failed<td>3<tr><td>vma_set_atomic_flag<td>failed<td>3<tr><td>vma_test_atomic_flag<td>verified<td>3<tr><td>test_ti_thread_flag<td>verified<td>1<tr><td>inet_can_nonlocal_bind<td>verified<td>1<tr><td>group_sched_out<td>weak<td>1<tr><td>perf_event_set_state<td>weak<td>1<tr><td>perf_event_time<td>verified<td>1<tr><td>perf_event_update_time<td>verified<td>1<tr><td>perf_promote_sibling_to_leader<td>weak<td>1<tr><td>perf_output_skip<td>verified<td>2<tr><td>will_become_orphaned_pgrp<td>weak<td>1</table>
 <h2>What stops the set-aside ones</h2><p>They need parts of a live kernel. The first missing piece is <code>preempt_schedule_thunk</code> for 879, <code>current_task</code> for 703 and <code>contig_page_data</code> for 447. That is the next phase (T3).</p>

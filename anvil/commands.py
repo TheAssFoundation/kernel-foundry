@@ -252,7 +252,10 @@ def recheck(store, states=('verified', 'weak'), match=None, fresh=None, limit=No
             d = it['data']
             if state == 'exhausted':     # the last answer, judged once more: if it still fails the item is exhausted as before
                 if d.get('cand') and d.get('oracle'):
-                    store.move(it['key'], 'check', data=d, event='recheck')
+                    if fresh and fresh(store.get_json(d['oracle'])):
+                        store.move(it['key'], 'new', data=dict(again={k: v for k, v in d.items() if k not in ('oracle', 'stats')}), event='rebuild')
+                    else:
+                        store.move(it['key'], 'check', data=d, event='recheck')
                     n += 1
                 continue
             r = d['result']

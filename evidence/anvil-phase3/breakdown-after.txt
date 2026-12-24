@@ -1,12 +1,12 @@
 state folder: out/anvil/state   items: 26402
 
 1. items per state
-    13729  verified
+    13732  verified
     11644  unsupported
       833  weak
       188  translate:claude
-        8  exhausted
-  dashboard "set aside" = unsupported 11644 + exhausted 8 + parked 0 = 11652
+        5  exhausted
+  dashboard "set aside" = unsupported 11644 + exhausted 5 + parked 0 = 11649
   only the exhausted ones were ever shown to a model; unsupported ones stop at the oracle and cost no call
 
 2a. weak (833): rejected K of N damaged copies
@@ -58,29 +58,29 @@ state folder: out/anvil/state   items: 26402
 2d. weak results that already got the 4,000 extra boundary inputs: 817 of 833
     median lines of Rust: weak 44, verified 15
 
-3. verified (13729): accepted without any damaged copy tried (14 lines or fewer): 3672 (26%)
-   copies skipped because they were the same program: 22636
+3. verified (13732): accepted without any damaged copy tried (14 lines or fewer): 3672 (26%)
+   copies skipped because they were the same program: 22668
 
 4a. who wrote the stored results (provider:model as recorded · served_by)
-     8386  claude:sonnet · claude-sonnet-5-6
+     8387  claude:sonnet · claude-sonnet-5-6
      6166  claude:sonnet · claude-sonnet-5-5
        10  claude:claude-fable-5-2 · claude-fable-5-2
+        2  claude:sonnet · claude-fable-5-2
 
 4b. route number recorded with them
-    14562  route 0
+    14565  route 0
 
 4c. against out/anvil/config.json (1 route(s): claude sonnet)
     results whose route number does not exist today: 0   (Anvil 0.2.0 `recheck` parks these as bug:IndexError)
     results whose route means another model today:   10   (Anvil 0.2.0 `recheck` relabels these to today's model)
 
-5. exhausted (8) by the routes they are stamped with
-        5  a16dab3104ec
-        3  d19b7a8b2258
+5. exhausted (5) by the routes they are stamped with
+        5  c1f3077af5f8
    at engine start every exhausted item whose stamp differs from today's routes+prompt goes to route 0 again
-   today's stamp is c1f3077af5f8: the next engine start sends 8 of them to route 0 (claude sonnet)
+   today's stamp is c1f3077af5f8: the next engine start sends 0 of them to route 0 (claude sonnet)
 
    last failing stage
-        8  last failure: behaviour
+        5  last failure: behaviour
 
 unsupported (11644): why
      7651  needs …
