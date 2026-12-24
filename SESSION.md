@@ -2,6 +2,17 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-24 · Anvil 0.4.1: phase 3, every stored result judged again
+
+Handoff `Anvil_Phase3_Rework_Handoff.md` (kit in `~/Downloads/Anvil_Phase3_Kit`). Its four patches applied, then on top: damaged assembly and left-out statements; the C asked again before a verdict; KASAN hook gives bit numbers outside a bitmap away; buffers off alignment, lists with entries, index-sized integers, pointer shapes, libFuzzer; helper processes (6 times faster); prompt fixes (helper bodies, callable functions behind helpers, enum values, field offsets).
+- Live totals: verified 11,997 -> **13,729**, weak 2,562 -> **833**, exhausted 59 -> **8**, unsupported 11,784 -> 11,644, **188 wait for a translator** (167 recovered from unsupported, 21 stored results that failed). Two full rechecks with new inputs, no model.
+- Fable trial (owner: 15 functions, at most 45 calls): 28 calls, 10 passed, 5 failed; 4 or 5 of the failures were wrong inputs or a prompt that hid something, fixed since.
+- Checked: 24 + 15 + 7 + 1 + 21 tests pass. Comparison `evidence/anvil-phase3/compare-after.txt`.
+- Not checked: the new prompt with a model; kernel link or boot; 3,672 verified functions are too small to damage and 3,083 gave one and the same output on every input.
+- State before: `out/anvil/phase3-before-recheck/` (do not run `anvil gc` while it is needed). `config.json` is as before (Sonnet, 11,000 calls).
+- Next: owner decides who translates the 188 + 8 (Start converting = Sonnet). Then T3, see `BACKLOG.md`.
+- Evidence `evidence/anvil-phase3/review.html`. Nothing pushed.
+
 ## 2026-12-23 · Anvil 0.2.0 + Cycle 1.12.2 (installed): structure arguments (tier T2)
 
 Owner finished every T0/T1 function (3,690 verified, 280 weak, 6 exhausted, 8 parked, 2,298 unsupported of 6,282) and said go for the next stage. New `anvil/layout.py` reads record layouts from libclang; contracts gain role `rec` (data ranges, pointer slots with modes null/self/peer/kid; variants kids, ring, self, null voted on by the C); `vectors.py` generates field values; `driver.py` builds instances, compares data bytes and classifies every pointer slot (`!ptr-outside` makes an input invalid); prompt carries the exact layout (PROMPT_VERSION 4); capability `scalar+buffer+record/2` (revives unsupported items on next run); `strong()` ignores struct declarations when counting lines; undefined hidden symbols are now `Unsupported`, not transient; `add`/`next` default to T0,T1,T2; the bridge queues without naming tiers.

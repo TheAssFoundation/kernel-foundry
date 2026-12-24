@@ -59,6 +59,8 @@ points above.
   Rust function. A repair is the previous whole answer plus the reason it was rejected. There is no patch format.
   Helper bodies have an allowance of their own, functions reached through a helper are named as callable, and constants of an enum
   too long to show are given with their values (0.3.1: before, a huge struct could push all three out and the model had to guess).
+  The compiler's byte offset of every field the code names is listed too (0.4.1): without it one accepted answer *searched* the
+  record for a neighbouring list to find its field.
 * **Check** (`check.py`): `no_std` compile, exact C ABI, bit-for-bit agreement with the C on about 3,000 visible inputs and about
   1,500 hidden ones, and then a test of the test: damaged copies of the translation must be rejected by the same inputs.
 * **Engine** (`engine.py`, `store.py`, `pool.py`): a durable queue of items and a supervisor that has no failed state (section 4).
@@ -79,7 +81,7 @@ A function is `verified` when all of this held, and the evidence is stored by co
    them from the real one, new inputs are generated around the constants in the translation and the C is asked again. If that is
    still not enough, the function is filed as **`weak`**, not as verified.
 
-Added in 0.2.1 to 0.3.1 (24 December, "phase 3"), after a look at why 2,562 functions were weak:
+Added in 0.2.1 to 0.4.1 (24 December, "phase 3"), after a look at why 2,562 functions were weak:
 
 * **Damage has to matter.** A damaged copy that compiles to the same machine code says nothing about the inputs and is not counted.
   Copies are damaged where the function does its work: whole statements are left out, inline-assembly instructions are swapped.
@@ -89,6 +91,10 @@ Added in 0.2.1 to 0.3.1 (24 December, "phase 3"), after a look at why 2,562 func
   result cannot be strong if more than half were taken back. Test memory sits in an area of its own.
 * **Inputs reach further.** Byte buffers start off alignment half of the time, lists have entries, and when the C cannot take
   full-range integers, mostly small ones are tried (the contract records it).
+* **Pointer shapes vary per input** (`vectors.shapes`): NULL here, a record pointing to itself there, a second object behind the
+  first. The C decides which it accepts. Every function with pointer fields has to pass them, not only a weak one.
+* **libFuzzer for what is still weak** (`fuzz.py`): it explores the original C for up to 12 s; its finds are answered by the C like
+  any other input. `ZSTD_findFrameCompressedSize` went from 1 of 8 damaged copies rejected to 8 of 8.
 * **Old results are judged by today's rules**, without a model: `anvil recheck` (new checker) and `anvil recheck --rebuild` (new
   inputs as well; each contract carries the version of its inputs).
 
@@ -228,9 +234,11 @@ The existing 32 GB tmpfs on a 64 GB machine is enough. Nothing needs changing.
 
 1. **Done in 0.2.0 (see `layout.py`): structure arguments.** Was: Structure arguments (tier T2: 8,117 functions in `.c` files). Generate instances from the compiler's layout, compare every
    field afterwards. This is the largest unlock.
-2. **Kernel state as an input (T3: 4,016).** Treat a global the function reads as one more argument, and a call to an unavailable
+2. **Next: kernel state as an input (T3).** The first thing missing is `preempt_schedule_thunk` for 879 functions, `current_task` for
+   703 and `contig_page_data` for 447 (many need more than one). Treat a global the function reads as one more argument, and a call to an unavailable
    function as a recorded stub whose arguments are compared.
-3. **Coverage-guided inputs for the weak ones** (980 before the 24 December recheck, was 2,562). libFuzzer on the C side finds the structured inputs that random data never will.
+3. **Done in 0.4.0: coverage-guided inputs for the weak ones** (2,562 weak on 24 December, 833 after). What is left needs
+   structured objects several levels deep, concurrency (retry loops of atomics) or a machine-dependent instruction.
 4. **The real integration backend** (section 7).
 5. **Header functions** (18,858) through the same pipeline; **defconfig** as a second corpus.
 6. Kani and IR equivalence as optional gates; the benchmark phase.

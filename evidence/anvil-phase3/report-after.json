@@ -1,0 +1,55 @@
+{
+ "counts": {
+  "exhausted": 8,
+  "translate:claude": 188,
+  "unsupported": 11644,
+  "verified": 13729,
+  "weak": 833
+ },
+ "verified": 13729,
+ "quality": {
+  "first_attempt": 13508,
+  "needed_repair": 221,
+  "inputs_checked": 46662645,
+  "hidden_inputs_checked": 14963025,
+  "mutants_tried": 36722,
+  "mutants_rejected": 34805,
+  "too_small_to_damage": 3672,
+  "copies_that_were_the_same_program": 22636,
+  "tokens_in": 117397980,
+  "tokens_out": 6155474,
+  "model_calls": 14004,
+  "extra_boundary_inputs": 958699,
+  "pointer_free": 3018,
+  "can_panic": 93,
+  "by_provider": {
+   "claude:sonnet": 13722,
+   "claude:claude-fable-5-2": 7
+  },
+  "lines": 315806
+ },
+ "weak_why": {
+  "tests rejected only N of N damaged copies": 833
+ },
+ "unsupported_why": {
+  "needs \u2026": 7651,
+  "no input contract under which the C runs cleanly (best N% of inputs valid)": 1978,
+  "signature: parameter \u2026": 1511,
+  "reads or writes kernel state: \u2026": 286,
+  "signature: returns pointer to \u2026": 84,
+  "arch/xN/mm/extable.o does not compile for user space (plain): call to '__bad_mask' declare": 42,
+  "ambiguous \u2026": 17,
+  "sanitized build does not link: kc_current_task": 13,
+  "fs/exec.o does not compile for user space (plain): call to '__compiletime_assert_N' declar": 5,
+  "sanitized build does not link: kc_bcmp": 5,
+  "mm/rmap.o does not compile for user space (plain): call to '__compiletime_assert_N' declar": 4,
+  "closure spans more than N units (first missing: init_task)": 3,
+  "closure spans more than N units (first missing: dput)": 3,
+  "arch/xN/entry/common.o does not compile for user space (plain): call to '__compiletime_ass": 3,
+  "closure spans more than N units (first missing: put_task_exec_state)": 3
+ },
+ "exhausted_why": {
+  "last failure: behaviour \u00b7 attempts: behaviour, behaviour, behaviour": 5,
+  "last failure: behaviour \u00b7 attempts: behaviour, behaviour, behaviour, behaviour, behaviour": 3
+ }
+}

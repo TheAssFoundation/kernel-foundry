@@ -1,0 +1,67 @@
+moves
+   11880 verified -> verified
+   11617 unsupported -> unsupported
+    1804 weak -> verified
+     719 weak -> weak
+     167 unsupported -> translate:claude
+     108 verified -> weak
+      45 exhausted -> verified
+      23 weak -> unsupported
+      16 weak -> translate:claude
+       8 exhausted -> exhausted
+       6 exhausted -> weak
+       5 verified -> translate:claude
+       4 verified -> unsupported
+left verified/weak:
+   unsupported fs/seq_file.c::seq_mangle_path | no input contract under which the C runs cleanly (best 0% of inputs valid)
+   translate:claude lib/zstd/decompress/huf_decompress.c::HUF_decompress4X1_usingDTable_internal_bmi2 | 52 of 91 additional inputs give a different result than the C original. input 1:   C original:     args: dst="9\xf2\x09\x16\x06\xc1\xdf\x10\x0b" dstSi
+   translate:claude arch/x86/include/asm/cpuid/api.h::cpuid | 12 of 2700 test inputs give a different result than the C original. input 1:   C original:     args: op=1 eax="B\xff\x85\xa6" ebx="B\xff\x85\xa6" ecx=
+   unsupported include/linux/mdio.h::mii_t1_adv_m_mod_linkmode_t | no input contract under which the C runs cleanly (best 0% of inputs valid)
+   unsupported include/linux/mdio.h::mii_10base_t1_adv_mod_linkmode_t | no input contract under which the C runs cleanly (best 0% of inputs valid)
+   unsupported include/video/vga.h::vga_mm_w | no input contract under which the C runs cleanly (best 27% of inputs valid)
+   unsupported include/video/vga.h::vga_mm_w_fast | no input contract under which the C runs cleanly (best 24% of inputs valid)
+   unsupported include/video/vga.h::vga_w_fast | no input contract under which the C runs cleanly (best 23% of inputs valid)
+   unsupported include/video/vga.h::vga_wcrt | no input contract under which the C runs cleanly (best 0% of inputs valid)
+   unsupported include/video/vga.h::vga_mm_rcrt | no input contract under which the C runs cleanly (best 0% of inputs valid)
+   unsupported include/video/vga.h::vga_mm_wcrt | no input contract under which the C runs cleanly (best 0% of inputs valid)
+   unsupported include/video/vga.h::vga_wseq | no input contract under which the C runs cleanly (best 0% of inputs valid)
+   unsupported include/video/vga.h::vga_mm_rseq | no input contract under which the C runs cleanly (best 0% of inputs valid)
+   unsupported include/video/vga.h::vga_mm_wseq | no input contract under which the C runs cleanly (best 0% of inputs valid)
+   unsupported include/video/vga.h::vga_wgfx | no input contract under which the C runs cleanly (best 0% of inputs valid)
+   unsupported include/video/vga.h::vga_mm_rgfx | no input contract under which the C runs cleanly (best 0% of inputs valid)
+   unsupported include/video/vga.h::vga_mm_wgfx | no input contract under which the C runs cleanly (best 0% of inputs valid)
+   unsupported include/video/vga.h::vga_mm_rattr | no input contract under which the C runs cleanly (best 0% of inputs valid)
+   unsupported include/video/vga.h::vga_mm_wattr | no input contract under which the C runs cleanly (best 0% of inputs valid)
+   translate:claude include/linux/pid.h::task_pid | 216 of 3000 inputs with a NULL, a self-reference or a second object behind a pointer give a different result than the C original. input 1:   C origina
+   translate:claude include/linux/seq_file.h::seq_escape | 25 of 155 additional inputs give a different result than the C original. input 1:   C original:     args: m={size=18446744073709551610 from=4507999351
+   unsupported include/linux/trace_events.h::trace_event_name | no input contract under which the C runs cleanly (best 49% of inputs valid)
+   translate:claude arch/x86/events/perf_event.h::is_acr_self_reload_event | 1 of 66 additional inputs give a different result than the C original. input 1:   C original:     args: event={group_node.__rb_parent_color=51972142 g
+   translate:claude include/net/net_namespace.h::rt_genid_ipv4 | 52 of 3000 inputs with a NULL, a self-reference or a second object behind a pointer give a different result than the C original. input 1:   C original
+   unsupported include/linux/netdevice.h::netif_start_subqueue | no input contract under which the C runs cleanly (best 0% of inputs valid)
+   translate:claude include/linux/swiotlb.h::is_swiotlb_force_bounce | 3 of 2977 inputs with a NULL, a self-reference or a second object behind a pointer give a different result than the C original. input 1:   C original:
+   translate:claude include/linux/swiotlb.h::swiotlb_sync_single_for_cpu | 8 of 195 additional inputs give a different result than the C original. input 1:   C original:     args: dev={kobj.kref.refcount.refs.counter=2119750 
+   translate:claude arch/x86/lib/insn-eval.c::get_seg_base_limit | 1 of 174 additional inputs give a different result than the C original. input 1:   C original:     args: insn={prefixes.union insn_field::(anonymous a
+   translate:claude drivers/tty/vt/vt.c::vc_uniscr_putc | 39 of 2983 additional inputs give a different result than the C original. input 1:   C original:     args: vc={port.buf.work.data.counter=649481500263
+   translate:claude drivers/tty/vt/vt.c::vc_uniscr_clear_line | 27 of 2978 additional inputs give a different result than the C original. input 1:   C original:     args: vc={port.buf.work.data.counter=-84467440737
+   unsupported include/net/sock.h::sk_nulls_replace_node_init_rcu | no input contract under which the C runs cleanly (best 48% of inputs valid)
+   translate:claude include/net/sock.h::sk_add_backlog | 1 of 4 additional inputs give a different result than the C original. input 1:   C original:     args: sk={__sk_common.union sock_common::(anonymous a
+   unsupported fs/inode.c::inc_nlink | no input contract under which the C runs cleanly (best 49% of inputs valid)
+   unsupported include/net/inet_connection_sock.h::inet_csk_reqsk_queue_added | no input contract under which the C runs cleanly (best 0% of inputs valid)
+   translate:claude include/net/inet_connection_sock.h::inet_init_csk_locks | 1712 of 1712 test inputs give a different result than the C original. input 1:   C original:     args: sk={__sk_common.union sock_common::(anonymous a
+   unsupported include/linux/udp.h::udp_set_no_check6_tx | no input contract under which the C runs cleanly (best 0% of inputs valid)
+   unsupported include/linux/udp.h::udp_set_no_check6_rx | no input contract under which the C runs cleanly (best 0% of inputs valid)
+   unsupported include/linux/udp.h::udp_allow_gso | no input contract under which the C runs cleanly (best 0% of inputs valid)
+   translate:claude kernel/dma/direct.h::dma_direct_sync_single_for_cpu | 66 of 361 additional inputs give a different result than the C original. input 1:   C original:     args: dev={kobj.kref.refcount.refs.counter=4679377
+   translate:claude kernel/events/core.c::is_kernel_event | 1 of 3000 additional inputs give a different result than the C original. input 1:   C original:     args: event={group_node.__rb_parent_color=25313624
+   translate:claude kernel/events/core.c::perf_addr_filter_vma_adjust | 29 of 469 additional inputs give a different result than the C original. input 1:   C original:     args: filter={offset=10995116277760 size=107479040
+   translate:claude kernel/events/ring_buffer.c::perf_get_aux | 291 of 2911 additional inputs give a different result than the C original. input 1:   C original:     args: handle={wakeup=0 size=33 union perf_output
+   translate:claude kernel/../mm/internal.h::folio_needs_release | 1 of 2 additional inputs give a different result than the C original. input 1:   C original:     args: folio={union folio::(anonymous at /k/linux-7.3.
+   translate:claude kernel/kthread.c::kthread_func | 2 of 2997 additional inputs give a different result than the C original. input 1:   C original:     args: task={thread_info.flags=1810894 thread_info.
+   translate:claude kernel/pid.c::task_active_pid_ns | 894 of 894 test inputs give a different result than the C original. input 1:   C original:     args: tsk={thread_info.flags=68719476736 thread_info.sy
+   unsupported kernel/time/clocksource.c::cycles_to_nsec_safe | no input contract under which the C runs cleanly (best 48% of inputs valid)
+   unsupported lib/maple_tree.c::mte_is_leaf | no input contract under which the C runs cleanly (best 0% of inputs valid)
+   translate:claude lib/../mm/internal.h::vma_is_single_threaded_private | 6 of 2849 additional inputs give a different result than the C original. input 1:   C original:     args: vma={union vm_area_struct::(anonymous at /k/
+parked:
+results 14562 unstable inputs in 3 functions; no countable damaged copy: 3743
+one distinct output: Counter({'verified': 3083, 'weak': 134, 'translate:claude': 1})
+inputs version {3: 14562} index-sized integers 51

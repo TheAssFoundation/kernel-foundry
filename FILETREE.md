@@ -179,6 +179,10 @@ foundry-lab/research/tractor/
 
 - `anvil/layout.py` — record layouts from the compiler for structure-pointer arguments (Anvil 0.2).
 - `anvil/tests/replay/sigqueue_dequeue_pending.rs` — recorded translation for the record test.
+- `anvil/pool.py` — helper processes for input making and checking (Anvil 0.3.2); `anvil/tests/test_pool.py` tests it.
+- `anvil/fuzz.py` — libFuzzer on the original C, for functions still weak (Anvil 0.4.0).
+- `evidence/anvil-phase3/` — review page, before/after reports, sampling scripts and the Fable trial of 24 December.
+- `BACKLOG.md` — open Anvil work with acceptance criteria.
 - `evidence/anvil-t2/review.html` — review page for structure arguments.
 - `foundry-lab/standalone/src/anvil_bridge.py` — reads `anvil dash`, starts, pauses and continues Anvil for the dashboard.
 - `evidence/anvil-panel/` — review page, screenshots and video for the Anvil panel (Cycle 1.12.0).
