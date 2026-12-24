@@ -224,6 +224,16 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(commands.retry(store, cfg, ['unsupported', 'exhausted'], limit=1), 1)
         self.assertEqual(store.counts(), {'exhausted': 1, 'unsupported': 1, 'new': 1})
 
+    @unittest.expectedFailure
+    def test_an_error_that_needs_an_unaligned_buffer_is_caught(self):
+        """KNOWN HOLE, not fixed by this change. driver.py takes every buffer from malloc and hands over malloc's
+        pointer plus 32, so every pointer a function receives is 16-byte aligned and the code it runs only for an
+        unaligned one is never executed. The recorded answer returns NULL for every `start` that is not 8-byte aligned
+        and is accepted as verified. Remove the decorator when the driver varies the offset of a buffer."""
+        key = 'lib/string.c::memchr_inv'
+        store = self.run_pipeline([key])
+        self.assertNotEqual(store.item(key)['state'], 'verified')
+
     def test_provider_trouble_never_costs_an_item(self):
         from anvil import translate
         from anvil.engine import Limited, Transient, Infra
