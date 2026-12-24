@@ -69,6 +69,39 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(b['state'], 'unsupported'); self.assertIn('function', b['reason'])
         self.assertFalse([f for f in store.faults() if f['cls'] == 'bug'], store.faults())
 
+    def test_dead_helper_code_is_not_a_weak_result(self):
+        """Rule 7 asks for every static helper. In a kernel without KASAN and KCSAN the hooks of an instrumented atomic do
+        nothing, so most single edits of an honest translation change nothing either. Such a copy is the same program and
+        is not counted; the copy that changes the OR is counted, and the tests reject it. A wrong OR never gets that far."""
+        key = 'include/linux/atomic/atomic-instrumented.h::atomic_long_or'
+        store = self.run_pipeline([key])
+        it = store.item(key)
+        self.assertEqual(it['state'], 'verified', it.get('reason'))
+        r = it['data']['result']
+        self.assertEqual(r['attempt'], 2, 'AND instead of OR was rejected first'); self.assertEqual(it['data']['history'][0]['stage'], 'behaviour')
+        self.assertGreaterEqual(r['equivalent'], 8, 'edits inside the hooks are the same program as the translation')
+        self.assertGreaterEqual(r['mutants'], 1); self.assertEqual(r['killed'], r['mutants'], 'the damaged OR was rejected')
+        self.assertFalse([f for f in store.faults() if f['cls'] == 'bug'], store.faults())
+
+    def test_blind_tests_are_still_weak(self):
+        """The other direction. When no input counts, nothing can be rejected: every damaged copy that is a different
+        program must still be tried and must still survive, and the result must not be called strong."""
+        from unittest import mock
+        from anvil import check, oracle as oracles
+        from anvil.pipeline import Pipeline, load_config
+        from anvil.store import Store
+        self.tmp = tempfile.TemporaryDirectory(); work = Path(self.tmp.name)
+        pipe = Pipeline(OUT, Store(work / 'state'), load_config('/nonexistent'))
+        rec = pipe.fns['lib/math/int_pow.c::int_pow']
+        o = oracles.build(rec, pipe.units, work / 'oracle', pipe.fn_text(rec))
+        blind = dict(o, tune_expected=['~'] * len(o['tune']), held_expected=['~'] * len(o['held']))
+        src = (Path(__file__).parent / 'replay' / 'int_pow.rs').read_text()
+        with mock.patch.object(check, 'augment', lambda *a, **k: None):     # extra inputs would cure the blindness
+            v = check.check(blind, pipe.units, rec, src, work / 'check')
+        self.assertTrue(v.passed)
+        s = v['stats']
+        self.assertEqual((s['mutants'], s['killed'], s['strong']), (8, 0, False), s)
+
     def test_provider_trouble_never_costs_an_item(self):
         from anvil import translate
         from anvil.engine import Limited, Transient, Infra

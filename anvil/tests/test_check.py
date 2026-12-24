@@ -1,0 +1,157 @@
+# SPDX-License-Identifier: GPL-2.0-only
+"""The test of the test. Needs rustc and the LLVM tools, no corpus and no model.
+
+Two things are pinned down here:
+
+  * Which single edits count as a damaged copy. An operator that never fires leaves the operation it was meant for
+    unchallenged (the old `&` pattern only ever matched a reference in front of a parenthesis).
+  * Which damaged copies count at all. A copy that compiles to the same object code as the translation is the same
+    program; no input can tell them apart, so it says nothing about the inputs."""
+import sys, tempfile, unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from anvil import check
+
+SIG = '#[no_mangle]\npub unsafe extern "C" fn f(a: u64, b: u64, v: *mut u64) -> u64 {\n'
+
+
+def copies(body, n=200):
+    """Every damaged copy of a function with this body, as the text of the body alone."""
+    src = SIG + body + '\n}\n'
+    return [m[len(SIG):-3] for m in check.mutants_of(src, n, 0)]
+
+
+class Operators(unittest.TestCase):
+    def test_binary_and_becomes_or(self):
+        self.assertIn('    return a | b;', copies('    return a & b;'))
+
+    def test_binary_or_becomes_and(self):
+        self.assertIn('    return a & b;', copies('    return a | b;'))
+
+    def test_xor_becomes_or(self):
+        self.assertIn('    return a | b;', copies('    return a ^ b;'))
+
+    def test_or_assign_becomes_and_assign(self):
+        self.assertIn('    *v |= a;\n    return b;'.replace('|=', '&='), copies('    *v |= a;\n    return b;'))
+
+    def test_and_assign_becomes_or_assign(self):
+        self.assertIn('    *v |= !a;\n    return b;', copies('    *v &= !a;\n    return b;'))
+
+    def test_xor_assign_becomes_or_assign(self):
+        self.assertIn('    *v |= a;\n    return b;', copies('    *v ^= a;\n    return b;'))
+
+    def test_add_assign_and_sub_assign_swap(self):
+        self.assertIn('    *v -= a;\n    return b;', copies('    *v += a;\n    return b;'))
+        self.assertIn('    *v += a;\n    return b;', copies('    *v -= a;\n    return b;'))
+
+    def test_plus_and_minus_swap(self):
+        self.assertIn('    return a - b;', copies('    return a + b;'))
+        self.assertIn('    return a + b;', copies('    return a - b;'))
+
+    def test_a_not_is_dropped(self):
+        self.assertIn('    *v &= a;\n    return b;', copies('    *v &= !a;\n    return b;'))
+
+    def test_atomic_methods_swap(self):
+        body = '    return core::sync::atomic::AtomicU64::from_ptr(v).{}(a, core::sync::atomic::Ordering::SeqCst);'
+        for was, now in (('fetch_or', 'fetch_and'), ('fetch_and', 'fetch_or'), ('fetch_xor', 'fetch_or'), ('fetch_add', 'fetch_sub'), ('fetch_sub', 'fetch_add')):
+            self.assertIn(body.format(now), copies(body.format(was)), was)
+
+    def test_a_tail_expression_is_a_return_value(self):
+        got = copies('    let old = *v;\n    *v = a;\n    old')
+        self.assertIn('    let old = *v;\n    *v = a;\n    !(old)', got)
+        self.assertIn('    let old = *v;\n    *v = a;\n    (old).wrapping_add(1)', got)
+
+    def test_a_reference_is_not_an_operator(self):
+        body = '    let r = &a;\n    let s: &u64 = &*v;\n    let t = core::ptr::read(&b);\n    return *r + *s + t;'
+        self.assertFalse([c for c in copies(body) if '|' in c])
+
+    def test_logical_and_is_not_two_bit_operators(self):
+        got = copies('    if a > 1 && b > 1 { return 1; }\n    return 0;')
+        self.assertIn('    if a > 1 || b > 1 { return 1; }\n    return 0;', got)
+        self.assertFalse([c for c in got if '|&' in c or '&|' in c])
+
+    def test_an_arrow_is_not_a_minus(self):
+        src = 'unsafe fn g(x: u64) -> u64 {\n    return x;\n}\n' + SIG + '    return g(a);\n}\n'
+        self.assertFalse([m for m in check.mutants_of(src, 200, 0) if '+>' in m])
+
+    def test_nothing_is_damaged_inside_comments(self):
+        quiet = copies('    return a;')
+        loud = copies('    /* a & b | 1 << 0, a + b - 1 */\n    return a; // a ^ b, !a, a += 1')
+        self.assertEqual(len(quiet), len(loud))
+
+    def test_the_signature_is_never_damaged(self):
+        for m in check.mutants_of(SIG + '    return a + b;\n}\n', 200, 0):
+            self.assertTrue(m.startswith(SIG), m)
+
+
+# What a translator writes when it follows rule 7 ("helpers must be translated too") for an instrumented atomic in a
+# kernel without KASAN and KCSAN: the three hooks do nothing, the last function does the work.
+WRAPPER = '''#[repr(C)]
+pub struct atomic64_t {
+    pub counter: i64,
+}
+
+unsafe fn kasan_check_write(_p: *const u8, _size: u32) -> bool {
+    return true;
+}
+
+unsafe fn kcsan_check_access(_ptr: *const u8, _size: u64, _type: i32) {}
+
+unsafe fn instrument_atomic_read_write(v: *const u8, size: u64) {
+    kasan_check_write(v, size as u32);
+    kcsan_check_access(v, size, (1 << 2) | (1 << 0) | (1 << 1));
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn atomic_long_or(i: i64, v: *mut atomic64_t) {
+    instrument_atomic_read_write(v as *const u8, core::mem::size_of::<atomic64_t>() as u64);
+    (*v).counter |= i;
+}
+'''
+CHECKED = '''#[no_mangle]
+pub unsafe extern "C" fn sum(a: i32, b: i32) -> i32 {
+    let flags = (1 << 2) | (1 << 0);
+    a + b
+}
+'''
+
+
+class SameCode(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.work = Path(self.dir.name)
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def object_of(self, src, name):
+        lib, err = check.compile_rust(src, self.work, name)
+        self.assertIsNotNone(lib, err)
+        oid = check.object_id(lib)
+        self.assertIsNotNone(oid, 'the translation\'s own object must be found in the library')
+        return oid
+
+    def test_an_edit_in_code_that_does_nothing_is_the_same_program(self):
+        self.assertEqual(self.object_of(WRAPPER, 'rs'), self.object_of(WRAPPER.replace('(1 << 2)', '(2 << 2)'), 'm0'))
+        self.assertEqual(self.object_of(WRAPPER, 'rs'), self.object_of(WRAPPER.replace('return true;', 'return Default::default();'), 'm1'))
+
+    def test_an_edit_in_code_that_works_is_another_program(self):
+        self.assertNotEqual(self.object_of(WRAPPER, 'rs'), self.object_of(WRAPPER.replace('counter |= i', 'counter &= i'), 'm0'))
+
+    def test_the_file_name_is_not_part_of_the_program(self):
+        """`a + b` can panic, and a panic message names the source file. The damaged copies are compiled from files with
+        other names; that alone must not make them look different."""
+        self.assertEqual(self.object_of(CHECKED, 'rs'), self.object_of(CHECKED, 'm7'))
+        self.assertEqual(self.object_of(CHECKED, 'rs'), self.object_of(CHECKED.replace('(1 << 2)', '(2 << 2)'), 'm8'))
+        self.assertNotEqual(self.object_of(CHECKED, 'rs'), self.object_of(CHECKED.replace('a + b', 'a - b'), 'm9'))
+
+    def test_compile_errors_still_name_the_translators_lines(self):
+        lib, err = check.compile_rust('#[no_mangle]\npub unsafe extern "C" fn f() -> u32 {\n    let x: u32 = "no";\n    x\n}\n', self.work)
+        self.assertIsNone(lib)
+        self.assertIn('candidate.rs:3:', err)
+        self.assertNotIn(str(self.work), err)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

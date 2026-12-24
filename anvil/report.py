@@ -25,6 +25,7 @@ def summary(store):
             hidden_inputs_checked=sum(r['held'] for r in res),
             mutants_tried=sum(r['mutants'] for r in res), mutants_rejected=sum(r['killed'] for r in res),
             too_small_to_damage=sum(r['mutants'] == 0 for r in res),
+            copies_that_were_the_same_program=sum(r.get('equivalent', 0) + r.get('duplicate', 0) for r in res),
             tokens_in=sum(r.get('tokens', [0, 0])[0] for r in res), tokens_out=sum(r.get('tokens', [0, 0])[1] for r in res),
             model_calls=sum(r.get('calls', 0) for r in res),
             extra_boundary_inputs=sum(r.get('extra', 0) for r in res),

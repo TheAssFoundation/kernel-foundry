@@ -6,7 +6,7 @@ reproduces every in-contract output on the visible inputs and on the held-out
 inputs it could never have been repaired against, and if the same test set
 demonstrably rejects damaged copies of it (a check that cannot fail proves
 nothing). Every failure comes back as text a translator can act on."""
-import random, re
+import hashlib, random, re
 from pathlib import Path
 from . import contract as contracts, vectors
 from .oracle import ENTRY, link, run_driver, read_lines, LIBC
@@ -47,7 +47,9 @@ def compile_rust(src, work, name='cand'):
     rs = work / f'{name}.rs'
     rs.write_text(PRELUDE + clean(src))
     lib = work / f'lib{name}.a'
-    r = run([*RUSTC, '-o', lib, rs], timeout=180, cwd=work)
+    # Panic messages name the source file. Give every compilation the same name, so that the same text always becomes
+    # the same object code wherever it lies (object_id compares byte for byte).
+    r = run([*RUSTC, f'--remap-path-prefix={rs}=candidate.rs', '-o', lib, rs], timeout=180, cwd=work)
     if r.timed_out:
         raise Transient('rustc timed out')
     if not r.ok:
@@ -86,6 +88,26 @@ def externals(lib):
     return defined, own_undefined - defined, panics
 
 
+OWN_OBJECT = re.compile(r'\.cand\.[0-9a-z]+-cgu\.\d+\.rcgu\.o$')     # RUSTC names the crate `cand`
+
+
+def object_id(lib):
+    """Fingerprint of the object code rustc produced for the candidate itself (the rest of the library is `core`, the same
+    for everyone). Two candidates with the same fingerprint hand the linker identical input: they are one program.
+    None if the candidate's object cannot be singled out; then nothing is concluded."""
+    r = run(['llvm-ar', 't', lib], timeout=60)
+    own = [m for m in r.out.split('\n') if OWN_OBJECT.search(m)] if r.ok else []
+    if not own:
+        return None
+    h = hashlib.sha256()
+    for m in own:
+        o = run(['llvm-ar', 'p', lib, m], timeout=60, binary=True)
+        if not o.ok or not o.out:
+            return None
+        h.update(len(o.out).to_bytes(8, 'little')); h.update(o.out)
+    return h.hexdigest()
+
+
 def compare(expected, got):
     bad = []
     counted = 0
@@ -120,13 +142,23 @@ def _how(line):
             '!sig 14': 'did not return within 1 second', '!sig 4': 'executed an illegal instruction / unreachable', '!lost': 'never returned'}.get(line, 'ended with ' + line)
 
 
-def build_candidate(oracle, units, rec, src, work, name='cand'):
-    """Compile and link the candidate's driver. Returns (exe, Verdict-or-None, facts)."""
+def build_candidate(oracle, units, rec, src, work, name='cand', seen=None, role='copy'):
+    """Compile and link the candidate's driver. Returns (exe, Verdict-or-None, facts).
+
+    `seen` maps object fingerprints to the role of the candidate that had them ('translation' or 'copy'). A candidate
+    whose object code is already in it is that same program again: it is not linked and the verdict's stage is
+    'same-code', with the earlier role as feedback. A new fingerprint is recorded under `role`."""
     work = Path(work)
     c = oracle['contract']
     lib, err = compile_rust(src, work, name)
     if lib is None:
         return None, fail('compile', 'rustc rejected the translation:\n' + err[-3500:]), {}
+    if seen is not None:
+        oid = object_id(lib)
+        if oid in seen:
+            return None, fail('same-code', seen[oid]), {}
+        if oid is not None:
+            seen[oid] = role
     defined, undefined, panics = externals(lib)
     if c['name'] not in defined:
         return None, fail('abi', f"the compiled output does not export `{c['name']}`. Declare it exactly as:\n{contracts.rust_signature(c)}"), {}
@@ -180,7 +212,8 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0):
     if problem:
         return fail('abi', problem + f"\nRequired signature:\n{contracts.rust_signature(c)}")
     prepare(oracle, units, rec, work)
-    exe, verdict, facts = build_candidate(oracle, units, rec, src, work, 'rs')
+    seen = {}
+    exe, verdict, facts = build_candidate(oracle, units, rec, src, work, 'rs', seen=seen, role='translation')
     if verdict:
         return verdict
     n = len(oracle['tune'])
@@ -196,7 +229,7 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0):
         return fail('held-out', f'The translation matches the visible tests but differs from the C original on {len(hbad)} of {hcount} hidden inputs. '
                     'Re-derive every branch, loop bound, comparison and integer width from the C source; do not special-case test values.',
                     failed=len(hbad), of=hcount)
-    killed, tried, alive = mutation_score(oracle, units, rec, src, work, mutants, seed)
+    killed, tried, alive, same = mutation_score(oracle, units, rec, src, work, mutants, seed, seen)
     extra = 0
     if not strong(killed, tried, src):
         # The tests could not tell the translation from damaged copies of it. Before calling that weak, aim new inputs
@@ -217,6 +250,7 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0):
                 if verdict is None and compare(exp, run_driver(mexe, work / 'extra.bin', work / f'x{k}.out', len(vecs), timeout=60))[1]:
                     killed += 1
     stats = dict(tune=counted, held=hcount, extra=extra, mutants=tried, killed=killed, strong=strong(killed, tried, src),
+                 equivalent=same['translation'], duplicate=same['copy'],
                  raw_pointer_uses=len(re.findall(r'\*\s*(?:const|mut)\b', src)), lines=src.count('\n') + 1, **facts)
     return Verdict(verdict='pass', stage='done', feedback='', stats=stats)
 
@@ -254,18 +288,30 @@ def augment(oracle, units, rec, src, work):
 
 
 # ---- does the test set have teeth? ----------------------------------------------
+# A pattern is found in the text with comments and strings blanked, then applied to the matched piece alone: so it may
+# look around only with negative assertions, and whatever context it needs it has to match and put back.
+LEFT = r'([\w)\]]\s*)'        # the left operand of a binary operator; `&x` and `|x|` have none
+TAIL = r'(?m)^([ \t]+)([^\n;{}]*[^\n;{},\s])([ \t]*\n[ \t]*\})'     # the last expression of a block: a value without `return`
 MUTATIONS = [(r'(?<![<>=!+\-*/&|^])<(?![<=])', '<='), (r'<=', '<'), (r'(?<![<>=!\-])>(?![>=])', '>='), (r'>=', '>'), (r'==', '!='), (r'!=', '=='),
              (r'\bwrapping_add\b', 'wrapping_sub'), (r'\bwrapping_sub\b', 'wrapping_add'), (r'(?<![&])&&(?![&])', '||'), (r'\|\|', '&&'),
              (r'<<', '>>'), (r'>>', '<<'), (r'(?<![\w.])1(?![\w.])', '2'), (r'(?<![\w.])0(?![\w.x])', '1'), (r'\+ 1\b', '+ 2'), (r'- 1\b', '- 2'),
-             (r'(?<![&\w])&(?![&=\w\s*m])', '|'), (r'\bbreak\b', 'continue'), (r'\breturn\s+([^;]+);', r'return Default::default();')]
+             (r'\bbreak\b', 'continue'), (r'\breturn\s+([^;]+);', r'return Default::default();'),
+             # bit operations and their assignments (the earlier `&` pattern could only match a reference before a parenthesis)
+             (LEFT + r'&(?![&=])', r'\1|'), (LEFT + r'\|(?![|=])', r'\1&'), (r'\^(?!=)', '|'), (r'\|=', '&='), (r'(?<!&)&=', '|='), (r'\^=', '|='),
+             (r'(?<![\w)\]])!(?![=!])', ''),
+             # plain arithmetic, where the translator knew it cannot overflow
+             (LEFT + r'\+(?![+=])', r'\1-'), (LEFT + r'-(?![-=>])', r'\1+'), (r'\+=', '-='), (r'-=', '+='),
+             (r'\bfetch_or\b', 'fetch_and'), (r'\bfetch_and\b', 'fetch_or'), (r'\bfetch_xor\b', 'fetch_or'), (r'\bfetch_add\b', 'fetch_sub'), (r'\bfetch_sub\b', 'fetch_add'),
+             (TAIL, r'\1!(\2)\3'), (TAIL, r'\1(\2).wrapping_add(1)\3')]
+POOL = 8      # mutation_score looks at up to POOL times as many copies as it wants to count: most may be the same program
 
 
-def mutants_of(src, n, seed):
-    """Up to n single-edit variants of the candidate, never inside the signature line, comments or strings."""
+def mutants_of(src, n, seed, limit=None):
+    """Up to `limit` (3n if not given) single-edit variants of the candidate, never inside the signature line, comments or strings."""
     rng = random.Random(seed)
     body_start = src.find('{', src.find('fn '))
     spots = []
-    masked = re.sub(r'//[^\n]*|"(?:[^"\\]|\\.)*"', lambda m: ' ' * len(m.group()), src)
+    masked = re.sub(r'//[^\n]*|/\*.*?\*/|"(?:[^"\\]|\\.)*"', lambda m: re.sub(r'[^\n]', ' ', m.group()), src, flags=re.S)
     for pat, rep in MUTATIONS:
         for m in re.finditer(pat, masked):
             if m.start() > body_start:
@@ -276,30 +322,42 @@ def mutants_of(src, n, seed):
         new = src[:a] + re.sub(pat, rep, src[a:b], count=1) + src[b:]
         if new != src and new not in seen:
             seen.add(new); out.append(new)
-        if len(out) >= n * 3:
+        if len(out) >= (limit or n * 3):
             break
     return out
 
 
-def mutation_score(oracle, units, rec, src, work, want, seed):
-    """Count how many compilable damaged copies the visible+hidden tests reject."""
+def mutation_score(oracle, units, rec, src, work, want, seed, seen=None):
+    """Count how many compilable damaged copies the visible+hidden tests reject.
+
+    Only a different program can test the tests. A copy that compiles to the very object code of the translation (the
+    edit fell into code that does nothing here: a stubbed-out hook, an `if false` block, an unused value) or of an earlier
+    copy is skipped, and counted in the fourth result by the role of the program it repeats."""
     killed = tried = 0
     alive = []
+    same = dict(translation=0, copy=0)
     n, hn = len(oracle['tune']), len(oracle['held'])
-    for k, m in enumerate(mutants_of(src, want, seed)):
+    for k, m in enumerate(mutants_of(src, want, seed, limit=want * POOL)):
         if tried >= want:
             break
-        exe, verdict, _ = build_candidate(oracle, units, rec, m, work, f'm{k}')
-        if verdict:      # does not compile or link: not a meaningful mutant
-            continue
-        tried += 1
-        got = run_driver(exe, work / 'tune.bin', work / f'm{k}.out', n, timeout=60)
-        if compare(oracle['tune_expected'], got)[1]:
-            killed += 1
-            continue
-        got = run_driver(exe, work / 'held.bin', work / f'm{k}.out', hn, timeout=60)
-        if compare(oracle['held_expected'], got)[1]:
-            killed += 1
-        else:
-            alive.append((k, m))
-    return killed, tried, alive
+        try:
+            exe, verdict, _ = build_candidate(oracle, units, rec, m, work, f'm{k}', seen=seen)
+            if verdict:      # does not compile or link, or is a program already looked at: not a meaningful mutant
+                if verdict['stage'] == 'same-code':
+                    same[verdict['feedback']] += 1
+                continue
+            tried += 1
+            got = run_driver(exe, work / 'tune.bin', work / f'm{k}.out', n, timeout=60)
+            if compare(oracle['tune_expected'], got)[1]:
+                killed += 1
+                continue
+            got = run_driver(exe, work / 'held.bin', work / f'm{k}.out', hn, timeout=60)
+            if compare(oracle['held_expected'], got)[1]:
+                killed += 1
+            else:
+                alive.append((k, m))
+        finally:
+            # a static library is megabytes; many more copies are looked at than before, and the scratch folder may be RAM
+            for f in (f'm{k}.rs', f'libm{k}.a', f'libm{k}2.a', f'm{k}_entry.c', f'drv_m{k}', f'm{k}.out'):
+                (work / f).unlink(missing_ok=True)
+    return killed, tried, alive, same
