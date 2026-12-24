@@ -3,7 +3,7 @@
 
 Needs the `lab` corpus (anvil/bin/corpus lab; anvil census lab; anvil srcpack lab). State goes to a temporary folder;
 the corpus and object cache are only read. No model is called."""
-import os, sys, tempfile, time, unittest
+import json, os, sys, tempfile, time, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -197,6 +197,41 @@ class PipelineTests(unittest.TestCase):
         r = store.item(plain)['data']['result']
         self.assertEqual((store.item(plain)['state'], r['model']), ('verified', 'sonnet'))
         self.assertFalse([f for f in store.faults() if f['cls'] == 'bug'], store.faults())
+
+    def test_a_kernel_function_with_two_underscores_can_be_called(self):
+        """0.2.0 took every `__name` for a compiler runtime symbol, so a translation calling __dma_sync_sg_for_cpu never
+        linked, whoever wrote it. After the fix the stored answer is judged again without a model."""
+        from anvil import commands
+        key = 'include/linux/dma-mapping.h::dma_sync_sg_for_cpu'
+        store = self.run_pipeline([key])
+        it = store.item(key)
+        self.assertIn(it['state'], ('verified', 'weak'), it.get('reason'))
+        store.move(key, 'exhausted', data=dict({k: it['data'][k] for k in ('oracle', 'stats', 'routes_id')}, cand=it['data']['result']['rust'], route=0, attempt=3))
+        self.assertEqual(commands.recheck(store, states=('exhausted',)), 1)
+        self.again(store, routes=[dict(provider='replay', model='', attempts=3)])
+        self.assertIn(store.item(key)['state'], ('verified', 'weak'))
+
+    def test_the_same_translation_always_gets_the_same_verdict(self):
+        """cpumask_test_cpu is `bt` with a memory operand: for a large bit number it reads far outside the mask, and the
+        sanitizer cannot see that. 0.2.0 compared whatever lay in the heap: 2 to 4 of 1,519 inputs differed, others on
+        every run, and the function was called untranslatable. Such an input must not count, and a wrong bit still must."""
+        from anvil import check
+        from anvil.pipeline import Pipeline, load_config
+        key = 'include/linux/cpumask.h::cpumask_test_cpu'
+        store = self.run_pipeline([key])
+        it = store.item(key)
+        self.assertEqual((it['state'], it['data']['result']['attempt']), ('verified', 1), it.get('reason'))
+        pipe = Pipeline(OUT, store, load_config('/nonexistent')); o = store.get_json(it['data']['oracle'])
+        src = store.get(it['data']['result']['rust']).decode()
+        seen = [check.check(o, pipe.units, pipe.fns[key], src, Path(self.tmp.name) / f'again{i}') for i in range(4)]
+        self.assertTrue(all(v.passed for v in seen)); self.assertEqual(len({json.dumps(v['stats'], sort_keys=True) for v in seen}), 1)
+        # an oracle from 0.2.0 holds answers read from the heap: the C takes them back
+        stale = [i for i, e in enumerate(o['tune_expected']) if e != '~'][:3]
+        old = dict(o, tune_expected=[('7' if i in stale else e) for i, e in enumerate(o['tune_expected'])])
+        v = check.check(old, pipe.units, pipe.fns[key], src, Path(self.tmp.name) / 'stale')
+        self.assertTrue(v.passed); self.assertEqual(v['stats']['unstable'], 3)
+        gone = dict(o, tune_expected=['7' if e != '~' else e for e in o['tune_expected']], held_expected=['7' if e != '~' else e for e in o['held_expected']])
+        self.assertFalse(check.check(gone, pipe.units, pipe.fns[key], src, Path(self.tmp.name) / 'gone')['stats']['strong'], 'nothing left to judge by')
 
     def test_recheck_can_be_narrowed(self):
         from anvil import commands

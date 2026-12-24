@@ -245,7 +245,10 @@ def build(rec, units, work, fn_text, key=None, layouts=None):
     sym = 'kc_' + ENTRY + rec['name']
     best = None
     closure, live = None, None
-    for c in contracts.candidates(rec, layouts):
+    wide = contracts.candidates(rec, layouts)
+    for c in wide + contracts.narrowed(wide):
+        if c['variant'].endswith('+small') and best is not None and best['share'] >= VALID_SHARE:
+            break      # the whole range works well enough: never test less than that
         drv = work / f"drv_{c['variant']}.c"
         drv.write_text(driver.generate(c, sym))
         if closure is None:

@@ -248,7 +248,13 @@ def recheck(store, states=('verified', 'weak'), match=None, fresh=None, limit=No
                 continue
             if limit is not None and n >= limit:
                 return n
-            d = it['data']; r = d['result']
+            d = it['data']
+            if state == 'exhausted':     # the last answer, judged once more: if it still fails the item is exhausted as before
+                if d.get('cand') and d.get('oracle'):
+                    store.move(it['key'], 'check', data=d, event='recheck')
+                    n += 1
+                continue
+            r = d['result']
             data = {k: d[k] for k in ('oracle', 'stats', 'routes_id') if k in d}
             # The routes in config.json may have changed since this was accepted: who wrote it travels with it.
             data.update(cand=r['rust'], route=r.get('route', 0), attempt=r.get('attempt', 1), history=d.get('history', []),
@@ -274,7 +280,7 @@ def outdated(oracle):
 
 def cmd_recheck(a):
     """Run the checker again on stored translations (after the checker itself improved). No model is called."""
-    states = [s for s in a.states.split(',') if s in ('verified', 'weak')]
+    states = [s for s in a.states.split(',') if s in ('verified', 'weak', 'exhausted')]
     print(json.dumps(dict(queued_for_check=recheck(_store(), states, a.match, outdated if a.rebuild else None, a.limit))))
 
 

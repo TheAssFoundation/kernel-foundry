@@ -9,6 +9,7 @@ that crashes or hangs costs one line ("!sig N"), not the run."""
 from .contract import MAXCAP, MAXSTR, SLACK, MAX_NODES
 
 PRELUDE = r'''
+#define _GNU_SOURCE
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,23 +25,34 @@ PRELUDE = r'''
 static const uint8_t *blob; static size_t blen, pos;
 static uint64_t take(int n){uint64_t v=0;for(int i=0;i<n;i++){uint64_t b=pos<blen?blob[pos]:0;pos++;v|=b<<(8*i);}return v;}
 static uint64_t fnv(const uint8_t*p,size_t n){uint64_t h=1469598103934665603ull;for(size_t i=0;i<n;i++){h^=p[i];h*=1099511628211ull;}return h;}
-#define GUARD 32
+#define GUARD 4096
 typedef struct{uint8_t*raw;uint8_t*base;size_t cap;int shared;uint64_t before;}buf_t;
-static void balloc(buf_t*b,size_t cap){b->cap=cap;b->shared=0;
 #ifdef SAN
-  b->raw=malloc(cap?cap:1);b->base=cap?b->raw:b->raw+1;
+#define bfree free
 #else
-  b->raw=malloc(cap+2*GUARD);memset(b->raw,0xC3,cap+2*GUARD);b->base=b->raw+GUARD;
+/* The plain build keeps every object in an area of its own, far from the heap and the libraries: 8 MiB of memory with 2 GiB
+   of nothing on either side. The sanitizer cannot look into inline assembly, and `bt` with a register operand reaches
+   memory up to 256 MiB from its base: with malloc such a call read whatever lay there and answered differently on every
+   run. Here it hits a guard (seen afterwards), or nothing (it faults), the same way every time. */
+#define AREA ((uint8_t*)0x100000000000ull)
+#define SIDE 0x80000000ull
+#define ROOM 0x800000ull
+static size_t area_at;static int area_ok;
+static uint8_t*area(size_t n){
+  if(!area_ok){if(mmap(AREA,2*SIDE+ROOM,PROT_NONE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE|MAP_FIXED_NOREPLACE,-1,0)!=(void*)AREA)_exit(97);
+    if(mprotect(AREA+SIDE,ROOM,PROT_READ|PROT_WRITE))_exit(97);area_ok=1;}
+  n=(n+15)&~(size_t)15;if(area_at+n>ROOM)_exit(97);uint8_t*p=AREA+SIDE+area_at;area_at+=n;return p;}
+static void bfree(void*p){(void)p;}
 #endif
-}
-/* the same, `shift` bytes (0..7) past a 16-byte boundary */
+/* `shift` bytes (0..7) past a 16-byte boundary */
 static void balloc_at(buf_t*b,size_t cap,int shift){b->cap=cap;b->shared=0;
 #ifdef SAN
   b->raw=malloc(cap+shift+(cap?0:1));b->base=b->raw+shift+(cap?0:1);
 #else
-  b->raw=malloc(cap+2*GUARD+shift);memset(b->raw,0xC3,cap+2*GUARD+shift);b->base=b->raw+GUARD+shift;
+  b->raw=area(cap+2*GUARD+shift);memset(b->raw,0xC3,cap+2*GUARD+shift);b->base=b->raw+GUARD+shift;
 #endif
 }
+static void balloc(buf_t*b,size_t cap){balloc_at(b,cap,0);}
 static int guard_bad(const buf_t*b){
 #ifdef SAN
   (void)b;return 0;
@@ -149,7 +161,7 @@ def generate(c, symbol):
     rt = 'void' if r['kind'] == 'void' else 'void*' if r['kind'] == 'ptr' else '_Bool' if r['kind'] == 'bool' else ('int' if r['signed'] else 'uint') + str(r['bits']) + '_t'
     proto = ', '.join('void*' if p['role'] in ('buf', 'rec') else ctype(p) for p in ps) or 'void'
     L = [PRELUDE, f'typedef {rt} target_fn({proto});', f'extern target_fn *const {symbol};',
-         'static void run_one(const uint8_t*b,size_t n,FILE*o,int verbose){', '  blob=b;blen=n;pos=0;char line[4096];int w=0;']
+         'static void run_one(const uint8_t*b,size_t n,FILE*o,int verbose){', '  blob=b;blen=n;pos=0;char line[4096];int w=0;', '#ifndef SAN', '  area_at=0;', '#endif']
     ints = [i for i, p in enumerate(ps) if p['role'] == 'int']
     bufs = [i for i, p in enumerate(ps) if p['role'] == 'buf']
     recs = [i for i, p in enumerate(ps) if p['role'] == 'rec']
@@ -216,7 +228,7 @@ def generate(c, symbol):
         for j in bufs[:n]:
             a, b = ps[i], ps[j]
             if a['const'] and b['const'] and a['len'] == b['len'] and a['elem'] == b['elem']:
-                L.append(f'  if(alias{i}%16==1&&!b{i}.shared&&!b{j}.shared){{free(b{i}.raw);b{i}=b{j};b{i}.shared=1;}}')
+                L.append(f'  if(alias{i}%16==1&&!b{i}.shared&&!b{j}.shared){{bfree(b{i}.raw);b{i}=b{j};b{i}.shared=1;}}')
                 break
     for i in bufs:
         L.append(f'  b{i}.before=fnv(b{i}.base,b{i}.cap);')
@@ -298,14 +310,14 @@ def generate(c, symbol):
                      f'fprintf(o,"after: entry {v}.%d next->%s prev->%s\\n",k,t,u);}}')
     L.append('  }')
     for i in bufs:
-        L.append(f'  if(!b{i}.shared)free(b{i}.raw);')
+        L.append(f'  if(!b{i}.shared)bfree(b{i}.raw);')
     for i in recs:
-        L.append(f'  free(b{i}.raw);')
+        L.append(f'  bfree(b{i}.raw);')
     for i, s, v in kids:
-        L.append(f'  free({v}.raw);')
+        L.append(f'  bfree({v}.raw);')
     for i in recs:
         for n, off in enumerate(ps[i].get('lists', [])):
-            L.append(f'  for(int k=0;k<n{i}_{n};k++)free(l{i}_{n}[k].raw);')
+            L.append(f'  for(int k=0;k<n{i}_{n};k++)bfree(l{i}_{n}[k].raw);')
     L.append('}')
     L.append(MAIN)
     return '\n'.join(L)

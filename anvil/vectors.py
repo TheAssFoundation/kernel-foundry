@@ -58,6 +58,8 @@ class Gen:
             return rng.choice(LENGTHS) if rng.random() < .8 else rng.randint(0, MAXCAP)
         if p.get('bool'):
             return rng.getrandbits(1)
+        if p.get('small') and rng.random() < .95:
+            return rng.choice([0, 1, 2, 3, 7, 8, 15, 16, 31, 32, 33, 62, 63]) if rng.random() < .4 else rng.randrange(64)
         r = rng.random()
         if r < .40:
             return rng.choice(boundaries(bits, p['signed']))
@@ -175,7 +177,7 @@ def exhaustive(c):
     if sum(1 if p.get('bool') else p['bits'] for p in ps) <= 12:      # the entire input space fits: test all of it
         sets = [[0, 1] if p.get('bool') else list(range(1 << p['bits'])) for p in ps]
     else:
-        sets = [[0, 1] if p.get('bool') else boundaries(p['bits'], p['signed']) for p in ps]
+        sets = [[0, 1] if p.get('bool') else list(range(64)) if p.get('small') else boundaries(p['bits'], p['signed']) for p in ps]
     total = 1
     for s in sets:
         total *= len(s)

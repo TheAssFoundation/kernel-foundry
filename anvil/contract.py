@@ -95,6 +95,17 @@ def candidates(rec, layouts=None):
     return [dict(c, inputs=INPUTS) for c in _variants(rec, layouts)]
 
 
+def narrowed(cs):
+    """The same contracts for a function whose integers are bit numbers or indices: mostly 0 to 63. Only tried when the C
+    cannot be called cleanly with integers from their whole range; the contract records it."""
+    out = []
+    for c in cs:
+        ps = [dict(p, small=True) if p['role'] == 'int' and p['bits'] >= 16 and not p.get('governs') and not p.get('bool') else p for p in c['params']]
+        if ps != c['params']:
+            out.append(dict(c, params=ps, variant=c['variant'] + '+small'))
+    return out
+
+
 def _variants(rec, layouts=None):
     layouts = {i: l for i, l in (layouts or {}).items() if isinstance(l, dict)}
     if layouts:

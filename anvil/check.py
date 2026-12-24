@@ -164,11 +164,14 @@ def build_candidate(oracle, units, rec, src, work, name='cand', seen=None, role=
         return None, fail('abi', f"the compiled output does not export `{c['name']}`. Declare it exactly as:\n{contracts.rust_signature(c)}"), {}
     redef = [f"--redefine-sym={c['name']}=kr_{c['name']}"]
     for u in sorted(undefined):
-        if u in HOST_OK or u.startswith(('_ZN4core', '_RN', '__rust', '_ZN', '__')):
+        if u in HOST_OK:
             continue
         owners = units.symbols.get(u, [])
+        # Kernel functions first: many of them start with `__` too (__lookup_mnt, __dma_sync_sg_for_cpu).
         if any(o in oracle['units'] for o in owners) or u in LIBC:
             redef.append(f'--redefine-sym={u}=kc_{u}')
+        elif u.startswith(('_ZN', '_RN', '__')):     # Rust's own and the compiler's runtime
+            continue
         else:
             return None, fail('link', f'the translation calls `{u}`, which is not available. Use only `core` and the kernel functions listed in the task; '
                               'write everything else inline.'), {}
@@ -205,6 +208,22 @@ def prepare(oracle, units, rec, work):
         raise Transient('oracle driver no longer links: ' + err[-300:])
 
 
+def settle(oracle, work):
+    """Ask the C again. An input on which it no longer gives its stored answer (it read memory that is not its own, which
+    the sanitizer cannot see in inline assembly) says nothing about a translation and does not count."""
+    out, unstable = dict(oracle), 0
+    for label in ('tune', 'held'):
+        exp = list(oracle[label + '_expected'])
+        now = run_driver(work / 'drv_c', work / f'{label}.bin', work / f'{label}.c.out', len(exp), timeout=180)
+        if '!lost' in now:
+            raise Transient('the C driver did not answer every input')
+        for i, (e, g) in enumerate(zip(exp, now)):
+            if e != '~' and (g != '!bug' if e == '!trap' else g != e):
+                exp[i] = '~'; unstable += 1
+        out[label + '_expected'] = exp
+    return out, unstable
+
+
 def check(oracle, units, rec, src, work, mutants=8, seed=0):
     work = Path(work)
     c = oracle['contract']
@@ -212,6 +231,7 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0):
     if problem:
         return fail('abi', problem + f"\nRequired signature:\n{contracts.rust_signature(c)}")
     prepare(oracle, units, rec, work)
+    oracle, unstable = settle(oracle, work)
     seen = {}
     exe, verdict, facts = build_candidate(oracle, units, rec, src, work, 'rs', seen=seen, role='translation')
     if verdict:
@@ -249,8 +269,10 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0):
                 mexe, verdict, _ = build_candidate(oracle, units, rec, m, work, f'x{k}')
                 if verdict is None and compare(exp, run_driver(mexe, work / 'extra.bin', work / f'x{k}.out', len(vecs), timeout=60))[1]:
                     killed += 1
-    stats = dict(tune=counted, held=hcount, extra=extra, mutants=tried, killed=killed, strong=strong(killed, tried, src),
-                 equivalent=same['translation'], duplicate=same['copy'],
+    # If the C took back more than half of its answers, what is left is no evidence, however well it matches.
+    settled = unstable <= counted + hcount
+    stats = dict(tune=counted, held=hcount, extra=extra, mutants=tried, killed=killed, strong=settled and strong(killed, tried, src),
+                 equivalent=same['translation'], duplicate=same['copy'], unstable=unstable,
                  raw_pointer_uses=len(re.findall(r'\*\s*(?:const|mut)\b', src)), lines=src.count('\n') + 1, **facts)
     return Verdict(verdict='pass', stage='done', feedback='', stats=stats)
 
