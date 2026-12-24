@@ -106,6 +106,8 @@ class Breaker:
 
 def signature(exc):
     """Stable identity of a bug: exception type and the innermost frame inside Anvil."""
+    if getattr(exc, 'sig', None):
+        return exc.sig              # it happened in a helper process, which knew
     frames = traceback.extract_tb(exc.__traceback__)
     own = [f for f in frames if os.sep + 'anvil' + os.sep in f.filename] or frames
     f = own[-1] if own else None

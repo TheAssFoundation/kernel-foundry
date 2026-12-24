@@ -8,7 +8,7 @@ in its own section, linked with garbage collection, and whatever the linker
 still asks for is fetched from the unit that defines it. A function whose
 closure needs hardware, writable kernel state or anything else that cannot be
 honest in user space is reported as such and set aside."""
-import hashlib, json, os, re
+import hashlib, json, os, re, threading
 from pathlib import Path
 from . import census, contract as contracts, driver, vectors
 from .engine import Unsupported, Transient
@@ -94,7 +94,7 @@ class Units:
                 args.append(f'--redefine-sym={s}={s[3:]}')
             for e in entries:
                 args.append(f'--globalize-symbol=kc_{ENTRY}{e}')
-            tmp = self.cache / f'.{ident}.{os.getpid()}.o'
+            tmp = self.cache / f'.{ident}.{os.getpid()}.{threading.get_ident()}.o'
             r = run([*args, pre, tmp], timeout=120)
             _need(r, 'llvm-objcopy')
             os.replace(tmp, out)

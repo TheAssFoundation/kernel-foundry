@@ -57,9 +57,12 @@ points above.
 * **Translate** (`translate.py`, `context.py`): a model receives the whole function as written, the whole function after
   preprocessing, and the complete text of everything it refers to (static helpers whole, types, prototypes). It returns one whole
   Rust function. A repair is the previous whole answer plus the reason it was rejected. There is no patch format.
+  Helper bodies have an allowance of their own, functions reached through a helper are named as callable, and constants of an enum
+  too long to show are given with their values (0.3.1: before, a huge struct could push all three out and the model had to guess).
 * **Check** (`check.py`): `no_std` compile, exact C ABI, bit-for-bit agreement with the C on about 3,000 visible inputs and about
   1,500 hidden ones, and then a test of the test: damaged copies of the translation must be rejected by the same inputs.
-* **Engine** (`engine.py`, `store.py`): a durable queue of items and a supervisor that has no failed state (section 4).
+* **Engine** (`engine.py`, `store.py`, `pool.py`): a durable queue of items and a supervisor that has no failed state (section 4).
+  Input making and checking run in helper processes (0.3.2), so they use the whole machine and not one core.
 
 ## 3. What "verified" means, exactly
 
@@ -75,6 +78,19 @@ A function is `verified` when all of this held, and the evidence is stored by co
 5. Single-edit damaged copies of the Rust (`<` to `<=`, `+1` to `+2`, …) are compiled and run. If the inputs cannot tell most of
    them from the real one, new inputs are generated around the constants in the translation and the C is asked again. If that is
    still not enough, the function is filed as **`weak`**, not as verified.
+
+Added in 0.2.1 to 0.3.1 (24 December, "phase 3"), after a look at why 2,562 functions were weak:
+
+* **Damage has to matter.** A damaged copy that compiles to the same machine code says nothing about the inputs and is not counted.
+  Copies are damaged where the function does its work: whole statements are left out, inline-assembly instructions are swapped.
+* **The C's own noise does not count.** Kernel bit operations are inline assembly, which the sanitizer cannot see into. The kernel
+  announces the word they touch through its KASAN hook; the sanitized build gives that hook a body, so a bit number outside the
+  bitmap drops out of the contract. The C is also asked again before each verdict: an answer it takes back does not count, and a
+  result cannot be strong if more than half were taken back. Test memory sits in an area of its own.
+* **Inputs reach further.** Byte buffers start off alignment half of the time, lists have entries, and when the C cannot take
+  full-range integers, mostly small ones are tried (the contract records it).
+* **Old results are judged by today's rules**, without a model: `anvil recheck` (new checker) and `anvil recheck --rebuild` (new
+  inputs as well; each contract carries the version of its inputs).
 
 It does **not** mean: linked into a kernel, booted, benchmarked, proven for all inputs, or reviewed for concurrency. Those are the
 integration phase (section 7) and remain on HOLD.
@@ -214,7 +230,7 @@ The existing 32 GB tmpfs on a 64 GB machine is enough. Nothing needs changing.
    field afterwards. This is the largest unlock.
 2. **Kernel state as an input (T3: 4,016).** Treat a global the function reads as one more argument, and a call to an unavailable
    function as a recorded stub whose arguments are compared.
-3. **Coverage-guided inputs for the weak ones.** libFuzzer on the C side finds the structured inputs that random data never will.
+3. **Coverage-guided inputs for the weak ones** (980 before the 24 December recheck, was 2,562). libFuzzer on the C side finds the structured inputs that random data never will.
 4. **The real integration backend** (section 7).
 5. **Header functions** (18,858) through the same pipeline; **defconfig** as a second corpus.
 6. Kani and IR equivalence as optional gates; the benchmark phase.
@@ -232,6 +248,7 @@ anvil/bin/anvil run --until-idle     # or without --until-idle to keep going
 anvil/bin/anvil status | report | faults | show KEY --code | export
 anvil/bin/anvil pause | resume       # the only stop
 python3 -B anvil/tests/test_engine.py && python3 -B anvil/tests/test_qualify.py && python3 -B anvil/tests/test_pipeline.py
+anvil/bin/anvil recheck --states verified,weak [--rebuild] && anvil/bin/anvil run --until-idle --only new,check --no-revive   # no model
 ```
 
 Translators and their allowance are set in `out/anvil/config.json` (`routes`, and per provider `concurrency` and `max_calls` per

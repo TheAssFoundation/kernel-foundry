@@ -116,7 +116,7 @@ def cmd_run(a):
         cfg.update(json.loads(Path(a.config).read_text()))
     if a.workers:
         cfg['workers'] = a.workers
-    pipe = Pipeline(out, _store(), cfg)
+    pipe = Pipeline(out, _store(), cfg, processes=cfg['workers'])
     eng = pipe.engine(revive=not a.no_revive, guard=None if a.no_guard else guard)
     if a.only:
         from .engine import PARKED
@@ -125,6 +125,7 @@ def cmd_run(a):
     signal.signal(signal.SIGTERM, lambda *_: eng.stop.set())
     signal.signal(signal.SIGINT, lambda *_: eng.stop.set())
     s = eng.run(until_idle=a.until_idle, max_seconds=a.max_seconds)
+    pipe.do.close()
     print(json.dumps(s, indent=1, sort_keys=True))
     if eng.lost:
         os._exit(0)   # an abandoned stage thread must not keep the process alive

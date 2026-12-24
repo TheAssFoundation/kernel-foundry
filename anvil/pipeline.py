@@ -12,8 +12,8 @@
 image and booting it is the integration phase and has its own states."""
 import hashlib, json, os, shutil, tempfile
 from pathlib import Path
-from . import census, check as checker, context, layout, oracle as oracles, translate
 import time
+from . import census, context, oracle as oracles, pool, translate
 from .engine import Engine, Stage, Step, Unsupported, Transient, Limited
 
 # Raise when the engine can isolate or express more than before: items set aside as unsupported get another go.
@@ -45,12 +45,13 @@ def load_config(out):
 
 
 class Pipeline:
-    def __init__(self, out, store, cfg=None, providers=None):
+    def __init__(self, out, store, cfg=None, providers=None, processes=0):
         self.out, self.store = Path(out), store
         self.cfg = cfg or load_config(out)
         self.corpus = self.out / 'corpus' / self.cfg['corpus']
         self.units = oracles.Units(self.corpus, self.out / 'objcache')
         self.fns = {f['key']: f for f in census.load(self.corpus)}
+        self.do = pool.Pool(self.units, processes) if processes else pool.Here(self.units)
         self.providers = providers or {}
         self.scratch = Path(os.environ.get('ANVIL_SCRATCH') or tempfile.gettempdir())
         self.calls = {}
@@ -80,10 +81,9 @@ class Pipeline:
         rec = self.fns.get(item['key'])
         if rec is None:
             raise Unsupported('not in the census of corpus ' + self.cfg['corpus'])
-        lay = layout.params(self.corpus, self.units.rows[rec['tu']], rec) if layout.needed(rec) else None
         w = self.work(item['key'], 'oracle')
         try:
-            o = oracles.build(rec, self.units, w, self.fn_text(rec), key=item['key'], layouts=lay)
+            o = self.do('oracle', rec, w, item['key'])
         finally:
             shutil.rmtree(w, ignore_errors=True)
         # What the C calls in other files, also through its inline helpers: the prompt shows only a prototype of those.
@@ -133,7 +133,7 @@ class Pipeline:
         src = self.store.get(d['cand']).decode()
         w = self.work(item['key'], 'check')
         try:
-            v = checker.check(o, self.units, rec, src, w, mutants=self.cfg['mutants'])
+            v = self.do('check', rec, w, o, src, self.cfg['mutants'])
         finally:
             shutil.rmtree(w, ignore_errors=True)
         if v.passed:
