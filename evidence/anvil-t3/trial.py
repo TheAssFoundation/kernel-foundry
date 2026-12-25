@@ -14,7 +14,7 @@ else:
     db = sqlite3.connect(f'file:{live}/state/anvil.sqlite?mode=ro', uri=True)
     piles = [[k for k, in db.execute("select key from items where state='unsupported' order by key")], sorted(k for k, f in F.items() if f['tier'] == 'T3'), sorted(k for k, f in F.items() if f['tier'] == 'T4')]
     keys = [k for i, p in enumerate(piles) for k in random.Random(seed + i).sample(p, per)]
-cfg = pipeline.load_config(out); cfg.update(workers=8, routes=[dict(provider='claude', model='sonnet', attempts=3)]); cfg['providers']['claude'] = dict(concurrency=3, max_calls=cap)
+cfg = pipeline.load_config(out); cfg.update(workers=8, routes=[dict(provider='claude', model=os.environ.get('MODEL', 'sonnet'), attempts=3)]); cfg['providers']['claude'] = dict(concurrency=3, max_calls=cap)
 st = store.Store(out / 'state'); [st.add(k, 'new') for k in keys]
 p = pipeline.Pipeline(out, st, cfg); eng = p.engine(); t = time.time()
 eng.run(until_idle=True)

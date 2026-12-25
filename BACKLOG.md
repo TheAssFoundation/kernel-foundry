@@ -17,3 +17,4 @@
 | A4-4 | 2026-12-25 | A long queue of new functions starved translating and checking | Verified | `test_many_new_items_do_not_starve_the_later_stages` fails without the fix |
 | A4-5 | 2026-12-25 | About 700 functions belong to host programs (`scripts/`, `tools/`), not to the kernel; some were queued earlier and count in the totals (92 verified, 8 weak on 24 December) | Pending | no new ones are queued; decide whether to take the old ones out of the count |
 | A4-6 | 2026-12-25 | What 0.5.1 still sets aside: `struct page` arithmetic, fixed addresses, variadic, deeper state | Pending | list the reasons after the run |
+| A4-7 | 2026-12-25 | Try Haiku in place of Sonnet, in parallel, on the same functions | Verified | 60 functions: 58 pass, but 4.8 times the output tokens; `evidence/anvil-t3/haiku.txt`. Recommendation: stay with Sonnet |
