@@ -1,0 +1,36 @@
+<!doctype html><meta charset=utf-8><title>Anvil 0.5.1: the rest</title>
+<style>body{background:#101114;color:#fff;font:16px/1.55 sans-serif;max-width:1050px;margin:2rem auto;padding:0 1rem}.now{border:1px solid #d9822b;background:#261a10;padding:1rem 1.3rem;border-radius:8px}table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #444;padding:.35rem .8rem;text-align:left}td.n{text-align:right}code{background:#22252b;padding:.1em .35em;border-radius:4px}</style>
+<h1>Anvil 0.5.1: the set-aside pile · 25 December 2026</h1>
+<div class=now><b>Now</b> (06:55)<ul>
+<li>Anvil <b>0.5.1</b> is <b>running</b> with Sonnet, started 06:42 on your word. No reboot or login needed.</li>
+<li><b>You:</b> nothing for now. It stops after 11,000 calls; then press <b>Start converting</b> again. At the plan limit it waits by itself.</li>
+<li>Not seen working yet: the full queue. No kernel was linked or booted; promotion stays on HOLD.</li>
+<li>Check: <code>anvil status</code> or the dashboard</li></ul></div>
+<h2>Where it stands</h2>
+<table><tr><th><th>Before<th>06:51</tr>
+<tr><td>Verified<td class=n>13,904<td class=n>14,106
+<tr><td>Weak (matches the C, tests too soft)<td class=n>849<td class=n>864
+<tr><td>Failed<td class=n>5<td class=n>6
+<tr><td>Ready for Sonnet<td class=n>0<td class=n>9,042
+<tr><td>Still being prepared (no model)<td class=n>not queued: 9,094<td class=n>10,876
+<tr><td>Set aside<td class=n>11,644<td class=n>600 so far</table>
+<h2>Why they did not listen, and what changed</h2><ul>
+<li><b>They need a kernel around them.</b> Anvil now builds a small one for each function: its variables, the objects it follows, and stand-ins for calls into other files that write down every call. Rust and C must make the same calls, in the same order, with the same memory.</li>
+<li><b>3,855 were refused by a plain bug.</b> Two missing symbols from the same file made Anvil say a symbol did not exist.</li>
+<li><b>Numbers too wild.</b> Indexes and shifts got huge values, so the C itself crashed. Small ones are tried too now.</li>
+<li><b>NULL too early.</b> Objects stopped four pointers deep. A second attempt goes on from there.</li>
+<li><b>Addresses.</b> Two builds of the same C put objects in different places, so code that hashes an address disagreed with itself.</li></ul>
+<h2>Trials with real Sonnet, in private folders</h2>
+<table><tr><th>Trial<th>With a test bench<th>Matched the C<th>Calls</tr>
+<tr><td>2 (before the prompt fixes, stopped by its call limit)<td class=n>48<td class=n>40<td class=n>60
+<tr><td>3<td class=n>33<td class=n>31<td class=n>42
+<tr><td>4 (includes the 2 misses of trial 3)<td class=n>27<td class=n>27<td class=n>29
+<tr><td>5 (only kinds new in 0.5.1)<td class=n>16<td class=n>16<td class=n>18</table>
+<p>The 2 misses were my prompt: it said a kernel switch never changes, while the test changed it.</p>
+<h2>Found in the old results</h2>
+<p>Anvil overlooked some kernel data (per processor, boot-time). <b>44 of 14,753</b> stored results had such data uncompared, 24 of them marked verified. All 44 went back into the queue; at 06:48, 17 had passed again (15 verified, 2 weak) and none had failed.</p>
+<h2>What "verified" does not say here</h2><ul>
+<li>The answers of other files are invented, so rare paths may stay unseen. Damaged copies test this; too few caught means "weak".</li>
+<li>Locking and real concurrency are not tested.</li></ul>
+<h2>Tests and way back</h2>
+<p>78 tests pass (check 24, engine 16, bisector 7, helpers 1, end to end 21, worlds 9). 1,500 benches made by 0.5.0 give the same answers with the 0.5.1 driver. Files here: <code>trial2.txt</code> to <code>trial5.txt</code>, <code>audit.json</code>, <code>same.py</code>, <code>gain.py</code>. The state from before is in <code>out/anvil/phase4-before/</code>. Commits are local on <code>research</code>, not pushed.</p>

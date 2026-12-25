@@ -181,6 +181,10 @@ foundry-lab/research/tractor/
 - `anvil/tests/replay/sigqueue_dequeue_pending.rs` — recorded translation for the record test.
 - `anvil/pool.py` — helper processes for input making and checking (Anvil 0.3.2); `anvil/tests/test_pool.py` tests it.
 - `anvil/fuzz.py` — libFuzzer on the original C, for functions still weak (Anvil 0.4.0).
+- `anvil/world.py` — what a function reaches (variables, objects, calls) and the world built for it (Anvil 0.5).
+- `anvil/worlddrv.py` — C test driver for a world: recording stubs, trapped instructions, comparison of memory and calls.
+- `anvil/tests/test_world.py` — hand-made right and wrong translations for worlds; wrong ones must be refused.
+- `evidence/anvil-t3/` — review page; `sample.py`, `gain.py` (coverage), `look.py`, `crash.py` (why inputs fail), `audit.py` (uncompared data), `same.py` (old benches, new driver), `prompt.py`, `trial.py` and trial results.
 - `evidence/anvil-phase3/` — review page, before/after reports, sampling scripts and the Fable trial of 24 December.
 - `BACKLOG.md` — open Anvil work with acceptance criteria.
 - `evidence/anvil-t2/review.html` — review page for structure arguments.
@@ -219,7 +223,7 @@ anvil/
   qualify.py — Batch integration with bisection and a base-image control (simulated backend only so far)
   commands.py, report.py — add, run, status, faults, show, report, export, recheck, retry, prio, gc, pause, resume
   results/lab-7.3.8/ — 95 verified Rust functions, each with its evidence JSON
-  tests/test_engine.py — 15 supervisor abuse cases including kill -9
+  tests/test_engine.py — 16 supervisor abuse cases including kill -9
   tests/test_qualify.py — 7 bisector cases against a simulated kernel
   tests/test_pipeline.py — End to end on real kernel functions with recorded answers (needs the lab corpus)
   tests/replay/ — Recorded right and wrong translations for the end-to-end test

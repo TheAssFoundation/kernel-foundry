@@ -2,6 +2,17 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-25 · Anvil 0.5.1: the set-aside pile and kernel state (T3, T4), live run started
+
+Owner: "process the rest". 11,644 set aside + 9,094 not queued before (T3, T4, header functions) = 20,738 functions.
+- New: worlds (`world.py`, `worlddrv.py`), see `anvil/DESIGN.md` section 2. Samples: 0.5.0 gives about 80% a test bench, 0.5.1 about half of the rest too.
+- Real Sonnet trials in private folders: trial 3 to 5: 74 of 76 functions with a bench matched the C; the 2 misses were a wrong sentence about static keys in the prompt, fixed, both pass now. Trial 2 (before the prompt fixes) was worse, kept in `trial2.txt`.
+- Found on the way: per-CPU, boot-time and fixed-after-boot data was never seen as state (44 of 14,753 stored results, judged again); a false "needs X" for 3,855 functions; new items starved the later stages.
+- Checked: 24 + 16 + 7 + 1 + 21 + 9 tests; 1,500 benches made by 0.5.0 answer the same with the 0.5.1 driver.
+- Not checked: kernel link or boot (HOLD). A stub's answers are invented: "verified" means the same calls and memory as the C, not that the whole path was seen.
+- Running: `anvil run --until-idle --workers 12` since 06:42 (log `out/anvil/run.log`), started from the chat on the owner's word. Stops at 11,000 calls or an empty queue, waits at the plan limit. Next: press Start converting again until nothing waits, then A4-6 in `BACKLOG.md`.
+- State before: `out/anvil/phase4-before/anvil.sqlite` (do not run `anvil gc` while it or `phase3-before-recheck` is needed). Nothing pushed.
+
 ## 2026-12-24 · Anvil 0.4.2: phase 3, every stored result judged again
 
 Handoff `Anvil_Phase3_Rework_Handoff.md` (kit in `~/Downloads/Anvil_Phase3_Kit`). Its four patches applied, then on top: damaged assembly and left-out statements; the C asked again before a verdict; KASAN hook gives bit numbers outside a bitmap away; buffers off alignment, lists with entries, index-sized integers, pointer shapes, libFuzzer; helper processes (6 times faster); prompt fixes (helper bodies, callable functions behind helpers, enum values, field offsets).

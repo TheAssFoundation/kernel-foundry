@@ -51,9 +51,16 @@ points above.
   complete unit: 35,840 functions (16,982 in `.c` files, 18,858 in headers). No text heuristics decide where a function begins or ends.
 * **Oracle** (`oracle.py`): the original C of one function is made runnable in an ordinary process. The unit is compiled with each
   function in its own section and linked with garbage collection; whatever the linker still wants is fetched from the unit that
-  defines it. If the closure needs assembly, hardware, or writable kernel state, the function is set aside with that exact reason.
+  defines it. If the closure needs assembly, hardware, or writable kernel state, the function gets a world of its own (below).
   The C is built twice, plain and with sanitizers; inputs on which the sanitized C misbehaves are outside the function's contract
   and are not used.
+* **World** (`world.py`, `worlddrv.py`, since 0.5.0): for a function that cannot run alone. Kernel variables become inputs and
+  outputs; objects behind the pointers the code follows are built from the compiler's layouts; a call into another file goes to a
+  recording stub that answers from the input; privileged instructions (`cli`, `wrmsr`, `cpuid`, `in`, …) are trapped, recorded and
+  stepped over. Compared are the result, all memory, and the calls with their order, arguments and the memory at the time of each.
+  Moods (wild, calm, linked, small numbers) and a deep second attempt (one shared object per type beyond four pointers) are tried
+  until the C itself runs cleanly. Both C builds keep objects at the same addresses, so code that hashes an address agrees.
+  What still cannot run is set aside with the exact reason.
 * **Translate** (`translate.py`, `context.py`): a model receives the whole function as written, the whole function after
   preprocessing, and the complete text of everything it refers to (static helpers whole, types, prototypes). It returns one whole
   Rust function. A repair is the previous whole answer plus the reason it was rejected. There is no patch format.
@@ -97,6 +104,10 @@ Added in 0.2.1 to 0.4.1 (24 December, "phase 3"), after a look at why 2,562 func
   any other input. `ZSTD_findFrameCompressedSize` went from 1 of 8 damaged copies rejected to 8 of 8.
 * **Old results are judged by today's rules**, without a model: `anvil recheck` (new checker) and `anvil recheck --rebuild` (new
   inputs as well; each contract carries the version of its inputs).
+
+Added in 0.5.0 (25 December): **all writable kernel data is state**, also where the kernel names the section itself (per-CPU data in
+`.data`, boot-time data, data fixed after boot). The old check overlooked those: 44 of 14,753 stored results had such data
+uncompared (`evidence/anvil-t3/audit.py`); they were judged again. Static keys are ordinary variables here (no jump labels).
 
 It does **not** mean: linked into a kernel, booted, benchmarked, proven for all inputs, or reviewed for concurrency. Those are the
 integration phase (section 7) and remain on HOLD.
@@ -234,9 +245,9 @@ The existing 32 GB tmpfs on a 64 GB machine is enough. Nothing needs changing.
 
 1. **Done in 0.2.0 (see `layout.py`): structure arguments.** Was: Structure arguments (tier T2: 8,117 functions in `.c` files). Generate instances from the compiler's layout, compare every
    field afterwards. This is the largest unlock.
-2. **Next: kernel state as an input (T3).** The first thing missing is `preempt_schedule_thunk` for 879 functions, `current_task` for
-   703 and `contig_page_data` for 447 (many need more than one). Treat a global the function reads as one more argument, and a call to an unavailable
-   function as a recorded stub whose arguments are compared.
+2. **Done in 0.5.0/0.5.1: kernel state as an input (T3, T4), see `world.py`.** Open: page-table and `struct page` arithmetic
+   (`virt_to_page`), memory at fixed addresses (APIC), variadic functions, state machines that need a real earlier state.
+   A stub says what the function asks of others, not whether the others would have answered so.
 3. **Done in 0.4.0: coverage-guided inputs for the weak ones** (2,562 weak on 24 December, 833 after). What is left needs
    structured objects several levels deep, concurrency (retry loops of atomics) or a machine-dependent instruction.
 4. **The real integration backend** (section 7).
