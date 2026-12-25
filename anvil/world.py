@@ -525,7 +525,7 @@ def candidates(rec, reach, undefined, present):
         if not outside and n not in present:
             continue            # the compiler needed no storage for it
         t = d.type
-        key = re.search(r'\bstatic_(key|call)', t.get_canonical().spelling)
+        call = re.search(r'\bstatic_call', t.get_canonical().spelling)
         if reach.constant(n) and not outside:
             consts.append(dict(sym=n, size=max(1, t.get_size())))
             continue
@@ -535,7 +535,7 @@ def candidates(rec, reach, undefined, present):
         if node is None or len(globs) >= MAX_STATE:
             raise Unsupported('reaches too much kernel state')
         node.update(sym=n, const=reach.constant(n))
-        globs.append(dict(sym=n, node=node['id'], define=outside, ctype=re.sub(r' at /k/[^)]*', '', t.spelling), quiet=bool(key) or 'ratelimit_state' in t.spelling, local='.' in n))
+        globs.append(dict(sym=n, node=node['id'], define=outside, ctype=re.sub(r' at /k/[^)]*', '', t.spelling), quiet=bool(call) or 'ratelimit_state' in t.spelling, local='.' in n))
     for u in undefined:
         if u in ASM or u in THUNK:
             asm.append(u); continue

@@ -377,8 +377,7 @@ def _world(rec, units, work, fn_text, key, reach, libraries):
     if not ok:
         raise Unsupported('world does not link: ' + (', '.join(undef[:4]) or _first_error(err)))
     live, state = live_sections(work / 'map.txt')
-    hidden = sorted(s for s in state if s not in modelled and not s.startswith(('.', '__UNIQUE_ID', '__anvil_', '__key', '__SCK__')) and '.__key' not in s
-                    and not (s in reach.decls and 'static_key' in reach.decls[s].type.get_canonical().spelling))      # code is patched when a key changes; nothing reads it
+    hidden = sorted(s for s in state if s not in modelled and not s.startswith(('.', '__UNIQUE_ID', '__anvil_', '__key', '__SCK__')) and '.__key' not in s)
     if hidden and len(closure.names) > 1:
         raise _Impure()
     if hidden:      # a variable the syntax tree did not show: its changes would go unseen

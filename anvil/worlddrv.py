@@ -267,7 +267,7 @@ def generate(c, symbol):
       for(int k=0;k<n->nh&&left>0;k++){const hot_t*h=&n->hot[k];if(h->width){uint64_t v=0;int by=(h->bit+h->width+7)/8;if(by<=8){memcpy(&v,B[i].base+h->off,by);v=(v>>h->bit)&(h->width==64?~0ull:((1ull<<h->width)-1));}fprintf(o,"%s=%llu ",h->path,(unsigned long long)v);left--;}
         else if(h->n<=8){uint64_t v=0;memcpy(&v,B[i].base+h->off,h->n);if(v){fprintf(o,"%s=%#llx ",h->path,(unsigned long long)v);left--;}}else{fprintf(o,"%s=",*h->path?h->path:"bytes");show(o,B[i].base+h->off,h->n>24?24:h->n);fputc(' ',o);left--;}}
       for(int k=0;k<n->np;k++){uint64_t v;memcpy(&v,B[i].base+n->ptr[k].off,8);if(!v)fprintf(o,"%s=NULL ",n->ptr[k].path);}
-      fprintf(o,"}\\n");}fprintf(o,"  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\\n");fflush(o);}''')
+      fprintf(o,"}\\n");}fprintf(o,left>0?"":"  (list cut off here: more fields are set)\\n");fprintf(o,"  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\\n");fflush(o);}''')
     args = ', '.join(f'({ctype(p)})i{i}' if p['role'] == 'int' else f'b{i}.base' if p['role'] == 'buf' else f'B[{p["node"]}].base+{p.get("at", 0)}' if p['role'] == 'node' else f'(const void*)f_{p["fn"]}' for i, p in enumerate(ps))
     if r['kind'] == 'void':
         L.append(f'  tsc(0);{symbol}({args});tsc(1);w+=snprintf(line+w,sizeof line-w,"void");')

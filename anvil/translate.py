@@ -120,8 +120,8 @@ def world_notes(oracle, ctx):
                  + ('`preempt_schedule_thunk` and `preempt_schedule_notrace_thunk` take and return nothing and may be declared `fn name();` and called like any function. ' if any('thunk' in a for a in asm) else '')
                  + 'Reproduce the others with `core::arch::asm!` and the same registers (`"call {f}", f = sym name`), or do what they do directly if it is only a count of bits or a copy.')
     L.append('Messages (printk, dev_warn, WARN texts, rate limits for them) are left out, but a function called to compute one of their arguments is still called. '
-             'Static keys (`static_branch_likely/unlikely`, `static_call`) are never patched: '
-             'a branch on a key behaves as its initial value says. `cli`, `sti`, `hlt`, `rdmsr`, `wrmsr`, `cpuid`, `rdtsc`, `in`, `out`, `mov cr` and the like are recorded like calls: '
+             'Static keys are ordinary integer variables here (`atomic_t enabled` at offset 0; no code patching): `static_branch_likely/unlikely(&key)` reads the variable '
+             'and is true when it is above 0, whatever DEFINE_STATIC_KEY_FALSE/TRUE says, and it varies between inputs like any other variable. A `static_call` is never patched. `cli`, `sti`, `hlt`, `rdmsr`, `wrmsr`, `cpuid`, `rdtsc`, `in`, `out`, `mov cr` and the like are recorded like calls: '
              'issue the same instruction with `core::arch::asm!`, without the options `nomem`, `readonly` or `pure`, so that memory is written before or after it exactly as in C. This kernel is built for one processor: per-CPU variables are ordinary variables and spinlocks are empty.')
     return '\n'.join(L)
 
