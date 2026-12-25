@@ -61,7 +61,7 @@ def _rs(a):
 
 def _rust_stub(s):
     r = s['ret']
-    ret = '' if r['kind'] == 'void' else ' -> ' + (_rs(dict(r, kind='int')) if r['kind'] == 'int' else '*mut u8')
+    ret = '' if r['kind'] == 'void' else ' -> ' + (_rs(dict(r, kind='int')) if r['kind'] == 'int' else 'Pair' if r['kind'] == 'pair' else '*mut u8')
     return ', '.join([f'a{i}: {_rs(a)}' for i, a in enumerate(s['args'])] + (['...'] if s.get('variadic') and s['args'] else [])) + ')' + (' -> !' if s.get('stops') else ret)
 
 
@@ -76,10 +76,12 @@ def world_notes(oracle, ctx):
     for p in c['params']:
         if p['role'] == 'node':
             n = w['nodes'][p['node']]
-            L.append(f"- `{p['name']}` points to " + (f"the member `{p['member']}` (byte {p['at']}) inside " if 'member' in p else '') + f"one `{n['cname']}` ({n['size']} bytes)" + ('; read-only' if p['const'] else ''))
+            L.append(f"- `{p['name']}` points to " + (f"the member `{p['member']}` (byte {p['at']}) inside " if 'member' in p else '') + (f"one `{n['cname']}` ({n['size']} bytes)" if 'row' not in n else f"{n['row']} `{n['cname']}` in a row ({n['size'] // n['row']} bytes each)") + ('; read-only' if p['const'] else ''))
         elif p['role'] == 'fn':
             f = w['fns'][p['fn']]
             L.append(f"- `{p['name']}` is a function pointer: `core::mem::transmute` it to `unsafe extern \"C\" fn({_rust_stub(f)}` to call it")
+        elif p.get('half'):
+            L.append(f"- `{p['name']}` holds the {'first' if p['half'] == 'lo' else 'last'} 8 bytes of the C argument `{p['name'][:-3]}` (`{p['byvalue']}`, passed by value in two registers)")
         elif p.get('byvalue'):
             L.append(f"- `{p['name']}` is the C type `{p['byvalue']}` passed by value; here it is its {p['bits']} bits")
     if c.get('ret_byvalue'):
@@ -107,6 +109,12 @@ def world_notes(oracle, ctx):
     for s in w['stubs']:
         if not s.get('quiet') and named(s['name']):
             ext.append(f"    fn {s['name']}({_rust_stub(s)};")
+    if any('-> Pair;' in e for e in ext):
+        L.append('`Pair` is the C struct of two 8-byte fields these functions return (such as `struct timespec64`): define it as `#[repr(C)] struct Pair { a: i64, b: i64 }`.')
+    if any(a.get('empty') for s in w['stubs'] for a in s['args']):
+        L.append('Pointers to structs without contents (such as `struct lock_class_key`) are not compared: pass null.')
+    if re.search(r'_RET_IP_|_THIS_IP_|__builtin_return_address', text):
+        L.append('Where the C uses a return address (`__builtin_return_address(0)`, `_RET_IP_`), use the address of your own function: every code address counts as the same.')
     own = [e for e in ctx['externs'] if e in set(oracle.get('callable', [])) and not any(s['name'] == e for s in w['stubs'])]
     if ext:
         L.append('Declare what you use of these exactly so (an `extern "C"` block; pointers may have any pointee type):\n```rust\nextern "C" {\n' + '\n'.join(ext) + '\n}\n```')

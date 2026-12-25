@@ -230,11 +230,17 @@ def by_value(t):
     return None
 
 
+def pair(t):
+    """A struct of 9 to 16 bytes (struct timespec64): passed and returned in two registers, as the kernel has no floating point."""
+    c = t.get_canonical()
+    return c.kind == T.RECORD and 8 < c.get_size() <= 16 and c.get_align() <= 8
+
+
 class Graph:
     """Builds the objects. A pointer field gets an object of its own only if the code names the field."""
 
-    def __init__(self, reach):
-        self.reach, self.used = reach, reach.fields
+    def __init__(self, reach, deep=False):
+        self.reach, self.used, self.deep, self.naming = reach, reach.fields, deep, None
         self.nodes, self.fns, self.total = [], [], 0
 
     def has_used(self, t, depth=0):
@@ -304,6 +310,8 @@ class Graph:
         if len(self.nodes) >= (MAX_ROOTS if root else MAX_NODES):
             return None
         self.nodes.append(dict(dict(kind='rec', fill=[], hot=[], ptrs=[], const=False), id=len(self.nodes), **kw))
+        if self.naming:
+            self.nodes[-1]['common'], self.naming = self.naming, None
         self.total += kw['size']
         if self.total > MAX_WORLD:
             raise Unsupported(f'needs more than {MAX_WORLD // 1024} KiB of objects')
@@ -321,7 +329,7 @@ class Graph:
         cname = re.sub(r' at /k/[^)]*', '', c.spelling)
         size = c.get_size()
         if c.kind == T.VOID or c.kind in (T.FUNCTIONPROTO, T.FUNCTIONNOPROTO):
-            return self.blob(name, root=root) if c.kind == T.VOID else None
+            return self.blob(name, size=1024, root=root) if c.kind == T.VOID else None      # also device registers
         if size <= 0:          # contents not visible here, or an array of unknown length: only its address means something
             return self.new(root, name=name, size=4096 if c.kind == T.INCOMPLETEARRAY else 64, cname=cname, tname='u8', kind='opaque')
         if size > MAX_NODE:
@@ -348,6 +356,10 @@ class Graph:
                 p = self.pointer(l, node, chain)
                 if p:
                     node['ptrs'].append(p)
+            elif cname.endswith('struct pt_regs') and l['path'] in getattr(self.reach, 'user', {}) and len(chain) < MAX_DEPTH:
+                kid = self.object(self.reach.user[l['path']], f"{name}.{l['path']}", chain)
+                if kid:
+                    node['ptrs'].append(dict(off=l['off'], path=l['path'], to='node', ref=kid['id'], choice=True))
             elif l['hot'] and len(node['hot']) < MAX_HOT:
                 h = {k: l[k] for k in ('kind', 'off', 'bits', 'signed', 'bool', 'bit', 'width', 'size', 'elem', 'path') if k in l}
                 if h['kind'] == 'raw':
@@ -391,10 +403,23 @@ class Graph:
         for cname, i in chain:           # child->parent, task->group_leader: back to the object that led here
             if bare(cname) == bare(want):
                 return dict(d, to='node', ref=i, choice=True)
-        if len(chain) >= MAX_DEPTH:
-            return None
-        kid = self.object(p, f"{node['name']}.{l['path']}", chain)
+        kid = self.object(p, f"{node['name']}.{l['path']}", chain) if len(chain) < MAX_DEPTH else None
+        kid = kid or self.common(p, want)
         return dict(d, to='node', ref=kid['id'], choice=True) if kid else None
+
+    def common(self, t, cname):
+        """Deep worlds only: beyond the depth limit every pointer to one type leads to the same object of that type, so code that
+        follows a long way (file->inode->sb->ops) finds something there. Without it such a pointer is always NULL."""
+        if not self.deep or not 0 < t.get_canonical().get_size() <= 65536 and t.get_canonical().kind != T.VOID:
+            return None
+        plain = re.sub(r'\b(const|volatile) ', '', cname)
+        for n in self.nodes:
+            if n.get('common') == plain:
+                return n
+        if self.total > MAX_WORLD // 2:
+            return None
+        self.naming = plain
+        return self.object(t, 'any ' + plain, tuple(('', -1) for _ in range(MAX_DEPTH)), root=True)
 
     def look(self, t):
         """[byte, size] of the plain fields to write down when a call is given the address of a local variable of type t: the
@@ -425,6 +450,8 @@ class Graph:
         s = by_value(t)
         if s:
             return dict(kind='int', bits=s[0], signed=s[1], bool=c.kind == T.BOOL)
+        if pair(t):
+            return dict(kind='pair', c=t.spelling)
         if c.kind != T.POINTER:
             raise Unsupported(f'{label} returns {t.spelling}')
         p = c.get_pointee()
@@ -449,28 +476,51 @@ def signature(ftype, graph):
                 args.append(dict(kind='int', bits=s[0], signed=s[1], bool=a.get_canonical().kind == T.BOOL, c=a.spelling))
             elif a.get_canonical().kind == T.POINTER:
                 p = a.get_canonical().get_pointee()
-                args.append(dict(kind='ptr', text=p.get_canonical().kind in (T.CHAR_U, T.CHAR_S) and p.is_const_qualified(), look=graph.look(p), c=a.spelling))
+                args.append(dict(kind='ptr', **({'empty': True} if p.get_canonical().kind == T.RECORD and p.get_canonical().get_size() == 0 else {}), text=p.get_canonical().kind in (T.CHAR_U, T.CHAR_S) and p.is_const_qualified(), look=graph.look(p), c=a.spelling))
             else:
                 return 'argument ' + a.spelling
     return dict(args=args, variadic=c.kind == T.FUNCTIONPROTO and c.is_function_variadic())
 
 
 # ---- the contract ---------------------------------------------------------------
+REGS = ('di', 'si', 'dx', 'r10', 'r8', 'r9')
+
+
+def syscall(rec, reach):
+    """{argument number: what it points to} for the wrappers of a system call. They take every argument as a plain number
+    (__se_sys_x) or as a saved register (__x64_sys_x); only __do_sys_x says which of them are addresses."""
+    m = re.match(r'__(?:se|x64)_(sys_\w+)$', rec['name'])
+    d = m and reach.decls.get('__do_' + m.group(1))
+    if not d:
+        return {}
+    return {i: a.type.get_canonical().get_pointee() for i, a in enumerate(d.get_arguments()) if i < 6 and a.type.get_canonical().kind == T.POINTER}
+
+
 def normal(rec, reach):
     """The record with small structs passed by value written as the integers they are in the ABI."""
     if rec.get('variadic') or rec.get('va'):
         raise Unsupported('signature: variadic')
     ps = []
-    for p, a in zip(rec['params'], reach.target.get_arguments()):
+    reach.user, real = {}, syscall(rec, reach)
+    for i, (p, a) in enumerate(zip(rec['params'], reach.target.get_arguments())):
+        if i in real and rec['name'].startswith('__se_'):
+            reach.user[i] = real[i]
+            ps.append(dict(p, src=i, kind='ptr', to='void' if real[i].get_canonical().kind == T.VOID else 'record', const=False))
+            continue
         if p['kind'] == 'other' and a.type.get_canonical().kind in (T.CONSTANTARRAY, T.INCOMPLETEARRAY, T.VARIABLEARRAY):
-            ps.append(dict(p, kind='ptr', to='array', const=a.type.get_canonical().element_type.is_const_qualified()))      # `u32 out[8]` is a pointer
+            ps.append(dict(p, src=i, kind='ptr', to='array', const=a.type.get_canonical().element_type.is_const_qualified()))      # `u32 out[8]` is a pointer
             continue
         if p['kind'] == 'other':
             s = by_value(a.type)
+            if not s and pair(a.type) and len(rec['params']) <= 5 and not any(q.get('half') for q in ps):      # two registers
+                ps += [dict(p, name=f"{p['name']}_{k}", kind='int', bits=64, signed=False, byvalue=p['c'], half=k, src=i) for k in ('lo', 'hi')]
+                continue
             if not s:
                 raise Unsupported(f"signature: parameter {p['name']}: {p['c']} by value")
             p = dict(p, kind='int', bits=s[0], signed=s[1], byvalue=p['c'])
-        ps.append(p)
+        ps.append(dict(p, src=i))
+    if rec['name'].startswith('__x64_'):
+        reach.user = {REGS[i]: t for i, t in real.items()}
     ret = rec['ret']
     if ret['kind'] == 'other':
         s = by_value(reach.target.result_type)
@@ -480,20 +530,21 @@ def normal(rec, reach):
     return dict(rec, params=ps, ret=ret)
 
 
-def candidates(rec, reach, undefined, present):
+def candidates(rec, reach, undefined, present, deep=False):
     """Contracts to try. `undefined`: symbols the unit asks others for. `present`: symbols its object has."""
     rec = normal(rec, reach)
-    g = Graph(reach)
+    g = Graph(reach, deep)
     ptrs = {i for i, p in enumerate(rec['params']) if p['kind'] == 'ptr' and p.get('to') != 'int'}
     base = contracts._candidates(dict(rec, params=[dict(p, to='void', const=False) if i in ptrs else p for i, p in enumerate(rec['params'])]))[0]
     args = list(reach.target.get_arguments())
     ps = []
     for i, (p, b) in enumerate(zip(rec['params'], base['params'])):
         if i not in ptrs or (p.get('to') == 'void' and 'by' in (b.get('len') if isinstance(b.get('len'), dict) else {})):
-            ps.append(dict(b, byvalue=p['byvalue']) if p.get('byvalue') else b)
+            ps.append(dict(b, byvalue=p['byvalue'], **({'half': p['half']} if 'half' in p else {})) if p.get('byvalue') else b)
             continue
-        t = args[i].type.get_canonical()
-        t = t.get_pointee() if t.kind == T.POINTER else t if t.kind == T.CONSTANTARRAY else t.element_type
+        at = p['src']
+        t = args[at].type.get_canonical() if at not in reach.user else reach.user[at]
+        t = t if at in reach.user else t.get_pointee() if t.kind == T.POINTER else t if t.kind == T.CONSTANTARRAY else t.element_type
         big = reach.whole(p['name'])
         if big:
             node = g.object(big[0], p['name'], root=True)
@@ -510,9 +561,13 @@ def candidates(rec, reach, undefined, present):
                 raise Unsupported(f"signature: parameter {p['name']}: {p['c']}")
             ps.append(dict(name=p['name'], role='fn', fn=f, ctype=p['c']))
             continue
-        node = g.object(t, p['name'], whole=p.get('to') in ('ptr', 'array'), root=True) if p.get('to') != 'void' else g.blob(p['name'], 256, root=True)
+        node = g.object(t, p['name'], whole=p.get('to') in ('ptr', 'array'), root=True) if p.get('to') != 'void' else g.blob(p['name'], 1024, root=True)
         if node is None:
             raise Unsupported(f"signature: parameter {p['name']}: {p['c']}")
+        if deep and node['kind'] == 'rec' and node['size'] <= 512 and 'common' not in node:      # perhaps a table: three more, zero but for the fill
+            one, node['row'] = node['size'], 4
+            node['size'] *= 4
+            node['fill'] = [[at + k * one, n] for k in range(4) for at, n in node['fill']]
         ps.append(dict(name=p['name'], role='node', node=node['id'], const=bool(p.get('const')), tname=node['tname'], cname=node['cname']))
     globs, consts, stubs, asm = [], [], [], []
     # one function may hold several statics of one name (each use of a macro makes one): clang numbers them
@@ -560,7 +615,9 @@ def candidates(rec, reach, undefined, present):
     c = dict(base, params=ps, ret=base['ret'], inputs=contracts.INPUTS, world=world)
     if rec['ret'].get('byvalue'):
         c['ret_byvalue'] = rec['ret']['byvalue']
-    return [dict(c, variant='world', mood='wild'), dict(c, variant='world+calm', mood='calm'), dict(c, variant='world+linked', mood='linked')]
+    if deep:
+        return [dict(c, variant='world+deep', mood='wild'), dict(c, variant='world+deep+calm', mood='calm'), dict(c, variant='world+deep+linked', mood='linked'), dict(c, variant='world+deep+small', mood='small')]
+    return [dict(c, variant='world', mood='wild'), dict(c, variant='world+calm', mood='calm'), dict(c, variant='world+linked', mood='linked'), dict(c, variant='world+small', mood='small')]
 
 
 def exposed(reach):

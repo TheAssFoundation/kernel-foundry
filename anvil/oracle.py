@@ -318,17 +318,27 @@ class _Impure(Exception):
     """A library unit that was linked for a harmless helper brought state or needs of its own."""
 
 
+NO_INPUTS = 'no input contract under which the C runs cleanly'
+
+
 def build_world(rec, units, work, fn_text, key=None):
     from . import world
     work = Path(work); work.mkdir(parents=True, exist_ok=True)
     reach = world.Reach(units.corpus, units.rows[rec['tu']], rec)
-    try:
-        return _world(rec, units, work, fn_text, key, reach, True)
-    except _Impure:
-        return _world(rec, units, work, fn_text, key, reach, False)      # then those calls are recorded ones too
+    for deep in (False, True):
+        try:
+            try:
+                return _world(rec, units, work, fn_text, key, reach, True, deep)
+            except _Impure:
+                return _world(rec, units, work, fn_text, key, reach, False, deep)      # then those calls are recorded ones too
+        except Unsupported as e:
+            if not str(e).startswith(NO_INPUTS):
+                raise
+            if deep:
+                raise
 
 
-def _world(rec, units, work, fn_text, key, reach, libraries):
+def _world(rec, units, work, fn_text, key, reach, libraries, deep=False):
     from . import world
     closure = Closure(units, rec, work)
     closure.expose = world.exposed(reach)
@@ -369,7 +379,7 @@ def _world(rec, units, work, fn_text, key, reach, libraries):
     missing = {n for n in missing if not set(units.symbols.get(n, [])) & set(closure.names[1:])}
     if len(closure.names) > 1 and any(n not in reach.decls and n not in world.ASM and n not in world.THUNK for n in missing):
         raise _Impure()
-    cands = world.candidates(rec, reach, sorted(missing), present)
+    cands = world.candidates(rec, reach, sorted(missing), present, deep)
     modelled = {g['sym'] for g in cands[0]['world']['globals']} | {k['sym'] for k in cands[0]['world']['consts']}
     sym = 'kc_' + ENTRY + rec['name']
     (work / 'drv.c').write_text(generate(cands[0], sym))
@@ -448,15 +458,21 @@ def _vote(cands, closure, live, rec, units, work, fn_text, key, sym):
             cand = dict(contract=c, share=0.0, valid=0, res=None)
             best = best or cand
             continue
-        res = {}
+        res, hung = {}, {}
         for label, vs in (('tune', tune), ('held', held)):
+            if label == 'held' and sum(e != '~' for e in res['tune'][1]) < VALID_SHARE * len(tune):
+                res['held'] = ([], [])      # this contract cannot win: do not spend the time
+                continue
             vec = work / f'{label}.bin'
             vec.write_bytes(vectors.pack(vs))
             plain = run_driver(work / 'drv_c', vec, work / f'{label}.c.out', len(vs))
             san = run_driver(work / 'drv_san', vec, work / f'{label}.san.out', len(vs), env=SAN_ENV)
             res[label] = (vs, expected(plain, san))
+            hung[label] = {i for i, (a, b) in enumerate(zip(plain, san)) if '!sig 14' in (a, b)}
         valid = sum(e != '~' for e in res['tune'][1])
         share = valid / max(1, len(res['tune'][1]))
+        if c.get('world') and any(hung.values()):      # no candidate has to wait out these again
+            res = {k: tuple([x for i, x in enumerate(xs) if i not in hung[k]] for xs in pair) for k, pair in res.items()}
         cand = dict(contract=c, share=share, valid=valid, res=res)
         if best is None or share > best['share'] + 0.05:
             best = cand
@@ -466,7 +482,7 @@ def _vote(cands, closure, live, rec, units, work, fn_text, key, sym):
     small = best is not None and best['res'] is not None and len(best['res']['tune'][0]) < 1500 and not (rec['asm'] and not rec.get('trap_only'))
     enough = best is not None and best['res'] is not None and best['share'] >= VALID_SHARE and (best['valid'] >= VALID_MIN or (small and best['valid'] >= 1))
     if not enough:
-        raise Unsupported('no input contract under which the C runs cleanly' + (f" (best {best['share']:.0%} of inputs valid)" if best else ''))
+        raise Unsupported(NO_INPUTS + (f" (best {best['share']:.0%} of inputs valid)" if best else ''))
     held_valid = sum(e != '~' for e in best['res']['held'][1])
     distinct = len(set(e for e in best['res']['tune'][1] if e != '~'))
     return dict(**({'expose': closure.expose} if closure.expose else {}), contract=best['contract'], units=closure.names, shims=closure.shims, traps=closure.traps, live=live,

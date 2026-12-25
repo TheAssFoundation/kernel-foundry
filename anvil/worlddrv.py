@@ -5,7 +5,7 @@ come from tables. One line per input:
     <result> calls=<how many>:<hash of every call with its arguments and the memory at that moment> mem=<hash> <what changed>
 
 A pointer never appears as an address, only as the object it points into, so the C and the Rust build can be compared."""
-import json
+import json, re
 from .contract import MAXCAP, MAXSTR, SLACK
 from .driver import PRELUDE, MAIN, FUZZ_MAIN, ctype
 from . import world as W
@@ -24,18 +24,20 @@ typedef struct{uint32_t at,n;}run_t;
 typedef struct{const char*name;uint32_t size;uint8_t kind,quiet;const hot_t*hot;uint16_t nh;const ptr_t*ptr;uint16_t np;const run_t*fill;uint16_t nf;void*sym;}node_t;
 typedef struct{int node;uint32_t off,at;int a,b;}list_t;
 extern const node_t N[];extern const int NN;extern const list_t LS[];extern const int NL;
-extern char __executable_start[],_end[];
+extern char __executable_start[],_end[],_start[],etext[];
 typedef struct{const uint8_t*b;size_t n;const char*nm;}zone_t;
 static zone_t Z[512];static int zc;static const uint8_t*zlo,*zhi;static const uint8_t*stk;
 static buf_t B[W_NODES];static uint8_t*was[W_NODES];
 static void zone(const void*b,size_t n,const char*nm){if(zc>=512)_exit(97);Z[zc].b=b;Z[zc].n=n;Z[zc].nm=nm;zc++;if(!zlo||(const uint8_t*)b<zlo)zlo=b;if((const uint8_t*)b+n>zhi)zhi=(const uint8_t*)b+n;}
 static int in_stack(const uint8_t*p){return p>stk-(1<<20)&&p<stk+(1<<16);}
-static int in_image(const uint8_t*p){return p>=(uint8_t*)__executable_start&&p<(uint8_t*)_end;}
-/* zone index, or -1 not a pointer we know, -2 stack, -3 somewhere in the program */
+static int in_image(const uint8_t*p){return p>=(uint8_t*)__executable_start&&p<=(uint8_t*)_end;}
+/* zone index, or -1 not a pointer we know, -2 stack, -3 somewhere in the program, -4 its code: only a
+   return address (_RET_IP_), as every function whose address the C takes has a zone. */
 static int zfind(uint64_t v,size_t*off){const uint8_t*p=(const uint8_t*)v;if(v<65536)return -1;
   if(p>=zlo&&p<=zhi){for(int i=0;i<zc;i++)if(p>=Z[i].b&&p<Z[i].b+Z[i].n){*off=p-Z[i].b;return i;}
     for(int i=0;i<zc;i++)if(Z[i].n>1&&p==Z[i].b+Z[i].n){*off=Z[i].n;return i;}}
-  if(in_stack(p))return -2;if(in_image(p))return -3;return -1;}
+  if(in_stack(p))return -2;if(p>=(uint8_t*)_start&&p<(uint8_t*)etext&&v!=0x5a5a5a5a)return -4;     /* that number is the fill byte 0x5a, not an address */
+  if(in_image(p))return -3;return -1;}
 /* A pointer to a text constant means the text: `return "write-back";` is the same answer wherever the linker put it. */
 __attribute__((no_sanitize("address"))) static int text(uint64_t v){const char*s=(const char*)v;int n=0;for(;n<64&&in_image((const uint8_t*)s+n)&&((s[n]>=32&&s[n]<127)||s[n]=='\n'||s[n]=='\t');n++);return n&&n<64&&!s[n]?n:0;}
 /* ---- what happened ---- */
@@ -46,12 +48,12 @@ static void say(const char*f,...){char t[512];va_list a;va_start(a,f);int n=vsnp
   th=fnv2(th,(uint8_t*)t,n);if(tn+n<sizeof tr){memcpy(tr+tn,t,n);tn+=n;}}
 static void say_word(uint64_t v,int strict){size_t o=0;int z=zfind(v,&o);
   if(z>=0){if(o)say("%s+%zu",Z[z].nm,o);else say("%s",Z[z].nm);}
-  else if(z==-2){say("(local variable)");if(strict)lost=1;}else if(z==-3){if(text(v))say("\"%s\"",(char*)v);else{say("(static data)");lost=1;}}
+  else if(z==-4)say("(return address)");else if(z==-2){say("(local variable)");if(strict)lost=1;}else if(z==-3){if(text(v))say("\"%s\"",(char*)v);else{say("(static data)");lost=1;}}
   else if((int64_t)v<0&&(int64_t)v>=-4095)say("%lld",(long long)v);else if(!v)say("NULL");else say("%#llx",(unsigned long long)v);}
 static uint64_t mix(uint64_t h,uint64_t v){h^=v;h*=0x9E3779B97F4A7C15ull;return h^(h>>29);}
 static uint64_t canon(const uint8_t*b,size_t n,int strict){uint64_t h=1469598103934665603ull;size_t i=0;
   for(;i+8<=n;i+=8){uint64_t v;memcpy(&v,b+i,8);if(!v){h=mix(h,1);continue;}size_t o=0;int z=zfind(v,&o);
-    if(z>=0)h=mix(mix(h,z+77),o);else if(z==-3&&text(v))h=mix(h,fnv((uint8_t*)v,text(v)));else if(z<-1){h=mix(h,-z);if(strict)lost=1;}else h=mix(h,v);}
+    if(z>=0)h=mix(mix(h,z+77),o);else if(z==-3&&text(v))h=mix(h,fnv((uint8_t*)v,text(v)));else if(z<-1){h=mix(h,-z);if(strict&&z!=-4)lost=1;}else h=mix(h,v);}
   for(;i<n;i++)h=mix(h,b[i]);return h;}
 static int changed(int i){return B[i].cap&&memcmp(B[i].base,was[i],B[i].cap)!=0;}
 static uint64_t memory(int strict){uint64_t h=7;for(int i=0;i<NN;i++)if(!N[i].quiet&&changed(i))h=mix(mix(h,i+1),canon(B[i].base,B[i].cap,strict));return h;}
@@ -82,10 +84,11 @@ static uint8_t tape[W_TAPE*8];static uint32_t tp;
 static uint64_t next(void){uint64_t v;memcpy(&v,tape+8*(tp++%W_TAPE),8);return v;}
 static uint64_t ans_int(int bits,int bl){uint64_t v=next();if(bl)return v&1;return bits<64?v&((1ull<<bits)-1):v;}
 static void*ans_ptr(int a,int b,int err){uint64_t v=next();unsigned k=v>>56;if(a<0||k==0x7E)return 0;if(err&&k==0x7D)return (void*)(int64_t)-(int64_t)(1+(v>>8)%133);return B[b>=0&&(tp&1)?b:a].base;}
+static uint64_t fixup(uint64_t ip);
 /* ---- instructions a process may not use: written down, answered from the input, stepped over ---- */
 static uint64_t*rg(ucontext_t*u,int r){static const int m[16]={REG_RAX,REG_RCX,REG_RDX,REG_RBX,REG_RSP,REG_RBP,REG_RSI,REG_RDI,REG_R8,REG_R9,REG_R10,REG_R11,REG_R12,REG_R13,REG_R14,REG_R15};return (uint64_t*)&u->uc_mcontext.gregs[m[r&15]];}
 static void ev_ins(const char*nm,int n,uint64_t a,uint64_t b){ev_open(nm);if(n>0)ev_int(0,a,64,0);if(n>1)ev_int(1,b,64,0);ev_close();}
-static int emulate(void*uc){ucontext_t*u=uc;uint8_t*s=(uint8_t*)u->uc_mcontext.gregs[REG_RIP],*p=s;if(!in_image(p))return 0;int rex=0,o16=0;
+static int emulate(void*uc){ucontext_t*u=uc;uint8_t*s=(uint8_t*)u->uc_mcontext.gregs[REG_RIP],*p=s;if(!in_image(p))return 0;uint64_t to=fixup((uint64_t)s);if(to){u->uc_mcontext.gregs[REG_RIP]=(greg_t)to;return 1;}int rex=0,o16=0;
   for(;;p++){if(*p==0x66)o16=1;else if(*p==0xF3||*p==0xF2||*p==0x2E||*p==0x3E);else break;}
   if((*p&0xF0)==0x40)rex=*p++;
   uint64_t*ax=rg(u,0),*cx=rg(u,1),*dx=rg(u,2);uint8_t c=*p++;int w=o16?16:32;
@@ -165,7 +168,7 @@ def _look(i, a, args):
 def _stub(cname, s, w):
     """One recording function."""
     r = s['ret']
-    rt = 'void' if r['kind'] == 'void' else 'void*' if r['kind'] == 'ptr' else _it(r['bits'], r['signed'], r.get('bool'))
+    rt = 'void' if r['kind'] == 'void' else 'void*' if r['kind'] == 'ptr' else 'unsigned __int128' if r['kind'] == 'pair' else _it(r['bits'], r['signed'], r.get('bool'))
     ps = ','.join((_it(a['bits'], a['signed'], a.get('bool')) if a['kind'] == 'int' else 'const void*') + f' a{i}' for i, a in enumerate(s['args'])) or 'void'
     if s.get('variadic') and s['args']:
         ps += ',...'
@@ -175,21 +178,54 @@ def _stub(cname, s, w):
         return f'{rt} {cname}({ps}){{' + ('' if rt == 'void' else 'return 0;') + '}'
     b = f'ev_open({_q(s["name"])});'
     for i, a in enumerate(s['args']):
+        if a.get('empty'):
+            b += f'say({_q((", " if i else "") + "(no data)")});'
+            continue
         b += f'ev_int({i},(uint64_t)a{i},{a["bits"]},{int(a["signed"])});' if a['kind'] == 'int' else f'ev_ptr({i},a{i},{int(bool(a.get("text")))});' + _look(i, a, s['args'])
     b += 'ev_close();'
     if r['kind'] == 'int':
         b += f'return ({rt})ans_int({r["bits"]},{int(bool(r.get("bool")))});'
+    elif r['kind'] == 'pair':
+        b += 'uint64_t lo=next(),hi=next();return (unsigned __int128)hi<<64|lo;'
     elif r['kind'] == 'ptr':
         a = [*r['refs'], -1, -1]
         b += f'return ans_ptr({a[0]},{a[1]},{int(w["errptr"])});'
     return f'{rt} {cname}({ps}){{{b}}}'
 
 
+def _same_place(s):
+    """Both C builds keep the objects at the same addresses, so code that computes with an address (a hash of a pointer, a page
+    number) computes the same in both. The sanitizer learns the gaps between the objects by hand."""
+    a, b = s.index('#ifdef SAN\n#define bfree free'), s.index('/* `shift` bytes')
+    c, d = s.index('  b->raw=malloc('), s.index('#else\n  b->raw=area(')
+    if not a < b < c < d:
+        raise AssertionError('driver.py changed shape: balloc')
+    return s[:a] + r'''
+#define AREA ((uint8_t*)0x100000000000ull)
+#define SIDE 0x80000000ull
+#define ROOM 0x1000000ull
+#ifdef SAN
+#define LOW SIDE            /* the lower half of the empty space is the sanitizer's own */
+void __asan_poison_memory_region(void const volatile*,size_t);void __asan_unpoison_memory_region(void const volatile*,size_t);
+#else
+#define LOW 0
+#endif
+static size_t area_at;static int area_ok;
+static uint8_t*area(size_t n){
+  if(!area_ok){if(mmap(AREA+LOW,2*SIDE+ROOM-LOW,PROT_NONE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE|MAP_FIXED_NOREPLACE,-1,0)!=(void*)(AREA+LOW))_exit(97);
+    if(mprotect(AREA+SIDE,ROOM,PROT_READ|PROT_WRITE))_exit(97);area_ok=1;}
+  n=(n+15)&~(size_t)15;if(area_at+n>ROOM)_exit(97);uint8_t*p=AREA+SIDE+area_at;area_at+=n;return p;}
+static void bfree(void*p){(void)p;}
+''' + s[b:c] + r'''  {size_t all=cap+2*GUARD+shift;b->raw=area(all);__asan_unpoison_memory_region(b->raw,all);memset(b->raw,0xC3,all);b->base=b->raw+GUARD+shift;
+   __asan_poison_memory_region(b->raw,GUARD+shift);__asan_poison_memory_region(b->base+cap,GUARD);if(cap)__asan_unpoison_memory_region(b->base,cap);}
+''' + s[d:]
+
+
 def generate(c, symbol):
     w, ps, r = c['world'], c['params'], c['ret']
     rt = 'void' if r['kind'] == 'void' else 'void*' if r['kind'] == 'ptr' else _it(r['bits'], r['signed'], r['kind'] == 'bool')
     proto = ', '.join(ctype(p) if p['role'] == 'int' else 'const void*' for p in ps) or 'void'
-    L = [PRELUDE, f'#define W_NODES {max(1, len(w["nodes"]))}', f'#define W_TAPE {W.TAPE}',
+    L = [_same_place(PRELUDE), '#include <sys/time.h>', f'#define W_NODES {max(1, len(w["nodes"]))}', f'#define W_TAPE {W.TAPE}',
          '#ifdef FUZZ\n#define W_HANG SIGVTALRM\n#else\n#define W_HANG SIGALRM\n#endif', 'extern void*const FN[];', RUNTIME,
          f'typedef {rt} target_fn({proto});', f'extern target_fn *const {symbol};']
     # kernel state: the unit's own variables through the pointers world.exposed() added, the others defined here
@@ -209,11 +245,18 @@ def generate(c, symbol):
     for i, s in enumerate(w['fns']):
         L.append('static ' + _stub(f'f_{i}', s, w))
     L.append('void*const FN[]={' + ','.join([*(f'f_{i}' for i in range(len(w['fns']))), '0']) + '};')
+    fixes = []
     for a in w['asm']:
         if a in W.THUNK:
             L.append(THUNK_ASM % dict(n=a, id=a))
         else:
             L.append(f'__asm__(".text\\n.globl kc_{a}\\nkc_{a}: {W.ASM[a]}\\n");')
+            m = re.match(r'__(get|put)_user_', a)
+            fix = ('xorl %edx,%edx; movl $-14,%eax; ret' if m.group(1) == 'get' else 'movl $-14,%ecx; ret') if m else 'ret' if a.startswith('rep_') else ''
+            if fix:      # a bad user address: what the exception table does in the kernel
+                L.append(f'__asm__(".text\\n.globl fix_{a}\\nfix_{a}: {fix}\\n");extern char at_{a}[] __asm__("kc_{a}"),fix_{a}[] __asm__("fix_{a}");')
+                fixes.append(f'if(ip==(uint64_t)at_{a})return (uint64_t)fix_{a};')
+    L.append('static uint64_t fixup(uint64_t ip){(void)ip;' + ''.join(fixes) + 'return 0;}')
     for n in w['nodes']:
         i = n['id']
         hot = []
@@ -232,7 +275,7 @@ def generate(c, symbol):
     ls = [f'{{{n["id"]},{l["off"]},{l["at"]},{l["refs"][0]},{(l["refs"] + [-1])[1]}}}' for n in w['nodes'] for l in n.get('lists', [])]
     L.append(f'const list_t LS[]={{{",".join(ls) or "{0}"}}};const int NL={len(ls)};')
     L += ['static void run_one(const uint8_t*b,size_t n,FILE*o,int verbose){', '  blob=b;blen=n;pos=0;char line[4096];int w=0;uint64_t here=0;stk=(uint8_t*)&here;talk=verbose;vo=o;',
-          '  zc=0;zlo=zhi=0;tn=0;th=1469598103934665603ull;events=0;lost=0;', '#ifndef SAN', '  area_at=0;', '#endif']
+          '  zc=0;zlo=zhi=0;tn=0;th=1469598103934665603ull;events=0;lost=0;area_at=0;']
     ints = [i for i, p in enumerate(ps) if p['role'] == 'int']
     bufs = [i for i, p in enumerate(ps) if p['role'] == 'buf']
     for i in ints:
@@ -294,6 +337,14 @@ def generate(c, symbol):
     main = MAIN.replace('{(void)uc;char m[16];', '{' + guard + 'tsc(1);char m[16];')      # leaving runs the sanitizer, which reads the counter
     main = main.replace('alarm(2);run_one(v[i],l[i],stdout,1)', '''static char alt[1<<16];stack_t ss={.ss_sp=alt,.ss_size=sizeof alt};sigaltstack(&ss,0);
     struct sigaction sa;memset(&sa,0,sizeof sa);sa.sa_sigaction=on_show;sa.sa_flags=SA_ONSTACK|SA_SIGINFO;sigaction(SIGSEGV,&sa,0);sigaction(SIGILL,&sa,0);alarm(2);run_one(v[i],l[i],stdout,1)''')
+    # A kernel function may wait for ever on some inputs (a timer that is moving, a lock that is held). Those inputs are not
+    # the function's; the others are. So a wait costs a sixteenth of a second of processor time, and many are allowed.
+    for a, b in (('alarm(1);run_one(v[i],l[i],o,0);', '{struct itimerval t={{0,0},{0,60000}};setitimer(ITIMER_PROF,&t,0);}run_one(v[i],l[i],o,0);'),
+                 ('SIGALRM,SIGTRAP}', 'SIGALRM,SIGPROF,SIGTRAP}'), ('char m[16];int n=0;', 'char m[16];int n=0;if(s==SIGPROF)s=SIGALRM;'),
+                 ('strikes>=5||hangs>=12', 'strikes>=25||hangs>=150')):
+        if main.count(a) != 1:
+            raise AssertionError('driver.py changed shape: ' + a)
+        main = main.replace(a, b)
     main = 'static void on_show(int s,siginfo_t*si,void*uc){(void)si;' + guard + 'tsc(1);fflush(stdout);signal(s,SIG_DFL);raise(s);_exit(99);}\n' + main
     fuzz = FUZZ_MAIN.replace('static void on_fz(int s){(void)s;', 'static void on_fz(int s,siginfo_t*si,void*uc){(void)si;' + guard + 'tsc(1);').replace('sa.sa_handler=on_fz;sa.sa_flags=SA_ONSTACK;', 'sa.sa_sigaction=on_fz;sa.sa_flags=SA_ONSTACK|SA_SIGINFO;')
     if guard not in main.split('int main')[0].split('on_sig')[1] or guard not in fuzz or 'on_show;' not in main:

@@ -220,7 +220,9 @@ class WorldGen(Gen):
 
     def integer(self, p, small=None):
         """Arguments: with a calm mood mostly small ones, because many are indices into a table."""
-        if self.c.get('mood', 'wild') != 'wild' and p.get('role') and not p.get('governs') and not p.get('bool') and self.rng.random() < .8:
+        if self.c.get('mood', 'wild') != 'wild' and p.get('role') and not p.get('governs') and not p.get('bool') and self.rng.random() < (.98 if self.c['mood'] == 'small' else .8):
+            if self.c['mood'] == 'small':        # an index into an array of one (per processor, per clock), a shift, a count
+                return self.rng.choice([0, 0, 0, 0, 0, 1, 1, 2, 3])
             return self.rng.choice([0, 0, 1, 1, 2, 3, 4, 5, 7, 8, 16]) if self.rng.random() < .8 else self.rng.randrange(64)
         return super().integer(p)
 
@@ -228,6 +230,8 @@ class WorldGen(Gen):
         rng, mood = self.rng, self.c['mood']
         if bl:
             return rng.getrandbits(1)
+        if mood == 'small' and rng.random() < .98:
+            return rng.choice([0, 0, 0, 0, 1, 1, 2, 3]) & ((1 << bits) - 1)
         if mood != 'wild' and rng.random() < .85:
             return rng.choice([0, 0, 0, 1, 1, 2, 3, 4, 8]) & ((1 << bits) - 1)
         return self.integer(dict(bits=bits, signed=signed, governs=False)) & ((1 << bits) - 1)
@@ -260,7 +264,8 @@ class WorldGen(Gen):
         finally:
             self.c = c
         for n in c['world']['nodes']:
-            out.append(bytes([0 if rng.random() < .6 else rng.randrange(256)]))
+            f = 0 if rng.random() < .6 else rng.randrange(256)
+            out.append(bytes([f if f != 0x5a else 0xa5]))      # 0x5a5a5a5a is an address of the test program
             for h in n['hot']:
                 if h['kind'] == 'int':
                     v = self.value(h['bits'], h['signed'], h.get('bool'))
@@ -280,7 +285,7 @@ class WorldGen(Gen):
                 else:
                     r = rng.random()
                     out.append(bytes(h['size']) if r < .4 else (self.text(h['size']) + bytes(h['size']))[:h['size']] if r < .7 else rng.randbytes(h['size']))
-            null = 0 if c['mood'] == 'linked' else .08
+            null = {'linked': 0, 'small': .02}.get(c['mood'], .08)
             out.append(bytes(int(rng.random() < (.5 if p.get('chain') else null)) for p in n['ptrs'] if p['choice']))
         out.append(bytes(rng.choice([0, 0, 1, 2]) for n in c['world']['nodes'] for _ in n.get('lists', [])))
         from .world import TAPE
