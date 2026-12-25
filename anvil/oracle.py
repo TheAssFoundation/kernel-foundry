@@ -74,7 +74,7 @@ class Units:
         tail = ''.join(f'\n__typeof__({e}) *const {ENTRY}{e} __attribute__((used)) = {e};' for e in entries)
         what = [row['i'], variant, flags(row), tail, 4 if variant == 'san' else 3]
         if expose:
-            what += [*expose, 'world 1']; tail += expose[0]
+            what += [*expose, 'world 3']; tail += expose[0]
         ident = hashlib.sha256(json.dumps(what).encode()).hexdigest()[:32]
         out = self.cache / f'{ident}.o'
         if out.exists():
@@ -85,7 +85,7 @@ class Units:
         if variant == 'san':
             text = HOOK.sub(HOOK_BODY, text)
         if expose:
-            text = SECTION.sub(b'__unused__', text)
+            text = SECTION.sub(b'__unused__', text).replace(b'.pushsection .altinstr_aux,', b'.pushsection .altinstr_aux.%=,')      # static_cpu_has(): one shared section tied all its users together
         src.write_bytes(text + tail.encode())
         raw = work / f'{ident}.raw.o'
         try:
@@ -225,8 +225,8 @@ class Closure:
             sec = m.group(2)
             if sec.startswith('.text.'):
                 text.append(sec[6:])
-            elif sec.startswith(('.data.', '.bss.')) and not sec.startswith(('.data.rel.ro', '.data..ro_after_init')):
-                state.append(sec.split('.', 2)[2])
+            elif not re.match(r'\s*\w+\s+\w+\s+0\s', line) and writable(sec):
+                state.append(writable(sec))
         own = ENTRY + self.rec['name']
         state = [s for s in state if s != own and not s.startswith('__UNIQUE_ID')]
         if state:
@@ -386,6 +386,18 @@ def _world(rec, units, work, fn_text, key, reach, libraries):
     return _vote(cands, closure, live, rec, units, work, fn_text, key or rec['key'], sym)
 
 
+def writable(sec):
+    """The kernel variable in a section of writable data, or what kind of data it is where the kernel names the section
+    itself: per-CPU (`.data` on one processor), boot-time, fixed after boot. '' for code and constants."""
+    if sec.startswith('.data.rel.ro'):
+        return ''
+    if sec in ('.data', '.bss'):
+        return 'per-CPU data'
+    if sec.startswith(('.init.data', '.init.bss', '.ref.data', '.data..ro_after_init', '.exit.data', '.meminit.data', '.cpuinit.data')):
+        return sec[1:] + ' data'
+    return sec.split('.', 2)[2] if sec.startswith(('.data.', '.bss.')) else ''
+
+
 def live_sections(path):
     """(functions, writable data) of the kernel that the link kept."""
     text, state = set(), set()
@@ -393,8 +405,8 @@ def live_sections(path):
         m = re.search(r'[/\s]([0-9a-f]{12,}\.o):\((\.[\w.$-]+)\)\s*$', line)
         if m and m.group(2).startswith('.text.'):
             text.add(m.group(2)[6:])
-        elif m and m.group(2).startswith(('.data.', '.bss.')) and not m.group(2).startswith(('.data.rel.ro', '.data..ro_after_init')):
-            state.add(m.group(2).split('.', 2)[2])
+        elif m and not re.match(r'\s*\w+\s+\w+\s+0\s', line) and writable(m.group(2)):
+            state.add(writable(m.group(2)))
     return sorted(text), state
 
 

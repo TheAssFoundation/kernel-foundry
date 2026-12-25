@@ -66,7 +66,9 @@ class PipelineTests(unittest.TestCase):
         d = get('lib/string.c::strlcat')
         self.assertEqual(d['state'], 'verified'); self.assertEqual(d['data']['history'][0]['stage'], 'reply', 'a reply without code costs one attempt, nothing else')
         self.assertTrue(d['data']['result']['can_panic'], 'BUG_ON became a panic and the oracle demanded it')
-        self.assertEqual(get('lib/math/gcd.c::gcd')['state'], 'unsupported'); self.assertIn('kernel state', get('lib/math/gcd.c::gcd')['reason'])
+        g = get('lib/math/gcd.c::gcd')      # reads a kernel variable: until 0.5.0 that was unsupported, now it gets a world (test_world.py)
+        self.assertEqual(g['state'], 'exhausted'); self.assertEqual({h['stage'] for h in g['data']['history']}, {'reply'}, 'no recorded answer for it')
+        self.assertTrue(store.get_json(g['data']['oracle'])['contract'].get('world'))
         self.assertEqual(get('lib/string.c::no_such_function')['state'], 'unsupported')
         self.assertFalse([f for f in store.faults() if f['cls'] == 'bug'], store.faults())
 
@@ -91,7 +93,8 @@ class PipelineTests(unittest.TestCase):
         v = check.check(o, pipe.units, pipe.fns[a['key']], broken, Path(self.tmp.name) / 'broken')
         self.assertEqual((v['verdict'], v['stage']), ('fail', 'behaviour'), 'a translation that never splices is rejected')
         b = store.item('lib/list_sort.c::list_sort')
-        self.assertEqual(b['state'], 'unsupported'); self.assertIn('function', b['reason'])
+        self.assertEqual(b['state'], 'exhausted', 'a function pointer argument is supported since 0.5.0; there is no recorded answer')
+        self.assertEqual(next(p['role'] for p in store.get_json(b['data']['oracle'])['contract']['params'] if p['name'] == 'cmp'), 'fn')
         self.assertFalse([f for f in store.faults() if f['cls'] == 'bug'], store.faults())
 
     def test_dead_helper_code_is_not_a_weak_result(self):
@@ -262,13 +265,14 @@ class PipelineTests(unittest.TestCase):
 
     def test_a_function_that_refuses_only_tiny_inputs_is_supported(self):
         """kmalloc_size_roundup needs a live cache for sizes up to 8 KiB and computes the rest. The quick look used the
-        first 48 inputs, which are all tiny, and gave up on it."""
+        first 48 inputs, which are all tiny, and gave up on it. Since 0.5.0 the cache table (fixed after boot) is an input too."""
         from anvil import pool, census, oracle
         units = oracle.Units(OUT / 'corpus/lab', OUT / 'objcache'); key = 'mm/slab_common.c::kmalloc_size_roundup'
         rec = next(f for f in census.load(OUT / 'corpus/lab') if f['key'] == key)
         self.tmp = tempfile.TemporaryDirectory()
         o = pool.Here(units)('oracle', rec, Path(self.tmp.name) / 'w', key)
-        self.assertGreater(o['stats']['tune_valid'], 1500)
+        self.assertIn('kmalloc_caches', [n['name'] for n in o['contract']['world']['nodes']])
+        self.assertGreater(o['stats']['tune_valid'], 700)
 
     def test_inputs_that_values_alone_never_make(self):
         """Random data is no zstd frame and no 'skippable frame' magic number: libFuzzer finds both. And a tree root that is
@@ -363,7 +367,7 @@ class PipelineTests(unittest.TestCase):
     def test_retry_can_be_limited(self):
         from anvil import commands
         from anvil.pipeline import load_config
-        store = self.run_pipeline(['lib/string.c::strcmp', 'lib/math/gcd.c::gcd', 'lib/string.c::no_such_function'])
+        store = self.run_pipeline(['lib/string.c::strcmp', 'kernel/printk/printk.c::_printk', 'lib/string.c::no_such_function'])
         self.assertEqual(store.counts(), {'exhausted': 1, 'unsupported': 2})
         cfg = load_config('/nonexistent'); cfg.update(routes=[dict(provider='replay', model='', attempts=3)])
         self.assertEqual(commands.retry(store, cfg, ['unsupported', 'exhausted'], limit=1), 1)

@@ -37,7 +37,7 @@ static int zfind(uint64_t v,size_t*off){const uint8_t*p=(const uint8_t*)v;if(v<6
     for(int i=0;i<zc;i++)if(Z[i].n>1&&p==Z[i].b+Z[i].n){*off=Z[i].n;return i;}}
   if(in_stack(p))return -2;if(in_image(p))return -3;return -1;}
 /* A pointer to a text constant means the text: `return "write-back";` is the same answer wherever the linker put it. */
-static int text(uint64_t v){const char*s=(const char*)v;int n=0;for(;n<64&&in_image((const uint8_t*)s+n)&&((s[n]>=32&&s[n]<127)||s[n]=='\n'||s[n]=='\t');n++);return n&&n<64&&!s[n]?n:0;}
+__attribute__((no_sanitize("address"))) static int text(uint64_t v){const char*s=(const char*)v;int n=0;for(;n<64&&in_image((const uint8_t*)s+n)&&((s[n]>=32&&s[n]<127)||s[n]=='\n'||s[n]=='\t');n++);return n&&n<64&&!s[n]?n:0;}
 /* ---- what happened ---- */
 static char tr[1<<15];static size_t tn;static uint64_t th;static uint32_t events;static int lost,talk;
 static void say(const char*f,...)__attribute__((format(printf,1,2)));
@@ -71,7 +71,7 @@ static void ev_close(void){say(")");if(events<=24)th=mix(th,memory(0));if(talk&&
 static void ev_int(int c,uint64_t v,int bits,int sg){if(c)say(", ");if(bits<64)v&=(1ull<<bits)-1;
   if(sg){int64_t x=bits<64?(int64_t)(v<<(64-bits))>>(64-bits):(int64_t)v;size_t o;if(zfind(v,&o)!=-1)say_word(v,0);else say("%lld",(long long)x);}
   else{size_t o;if(bits==64&&zfind(v,&o)!=-1)say_word(v,0);else say("%llu",(unsigned long long)v);}}
-static void ev_ptr(int c,const void*p,int text){if(c)say(", ");size_t o;int z=zfind((uint64_t)p,&o);
+__attribute__((no_sanitize("address"))) static void ev_ptr(int c,const void*p,int text){if(c)say(", ");size_t o;int z=zfind((uint64_t)p,&o);
   if(text&&p&&(z==-3||z>=0)){size_t room=z>=0?Z[z].n-o:128;char t[72];size_t n=0;const char*s=p;while(n<64&&n<room&&s[n]){t[n]=s[n]>=32&&s[n]<127?s[n]:'?';n++;}t[n]=0;say("\"%s\"",t);return;}
   say_word((uint64_t)p,0);}
 static int local(const void*p){size_t o;return zfind((uint64_t)p,&o)==-2;}
@@ -81,7 +81,7 @@ static void ev_raw(const void*p,uint64_t n){if(!local(p)||!n||n>64)return;say(" 
 static uint8_t tape[W_TAPE*8];static uint32_t tp;
 static uint64_t next(void){uint64_t v;memcpy(&v,tape+8*(tp++%W_TAPE),8);return v;}
 static uint64_t ans_int(int bits,int bl){uint64_t v=next();if(bl)return v&1;return bits<64?v&((1ull<<bits)-1):v;}
-static void*ans_ptr(int a,int b,int err){uint64_t v=next();unsigned k=(v>>3)&15;if(a<0||k==0)return 0;if(err&&k==1)return (void*)(int64_t)-(int64_t)(1+(v>>8)%133);return B[b>=0&&(tp&1)?b:a].base;}
+static void*ans_ptr(int a,int b,int err){uint64_t v=next();unsigned k=v>>56;if(a<0||k==0x7E)return 0;if(err&&k==0x7D)return (void*)(int64_t)-(int64_t)(1+(v>>8)%133);return B[b>=0&&(tp&1)?b:a].base;}
 /* ---- instructions a process may not use: written down, answered from the input, stepped over ---- */
 static uint64_t*rg(ucontext_t*u,int r){static const int m[16]={REG_RAX,REG_RCX,REG_RDX,REG_RBX,REG_RSP,REG_RBP,REG_RSI,REG_RDI,REG_R8,REG_R9,REG_R10,REG_R11,REG_R12,REG_R13,REG_R14,REG_R15};return (uint64_t*)&u->uc_mcontext.gregs[m[r&15]];}
 static void ev_ins(const char*nm,int n,uint64_t a,uint64_t b){ev_open(nm);if(n>0)ev_int(0,a,64,0);if(n>1)ev_int(1,b,64,0);ev_close();}

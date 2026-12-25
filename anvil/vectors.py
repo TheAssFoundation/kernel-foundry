@@ -235,13 +235,13 @@ class WorldGen(Gen):
     LOCK = re.compile(r'(?:lock|mutex|sem|rwsem)\.(?:\w+\.)*(?:owner|count|val|counter|value)\b|(?:^|\.)owner\.counter$')
 
     def answer(self):
-        """What a call returns: mostly success, sometimes an error number, sometimes anything. Bits 3 to 6 choose for pointers."""
+        """What a call returns: mostly success, sometimes an error number, sometimes anything."""
         rng = self.rng
         r = rng.random()
         if r < .35:
-            return 0 if rng.random() < .5 else 16 << rng.randrange(1)
+            return 0
         if r < .55:
-            return rng.choice([16, 24, 32, 1, 1, 17])
+            return rng.choice([1, 1, 2, 3, 8, 16])
         if r < .72:
             return -rng.choice([1, 2, 4, 5, 11, 12, 14, 16, 17, 22, 28, 95, 110, 512, 517, *([l for l in self.lits if 0 < l < 4096] or [22])]) & (2 ** 64 - 1)
         if r < .85:
@@ -281,11 +281,16 @@ class WorldGen(Gen):
                     r = rng.random()
                     out.append(bytes(h['size']) if r < .4 else (self.text(h['size']) + bytes(h['size']))[:h['size']] if r < .7 else rng.randbytes(h['size']))
             null = 0 if c['mood'] == 'linked' else .08
-            out.append(bytes(int(rng.random() < null) for p in n['ptrs'] if p['choice']))
+            out.append(bytes(int(rng.random() < (.5 if p.get('chain') else null)) for p in n['ptrs'] if p['choice']))
         out.append(bytes(rng.choice([0, 0, 1, 2]) for n in c['world']['nodes'] for _ in n.get('lists', [])))
         from .world import TAPE
         calm = c['mood'] != 'wild'
-        out.append(b''.join((0 if calm and rng.random() < .3 else self.answer()).to_bytes(8, 'little') for _ in range(TAPE)))
+        for _ in range(TAPE):
+            v = 0 if calm and rng.random() < .3 else self.answer()
+            r = rng.random() * (4 if c['mood'] == 'linked' else 1)
+            if r < .2:       # the top byte decides for a call that returns a pointer: none, an error pointer, otherwise an object
+                v = v & (2 ** 56 - 1) | (0x7E if r < .1 else 0x7D) << 56
+            out.append(v.to_bytes(8, 'little'))
         return b''.join(out)
 
 

@@ -68,6 +68,7 @@ class Reach:
         self.inside = {}     # (function, parameter) -> (record type, member, byte): the pointer is to a member, container_of() finds the whole
         self.entries = {}    # name of a list head (variable or field) -> (type of its entries, byte of the link in them)
         self.passed = {}     # (function, position) -> parameter of the target handed on there
+        self.gives = {}      # function returning a `void *` -> the field or call it comes from
         self.casts = {}      # what a `void *` really is: ('PARM', name), ('FIELD', name) or ('CALL', name) -> the type the code gives it
         todo, seen = [self.target], {self.target.extent.start.offset}
         while todo:
@@ -81,6 +82,10 @@ class Reach:
                     self.cast(c, cur == self.target)
                     if k == K.CSTYLE_CAST_EXPR and fname:
                         self.container(c, cur, fname)
+                if k == K.RETURN_STMT and fname and cur.result_type.get_canonical().kind == T.POINTER and cur.result_type.get_canonical().get_pointee().kind == T.VOID:
+                    e = self.bare(c)
+                    if e is not None and e.kind in (K.MEMBER_REF_EXPR, K.CALL_EXPR) and e.spelling:
+                        self.gives.setdefault(fname, ('FIELD' if e.kind == K.MEMBER_REF_EXPR else 'CALL', e.spelling))
                 if k == K.MEMBER_REF_EXPR:
                     self.fields.add(c.spelling)
                 elif k == K.CALL_EXPR:
@@ -117,7 +122,28 @@ class Reach:
                     d = r.get_definition()
                     if d is not None and d.extent.start.offset not in seen:
                         seen.add(d.extent.start.offset); todo.append(d)
+            # The tree has no children for the operands of inline assembly (this_cpu_ptr(&x), static keys): there the text decides.
+            if fname and b'asm' in (body := self.src[cur.extent.start.offset:cur.extent.end.offset]):
+                words = {w.decode() for w in re.findall(rb'[A-Za-z_]\w*', re.sub(rb'"(?:[^"\\\n]|\\.)*"', b'', body))}
+                self.fields |= {w.decode() for w in re.findall(rb'(?:->|\.)\s*([A-Za-z_]\w*)', body)}
+                for w in sorted(words & self.decls.keys()):
+                    d = self.decls[w]
+                    if d.kind == K.VAR_DECL:
+                        if w in self.vars or d.storage_class == StorageClass.REGISTER:
+                            continue
+                        self.vars[w] = d
+                    elif w == fname or not d.is_definition():
+                        continue
+                    else:
+                        self.funcs.add(w)
+                    if (mine(d) if d.kind == K.VAR_DECL else True) and d.extent.start.offset not in seen:
+                        seen.add(d.extent.start.offset); todo.append(d)
         self.own = {n for n, d in self.decls.items() if mine(d)}
+        for (what, name), t in list(self.casts.items()):      # dev_get_drvdata(dev) is dev->driver_data
+            for _ in range(4):
+                if what == 'CALL' and name in self.gives:
+                    what, name = self.gives[name]
+                    self.casts.setdefault((what, name), t)
 
     MEMBER = re.compile(r'\(\s*\(\s*void\s*\*\s*\)\s*\(+\s*(\w+)\s*\)+\s*-\s*__builtin_offsetof\s*\(.*?,\s*([\w.]+)\s*\)\s*\)$', re.S)
 
@@ -157,17 +183,22 @@ class Reach:
                     return self.inside[fn, ps[i]]
         return None
 
+    @staticmethod
+    def bare(c):
+        """The expression below c without the parentheses and implicit conversions around it."""
+        for _ in range(5):
+            c = next((x for x in c.get_children() if x.kind.is_expression()), None)
+            if c is None or c.kind not in (K.UNEXPOSED_EXPR, K.PAREN_EXPR):
+                break
+        return c
+
     def cast(self, c, own):
         t = c.type.get_canonical()
         if t.kind != T.POINTER or t.get_pointee().get_canonical().kind != T.RECORD or t.get_pointee().get_canonical().get_size() <= 0:
             return
-        kid = c
-        for _ in range(4):
-            kid = next((x for x in kid.get_children() if x.kind.is_expression()), None)
-            if kid is None:
-                return
-            if kid.kind not in (K.UNEXPOSED_EXPR, K.PAREN_EXPR):
-                break
+        kid = self.bare(c)
+        if kid is None:
+            return
         k = kid.type.get_canonical()
         if k.kind != T.POINTER or k.get_pointee().get_canonical().kind != T.VOID:
             return
@@ -344,10 +375,14 @@ class Graph:
         if p.get_canonical().kind == T.VOID:
             p = self.reach.casts.get(('FIELD', l['path'].rsplit('.', 1)[-1]), p)
         c = p.get_canonical()
-        if 'self' in l:
-            return dict(d, to='self', at=l['self'], choice=l['hot'] and l['path'].rsplit('.', 1)[-1] not in ('next', 'prev'))
+        if 'self' in l and l['path'].rsplit('.', 1)[-1] in ('next', 'prev') and 'list_head' in c.spelling:
+            return dict(d, to='self', at=l['self'], choice=False)       # an empty list
         if not l['hot']:
             return None
+        if 'self' in l:       # the next of a chain, a branch of a tree: one more of its kind, or the end
+            again = sum(re.sub(r'\b(const|volatile) ', '', n) == re.sub(r'\b(const|volatile) ', '', c.spelling) for n, _ in chain)
+            kid = self.object(p, f"{node['name']}.{l['path']}", chain) if again < 2 and len(chain) < MAX_DEPTH else None
+            return dict(d, to='node', ref=kid['id'], choice=True, chain=True) if kid else None
         if c.kind in (T.FUNCTIONPROTO, T.FUNCTIONNOPROTO):
             i = self.function(c, f"{node['name']}.{l['path']}")
             return dict(d, to='fn', ref=i, choice=True) if i is not None else None

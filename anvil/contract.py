@@ -174,7 +174,7 @@ def _candidates(rec):
 # ---- Rust side of the ABI -------------------------------------------------
 def rust_type(p):
     if p.get('role') == 'node':
-        return ('*const ' if p['const'] else '*mut ') + p['tname']
+        return '*const u8' if p['const'] else '*mut u8'      # the prompt gives byte offsets, not a Rust type of that name
     if p.get('role') == 'fn':
         return '*const u8'
     if p.get('role') == 'rec':

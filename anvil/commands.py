@@ -48,7 +48,8 @@ def cmd_srcpack(a):
     print(json.dumps(dict(files=got, wanted=want)))
 
 
-SUPPORTED_TIERS = 'T0,T1,T2'   # what this version can check alone: scalars, buffers, records by pointer
+SUPPORTED_TIERS = 'T0,T1,T2,T3,T4'   # since 0.5.0 also kernel state, outside calls, privileged instructions (world.py)
+HOST = re.compile(r'^(?:/|scripts/|tools/|usr/)|/tools/')   # programs that run while the kernel is built, and the C library's own headers: not the kernel
 
 
 def cmd_add(a):
@@ -67,6 +68,8 @@ def cmd_add(a):
         if not a.headers and not f['own']:
             continue
         if pat and not pat.search(f['key']):
+            continue
+        if HOST.search(f['key']):
             continue
         if a.limit and added >= a.limit:
             break
@@ -94,7 +97,7 @@ def cmd_next(a):
             known = {r[0] for r in c.execute('select key from items')}
             c.close()
         fns = census.load(corpus_dir(load_config(_out())['corpus']))
-        out['addable'] = sum(1 for f in fns if f['tier'] in tiers and f['key'] not in known)
+        out['addable'] = sum(1 for f in fns if f['tier'] in tiers and f['key'] not in known and not HOST.search(f['key']))
         out['later'] = sum(1 for f in fns if f['tier'] not in tiers)
     except Exception as err:  # a status reader never fails its caller
         out['error'] = str(err)[:200]

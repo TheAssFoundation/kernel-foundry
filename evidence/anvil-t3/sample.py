@@ -23,7 +23,8 @@ if __name__ == '__main__':
     if what == 'aside':
         db = sqlite3.connect('file:out/anvil/state/anvil.sqlite?mode=ro&immutable=1', uri=True)
         ks = [k for k, in db.execute("select key from items where state='unsupported' order by key")]
-    else: ks = sorted(k for k, f in F.items() if f['tier'] == what)
+    elif not os.path.exists(what): ks = sorted(k for k, f in F.items() if f['tier'] == what)
+    elif os.path.exists(what): ks = json.load(open(what)); n = min(n, len(ks))
     ks = random.Random(seed).sample(ks, n); t = time.time()
     with multiprocessing.get_context('fork').Pool(int((sys.argv + [10])[4])) as p: out = list(p.imap_unordered(one, ks))
     print(f'{what}: {n} of its functions, {time.time() - t:.0f} s,', dict(collections.Counter(o[1] for o in out)), 'median s', sorted(o[3] for o in out)[n // 2])

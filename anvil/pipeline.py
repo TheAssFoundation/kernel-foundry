@@ -17,7 +17,7 @@ from . import census, context, oracle as oracles, pool, translate
 from .engine import Engine, Stage, Step, Unsupported, Transient, Limited
 
 # Raise when the engine can isolate or express more than before: items set aside as unsupported get another go.
-CAPABILITY = 'scalar+buffer+record/2'
+CAPABILITY = 'scalar+buffer+record+world/1'
 DEFAULT_CONFIG = dict(
     corpus='lab',
     workers=6,
