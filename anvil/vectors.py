@@ -191,6 +191,8 @@ def exhaustive(c):
 
 def make(c, fn_text, key, tune=3000, held=1500):
     seed = int.from_bytes(hashlib.sha256(key.encode()).digest()[:8], 'little')
+    if c.get('world'):
+        return _make_world(c, fn_text, seed, tune, held)
     big = sum(p['size'] + sum(s['kid']['size'] for s in p['ptrs'] if s['mode'] == 'kid') for p in c['params'] if p['role'] == 'rec')
     if big > 1000:      # large records: fewer inputs, the same megabytes
         tune, held = max(400, tune * 1000 // big), (max(200, held * 1000 // big) if held else 0)
@@ -211,6 +213,97 @@ def make(c, fn_text, key, tune=3000, held=1500):
     tune_set = set(sets[0])
     sets[1] = [v for v in sets[1] if v not in tune_set]
     return sets[0], sets[1]
+
+
+class WorldGen(Gen):
+    """Inputs for a contract with a world, in the order worlddrv.py reads them: integers, buffers, objects, the tape."""
+
+    def integer(self, p, small=None):
+        """Arguments: with a calm mood mostly small ones, because many are indices into a table."""
+        if self.c.get('mood', 'wild') != 'wild' and p.get('role') and not p.get('governs') and not p.get('bool') and self.rng.random() < .8:
+            return self.rng.choice([0, 0, 1, 1, 2, 3, 4, 5, 7, 8, 16]) if self.rng.random() < .8 else self.rng.randrange(64)
+        return super().integer(p)
+
+    def value(self, bits, signed, bl=False):
+        rng, mood = self.rng, self.c['mood']
+        if bl:
+            return rng.getrandbits(1)
+        if mood != 'wild' and rng.random() < .85:
+            return rng.choice([0, 0, 0, 1, 1, 2, 3, 4, 8]) & ((1 << bits) - 1)
+        return self.integer(dict(bits=bits, signed=signed, governs=False)) & ((1 << bits) - 1)
+
+    LOCK = re.compile(r'(?:lock|mutex|sem|rwsem)\.(?:\w+\.)*(?:owner|count|val|counter|value)\b|(?:^|\.)owner\.counter$')
+
+    def answer(self):
+        """What a call returns: mostly success, sometimes an error number, sometimes anything. Bits 3 to 6 choose for pointers."""
+        rng = self.rng
+        r = rng.random()
+        if r < .35:
+            return 0 if rng.random() < .5 else 16 << rng.randrange(1)
+        if r < .55:
+            return rng.choice([16, 24, 32, 1, 1, 17])
+        if r < .72:
+            return -rng.choice([1, 2, 4, 5, 11, 12, 14, 16, 17, 22, 28, 95, 110, 512, 517, *([l for l in self.lits if 0 < l < 4096] or [22])]) & (2 ** 64 - 1)
+        if r < .85:
+            return self.integer(dict(bits=32, signed=False, governs=False))
+        return rng.getrandbits(64)
+
+    def vector(self):
+        rng, c = self.rng, self.c
+        plain = dict(c, params=[p for p in c['params'] if p['role'] == 'int' or p['role'] == 'buf'])
+        if any(isinstance(p.get('len'), dict) and 'by' in p['len'] for p in plain['params']):
+            back = {id(p): i for i, p in enumerate(plain['params'])}
+            plain['params'] = [dict(p, len=dict(by=back[id(c['params'][p['len']['by']])])) if isinstance(p.get('len'), dict) and 'by' in p['len'] else p for p in plain['params']]
+        self.c = plain
+        try:
+            out = [super().vector()]
+        finally:
+            self.c = c
+        for n in c['world']['nodes']:
+            out.append(bytes([0 if rng.random() < .6 else rng.randrange(256)]))
+            for h in n['hot']:
+                if h['kind'] == 'int':
+                    v = self.value(h['bits'], h['signed'], h.get('bool'))
+                    if h['path'].endswith('sequence'):
+                        v &= ~1          # a sequence count is odd only while somebody writes: a reader would wait for ever
+                    elif self.LOCK.search(h['path']) and rng.random() < .8:
+                        v = 0            # nobody holds the lock
+                    out.append(v.to_bytes(h['bits'] // 8, 'little'))
+                elif h['kind'] == 'bits':
+                    m = (1 << h['width']) - 1
+                    out.append((rng.choice([0, 1, m, rng.getrandbits(h['width'])]) & m).to_bytes(8 if h['width'] > 32 else 4, 'little'))
+                elif n['kind'] == 'str':
+                    out.append((self.text(rng.choice([0, 1, 3, 8, 20, 63])) + bytes(64))[:h['size']])
+                elif h.get('elem', 1) > 1 and rng.random() < .8:
+                    e = h['elem']
+                    out.append((b''.join(self.value(e * 8, False).to_bytes(e, 'little') for _ in range(h['size'] // e)) + bytes(h['size']))[:h['size']])
+                else:
+                    r = rng.random()
+                    out.append(bytes(h['size']) if r < .4 else (self.text(h['size']) + bytes(h['size']))[:h['size']] if r < .7 else rng.randbytes(h['size']))
+            null = 0 if c['mood'] == 'linked' else .08
+            out.append(bytes(int(rng.random() < null) for p in n['ptrs'] if p['choice']))
+        out.append(bytes(rng.choice([0, 0, 1, 2]) for n in c['world']['nodes'] for _ in n.get('lists', [])))
+        from .world import TAPE
+        calm = c['mood'] != 'wild'
+        out.append(b''.join((0 if calm and rng.random() < .3 else self.answer()).to_bytes(8, 'little') for _ in range(TAPE)))
+        return b''.join(out)
+
+
+def _make_world(c, fn_text, seed, tune, held):
+    weight = sum(n['size'] for n in c['world']['nodes'])
+    tune, held = min(tune, 1500), min(held, 700)
+    if weight > 60_000:       # every object is filled and compared for every input
+        tune, held = max(400, tune * 60_000 // weight), (max(200, held * 60_000 // weight) if held else 0)
+    sets = []
+    for label, n in (('tune', tune), ('held', held)):
+        g, seen = WorldGen(c, fn_text, f'{seed}:{label}'), {}
+        for _ in range(n * 3):
+            if len(seen) >= n:
+                break
+            seen.setdefault(g.vector())
+        sets.append(list(seen))
+    first = set(sets[0])
+    return sets[0], [v for v in sets[1] if v not in first]
 
 
 def shapes(c, vs, key, n=3000):

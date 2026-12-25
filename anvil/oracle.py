@@ -29,6 +29,8 @@ VARIANT = {
     'cov': ['-O1', '-fprofile-instr-generate', '-fcoverage-mapping'],
 }
 RUNTIME = re.compile(r'^kc_(__asan|___asan|__ubsan|__sanitizer|__llvm_prof|__llvm_cov|__sancov|__start_|__stop_|__lsan|__msan)')
+# With a world, the kernel's own section markers (__start_rodata) are symbols like any other.
+RUNTIME_ONLY = re.compile(r'^kc_(__asan|___asan|__ubsan|__sanitizer|__llvm_prof|__llvm_cov|__sancov|__start___(?:sancov|llvm)|__stop___(?:sancov|llvm)|__start_asan|__stop_asan|__lsan|__msan)')
 # Symbols the kernel implements in assembly but whose meaning is exactly libc's.
 LIBC = {'memcpy': 'void*(void*d,const void*s,unsigned long n){return memcpy(d,s,n);}',
         '__memcpy': 'void*(void*d,const void*s,unsigned long n){return memcpy(d,s,n);}',
@@ -46,6 +48,9 @@ HOOK = re.compile(rb'(\bbool\s+_{0,2}kasan_check_(?:read|write)\s*\(const volati
 HOOK_BODY = (rb'\1{ extern void *__asan_region_is_poisoned(void *, unsigned long); '
              rb'void *at = size ? __asan_region_is_poisoned((void *)p, size) : (void *)0; '
              rb'if (at) (void)*(const volatile char *)at; return true; }')
+# Code and data marked for a named section (.init.text, .data..read_mostly) share it with the rest of the file, and the linker
+# keeps or drops a section as a whole. Without the mark every function and variable stands alone.
+SECTION = re.compile(rb'\b(?:__section__|section)\s*\(\s*(?:"[^"\n]*"\s*)+\)')
 VALID_SHARE, VALID_MIN = 0.5, 150
 
 
@@ -62,11 +67,15 @@ class Units:
         self.rows = {r['obj']: r for r in map(json.loads, (self.corpus / 'tu.jsonl').read_text().splitlines())}
         self.symbols = census.load_symbols(corpus)
 
-    def obj(self, name, variant, entries=(), work=None):
-        """Object for unit `name`. `entries` are functions that must be callable from outside."""
+    def obj(self, name, variant, entries=(), work=None, expose=None):
+        """Object for unit `name`. `entries` are functions that must be callable from outside. `expose` = (C text to append, private
+        symbols to make visible): for a function with a world (world.py)."""
         row = self.rows[name]
         tail = ''.join(f'\n__typeof__({e}) *const {ENTRY}{e} __attribute__((used)) = {e};' for e in entries)
-        ident = hashlib.sha256(json.dumps([row['i'], variant, flags(row), tail, 4 if variant == 'san' else 3]).encode()).hexdigest()[:32]
+        what = [row['i'], variant, flags(row), tail, 4 if variant == 'san' else 3]
+        if expose:
+            what += [*expose, 'world 1']; tail += expose[0]
+        ident = hashlib.sha256(json.dumps(what).encode()).hexdigest()[:32]
         out = self.cache / f'{ident}.o'
         if out.exists():
             return out
@@ -75,6 +84,8 @@ class Units:
         text = census.load_i(self.corpus, row['i'])
         if variant == 'san':
             text = HOOK.sub(HOOK_BODY, text)
+        if expose:
+            text = SECTION.sub(b'__unused__', text)
         src.write_bytes(text + tail.encode())
         raw = work / f'{ident}.raw.o'
         try:
@@ -89,12 +100,16 @@ class Units:
             _need(r, 'llvm-objcopy')
             names = run(['llvm-nm', '--format=posix', pre], timeout=120)
             _need(names, 'llvm-nm')
-            back = [l.split()[0] for l in names.out.splitlines() if l and RUNTIME.match(l.split()[0])]
-            args = ['llvm-objcopy']
+            back = [l.split()[0] for l in names.out.splitlines() if l and (RUNTIME_ONLY if expose else RUNTIME).match(l.split()[0])]
+            args = ['llvm-objcopy', *(['--wildcard'] if expose else [])]
             for s in sorted(set(back)):
                 args.append(f'--redefine-sym={s}={s[3:]}')
             for e in entries:
                 args.append(f'--globalize-symbol=kc_{ENTRY}{e}')
+                if expose:
+                    args.append(f'--weaken-symbol=kc_{ENTRY}{e}')      # the candidate's entry takes its place
+            for s in (expose or ('', ()))[1]:
+                args.append(f'--globalize-symbol=kc_{s}')
             tmp = self.cache / f'.{ident}.{os.getpid()}.{threading.get_ident()}.o'
             r = run([*args, pre, tmp], timeout=120)
             _need(r, 'llvm-objcopy')
@@ -145,11 +160,12 @@ class Closure:
     def __init__(self, units, rec, work):
         self.units, self.rec, self.work = units, rec, Path(work)
         self.names = [rec['tu']]
+        self.expose = None
         self.shims, self.traps = [], []
 
     def objects(self, variant):
         entry = [self.rec['name']]
-        return [self.units.obj(n, variant, entries=entry if n == self.rec['tu'] else (), work=self.work) for n in self.names]
+        return [self.units.obj(n, variant, entries=entry if n == self.rec['tu'] else (), work=self.work, expose=self.expose if n == self.rec['tu'] else None) for n in self.names]
 
     def shim_source(self):
         L = ['#include <string.h>', '#include <stdlib.h>']
@@ -175,7 +191,7 @@ class Closure:
                 if dup:
                     raise Unsupported('two units define ' + dup[0])
                 raise Transient('link failed without a reason: ' + err[-300:])
-            grew = False
+            grew, linked = False, set(self.names)
             for u in undef:
                 if not u.startswith('kc_'):
                     raise Unsupported('needs linker symbol ' + u)
@@ -188,8 +204,10 @@ class Closure:
                     owners = [o for o in self.units.symbols.get(n, []) if o in self.units.rows]
                     if len(owners) != 1:
                         raise Unsupported(('needs ' if not owners else 'ambiguous ') + n + (' (assembly, linker script or another configuration)' if not owners else ''))
-                    if owners[0] in self.names:
+                    if owners[0] in linked:
                         raise Unsupported('needs ' + n + ', which its unit does not emit')
+                    if owners[0] in self.names:      # added a moment ago for another symbol: the next link will have both
+                        continue
                     if len(self.names) >= 12:
                         raise Unsupported('closure spans more than 12 units (first missing: ' + n + ')')
                     self.names.append(owners[0]); grew = True
@@ -232,7 +250,8 @@ def run_driver(exe, vec, out, n, timeout=None, env=None):
     return lines
 
 
-SAN_ENV = dict(os.environ, ASAN_OPTIONS='abort_on_error=1:detect_leaks=0:allocator_may_return_null=1:handle_segv=0:handle_abort=0:symbolize=0:print_summary=0',
+# Without the last option locals live on a second stack, and `f(&local)` looks like a pointer to nowhere.
+SAN_ENV = dict(os.environ, ASAN_OPTIONS='abort_on_error=1:detect_leaks=0:allocator_may_return_null=1:handle_segv=0:handle_abort=0:symbolize=0:print_summary=0:detect_stack_use_after_return=0',
                UBSAN_OPTIONS='halt_on_error=1:abort_on_error=1:print_stacktrace=0')
 
 
@@ -249,29 +268,163 @@ def expected(plain, san):
     return out
 
 
+def generate(c, sym):
+    """The driver source for a contract of either kind."""
+    if c.get('world'):
+        from . import worlddrv
+        return worlddrv.generate(c, sym)
+    return driver.generate(c, sym)
+
+
+def linkflags(c):
+    """A world compares pointers with the addresses of the program: they must not look like ordinary small numbers."""
+    return ['-Wl,--image-base=0x5a5a0000'] if c.get('world') else []
+
+
 def build(rec, units, work, fn_text, key=None, layouts=None):
-    """Build and validate the oracle for one function. Returns a dict that fully describes how to check a candidate."""
+    """Build and validate the oracle for one function: alone if that is possible, otherwise with a world of its own."""
+    try:
+        return build_alone(rec, units, work, fn_text, key, layouts)
+    except Unsupported:
+        for p in Path(work).glob('*'):
+            p.unlink(missing_ok=True) if p.is_file() else None
+        return build_world(rec, units, work, fn_text, key)
+
+
+def library(units, name, work):
+    """Units that make `name` available for real, if it is a self-contained helper of lib/ (bit search, strings, sorting);
+    None otherwise. Such a call need not be a recorded one."""
+    known = units.__dict__.setdefault('_library', {})
+    if name in known:
+        return known[name]
+    known[name] = None
+    owners = [o for o in units.symbols.get(name, []) if o in units.rows]
+    if len(owners) != 1 or not units.rows[owners[0]]['source'].startswith(('lib/', 'arch/x86/lib/')):
+        return None
+    d = Path(work) / 'lib'; d.mkdir(exist_ok=True)
+    (d / 'main.c').write_text(f'extern char kc_{name}[];int main(void){{return (int)(long)kc_{name};}}\n')
+    cl = Closure(units, dict(tu=owners[0], name=name), d)
+    cl.objects = lambda variant: [units.obj(n, variant, work=d) for n in cl.names]
+    try:
+        cl.resolve(d / 'main.c')
+    except Unsupported:
+        return None
+    if len(cl.names) <= 3:
+        known[name] = (tuple(cl.names), tuple(cl.shims), tuple(cl.traps))
+    return known[name]
+
+
+class _Impure(Exception):
+    """A library unit that was linked for a harmless helper brought state or needs of its own."""
+
+
+def build_world(rec, units, work, fn_text, key=None):
+    from . import world
+    work = Path(work); work.mkdir(parents=True, exist_ok=True)
+    reach = world.Reach(units.corpus, units.rows[rec['tu']], rec)
+    try:
+        return _world(rec, units, work, fn_text, key, reach, True)
+    except _Impure:
+        return _world(rec, units, work, fn_text, key, reach, False)      # then those calls are recorded ones too
+
+
+def _world(rec, units, work, fn_text, key, reach, libraries):
+    from . import world
+    closure = Closure(units, rec, work)
+    closure.expose = world.exposed(reach)
+    names = run(['llvm-nm', '--format=posix', '--defined-only', closure.objects('plain')[0]], timeout=120)
+    _need(names, 'llvm-nm')
+    present = {l.split()[0][3:] for l in names.out.splitlines() if l.startswith('kc_')}
+    keep = sorted(n for n in reach.vars if n in present and (n in reach.own or '.' in n))
+    main = work / 'probe.c'
+    main.write_text(f'extern void*const kc_{ENTRY}{rec["name"]};\n' + ''.join(f'extern char v{i}[] __asm__("kc_{n}");\n' for i, n in enumerate(keep)) +
+                    f'void*volatile sink;int main(void){{sink=kc_{ENTRY}{rec["name"]};' + ''.join(f'sink=v{i};' for i in range(len(keep))) + 'return 0;}\n')
+    missing = set()
+    for variant in ('plain', 'san'):
+        for _ in range(8):
+            (work / 'shim.c').write_text(closure.shim_source())
+            ok, undef, err = link(units, closure.objects(variant), [main, work / 'shim.c'], work / 'probe', work, variant, map_file=work / 'map.txt')
+            if not ok and not undef:
+                raise Unsupported('does not link: ' + (_first_error(err) if DUP.search(err) or 'error' in err else err[-200:]))
+            grew = False
+            for u in undef:
+                if not u.startswith('kc_'):
+                    raise Unsupported('needs linker symbol ' + u)
+                n = u[3:]
+                lib = None if not libraries or n in missing or n in LIBC or n in TRAPS or n in world.ASM else library(units, n, work)
+                if n in LIBC:
+                    closure.shims.append(n) if n not in closure.shims else None; grew = True
+                elif n in TRAPS:
+                    closure.traps.append(n) if n not in closure.traps else None; grew = True
+                elif lib and rec['tu'] not in lib[0]:
+                    for have, more in zip((closure.names, closure.shims, closure.traps), lib):
+                        have += [m for m in more if m not in have]
+                    grew = True
+                else:
+                    missing.add(n)
+            if not grew:
+                break
+    (work / 'shim.c').write_text(closure.shim_source())
+    # a library unit that came in for another symbol brings this one along
+    missing = {n for n in missing if not set(units.symbols.get(n, [])) & set(closure.names[1:])}
+    if len(closure.names) > 1 and any(n not in reach.decls and n not in world.ASM and n not in world.THUNK for n in missing):
+        raise _Impure()
+    cands = world.candidates(rec, reach, sorted(missing), present)
+    modelled = {g['sym'] for g in cands[0]['world']['globals']} | {k['sym'] for k in cands[0]['world']['consts']}
+    sym = 'kc_' + ENTRY + rec['name']
+    (work / 'drv.c').write_text(generate(cands[0], sym))
+    ok, undef, err = link(units, closure.objects('plain'), [*linkflags(cands[0]), work / 'drv.c', work / 'shim.c'], work / 'drv_c', work, 'plain', map_file=work / 'map.txt')
+    if not ok:
+        raise Unsupported('world does not link: ' + (', '.join(undef[:4]) or _first_error(err)))
+    live, state = live_sections(work / 'map.txt')
+    hidden = sorted(s for s in state if s not in modelled and not s.startswith(('.', '__UNIQUE_ID', '__anvil_', '__key', '__SCK__')) and '.__key' not in s
+                    and not (s in reach.decls and 'static_key' in reach.decls[s].type.get_canonical().spelling))      # code is patched when a key changes; nothing reads it
+    if hidden and len(closure.names) > 1:
+        raise _Impure()
+    if hidden:      # a variable the syntax tree did not show: its changes would go unseen
+        raise Unsupported('state it does not name: ' + ', '.join(hidden[:4]))
+    return _vote(cands, closure, live, rec, units, work, fn_text, key or rec['key'], sym)
+
+
+def live_sections(path):
+    """(functions, writable data) of the kernel that the link kept."""
+    text, state = set(), set()
+    for line in Path(path).read_text(errors='replace').splitlines():
+        m = re.search(r'[/\s]([0-9a-f]{12,}\.o):\((\.[\w.$-]+)\)\s*$', line)
+        if m and m.group(2).startswith('.text.'):
+            text.add(m.group(2)[6:])
+        elif m and m.group(2).startswith(('.data.', '.bss.')) and not m.group(2).startswith(('.data.rel.ro', '.data..ro_after_init')):
+            state.add(m.group(2).split('.', 2)[2])
+    return sorted(text), state
+
+
+def build_alone(rec, units, work, fn_text, key=None, layouts=None):
+    """The function called on its arguments, with everything it calls linked in. Returns a dict that fully describes how to check a candidate."""
     work = Path(work); work.mkdir(parents=True, exist_ok=True)
     why = contracts.supported(rec, layouts)
     if why:
         raise Unsupported('signature: ' + why)
     key = key or rec['key']
     sym = 'kc_' + ENTRY + rec['name']
-    best = None
-    closure, live = None, None
     wide = contracts.candidates(rec, layouts)
-    for c in wide + contracts.narrowed(wide):
+    return _vote(wide + contracts.narrowed(wide), None, None, rec, units, work, fn_text, key, sym)
+
+
+def _vote(cands, closure, live, rec, units, work, fn_text, key, sym):
+    """Run the C under each contract; the one under which it runs cleanly on the most inputs wins."""
+    best = None
+    for c in cands:
         if c['variant'].endswith('+small') and best is not None and best['share'] >= VALID_SHARE:
             break      # the whole range works well enough: never test less than that
         drv = work / f"drv_{c['variant']}.c"
-        drv.write_text(driver.generate(c, sym))
+        drv.write_text(generate(c, sym))
         if closure is None:
             closure = Closure(units, rec, work)
             live = closure.resolve(drv)
-        ok, undef, err = link(units, closure.objects('plain'), [drv, work / 'shim.c'], work / 'drv_c', work, 'plain')
+        ok, undef, err = link(units, closure.objects('plain'), [*linkflags(c), drv, work / 'shim.c'], work / 'drv_c', work, 'plain')
         if not ok:
             raise Transient('driver does not link: ' + err[-300:])
-        ok, undef, err = link(units, closure.objects('san'), ['-DSAN', drv, work / 'shim.c'], work / 'drv_san', work, 'san')
+        ok, undef, err = link(units, closure.objects('san'), ['-DSAN', *linkflags(c), drv, work / 'shim.c'], work / 'drv_san', work, 'san')
         if not ok:
             raise Unsupported('sanitized build does not link: ' + (', '.join(undef[:3]) or _first_error(err)))
         tune, held = vectors.make(c, fn_text, key + ':' + c['variant'])
@@ -305,7 +458,7 @@ def build(rec, units, work, fn_text, key=None, layouts=None):
         raise Unsupported('no input contract under which the C runs cleanly' + (f" (best {best['share']:.0%} of inputs valid)" if best else ''))
     held_valid = sum(e != '~' for e in best['res']['held'][1])
     distinct = len(set(e for e in best['res']['tune'][1] if e != '~'))
-    return dict(contract=best['contract'], units=closure.names, shims=closure.shims, traps=closure.traps, live=live,
+    return dict(**({'expose': closure.expose} if closure.expose else {}), contract=best['contract'], units=closure.names, shims=closure.shims, traps=closure.traps, live=live,
                 tune=[v.hex() for v in best['res']['tune'][0]], tune_expected=best['res']['tune'][1],
                 held=[v.hex() for v in best['res']['held'][0]], held_expected=best['res']['held'][1],
                 stats=dict(tune=len(best['res']['tune'][0]), tune_valid=best['valid'], held=len(best['res']['held'][0]), held_valid=held_valid,

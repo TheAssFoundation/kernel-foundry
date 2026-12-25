@@ -173,6 +173,10 @@ def _candidates(rec):
 
 # ---- Rust side of the ABI -------------------------------------------------
 def rust_type(p):
+    if p.get('role') == 'node':
+        return ('*const ' if p['const'] else '*mut ') + p['tname']
+    if p.get('role') == 'fn':
+        return '*const u8'
     if p.get('role') == 'rec':
         return ('*const ' if p['const'] else '*mut ') + p['tname']
     if p.get('role') == 'buf':

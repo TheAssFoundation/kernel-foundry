@@ -9,7 +9,7 @@ nothing). Every failure comes back as text a translator can act on."""
 import hashlib, random, re
 from pathlib import Path
 from . import contract as contracts, vectors
-from .oracle import ENTRY, link, run_driver, read_lines, LIBC
+from .oracle import ENTRY, link, linkflags, run_driver, read_lines, LIBC
 from .engine import Transient
 from .proc import run
 
@@ -169,7 +169,12 @@ def build_candidate(oracle, units, rec, src, work, name='cand', seen=None, role=
     if c['name'] not in defined:
         return None, fail('abi', f"the compiled output does not export `{c['name']}`. Declare it exactly as:\n{contracts.rust_signature(c)}"), {}
     redef = [f"--redefine-sym={c['name']}=kr_{c['name']}"]
+    w = c.get('world')
+    world = {x['sym'] for x in (*w['globals'], *w['consts'])} | {s['name'] for s in w['stubs']} | set(w['asm']) if w else set()
     for u in sorted(undefined):
+        if u in world:
+            redef.append(f'--redefine-sym={u}=kc_{u}')
+            continue
         if u in HOST_OK:
             continue
         owners = units.symbols.get(u, [])
@@ -188,9 +193,12 @@ def build_candidate(oracle, units, rec, src, work, name='cand', seen=None, role=
     entry = work / f'{name}_entry.c'
     entry.write_text(f"extern void kr_{c['name']}(void);\nvoid *const kc_{ENTRY}{c['name']} = (void*)kr_{c['name']};\n"
                      "void rust_eh_personality(void) {}\n")
-    objs = [units.obj(n, 'plain', work=work) for n in oracle['units']]
+    if oracle.get('expose'):
+        objs = _closure(oracle, units, rec, work).objects('plain')
+    else:
+        objs = [units.obj(n, 'plain', work=work) for n in oracle['units']]
     exe = work / f'drv_{name}'
-    ok, undef, lerr = link(units, [lib2, *objs], [work / 'drv.c', entry, work / 'shim.c'], exe, work, 'plain')
+    ok, undef, lerr = link(units, [lib2, *objs], [*linkflags(c), work / 'drv.c', entry, work / 'shim.c'], exe, work, 'plain')
     if not ok:
         if undef:
             return None, fail('link', 'the translation refers to undefined symbols: ' + ', '.join(u.removeprefix('kc_') for u in undef[:6])), {}
@@ -200,16 +208,14 @@ def build_candidate(oracle, units, rec, src, work, name='cand', seen=None, role=
 
 def prepare(oracle, units, rec, work):
     """Recreate the oracle's files in a scratch folder (driver source, shims, vectors, C driver for explanations)."""
-    from . import driver as drv
-    from .oracle import Closure
+    from .oracle import generate
     work = Path(work); work.mkdir(parents=True, exist_ok=True)
-    (work / 'drv.c').write_text(drv.generate(oracle['contract'], 'kc_' + ENTRY + rec['name']))
-    cl = Closure(units, rec, work)
-    cl.names, cl.shims, cl.traps = list(oracle['units']), list(oracle['shims']), list(oracle['traps'])
+    (work / 'drv.c').write_text(generate(oracle['contract'], 'kc_' + ENTRY + rec['name']))
+    cl = _closure(oracle, units, rec, work)
     (work / 'shim.c').write_text(cl.shim_source())
     (work / 'tune.bin').write_bytes(vectors.pack([bytes.fromhex(v) for v in oracle['tune']]))
     (work / 'held.bin').write_bytes(vectors.pack([bytes.fromhex(v) for v in oracle['held']]))
-    ok, undef, err = link(units, cl.objects('plain'), [work / 'drv.c', work / 'shim.c'], work / 'drv_c', work, 'plain')
+    ok, undef, err = link(units, cl.objects('plain'), [*linkflags(oracle['contract']), work / 'drv.c', work / 'shim.c'], work / 'drv_c', work, 'plain')
     if not ok:
         raise Transient('oracle driver no longer links: ' + err[-300:])
 
@@ -341,6 +347,8 @@ def _closure(oracle, units, rec, work):
     from .oracle import Closure
     cl = Closure(units, rec, work)
     cl.names, cl.shims, cl.traps = list(oracle['units']), list(oracle['shims']), list(oracle['traps'])
+    cl.expose = tuple(oracle['expose']) if oracle.get('expose') else None
+    cl.flags = linkflags(oracle['contract'])
     return cl
 
 
@@ -349,7 +357,7 @@ def _answered(vs, cl, work):
     from .oracle import expected, SAN_ENV
     if not vs:
         return None
-    ok, undef, err = link(cl.units, cl.objects('san'), ['-DSAN', work / 'drv.c', work / 'shim.c'], work / 'drv_san', work, 'san')
+    ok, undef, err = link(cl.units, cl.objects('san'), ['-DSAN', *cl.flags, work / 'drv.c', work / 'shim.c'], work / 'drv_san', work, 'san')
     if not ok:
         return None
     (work / 'extra.bin').write_bytes(vectors.pack(vs))

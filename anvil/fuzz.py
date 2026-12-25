@@ -21,7 +21,7 @@ def explore(oracle, cl, work, seconds=SECONDS):
     r = run(['clang', '-O1', '-w', '-DFUZZ', '-c', '-o', obj, work / 'drv.c'], timeout=120)       # uninstrumented: the driver's own branches are no goal
     if not r.ok:
         return []
-    ok, _, _ = link(cl.units, cl.objects('fuzz'), [obj, work / 'shim.c'], exe, work, 'fuzz')
+    ok, _, _ = link(cl.units, cl.objects('fuzz'), [*cl.flags, obj, work / 'shim.c'], exe, work, 'fuzz')
     if not ok:
         return []
     corpus.mkdir(exist_ok=True)

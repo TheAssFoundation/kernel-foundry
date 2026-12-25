@@ -55,6 +55,76 @@ def pointer_notes(c):
     return ('Pointer arguments:\n' + '\n'.join(notes)) if notes else ''
 
 
+def _rs(a):
+    return ('bool' if a.get('bool') else ('i' if a['signed'] else 'u') + str(a['bits'])) if a['kind'] == 'int' else '*mut u8'
+
+
+def _rust_stub(s):
+    r = s['ret']
+    ret = '' if r['kind'] == 'void' else ' -> ' + (_rs(dict(r, kind='int')) if r['kind'] == 'int' else '*mut u8')
+    return ', '.join([f'a{i}: {_rs(a)}' for i, a in enumerate(s['args'])] + (['...'] if s.get('variadic') and s['args'] else [])) + ')' + (' -> !' if s.get('stops') else ret)
+
+
+def world_notes(oracle, ctx):
+    """What surrounds the function: objects behind its pointers, kernel variables, functions of other files."""
+    c, w = oracle['contract'], oracle['contract']['world']
+    text = ' '.join([ctx['pre'], ctx['deps']])
+    named = lambda n: re.search(r'\b' + re.escape(n) + r'\b', text) is not None
+    L = ['## The world around it', 'The function runs with the kernel objects and variables below. After every call all of their memory is compared with what the C left there, '
+         'and so is the list of calls it made. So write exactly the fields the C writes, make exactly the calls the C makes, in the same order and with the same arguments, '
+         'and store before a call what the C stores before it.']
+    for p in c['params']:
+        if p['role'] == 'node':
+            n = w['nodes'][p['node']]
+            L.append(f"- `{p['name']}` points to " + (f"the member `{p['member']}` (byte {p['at']}) inside " if 'member' in p else '') + f"one `{n['cname']}` ({n['size']} bytes)" + ('; read-only' if p['const'] else ''))
+        elif p['role'] == 'fn':
+            f = w['fns'][p['fn']]
+            L.append(f"- `{p['name']}` is a function pointer: `core::mem::transmute` it to `unsafe extern \"C\" fn({_rust_stub(f)}` to call it")
+        elif p.get('byvalue'):
+            L.append(f"- `{p['name']}` is the C type `{p['byvalue']}` passed by value; here it is its {p['bits']} bits")
+    if c.get('ret_byvalue'):
+        L.append(f"- the result is the C type `{c['ret_byvalue']}`; return its {c['ret']['bits']} bits")
+    L.append('Any pointer field may be NULL in some inputs. Reach a field at its byte offset (listed under "Where the fields used here sit", or from the C declaration), '
+             'for example `(p.add(24) as *mut u32).read()` with `p: *mut u8`; there is no need to declare whole structs. Access `volatile` and `READ_ONCE`/`WRITE_ONCE` fields with '
+             '`read_volatile`/`write_volatile`. Nothing guarantees alignment beyond C\'s, and no Rust reference may be formed to memory that a call can change.')
+    ext = []
+    for g in w['globals']:
+        n = w['nodes'][g['node']]
+        if g['quiet'] or not (named(g['sym'].split('.')[-1] if g['local'] else g['sym'])):
+            continue
+        rust = g['sym'] if not g['local'] else g['sym'].replace('.', '_')
+        link = f'#[link_name = "{g["sym"]}"] ' if g['local'] else ''
+        hot = n['hot']
+        t = f"{'i' if hot[0]['signed'] else 'u'}{hot[0]['bits']}" if len(hot) == 1 and hot[0]['kind'] == 'int' and hot[0]['bits'] // 8 == n['size'] else '*mut u8' if n['size'] == 8 and n['ptrs'] else f"[u8; {n['size']}]"
+        ext.append(f"    {link}static mut {rust}: {t};    // C: {g['ctype']}" + (' (a static variable inside the function)' if g['local'] else ''))
+    for k in w['consts']:
+        if named(k['sym'].split('.')[-1]) and k['sym'] != c['name']:
+            if k.get('fn'):
+                ext.append(f"    fn {k['sym']}();    // a function of this file: here only for its address")
+            else:
+                rust, link = k['sym'].replace('.', '_'), f'#[link_name = "{k["sym"]}"] ' if '.' in k['sym'] else ''
+                ext.append(f"    {link}static {rust}: [u8; {k['size']}];    // constant data of this file; use it through its address")
+    for s in w['stubs']:
+        if not s.get('quiet') and named(s['name']):
+            ext.append(f"    fn {s['name']}({_rust_stub(s)};")
+    own = [e for e in ctx['externs'] if e in set(oracle.get('callable', [])) and not any(s['name'] == e for s in w['stubs'])]
+    if ext:
+        L.append('Declare what you use of these exactly so (an `extern "C"` block; pointers may have any pointee type):\n```rust\nextern "C" {\n' + '\n'.join(ext) + '\n}\n```')
+        L.append('Take addresses with `core::ptr::addr_of_mut!`. ' + ('Pass text constants as `c"...".as_ptr()`. ' if '*const c_char' in text or 'char *' in text else '')
+                 + 'Local structs whose address goes to a call start zeroed, as in C (the kernel zeroes locals), and must have the C size and layout.')
+    if own:
+        L.append('Also available, with the C signatures shown in the declarations: ' + ', '.join(own) + '.')
+    asm = [a for a in w['asm'] if named(a)]
+    if asm:
+        L.append('Called from inline assembly in the C, with registers of their own: ' + ', '.join(f'`{a}`' for a in asm) + '. '
+                 + ('`preempt_schedule_thunk` and `preempt_schedule_notrace_thunk` take and return nothing and may be declared `fn name();` and called like any function. ' if any('thunk' in a for a in asm) else '')
+                 + 'Reproduce the others with `core::arch::asm!` and the same registers (`"call {f}", f = sym name`), or do what they do directly if it is only a count of bits or a copy.')
+    L.append('Messages (printk, dev_warn, WARN texts, rate limits for them) are left out completely. Static keys (`static_branch_likely/unlikely`, `static_call`) are never patched: '
+             'a branch on a key behaves as its initial value says. `cli`, `sti`, `hlt`, `rdmsr`, `wrmsr`, `cpuid`, `rdtsc`, `in`, `out`, `mov cr` and the like are recorded like calls: '
+             'issue the same instruction with `core::arch::asm!`. This kernel is built for one processor: per-CPU variables are ordinary variables and spinlocks are empty.')
+    return '\n'.join(L)
+
+
 def record_note(c, p):
     """The exact C layout of one record argument, so the Rust side can declare it without guessing."""
     if p.get('opaque'):
@@ -97,7 +167,7 @@ def _mode(c, s, p=None):
 def build_prompt(rec, oracle, ctx, original, previous=None, feedback=None):
     c = oracle['contract']
     callable_ = [e for e in ctx['externs'] if e in set(oracle.get('callable', []))]
-    extern_rule = ('You may call these kernel functions through an `extern "C"` block: ' + ', '.join(callable_) + '. Call nothing else.') if callable_ \
+    extern_rule = 'Functions and variables of the kernel that you may use are listed under "The world around it"; call nothing else.' if c.get('world') else ('You may call these kernel functions through an `extern "C"` block: ' + ', '.join(callable_) + '. Call nothing else.') if callable_ \
         else 'Call no external functions: write everything inline.'
     parts = [RULES.format(signature=contracts.rust_signature(c), extern_rule=extern_rule, pointer_notes=pointer_notes(c)).strip()]
     if original:
@@ -109,6 +179,8 @@ def build_prompt(rec, oracle, ctx, original, previous=None, feedback=None):
     if ctx.get('fields'):
         parts.append('## Where the fields used here sit (byte offsets inside their own struct, from the compiler; do not guess or search for others)\n' + '\n'.join(
             f'- `{t}`: ' + ', '.join(f'`{n}` {a}' + (f' (bit {b})' if b else '') for n, (a, b) in m.items()) for t, m in sorted(ctx['fields'].items())))
+    if c.get('world'):
+        parts.append(world_notes(oracle, ctx))
     if previous:
         parts.append('## Your previous translation\n```rust\n' + previous.strip() + '\n```')
         parts.append('## Why it was rejected\n' + (feedback or 'It did not match the C original.') +
