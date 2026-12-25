@@ -165,7 +165,7 @@ class Engine:
                 continue
             if all(self.breaker(r).allows(now) for r in self._resources(state)):
                 out.append(state)
-        return out
+        return out[::-1]      # the stage nearest the end first: thousands of new items must not keep finished work waiting
 
     # ---- one item, one step: every exit path ends in a committed transition ----
     def _work(self, item):

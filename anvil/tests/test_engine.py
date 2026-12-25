@@ -184,6 +184,17 @@ class EngineTests(unittest.TestCase):
         eng.run(until_idle=True)
         self.assertEqual(sum(store.counts().values()), 40)
 
+    def test_many_new_items_do_not_starve_the_later_stages(self):
+        order = []
+        def step(name, nxt):
+            def fn(it, e):
+                order.append(name); return Step(nxt)
+            return fn
+        stages = {'a': Stage(step('a', 'b')), 'b': Stage(step('b', 'c'), concurrency=1), 'c': Stage(step('c', 'done'))}
+        store, clock, eng = make(self.tmp, stages, n=200, workers=2)
+        drain(eng, clock, store)
+        self.assertLess(order.index('c'), 40, 'the first item must be finished long before all 200 have been prepared')
+
     def test_random_chaos(self):
         for seed in range(6):
             with tempfile.TemporaryDirectory() as tmp:
