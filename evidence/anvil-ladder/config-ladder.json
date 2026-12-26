@@ -1,0 +1,8 @@
+{
+ "corpus": "lab",
+ "workers": 8,
+ "routes": [{"provider": "claude", "model": "sonnet", "attempts": 3},
+            {"provider": "claude", "model": "opus", "attempts": 3},
+            {"provider": "claude", "model": "fable", "attempts": 3}],
+ "providers": {"claude": {"concurrency": 3, "max_calls": 11000}}
+}

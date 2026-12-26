@@ -2,6 +2,13 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-26 16:50 · Ladder: no yes after 3 attempts, next model up (A-LAD1)
+
+Owner rule: "if no yes on 3 attempts climb ladder". Until now `out/anvil/config.json` had one rung (Sonnet, 3), so 161 functions sit in exhausted and nothing was ever passed up.
+- `evidence/anvil-ladder/0001-ladder.patch`: `pipeline.py` remembers the rungs a function used up (`tried`), climbs to the next unused one, and a function that comes back from exhausted starts on the lowest unused rung. New test `test_no_yes_after_three_attempts_climbs_the_ladder`. Tested on a copy (6 tests pass). `config-ladder.json`: Sonnet, Opus, Fable, 3 attempts each.
+- Not applied to the live checkout while the re-judging runs. `evidence/anvil-weak/after-recheck2.sh` (AssCode background job, replaces `after-recheck.sh`, which was stopped) applies it, runs the tests, switches the config, then starts the model run. If patch or tests fail it starts with Sonnet only; `after-recheck.log` says which.
+- Next: after the run has started, check a function with two models in its history, then commit the patch as source (`git add anvil/pipeline.py anvil/tests/test_pipeline.py`).
+
 ## 2026-12-26 16:10 · Weak results: kit checked here, fixes applied, everything touched is judged again (AW-0 to AW-6)
 
 - Kit (`~/Downloads/Anvil_Phase3_Kit`, copy in `evidence/anvil-weak/kit/`, its handoff section 8 is the order of work). The first part was read only, beside the live run.
