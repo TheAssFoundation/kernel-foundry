@@ -183,5 +183,30 @@ class SameCode(unittest.TestCase):
         self.assertNotIn(str(self.work), err)
 
 
+class Outdated(unittest.TestCase):
+    """Which stored answers of the C `recheck --rebuild` makes anew. One it misses is compared with what today's driver
+    prints, the C seems to take its answers back, and a good result is filed as weak."""
+    def oracle(self, line, **contract):
+        from anvil import contract as contracts
+        return dict(contract=dict(dict(inputs=contracts.INPUTS), **contract), tune_expected=['0', line], held_expected=['~'])
+
+    def test_an_answer_cut_by_the_old_driver_is_made_anew(self):
+        from anvil import commands, driver
+        import inspect
+        self.assertIn(f'#define FOLD {commands.FOLD}\n', inspect.getsource(driver), 'commands.FOLD and the driver disagree')
+        self.assertFalse(commands.outdated(self.oracle('0 a=1')))
+        self.assertFalse(commands.outdated(self.oracle('x' * commands.FOLD)), 'as long as the fold: printed as it always was')
+        self.assertTrue(commands.outdated(self.oracle('x' * 3790)), 'cut near 3,800 bytes by the driver of 0.5.1')
+        self.assertFalse(commands.outdated(self.oracle('x' * commands.FOLD + ' rest=0123456789abcdef !ptr')), 'folded by today\'s driver')
+        held = self.oracle('0'); held['held_expected'] = ['x' * 3790]
+        self.assertTrue(commands.outdated(held), 'the hidden inputs count as well')
+
+    def test_a_world_of_an_older_version_is_made_anew(self):
+        from anvil import commands, world
+        self.assertTrue(commands.outdated(self.oracle('0', world=dict(version=world.VERSION - 1))))
+        self.assertTrue(commands.outdated(self.oracle('0', world=dict(roots=[]))), 'no version recorded: version 1')
+        self.assertFalse(commands.outdated(self.oracle('0', world=dict(version=world.VERSION))))
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

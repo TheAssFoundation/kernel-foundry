@@ -280,7 +280,14 @@ def outdated(oracle):
     """Were these inputs made by an older driver or sanitizer build than today's?"""
     from . import contract as contracts, world
     c = oracle['contract']
-    return c.get('inputs', 1) < contracts.INPUTS or bool(c.get('world')) and c['world'].get('version', 1) < world.VERSION
+    if c.get('inputs', 1) < contracts.INPUTS or bool(c.get('world')) and c['world'].get('version', 1) < world.VERSION:
+        return True
+    # Until 0.5.1 driver.py cut an answer near 3,800 bytes; now it folds what is past FOLD into ` rest=<hash>`. A stored
+    # long answer without that mark is from the old driver: today's C no longer prints it.
+    return any(len(e) > FOLD and ' rest=' not in e[FOLD:] for name in ('tune_expected', 'held_expected') for e in oracle.get(name) or ())
+
+
+FOLD = 3700      # the same number as `#define FOLD` in driver.py (test_check.py holds them together)
 
 
 def cmd_recheck(a):
