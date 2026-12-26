@@ -46,6 +46,9 @@ def doctor():
         got = re.search(r'\d+\.\d+\.\d+', out(tool, *args)[1])
         got = got.group() if got else 'none'
         line(True if got == want else None, f'{tool} {got} (measured here with {want}; another version is allowed, but report it)')
+        if tool == 'clang':      # world.py declares with __typeof_unqual__, which clang knows from 19 on
+            major = int(got.split('.')[0]) if got != 'none' else 0
+            line(major >= 19, f'clang {major} is 19 or later (functions with a world do not build with an older one)')
     try:
         import clang.cindex as c
         c.Index.create()

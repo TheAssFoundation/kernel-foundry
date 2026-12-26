@@ -1,0 +1,16 @@
+The archived translation of arch/x86/kernel/rtc.c::mach_get_cmos_time with one planted error, sent through the engine of ad224a8
+like the damaged int_pow of REPRODUCE.md step 6 (replay provider, state folder of its own):
+
+30c30
+<         tv_sec.write(0);
+---
+>         tv_sec.write(1);
+
+{
+ "counts": {
+  "verified": 1
+ },
+ "verified": 1,
+ "quality": {
+  "first_attempt": 1,
+  "needed_repair": 0,

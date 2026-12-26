@@ -1,0 +1,130 @@
+== check 12:27:28
+test_an_arrow_is_not_a_minus (__main__.Operators.test_an_arrow_is_not_a_minus) ... ok
+test_and_assign_becomes_or_assign (__main__.Operators.test_and_assign_becomes_or_assign) ... ok
+test_assembly_is_damaged_only_in_its_instructions (__main__.Operators.test_assembly_is_damaged_only_in_its_instructions) ... ok
+test_atomic_methods_swap (__main__.Operators.test_atomic_methods_swap) ... ok
+test_binary_and_becomes_or (__main__.Operators.test_binary_and_becomes_or) ... ok
+test_binary_or_becomes_and (__main__.Operators.test_binary_or_becomes_and) ... ok
+test_logical_and_is_not_two_bit_operators (__main__.Operators.test_logical_and_is_not_two_bit_operators) ... ok
+test_nothing_is_damaged_inside_comments (__main__.Operators.test_nothing_is_damaged_inside_comments) ... ok
+test_or_assign_becomes_and_assign (__main__.Operators.test_or_assign_becomes_and_assign) ... ok
+test_plus_and_minus_swap (__main__.Operators.test_plus_and_minus_swap) ... ok
+test_the_signature_is_never_damaged (__main__.Operators.test_the_signature_is_never_damaged) ... ok
+test_xor_assign_becomes_or_assign (__main__.Operators.test_xor_assign_becomes_or_assign) ... ok
+test_xor_becomes_or (__main__.Operators.test_xor_becomes_or) ... ok
+test_a_copy_the_compiler_never_finishes_is_skipped (__main__.SameCode.test_a_copy_the_compiler_never_finishes_is_skipped)
+crc32_be builds its table at compile time. Without the loop's `i += 1` rustc never ends; 0.3.1 took that for a ... ok
+test_an_edit_in_code_that_does_nothing_is_the_same_program (__main__.SameCode.test_an_edit_in_code_that_does_nothing_is_the_same_program) ... ok
+test_an_edit_in_code_that_works_is_another_program (__main__.SameCode.test_an_edit_in_code_that_works_is_another_program) ... ok
+test_compile_errors_still_name_the_translators_lines (__main__.SameCode.test_compile_errors_still_name_the_translators_lines) ... ok
+test_the_file_name_is_not_part_of_the_program (__main__.SameCode.test_the_file_name_is_not_part_of_the_program)
+`a + b` can panic, and a panic message names the source file. The damaged copies are compiled from files with ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 2.253s
+
+OK
+   (3 s)
+== engine 12:27:31
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_reader_never_releases_a_lease (__main__.EngineTests.test_reader_never_releases_a_lease)
+Regression: `anvil status` opened the store and reset every lease, so running items ran twice. ... ok
+test_stale_step_commits_once (__main__.EngineTests.test_stale_step_commits_once) ... ok
+test_systemic_bug_rests_stage_then_recovers (__main__.EngineTests.test_systemic_bug_rests_stage_then_recovers) ... ok
+test_transient_storm (__main__.EngineTests.test_transient_storm) ... /usr/local/lib/python3.13/concurrent/futures/_base.py:172: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f9249a95e40>
+  f._waiters.append(waiter)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/local/lib/python3.13/concurrent/futures/_base.py:172: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f9249a971f0>
+  f._waiters.append(waiter)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/local/lib/python3.13/concurrent/futures/_base.py:172: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f9249a967a0>
+  f._waiters.append(waiter)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/local/lib/python3.13/concurrent/futures/_base.py:172: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f9249a96110>
+  f._waiters.append(waiter)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_unsupported_returns_with_capability (__main__.EngineTests.test_unsupported_returns_with_capability) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 4.108s
+
+OK
+   (4 s)
+== qualify 12:27:35
+test_all_good_is_logarithmic (__main__.QualifyTests.test_all_good_is_logarithmic) ... ok
+test_broken_base_is_infra (__main__.QualifyTests.test_broken_base_is_infra) ... ok
+test_clashing_pair_costs_one_function (__main__.QualifyTests.test_clashing_pair_costs_one_function) ... ok
+test_culprits_found_exactly (__main__.QualifyTests.test_culprits_found_exactly) ... ok
+test_everything_bad (__main__.QualifyTests.test_everything_bad) ... ok
+test_flaky_and_bad_together (__main__.QualifyTests.test_flaky_and_bad_together) ... ok
+test_flaky_boots_blame_nobody (__main__.QualifyTests.test_flaky_boots_blame_nobody) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.004s
+
+OK
+   (0 s)
+== pool 12:27:35
+.
+----------------------------------------------------------------------
+Ran 1 test in 34.601s
+
+OK
+   (35 s)
+== world 12:28:10
+           ~~~~~~~~~~~^^^^^
+  File "/home/claude/anvil-051/kf/anvil/tests/test_world.py", line 57, in oracle
+    self.oracles[key] = pool.make_oracle(self.units, self.fns[key], Path(self.tmp.name) / f'o{self.n}', key)
+                        ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/anvil-051/kf/anvil/pool.py", line 36, in make_oracle
+    return oracle.build(rec, units, work, text, key=key, layouts=lay)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/anvil-051/kf/anvil/oracle.py", line 291, in build
+    return build_world(rec, units, work, fn_text, key)
+  File "/home/claude/anvil-051/kf/anvil/oracle.py", line 331, in build_world
+    return _world(rec, units, work, fn_text, key, reach, True, deep)
+  File "/home/claude/anvil-051/kf/anvil/oracle.py", line 345, in _world
+    names = run(['llvm-nm', '--format=posix', '--defined-only', closure.objects('plain')[0]], timeout=120)
+                                                                ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/claude/anvil-051/kf/anvil/oracle.py", line 168, in objects
+    return [self.units.obj(n, variant, entries=entry if n == self.rec['tu'] else (), work=self.work, expose=self.expose if n == self.rec['tu'] else None) for n in self.names]
+            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/anvil-051/kf/anvil/oracle.py", line 96, in obj
+    raise Unsupported(f'{name} does not compile for user space ({variant}): ' + _first_error(r.err))
+anvil.engine.Unsupported: drivers/base/syscore.o does not compile for user space (plain): call to undeclared function '__typeof_unqual__'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+
+----------------------------------------------------------------------
+Ran 9 tests in 19.962s
+
+FAILED (errors=6)
+   (20 s)
+== pipeline 12:28:30
+0.2.0 took every `__name` for a compiler runtime symbol, so a translation calling __dma_sync_sg_for_cpu never ... ok
+test_a_translation_that_searches_for_a_field_is_refused (__main__.PipelineTests.test_a_translation_that_searches_for_a_field_is_refused)
+struct net is too large to show and its field list was cut, so the model never saw where ipv4.rt_genid sits. Its ... /usr/local/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f9db8039990>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_an_error_that_needs_an_unaligned_buffer_is_caught (__main__.PipelineTests.test_an_error_that_needs_an_unaligned_buffer_is_caught)
+The recorded answer returns NULL for every `start` that is not 8-byte aligned. 0.2.0 called it verified: every ... /usr/local/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f9db87eef20>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_bits_outside_a_bitmap_do_not_count (__main__.PipelineTests.test_bits_outside_a_bitmap_do_not_count)
+`bt` on a one-word mask on the stack: bit 64 and up, or below 0, is whatever the compiler put beside it. Up to ... /usr/local/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f9dad597d30>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_blind_tests_are_still_weak (__main__.PipelineTests.test_blind_tests_are_still_weak)
+The other direction. When no input counts, nothing can be rejected: every damaged copy that is a different ... /usr/local/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f9daf09bb50>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_dead_helper_code_is_not_a_weak_result (__main__.PipelineTests.test_dead_helper_code_is_not_a_weak_result)
+Rule 7 asks for every static helper. In a kernel without KASAN and KCSAN the hooks of an instrumented atomic do ... /usr/local/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f9dac1186d0>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+   (90 s)
+== done 12:30:00

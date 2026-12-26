@@ -1,0 +1,15 @@
+== Anvil 0.5.1 as published (ad224a8)
+inputs: {'tune': 1500, 'tune_valid': 1500, 'held': 700, 'held_valid': 700, 'distinct_outputs': 209, 'traps': 0}
+right                    pass  STRONG = would be stored as verified · rejected 4 of 6
+tv_sec = 1 on failure    pass  STRONG = would be stored as verified · rejected 5 of 6
+tv_nsec = 1 on failure   pass  STRONG = would be stored as verified · rejected 5 of 6
+tv_nsec = 1 on success   fail  2 of 1500 test inputs give a different result than the C original.
+tv_sec = 2 on failure    fail  972 of 1500 test inputs give a different result than the C original.
+
+== with the patch
+inputs: {'tune': 1500, 'tune_valid': 1500, 'held': 700, 'held_valid': 700, 'distinct_outputs': 210, 'traps': 0}
+right                    pass  STRONG = would be stored as verified · rejected 6 of 6
+tv_sec = 1 on failure    fail  972 of 1500 test inputs give a different result than the C original.
+tv_nsec = 1 on failure   fail  972 of 1500 test inputs give a different result than the C original.
+tv_nsec = 1 on success   fail  528 of 1500 test inputs give a different result than the C original.
+tv_sec = 2 on failure    fail  972 of 1500 test inputs give a different result than the C original.

@@ -1,0 +1,17 @@
+test_a_word_that_holds_one_is_not_a_word_that_holds_zero (anvil.tests.test_world.WorldTests.test_a_word_that_holds_one_is_not_a_word_that_holds_zero)
+Until 0.5.1 the hash of an object took a word of 0 and a word of 1 for the same: `tv_sec = 1` where the C stores 0 matched ... FAIL
+
+======================================================================
+FAIL: test_a_word_that_holds_one_is_not_a_word_that_holds_zero (anvil.tests.test_world.WorldTests.test_a_word_that_holds_one_is_not_a_word_that_holds_zero)
+Until 0.5.1 the hash of an object took a word of 0 and a word of 1 for the same: `tv_sec = 1` where the C stores 0 matched
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/opencode/anvil-w0/anvil/tests/test_world.py", line 124, in test_a_word_that_holds_one_is_not_a_word_that_holds_zero
+    self.assertFalse(w.passed, f'accepted although {a!r} became {b!r}')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : accepted although '        tv_sec.write(0);\n        return;' became '        tv_sec.write(1);\n        return;'
+
+----------------------------------------------------------------------
+Ran 1 test in 6.316s
+
+FAILED (failures=1)

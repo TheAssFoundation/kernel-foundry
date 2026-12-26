@@ -1,0 +1,73 @@
+Ubuntu clang version 20.1.2 (0ubuntu1~24.04.3)
+ 4 files changed, 33 insertions(+), 4 deletions(-)
+== check 13:31:38
+test_a_copy_the_compiler_never_finishes_is_skipped (__main__.SameCode.test_a_copy_the_compiler_never_finishes_is_skipped)
+crc32_be builds its table at compile time. Without the loop's `i += 1` rustc never ends; 0.3.1 took that for a ... ok
+test_an_edit_in_code_that_does_nothing_is_the_same_program (__main__.SameCode.test_an_edit_in_code_that_does_nothing_is_the_same_program) ... ok
+test_an_edit_in_code_that_works_is_another_program (__main__.SameCode.test_an_edit_in_code_that_works_is_another_program) ... ok
+test_compile_errors_still_name_the_translators_lines (__main__.SameCode.test_compile_errors_still_name_the_translators_lines) ... ok
+test_the_file_name_is_not_part_of_the_program (__main__.SameCode.test_the_file_name_is_not_part_of_the_program)
+`a + b` can panic, and a panic message names the source file. The damaged copies are compiled from files with ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 1.600s
+
+OK
+   (2 s)
+== engine 13:31:40
+test_systemic_bug_rests_stage_then_recovers (__main__.EngineTests.test_systemic_bug_rests_stage_then_recovers) ... ok
+  def __enter__(self):
+  def __enter__(self):
+  def __enter__(self):
+  def __enter__(self):
+ok
+test_unsupported_returns_with_capability (__main__.EngineTests.test_unsupported_returns_with_capability) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 4.328s
+
+OK
+   (4 s)
+== qualify 13:31:44
+test_all_good_is_logarithmic (__main__.QualifyTests.test_all_good_is_logarithmic) ... ok
+test_broken_base_is_infra (__main__.QualifyTests.test_broken_base_is_infra) ... ok
+test_clashing_pair_costs_one_function (__main__.QualifyTests.test_clashing_pair_costs_one_function) ... ok
+test_culprits_found_exactly (__main__.QualifyTests.test_culprits_found_exactly) ... ok
+test_everything_bad (__main__.QualifyTests.test_everything_bad) ... ok
+test_flaky_and_bad_together (__main__.QualifyTests.test_flaky_and_bad_together) ... ok
+test_flaky_boots_blame_nobody (__main__.QualifyTests.test_flaky_boots_blame_nobody) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.005s
+
+OK
+   (0 s)
+== pool 13:31:44
+.
+----------------------------------------------------------------------
+Ran 1 test in 33.761s
+
+OK
+   (34 s)
+== world 13:32:18
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 45.239s
+
+OK
+   (46 s)
+== pipeline 13:33:04
+ok
+test_the_prompt_names_functions_reached_through_a_helper (__main__.PipelineTests.test_the_prompt_names_functions_reached_through_a_helper)
+  obj, end = self.scan_once(s, idx)
+ok
+test_the_same_translation_always_gets_the_same_verdict (__main__.PipelineTests.test_the_same_translation_always_gets_the_same_verdict)
+  obj, end = self.scan_once(s, idx)
+ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 629.287s
+
+OK
+   (630 s)
+== done 13:43:34

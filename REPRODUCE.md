@@ -45,7 +45,7 @@ memory and time limits but no sandbox. Use a virtual machine or a separate accou
 
 | | Used here | Needed for |
 |---|---|---|
-| clang, llvm, lld | 23.1.7 | all |
+| clang, llvm, lld | 23.1.7 (19 or later: with clang 18, 6 of the 9 world tests end in an error, `__typeof_unqual__`) | all |
 | Python clang bindings (`clang.cindex`; Arch: `clang-libs`) | 23.1.7 | all |
 | rustc | 1.101.0 | all |
 | Python | 3.14.10 (3.14 or later) | all |

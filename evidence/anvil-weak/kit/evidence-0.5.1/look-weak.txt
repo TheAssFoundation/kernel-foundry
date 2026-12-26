@@ -1,0 +1,23 @@
+   1  mm/vmalloc.c::link_va_augment                                                WEAK   4 of 8 · survivors: 0 never run, 0 rarely, 4 often, 0 unknown
+   2  drivers/input/mouse/alps.c::alps_match_table                                 WEAK   4 of 8 · survivors: 1 never run, 0 rarely, 3 often, 0 unknown
+   3  drivers/hid/hid-input.c::hidinput_calc_abs_res                               WEAK   4 of 8 · survivors: 0 never run, 2 rarely, 2 often, 0 unknown
+   4  kernel/workqueue.c::queue_work_on                                            WEAK   4 of 8 · survivors: 2 never run, 2 rarely, 0 often, 0 unknown
+
+==== the four results that are weak in this replay, with --rejected: 4 looked at
+this checker, today: strong 0 · weak 4 · not judged 0 · with a world 3 of 4
+
+weak today: 4 functions · 32 damaged copies counted · 16 survived
+  rejected K of N: 4 of 8: 4
+  survived, damaged part never run by any input                          3 (18%)
+  survived, damaged part run by under 1 input in 100, same answer        4 (25%)
+  survived, damaged part run often, same answer                          9 (56%)
+  survived, could not tell whether the damaged part runs                 0 (0%)
+  functions:    2  both kinds
+  functions:    1  every survivor in code that runs often
+  functions:    1  every survivor in code the inputs never or hardly run
+
+the rejected copies, looked at too: 16
+  rejected by an input that counts, and such inputs get to the damage:  16
+  rejected only by hanging on inputs the C refuses:                     0   (the driver gives up after 12 hangs, or 5 in a row, and writes off every input that follows)
+  strong today, but not without those: 0
+  contradictions (rejected by inputs that never get to the damage; a fault of this tool): 0

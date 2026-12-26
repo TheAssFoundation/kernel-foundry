@@ -1,0 +1,5937 @@
+[
+ {
+  "key": "kernel/time/clocksource.c::watchdog_check_skew_remote",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 126,
+  "tier": "T3",
+  "world": true,
+  "copies": [
+   {
+    "line": 49,
+    "before": "preempt_schedule_thunk();",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2197,
+     "counted": 235,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 17,
+    "before": "v.read_volatile()",
+    "after": "!(v.read_volatile())",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2197,
+     "counted": 2197,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 73,
+    "before": "watchdog_set_result(wd, 5);",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2197,
+     "counted": 492,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 70,
+    "before": "if cnt == 5000 {",
+    "after": "if cnt != 5000 {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2197,
+     "counted": 492,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 27,
+    "before": "barrier();",
+    "after": "(statement left out)",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 89,
+    "before": "let remote = index.wrapping_add(1) & 0x1;",
+    "after": "let remote = index.wrapping_add(2) & 0x1;",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2197,
+     "counted": 2197,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 65,
+    "before": "let mut cnt: i32 = 0;",
+    "after": "let mut cnt: i32 = 1;",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2197,
+     "counted": 2197,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 81,
+    "before": "cnt = cnt.wrapping_add(1);",
+    "after": "cnt = cnt.wrapping_add(2);",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2197,
+     "counted": 492,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 25,
+    "before": "barrier();",
+    "after": "(statement left out)",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 96,
+    "before": "atomic_inc(wd.add(64) as *mut i32);",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2197,
+     "counted": 2197,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1498,
+   "held": 699,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 2,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 23
+ },
+ {
+  "key": "include/linux/seqlock.h::class_seqlock_init_lock_err",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 17,
+  "tier": "T2",
+  "world": false,
+  "copies": [
+   {
+    "line": 10,
+    "before": "rc = -16;",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 4316,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 15,
+    "before": "rc as i32",
+    "after": "!(rc as i32)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 4316,
+     "counted": 4316,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 9,
+    "before": "if rc == 0 {",
+    "after": "if rc != 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 4316,
+     "counted": 4316,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 13,
+    "before": "rc = 0;",
+    "after": "rc = 1;",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 4316,
+     "counted": 4316,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 12,
+    "before": "if !((rc as u64) >= (-4095i64) as u64) {",
+    "after": "if ((rc as u64) >= (-4095i64) as u64) {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 4316,
+     "counted": 4316,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 9,
+    "before": "if rc == 0 {",
+    "after": "if rc == 1 {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 4316,
+     "counted": 4316,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 12,
+    "before": "if !((rc as u64) >= (-4095i64) as u64) {",
+    "after": "if !((rc as u64) > (-4095i64) as u64) {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 4316,
+     "counted": 4316,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 13,
+    "before": "rc = 0;",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 4316,
+     "counted": 4316,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 3000,
+   "held": 1316,
+   "extra": 0,
+   "shaped": 3000,
+   "fuzzed": 0,
+   "equivalent": 0,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 25
+ },
+ {
+  "key": "lib/plist.c::plist_del",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 70,
+  "tier": "T2",
+  "world": false,
+  "copies": [
+   {
+    "line": 31,
+    "before": "__list_add(new, head, (*head).next);",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 10616,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 65,
+    "before": "list_del_init(prio_list);",
+    "after": "(statement left out)",
+    "fate": "rejected by other pointer shapes",
+    "reach": {
+     "inputs": 10616,
+     "counted": 52,
+     "outside": 324,
+     "first": "other pointer shapes",
+     "exact": true
+    }
+   },
+   {
+    "line": 46,
+    "before": "init_list_head(entry);",
+    "after": "(statement left out)",
+    "fate": "rejected by other pointer shapes",
+    "reach": {
+     "inputs": 10616,
+     "counted": 10616,
+     "outside": 136,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 41,
+    "before": "core::ptr::write_volatile(core::ptr::addr_of_mut!((*list).prev), list);",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 10616,
+     "counted": 10616,
+     "outside": 136,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 20,
+    "before": "core::ptr::read_volatile(core::ptr::addr_of!((*head).next)) as *const list_head == head",
+    "after": "core::ptr::read_volatile(core::ptr::addr_of!((*head).next)) as *const list_head != head",
+    "fate": "rejected by other pointer shapes",
+    "reach": {
+     "inputs": 10616,
+     "counted": 10616,
+     "outside": 882,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 62,
+    "before": "list_add(next_prio, prio_list);",
+    "after": "(statement left out)",
+    "fate": "same program as an earlier copy"
+   },
+   {
+    "line": 35,
+    "before": "(*next).prev = prev;",
+    "after": "(statement left out)",
+    "fate": "rejected by other pointer shapes",
+    "reach": {
+     "inputs": 10616,
+     "counted": 10616,
+     "outside": 839,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 57,
+    "before": ".wrapping_sub(core::mem::offset_of!(plist_node, node_list))",
+    "after": ".wrapping_add(core::mem::offset_of!(plist_node, node_list))",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 10616,
+     "counted": 52,
+     "outside": 367,
+     "first": "other pointer shapes",
+     "exact": true
+    }
+   },
+   {
+    "line": 54,
+    "before": "if !list_empty(prio_list) {",
+    "after": "if list_empty(prio_list) {",
+    "fate": "rejected by other pointer shapes",
+    "reach": {
+     "inputs": 10616,
+     "counted": 10616,
+     "outside": 882,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 3000,
+   "held": 1499,
+   "extra": 3999,
+   "shaped": 2118,
+   "fuzzed": 0,
+   "equivalent": 0,
+   "duplicate": 1,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 78
+ },
+ {
+  "key": "drivers/input/serio/i8042.c::i8042_setup_aux",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 423,
+  "tier": "T4",
+  "world": true,
+  "copies": [
+   {
+    "line": 161,
+    "before": "i += 1;",
+    "after": "(statement left out)",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 411,
+    "before": "error = aux_enable();",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1866,
+     "counted": 0,
+     "outside": 113,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 142,
+    "before": "while i < ((command >> 12) & 0xf) {",
+    "after": "while i < ((command >> 12) | 0xf) {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1866,
+     "counted": 14,
+     "outside": 23,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 140,
+    "before": "write_command(command & 0xff);",
+    "after": "write_command(command | 0xff);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1866,
+     "counted": 14,
+     "outside": 23,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 241,
+    "before": "return -1;",
+    "after": "return -2;",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 98,
+    "before": "-((i == 10000) as i32)",
+    "after": "!(-((i == 10000) as i32))",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 107,
+    "before": "-((i == 10000) as i32)",
+    "after": "(-((i == 10000) as i32)).wrapping_add(1)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1866,
+     "counted": 56,
+     "outside": 184,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 327,
+    "before": "retval = -1;",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1866,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 94,
+    "before": "while (!read_status() & 0x01) != 0 && i < 10000 {",
+    "after": "while (!read_status() & 0x01) == 0 && i < 10000 {",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 325,
+    "before": "ctr.write(ctr.read() & !0x02);",
+    "after": "ctr.write(ctr.read() & 0x02);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1866,
+     "counted": 104,
+     "outside": 327,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 340,
+    "before": "let port_no: i32 = if idx < 0 { 1 } else { 2 + idx };",
+    "after": "let port_no: i32 = if idx < 0 { 1 } else { 2 - idx };",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1866,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 147,
+    "before": "write_data(param.add(i as usize).read() as i32);",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1866,
+     "counted": 14,
+     "outside": 23,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1271,
+   "held": 595,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 4,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 47
+ },
+ {
+  "key": "kernel/locking/mutex.c::__mutex_lock",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 268,
+  "tier": "T2",
+  "world": true,
+  "copies": [
+   {
+    "line": 76,
+    "before": "break;",
+    "after": "continue;",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2119,
+     "counted": 4,
+     "outside": 4,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 25,
+    "before": "let v = read_volatile(p).wrapping_sub(1);",
+    "after": "let v = read_volatile(p).wrapping_sub(2);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2119,
+     "counted": 2119,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 133,
+    "before": "(state & 0x1) != 0 || ((p.add(1480) as *const u64).read() >> 8) & 1 != 0",
+    "after": "(state & 0x1) != 0 || ((p.add(1480) as *const u64).read() >> 8) | 1 != 0",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2119,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 211,
+    "before": "unlock_irqrestore_wake(flags, wake_q);",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2119,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 219,
+    "before": "set_blocked_on(lock);",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2119,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 85,
+    "before": "break;",
+    "after": "continue;",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2119,
+     "counted": 9,
+     "outside": 3,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 185,
+    "before": "if mutex_trylock_common(lock, false) == 0 {",
+    "after": "if mutex_trylock_common(lock, false) == 1 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2119,
+     "counted": 2119,
+     "outside": 7,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 122,
+    "before": "if state & (0x1 | 0x100) == 0 {",
+    "after": "if state & (0x1 | 0x100) == 1 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2119,
+     "counted": 13,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1449,
+   "held": 670,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 0,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 30
+ },
+ {
+  "key": "include/linux/kvm_host.h::kvm_release_page_unused",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 48,
+  "tier": "T2",
+  "world": true,
+  "copies": [
+   {
+    "line": 17,
+    "before": "return info.wrapping_sub(1) as usize as *mut u8;",
+    "after": "return Default::default();",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2923,
+     "counted": 0,
+     "outside": 787,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 24,
+    "before": "v == ty",
+    "after": "v != ty",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2923,
+     "counted": 2923,
+     "outside": 1,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 30,
+    "before": "core::ptr::write_volatile(refcount, new);",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2923,
+     "counted": 2921,
+     "outside": 1,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 31,
+    "before": "new == 0",
+    "after": "!(new == 0)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2923,
+     "counted": 2921,
+     "outside": 1,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 29,
+    "before": "let new = core::ptr::read_volatile(refcount).wrapping_sub(1);",
+    "after": "let new = core::ptr::read_volatile(refcount).wrapping_add(1);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2923,
+     "counted": 2921,
+     "outside": 1,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 17,
+    "before": "return info.wrapping_sub(1) as usize as *mut u8;",
+    "after": "return info.wrapping_add(1) as usize as *mut u8;",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2923,
+     "counted": 0,
+     "outside": 787,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 43,
+    "before": "if folio_test_type(folio, 0xf5) || folio_test_type(folio, 0xf8) {",
+    "after": "if folio_test_type(folio, 0xf5) && folio_test_type(folio, 0xf8) {",
+    "fate": "rejected by fuzzer inputs",
+    "reach": {
+     "inputs": 2923,
+     "counted": 2923,
+     "outside": 788,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 17,
+    "before": "return info.wrapping_sub(1) as usize as *mut u8;",
+    "after": "return info.wrapping_sub(2) as usize as *mut u8;",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2923,
+     "counted": 0,
+     "outside": 787,
+     "first": "",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1174,
+   "held": 563,
+   "extra": 1176,
+   "shaped": 0,
+   "fuzzed": 10,
+   "equivalent": 0,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 66
+ },
+ {
+  "key": "arch/x86/events/intel/core.c::require_mem_loads_aux_event",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 46,
+  "tier": "T3",
+  "world": true,
+  "copies": [
+   {
+    "line": 34,
+    "before": "if flags & 0x100 == 0 {",
+    "after": "if flags | 0x100 == 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2125,
+     "counted": 2125,
+     "outside": 75,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 25,
+    "before": "pmu",
+    "after": "(pmu).wrapping_add(1)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2125,
+     "counted": 0,
+     "outside": 75,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 14,
+    "before": "arch_atomic_read(v)",
+    "after": "(arch_atomic_read(v)).wrapping_add(1)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2125,
+     "counted": 37,
+     "outside": 75,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 25,
+    "before": "pmu",
+    "after": "!(pmu)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 32,
+    "before": ".cast::<u32>()",
+    "after": ".cast::<=u32>()",
+    "fate": "does not compile"
+   },
+   {
+    "line": 19,
+    "before": "raw_atomic_read(key as *const i32)",
+    "after": "(raw_atomic_read(key as *const i32)).wrapping_add(1)",
+    "fate": "same program as an earlier copy"
+   },
+   {
+    "line": 9,
+    "before": "core::ptr::read_volatile(v)",
+    "after": "!(core::ptr::read_volatile(v))",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2125,
+     "counted": 37,
+     "outside": 75,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 38,
+    "before": "if static_key_count(core::ptr::addr_of_mut!(perf_is_hybrid) as *const u8) > 0 {",
+    "after": "if static_key_count(core::ptr::addr_of_mut!(perf_is_hybrid) as *const u8) >= 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2125,
+     "counted": 37,
+     "outside": 75,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 34,
+    "before": "if flags & 0x100 == 0 {",
+    "after": "if flags & 0x100 != 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2125,
+     "counted": 2125,
+     "outside": 75,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 41,
+    "before": "return pmu_type == 2;",
+    "after": "return Default::default();",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2125,
+     "counted": 0,
+     "outside": 71,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 40,
+    "before": "let pmu_type = (hybrid_pmu(pmu).wrapping_add(320) as *const u32).read_unaligned();",
+    "after": "let pmu_type = (hybrid_pmu(pmu).wrapping_sub(320) as *const u32).read_unaligned();",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2125,
+     "counted": 0,
+     "outside": 75,
+     "first": "",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1452,
+   "held": 673,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 0,
+   "duplicate": 1,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 17
+ },
+ {
+  "key": "arch/x86/events/amd/ibs.c::perf_ibs_event_update",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 60,
+  "tier": "T4",
+  "world": true,
+  "copies": [
+   {
+    "line": 53,
+    "before": "let msr = (event.add(400 + 32) as *const u64).read() as u32;",
+    "after": "let msr = (event.add(400 - 32) as *const u64).read() as u32;",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2020,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 18,
+    "before": "let success = prev == *old;",
+    "after": "let success = prev != *old;",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2020,
+     "counted": 2020,
+     "outside": 1,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 20,
+    "before": "*old = prev;",
+    "after": "(statement left out)",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 7,
+    "before": "low | (high << 32)",
+    "after": "(low | (high << 32)).wrapping_add(1)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2020,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 7,
+    "before": "low | (high << 32)",
+    "after": "low | (high >> 32)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2020,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 43,
+    "before": "period_left.write_volatile(period_left.read_volatile().wrapping_sub(delta));",
+    "after": "period_left.write_volatile(period_left.read_volatile().wrapping_add(delta));",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2020,
+     "counted": 2020,
+     "outside": 1,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 44,
+    "before": "1",
+    "after": "2",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 32,
+    "before": "return 0;",
+    "after": "return Default::default();",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 12,
+    "before": "core::arch::asm!(",
+    "after": "(the edit joins or removes lines)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2020,
+     "counted": 2020,
+     "outside": 1,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 44,
+    "before": "1",
+    "after": "(1).wrapping_add(1)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 37,
+    "before": ".wrapping_sub(prev_raw_count.wrapping_shl(shift as u32));",
+    "after": ".wrapping_add(prev_raw_count.wrapping_shl(shift as u32));",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2020,
+     "counted": 2020,
+     "outside": 1,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 41,
+    "before": "count.write_volatile(count.read_volatile().wrapping_add(delta));",
+    "after": "count.write_volatile(count.read_volatile().wrapping_sub(delta));",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2020,
+     "counted": 2020,
+     "outside": 1,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1381,
+   "held": 639,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 3,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 31
+ },
+ {
+  "key": "drivers/hid/hid-core.c::hid_device_remove",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 87,
+  "tier": "T4",
+  "world": true,
+  "copies": [
+   {
+    "line": 55,
+    "before": "status.write(status.read() & !(1u64 << 1));",
+    "after": "status.write(status.read() & (1u64 << 1));",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2177,
+     "counted": 2007,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 15,
+    "before": "n = n.wrapping_add(1);",
+    "after": "n = n.wrapping_add(2);",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2177,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 49,
+    "before": "kfree((device.add(40) as *const *mut u8).read());",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2177,
+     "counted": 2007,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 37,
+    "before": "core::ptr::write_bytes(report_enum, 0, 2072);",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2177,
+     "counted": 2007,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 17,
+    "before": "kfree(report);",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2177,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 43,
+    "before": "&& rdesc != (device.add(8) as *const *mut u8).read()",
+    "after": "&& rdesc == (device.add(8) as *const *mut u8).read()",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2177,
+     "counted": 1995,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 83,
+    "before": "if hdev.add(6844).read() == 0 {",
+    "after": "if hdev.add(6844).read() != 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2177,
+     "counted": 2177,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 14,
+    "before": "kvfree((report.add(64 + n as usize * 8) as *const *mut u8).read());",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2177,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1486,
+   "held": 691,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 0,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 28
+ },
+ {
+  "key": "fs/namei.c::lookup_fast_for_open",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 302,
+  "tier": "T2",
+  "world": true,
+  "copies": [
+   {
+    "line": 102,
+    "before": "while (i as u32) < rd32(nd, 84) {",
+    "after": "while (i as u32) <= rd32(nd, 84) {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2006,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 66,
+    "before": "let v = p.read_volatile().wrapping_sub(1);",
+    "after": "let v = p.read_volatile().wrapping_sub(2);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2006,
+     "counted": 2,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 16,
+    "before": "(p.add(off) as *mut u32).write(v)",
+    "after": "((p.add(off) as *mut u32).write(v)).wrapping_add(1)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 128,
+    "before": "wr32(nd, 84, 0);",
+    "after": "wr32(nd, 84, 1);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2006,
+     "counted": 1,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 278,
+    "before": "if open_flag & (1 << 7) != 0 {",
+    "after": "if open_flag & (1 >> 7) != 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2006,
+     "counted": 56,
+     "outside": 2,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 205,
+    "before": "wrp(nd, 8, core::ptr::null_mut());",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2006,
+     "counted": 1,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 178,
+    "before": "label = 1;",
+    "after": "(statement left out)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 169,
+    "before": "label = 2;",
+    "after": "(statement left out)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 181,
+    "before": "if !lockref_get_not_dead(dentry.wrapping_add(128)) {",
+    "after": "if !lockref_get_not_dead(dentry.wrapping_sub(128)) {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2006,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 13,
+    "before": "(p.add(off) as *const u32).read()",
+    "after": "!((p.add(off) as *const u32).read())",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2006,
+     "counted": 2006,
+     "outside": 194,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 178,
+    "before": "label = 1;",
+    "after": "label = 2;",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2006,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1362,
+   "held": 644,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 0,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 44
+ },
+ {
+  "key": "arch/x86/kernel/rtc.c::mach_get_cmos_time",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 38,
+  "tier": "T2",
+  "world": true,
+  "copies": [
+   {
+    "line": 20,
+    "before": "let tv_nsec = now.wrapping_add(8) as *mut i64;",
+    "after": "let tv_nsec = now.wrapping_sub(8) as *mut i64;",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 22,
+    "before": "if !pm_trace_rtc_valid() {",
+    "after": "if pm_trace_rtc_valid() {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 36,
+    "before": "tv_nsec.write(0);",
+    "after": "tv_nsec.write(1);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 767,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 28,
+    "before": "if mc146818_get_time(core::ptr::addr_of_mut!(tm) as *mut u8, 1000) != 0 {",
+    "after": "if mc146818_get_time(core::ptr::addr_of_mut!(tm) as *mut u8, 1000) != 1 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 13,
+    "before": "true",
+    "after": "!(true)",
+    "fate": "same program as an earlier copy"
+   },
+   {
+    "line": 18,
+    "before": "let mut tm = RtcTime { f: [0; 9] };",
+    "after": "let mut tm = RtcTime { f: [1; 9] };",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 23,
+    "before": "tv_nsec.write(0);",
+    "after": "tv_nsec.write(1);",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 30,
+    "before": "tv_sec.write(0);",
+    "after": "tv_sec.write(1);",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 1433,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 24,
+    "before": "tv_sec.write(0);",
+    "after": "tv_sec.write(1);",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 28,
+    "before": "if mc146818_get_time(core::ptr::addr_of_mut!(tm) as *mut u8, 1000) != 0 {",
+    "after": "if mc146818_get_time(core::ptr::addr_of_mut!(tm) as *mut u8, 1000) == 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 13,
+    "before": "true",
+    "after": "(true).wrapping_add(1)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 29,
+    "before": "tv_nsec.write(0);",
+    "after": "tv_nsec.write(1);",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 1433,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1500,
+   "held": 700,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 2,
+   "duplicate": 1,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 22
+ },
+ {
+  "key": "lib/math/gcd.c::gcd",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 91,
+  "tier": "T3",
+  "world": true,
+  "copies": [
+   {
+    "line": 71,
+    "before": "a >>= 1;",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 410,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 84,
+    "before": "a >>= 1;",
+    "after": "a <<= 1;",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 337,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 84,
+    "before": "a >>= 1;",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 337,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 86,
+    "before": "a = a.wrapping_add(b);",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 313,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 12,
+    "before": "arch_atomic_read(v)",
+    "after": "(arch_atomic_read(v)).wrapping_add(1)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 1941,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 50,
+    "before": "let mut r = a | b;",
+    "after": "let mut r = a & b;",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 37,
+    "before": "return a.wrapping_shl(variable__ffs(r) as u32);",
+    "after": "return Default::default();",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 205,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 28,
+    "before": "if b == 1 {",
+    "after": "if b == 2 {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 1306,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1500,
+   "held": 700,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 0,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 26
+ },
+ {
+  "key": "lib/vsprintf.c::address_val",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 326,
+  "tier": "T4",
+  "world": true,
+  "copies": [
+   {
+    "line": 32,
+    "before": "if q < 100 {",
+    "after": "if q <= 100 {",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 42,
+    "before": "put_pair(buf, r.wrapping_sub(100u32.wrapping_mul(q)));",
+    "after": "put_pair(buf, r.wrapping_add(100u32.wrapping_mul(q)));",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 103,
+    "before": "if spec.flags & 2 != 0 {",
+    "after": "if spec.flags & 2 != 1 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1227,
+     "counted": 1227,
+     "outside": 973,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 63,
+    "before": "buf.add(2)",
+    "after": "!(buf.add(2))",
+    "fate": "does not compile"
+   },
+   {
+    "line": 317,
+    "before": "if check_pointer(&mut buf, end, addr, spec) != 0 {",
+    "after": "if check_pointer(&mut buf, end, addr, spec) == 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1227,
+     "counted": 1227,
+     "outside": 973,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 59,
+    "before": "q = r.wrapping_mul(0x147b) >> 19;",
+    "after": "q = r.wrapping_mul(0x147b) << 19;",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 107,
+    "before": "if spec.flags & 1 != 0 {",
+    "after": "if spec.flags | 1 != 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1227,
+     "counted": 1227,
+     "outside": 973,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 296,
+    "before": "core::ptr::null()",
+    "after": "!(core::ptr::null())",
+    "fate": "does not compile"
+   },
+   {
+    "line": 79,
+    "before": "put_dec_trunc8(buf, n as u32)",
+    "after": "(put_dec_trunc8(buf, n as u32)).wrapping_add(1)",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 205,
+    "before": "buf",
+    "after": "!(buf)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 272,
+    "before": "s = s.add(1);",
+    "after": "s = s.add(2);",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1227,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 30,
+    "before": "put_pair(buf, r.wrapping_sub(100u32.wrapping_mul(q)));",
+    "after": "put_pair(buf, r.wrapping_add(100u32.wrapping_mul(q)));",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 132,
+    "before": "let mask: i32 = spec.base as i32 - 1;",
+    "after": "let mask: i32 = spec.base as i32 - 2;",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1227,
+     "counted": 1172,
+     "outside": 953,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 167,
+    "before": "emit(&mut buf, end, b'0');",
+    "after": "emit(&mut buf, end, b'1');",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1227,
+     "counted": 1227,
+     "outside": 973,
+     "first": "the stored inputs",
+     "exact": false
+    }
+   },
+   {
+    "line": 35,
+    "before": "r = ((q as u64).wrapping_mul(0x28f5c29) >> 32) as u32;",
+    "after": "r = ((q as u64).wrapping_mul(0x28f5c29) << 32) as u32;",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 200,
+    "before": "if field_width < 0 {",
+    "after": "if field_width <= 0 {",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 128,
+    "before": "if num < spec.base as u64 {",
+    "after": "if num <= spec.base as u64 {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1227,
+     "counted": 1227,
+     "outside": 973,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 107,
+    "before": "if spec.flags & 1 != 0 {",
+    "after": "if spec.flags & 1 == 0 {",
+    "fate": "same program as an earlier copy"
+   },
+   {
+    "line": 248,
+    "before": "move_right(buf.wrapping_offset(-(n as isize)), end, n as u32, spaces);",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1227,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 851,
+   "held": 376,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 7,
+   "duplicate": 1,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 30
+ },
+ {
+  "key": "drivers/tty/serial/serial_port.c::serial_base_port_set_tx",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 89,
+  "tier": "T2",
+  "world": true,
+  "copies": [
+   {
+    "line": 45,
+    "before": "if (flags as i32) & 0x100 == 0 {",
+    "after": "if (flags as i32) & 0x100 != 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 3708,
+     "counted": 18,
+     "outside": 1,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 21,
+    "before": "flags",
+    "after": "(flags).wrapping_add(1)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 3708,
+     "counted": 3708,
+     "outside": 3,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 20,
+    "before": "asm!(\"cli\");",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 3708,
+     "counted": 3708,
+     "outside": 3,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 41,
+    "before": "if pprev == 0 {",
+    "after": "if pprev != 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 3708,
+     "counted": 19,
+     "outside": 1,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 25,
+    "before": "if flags & (1u64 << 9) != 0 {",
+    "after": "if flags | (1u64 << 9) != 0 {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 3708,
+     "counted": 3708,
+     "outside": 2,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 78,
+    "before": "p.write((v & !1u8) | (enabled as u8));",
+    "after": "p.write((v & !1u8) & (enabled as u8));",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 3708,
+     "counted": 3708,
+     "outside": 2,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 49,
+    "before": "write_atomic != 0",
+    "after": "write_atomic != 1",
+    "fate": "rejected by fuzzer inputs",
+    "reach": {
+     "inputs": 3708,
+     "counted": 8,
+     "outside": 1,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 41,
+    "before": "if pprev == 0 {",
+    "after": "if pprev == 1 {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 3708,
+     "counted": 19,
+     "outside": 1,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1498,
+   "held": 700,
+   "extra": 1500,
+   "shaped": 0,
+   "fuzzed": 10,
+   "equivalent": 0,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 55
+ },
+ {
+  "key": "mm/memblock.c::__memblock_reserve",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 494,
+  "tier": "T3",
+  "world": true,
+  "copies": [
+   {
+    "line": 95,
+    "before": "this_end = clamp(this_end, start, end);",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1255,
+     "counted": 12,
+     "outside": 104,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 423,
+    "before": "if rd(regions(t), 8) == 0 {",
+    "after": "if rd(regions(t), 8) == 1 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1255,
+     "counted": 979,
+     "outside": 920,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 345,
+    "before": "write_bytes(",
+    "after": "(the edit joins or removes lines)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1255,
+     "counted": 7,
+     "outside": 47,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 265,
+    "before": "wr(rgn, 8, rd(rgn, 8).wrapping_sub(d));",
+    "after": "wr(rgn, 8, rd(rgn, 8).wrapping_add(d));",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1255,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 306,
+    "before": "addr_of_mut!(memblock_reserved_in_slab)",
+    "after": "!(addr_of_mut!(memblock_reserved_in_slab))",
+    "fate": "does not compile"
+   },
+   {
+    "line": 449,
+    "before": "if start_rgn == -1 {",
+    "after": "if start_rgn != -1 {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1255,
+     "counted": 0,
+     "outside": 27,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 81,
+    "before": "__next_mem_range(",
+    "after": "(the edit joins or removes lines)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1255,
+     "counted": 32,
+     "outside": 174,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 176,
+    "before": "if i == u64::MAX {",
+    "after": "if i != u64::MAX {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1255,
+     "counted": 27,
+     "outside": 134,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 313,
+    "before": "phys_addr_nodebug(new_array as u64)",
+    "after": "!(phys_addr_nodebug(new_array as u64))",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1255,
+     "counted": 13,
+     "outside": 92,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 873,
+   "held": 382,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 0,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 52
+ },
+ {
+  "key": "arch/x86/events/intel/core.c::intel_pmu_enable_all",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 61,
+  "tier": "T4",
+  "world": true,
+  "copies": [
+   {
+    "line": 43,
+    "before": "wrmsrq(0x38f, intel_ctrl & !guest_mask);",
+    "after": "wrmsrq(0x38f, intel_ctrl & guest_mask);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1115,
+     "counted": 1115,
+     "outside": 1085,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 58,
+    "before": "__SCT__x86_pmu_pebs_enable_all();",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1115,
+     "counted": 1115,
+     "outside": 1085,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 43,
+    "before": "wrmsrq(0x38f, intel_ctrl & !guest_mask);",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1115,
+     "counted": 1115,
+     "outside": 1085,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 33,
+    "before": "intel_pmu_lbr_enable_all(pmi);",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1115,
+     "counted": 1115,
+     "outside": 1085,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 25,
+    "before": "if key.read_volatile() > 0 {",
+    "after": "if key.read_volatile() >= 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1115,
+     "counted": 1115,
+     "outside": 1085,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 52,
+    "before": "intel_pmu_enable_bts((event.add(400) as *const u64).read_unaligned());",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1115,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 45,
+    "before": "let bit: u32 = 32 + 15;",
+    "after": "let bit: u32 = 32 - 15;",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1115,
+     "counted": 1115,
+     "outside": 1085,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 47,
+    "before": "if active & (1u64 << bit) != 0 {",
+    "after": "if active & (1u64 << bit) == 0 {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1115,
+     "counted": 1115,
+     "outside": 1085,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 767,
+   "held": 348,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 0,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 29
+ },
+ {
+  "key": "drivers/tty/n_tty.c::commit_echoes",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 292,
+  "tier": "T4",
+  "world": true,
+  "copies": [
+   {
+    "line": 46,
+    "before": "(l.add(8828) as *mut u32).write(v)",
+    "after": "((l.add(8828) as *mut u32).write(v)).wrapping_add(1)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 202,
+    "before": "set_column(l, column(l).wrapping_add(2));",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1941,
+     "counted": 5,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 170,
+    "before": "tty_put_char(tty, 8);",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1941,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 18,
+    "before": "(tty.add(184) as *const u32).read()",
+    "after": "!((tty.add(184) as *const u32).read())",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1941,
+     "counted": 51,
+     "outside": 1,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 22,
+    "before": "(tty.add(184 + 4) as *const u32).read()",
+    "after": "(tty.add(184 - 4) as *const u32).read()",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1941,
+     "counted": 401,
+     "outside": 12,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 171,
+    "before": "if column(l) > 0 {",
+    "after": "if column(l) >= 0 {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1941,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 240,
+    "before": "space = space.wrapping_sub(1);",
+    "after": "space = space.wrapping_sub(2);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1941,
+     "counted": 103,
+     "outside": 10,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 168,
+    "before": "while num_bs != 0 {",
+    "after": "while num_bs == 0 {",
+    "fate": "rejected only by hanging on inputs the C refuses",
+    "reach": {
+     "inputs": 1941,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    },
+    "spurious": true
+   },
+   {
+    "line": 267,
+    "before": "let lock = l.wrapping_add(8856);",
+    "after": "let lock = l.wrapping_sub(8856);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1941,
+     "counted": 1941,
+     "outside": 198,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   6,
+   8
+  ],
+  "stats": {
+   "tune": 1315,
+   "held": 626,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 0,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 1,
+  "strong_on_counted_inputs": true,
+  "seconds": 33
+ },
+ {
+  "key": "drivers/hid/hid-input.c::hidinput_input_event",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 81,
+  "tier": "T2",
+  "world": true,
+  "copies": [
+   {
+    "line": 24,
+    "before": "let head = hid.wrapping_add(80 + 2072 + 8);",
+    "after": "let head = hid.wrapping_add(80 - 2072 + 8);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2161,
+     "counted": 11,
+     "outside": 39,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 40,
+    "before": "j = j.wrapping_add(1);",
+    "after": "j = j.wrapping_add(2);",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2161,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 50,
+    "before": "queue_work_on(1, wq, work)",
+    "after": "(queue_work_on(1, wq, work)).wrapping_add(1)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 19,
+    "before": "list == head",
+    "after": "(list == head).wrapping_add(1)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 46,
+    "before": "-1",
+    "after": "(-1).wrapping_add(1)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 67,
+    "before": "if type_ != 0x11 {",
+    "after": "if type_ == 0x11 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2161,
+     "counted": 2115,
+     "outside": 39,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 63,
+    "before": "if type_ == 0x15 {",
+    "after": "if type_ != 0x15 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2161,
+     "counted": 2161,
+     "outside": 39,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 50,
+    "before": "queue_work_on(1, wq, work)",
+    "after": "!(queue_work_on(1, wq, work))",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 32,
+    "before": "while (j as u32) < ((*field).add(24) as *const u32).read_unaligned() {",
+    "after": "while (j as u32) <= ((*field).add(24) as *const u32).read_unaligned() {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2161,
+     "counted": 0,
+     "outside": 38,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 76,
+    "before": "hid_set_field(field, offset as u32, value);",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2161,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 15,
+    "before": "dev_get_drvdata(dev.add(520))",
+    "after": "(dev_get_drvdata(dev.add(520))).wrapping_add(1)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2161,
+     "counted": 2161,
+     "outside": 39,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 29,
+    "before": "while (i as u32) < (report.add(2120) as *const u32).read_unaligned() {",
+    "after": "while (i as u32) <= (report.add(2120) as *const u32).read_unaligned() {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2161,
+     "counted": 1,
+     "outside": 38,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1474,
+   "held": 687,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 1,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 27
+ },
+ {
+  "key": "arch/x86/kernel/e820.c::e820__print_table",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   3,
+   5
+  ],
+  "lines": 39,
+  "tier": "T3",
+  "world": true,
+  "copies": [
+   {
+    "line": 18,
+    "before": "let mut idx: u32 = 0;",
+    "after": "let mut idx: u32 = 1;",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 35,
+    "before": "_range_end_prev = range_end;",
+    "after": "(statement left out)",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 9,
+    "before": "7 | 12 => {}",
+    "after": "7 & 12 => {}",
+    "fate": "does not compile"
+   },
+   {
+    "line": 8,
+    "before": "1 | 2 | 0xefffffff | 3 | 4 | 5 => {}",
+    "after": "1 | 2 | 0xefffffff & 3 | 4 | 5 => {}",
+    "fate": "does not compile"
+   },
+   {
+    "line": 22,
+    "before": "if idx >= (table as *const u32).read() {",
+    "after": "if idx > (table as *const u32).read() {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2049,
+     "counted": 2049,
+     "outside": 151,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 33,
+    "before": "e820_print_type((entry.wrapping_add(16) as *const u32).read_unaligned());",
+    "after": "(statement left out)",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 23,
+    "before": "break;",
+    "after": "continue;",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2049,
+     "counted": 2049,
+     "outside": 151,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 27,
+    "before": "let entry = table.wrapping_add(4).wrapping_add((idx as usize).wrapping_mul(20));",
+    "after": "let entry = table.wrapping_add(4).wrapping_sub((idx as usize).wrapping_mul(20));",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 31,
+    "before": ".wrapping_add((entry.wrapping_add(8) as *const u64).read_unaligned());",
+    "after": ".wrapping_sub((entry.wrapping_add(8) as *const u64).read_unaligned());",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 17,
+    "before": "let mut _range_end_prev: u64 = 0;",
+    "after": "let mut _range_end_prev: u64 = 1;",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 33,
+    "before": "e820_print_type((entry.wrapping_add(16) as *const u32).read_unaligned());",
+    "after": "e820_print_type((entry.wrapping_sub(16) as *const u32).read_unaligned());",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 8,
+    "before": "1 | 2 | 0xefffffff | 3 | 4 | 5 => {}",
+    "after": "2 | 2 | 0xefffffff | 3 | 4 | 5 => {}",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 31,
+    "before": ".wrapping_add((entry.wrapping_add(8) as *const u64).read_unaligned());",
+    "after": ".wrapping_add((entry.wrapping_sub(8) as *const u64).read_unaligned());",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 36,
+    "before": "idx = idx.wrapping_add(1);",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2049,
+     "counted": 1382,
+     "outside": 151,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 36,
+    "before": "idx = idx.wrapping_add(1);",
+    "after": "idx = idx.wrapping_sub(1);",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2049,
+     "counted": 1382,
+     "outside": 151,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 8,
+    "before": "1 | 2 | 0xefffffff | 3 | 4 | 5 => {}",
+    "after": "1 | 2 | 0xefffffff | 3 & 4 | 5 => {}",
+    "fate": "does not compile"
+   },
+   {
+    "line": 8,
+    "before": "1 | 2 | 0xefffffff | 3 | 4 | 5 => {}",
+    "after": "1 | 2 | 0xefffffff | 3 | 4 & 5 => {}",
+    "fate": "does not compile"
+   },
+   {
+    "line": 36,
+    "before": "idx = idx.wrapping_add(1);",
+    "after": "idx = idx.wrapping_add(2);",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2049,
+     "counted": 1382,
+     "outside": 151,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 27,
+    "before": "let entry = table.wrapping_add(4).wrapping_add((idx as usize).wrapping_mul(20));",
+    "after": "let entry = table.wrapping_sub(4).wrapping_add((idx as usize).wrapping_mul(20));",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 8,
+    "before": "1 | 2 | 0xefffffff | 3 | 4 | 5 => {}",
+    "after": "1 | 2 & 0xefffffff | 3 | 4 | 5 => {}",
+    "fate": "does not compile"
+   },
+   {
+    "line": 8,
+    "before": "1 | 2 | 0xefffffff | 3 | 4 | 5 => {}",
+    "after": "1 & 2 | 0xefffffff | 3 | 4 | 5 => {}",
+    "fate": "does not compile"
+   }
+  ],
+  "strong": true,
+  "now": [
+   3,
+   5
+  ],
+  "stats": {
+   "tune": 1398,
+   "held": 651,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 10,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 33
+ },
+ {
+  "key": "fs/ioctl.c::ioctl_fsthaw",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   7
+  ],
+  "lines": 31,
+  "tier": "T4",
+  "world": true,
+  "copies": [
+   {
+    "line": 29,
+    "before": "thaw_super(sb, FREEZE_HOLDER_USERSPACE, core::ptr::null_mut())",
+    "after": "!(thaw_super(sb, FREEZE_HOLDER_USERSPACE, core::ptr::null_mut()))",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 12,
+    "before": "(f.add(32) as *const *mut u8).read()",
+    "after": "((f.add(32) as *const *mut u8).read()).wrapping_add(1)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": false
+    }
+   },
+   {
+    "line": 25,
+    "before": "let thaw = (s_op.add(96) as *const Option<ThawSuperFn>).read();",
+    "after": "let thaw = (s_op.add(96) as *const Option<ThawSuperFn>=).read();",
+    "fate": "does not compile"
+   },
+   {
+    "line": 21,
+    "before": "return -1;",
+    "after": "return -2;",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 1722,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 20,
+    "before": "if !ns_capable(user_ns, CAP_SYS_ADMIN) {",
+    "after": "if ns_capable(user_ns, CAP_SYS_ADMIN) {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 21,
+    "before": "return -1;",
+    "after": "return Default::default();",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 1722,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 12,
+    "before": "(f.add(32) as *const *mut u8).read()",
+    "after": "!((f.add(32) as *const *mut u8).read())",
+    "fate": "does not compile"
+   },
+   {
+    "line": 27,
+    "before": "return thaw(sb, FREEZE_HOLDER_USERSPACE, core::ptr::null_mut());",
+    "after": "return Default::default();",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 478,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 25,
+    "before": "let thaw = (s_op.add(96) as *const Option<ThawSuperFn>).read();",
+    "after": "let thaw = (s_op.add(96) as *const Option<=ThawSuperFn>).read();",
+    "fate": "does not compile"
+   },
+   {
+    "line": 29,
+    "before": "thaw_super(sb, FREEZE_HOLDER_USERSPACE, core::ptr::null_mut())",
+    "after": "(thaw_super(sb, FREEZE_HOLDER_USERSPACE, core::ptr::null_mut())).wrapping_add(1)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 21,
+    "before": "return -1;",
+    "after": "return +1;",
+    "fate": "does not compile"
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   7
+  ],
+  "stats": {
+   "tune": 1500,
+   "held": 700,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 0,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 19
+ },
+ {
+  "key": "kernel/sys.c::__x64_sys_setrlimit",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 87,
+  "tier": "T2",
+  "world": true,
+  "copies": [
+   {
+    "line": 27,
+    "before": "compiler_fence(Ordering::SeqCst);",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1841,
+     "counted": 107,
+     "outside": 117,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 51,
+    "before": "if resource == 7 && (*new_rlim).rlim_max > addr_of!(sysctl_nr_open).read() as u64 {",
+    "after": "if resource == 7 && (*new_rlim).rlim_max >= addr_of!(sysctl_nr_open).read() as u64 {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1841,
+     "counted": 8,
+     "outside": 1,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 47,
+    "before": "if !new_rlim.is_null() {",
+    "after": "if new_rlim.is_null() {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1841,
+     "counted": 394,
+     "outside": 163,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 29,
+    "before": "let v = p.read_volatile().wrapping_sub(1);",
+    "after": "let v = p.read_volatile().wrapping_sub(2);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1841,
+     "counted": 107,
+     "outside": 117,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 52,
+    "before": "return -1;",
+    "after": "return +1;",
+    "fate": "does not compile"
+   },
+   {
+    "line": 59,
+    "before": "if (*new_rlim).rlim_max > (rlim as *const u64).add(1).read() && !capable(24) {",
+    "after": "if (*new_rlim).rlim_max > (rlim as *const u64).add(1).read() || !capable(24) {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1841,
+     "counted": 107,
+     "outside": 141,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 48,
+    "before": "if (*new_rlim).rlim_cur > (*new_rlim).rlim_max {",
+    "after": "if (*new_rlim).rlim_cur >= (*new_rlim).rlim_max {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1841,
+     "counted": 394,
+     "outside": 163,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 82,
+    "before": "return -14;",
+    "after": "return Default::default();",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1841,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 60,
+    "before": "retval = -1;",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1841,
+     "counted": 46,
+     "outside": 52,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1248,
+   "held": 593,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 0,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 22
+ },
+ {
+  "key": "mm/mprotect.c::page_anon_exclusive_batch",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 19,
+  "tier": "T2",
+  "world": true,
+  "copies": [
+   {
+    "line": 9,
+    "before": "let mut idx: i32 = start_idx.wrapping_add(1);",
+    "after": "let mut idx: i32 = start_idx.wrapping_sub(1);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1690,
+     "counted": 1690,
+     "outside": 510,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 4,
+    "before": "((flags >> 11) & 1) as i32",
+    "after": "(((flags >> 11) & 1) as i32).wrapping_add(1)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1690,
+     "counted": 0,
+     "outside": 505,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 10,
+    "before": "while idx < start_idx.wrapping_add(max_len) {",
+    "after": "while idx < start_idx.wrapping_sub(max_len) {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1690,
+     "counted": 1690,
+     "outside": 510,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 15,
+    "before": "idx = idx.wrapping_add(1);",
+    "after": "(statement left out)",
+    "fate": "rejected only by hanging on inputs the C refuses",
+    "reach": {
+     "inputs": 1690,
+     "counted": 0,
+     "outside": 236,
+     "first": "",
+     "exact": true
+    },
+    "spurious": true
+   },
+   {
+    "line": 13,
+    "before": "break;",
+    "after": "continue;",
+    "fate": "rejected only by hanging on inputs the C refuses",
+    "reach": {
+     "inputs": 1690,
+     "counted": 0,
+     "outside": 269,
+     "first": "",
+     "exact": true
+    },
+    "spurious": true
+   },
+   {
+    "line": 12,
+    "before": "if expected_anon_exclusive as i32 != page_anon_exclusive(page) {",
+    "after": "if expected_anon_exclusive as i32 == page_anon_exclusive(page) {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1690,
+     "counted": 0,
+     "outside": 510,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 15,
+    "before": "idx = idx.wrapping_add(1);",
+    "after": "idx = idx.wrapping_add(2);",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1690,
+     "counted": 0,
+     "outside": 236,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 17,
+    "before": "idx.wrapping_sub(start_idx)",
+    "after": "idx.wrapping_add(start_idx)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1690,
+     "counted": 1690,
+     "outside": 497,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1147,
+   "held": 543,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 0,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 2,
+  "strong_on_counted_inputs": false,
+  "seconds": 27
+ },
+ {
+  "key": "arch/x86/kernel/hpet.c::hpet_late_init",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 107,
+  "tier": "T3",
+  "world": true,
+  "copies": [
+   {
+    "line": 43,
+    "before": "i = i.wrapping_add(1);",
+    "after": "i = i.wrapping_add(2);",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 976,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 40,
+    "before": "let _ = hpet_readl(0x108 + off + 4);",
+    "after": "let _ = hpet_readl(0x108 - off + 4);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 976,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 37,
+    "before": "let _ = hpet_readl(0x100 + off);",
+    "after": "let _ = hpet_readl(0x100 - off);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 976,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 42,
+    "before": "let _ = hpet_readl(0x110 + off + 4);",
+    "after": "let _ = hpet_readl(0x110 - off + 4);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 976,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 18,
+    "before": "ret",
+    "after": "(ret).wrapping_add(1)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 976,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 52,
+    "before": "__cpuhp_setup_state(state, name as *mut u8, true, startup, teardown, false)",
+    "after": "!(__cpuhp_setup_state(state, name as *mut u8, true, startup, teardown, false))",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 1920,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 105,
+    "before": "0",
+    "after": "(0).wrapping_add(1)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 92,
+    "before": "if ret != 0 {",
+    "after": "if ret == 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 1920,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 23,
+    "before": "readl(base.wrapping_add(a as usize))",
+    "after": "readl(base.wrapping_sub(a as usize))",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 976,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1500,
+   "held": 700,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 0,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 30
+ },
+ {
+  "key": "fs/super.c::deactivate_locked_super",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 113,
+  "tier": "T4",
+  "world": true,
+  "copies": [
+   {
+    "line": 19,
+    "before": "compiler_fence(Ordering::SeqCst);",
+    "after": "(statement left out)",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 83,
+    "before": "if (sb.add(120) as *const u64).read() & (1u64 << 21) != 0 {",
+    "after": "if (sb.add(120) as *const u64).read() & (1u64 >> 21) != 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2195,
+     "counted": 30,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 89,
+    "before": "spin_unlock();",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2195,
+     "counted": 26,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 79,
+    "before": "wake_up_var(sb.add(120));",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2195,
+     "counted": 26,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 70,
+    "before": "put_super(sb);",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2195,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 25,
+    "before": "p.write_volatile(p.read_volatile().wrapping_add(1));",
+    "after": "p.write_volatile(p.read_volatile().wrapping_sub(1));",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2195,
+     "counted": 26,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 67,
+    "before": "if sd != sb.wrapping_add(24) {",
+    "after": "if sd == sb.wrapping_add(24) {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2195,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 66,
+    "before": "spin_unlock();",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2195,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 97,
+    "before": "let kill_sb = (fs.add(32) as *const Option<unsafe extern \"C\" fn(*mut u8)>).read();",
+    "after": "let kill_sb = (fs.add(32) as *const Option<unsafe extern \"C\" fn(*mut u8)>=).read();",
+    "fate": "does not compile"
+   },
+   {
+    "line": 106,
+    "before": "list_lru_destroy(s.add(1040));",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2195,
+     "counted": 30,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1496,
+   "held": 699,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 1,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 41
+ },
+ {
+  "key": "kernel/sys.c::__do_sys_newuname",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 112,
+  "tier": "T3",
+  "world": true,
+  "copies": [
+   {
+    "line": 51,
+    "before": "b'0' as i32 <= c && c <= b'9' as i32",
+    "after": "b'0' as i32 < c && c <= b'9' as i32",
+    "fate": "does not compile"
+   },
+   {
+    "line": 40,
+    "before": "true",
+    "after": "!(true)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2198,
+     "counted": 2198,
+     "outside": 2,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 45,
+    "before": "return n;",
+    "after": "return Default::default();",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2198,
+     "counted": 14,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 70,
+    "before": "rest = rest.add(1);",
+    "after": "rest = rest.add(2);",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2198,
+     "counted": 55,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 104,
+    "before": "if (personality() & 0x00ff) == 0x0008 {",
+    "after": "if (personality() | 0x00ff) == 0x0008 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2198,
+     "counted": 2184,
+     "outside": 2,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 64,
+    "before": "break;",
+    "after": "continue;",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2198,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 107,
+    "before": "return -14;",
+    "after": "return +14;",
+    "fate": "does not compile"
+   },
+   {
+    "line": 75,
+    "before": "let mut copy: u64 = if len >= h {",
+    "after": "let mut copy: u64 = if len > h {",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 55,
+    "before": "let mut ret: i32 = 0;",
+    "after": "let mut ret: i32 = 1;",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2198,
+     "counted": 2198,
+     "outside": 2,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 60,
+    "before": "while *rest != 0 {",
+    "after": "while *rest == 0 {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2198,
+     "counted": 55,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 84,
+    "before": "ret = copy_to_user(release, bufp, 65, copy.wrapping_add(1)) as i32;",
+    "after": "ret = copy_to_user(release, bufp, 65, copy.wrapping_add(2)) as i32;",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2198,
+     "counted": 55,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1498,
+   "held": 700,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 1,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 23
+ },
+ {
+  "key": "drivers/base/platform.c::platform_dev_attrs_visible",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   4,
+   6
+  ],
+  "lines": 39,
+  "tier": "T3",
+  "world": true,
+  "copies": [
+   {
+    "line": 13,
+    "before": "-1",
+    "after": "!(-1)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 19,
+    "before": "+ {",
+    "after": "- {",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 33,
+    "before": "if a == numa_attr && dev_to_node(dev) == -1 {",
+    "after": "if a != numa_attr && dev_to_node(dev) == -1 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 21,
+    "before": "0",
+    "after": "(0).wrapping_add(1)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 33,
+    "before": "if a == numa_attr && dev_to_node(dev) == -1 {",
+    "after": "if a == numa_attr || dev_to_node(dev) == -1 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 13,
+    "before": "-1",
+    "after": "(-1).wrapping_add(1)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 8,
+    "before": "0",
+    "after": "!(0)",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 13,
+    "before": "-1",
+    "after": "-2",
+    "fate": "same program as an earlier copy"
+   },
+   {
+    "line": 8,
+    "before": "0",
+    "after": "1",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 37,
+    "before": "(a.add(8) as *const u16).read()",
+    "after": "((a.add(8) as *const u16).read()).wrapping_add(1)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": false
+    }
+   },
+   {
+    "line": 8,
+    "before": "0",
+    "after": "(0).wrapping_add(1)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 21,
+    "before": "0",
+    "after": "1",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 34,
+    "before": "return 0;",
+    "after": "return 1;",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 34,
+    "before": "return 0;",
+    "after": "return Default::default();",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 33,
+    "before": "if a == numa_attr && dev_to_node(dev) == -1 {",
+    "after": "if a == numa_attr && dev_to_node(dev) == -2 {",
+    "fate": "same program as an earlier copy"
+   },
+   {
+    "line": 33,
+    "before": "if a == numa_attr && dev_to_node(dev) == -1 {",
+    "after": "if a == numa_attr && dev_to_node(dev) != -1 {",
+    "fate": "same program as an earlier copy"
+   },
+   {
+    "line": 37,
+    "before": "(a.add(8) as *const u16).read()",
+    "after": "!((a.add(8) as *const u16).read())",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 21,
+    "before": "0",
+    "after": "!(0)",
+    "fate": "same program as the translation"
+   }
+  ],
+  "strong": true,
+  "now": [
+   4,
+   6
+  ],
+  "stats": {
+   "tune": 1500,
+   "held": 700,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 6,
+   "duplicate": 3,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 19
+ },
+ {
+  "key": "include/linux/pm_runtime.h::class_pm_runtime_active_try_lock_err",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 22,
+  "tier": "T2",
+  "world": false,
+  "copies": [
+   {
+    "line": 20,
+    "before": "class_pm_runtime_active_lock_err(_T)",
+    "after": "(class_pm_runtime_active_lock_err(_T)).wrapping_add(1)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 4329,
+     "counted": 4329,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 10,
+    "before": "rc = -16;",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 4329,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 9,
+    "before": "if rc == 0 {",
+    "after": "if rc != 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 4329,
+     "counted": 4329,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 9,
+    "before": "if rc == 0 {",
+    "after": "if rc == 1 {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 4329,
+     "counted": 4329,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 15,
+    "before": "rc as i32",
+    "after": "!(rc as i32)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 4329,
+     "counted": 4329,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 13,
+    "before": "rc = 0;",
+    "after": "rc = 1;",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 4329,
+     "counted": 4329,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 15,
+    "before": "rc as i32",
+    "after": "(rc as i32).wrapping_add(1)",
+    "fate": "same program as an earlier copy"
+   },
+   {
+    "line": 12,
+    "before": "if !((rc as u64) >= (-4095i64) as u64) {",
+    "after": "if ((rc as u64) >= (-4095i64) as u64) {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 4329,
+     "counted": 4329,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 12,
+    "before": "if !((rc as u64) >= (-4095i64) as u64) {",
+    "after": "if !((rc as u64) > (-4095i64) as u64) {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 4329,
+     "counted": 4329,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 3000,
+   "held": 1329,
+   "extra": 0,
+   "shaped": 3000,
+   "fuzzed": 0,
+   "equivalent": 0,
+   "duplicate": 1,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 29
+ },
+ {
+  "key": "include/linux/spinlock.h::class_raw_spinlock_irqsave_lock_err",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 18,
+  "tier": "T2",
+  "world": false,
+  "copies": [
+   {
+    "line": 11,
+    "before": "rc = -16;",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 4401,
+     "counted": 4401,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 16,
+    "before": "rc as i32",
+    "after": "!(rc as i32)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 4401,
+     "counted": 4401,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 10,
+    "before": "if rc == 0 {",
+    "after": "if rc != 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 4401,
+     "counted": 4401,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 14,
+    "before": "rc = 0;",
+    "after": "rc = 1;",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 4401,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 13,
+    "before": "if !((rc as u64) >= (-4095i64) as u64) {",
+    "after": "if ((rc as u64) >= (-4095i64) as u64) {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 4401,
+     "counted": 4401,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 10,
+    "before": "if rc == 0 {",
+    "after": "if rc == 1 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 4401,
+     "counted": 4401,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 13,
+    "before": "if !((rc as u64) >= (-4095i64) as u64) {",
+    "after": "if !((rc as u64) > (-4095i64) as u64) {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 4401,
+     "counted": 4401,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 14,
+    "before": "rc = 0;",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 4401,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 3000,
+   "held": 1401,
+   "extra": 0,
+   "shaped": 3000,
+   "fuzzed": 0,
+   "equivalent": 0,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 21
+ },
+ {
+  "key": "drivers/input/mouse/alps.c::alps_match_table",
+  "stored": "weak",
+  "reason": "tests rejected only 4 of 8 damaged copies",
+  "was": [
+   4,
+   8
+  ],
+  "lines": 20,
+  "tier": "T3",
+  "world": true,
+  "copies": [
+   {
+    "line": 18,
+    "before": "core::ptr::null_mut()",
+    "after": "!(core::ptr::null_mut())",
+    "fate": "does not compile"
+   },
+   {
+    "line": 18,
+    "before": "core::ptr::null_mut()",
+    "after": "(core::ptr::null_mut()).wrapping_add(1)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 13,
+    "before": "if memcmp(e7 as *const core::ffi::c_void, model as *const core::ffi::c_void, 3) == 0 {",
+    "after": "if memcmp(e7 as *const core::ffi::c_void, model as *const core::ffi::c_void, 3) != 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 3702,
+     "counted": 3702,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 14,
+    "before": "return model.add(4) as *mut u8;",
+    "after": "return Default::default();",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 3702,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 10,
+    "before": "let mut i: usize = 0;",
+    "after": "let mut i: usize = 1;",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 3702,
+     "counted": 3702,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 13,
+    "before": "if memcmp(e7 as *const core::ffi::c_void, model as *const core::ffi::c_void, 3) == 0 {",
+    "after": "if memcmp(e7 as *const core::ffi::c_void, model as *const core::ffi::c_void, 3) == 1 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 3702,
+     "counted": 3702,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 16,
+    "before": "i += 1;",
+    "after": "i += 2;",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 3702,
+     "counted": 3702,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 11,
+    "before": "while i < 264 / 12 {",
+    "after": "while i <= 264 / 12 {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 3702,
+     "counted": 3702,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 16,
+    "before": "i += 1;",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 3702,
+     "counted": 3702,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 16,
+    "before": "i += 1;",
+    "after": "i -= 1;",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 3702,
+     "counted": 3702,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": false,
+  "now": [
+   4,
+   8
+  ],
+  "stats": {
+   "tune": 1500,
+   "held": 700,
+   "extra": 1500,
+   "shaped": 0,
+   "fuzzed": 2,
+   "equivalent": 0,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": false,
+  "seconds": 53
+ },
+ {
+  "key": "arch/x86/mm/tlb.c::should_flush_tlb",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   6,
+   8
+  ],
+  "lines": 38,
+  "tier": "T4",
+  "world": true,
+  "copies": [
+   {
+    "line": 28,
+    "before": "if loaded_mm == (info as *const usize).read() {",
+    "after": "if loaded_mm != (info as *const usize).read() {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 984,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 36,
+    "before": "false",
+    "after": "!(false)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 99,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 15,
+    "before": "if core::ptr::addr_of_mut!(cpu_tlbstate_shared).read() != 0 {",
+    "after": "if core::ptr::addr_of_mut!(cpu_tlbstate_shared).read() == 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 13,
+    "before": "core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);",
+    "after": "(statement left out)",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 21,
+    "before": "return true;",
+    "after": "return Default::default();",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 92,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 24,
+    "before": "if loaded_mm == 1 {",
+    "after": "if loaded_mm != 1 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 984,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 16,
+    "before": "return false;",
+    "after": "return Default::default();",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 24,
+    "before": "if loaded_mm == 1 {",
+    "after": "if loaded_mm == 2 {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 984,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 25,
+    "before": "return true;",
+    "after": "return Default::default();",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 36,
+    "before": "false",
+    "after": "(false).wrapping_add(1)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 15,
+    "before": "if core::ptr::addr_of_mut!(cpu_tlbstate_shared).read() != 0 {",
+    "after": "if core::ptr::addr_of_mut!(cpu_tlbstate_shared).read() != 1 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   6,
+   8
+  ],
+  "stats": {
+   "tune": 1500,
+   "held": 700,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 2,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 17
+ },
+ {
+  "key": "arch/x86/kernel/cpu/perfctr-watchdog.c::reserve_perfctr_nmi",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 91,
+  "tier": "T3",
+  "world": true,
+  "copies": [
+   {
+    "line": 7,
+    "before": "((1u64 << (nr & 63)) & addr.offset((nr >> 6) as isize).read_volatile()) != 0",
+    "after": "((1u64 << (nr & 63)) & addr.offset((nr >> 6) as isize).read_volatile()) != 1",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 182,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 39,
+    "before": "6 => return msr.wrapping_sub(0xc1),",
+    "after": "(the edit joins or removes lines)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 89,
+    "before": "0",
+    "after": "1",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 986,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 45,
+    "before": "10 | 5 => return msr.wrapping_sub(0xc1),",
+    "after": "10 | 5 => return msr.wrapping_add(0xc1),",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 102,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 28,
+    "before": "9 | 2 => {",
+    "after": "9 & 2 => {",
+    "fate": "does not compile"
+   },
+   {
+    "line": 13,
+    "before": "(word >> (nr & 63)) & 1 != 0",
+    "after": "((word >> (nr & 63)) & 1 != 0).wrapping_add(1)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 74,
+    "before": "instrument_atomic_read_write(addr.wrapping_offset((nr / 64) as isize) as *const u8, 8);",
+    "after": "(statement left out)",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 29,
+    "before": "if msr >= 0xc0010201 {",
+    "after": "if msr > 0xc0010201 {",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 183,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 12,
+    "before": "let word = addr.offset((nr >> 6) as isize).read_volatile();",
+    "after": "let word = addr.offset((nr << 6) as isize).read_volatile();",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 39,
+    "before": "6 => return msr.wrapping_sub(0xc1),",
+    "after": "6 => return msr.wrapping_add(0xc1),",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 19,
+    "before": "constant_test_bit(nr as i64, addr)",
+    "after": "!(constant_test_bit(nr as i64, addr))",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 182,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 89,
+    "before": "0",
+    "after": "(0).wrapping_add(1)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 86,
+    "before": "if !test_and_set_bit(counter as i64, core::ptr::addr_of_mut!(perfctr_nmi_owner) as *mut u64) {",
+    "after": "if test_and_set_bit(counter as i64, core::ptr::addr_of_mut!(perfctr_nmi_owner) as *mut u64) {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 1880,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 69,
+    "before": "p.write_volatile(old | mask);",
+    "after": "p.write_volatile(old & mask);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 1880,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1500,
+   "held": 700,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 2,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 16
+ },
+ {
+  "key": "kernel/sys.c::__x64_sys_prlimit64",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 203,
+  "tier": "T2",
+  "world": true,
+  "copies": [
+   {
+    "line": 87,
+    "before": "&& rd_u32(cred, 12) == rd_u32(tcred, 28)",
+    "after": "&& rd_u32(cred, 12) != rd_u32(tcred, 28)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1938,
+     "counted": 14,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 178,
+    "before": "if ret == 0 && !old_rlim.is_null() {",
+    "after": "if ret == 0 && old_rlim.is_null() {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1938,
+     "counted": 138,
+     "outside": 157,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 135,
+    "before": "checkflags |= 1;",
+    "after": "checkflags |= 2;",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 182,
+    "before": "if _copy_to_user(old_rlim, addr_of_mut!(old64) as *const u8, 16) != 0 {",
+    "after": "if _copy_to_user(old_rlim, addr_of_mut!(old64) as *const u8, 16) != 1 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1938,
+     "counted": 138,
+     "outside": 157,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 52,
+    "before": "let r = t.wrapping_add(40);",
+    "after": "let r = t.wrapping_sub(40);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1938,
+     "counted": 715,
+     "outside": 262,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 130,
+    "before": "let mut new64 = Rlimit { cur: 0, max: 0 };",
+    "after": "let mut new64 = Rlimit { cur: 0, max: 1 };",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1938,
+     "counted": 1938,
+     "outside": 262,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 149,
+    "before": "preempt_dec();",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1938,
+     "counted": 35,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 85,
+    "before": "&& rd_u32(cred, 8) == rd_u32(tcred, 16)",
+    "after": "&& rd_u32(cred, 8) != rd_u32(tcred, 16)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1938,
+     "counted": 227,
+     "outside": 21,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 142,
+    "before": "new.cur = n.cur;",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1938,
+     "counted": 1938,
+     "outside": 262,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1323,
+   "held": 615,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 1,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 24
+ },
+ {
+  "key": "drivers/rtc/lib.c::rtc_valid_tm",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 35,
+  "tier": "T2",
+  "world": false,
+  "copies": [
+   {
+    "line": 30,
+    "before": "return -22;",
+    "after": "return +22;",
+    "fate": "does not compile"
+   },
+   {
+    "line": 33,
+    "before": "0",
+    "after": "!(0)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 4443,
+     "counted": 1,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 23,
+    "before": "|| (*tm).tm_mday < 1",
+    "after": "&& (*tm).tm_mday < 1",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 4443,
+     "counted": 1710,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 27,
+    "before": "|| ((*tm).tm_min as u32) >= 60",
+    "after": "&& ((*tm).tm_min as u32) >= 60",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 4443,
+     "counted": 47,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 22,
+    "before": "|| ((*tm).tm_mon as u32) >= 12",
+    "after": "&& ((*tm).tm_mon as u32) >= 12",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 4443,
+     "counted": 1718,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 20,
+    "before": "if (*tm).tm_year < 70",
+    "after": "if (*tm).tm_year <= 70",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 4443,
+     "counted": 4443,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 27,
+    "before": "|| ((*tm).tm_min as u32) >= 60",
+    "after": "|| ((*tm).tm_min as u32) > 60",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 4443,
+     "counted": 7,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 30,
+    "before": "return -22;",
+    "after": "return Default::default();",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 4443,
+     "counted": 4442,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 22,
+    "before": "|| ((*tm).tm_mon as u32) >= 12",
+    "after": "|| ((*tm).tm_mon as u32) > 12",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 4443,
+     "counted": 1710,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 3000,
+   "held": 1443,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 0,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 17
+ },
+ {
+  "key": "lib/maple_tree.c::mte_is_root",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   4,
+   6
+  ],
+  "lines": 16,
+  "tier": "T2",
+  "world": true,
+  "copies": [
+   {
+    "line": 9,
+    "before": "(parent & 1) != 0",
+    "after": "(parent & 2) != 0",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 3,
+    "before": "((entry as u64) & !255u64) as usize as *const u8",
+    "after": "(((entry as u64) & !255u64) as usize as *const u8).wrapping_add(1)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 14,
+    "before": "ma_is_root(mte_to_node(node))",
+    "after": "!(ma_is_root(mte_to_node(node)))",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 3,
+    "before": "((entry as u64) & !255u64) as usize as *const u8",
+    "after": "((entry as u64) & 255u64) as usize as *const u8",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 9,
+    "before": "(parent & 1) != 0",
+    "after": "((parent & 1) != 0).wrapping_add(1)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 9,
+    "before": "(parent & 1) != 0",
+    "after": "(parent & 1) != 1",
+    "fate": "same program as an earlier copy"
+   },
+   {
+    "line": 3,
+    "before": "((entry as u64) & !255u64) as usize as *const u8",
+    "after": "((entry as u64) | !255u64) as usize as *const u8",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 9,
+    "before": "(parent & 1) != 0",
+    "after": "!((parent & 1) != 0)",
+    "fate": "same program as an earlier copy"
+   },
+   {
+    "line": 9,
+    "before": "(parent & 1) != 0",
+    "after": "(parent | 1) != 0",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 9,
+    "before": "(parent & 1) != 0",
+    "after": "(parent & 1) == 0",
+    "fate": "same program as an earlier copy"
+   },
+   {
+    "line": 14,
+    "before": "ma_is_root(mte_to_node(node))",
+    "after": "(ma_is_root(mte_to_node(node))).wrapping_add(1)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 3,
+    "before": "((entry as u64) & !255u64) as usize as *const u8",
+    "after": "!(((entry as u64) & !255u64) as usize as *const u8)",
+    "fate": "does not compile"
+   }
+  ],
+  "strong": true,
+  "now": [
+   4,
+   6
+  ],
+  "stats": {
+   "tune": 1500,
+   "held": 700,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 0,
+   "duplicate": 3,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 15
+ },
+ {
+  "key": "kernel/signal.c::task_clear_jobctl_pending",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 25,
+  "tier": "T4",
+  "world": true,
+  "copies": [
+   {
+    "line": 19,
+    "before": "jobctl.write(jobctl.read() & !mask);",
+    "after": "jobctl.write(jobctl.read() | !mask);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 85,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 21,
+    "before": "if jobctl.read() & pending == 0 {",
+    "after": "if jobctl.read() & pending != 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 85,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 15,
+    "before": "mask |= (1u64 << 18) | (1u64 << 16);",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 15,
+    "before": "mask |= (1u64 << 18) | (1u64 << 16);",
+    "after": "mask |= (1u64 << 18) & (1u64 << 16);",
+    "fate": "same program as an earlier copy"
+   },
+   {
+    "line": 14,
+    "before": "if mask & (1u64 << 17) != 0 {",
+    "after": "if mask & (1u64 >> 17) != 0 {",
+    "fate": "same program as an earlier copy"
+   },
+   {
+    "line": 8,
+    "before": "let pending: u64 = (1u64 << 17) | ((1u64 << 19) | (1u64 << 20));",
+    "after": "let pending: u64 = (1u64 << 17) | ((1u64 << 19) | (1u64 >> 20));",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 15,
+    "before": "mask |= (1u64 << 18) | (1u64 << 16);",
+    "after": "mask |= (1u64 >> 18) | (1u64 << 16);",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 14,
+    "before": "if mask & (1u64 << 17) != 0 {",
+    "after": "if mask & (1u64 << 17) != 1 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 85,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 11,
+    "before": "panic!();",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2115,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 10,
+    "before": "if mask & !pending != 0 {",
+    "after": "if mask & pending != 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1500,
+   "held": 700,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 0,
+   "duplicate": 2,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 31
+ },
+ {
+  "key": "mm/sparse.c::sparse_index_init",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 103,
+  "tier": "T3",
+  "world": true,
+  "copies": [
+   {
+    "line": 74,
+    "before": "section = _kmalloc_node_noprof(array_size, flags, nid);",
+    "after": "(statement left out)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 72,
+    "before": "let flags: u32 = (1 << 10) | (1 << 11) | (1 << 6) | (1 << 7) | (1 << 8);",
+    "after": "let flags: u32 = (1 << 10) | (1 << 11) | (1 << 6) | (1 << 7) & (1 << 8);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1984,
+     "counted": 12,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 72,
+    "before": "let flags: u32 = (1 << 10) | (1 << 11) | (1 << 6) | (1 << 7) | (1 << 8);",
+    "after": "let flags: u32 = (1 << 10) | (1 << 11) | (1 << 6) | (1 << 7) | (2 << 8);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1984,
+     "counted": 12,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 99,
+    "before": "table.wrapping_add(root as usize).write(section);",
+    "after": "table.wrapping_sub(root as usize).write(section);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1984,
+     "counted": 46,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 95,
+    "before": "return -12;",
+    "after": "return Default::default();",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1984,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 101,
+    "before": "0",
+    "after": "!(0)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1984,
+     "counted": 46,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 63,
+    "before": "memblock_alloc_try_nid(size, align, 0, 0, nid)",
+    "after": "memblock_alloc_try_nid(size, align, 0, 1, nid)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 1984,
+     "counted": 34,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 34,
+    "before": "if size > 64 && size <= 96 {",
+    "after": "if size > 64 && size < 96 {",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 101,
+    "before": "0",
+    "after": "(0).wrapping_add(1)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 58,
+    "before": "__kmalloc_cache_node_noprof(cache, flags, node, size)",
+    "after": "(__kmalloc_cache_node_noprof(cache, flags, node, size)).wrapping_add(1)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1984,
+     "counted": 12,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 95,
+    "before": "return -12;",
+    "after": "return +12;",
+    "fate": "does not compile"
+   },
+   {
+    "line": 21,
+    "before": "return 0;",
+    "after": "return Default::default();",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 21,
+    "before": "return 0;",
+    "after": "return 1;",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 1984,
+     "counted": 12,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1352,
+   "held": 632,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 2,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 16
+ },
+ {
+  "key": "fs/namespace.c::statmount_mnt_opts",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 61,
+  "tier": "T4",
+  "world": true,
+  "copies": [
+   {
+    "line": 34,
+    "before": "if err != 0 {",
+    "after": "if err == 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 29,
+    "before": "if (s_op.add(128) as *const Option<ShowOptions>).read().is_some() {",
+    "after": "if (s_op.add(128) as *const Option<=ShowOptions>).read().is_some() {",
+    "fate": "does not compile"
+   },
+   {
+    "line": 9,
+    "before": "0",
+    "after": "!(0)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 45,
+    "before": "return 0;",
+    "after": "return 1;",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 1003,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 53,
+    "before": "buf.wrapping_add(start as usize).wrapping_add(1),",
+    "after": "buf.wrapping_add(start as usize).wrapping_sub(1),",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 44,
+    "before": "if (seq.add(24) as *const u64).read() == start {",
+    "after": "if (seq.add(24) as *const u64).read() != start {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 1003,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 59,
+    "before": "0",
+    "after": "1",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 57,
+    "before": "(seq.add(24) as *mut u64).write(count.wrapping_sub(1));",
+    "after": "(seq.add(24) as *mut u64).write(count.wrapping_add(1));",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2200,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 31,
+    "before": "if let Some(show) = (s_op.add(128) as *const Option<ShowOptions>).read() {",
+    "after": "if let Some(show) = (s_op.add(128) as *const Option<=ShowOptions>).read() {",
+    "fate": "does not compile"
+   },
+   {
+    "line": 9,
+    "before": "0",
+    "after": "1",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2200,
+     "counted": 2200,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1500,
+   "held": 700,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 0,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 21
+ },
+ {
+  "key": "mm/rmap.c::folio_unmap_pte_batch",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   5,
+   8
+  ],
+  "lines": 106,
+  "tier": "T4",
+  "world": true,
+  "copies": [
+   {
+    "line": 41,
+    "before": "v |= ((v >> 6) & cond) << 58;",
+    "after": "v |= ((v << 6) & cond) << 58;",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 39,
+    "before": "v &= !(1u64 << 1);",
+    "after": "v &= !(1u64 << 2);",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 13,
+    "before": "val != 0 && (val & 1) == 0",
+    "after": "val != 0 || (val & 1) == 0",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2153,
+     "counted": 19,
+     "outside": 38,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 24,
+    "before": "pte.wrapping_sub(nr << 12)",
+    "after": "pte.wrapping_sub(nr >> 12)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2153,
+     "counted": 9,
+     "outside": 16,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 40,
+    "before": "let cond = (!v >> 1) & 1;",
+    "after": "let cond = (!v << 1) & 1;",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 99,
+    "before": "if (mapping & 1) != 0 && ((folio as *const u64).read_volatile() & (1u64 << 17)) != 0 {",
+    "after": "if (mapping | 1) != 0 && ((folio as *const u64).read_volatile() & (1u64 << 17)) != 0 {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2153,
+     "counted": 19,
+     "outside": 38,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 52,
+    "before": "1",
+    "after": "(1).wrapping_add(1)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 100,
+    "before": "return 1;",
+    "after": "return Default::default();",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2153,
+     "counted": 0,
+     "outside": 0,
+     "first": "",
+     "exact": true
+    }
+   },
+   {
+    "line": 85,
+    "before": "return 1;",
+    "after": "return 2;",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2153,
+     "counted": 291,
+     "outside": 0,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 96,
+    "before": "let max_nr = (end_addr.wrapping_sub(addr) >> 12) as u32;",
+    "after": "let max_nr = (end_addr.wrapping_sub(addr) << 12) as u32;",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2153,
+     "counted": 19,
+     "outside": 38,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 104,
+    "before": "folio_pte_batch_flags(folio, ptep, &pte, max_nr, (1 << 2) | (1 << 1))",
+    "after": "folio_pte_batch_flags(folio, ptep, &pte, max_nr, (1 << 2) | (2 << 1))",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 92,
+    "before": "let pmd_end = (addr & !((1u64 << 21) - 1)).wrapping_add(1u64 << 21);",
+    "after": "let pmd_end = (addr | !((1u64 << 21) - 1)).wrapping_add(1u64 << 21);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2153,
+     "counted": 19,
+     "outside": 38,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 87,
+    "before": "if !folio_test_large(folio) {",
+    "after": "if folio_test_large(folio) {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2153,
+     "counted": 1862,
+     "outside": 47,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   5,
+   8
+  ],
+  "stats": {
+   "tune": 1471,
+   "held": 682,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 4,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 17
+ },
+ {
+  "key": "arch/x86/mm/ioremap.c::ioremap_uc",
+  "stored": "verified",
+  "reason": "",
+  "was": [
+   7,
+   8
+  ],
+  "lines": 150,
+  "tier": "T3",
+  "world": true,
+  "copies": [
+   {
+    "line": 77,
+    "before": "ioremap_check_mem(phys_addr, size, desc_ptr);",
+    "after": "(statement left out)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2105,
+     "counted": 732,
+     "outside": 86,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 54,
+    "before": "1",
+    "after": "(1).wrapping_add(1)",
+    "fate": "does not compile"
+   },
+   {
+    "line": 54,
+    "before": "1",
+    "after": "!(1)",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 47,
+    "before": "if (pcm == 2 && new_pcm == 0)",
+    "after": "if (pcm == 2 && new_pcm != 0)",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 45,
+    "before": "return 1;",
+    "after": "return 2;",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 48,
+    "before": "|| (pcm == 1 && new_pcm == 0)",
+    "after": "|| (pcm == 1 && new_pcm == 1)",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 71,
+    "before": "return core::ptr::null_mut();",
+    "after": "return Default::default();",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 85,
+    "before": "size = (last_addr.wrapping_add(1).wrapping_add(0xfff) & !0xfffu64).wrapping_sub(phys_addr);",
+    "after": "size = (last_addr.wrapping_sub(1).wrapping_add(0xfff) & !0xfffu64).wrapping_sub(phys_addr);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2105,
+     "counted": 732,
+     "outside": 86,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 29,
+    "before": "let end = start.wrapping_add(size).wrapping_sub(1);",
+    "after": "let end = start.wrapping_add(size).wrapping_add(1);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2105,
+     "counted": 732,
+     "outside": 86,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 101,
+    "before": "memtype_free(phys_addr, phys_addr.wrapping_add(size));",
+    "after": "memtype_free(phys_addr, phys_addr.wrapping_sub(size));",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 86,
+    "before": "phys_addr &= 0x000f_ffff_ffff_f000;",
+    "after": "(statement left out)",
+    "fate": "SURVIVED",
+    "reach": {
+     "inputs": 2105,
+     "counted": 732,
+     "outside": 86,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 73,
+    "before": "if !phys_addr_valid(phys_addr) {",
+    "after": "if phys_addr_valid(phys_addr) {",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2105,
+     "counted": 1819,
+     "outside": 95,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 85,
+    "before": "size = (last_addr.wrapping_add(1).wrapping_add(0xfff) & !0xfffu64).wrapping_sub(phys_addr);",
+    "after": "size = (last_addr.wrapping_add(1).wrapping_sub(0xfff) & !0xfffu64).wrapping_sub(phys_addr);",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2105,
+     "counted": 732,
+     "outside": 86,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 74,
+    "before": "return core::ptr::null_mut();",
+    "after": "return Default::default();",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 52,
+    "before": "return 0;",
+    "after": "return 1;",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 108,
+    "before": "let _ = (desc_ptr as *const u32).read() & 2 != 0 || encrypted;",
+    "after": "let _ = (desc_ptr as *const u32).read() & 2 == 0 || encrypted;",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 49,
+    "before": "|| (pcm == 4 && new_pcm == 0)",
+    "after": "|| (pcm == 4 && new_pcm == 1)",
+    "fate": "same program as the translation"
+   },
+   {
+    "line": 134,
+    "before": "let ret_addr = vaddr.wrapping_add(offset) as usize as *mut u8;",
+    "after": "let ret_addr = vaddr.wrapping_sub(offset) as usize as *mut u8;",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2105,
+     "counted": 100,
+     "outside": 6,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   },
+   {
+    "line": 47,
+    "before": "if (pcm == 2 && new_pcm == 0)",
+    "after": "if (pcm != 2 && new_pcm == 0)",
+    "fate": "rejected by the stored inputs",
+    "reach": {
+     "inputs": 2105,
+     "counted": 315,
+     "outside": 18,
+     "first": "the stored inputs",
+     "exact": true
+    }
+   }
+  ],
+  "strong": true,
+  "now": [
+   7,
+   8
+  ],
+  "stats": {
+   "tune": 1435,
+   "held": 670,
+   "extra": 0,
+   "shaped": 0,
+   "fuzzed": 0,
+   "equivalent": 10,
+   "duplicate": 0,
+   "unstable": 0
+  },
+  "spurious": 0,
+  "strong_on_counted_inputs": true,
+  "seconds": 17
+ }
+]

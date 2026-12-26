@@ -1,0 +1,84 @@
+   1  mm/gup.c::fault_in_writeable                                                 WEAK   3 of 8 · survivors: 2 never run, 0 rarely, 3 often, 0 unknown
+   2  drivers/input/input.c::input_dev_toggle                                      WEAK   2 of 8 · survivors: 4 never run, 2 rarely, 0 often, 0 unknown
+   3  fs/libfs.c::simple_offset_rename_exchange                                    WEAK   3 of 8 · survivors: 0 never run, 0 rarely, 5 often, 0 unknown
+   4  mm/backing-dev.c::wb_init                                                    WEAK   4 of 8 · survivors: 1 never run, 0 rarely, 3 often, 0 unknown
+   5  fs/open.c::__se_sys_fchmodat2                                                WEAK   4 of 8 · survivors: 4 never run, 0 rarely, 0 often, 0 unknown
+   6  mm/slab_common.c::kmem_dump_obj                                              WEAK   0 of 8 · survivors: 8 never run, 0 rarely, 0 often, 0 unknown
+   7  kernel/ptrace.c::__se_sys_ptrace                                             WEAK   3 of 8 · survivors: 4 never run, 0 rarely, 1 often, 0 unknown
+   8  mm/vmalloc.c::vmap_range_noflush                                             WEAK   1 of 8 · survivors: 6 never run, 0 rarely, 1 often, 0 unknown
+   9  mm/vmalloc.c::purge_vmap_node                                                WEAK   3 of 8 · survivors: 4 never run, 0 rarely, 1 often, 0 unknown
+  10  drivers/hid/hid-core.c::hid_validate_values                                  WEAK   2 of 8 · survivors: 3 never run, 0 rarely, 3 often, 0 unknown
+  11  mm/memblock.c::free_unused_memmap                                            WEAK   0 of 0
+  12  fs/stat.c::__se_sys_newfstatat                                               WEAK   2 of 8 · survivors: 6 never run, 0 rarely, 0 often, 0 unknown
+  13  arch/x86/kernel/alternative.c::prep_patch_site                               WEAK   3 of 8 · survivors: 2 never run, 3 rarely, 0 often, 0 unknown
+  14  lib/kobject_uevent.c::kobject_action_args                                    WEAK   2 of 8 · survivors: 6 never run, 0 rarely, 0 often, 0 unknown
+  15  mm/vmscan.c::isolate_lru_folios                                              WEAK   1 of 8 · survivors: 5 never run, 0 rarely, 2 often, 0 unknown
+  16  mm/vma.c::mm_take_all_locks                                                  WEAK   0 of 8 · survivors: 5 never run, 0 rarely, 3 often, 0 unknown
+  17  arch/x86/kernel/fpu/regset.c::xstateregs_set                                 WEAK   3 of 8 · survivors: 4 never run, 0 rarely, 1 often, 0 unknown
+  18  kernel/exit.c::__se_sys_wait4                                                WEAK   3 of 8 · survivors: 4 never run, 0 rarely, 1 often, 0 unknown
+  19  mm/memory.c::zap_nonpresent_ptes                                             WEAK   4 of 8 · survivors: 4 never run, 0 rarely, 0 often, 0 unknown
+  20  scripts/mod/modpost.c::add_depends                                           WEAK   1 of 8 · survivors: 7 never run, 0 rarely, 0 often, 0 unknown
+  21  arch/x86/kernel/e820.c::e820__end_ram_pfn                                    WEAK   1 of 8 · survivors: 2 never run, 0 rarely, 5 often, 0 unknown
+  22  mm/vmalloc.c::vmap_small_pages_range_noflush                                 WEAK   2 of 8 · survivors: 5 never run, 0 rarely, 1 often, 0 unknown
+  23  arch/x86/events/core.c::x86_pmu_enable                                       WEAK   2 of 8 · survivors: 5 never run, 0 rarely, 1 often, 0 unknown
+  24  drivers/base/core.c::device_links_force_bind                                 WEAK   3 of 8 · survivors: 5 never run, 0 rarely, 0 often, 0 unknown
+  25  init/initramfs.c::find_link                                                  WEAK   3 of 8 · survivors: 3 never run, 0 rarely, 2 often, 0 unknown
+  26  kernel/signal.c::__se_sys_rt_tgsigqueueinfo                                  WEAK   4 of 8 · survivors: 2 never run, 0 rarely, 2 often, 0 unknown
+  27  kernel/workqueue.c::idle_cull_fn                                             WEAK   4 of 8 · survivors: 3 never run, 0 rarely, 1 often, 0 unknown
+  28  fs/stat.c::__se_sys_readlinkat                                               WEAK   2 of 8 · survivors: 6 never run, 0 rarely, 0 often, 0 unknown
+  29  kernel/reboot.c::__se_sys_reboot                                             strong 5 of 8 · survivors: 1 never run, 2 rarely, 0 often, 0 unknown
+  30  kernel/events/core.c::perf_event_sync_stat                                   WEAK   0 of 8 · survivors: 8 never run, 0 rarely, 0 often, 0 unknown
+  31  arch/x86/kernel/apic/io_apic.c::mp_irqdomain_create                          WEAK   1 of 8 · survivors: 7 never run, 0 rarely, 0 often, 0 unknown
+  32  kernel/sys.c::validate_prctl_map_addr                                        strong 5 of 8 · survivors: 0 never run, 0 rarely, 3 often, 0 unknown
+  33  mm/sparse-vmemmap.c::vmemmap_populate_compound_pages                         WEAK   1 of 8 · survivors: 6 never run, 0 rarely, 1 often, 0 unknown
+  34  kernel/time/hrtimer.c::__hrtimer_start_range_ns                              WEAK   4 of 8 · survivors: 3 never run, 0 rarely, 1 often, 0 unknown
+  35  fs/read_write.c::__se_sys_sendfile64                                         WEAK   0 of 8 · survivors: 7 never run, 0 rarely, 1 often, 0 unknown
+  36  arch/x86/events/intel/pt.c::pt_buffer_setup_aux                              WEAK   0 of 8 · survivors: 7 never run, 1 rarely, 0 often, 0 unknown
+  37  fs/namespace.c::get_mountpoint                                               WEAK   2 of 8 · survivors: 5 never run, 0 rarely, 1 often, 0 unknown
+  38  fs/remap_range.c::__generic_remap_file_range_prep                            WEAK   2 of 8 · survivors: 6 never run, 0 rarely, 0 often, 0 unknown
+  39  mm/vmscan.c::__remove_mapping                                                WEAK   0 of 8 · survivors: 7 never run, 0 rarely, 1 often, 0 unknown
+  40  arch/x86/kernel/probe_roms.c::probe_roms                                     WEAK   0 of 8 · survivors: 7 never run, 0 rarely, 1 often, 0 unknown
+  41  drivers/tty/pty.c::pty_unix98_ioctl                                          WEAK   4 of 8 · survivors: 4 never run, 0 rarely, 0 often, 0 unknown
+  42  fs/read_write.c::__se_sys_sendfile                                           WEAK   0 of 8 · survivors: 7 never run, 0 rarely, 1 often, 0 unknown
+  43  drivers/base/swnode.c::software_node_get_next_child                          WEAK   2 of 8 · survivors: 6 never run, 0 rarely, 0 often, 0 unknown
+  44  kernel/exit.c::do_wait                                                       WEAK   1 of 8 · survivors: 7 never run, 0 rarely, 0 often, 0 unknown
+  45  drivers/input/mouse/logips2pp.c::ps2pp_detect                                WEAK   1 of 8 · survivors: 6 never run, 0 rarely, 1 often, 0 unknown
+  46  arch/x86/kernel/alternative.c::analyze_patch_site                            WEAK   1 of 8 · survivors: 5 never run, 0 rarely, 2 often, 0 unknown
+  47  kernel/unwind/deferred.c::unwind_deferred_request                            WEAK   1 of 8 · survivors: 5 never run, 0 rarely, 2 often, 0 unknown
+  48  fs/file_attr.c::__do_sys_file_getattr                                        WEAK   4 of 8 · survivors: 4 never run, 0 rarely, 0 often, 0 unknown
+  49  security/commoncap.c::get_vfs_caps_from_disk                                 WEAK   2 of 8 · survivors: 5 never run, 0 rarely, 1 often, 0 unknown
+  50  arch/x86/kernel/e820.c::e820_search_gap                                      WEAK   2 of 8 · survivors: 3 never run, 0 rarely, 3 often, 0 unknown
+  51  drivers/tty/n_tty.c::n_tty_ioctl                                             WEAK   3 of 8 · survivors: 0 never run, 0 rarely, 5 often, 0 unknown
+  52  kernel/irq/irqdomain.c::irq_domain_fix_revmap                                WEAK   2 of 7 · survivors: 3 never run, 0 rarely, 2 often, 0 unknown
+  53  kernel/workqueue.c::insert_wq_barrier                                        WEAK   2 of 8 · survivors: 5 never run, 0 rarely, 1 often, 0 unknown
+  54  arch/x86/kernel/alternative.c::__smp_text_poke_batch_add                     WEAK   1 of 8 · survivors: 1 never run, 1 rarely, 5 often, 0 unknown
+  55  fs/utimes.c::__do_sys_utime                                                  WEAK   3 of 8 · survivors: 0 never run, 0 rarely, 5 often, 0 unknown
+  56  mm/vmalloc.c::__vunmap_range_noflush                                         WEAK   4 of 8 · survivors: 4 never run, 0 rarely, 0 often, 0 unknown
+  57  kernel/irq/irqdomain.c::irq_create_fwspec_mapping                            WEAK   3 of 8 · survivors: 5 never run, 0 rarely, 0 often, 0 unknown
+  58  kernel/sched/debug.c::print_task                                             WEAK   3 of 8 · survivors: 1 never run, 0 rarely, 3 often, 1 unknown
+  59  drivers/input/mouse/psmouse-base.c::genius_detect                            WEAK   1 of 8 · survivors: 6 never run, 0 rarely, 1 often, 0 unknown
+  60  lib/maple_tree.c::mte_dead_leaves                                            WEAK   2 of 8 · survivors: 3 never run, 0 rarely, 3 often, 0 unknown
+
+==== the newest weak: 60 looked at
+this checker, today: strong 2 · weak 58 · not judged 0 · with a world 56 of 60
+
+weak today: 58 functions · 455 damaged copies counted · 338 survived
+  rejected K of N: 2 of 8: 14, 3 of 8: 13, 1 of 8: 12, 4 of 8: 9, 0 of 8: 8, 0 of 0: 1, 2 of 7: 1
+  survived, damaged part never run by any input                        253 (74%)
+  survived, damaged part run by under 1 input in 100, same answer        7 (2%)
+  survived, damaged part run often, same answer                         77 (22%)
+  survived, could not tell whether the damaged part runs                 1 (0%)
+  functions:   34  both kinds
+  functions:   20  every survivor in code the inputs never or hardly run
+  functions:    3  every survivor in code that runs often
+  functions:    1  no copy could be counted
+
+strong today: 2 functions · 16 damaged copies counted · 6 survived
+  survived, damaged part never run by any input                          1 (16%)
+  survived, damaged part run by under 1 input in 100, same answer        2 (33%)
+  survived, damaged part run often, same answer                          3 (50%)
+  survived, could not tell whether the damaged part runs                 0 (0%)
+  functions:    1  every survivor in code the inputs never or hardly run
+  functions:    1  every survivor in code that runs often
+
+details written to evidence/anvil-weak/look-weak-newest60.json

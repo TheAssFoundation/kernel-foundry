@@ -1,0 +1,23 @@
+A copy of the state made by ad224a8 (340 items), judged again by the checker with the patch. Three functions with a world.
+
+== before
+  verified           apic_is_clustered_box                                                               counted 1500+700 taken back 0 rejected 5/5
+  verified           mach_get_cmos_time                                                                  counted 1500+700 taken back 0 rejected 5/8
+  weak               link_va_augment          tests rejected only 4 of 8 damaged copies                  counted 875+378 taken back 0 rejected 4/8
+  {'exhausted': 1, 'verified': 335, 'weak': 4}
+
+== anvil recheck --states verified,weak --match '::(mach_get_cmos_time|link_va_augment|apic_is_clustered_box) '   (no --rebuild)
+{"queued_for_check": 3}
+== anvil run --until-idle --only check --no-revive
+  verified           apic_is_clustered_box                                                               counted 1500+700 taken back 0 rejected 5/5
+  weak               mach_get_cmos_time       tests rejected only 5 of 8 damaged copies                  counted 1+0 taken back 2199 rejected 5/8
+  weak               link_va_augment          tests rejected only 5 of 8 damaged copies                  counted 0+0 taken back 1253 rejected 5/8
+  {'exhausted': 1, 'verified': 334, 'weak': 5}
+
+== anvil recheck --states verified,weak --rebuild --match '::(mach_get_cmos_time|link_va_augment|apic_is_clustered_box) '
+{"queued_for_check": 3}
+== anvil run --until-idle --only new,check --no-revive
+  verified           apic_is_clustered_box                                                               counted 1500+700 taken back 0 rejected 5/5
+  verified           mach_get_cmos_time                                                                  counted 1500+700 taken back 0 rejected 7/8
+  verified           link_va_augment                                                                     counted 875+378 taken back 0 rejected 5/8
+  {'exhausted': 1, 'verified': 336, 'weak': 3}

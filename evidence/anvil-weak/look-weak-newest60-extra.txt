@@ -1,0 +1,38 @@
+survivors of the 58 weak functions, by reach:
+   207  never run: no input at all gets there
+    78  run often, same answer
+    46  never run: only inputs the C refuses get there
+     7  run rarely
+survivors made by the edit 0 <-> 1: 32
+   mm/gup.c::fault_in_writeable no world while cur != 0 && cur < end { -> while cur != 1 && cur < end { counted 8152 of 8337
+   drivers/input/input.c::input_dev_toggle no world event(dev, 0x11, i as u32, if activate { active as i32 } els -> event(dev, 0x11, i as u32, if activate { active as i32 } els counted 0 of 8933
+   mm/backing-dev.c::wb_init world if err != 0 { -> if err != 1 { counted 3700 of 3700
+   mm/backing-dev.c::wb_init world atomic_set(wb.add(88), 0); -> atomic_set(wb.add(88), 1); counted 3700 of 3700
+   kernel/ptrace.c::__se_sys_ptrace world if ret == 0 && !ignore_state && wait_task_inactive(child, 0x -> if ret == 1 && !ignore_state && wait_task_inactive(child, 0x counted 3051 of 3858
+   mm/vmalloc.c::purge_vmap_node world pc = rd(node, 0); -> pc = rd(node, 1); counted 0 of 3662
+   mm/vmalloc.c::purge_vmap_node world wp_once(root, 0, new); -> wp_once(root, 1, new); counted 0 of 3662
+   mm/vmalloc.c::purge_vmap_node world wr(rb, 0, c.wrapping_add(p as u64)); -> wr(rb, 1, c.wrapping_add(p as u64)); counted 0 of 3662
+   drivers/hid/hid-core.c::hid_validate_values world let report: *mut u8 = if id == 0 { -> let report: *mut u8 = if id == 1 { counted 136 of 3772
+   mm/vma.c::mm_take_all_locks world vma_iter_init(vp, mm, 0); -> vma_iter_init(vp, mm, 1); counted 3700 of 3700
+   arch/x86/kernel/fpu/regset.c::xstateregs_set world if pos != 0 || count != (core::ptr::addr_of_mut!(fpu_user_cf -> if pos != 1 || count != (core::ptr::addr_of_mut!(fpu_user_cf counted 629 of 3796
+   arch/x86/kernel/e820.c::e820__end_ram_pfn world (byte & (1u8 << (bit & 7))) != 0 -> (byte & (1u8 << (bit & 7))) != 1 counted 3390 of 3390
+   arch/x86/kernel/e820.c::e820__end_ram_pfn world let mut idx: u32 = 0; -> let mut idx: u32 = 1; counted 3390 of 3390
+   mm/vmalloc.c::vmap_small_pages_range_noflush world if ms.is_null() || ((ms as *const u64).read() & 2) == 0 { -> if ms.is_null() || ((ms as *const u64).read() & 2) == 1 { counted 0 of 2326
+   arch/x86/events/core.c::x86_pmu_enable world wr::<u64>(hwc, 32, 0); -> wr::<u64>(hwc, 32, 1); counted 0 of 3744
+   init/initramfs.c::find_link world && ((e.add(12) as *const u16).read_unaligned() ^ mode) as u3 -> && ((e.add(12) as *const u16).read_unaligned() ^ mode) as u3 counted 0 of 3805
+   kernel/workqueue.c::idle_cull_fn world if ((unbound as *mut u64).read() & (active as *mut u64).read -> if ((unbound as *mut u64).read() & (active as *mut u64).read counted 0 of 2596
+   kernel/time/hrtimer.c::__hrtimer_start_range_ns world if !reprogram || timer != rd_ptr(cpu_base, 40) || rd_u8(time -> if !reprogram || timer != rd_ptr(cpu_base, 40) || rd_u8(time counted 0 of 2448
+   mm/vmscan.c::__remove_mapping world if v == 0 { -> if v == 1 { counted 0 of 3700
+   arch/x86/kernel/probe_roms.c::probe_roms world let mut sig: u16 = 0; -> let mut sig: u16 = 1; counted 3740 of 3740
+   drivers/tty/pty.c::pty_unix98_ioctl world link.wrapping_add(TTY_CTRL + 16).write_volatile(0); -> link.wrapping_add(TTY_CTRL + 16).write_volatile(1); counted 0 of 3892
+   kernel/exit.c::do_wait world if signal_pending(get_current()) != 0 { -> if signal_pending(get_current()) != 1 { counted 0 of 3139
+   kernel/exit.c::do_wait world if test_tsk_thread_flag(p, 2) && (((p.add(44) as *const u32) -> if test_tsk_thread_flag(p, 2) && (((p.add(44) as *const u32) counted 0 of 3139
+   drivers/input/mouse/logips2pp.c::ps2pp_detect world if features() & (1 << 2) != 0 { -> if features() & (1 << 2) != 1 { counted 0 of 3700
+   kernel/unwind/deferred.c::unwind_deferred_request world if old & bit != 0 { -> if old & bit != 1 { counted 0 of 3701
+   kernel/unwind/deferred.c::unwind_deferred_request world if ret != 0 { -> if ret != 1 { counted 0 of 3701
+   kernel/unwind/deferred.c::unwind_deferred_request world if (get_current().add(44) as *const u32).read() & (0x0020_00 -> if (get_current().add(44) as *const u32).read() & (0x0020_00 counted 3701 of 3701
+   arch/x86/kernel/e820.c::e820_search_gap world let mut idx: u32 = 0; -> let mut idx: u32 = 1; counted 2195 of 2195
+   fs/utimes.c::__do_sys_utime world tv[0].tv_nsec = 0; -> tv[1].tv_nsec = 0; counted 2408 of 2408
+   fs/utimes.c::__do_sys_utime world Timespec64 { tv_sec: 0, tv_nsec: 0 }, -> Timespec64 { tv_sec: 1, tv_nsec: 0 }, counted 2408 of 2408
+   kernel/sched/debug.c::print_task world nsec_low(0), -> nsec_low(1), counted 3963 of 3963
+   lib/maple_tree.c::mte_dead_leaves no world if node.is_null() || type_ == 0 { -> if node.is_null() || type_ == 1 { counted 0 of 5680
