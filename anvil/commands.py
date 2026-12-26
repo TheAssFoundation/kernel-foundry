@@ -242,9 +242,10 @@ def cmd_retry(a):
     print(json.dumps(dict(requeued=retry(_store(), load_config(_out()), a.states.split(','), a.match, a.limit))))
 
 
-def recheck(store, states=('verified', 'weak'), match=None, fresh=None, limit=None):
+def recheck(store, states=('verified', 'weak'), match=None, fresh=None, limit=None, only_fresh=False):
     """Queue stored translations for the checker again. Returns how many. `fresh(oracle)` true: the inputs are made anew
-    first, with today's contracts and driver; an oracle that is not true keeps its inputs."""
+    first, with today's contracts and driver; an oracle that is not true keeps its inputs, or with `only_fresh` is left
+    alone altogether (after a change that touches only some results)."""
     n = 0
     for state in states:
         for it in store.select(state=state):
@@ -253,6 +254,8 @@ def recheck(store, states=('verified', 'weak'), match=None, fresh=None, limit=No
             if limit is not None and n >= limit:
                 return n
             d = it['data']
+            if only_fresh and not (fresh and d.get('oracle') and fresh(store.get_json(d['oracle']))):
+                continue
             if state == 'exhausted':     # the last answer, judged once more: if it still fails the item is exhausted as before
                 if d.get('cand') and d.get('oracle'):
                     if fresh and fresh(store.get_json(d['oracle'])):
@@ -293,7 +296,9 @@ FOLD = 3700      # the same number as `#define FOLD` in driver.py (test_check.py
 def cmd_recheck(a):
     """Run the checker again on stored translations (after the checker itself improved). No model is called."""
     states = [s for s in a.states.split(',') if s in ('verified', 'weak', 'exhausted')]
-    print(json.dumps(dict(queued_for_check=recheck(_store(), states, a.match, outdated if a.rebuild else None, a.limit))))
+    if a.outdated_only and not a.rebuild:
+        raise SystemExit('--outdated-only goes with --rebuild')
+    print(json.dumps(dict(queued_for_check=recheck(_store(), states, a.match, outdated if a.rebuild else None, a.limit, a.outdated_only))))
 
 
 def cmd_prio(a):
@@ -458,7 +463,8 @@ def register(sub):
     add('gc', cmd_gc, 'delete unreferenced stored blobs', (('--dry-run',), dict(action='store_true')))
     add('recheck', cmd_recheck, 'check stored translations again without calling a model', (('--states',), dict(default='verified,weak')),
         (('--match',), dict(help='only keys or reasons matching this pattern')), (('--limit',), dict(type=int)),
-        (('--rebuild',), dict(action='store_true', help='make new inputs first where the stored ones predate unaligned buffers and lists with entries')))
+        (('--rebuild',), dict(action='store_true', help='make new inputs first where the stored ones are from an older driver, contract or world')),
+        (('--outdated-only',), dict(action='store_true', help='with --rebuild: leave results alone whose inputs are up to date')))
     add('prio', cmd_prio, 'run matching functions first (higher value first)', (('--match',), dict(required=True)), (('--value',), dict(type=int, default=1000)))
     add('retry', cmd_retry, 'requeue set-aside items', (('--states',), dict(default='parked,unsupported,exhausted')), (('--match',), {}),
         (('--limit',), dict(type=int, help='at most this many, in key order: a trial before the whole pile')))

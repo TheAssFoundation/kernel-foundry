@@ -199,6 +199,8 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(store.item(key)['state'], 'exhausted')
         r = store.item(plain)['data']['result']
         self.assertEqual((store.item(plain)['state'], r['model']), ('verified', 'sonnet'))
+        self.assertEqual(commands.recheck(store, fresh=commands.outdated, only_fresh=True), 0, 'up to date, and only outdated ones were asked for')
+        self.assertEqual(store.item(plain)['state'], 'verified')
         commands.recheck(store, fresh=commands.outdated)
         self.assertEqual(store.item(plain)['state'], 'check', 'up to date: only judged again')
         self.assertFalse([f for f in store.faults() if f['cls'] == 'bug'], store.faults())
