@@ -20,3 +20,6 @@
 | A4-7 | 2026-12-25 | Try Haiku in place of Sonnet, in parallel, on the same functions | Verified | 60 functions: 58 pass, but 4.8 times the output tokens; `evidence/anvil-t3/haiku.txt`. Recommendation: stay with Sonnet |
 | A5-0 | 2026-12-26 | Phase 5 plan, grounded in a real trial, ready to start | Implemented, owner reviews | `HANDOFF Anvil Phase 5 Into the Kernel.md` in the to-do folder; `evidence/anvil-p5/` (44 functions in a booted kernel, 174,699 cases, 0 differences, damaged control caught) |
 | A5-1 | 2026-12-26 | Phase 5: verified functions run in a booted kernel, bad ones found by the boots | Pending | steps and acceptance in the handoff; not started |
+| A5-2 | 2026-12-26 | Astra's conversion plan checked against 0.5.1, corrected, split over phases 5 to 8 | Implemented, owner reviews | `Kernel-Foundry-Conversion-Plan.md`; original in `evidence/anvil-p5/` |
+| A5-3 | 2026-12-26 | Checker left out fields past 3,800 bytes; one lucky boot qualified a batch | Fixed in a copy, not applied | `evidence/anvil-p5/fixes/`, apply when the live run has ended |
+| A5-4 | 2026-12-26 | Strong results skip the edge-case inputs; two verified functions are wrong (`choose_sched_idle_rq`, `kstrtol_from_user`) | Pending | phase 5 step 0: extra inputs always, offset check, judge again |

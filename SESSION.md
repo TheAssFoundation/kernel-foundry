@@ -2,6 +2,14 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-26 · Astra's plan checked; two holes in the checker
+
+- `Kernel-Foundry-Conversion-Plan.md` is now the roadmap for phases 5 to 8; the work order stays the phase 5 handoff (step 0 is new).
+- Real in 0.5.1: result lines cut at 3,800 bytes (603 results, at least 302 with something uncompared), `confirm` ignored after one clean boot.
+  Patch tested in a copy, 21 + 24 + 9 + 9 tests pass, 8 of 8 sabotaged translations rejected. NOT applied: the live run is active.
+- Also found: strong results skip the edge-case inputs. Two verified functions are wrong. Numbers in `evidence/anvil-p5/fixes/rejudge.txt`.
+- Next: when the run has ended, step 0 of the handoff.
+
 ## 2026-12-26 · Phase 5 planned, with a first real boot
 
 - Trial `evidence/anvil-p5/spike.sh`: 44 verified functions replace the C in the lab kernel; Rust, C and stored answers agree on 174,699 cases

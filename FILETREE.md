@@ -248,3 +248,8 @@ evidence/forge/forge.py — One-off script that converted the dashboard palette 
 ```
 tools/foundry-backup — Back up all Foundry and Anvil data with bup; `--if-due` for the 12-hours-of-use timer, `--list` to show backups
 ```
+
+Added 2026-12-26:
+- `Kernel-Foundry-Conversion-Plan.md`: roadmap for phases 5 to 8 (Astra, checked and corrected)
+- `evidence/anvil-p5/`: phase 5 trial (`spike.sh`, `spike.py`, `candidates.py`, `spike/`), checks of the plan (`audit_astra.py`, `unseen_pointers.py`,
+  `header-variants.json`, `unseen-pointers.json`), `fixes/` (patch, sabotage proof, second judgement)

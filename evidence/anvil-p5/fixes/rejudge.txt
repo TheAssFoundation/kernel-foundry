@@ -1,0 +1,30 @@
+## 603 results with cut-off lines {'verified -> pass': 583, 'verified -> fail': 1, 'weak -> pass': 19}
+kernel/sched/fair.c::choose_sched_idle_rq fail behaviour 1 of 57 additional inputs give a different result than the C original.
+input 1:
+  C original:
+    args: rq={nr_running=38 ttwu_pending=3 cpu_capacity=37 union rq::(anonymous at /k/linux-7.3.8/kernel/sched/sched.h:1182:2)="\xad}\x96\x80\xd6\xa0\xab+" nr_switches=1 cfs.load.weight=1048576 cfs.load.inv_weight=2764472321 cfs.nr_queued=4 cfs.h_nr_queued=27 cfs.h_nr_runnable=16 cfs.h_nr_idle=38 cfs.sum_w_vruntime=1073741825 cfs.sum_weight=999 cfs.zero_vruntime=53498345910575 cfs.sum_shift=999999999 cfs.avg.last_update_time=18 cfs.avg.load_sum=7413216752305 cfs.avg.runnable_sum=28 cfs.avg.util_sum=4 cfs.avg.period_contrib=2097152 cfs.avg.load_avg=817605663572266 cfs.avg.runnable_avg=13 cfs.avg.util_avg=100000001 cfs.avg.util_est=21 idle->null cfs.tasks_timeline.rb_root.rb_node->k0_1+0 cfs.tasks_timeline.rb_leftmost->k0_2+0 cfs.curr->k0_3+0 cfs.next->k0_4+0 cfs.h_curr->k0_5+0 rt.pushable_tasks.n
+## 220 random swappable functions first accepted before 0.4.1 {'verified -> pass': 219, 'verified -> fail': 1}
+lib/kstrtox.c::kstrtol_from_user fail behaviour 2 of 4000 additional inputs give a different result than the C original.
+input 1:
+  C original:
+    args: s="-+a0ac0fafb\x0a0\x0a+X00aca1xfC1x\x0abc00x9--Ya C9Y_b0C 9+Z1a+a---0f+f90fXcYfxba_x-c00-cax-f-+ZxY1" count=89 base=1215752193 res="-+a0ac0f"
+    ffffffea res=20e6cfad40ebdb44
+    after: res="-+a0ac0f"
+  your Rust:
+    args: s="-+a0ac0fafb\x0a0\x0a+X00aca1xfC1x\x0abc00x9--Ya C9Y_b0C 9+Z1a+a---0f+f90fXcYfxba_x-c00-cax-f-+ZxY1" count=89 base=1215752193 res="-+a0ac0f"
+    ffffffde res=20e6cfad40ebdb44
+    after: res="-+a0ac0f"
+input 2:
+  C original:
+    args: s="-+1" count=3 base=2 res="92233720"
+    ffffffea res=510e4a59e000606f
+    after: res="92233720"
+  your Rust:
+    args: s="-+1" count=3 base=2 res="92233720"
+    0 res=a2e4fe0a8a14645b
+    after: res="\xff\xff\xff\xff\xff\xff\xff\xff"
+## 220 random swappable functions first accepted since 0.4.1 {'verified -> pass': 220}
+
+choose_sched_idle_rq: the Rust reads task_struct.policy at byte 680, the C has it at 768. None of the 669 stored inputs has an idle queue together
+with policy 5, so nothing showed it. Written 23 December, before prompts listed field offsets (0.4.1).
+kstrtol_from_user: 2 of 4000 extra inputs differ; cause not looked at yet.
