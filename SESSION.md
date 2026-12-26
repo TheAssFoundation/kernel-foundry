@@ -2,7 +2,7 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
-## 2026-12-26 16:45 · Weak results: kit checked here, fixes applied, everything touched is judged again (AW-0 to AW-6)
+## 2026-12-26 16:10 · Weak results: kit checked here, fixes applied, everything touched is judged again (AW-0 to AW-6)
 
 - Kit (`~/Downloads/Anvil_Phase3_Kit`, copy in `evidence/anvil-weak/kit/`, its handoff section 8 is the order of work). The first part was read only, beside the live run.
 - The real weak pile (3,423 on 26 Dec 15:05; newest 60 looked at): 3 of 4 surviving damaged copies sit in code no test input runs. Weak is about the inputs, not about the model. 70% of the weak results have a world.
@@ -10,7 +10,7 @@
 - `kit.py doctor` now refuses clang older than 19.
 - AW-2: 200 weak results judged again as they were: 197 weak again, 1 verified, 2 refused (functions that return the number of the processor they run on). Weak by chance is rare here.
 - Owner chose to pause the Sonnet run (1,076 waiting) for the fixes. Applied: cdc585e (0 is not 1), c545712 (A5-3: long answers folded, every confirmation boot counts), Anvil 0.5.2 (`recheck --rebuild` also remakes the 610 answers the old driver cut; new `--outdated-only`). Six suites pass on the lab checkout.
-- RUNNING when written (16:45): `anvil-run-1220752.scope` judges 16,652 results again, no model, about 3.7 h. `evidence/anvil-weak/after-recheck.sh` (AssCode background job) waits for it, writes `aw3-result.txt`, runs AW-4 (`weak_look.py --rejected`, 300 verified), then starts the Sonnet run again (`anvil/bin/anvil run --until-idle --workers 12`); its steps are in `after-recheck.log`. If results are still waiting it stops and does not start the model.
+- RUNNING when written (16:10, started 16:00, ends about 20:00): `anvil-run-1220752.scope` judges 16,652 results again, no model, about 3.7 h. `evidence/anvil-weak/after-recheck.sh` (AssCode background job) waits for it, writes `aw3-result.txt`, runs AW-4 (`weak_look.py --rejected`, 300 verified), then starts the Sonnet run again (`anvil/bin/anvil run --until-idle --workers 12`); its steps are in `after-recheck.log`. If results are still waiting it stops and does not start the model.
 - Next: read `aw3-result.txt` (every refused translation wants a look; with the Sonnet run started they are also translated again), `look-verified-rejected300.txt`, then AW-6 and phase 5 step 0 (A5-4). After cdc585e never a plain recheck of results with a world made before it.
 
 ## 2026-12-26 · Kit so that others can repeat the results
