@@ -52,7 +52,7 @@ static void say_word(uint64_t v,int strict){size_t o=0;int z=zfind(v,&o);
   else if((int64_t)v<0&&(int64_t)v>=-4095)say("%lld",(long long)v);else if(!v)say("NULL");else say("%#llx",(unsigned long long)v);}
 static uint64_t mix(uint64_t h,uint64_t v){h^=v;h*=0x9E3779B97F4A7C15ull;return h^(h>>29);}
 static uint64_t canon(const uint8_t*b,size_t n,int strict){uint64_t h=1469598103934665603ull;size_t i=0;
-  for(;i+8<=n;i+=8){uint64_t v;memcpy(&v,b+i,8);if(!v){h=mix(h,1);continue;}size_t o=0;int z=zfind(v,&o);
+  for(;i+8<=n;i+=8){uint64_t v;memcpy(&v,b+i,8);if(!v){h=mix(h,0);continue;}size_t o=0;int z=zfind(v,&o);
     if(z>=0)h=mix(mix(h,z+77),o);else if(z==-3&&text(v))h=mix(h,fnv((uint8_t*)v,text(v)));else if(z<-1){h=mix(h,-z);if(strict&&z!=-4)lost=1;}else h=mix(h,v);}
   for(;i<n;i++)h=mix(h,b[i]);return h;}
 static int changed(int i){return B[i].cap&&memcmp(B[i].base,was[i],B[i].cap)!=0;}

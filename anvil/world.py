@@ -18,7 +18,7 @@ from clang.cindex import CursorKind as K, StorageClass, TypeKind as T
 from . import census, context, contract as contracts, layout
 from .engine import Unsupported, Transient
 
-VERSION = 1
+VERSION = 2       # 2: in the hash of an object a word of 0 is no longer a word of 1 (worlddrv.py, canon)
 MAX_DEPTH, MAX_NODES, MAX_ROOTS = 4, 48, 160      # objects in all; arguments and globals always get theirs
 MAX_NODE, MAX_WORLD = 512 * 1024, 1024 * 1024
 MAX_LEAVES, MAX_HOT = 6000, 160

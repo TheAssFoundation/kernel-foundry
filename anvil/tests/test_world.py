@@ -38,6 +38,22 @@ pub unsafe extern "C" fn notimercheck(s: *mut u8) -> i32 {
 }
 '''
 
+CMOS = '''extern "C" { fn mc146818_get_time(a0: *mut u8, a1: i32) -> i32; fn rtc_tm_to_time64(a0: *mut u8) -> i64; }
+#[no_mangle]
+pub unsafe extern "C" fn mach_get_cmos_time(now: *mut u8) {
+    let mut tm = [0i32; 9];
+    let tv_sec = now as *mut i64;
+    let tv_nsec = now.wrapping_add(8) as *mut i64;
+    if mc146818_get_time(core::ptr::addr_of_mut!(tm) as *mut u8, 1000) != 0 {
+        tv_nsec.write(0);
+        tv_sec.write(0);
+        return;
+    }
+    tv_sec.write(rtc_tm_to_time64(core::ptr::addr_of_mut!(tm) as *mut u8));
+    tv_nsec.write(0);
+}
+'''
+
 
 @unittest.skipUnless(HAVE, 'no lab corpus on this machine')
 class WorldTests(unittest.TestCase):
@@ -96,6 +112,18 @@ class WorldTests(unittest.TestCase):
 
     def test_kernel_variables_are_output(self):
         self.refuse('arch/x86/kernel/apic/io_apic.c::notimercheck', TIMER, ('.write(1);', '.write(2);'), ('    core::ptr::addr_of_mut!(no_timer_check).write(1);\n', ''))
+
+    def test_a_word_that_holds_one_is_not_a_word_that_holds_zero(self):
+        """Until 0.5.1 the hash of an object took a word of 0 and a word of 1 for the same: `tv_sec = 1` where the C stores 0 matched
+        on all 2,200 stored inputs, and only a fuzzer input on which the record was zero before the call told them apart."""
+        key = 'arch/x86/kernel/rtc.c::mach_get_cmos_time'
+        self.assertTrue(self.judge(key, CMOS).passed)
+        for a, b in (('        tv_sec.write(0);\n        return;', '        tv_sec.write(1);\n        return;'), ('        tv_nsec.write(0);\n        tv_sec.write(0);', '        tv_nsec.write(1);\n        tv_sec.write(0);')):
+            self.assertEqual(CMOS.count(a), 1, a)
+            w = self.judge(key, CMOS.replace(a, b))
+            self.assertFalse(w.passed, f'accepted although {a!r} became {b!r}')
+            self.assertRegex(w['feedback'], r'^\d+ of \d+ test inputs', 'the stored inputs must see it, not a lucky extra one')
+            self.assertGreater(w['failed'], 100)
 
     def test_two_symbols_of_one_file(self):
         """Until 0.5.0 the second one was reported as `needs x, which its unit does not emit`: 3,855 functions."""

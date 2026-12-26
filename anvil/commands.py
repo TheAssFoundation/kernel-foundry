@@ -278,8 +278,9 @@ def recheck(store, states=('verified', 'weak'), match=None, fresh=None, limit=No
 
 def outdated(oracle):
     """Were these inputs made by an older driver or sanitizer build than today's?"""
-    from . import contract as contracts
-    return oracle['contract'].get('inputs', 1) < contracts.INPUTS
+    from . import contract as contracts, world
+    c = oracle['contract']
+    return c.get('inputs', 1) < contracts.INPUTS or bool(c.get('world')) and c['world'].get('version', 1) < world.VERSION
 
 
 def cmd_recheck(a):
