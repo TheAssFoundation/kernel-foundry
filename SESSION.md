@@ -2,6 +2,16 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-26 · Kit so that others can repeat the results
+
+- `REPRODUCE.md` (order for an AI agent, the owner's working rules, status, known faults) and `kit/`. The archive of 25,643 verified translations is the asset of
+  pre-release `anvil-0.5.1-20261226`. No file under `anvil/` was changed; the live run went on.
+- Whole kit run in a clean clone of the public repository: same kernel (SHA-256), same function list, replay 299 of 300 verified + 1 weak, damaged `int_pow`
+  refused, live Sonnet 5.6 trial 28 of 30, boot trial 44 functions with 0 differences and the damaged control caught, all six test files pass.
+- Found: functions in headers reached by two paths count twice (26,286 verified records = 25,643 functions). `BACKLOG.md` A-REP2.
+- Not checked: another machine, another distribution, other compiler versions, the whole archive.
+- Next: unchanged (step 0 of the phase 5 handoff when the run has ended).
+
 ## 2026-12-26 · Astra's plan checked; two holes in the checker
 
 - `Kernel-Foundry-Conversion-Plan.md` is now the roadmap for phases 5 to 8; the work order stays the phase 5 handoff (step 0 is new).

@@ -253,3 +253,5 @@ Added 2026-12-26:
 - `Kernel-Foundry-Conversion-Plan.md`: roadmap for phases 5 to 8 (Astra, checked and corrected)
 - `evidence/anvil-p5/`: phase 5 trial (`spike.sh`, `spike.py`, `candidates.py`, `spike/`), checks of the plan (`audit_astra.py`, `unseen_pointers.py`,
   `header-variants.json`, `unseen-pointers.json`), `fixes/` (patch, sabotage proof, second judgement)
+- `REPRODUCE.md` — work order for an AI agent: check, repeat and boot the results on another machine; current status and known faults.
+- `kit/` — for `REPRODUCE.md`: `kit.py` (checks and queues), `expected.json` (values measured here), `sample-300.txt`, `sample-live-30.txt` (fixed samples).

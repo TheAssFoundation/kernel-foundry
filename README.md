@@ -2,7 +2,9 @@
 
 **Foundry Lab · Standalone Cycle 1.12.2** · [Operator guide](foundry-lab/standalone/README.md)
 
-**Anvil 0.1.0** · [Design and results](anvil/DESIGN.md) · whole-function conversion engine: the original C judges every Rust candidate, and no fault stops the run. Run it with `anvil/bin/anvil`. Not yet linked into a kernel.
+**Try it yourself:** [REPRODUCE.md](REPRODUCE.md) is a step-by-step order for your own AI agent (or you): check our 25,643 verified translations on your machine, let a model translate again, boot 44 of them in a virtual machine. It also says where the project stands and what is wrong with it.
+
+**Anvil 0.5.1** · [Design and results](anvil/DESIGN.md) · whole-function conversion engine: the original C judges every Rust candidate, and no fault stops the run. Run it with `anvil/bin/anvil`. 44 of its functions have run inside a kernel in a virtual machine.
 
 Research CLI for incremental Linux-to-Rust migration. It inventories a source
 tree, joins it to one configured Kbuild output, stages C2Rust drafts, constructs
