@@ -30,7 +30,7 @@ class QualifyTests(unittest.TestCase):
         sim = Sim(); q = Qualifier(sim)
         done = q.qualify(self.keys(2000))
         self.assertEqual(len(done), 2000); self.assertFalse(q.quarantined)
-        self.assertLess(sim.n, 20, '2000 functions in under 20 boots')
+        self.assertLess(sim.n, 30, '2000 functions in under 30 boots, two clean boots each')
 
     def test_culprits_found_exactly(self):
         keys = self.keys(1000); bad = {keys[3], keys[500], keys[999], keys[501]}
@@ -62,6 +62,23 @@ class QualifyTests(unittest.TestCase):
         sim = Sim(bad, flake=0.03, seed=3); q = Qualifier(sim)
         done = q.qualify(keys)
         self.assertTrue(bad <= set(q.quarantined)); self.assertFalse(done & bad)
+
+    def test_one_lucky_boot_is_not_enough(self):
+        class Lucky:
+            n = 0
+            def trial(self, keys):
+                self.n += 1
+                return self.n == 1 or 'bad' not in keys
+        q = Qualifier(Lucky(), confirm=2)
+        self.assertEqual(q.qualify(['bad']), set()); self.assertIn('bad', q.quarantined)
+
+    def test_a_good_function_gets_every_confirmation(self):
+        class Good:
+            n = 0
+            def trial(self, keys):
+                self.n += 1
+                return True
+        g = Good(); Qualifier(g, confirm=3).qualify(['a']); self.assertEqual(g.n, 3)
 
     def test_broken_base_is_infra(self):
         q = Qualifier(Sim(broken=True))

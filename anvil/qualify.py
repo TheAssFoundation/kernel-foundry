@@ -35,16 +35,15 @@ class Qualifier:
         return bool(self.backend.trial(frozenset(keys)))
 
     def _passes(self, extra):
-        """True only if the image with base+extra passes `confirm` boots in a row; one failure followed by passes is a flake."""
+        """True only if the image with base+extra passes `confirm` boots in a row. A boot that fails gets one more round; if
+        that round is clean the failure was a flake. A single lucky boot never qualifies anything."""
         keys = self.base | set(extra)
-        if self._trial(keys):
-            return True
-        # failed once: is it real?
-        again = [self._trial(keys) for _ in range(self.confirm)]
-        if all(again):
-            self.flakes += 1
-            self.on_event('flake', sorted(extra))
-            return True
+        for attempt in range(2):
+            if all(self._trial(keys) for _ in range(self.confirm)):
+                if attempt:
+                    self.flakes += 1
+                    self.on_event('flake', sorted(extra))
+                return True
         return False
 
     def _base_ok(self):

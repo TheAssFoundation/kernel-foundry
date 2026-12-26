@@ -26,6 +26,14 @@ static const uint8_t *blob; static size_t blen, pos;
 static uint64_t take(int n){uint64_t v=0;for(int i=0;i<n;i++){uint64_t b=pos<blen?blob[pos]:0;pos++;v|=b<<(8*i);}return v;}
 static uint64_t fnv(const uint8_t*p,size_t n){uint64_t h=1469598103934665603ull;for(size_t i=0;i<n;i++){h^=p[i];h*=1099511628211ull;}return h;}
 #define GUARD 4096
+/* A long answer keeps its first FOLD bytes; the rest becomes one hash, so that nothing goes uncompared. Marks (" !...") stay
+   readable, others look for them. Lines up to FOLD bytes are as they always were. */
+#define LINE 131072
+#define FOLD 3700
+static uint64_t fnv(const uint8_t*p,size_t n);
+static int fold(char*l,int w){if(w<=FOLD)return w;static char m[LINE];int k=0;
+  for(int i=FOLD;i<w;i++)if(l[i]==' '&&i+1<w&&l[i+1]=='!'){int j=i+1;while(j<w&&l[j]!=' ')j++;if(k+j-i<1000){memcpy(m+k,l+i,j-i);k+=j-i;}i=j-1;}
+  uint64_t h=fnv((uint8_t*)l+FOLD,w-FOLD);int at=FOLD+snprintf(l+FOLD,64," rest=%016llx",(unsigned long long)h);memcpy(l+at,m,k);return at+k;}
 typedef struct{uint8_t*raw;uint8_t*base;size_t cap;int shared;uint64_t before;}buf_t;
 #ifdef SAN
 #define bfree free
@@ -179,7 +187,7 @@ def generate(c, symbol):
     rt = 'void' if r['kind'] == 'void' else 'void*' if r['kind'] == 'ptr' else '_Bool' if r['kind'] == 'bool' else ('int' if r['signed'] else 'uint') + str(r['bits']) + '_t'
     proto = ', '.join('void*' if p['role'] in ('buf', 'rec') else ctype(p) for p in ps) or 'void'
     L = [PRELUDE, f'typedef {rt} target_fn({proto});', f'extern target_fn *const {symbol};',
-         'static void run_one(const uint8_t*b,size_t n,FILE*o,int verbose){', '  blob=b;blen=n;pos=0;char line[4096];int w=0;', '#ifndef SAN', '  area_at=0;', '#endif']
+         'static void run_one(const uint8_t*b,size_t n,FILE*o,int verbose){', '  blob=b;blen=n;pos=0;static char line[LINE];int w=0;', '#ifndef SAN', '  area_at=0;', '#endif']
     ints = [i for i, p in enumerate(ps) if p['role'] == 'int']
     bufs = [i for i, p in enumerate(ps) if p['role'] == 'buf']
     recs = [i for i, p in enumerate(ps) if p['role'] == 'rec']
@@ -305,30 +313,31 @@ def generate(c, symbol):
             L.append('  {uint64_t h=1469598103934665603ull;' + ''.join(f'h=fnv2(h,b{i}.base+{a},{n});' for a, n in p['data']) +
                      f'w+=snprintf(line+w,sizeof line-w," {p["name"]}=%016llx",(unsigned long long)h);}}')
             for s in p['ptrs']:
-                L.append(f'  if(w<3800){{w+=snprintf(line+w,sizeof line-w," {p["name"]}.{s["path"]}>");w+=where(line+w,sizeof line-w,slot(b{i}.base,{s["off"]}),&po);}}')
+                L.append(f'  if(w<LINE-600){{w+=snprintf(line+w,sizeof line-w," {p["name"]}.{s["path"]}>");w+=where(line+w,sizeof line-w,slot(b{i}.base,{s["off"]}),&po);}}')
         L.append(f'  if(guard_bad(&b{i}))w+=snprintf(line+w,sizeof line-w," !wrote-outside:{p["name"]}");')
     for i, s, v in kids:
         k = s['kid']
         L.append('  {uint64_t h=1469598103934665603ull;' + ''.join(f'h=fnv2(h,{v}.base+{a},{n});' for a, n in k['data']) +
-                 f'if(w<3800)w+=snprintf(line+w,sizeof line-w," {v}=%016llx",(unsigned long long)h);}}')
+                 f'if(w<LINE-600)w+=snprintf(line+w,sizeof line-w," {v}=%016llx",(unsigned long long)h);}}')
         for off, at in k.get('selfs', []):
-            L.append(f'  if(w<3800){{w+=snprintf(line+w,sizeof line-w," {v}@{off}>");w+=where(line+w,sizeof line-w,slot({v}.base,{off}),&po);}}')
+            L.append(f'  if(w<LINE-600){{w+=snprintf(line+w,sizeof line-w," {v}@{off}>");w+=where(line+w,sizeof line-w,slot({v}.base,{off}),&po);}}')
         L.append(f'  if(guard_bad(&{v}))w+=snprintf(line+w,sizeof line-w," !wrote-outside:{ps[i]["name"]}.{s["path"]}");')
         slot = [*k.get('nulls', []), *[o for o, _ in k.get('selfs', [])]][:1]
         if slot:
             L.append(f'  if(h{v}){{uint64_t h=1469598103934665603ull;' + ''.join(f'h=fnv2(h,c{v}.base+{a},{n});' for a, n in k['data']) +
-                     f'if(w<3700){{w+=snprintf(line+w,sizeof line-w," {v}\'=%016llx>",(unsigned long long)h);w+=where(line+w,sizeof line-w,slot({v}.base,{slot[0]}),&po);'
+                     f'if(w<LINE-600){{w+=snprintf(line+w,sizeof line-w," {v}\'=%016llx>",(unsigned long long)h);w+=where(line+w,sizeof line-w,slot({v}.base,{slot[0]}),&po);'
                      f'w+=snprintf(line+w,sizeof line-w,">");w+=where(line+w,sizeof line-w,slot(c{v}.base,{slot[0]}),&po);}}'
                      f'if(guard_bad(&c{v}))w+=snprintf(line+w,sizeof line-w," !wrote-outside:{ps[i]["name"]}.{s["path"]}");bfree(c{v}.raw);}}')
     for i in recs:
         for n, off in enumerate(ps[i].get('lists', [])):
             v = f'l{i}_{n}'
-            L.append(f'  for(int k=0;k<n{i}_{n};k++)if(w<3700){{w+=snprintf(line+w,sizeof line-w," {v}.%d>",k);w+=where(line+w,sizeof line-w,slot({v}[k].base,0),&po);'
+            L.append(f'  for(int k=0;k<n{i}_{n};k++)if(w<LINE-600){{w+=snprintf(line+w,sizeof line-w," {v}.%d>",k);w+=where(line+w,sizeof line-w,slot({v}[k].base,0),&po);'
                      f'w+=snprintf(line+w,sizeof line-w,"<");w+=where(line+w,sizeof line-w,slot({v}[k].base,8),&po);'
                      f'if(guard_bad(&{v}[k]))w+=snprintf(line+w,sizeof line-w," !wrote-outside:{ps[i]["name"]}.list");}}')
     if recs:
         L.append('  if(po)w+=snprintf(line+w,sizeof line-w," !ptr-outside");')
-    L.append('  line[w++]=\'\\n\';fwrite(line,1,w,o);')
+    L.append(f'  if(w>=LINE-600)w+=snprintf(line+w,sizeof line-w," !line-full");')
+    L.append('  w=fold(line,w);line[w++]=\'\\n\';fwrite(line,1,w,o);')
     L.append('  if(verbose){')
     for i in bufs:
         p = ps[i]
