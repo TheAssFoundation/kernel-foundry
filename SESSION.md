@@ -2,14 +2,16 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
-## 2026-12-26 15:45 · Weak results: kit from outside the lab checked here (AW-0 to AW-6)
+## 2026-12-26 16:45 · Weak results: kit checked here, fixes applied, everything touched is judged again (AW-0 to AW-6)
 
-- Kit (`~/Downloads/Anvil_Phase3_Kit`, copy in `evidence/anvil-weak/kit/`, its handoff section 8 is the order of work). The live phase 4 run went on; no file under `anvil/` was changed.
+- Kit (`~/Downloads/Anvil_Phase3_Kit`, copy in `evidence/anvil-weak/kit/`, its handoff section 8 is the order of work). The first part was read only, beside the live run.
 - The real weak pile (3,423 on 26 Dec 15:05; newest 60 looked at): 3 of 4 surviving damaged copies sit in code no test input runs. Weak is about the inputs, not about the model. 70% of the weak results have a world.
 - The hole "a word of 0 is a word of 1" is real here: the kit's test fails on ad224a8 and passes with its patch. With the A5-3 patch as well, all six suites pass in a RAM copy. Both ready in `evidence/anvil-weak/ready/` (0001, 0002).
 - `kit.py doctor` now refuses clang older than 19.
-- Running when written: `weak_look.py --sample 300 --states verified --rejected --jobs 2` (AW-4).
-- Next, when the run has ended or the owner stops it: AW-2 (`anvil recheck --states weak --limit 200`, `anvil run --until-idle --only check --no-revive`, count), then AW-3 (git am 0001 and 0002, `anvil recheck --states verified,weak --rebuild`, `anvil run --until-idle --only new,check --no-revive`; NEVER a plain recheck after 0001), then phase 5 step 0.
+- AW-2: 200 weak results judged again as they were: 197 weak again, 1 verified, 2 refused (functions that return the number of the processor they run on). Weak by chance is rare here.
+- Owner chose to pause the Sonnet run (1,076 waiting) for the fixes. Applied: cdc585e (0 is not 1), c545712 (A5-3: long answers folded, every confirmation boot counts), Anvil 0.5.2 (`recheck --rebuild` also remakes the 610 answers the old driver cut; new `--outdated-only`). Six suites pass on the lab checkout.
+- RUNNING when written (16:45): `anvil-run-1220752.scope` judges 16,652 results again, no model, about 3.7 h. `evidence/anvil-weak/after-recheck.sh` (AssCode background job) waits for it, writes `aw3-result.txt`, runs AW-4 (`weak_look.py --rejected`, 300 verified), then starts the Sonnet run again (`anvil/bin/anvil run --until-idle --workers 12`); its steps are in `after-recheck.log`. If results are still waiting it stops and does not start the model.
+- Next: read `aw3-result.txt` (every refused translation wants a look; with the Sonnet run started they are also translated again), `look-verified-rejected300.txt`, then AW-6 and phase 5 step 0 (A5-4). After cdc585e never a plain recheck of results with a world made before it.
 
 ## 2026-12-26 · Kit so that others can repeat the results
 

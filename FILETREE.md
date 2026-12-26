@@ -251,7 +251,7 @@ tools/foundry-backup — Back up all Foundry and Anvil data with bup; `--if-due`
 
 Added 2026-12-26:
 - `Kernel-Foundry-Conversion-Plan.md`: roadmap for phases 5 to 8 (Astra, checked and corrected)
-- `evidence/anvil-weak/`: why results are weak (26 Dec). `kit/` = the kit written outside the lab (handoff, `weak_look.py`, `weak_breakdown.py`, `test_weak_look.py`, the 0-is-not-1 patch, its evidence); `breakdown-*.txt`, `look-*.txt/.json` = the tools run on the live state, read only; `patch-test-*.log`, `suites-both-patches.log` = the patch tried in a RAM copy; `ready/` = the two checker patches to apply when the run has ended.
+- `evidence/anvil-weak/`: why results are weak (26 Dec). `kit/` = the kit written outside the lab (handoff, `weak_look.py`, `weak_breakdown.py`, `test_weak_look.py`, the 0-is-not-1 patch, its evidence); `breakdown-*.txt`, `look-*.txt/.json` = the tools run on the live state, read only; `patch-test-*.log`, `suites-both-patches.log` = the patch tried in a RAM copy; `ready/` = the two checker patches as applied on 26 Dec; `aw2-*` = 200 weak results judged again; `aw3-*`, `aw3_compare.py`, `after-recheck.sh` = the re-judging after the fixes and what follows it.
 - `evidence/anvil-p5/`: phase 5 trial (`spike.sh`, `spike.py`, `candidates.py`, `spike/`), checks of the plan (`audit_astra.py`, `unseen_pointers.py`,
   `header-variants.json`, `unseen-pointers.json`), `fixes/` (patch, sabotage proof, second judgement)
 - `REPRODUCE.md` — work order for an AI agent: check, repeat and boot the results on another machine; current status and known faults.

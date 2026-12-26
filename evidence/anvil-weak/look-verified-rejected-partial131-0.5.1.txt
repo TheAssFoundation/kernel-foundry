@@ -1,0 +1,131 @@
+   1  include/linux/spinlock.h::spin_unlock                                        strong 5 of 5
+   2  kernel/events/core.c::perf_event__header_size                                strong 8 of 8
+   3  kernel/sched/fair.c::cfs_rq_is_idle                                          strong 2 of 2
+   4  arch/x86/include/asm/shstk.h::shstk_push                                     strong 1 of 1
+   5  include/linux/kprobes.h::disable_kprobe                                      strong 1 of 1
+   6  kernel/workqueue.c::detach_dying_workers                                     strong 7 of 8 · survivors: 0 never run, 0 rarely, 1 often, 0 unknown
+   7  include/trace/events/sched.h::check_trace_callback_type_sched_process_exec   strong 0 of 0
+   8  arch/x86/kernel/rtc.c::mach_set_cmos_time                                    strong 5 of 6 · survivors: 0 never run, 0 rarely, 1 often, 0 unknown
+   9  include/net/eee.h::eeecfg_to_eee                                             strong 3 of 3
+  10  arch/x86/mm/fault.c::is_errata100                                            strong 8 of 8
+  11  kernel/locking/percpu-rwsem.c::percpu_is_read_locked                         strong 7 of 8 · survivors: 0 never run, 0 rarely, 1 often, 0 unknown
+  12  kernel/../mm/vma.h::unmap_all_init                                           strong 8 of 8
+  13  include/linux/kasan.h::kasan_populate_early_vm_area_shadow                   strong 0 of 0
+  14  mm/mm_init.c::alloc_node_mem_map                                             strong 0 of 0
+  15  include/linux/of.h::of_node_put                                              strong 0 of 0
+  16  include/trace/events/dma.h::register_trace_dma_sync_single_for_device        strong 1 of 1
+  17  kernel/signal.c::__se_sys_sigpending                                         strong 7 of 8 · survivors: 0 never run, 0 rarely, 1 often, 0 unknown
+  18  arch/x86/kernel/resource.c::resource_clip                                    strong 8 of 8
+  19  drivers/input/serio/serio.c::serio_get_pending_child                         strong 6 of 8 · survivors: 0 never run, 1 rarely, 1 often, 0 unknown
+  20  kernel/sys_ni.c::__x64_sys_capset                                            strong 2 of 2
+  21  drivers/tty/serial/8250/8250_port.c::broken_efr                              strong 8 of 8
+  22  lib/iov_iter.c::get_contig_folio_len                                         strong 5 of 8 · survivors: 3 never run, 0 rarely, 0 often, 0 unknown
+  23  include/linux/pkeys.h::arch_set_user_pkey_access                             strong 2 of 2
+  24  include/linux/tsacct_kern.h::acct_update_integrals                           strong 0 of 0
+  25  include/linux/ipc_namespace.h::retire_ipc_sysctls                            strong 0 of 0
+  26  fs/xattr.c::__se_sys_removexattrat                                           strong 5 of 8 · survivors: 3 never run, 0 rarely, 0 often, 0 unknown
+  27  include/trace/events/writeback.h::__trace_writeback_write_inode_start_enable strong 1 of 1
+  28  kernel/workqueue.c::move_linked_works                                        strong 6 of 8 · survivors: 1 never run, 0 rarely, 1 often, 0 unknown
+  29  fs/open.c::__do_sys_lchown                                                   strong 2 of 2
+  30  include/linux/pci.h::pci_address_to_pio                                      strong 1 of 1
+  31  include/linux/nmi.h::touch_softlockup_watchdog                               strong 0 of 0
+  32  include/linux/kernel_stat.h::kstat_cpu_softirqs_sum                          strong 8 of 8
+  33  include/linux/cpufreq.h::cpufreq_table_set_inefficient                       strong 1 of 1
+  34  kernel/capability.c::warn_legacy_capability_use                              strong 3 of 3
+  35  kernel/time/hrtimer.c::hrtimer_setup_sleeper_on_stack                        strong 6 of 8 · survivors: 0 never run, 0 rarely, 1 often, 1 unknown
+  36  arch/x86/events/intel/pt.c::intel_pt_handle_vmx                              strong 5 of 8 · survivors: 0 never run, 0 rarely, 3 often, 0 unknown
+  37  kernel/fork.c::proc_caches_init                                              strong 5 of 8 · survivors: 0 never run, 0 rarely, 3 often, 0 unknown
+  38  kernel/fork.c::alloc_thread_stack_node                                       strong 8 of 8
+  39  arch/x86/include/asm/cfi.h::handle_cfi_failure                               strong 2 of 2
+  40  include/linux/if_vlan.h::vlan_dev_vlan_proto                                 strong 2 of 2
+  41  include/net/inet_connection_sock.h::inet_csk_delack_init                     strong 1 of 1
+  42  kernel/pid.c::task_pid_ptr                                                   strong 6 of 6
+  43  include/linux/page-flags.h::folio_test_large_rmappable                       strong 1 of 1
+  44  arch/x86/events/intel/core.c::glp_get_event_constraints                      strong 7 of 8 · survivors: 0 never run, 1 rarely, 0 often, 0 unknown
+  45  fs/inode.c::file_update_time                                                 strong 6 of 8 · survivors: 1 never run, 0 rarely, 1 often, 0 unknown
+  46  include/linux/gfp.h::gfp_zonelist                                            strong 2 of 2
+  47  arch/x86/kernel/process.c::prefer_mwait_c1_over_halt                         strong 5 of 8 · survivors: 0 never run, 3 rarely, 0 often, 0 unknown
+  48  include/linux/gpio/consumer.h::gpiod_set_config                              strong 1 of 1
+  49  mm/vmalloc.c::__vmap_pages_range                                             strong 2 of 2
+  50  include/linux/nmi.h::watchdog_update_hrtimer_threshold                       strong 0 of 0
+  51  kernel/time/tick-common.c::tick_check_percpu                                 strong 6 of 8 · survivors: 0 never run, 0 rarely, 2 often, 0 unknown
+  52  kernel/time/timekeeping.c::scale64_check_overflow                            strong 8 of 8
+  53  mm/../kernel/rcu/rcu.h::srcutorture_get_gp_data                              strong 3 of 3
+  54  drivers/tty/vt/vt.c::save_screen                                             strong 3 of 3
+  55  include/linux/cpuhotplug.h::cpuhp_remove_state                               strong 1 of 1
+  56  include/linux/hardirq.h::__preempt_count_nmi_enter                           strong 7 of 7
+  57  include/linux/lockdep.h::lockdep_rcu_suspicious                              strong 0 of 0
+  58  arch/x86/include/asm/atomic64_64.h::arch_atomic64_xor                        strong 2 of 2
+  59  include/linux/memory_hotplug.h::remove_memory                                strong 1 of 1
+  60  include/linux/mm.h::folio_expected_ref_count                                 strong 8 of 8
+  61  drivers/tty/serial/8250/8250_core.c::serial8250_apply_quirks                 strong 5 of 5
+  62  drivers/tty/vt/keyboard.c::k_pad                                             strong 5 of 8 · survivors: 1 never run, 2 rarely, 0 often, 0 unknown
+  63  kernel/time/ntp.c::update_persistent_clock64                                 strong 1 of 1
+  64  arch/x86/kernel/cpu/hygon.c::srat_detect_node                                strong 0 of 0
+  65  arch/x86/include/asm/svm.h::ghcb_get_r12_if_valid                            strong 7 of 7
+  66  include/linux/security.h::security_unix_find                                 strong 2 of 2
+  67  kernel/sched/syscalls.c::dl_task_check_affinity                              strong 8 of 8
+  68  drivers/base/topology.c::ppin_show                                           strong 2 of 2
+  69  include/linux/dcache.h::d_really_is_positive                                 strong 1 of 1
+  70  include/trace/events/timer.h::__trace_hrtimer_expire_exit_enabled            strong 1 of 1
+  71  include/trace/events/sched.h::check_trace_callback_type_sched_set_state_tp   strong 0 of 0
+  72  drivers/base/core.c::device_show_int                                         strong 2 of 2
+  73  mm/internal.h::cma_validate_zones                                            strong 1 of 1
+  74  lib/zstd/decompress/../common/cpu.h::ZSTD_cpuid_smap                         strong 5 of 5
+  75  include/linux/mmu_notifier.h::mmu_notifier_subscriptions_destroy             strong 0 of 0
+  76  kernel/irq/internals.h::register_irq_proc                                    strong 0 of 0
+  77  include/linux/atomic/atomic-instrumented.h::atomic_long_add_negative         strong 4 of 4
+  78  include/linux/bio.h::bio_iov_bounce_nr_vecs                                  strong 8 of 8
+  79  kernel/sys_ni.c::__x64_sys_ppoll_time32                                      strong 2 of 2
+  80  arch/x86/include/asm/trace/irq_vectors.h::trace_vector_alloc_managed         strong 0 of 0
+  81  mm/debug.c::dump_page                                                        strong 7 of 8 · survivors: 0 never run, 0 rarely, 1 often, 0 unknown
+  82  drivers/input/mouse/psmouse-base.c::psmouse_reset                            strong 6 of 8 · survivors: 1 never run, 0 rarely, 1 often, 0 unknown
+  83  drivers/hid/hid-core.c::hid_safe_input_report                                WEAK   3 of 8 · survivors: 5 never run, 0 rarely, 0 often, 0 unknown
+  84  arch/x86/include/asm/mtrr.h::mtrr_add_page                                   strong 1 of 1
+  85  include/linux/cpumask.h::cpumask_next_zero                                   strong 7 of 8 · survivors: 0 never run, 0 rarely, 1 often, 0 unknown
+  86  fs/fs_context.c::vfs_parse_comma_sep                                         strong 1 of 1
+  87  include/linux/rhashtable.h::rht_ptr_exclusive                                strong 6 of 8 · survivors: 0 never run, 0 rarely, 2 often, 0 unknown
+  88  kernel/fork.c::thread_stack_delayed_free                                     strong 1 of 1
+  89  include/linux/etherdevice.h::is_valid_ether_addr                             strong 6 of 7 · survivors: 0 never run, 0 rarely, 1 often, 0 unknown
+  90  lib/kstrtox.c::kstrtoudec64                                                  strong 6 of 8 · survivors: 0 never run, 0 rarely, 2 often, 0 unknown
+  91  drivers/base/cacheinfo.c::last_level_cache_is_shared                         strong 6 of 8 · survivors: 0 never run, 0 rarely, 2 often, 0 unknown
+  92  kernel/sched/sched.h::class_rq_lock_irqsave_lock_err                         strong 5 of 8 · survivors: 2 never run, 0 rarely, 1 often, 0 unknown
+  93  mm/internal.h::folio_raw_mapping                                             strong 3 of 4 · survivors: 0 never run, 0 rarely, 1 often, 0 unknown
+  94  include/trace/events/timer.h::__trace_hrtimer_cancel_enabled                 strong 1 of 1
+  95  drivers/base/power/power.h::pm_runtime_init                                  strong 0 of 0
+  96  fs/fs-writeback.c::wb_start_background_writeback                             strong 8 of 8
+  97  drivers/base/core.c::sync_state_resume_initcall                              strong 3 of 3
+  98  scripts/include/list.h::__list_add                                           strong 4 of 4
+  99  fs/nsfs.c::open_namespace_file                                               strong 8 of 8
+ 100  include/linux/filter.h::bpf_jit_free                                         strong 1 of 1
+ 101  include/linux/mm.h::fault_flag_allow_retry_first                             strong 7 of 7
+ 102  include/linux/gpio/consumer.h::gpiod_count                                   strong 2 of 2
+ 103  include/trace/events/power.h::trace_call__pm_qos_add_request                 strong 0 of 0
+ 104  kernel/events/core.c::perf_cgroup_event_time_now                             strong 2 of 2
+ 105  fs/xattr.c::strcmp_prefix                                                    strong 8 of 8
+ 106  include/linux/capability.h::bpf_capable                                      strong 2 of 2
+ 107  mm/page_alloc.c::__del_page_from_free_list                                   strong 7 of 8 · survivors: 0 never run, 0 rarely, 1 often, 0 unknown
+ 108  include/net/sch_generic.h::qdisc_qlen_sum                                    strong 8 of 8
+ 109  include/linux/hw_breakpoint.h::hw_breakpoint_addr                            strong 2 of 2
+ 110  include/linux/page_ref.h::folio_ref_sub_return                               strong 4 of 4
+ 111  mm/memblock.c::memblock_reserved_kern_size                                   strong 6 of 8 · survivors: 0 never run, 0 rarely, 2 often, 0 unknown
+ 112  arch/x86/entry/vdso/vma.c::vdso_futex_robust_unlock_update_ips               strong 0 of 0
+ 113  drivers/base/core.c::__fwnode_link_cycle                                     strong 4 of 4
+ 114  include/net/xdp.h::xdp_flush_frame_bulk                                      strong 3 of 3
+ 115  arch/x86/kernel/apic/io_apic.c::mp_irqdomain_ioapic_idx                      strong 2 of 2
+ 116  drivers/input/keyboard/atkbd.c::atkbd_show_function_row_physmap              strong 3 of 3
+ 117  include/linux/bpf.h::bpf_prog_by_id                                          strong 1 of 1
+ 118  include/linux/page-flags.h::folio_test_large_kmalloc                         strong 2 of 2
+ 119  include/linux/pm_domain.h::dev_pm_genpd_is_on                                strong 1 of 1
+ 120  drivers/input/mouse/cypress_ps2.c::cypress_send_ext_cmd                      strong 6 of 8 · survivors: 1 never run, 0 rarely, 1 often, 0 unknown
+ 121  include/linux/workqueue.h::to_rcu_work                                       strong 2 of 2
+ 122  lib/base64.c::base64_decode                                                  strong 6 of 8 · survivors: 0 never run, 1 rarely, 1 often, 0 unknown
+ 123  include/linux/pid.h::task_session_vnr                                        strong 2 of 2
+ 124  fs/namespace.c::statmount_mnt_parent                                         strong 2 of 2
+ 125  kernel/sched/fair.c::migrate_se_pelt_lag                                     strong 0 of 0
+ 126  include/linux/security.h::security_xfrm_policy_clone                         strong 2 of 2
+ 127  include/linux/pm_wakeup.h::device_set_wakeup_enable                          strong 5 of 5
+ 128  include/linux/irq.h::irqd_clr_forwarded_to_vcpu                              strong 3 of 3
+ 129  init/do_mounts.c::root_data_setup                                            strong 3 of 3
+ 130  include/trace/events/migrate.h::trace_call__remove_migration_pte             strong 0 of 0
+ 131  lib/kobject.c::kobj_ns_type_register                                         strong 8 of 8
