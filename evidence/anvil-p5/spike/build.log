@@ -1,0 +1,471 @@
+Warning: Kernel ABI header at 'tools/arch/x86/lib/inat.c' differs from latest version at 'arch/x86/lib/inat.c'
+diff -u tools/arch/x86/lib/inat.c arch/x86/lib/inat.c
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/events/utils.c:241:5: warning: no previous prototype for function 'kc_common_branch_type' [-Wmissing-prototypes]
+  241 | int common_branch_type(int type)
+      |     ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/events/utils.c:240:28: note: expanded from macro 'common_branch_type'
+  240 | #define common_branch_type kc_common_branch_type
+      |                            ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/events/utils.c:241:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  241 | int common_branch_type(int type)
+      | ^
+      | static 
+1 warning generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/fs/pipe.c:1356:14: warning: no previous prototype for function 'kc_round_pipe_size' [-Wmissing-prototypes]
+ 1356 | unsigned int round_pipe_size(unsigned int size)
+      |              ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/fs/pipe.c:1355:25: note: expanded from macro 'round_pipe_size'
+ 1355 | #define round_pipe_size kc_round_pipe_size
+      |                         ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/fs/pipe.c:1356:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 1356 | unsigned int round_pipe_size(unsigned int size)
+      | ^
+      | static 
+1 warning generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/sched/core.c:4956:5: warning: no previous prototype for function 'kc_to_ratio' [-Wmissing-prototypes]
+ 4956 | u64 to_ratio(u64 period, u64 runtime)
+      |     ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/sched/core.c:4955:18: note: expanded from macro 'to_ratio'
+ 4955 | #define to_ratio kc_to_ratio
+      |                  ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/sched/core.c:4956:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 4956 | u64 to_ratio(u64 period, u64 runtime)
+      | ^
+      | static 
+1 warning generated.
+In file included from /tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/sched/build_utility.c:77:
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/sched/loadavg.c:159:1: warning: no previous prototype for function 'kc_calc_load_n' [-Wmissing-prototypes]
+  159 | calc_load_n(unsigned long load, unsigned long exp,
+      | ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/sched/loadavg.c:157:21: note: expanded from macro 'calc_load_n'
+  157 | #define calc_load_n kc_calc_load_n
+      |                     ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/sched/loadavg.c:158:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  158 | unsigned long
+      | ^
+      | static 
+1 warning generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/fs/fs_dirent.c:38:15: warning: no previous prototype for function 'kc_fs_ftype_to_dtype' [-Wmissing-prototypes]
+   38 | unsigned char fs_ftype_to_dtype(unsigned int filetype)
+      |               ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/fs/fs_dirent.c:37:27: note: expanded from macro 'fs_ftype_to_dtype'
+   37 | #define fs_ftype_to_dtype kc_fs_ftype_to_dtype
+      |                           ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/fs/fs_dirent.c:38:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   38 | unsigned char fs_ftype_to_dtype(unsigned int filetype)
+      | ^
+      | static 
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/fs/fs_dirent.c:80:15: warning: no previous prototype for function 'kc_fs_umode_to_ftype' [-Wmissing-prototypes]
+   80 | unsigned char fs_umode_to_ftype(umode_t mode)
+      |               ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/fs/fs_dirent.c:79:27: note: expanded from macro 'fs_umode_to_ftype'
+   79 | #define fs_umode_to_ftype kc_fs_umode_to_ftype
+      |                           ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/fs/fs_dirent.c:80:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   80 | unsigned char fs_umode_to_ftype(umode_t mode)
+      | ^
+      | static 
+2 warnings generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/mm/memblock.c:200:1: warning: no previous prototype for function 'kc_memblock_addrs_overlap' [-Wmissing-prototypes]
+  200 | memblock_addrs_overlap(phys_addr_t base1, phys_addr_t size1, phys_addr_t base2,
+      | ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/mm/memblock.c:198:32: note: expanded from macro 'memblock_addrs_overlap'
+  198 | #define memblock_addrs_overlap kc_memblock_addrs_overlap
+      |                                ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/mm/memblock.c:199:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  199 | unsigned long __init_memblock
+      | ^
+      | static 
+1 warning generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/kernel/hw_breakpoint.c:70:15: warning: no previous prototype for function 'kc_encode_dr7' [-Wmissing-prototypes]
+   70 | unsigned long encode_dr7(int drnum, unsigned int len, unsigned int type)
+      |               ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/kernel/hw_breakpoint.c:69:20: note: expanded from macro 'encode_dr7'
+   69 | #define encode_dr7 kc_encode_dr7
+      |                    ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/kernel/hw_breakpoint.c:70:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   70 | unsigned long encode_dr7(int drnum, unsigned int len, unsigned int type)
+      | ^
+      | static 
+1 warning generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:462:10: warning: no previous prototype for function 'kc_mktime64' [-Wmissing-prototypes]
+  462 | time64_t mktime64(const unsigned int year0, const unsigned int mon0,
+      |          ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:461:18: note: expanded from macro 'mktime64'
+  461 | #define mktime64 kc_mktime64
+      |                  ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:462:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  462 | time64_t mktime64(const unsigned int year0, const unsigned int mon0,
+      | ^
+      | static 
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:586:15: warning: no previous prototype for function 'kc___msecs_to_jiffies' [-Wmissing-prototypes]
+  586 | unsigned long __msecs_to_jiffies(const unsigned int m)
+      |               ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:585:28: note: expanded from macro '__msecs_to_jiffies'
+  585 | #define __msecs_to_jiffies kc___msecs_to_jiffies
+      |                            ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:586:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  586 | unsigned long __msecs_to_jiffies(const unsigned int m)
+      | ^
+      | static 
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:605:15: warning: no previous prototype for function 'kc___usecs_to_jiffies' [-Wmissing-prototypes]
+  605 | unsigned long __usecs_to_jiffies(const unsigned int u)
+      |               ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:604:28: note: expanded from macro '__usecs_to_jiffies'
+  604 | #define __usecs_to_jiffies kc___usecs_to_jiffies
+      |                            ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:605:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  605 | unsigned long __usecs_to_jiffies(const unsigned int u)
+      | ^
+      | static 
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:681:9: warning: no previous prototype for function 'kc_jiffies_to_clock_t' [-Wmissing-prototypes]
+  681 | clock_t jiffies_to_clock_t(unsigned long x)
+      |         ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:680:28: note: expanded from macro 'jiffies_to_clock_t'
+  680 | #define jiffies_to_clock_t kc_jiffies_to_clock_t
+      |                            ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:681:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  681 | clock_t jiffies_to_clock_t(unsigned long x)
+      | ^
+      | static 
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:703:15: warning: no previous prototype for function 'kc_clock_t_to_jiffies' [-Wmissing-prototypes]
+  703 | unsigned long clock_t_to_jiffies(unsigned long x)
+      |               ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:702:28: note: expanded from macro 'clock_t_to_jiffies'
+  702 | #define clock_t_to_jiffies kc_clock_t_to_jiffies
+      |                            ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:703:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  703 | unsigned long clock_t_to_jiffies(unsigned long x)
+      | ^
+      | static 
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:728:13: warning: no previous prototype for function 'kc_jiffies_64_to_clock_t' [-Wmissing-prototypes]
+  728 | notrace u64 jiffies_64_to_clock_t(u64 x)
+      |             ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:727:31: note: expanded from macro 'jiffies_64_to_clock_t'
+  727 | #define jiffies_64_to_clock_t kc_jiffies_64_to_clock_t
+      |                               ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:728:9: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  728 | notrace u64 jiffies_64_to_clock_t(u64 x)
+      |         ^
+      |         static 
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:758:5: warning: no previous prototype for function 'kc_nsec_to_clock_t' [-Wmissing-prototypes]
+  758 | u64 nsec_to_clock_t(u64 x)
+      |     ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:757:25: note: expanded from macro 'nsec_to_clock_t'
+  757 | #define nsec_to_clock_t kc_nsec_to_clock_t
+      |                         ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:758:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  758 | u64 nsec_to_clock_t(u64 x)
+      | ^
+      | static 
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:782:5: warning: no previous prototype for function 'kc_jiffies64_to_nsecs' [-Wmissing-prototypes]
+  782 | u64 jiffies64_to_nsecs(u64 j)
+      |     ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:781:28: note: expanded from macro 'jiffies64_to_nsecs'
+  781 | #define jiffies64_to_nsecs kc_jiffies64_to_nsecs
+      |                            ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:782:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  782 | u64 jiffies64_to_nsecs(u64 j)
+      | ^
+      | static 
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:800:5: warning: no previous prototype for function 'kc_jiffies64_to_msecs' [-Wmissing-prototypes]
+  800 | u64 jiffies64_to_msecs(const u64 j)
+      |     ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:799:28: note: expanded from macro 'jiffies64_to_msecs'
+  799 | #define jiffies64_to_msecs kc_jiffies64_to_msecs
+      |                            ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:800:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  800 | u64 jiffies64_to_msecs(const u64 j)
+      | ^
+      | static 
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:827:5: warning: no previous prototype for function 'kc_nsecs_to_jiffies64' [-Wmissing-prototypes]
+  827 | u64 nsecs_to_jiffies64(u64 n)
+      |     ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:826:28: note: expanded from macro 'nsecs_to_jiffies64'
+  826 | #define nsecs_to_jiffies64 kc_nsecs_to_jiffies64
+      |                            ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/time.c:827:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  827 | u64 nsecs_to_jiffies64(u64 n)
+      | ^
+      | static 
+10 warnings generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/hrtimer.c:365:9: warning: no previous prototype for function 'kc_ktime_add_safe' [-Wmissing-prototypes]
+  365 | ktime_t ktime_add_safe(const ktime_t lhs, const ktime_t rhs)
+      |         ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/hrtimer.c:364:24: note: expanded from macro 'ktime_add_safe'
+  364 | #define ktime_add_safe kc_ktime_add_safe
+      |                        ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/kernel/time/hrtimer.c:365:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  365 | ktime_t ktime_add_safe(const ktime_t lhs, const ktime_t rhs)
+      | ^
+      | static 
+1 warning generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/kernel/fpu/xstate.c:422:5: warning: no previous prototype for function 'kc_xfeature_size' [-Wmissing-prototypes]
+  422 | int xfeature_size(int xfeature_nr)
+      |     ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/kernel/fpu/xstate.c:421:23: note: expanded from macro 'xfeature_size'
+  421 | #define xfeature_size kc_xfeature_size
+      |                       ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/kernel/fpu/xstate.c:422:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  422 | int xfeature_size(int xfeature_nr)
+      | ^
+      | static 
+1 warning generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/lib/cpu.c:26:14: warning: no previous prototype for function 'kc_x86_family' [-Wmissing-prototypes]
+   26 | unsigned int x86_family(unsigned int sig)
+      |              ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/lib/cpu.c:25:20: note: expanded from macro 'x86_family'
+   25 | #define x86_family kc_x86_family
+      |                    ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/lib/cpu.c:26:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   26 | unsigned int x86_family(unsigned int sig)
+      | ^
+      | static 
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/lib/cpu.c:40:14: warning: no previous prototype for function 'kc_x86_stepping' [-Wmissing-prototypes]
+   40 | unsigned int x86_stepping(unsigned int sig)
+      |              ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/lib/cpu.c:39:22: note: expanded from macro 'x86_stepping'
+   39 | #define x86_stepping kc_x86_stepping
+      |                      ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/lib/cpu.c:40:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   40 | unsigned int x86_stepping(unsigned int sig)
+      | ^
+      | static 
+2 warnings generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/lib/misc.c:10:5: warning: no previous prototype for function 'kc_num_digits' [-Wmissing-prototypes]
+   10 | int num_digits(int val)
+      |     ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/lib/misc.c:9:20: note: expanded from macro 'num_digits'
+    9 | #define num_digits kc_num_digits
+      |                    ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/lib/misc.c:10:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   10 | int num_digits(int val)
+      | ^
+      | static 
+1 warning generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/drivers/tty/tty_ioctl.c:269:15: warning: no previous prototype for function 'kc_tty_get_char_size' [-Wmissing-prototypes]
+  269 | unsigned char tty_get_char_size(unsigned int cflag)
+      |               ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/drivers/tty/tty_ioctl.c:268:27: note: expanded from macro 'tty_get_char_size'
+  268 | #define tty_get_char_size kc_tty_get_char_size
+      |                           ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/drivers/tty/tty_ioctl.c:269:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  269 | unsigned char tty_get_char_size(unsigned int cflag)
+      | ^
+      | static 
+1 warning generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/lib/inat.c:46:13: warning: no previous prototype for function 'kc_inat_get_group_attribute' [-Wmissing-prototypes]
+   46 | insn_attr_t inat_get_group_attribute(insn_byte_t modrm, int lpfx_id,
+      |             ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/lib/inat.c:45:34: note: expanded from macro 'inat_get_group_attribute'
+   45 | #define inat_get_group_attribute kc_inat_get_group_attribute
+      |                                  ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/lib/inat.c:46:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   46 | insn_attr_t inat_get_group_attribute(insn_byte_t modrm, int lpfx_id,
+      | ^
+      | static 
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/lib/inat.c:87:13: warning: no previous prototype for function 'kc_inat_get_xop_attribute' [-Wmissing-prototypes]
+   87 | insn_attr_t inat_get_xop_attribute(insn_byte_t opcode, insn_byte_t map_select)
+      |             ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/lib/inat.c:86:32: note: expanded from macro 'inat_get_xop_attribute'
+   86 | #define inat_get_xop_attribute kc_inat_get_xop_attribute
+      |                                ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/lib/inat.c:87:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   87 | insn_attr_t inat_get_xop_attribute(insn_byte_t opcode, insn_byte_t map_select)
+      | ^
+      | static 
+2 warnings generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/kernel/apic/apic_common.c:18:5: warning: no previous prototype for function 'kc_apic_flat_calc_apicid' [-Wmissing-prototypes]
+   18 | u32 apic_flat_calc_apicid(unsigned int cpu)
+      |     ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/kernel/apic/apic_common.c:17:31: note: expanded from macro 'apic_flat_calc_apicid'
+   17 | #define apic_flat_calc_apicid kc_apic_flat_calc_apicid
+      |                               ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/kernel/apic/apic_common.c:18:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   18 | u32 apic_flat_calc_apicid(unsigned int cpu)
+      | ^
+      | static 
+1 warning generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/drivers/tty/serial/serial_core.c:2000:6: warning: no previous prototype for function 'kc_uart_iotype_mmio' [-Wmissing-prototypes]
+ 2000 | bool uart_iotype_mmio(enum uart_iotype iotype)
+      |      ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/drivers/tty/serial/serial_core.c:1999:26: note: expanded from macro 'uart_iotype_mmio'
+ 1999 | #define uart_iotype_mmio kc_uart_iotype_mmio
+      |                          ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/drivers/tty/serial/serial_core.c:2000:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 2000 | bool uart_iotype_mmio(enum uart_iotype iotype)
+      | ^
+      | static 
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/drivers/tty/serial/serial_core.c:2018:6: warning: no previous prototype for function 'kc_uart_iotype_io' [-Wmissing-prototypes]
+ 2018 | bool uart_iotype_io(enum uart_iotype iotype)
+      |      ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/drivers/tty/serial/serial_core.c:2017:24: note: expanded from macro 'uart_iotype_io'
+ 2017 | #define uart_iotype_io kc_uart_iotype_io
+      |                        ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/drivers/tty/serial/serial_core.c:2018:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 2018 | bool uart_iotype_io(enum uart_iotype iotype)
+      | ^
+      | static 
+2 warnings generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/bcd.c:6:10: warning: no previous prototype for function 'kc__bcd2bin' [-Wmissing-prototypes]
+    6 | unsigned _bcd2bin(unsigned char val)
+      |          ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/bcd.c:5:18: note: expanded from macro '_bcd2bin'
+    5 | #define _bcd2bin kc__bcd2bin
+      |                  ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/bcd.c:6:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+    6 | unsigned _bcd2bin(unsigned char val)
+      | ^
+      | static 
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/bcd.c:14:15: warning: no previous prototype for function 'kc__bin2bcd' [-Wmissing-prototypes]
+   14 | unsigned char _bin2bcd(unsigned val)
+      |               ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/bcd.c:13:18: note: expanded from macro '_bin2bcd'
+   13 | #define _bin2bcd kc__bin2bcd
+      |                  ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/bcd.c:14:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   14 | unsigned char _bin2bcd(unsigned val)
+      | ^
+      | static 
+2 warnings generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/kernel/perf_regs.c:110:5: warning: no previous prototype for function 'kc_perf_reg_validate' [-Wmissing-prototypes]
+  110 | int perf_reg_validate(u64 mask)
+      |     ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/kernel/perf_regs.c:109:27: note: expanded from macro 'perf_reg_validate'
+  109 | #define perf_reg_validate kc_perf_reg_validate
+      |                           ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/kernel/perf_regs.c:110:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  110 | int perf_reg_validate(u64 mask)
+      | ^
+      | static 
+1 warning generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/mm/fault.c:1125:6: warning: no previous prototype for function 'kc_fault_in_kernel_space' [-Wmissing-prototypes]
+ 1125 | bool fault_in_kernel_space(unsigned long address)
+      |      ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/mm/fault.c:1124:31: note: expanded from macro 'fault_in_kernel_space'
+ 1124 | #define fault_in_kernel_space kc_fault_in_kernel_space
+      |                               ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/arch/x86/mm/fault.c:1125:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 1125 | bool fault_in_kernel_space(unsigned long address)
+      | ^
+      | static 
+1 warning generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/kfifo.c:379:14: warning: no previous prototype for function 'kc___kfifo_max_r' [-Wmissing-prototypes]
+  379 | unsigned int __kfifo_max_r(unsigned int len, size_t recsize)
+      |              ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/kfifo.c:378:23: note: expanded from macro '__kfifo_max_r'
+  378 | #define __kfifo_max_r kc___kfifo_max_r
+      |                       ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/kfifo.c:379:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  379 | unsigned int __kfifo_max_r(unsigned int len, size_t recsize)
+      | ^
+      | static 
+1 warning generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/drivers/base/core.c:370:6: warning: no previous prototype for function 'kc_device_link_flag_is_sync_state_only' [-Wmissing-prototypes]
+  370 | bool device_link_flag_is_sync_state_only(u32 flags)
+      |      ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/drivers/base/core.c:369:45: note: expanded from macro 'device_link_flag_is_sync_state_only'
+  369 | #define device_link_flag_is_sync_state_only kc_device_link_flag_is_sync_state_only
+      |                                             ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/drivers/base/core.c:370:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  370 | bool device_link_flag_is_sync_state_only(u32 flags)
+      | ^
+      | static 
+1 warning generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/hexdump.c:48:5: warning: no previous prototype for function 'kc_hex_to_bin' [-Wmissing-prototypes]
+   48 | int hex_to_bin(unsigned char ch)
+      |     ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/hexdump.c:47:20: note: expanded from macro 'hex_to_bin'
+   47 | #define hex_to_bin kc_hex_to_bin
+      |                    ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/hexdump.c:48:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   48 | int hex_to_bin(unsigned char ch)
+      | ^
+      | static 
+1 warning generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/math/int_pow.c:20:5: warning: no previous prototype for function 'kc_int_pow' [-Wmissing-prototypes]
+   20 | u64 int_pow(u64 base, unsigned int exp)
+      |     ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/math/int_pow.c:19:17: note: expanded from macro 'int_pow'
+   19 | #define int_pow kc_int_pow
+      |                 ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/math/int_pow.c:20:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   20 | u64 int_pow(u64 base, unsigned int exp)
+      | ^
+      | static 
+1 warning generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/math/int_sqrt.c:21:15: warning: no previous prototype for function 'kc_int_sqrt' [-Wmissing-prototypes]
+   21 | unsigned long int_sqrt(unsigned long x)
+      |               ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/math/int_sqrt.c:20:18: note: expanded from macro 'int_sqrt'
+   20 | #define int_sqrt kc_int_sqrt
+      |                  ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/math/int_sqrt.c:21:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   21 | unsigned long int_sqrt(unsigned long x)
+      | ^
+      | static 
+1 warning generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/zstd/decompress/zstd_ddict.c:224:8: warning: no previous prototype for function 'kc_ZSTD_estimateDDictSize' [-Wmissing-prototypes]
+  224 | size_t ZSTD_estimateDDictSize(size_t dictSize, ZSTD_dictLoadMethod_e dictLoadMethod)
+      |        ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/zstd/decompress/zstd_ddict.c:223:32: note: expanded from macro 'ZSTD_estimateDDictSize'
+  223 | #define ZSTD_estimateDDictSize kc_ZSTD_estimateDDictSize
+      |                                ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/zstd/decompress/zstd_ddict.c:224:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  224 | size_t ZSTD_estimateDDictSize(size_t dictSize, ZSTD_dictLoadMethod_e dictLoadMethod)
+      | ^
+      | static 
+1 warning generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/zstd/decompress/zstd_decompress.c:1912:8: warning: no previous prototype for function 'kc_ZSTD_decodingBufferSize_min' [-Wmissing-prototypes]
+ 1912 | size_t ZSTD_decodingBufferSize_min(unsigned long long windowSize, unsigned long long frameContentSize)
+      |        ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/zstd/decompress/zstd_decompress.c:1911:37: note: expanded from macro 'ZSTD_decodingBufferSize_min'
+ 1911 | #define ZSTD_decodingBufferSize_min kc_ZSTD_decodingBufferSize_min
+      |                                     ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/zstd/decompress/zstd_decompress.c:1912:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 1912 | size_t ZSTD_decodingBufferSize_min(unsigned long long windowSize, unsigned long long frameContentSize)
+      | ^
+      | static 
+1 warning generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/zstd/common/entropy_common.c:33:10: warning: no previous prototype for function 'kc_FSE_isError' [-Wmissing-prototypes]
+   33 | unsigned FSE_isError(size_t code) { return ERR_isError(code); }
+      |          ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/zstd/common/entropy_common.c:32:21: note: expanded from macro 'FSE_isError'
+   32 | #define FSE_isError kc_FSE_isError
+      |                     ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/zstd/common/entropy_common.c:33:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   33 | unsigned FSE_isError(size_t code) { return ERR_isError(code); }
+      | ^
+      | static 
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/zstd/common/entropy_common.c:38:10: warning: no previous prototype for function 'kc_HUF_isError' [-Wmissing-prototypes]
+   38 | unsigned HUF_isError(size_t code) { return ERR_isError(code); }
+      |          ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/zstd/common/entropy_common.c:37:21: note: expanded from macro 'HUF_isError'
+   37 | #define HUF_isError kc_HUF_isError
+      |                     ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/zstd/common/entropy_common.c:38:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   38 | unsigned HUF_isError(size_t code) { return ERR_isError(code); }
+      | ^
+      | static 
+2 warnings generated.
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/zstd/common/zstd_common.c:38:10: warning: no previous prototype for function 'kc_ZSTD_isError' [-Wmissing-prototypes]
+   38 | unsigned ZSTD_isError(size_t code) { return ERR_isError(code); }
+      |          ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/zstd/common/zstd_common.c:37:22: note: expanded from macro 'ZSTD_isError'
+   37 | #define ZSTD_isError kc_ZSTD_isError
+      |                      ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/zstd/common/zstd_common.c:38:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   38 | unsigned ZSTD_isError(size_t code) { return ERR_isError(code); }
+      | ^
+      | static 
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/zstd/common/zstd_common.c:48:16: warning: no previous prototype for function 'kc_ZSTD_getErrorCode' [-Wmissing-prototypes]
+   48 | ZSTD_ErrorCode ZSTD_getErrorCode(size_t code) { return ERR_getErrorCode(code); }
+      |                ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/zstd/common/zstd_common.c:47:27: note: expanded from macro 'ZSTD_getErrorCode'
+   47 | #define ZSTD_getErrorCode kc_ZSTD_getErrorCode
+      |                           ^
+/tmp/opencode/anvil-p5.WFCbE2/linux-7.3.8/lib/zstd/common/zstd_common.c:48:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   48 | ZSTD_ErrorCode ZSTD_getErrorCode(size_t code) { return ERR_getErrorCode(code); }
+      | ^
+      | static 
+2 warnings generated.

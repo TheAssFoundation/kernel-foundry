@@ -18,3 +18,5 @@
 | A4-5 | 2026-12-25 | About 700 functions belong to host programs (`scripts/`, `tools/`), not to the kernel; some were queued earlier and count in the totals (92 verified, 8 weak on 24 December) | Pending | no new ones are queued; decide whether to take the old ones out of the count |
 | A4-6 | 2026-12-25 | What 0.5.1 still sets aside: `struct page` arithmetic, fixed addresses, variadic, deeper state | Pending | list the reasons after the run |
 | A4-7 | 2026-12-25 | Try Haiku in place of Sonnet, in parallel, on the same functions | Verified | 60 functions: 58 pass, but 4.8 times the output tokens; `evidence/anvil-t3/haiku.txt`. Recommendation: stay with Sonnet |
+| A5-0 | 2026-12-26 | Phase 5 plan, grounded in a real trial, ready to start | Implemented, owner reviews | `HANDOFF Anvil Phase 5 Into the Kernel.md` in the to-do folder; `evidence/anvil-p5/` (44 functions in a booted kernel, 174,699 cases, 0 differences, damaged control caught) |
+| A5-1 | 2026-12-26 | Phase 5: verified functions run in a booted kernel, bad ones found by the boots | Pending | steps and acceptance in the handoff; not started |

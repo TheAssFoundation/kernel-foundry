@@ -2,6 +2,14 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-26 · Phase 5 planned, with a first real boot
+
+- Trial `evidence/anvil-p5/spike.sh`: 44 verified functions replace the C in the lab kernel; Rust, C and stored answers agree on 174,699 cases
+  in 3 of 3 boots. A damaged `int_pow` is caught in 3 of 3. No model calls, no change to `anvil/*.py`, the live run was not touched.
+- Finding: only 5,223 of 24,632 verified functions can be swapped one for one (15,952 are header helpers, 3,290 are folded into callers, 167 host
+  programs). About 48 % of the kernel's own functions by count, 18 % by code size.
+- Plan: "HANDOFF Anvil Phase 5 Into the Kernel.md" in `~/Documents/to-do tasks/normal priority/`, registered in the ledger. Next: claim it, step 1.
+
 ## 2026-12-25 · Anvil 0.5.1: the set-aside pile and kernel state (T3, T4), live run started
 
 Owner: "process the rest". 11,644 set aside + 9,094 not queued before (T3, T4, header functions) = 20,738 functions.

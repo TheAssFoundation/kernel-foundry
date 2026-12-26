@@ -1,0 +1,167 @@
+Linux version 7.3.8 (anvil@anvil) (clang version 23.1.7, LLD 23.1.7) #1 PREEMPT Sat Dec 26 01:17:57 EST 2026
+Command line: console=ttyS0,115200 reboot=t panic=-1
+BIOS-provided physical RAM map:
+BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff]  System RAM
+BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff]  device reserved
+BIOS-e820: [gap 0x00000000000a0000-0x00000000000effff]
+BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff]  device reserved
+BIOS-e820: [mem 0x0000000000100000-0x000000000bfdffff]  System RAM
+BIOS-e820: [mem 0x000000000bfe0000-0x000000000bffffff]  device reserved
+BIOS-e820: [gap 0x000000000c000000-0x00000000feffbfff]
+BIOS-e820: [mem 0x00000000feffc000-0x00000000feffffff]  device reserved
+BIOS-e820: [gap 0x00000000ff000000-0x00000000fffbffff]
+BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff]  device reserved
+BIOS-e820: [gap 0x0000000100000000-0x000000fcffffffff]
+BIOS-e820: [mem 0x000000fd00000000-0x000000ffffffffff]  device reserved
+NX (Execute Disable) protection: active
+APIC: Static calls initialized
+tsc: Fast TSC calibration using PIT
+tsc: Detected 4192.227 MHz processor
+last_pfn = 0xbfe0 max_arch_pfn = 0x400000000
+x86/PAT: PAT support disabled because CONFIG_X86_PAT is disabled in the kernel.
+x86/PAT: Configuration [0-7]: WB  WT  UC- UC  WB  WT  UC- UC  
+found SMP MP-table at [mem 0x000f66c0-0x000f66cf]
+Using GB pages for direct mapping
+Intel MultiProcessor Specification v1.4
+MPTABLE: OEM ID: BOCHSCPU
+MPTABLE: Product ID: 0.1         
+MPTABLE: APIC at: 0xFEE00000
+Intel MultiProcessor Specification v1.4
+MPTABLE: OEM ID: BOCHSCPU
+MPTABLE: Product ID: 0.1         
+MPTABLE: APIC at: 0xFEE00000
+Processor #0 (Bootup-CPU)
+IOAPIC[0]: apic_id 0, version 17, address 0xfec00000, GSI 0-23
+Processors: 1
+TSC deadline timer available
+CPU topo: Max. logical packages:   1
+CPU topo: Max. logical nodes:      1
+CPU topo: Num. nodes per package:  1
+CPU topo: Max. logical dies:       1
+CPU topo: Max. dies per package:   1
+CPU topo: Max. threads per core:   1
+CPU topo: Num. cores per package:     1
+CPU topo: Num. threads per package:   1
+CPU topo: Allowing 1 present CPUs plus 0 hotplug CPUs
+[gap 0x0c000000-0xfeffbfff] available for PCI devices
+clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645519600211568 ns
+Zone ranges:
+  DMA32    [mem 0x0000000000001000-0x000000000bfdffff]
+  Normal   empty
+Movable zone start for each node
+Early memory node ranges
+  node   0: [mem 0x0000000000001000-0x000000000009efff]
+  node   0: [mem 0x0000000000100000-0x000000000bfdffff]
+Initmem setup node 0 [mem 0x0000000000001000-0x000000000bfdffff]
+On node 0, zone DMA32: 1 pages in unavailable ranges
+On node 0, zone DMA32: 97 pages in unavailable ranges
+On node 0, zone DMA32: 16416 pages in unavailable ranges
+Kernel command line: console=ttyS0,115200 reboot=t panic=-1
+random: crng init done
+printk: log buffer data + meta data: 131072 + 458752 = 589824 bytes
+Dentry cache hash table entries: 32768 (order: 6, 262144 bytes, linear)
+Inode-cache hash table entries: 16384 (order: 5, 131072 bytes, linear)
+Built 1 zonelists, mobility grouping on.  Total pages: 49022
+mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=1, Nodes=1
+NR_IRQS: 4352, nr_irqs: 48, preallocated irqs: 16
+clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+Console: colour *CGA 80x25
+printk: console [ttyS0] enabled
+APIC: Switch to symmetric I/O mode setup
+clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x3c6db1c8374, max_idle_ns: 440795206586 ns
+Calibrating delay loop (skipped), value calculated using timer frequency.. 8384.45 BogoMIPS (lpj=16768908)
+Last level iTLB entries: 4KB 512, 2MB 255, 4MB 127
+Last level dTLB entries: 4KB 512, 2MB 255, 4MB 127, 1GB 0
+CPU: AMD Ryzen 7 7800X3D 8-Core Processor (family: 0x19, model: 0x61, stepping: 0x2)
+mitigations: Enabled attack vectors: SMT mitigations: off
+Speculative Store Bypass: Vulnerable
+Spectre V2 : Vulnerable
+Speculative Return Stack Overflow: Vulnerable
+Spectre V1 : Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers
+x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
+x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
+x86/fpu: Supporting XSAVE feature 0x004: 'AVX registers'
+x86/fpu: Supporting XSAVE feature 0x020: 'AVX-512 opmask'
+x86/fpu: Supporting XSAVE feature 0x040: 'AVX-512 Hi256'
+x86/fpu: Supporting XSAVE feature 0x080: 'AVX-512 ZMM_Hi256'
+x86/fpu: Supporting XSAVE feature 0x800: 'Control-flow User registers'
+x86/fpu: Supporting XSAVE feature 0x1000: 'Control-flow Kernel registers (KVM only)'
+x86/fpu: xstate_offset[2]:  576, xstate_sizes[2]:  256
+x86/fpu: xstate_offset[5]:  832, xstate_sizes[5]:   64
+x86/fpu: xstate_offset[6]:  896, xstate_sizes[6]:  512
+x86/fpu: xstate_offset[7]: 1408, xstate_sizes[7]: 1024
+x86/fpu: xstate_offset[11]: 2432, xstate_sizes[11]:   16
+x86/fpu: xstate_offset[12]: 2448, xstate_sizes[12]:   24
+x86/fpu: Enabled xstate features 0x18e7, context size is 2472 bytes, using 'compacted' format.
+pid_max: default: 32768 minimum: 301
+Mount-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
+Mountpoint-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
+VFS: Finished mounting rootfs on nullfs
+Performance Events: Fam17h+ core perfctr, AMD PMU driver.
+... version:                   2
+... bit width:                 48
+... generic counters:          6
+... generic bitmap:            000000000000003f
+... fixed-purpose counters:    0
+... fixed-purpose bitmap:      0000000000000000
+... value mask:                0000ffffffffffff
+... max period:                00007fffffffffff
+... global_ctrl mask:          000000000000003f
+signal: max sigframe size: 2960
+Memory: 174232K/196088K available (1948K kernel code, 741K rwdata, 10304K rodata, 588K init, 220K bss, 21108K reserved, 0K cma-reserved)
+clocksource: Switched to clocksource tsc-early
+platform rtc_cmos: registered fallback platform RTC device
+workingset: timestamp_bits=62 (anon: 57) max_order=16 bucket_order=0 (anon: 0)
+Serial: 8250/16550 driver, 4 ports, IRQ sharing disabled
+serial8250: ttyS0 I/O:0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+serio: i8042 KBD port at 0x60,0x64 irq 1
+serio: i8042 AUX port at 0x60,0x64 irq 12
+sched_clock: Marking stable (3942746, 72395794)->(122909831, -46571291)
+input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input0
+FOUNDRY: jiffies64_to_msecs 4438/4438 same
+FOUNDRY: jiffies64_to_nsecs 4439/4439 same
+FOUNDRY: clock_t_to_jiffies 4439/4439 same
+FOUNDRY: jiffies_to_clock_t 4450/4450 same
+FOUNDRY: jiffies_64_to_clock_t 4433/4433 same
+FOUNDRY: mktime64 4500/4500 same
+FOUNDRY: __msecs_to_jiffies 4360/4360 same
+FOUNDRY: int_sqrt 4449/4449 same
+FOUNDRY: nsecs_to_jiffies64 4440/4440 same
+FOUNDRY: nsec_to_clock_t 4440/4440 same
+FOUNDRY: calc_load_n 4500/4500 same
+FOUNDRY: int_pow 4324/4324 same
+FOUNDRY: to_ratio 4371/4371 same
+FOUNDRY: __usecs_to_jiffies 4371/4371 same
+FOUNDRY: ktime_add_safe 4438/4438 same
+FOUNDRY: ZSTD_estimateDDictSize 4302/4302 same
+FOUNDRY: ZSTD_decodingBufferSize_min 4361/4361 same
+FOUNDRY: inat_get_group_attribute 4398/4398 same
+FOUNDRY: _bin2bcd 4356/4356 same
+FOUNDRY: _bcd2bin 256/256 same
+FOUNDRY: encode_dr7 1354/1354 same
+FOUNDRY: x86_family 4366/4366 same
+FOUNDRY: apic_flat_calc_apicid 1773/1773 same
+FOUNDRY: round_pipe_size 4371/4371 same
+FOUNDRY: hex_to_bin 256/256 same
+FOUNDRY: x86_stepping 4350/4350 same
+FOUNDRY: common_branch_type 4342/4342 same
+FOUNDRY: num_digits 4339/4339 same
+FOUNDRY: __kfifo_max_r 2154/2154 same
+input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input2
+FOUNDRY: xfeature_size 4343/4343 same
+FOUNDRY: inat_get_xop_attribute 4380/4380 same
+FOUNDRY: fs_ftype_to_dtype 4366/4366 same
+FOUNDRY: fs_umode_to_ftype 3954/3954 same
+FOUNDRY: tty_get_char_size 4356/4356 same
+FOUNDRY: perf_reg_validate 4451/4451 same
+FOUNDRY: memblock_addrs_overlap 2200/2200 same
+FOUNDRY: uart_iotype_mmio 4356/4356 same
+FOUNDRY: device_link_flag_is_sync_state_only 4360/4360 same
+FOUNDRY: fault_in_kernel_space 4443/4443 same
+FOUNDRY: uart_iotype_io 4355/4355 same
+FOUNDRY: FSE_isError 4438/4438 same
+FOUNDRY: HUF_isError 4443/4443 same
+FOUNDRY: ZSTD_isError 4442/4442 same
+FOUNDRY: ZSTD_getErrorCode 4442/4442 same
+FOUNDRY: functions=44 cases=174699 differences=0 PASS
