@@ -2,6 +2,13 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-27 06:40 · 0.5.5 run going; the link fix seen working
+
+- RUNNING: `anvil-run-1705980.scope` (AssCode background job; Anvil 0.5.5, four rungs, prompt version 7). After a restart of the machine: `anvil/bin/anvil run --until-idle --workers 12`.
+- Seen: `ZSTD_createDDict_byReference` verified, `__x64_sys_stat` and `__x64_sys_newlstat` weak, minutes after the fix (`evidence/anvil-ladder/link-fix-live.txt`).
+- The research rung in the 0.5.4 run: the stat family failed there too (same engine fault); `__x64_sys_execve` used 1 search over 27 turns and is still open. Nothing has been rescued by research yet.
+- Owed when the queue has drained: counts before and after for set-aside and exhausted, AW-3 result, AW-4 look, what each rung rescued, evidence page; then A4-5 (take host tools out) and A-REP2 (merge duplicates) with the run stopped; then A-IN1 (inputs and more differential tests).
+
 ## 2026-12-27 06:20 · Link refusals no model could fix (A-LNK1), Anvil 0.5.5
 
 - Cause: a call to a kernel function the compiler folded into the original (not in the oracle's `live`), accepted because its unit is linked; the feedback then named that copy's needs. The prompt offered such functions itself (79 of 617 waiting).
