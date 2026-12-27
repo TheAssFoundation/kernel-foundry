@@ -63,6 +63,7 @@ To look up a **function**, a **pointer argument** or **what did not match**, do 
 |---|---|
 | `anvil-ladder/` | 27 December: the ladder, the research rung (`web-rung-live-check.txt`), the link fix seen live (`link-fix-live.txt`), counts before and after each switch (`counts-*.txt`), `config-ladder.json` |
 | `anvil-weak/` | 26 December: why results are weak. `kit/` the kit written outside the lab; `breakdown-*`, `look-*` measurements; `aw2-*` 200 weak judged again; `aw3-*`, `aw3_compare.py` the re-judging after the fixes; `after-*.sh` the chains that ran it |
+| `anvil-phase6/` | Phase 6: counts before and after taking the host programs out, what moved (`hostout-moved.json`) |
 | `anvil-p5/` | Phase 5 trial: 44 functions in a booted kernel (`spike.sh`, `spike.py`, `candidates.py`, `spike/`), checks of the plan, `fixes/` |
 | `anvil-phase3/`, `anvil-t3/`, `anvil-t2/` | Review pages and measurements of phases 3 and earlier (records, worlds, the Fable trial of 24 December) |
 | `anvil/` | Review page for Anvil 0.1 |

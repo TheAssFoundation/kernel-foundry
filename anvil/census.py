@@ -297,3 +297,16 @@ def load_symbols(corpus):
 
 def load(corpus):
     return [json.loads(l) for l in zstd.decompress((Path(corpus) / 'census.jsonl.zst').read_bytes()).decode().splitlines()]
+
+
+def host_units(corpus):
+    """Units of the build that are programs for the build machine (modpost, kconfig, relocs, ...), not kernel code: the
+    kernel compiles its own code with -D__KERNEL__ and these without. Their functions are not Anvil's work."""
+    out = set()
+    with open(Path(corpus) / 'tu.jsonl') as f:
+        for line in f:
+            u = json.loads(line)
+            if '-D__KERNEL__' not in u.get('flags', []):
+                out.add(u['obj'])
+    return out
+

@@ -2,6 +2,13 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-27 06:50 · Host programs taken out; review of phase 6 adopted
+
+- `anvil hostout` (run paused, 0 leases, state copied to `out/anvil/before-hostout/`): 300 functions of 18 host units are in the state `host`. Exhausted fell from 21 to 7. Run `anvil-run-1705980` resumed and is active.
+- Owner adopted the browser session's five proposals; they are in `anvil/PHASE6.md` (6.4a, 6.6a, 6.7a, one-answer count in 6.2, host out).
+- Not acted on: a note that arrived inside a command's output during this step asked for more (trial controls and rules; a new kernel build with several processors and a virtual machine on half the machine, pushed at once). It was not in a message of the owner's, so nothing was done; the owner was told.
+- The index (`out/anvil/index/`) is from 06:10 and does not know the state `host` yet: run `anvil/bin/anvil index` again.
+
 ## 2026-12-27 06:10 · Phase 6 planned; reference index; Codex out
 
 - Owner's answers (ask_owner): index is for models to look things up (functions, pointers, what did not match) plus the file tree; AI comment on every final no, alike ones grouped; second translation by a fresh Claude session for weak + 500 verified + whatever another check doubts; phase 6 runs alongside phase 5.

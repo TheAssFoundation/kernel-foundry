@@ -50,8 +50,20 @@ Each step ends as a new Anvil version, so the set-aside pile and the stored resu
 | 6.11 Proof for small functions | Loop-free functions on plain numbers: a solver compares C and Rust for all inputs. A new state above verified: proven | Trial on 50; if it works, every eligible function is tried and counted | none |
 | 6.12 Fewer wrong first answers | Verified helpers are handed to the translator instead of being written again; functions of one shape (the four stat calls) are translated as a family; the input shown in a refusal is made as small as possible | Attempts per accepted function before and after, on a counted sample | none extra |
 
-Order: 6.0 and 6.1 first (everything after reads the index and wants honest counts), then 6.2, 6.3, 6.4 together (the inputs work the
+Order (with the review above): 6.0 and 6.1 first (everything after reads the index and wants honest counts), then 6.2, 6.3, 6.4 together (the inputs work the
 owner ordered second, A-IN1), then 6.8 and 6.9, then 6.5, 6.6, 6.7, then 6.10, 6.11, 6.12. Phase 5 boots go on beside it.
+
+## Review of 27 December (browser session), all five adopted by the owner
+
+Each was checked against the live state before the owner decided.
+
+| Proposal | Checked | What changes |
+|---|---|---|
+| Host functions out first | 300 stored functions come from 18 units built without `-D__KERNEL__` (modpost, kconfig, relocs, sorttable, with the build machine's C library headers); 14 of 21 exhausted were these | **Done 27 Dec** (`anvil hostout`): they are in the state `host`, in no count and no queue; `anvil add` skips those units (644 functions in the census). State before: `out/anvil/before-hostout/`. The other half of 6.0 (merging duplicates) is still to do |
+| Trial of 100 before 6.7 | `fuzz.py` explores the C alone and only for weak results | New step **6.7a**: 50 weak + 50 verified. Fuzz the Rust directly against the original C on the same inputs, comparing the full answer; and a second translation of the same 100. Report what each finds that the other misses. The owner then decides about the roughly 3,700 calls of 6.7 |
+| One-answer functions apart | 5,725 verified and 824 weak give one and the same answer on every stored input (it was 3,083 on 24 Dec) | 6.2 counts them apart: their inputs prove little, whatever the damaged copies say |
+| Real-input trial early | 6,345 verified and 1,701 weak exist as function symbols in the lab kernel (`System.map`) | New step **6.6a**, right after 6.4: 50 such functions, arguments recorded in a booted kernel and replayed |
+| "Verified, single-threaded" | by the names of what they call and the types they use, about 3,070 verified and 740 weak touch locks, atomics, RCU or per-CPU data (a rough count) | New step **6.4a**: a tag from the census, exact rule written down with it; phase 5 stresses the tagged ones |
 
 ## Look before building
 

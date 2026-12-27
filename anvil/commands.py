@@ -62,7 +62,10 @@ def cmd_add(a):
     pat = re.compile(a.match) if a.match else None
     tiers = set(a.tier.split(',')) if a.tier else None
     added = skipped = 0
+    host = census.host_units(corpus_dir(cfg['corpus']))
     for f in fns:
+        if f['tu'] in host:           # a program of the build machine, not kernel code (owner, 27 December 2026)
+            continue
         if tiers and f['tier'] not in tiers:
             continue
         if not a.headers and not f['own']:
@@ -180,6 +183,29 @@ def cmd_resume(a):
 def cmd_report(a):
     from .report import summary
     print(json.dumps(summary(_store()), indent=1))
+
+
+def host_out(store, fns, host):
+    """Take functions of host programs out of the queue and of every count: they go to the state `host`, which no stage
+    works on and no report adds up. Nothing is deleted; `was` keeps the state they had. Returns how many moved, by old state."""
+    moved = {}
+    for it in store.select(limit=10 ** 9):
+        f = fns.get(it['key'])
+        if it['state'] != 'host' and f and f['tu'] in host:
+            store.move(it['key'], 'host', data=dict(it['data'], was=it['state'], was_reason=it['reason']),
+                       reason='program of the build machine, not kernel code (' + f['tu'] + ' is built without -D__KERNEL__)', event='taken out: host program')
+            moved[it['state']] = moved.get(it['state'], 0) + 1
+    return moved
+
+
+def cmd_hostout(a):
+    from . import census
+    from .cli import corpus_dir
+    from .pipeline import load_config
+    if not (_out() / STATE / 'pause').exists():
+        sys.exit('pause first (`anvil pause`) and wait until nothing is being worked on: this changes states under a running engine otherwise')
+    corpus = corpus_dir(load_config(_out())['corpus'])
+    print(json.dumps(host_out(_store(), {f['key']: f for f in census.load(corpus)}, census.host_units(corpus)), indent=1))
 
 
 def cmd_index(a):
@@ -357,7 +383,7 @@ def _snapshot(store):
     done = c.get('verified', 0)
     L.append(f"verified {done}   weak {c.get('weak', 0)}   set aside {c.get('unsupported', 0) + c.get('exhausted', 0) + c.get('parked', 0)}")
     for k, v in sorted(c.items()):
-        if k not in ('verified', 'weak', 'unsupported'):
+        if k not in ('verified', 'weak', 'unsupported', 'host'):
             L.append(f"  {k:<22} {v}")
     br = live.get('breakers', {}) if fresh else {}
     if br:
@@ -435,7 +461,7 @@ def cmd_dash(a):
         try: cfg = json.loads((_out() / 'config.json').read_text())
         except (OSError, ValueError): pass
         aside = sum(v for k, v in c.items() if k in ('unsupported', 'exhausted', 'parked'))
-        waiting = sum(v for k, v in c.items() if k not in ('verified', 'weak', 'unsupported', 'exhausted', 'parked'))
+        waiting = sum(v for k, v in c.items() if k not in ('verified', 'weak', 'unsupported', 'exhausted', 'parked', 'host'))
         out.update(engine='running' if fresh else 'not running', paused=paused, counts=dict(sorted(c.items())),
                    verified=c.get('verified', 0), weak=c.get('weak', 0), queued=waiting, set_aside=aside,
                    max_calls=_find(cfg, 'max_calls', None),
@@ -468,6 +494,7 @@ def register(sub):
     add('pause', cmd_pause, 'stop starting new work')
     add('resume', cmd_resume, 'continue')
     add('report', cmd_report, 'totals and quality numbers')
+    add('hostout', cmd_hostout, 'take functions of host programs (modpost, kconfig, relocs) out of the queue and the counts')
     add('index', cmd_index, 'write the reference index: every function, pointer argument and mismatch as plain files', (('--dest',), {}))
     add('export', cmd_export, 'write verified translations as files', (('--dest',), {}), (('--weak',), dict(action='store_true')))
     add('gc', cmd_gc, 'delete unreferenced stored blobs', (('--dry-run',), dict(action='store_true')))

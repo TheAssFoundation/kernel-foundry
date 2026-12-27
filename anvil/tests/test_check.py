@@ -205,6 +205,27 @@ class Outdated(unittest.TestCase):
         self.assertEqual(translate.callable_now(old), o['callable'], 'an oracle that does not say what stayed alive is read as before')
         self.assertEqual(translate.folded(old, ['vfs_fstatat'], symbols), [])
 
+    def test_host_programs_are_taken_out_and_nothing_is_lost(self):
+        """Owner, 27 December 2026: functions of build tools are not kernel code: out of the queue and of every count."""
+        import json, tempfile
+        from pathlib import Path
+        from anvil import census, commands
+        from anvil.store import Store
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / 'tu.jsonl').write_text(json.dumps(dict(obj='lib/a.o', flags=['-O2', '-D__KERNEL__'])) + '\n' + json.dumps(dict(obj='scripts/mod/modpost.o', flags=['-O2'])) + '\n')
+            host = census.host_units(tmp)
+            self.assertEqual(host, {'scripts/mod/modpost.o'})
+            store = Store(Path(tmp) / 'state')
+            fns = {'lib/a.c::f': dict(tu='lib/a.o'), 'scripts/mod/modpost.c::g': dict(tu='scripts/mod/modpost.o'), '/usr/include/stdlib.h::atol': dict(tu='scripts/mod/modpost.o')}
+            for k in fns:
+                store.add(k, 'new')
+            store.move('scripts/mod/modpost.c::g', 'verified', data=dict(result=dict(rust='abc')))
+            self.assertEqual(commands.host_out(store, fns, host), {'verified': 1, 'new': 1})
+            self.assertEqual(store.counts(), {'new': 1, 'host': 2})
+            g = store.item('scripts/mod/modpost.c::g')
+            self.assertEqual((g['data']['was'], g['data']['result']), ('verified', dict(rust='abc')), 'the translation and what it was stay')
+            self.assertEqual(commands.host_out(store, fns, host), {}, 'a second time changes nothing')
+
     def test_the_index_joins_what_is_known_about_a_function(self):
         """27 December 2026, for models to look things up: functions, pointers, what did not match."""
         import json, tempfile
