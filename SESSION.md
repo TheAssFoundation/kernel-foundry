@@ -2,6 +2,12 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-27 05:40 · Owner's decisions; 0.5.4 run started
+
+- Decisions (ask_owner, 27 Dec): weak pile = better inputs plus more differential testing methods, no model (AW-6); host-tool functions under `scripts/` and `tools/` are taken out of queue and counts (A4-5); duplicate header functions are merged (A-REP2); switch to 0.5.4 now; order of work: link failures (A-LNK1), then inputs and differential tests (A-IN1), then phase 5.
+- RUNNING: `anvil-run-1158033.scope` (AssCode background job, `anvil run --until-idle --workers 12`), Anvil 0.5.4, four rungs. The follow-on chain was stopped: AW-3 result (`aw3_compare.py --list`) and AW-4 (`weak_look.py --sample 300 --states verified --rejected`) are to be run by hand when the queue has drained.
+- A4-5 and A-REP2 change the store: do them with the run stopped.
+
 ## 2026-12-27 05:20 · README and DESIGN describe 0.5.4 (DOC-2)
 
 - README.md rewritten at the top (Anvil 0.5.4, counts of 27 Dec 05:11, ladder, standing rules, commands, limits); the old Foundry CLI and Lab text is kept below under "Earlier work". DESIGN.md section 9a. REPRODUCE.md and `kit/expected.json` are still the 0.5.1 numbers: bring them up when the queue has drained and the counts are final.
