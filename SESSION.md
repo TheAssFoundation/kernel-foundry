@@ -2,26 +2,26 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
-## 2026-12-27 06:40 · 0.5.5 run going; the link fix seen working
+## 2026-12-27 05:45 · 0.5.5 run going; the link fix seen working
 
 - RUNNING: `anvil-run-1705980.scope` (AssCode background job; Anvil 0.5.5, four rungs, prompt version 7). After a restart of the machine: `anvil/bin/anvil run --until-idle --workers 12`.
 - Seen: `ZSTD_createDDict_byReference` verified, `__x64_sys_stat` and `__x64_sys_newlstat` weak, minutes after the fix (`evidence/anvil-ladder/link-fix-live.txt`).
 - The research rung in the 0.5.4 run: the stat family failed there too (same engine fault); `__x64_sys_execve` used 1 search over 27 turns and is still open. Nothing has been rescued by research yet.
 - Owed when the queue has drained: counts before and after for set-aside and exhausted, AW-3 result, AW-4 look, what each rung rescued, evidence page; then A4-5 (take host tools out) and A-REP2 (merge duplicates) with the run stopped; then A-IN1 (inputs and more differential tests).
 
-## 2026-12-27 06:20 · Link refusals no model could fix (A-LNK1), Anvil 0.5.5
+## 2026-12-27 05:35 · Link refusals no model could fix (A-LNK1), Anvil 0.5.5
 
 - Cause: a call to a kernel function the compiler folded into the original (not in the oracle's `live`), accepted because its unit is linked; the feedback then named that copy's needs. The prompt offered such functions itself (79 of 617 waiting).
 - Fix: `translate.callable_now`, `translate.folded`, new refusal text in `check.build_candidate`; prompt version 7 (so exhausted functions get a new round from the first rung), Anvil 0.5.5 (set-aside tried again). All suites pass.
 - The 0.5.4 run is replaced by a 0.5.5 run after this entry; see the next one or `anvil status`.
 
-## 2026-12-27 05:40 · Owner's decisions; 0.5.4 run started
+## 2026-12-27 05:20 · Owner's decisions; 0.5.4 run started
 
 - Decisions (ask_owner, 27 Dec): weak pile = better inputs plus more differential testing methods, no model (AW-6); host-tool functions under `scripts/` and `tools/` are taken out of queue and counts (A4-5); duplicate header functions are merged (A-REP2); switch to 0.5.4 now; order of work: link failures (A-LNK1), then inputs and differential tests (A-IN1), then phase 5.
 - RUNNING: `anvil-run-1158033.scope` (AssCode background job, `anvil run --until-idle --workers 12`), Anvil 0.5.4, four rungs. The follow-on chain was stopped: AW-3 result (`aw3_compare.py --list`) and AW-4 (`weak_look.py --sample 300 --states verified --rejected`) are to be run by hand when the queue has drained.
 - A4-5 and A-REP2 change the store: do them with the run stopped.
 
-## 2026-12-27 05:20 · README and DESIGN describe 0.5.4 (DOC-2)
+## 2026-12-27 05:12 · README and DESIGN describe 0.5.4 (DOC-2)
 
 - README.md rewritten at the top (Anvil 0.5.4, counts of 27 Dec 05:11, ladder, standing rules, commands, limits); the old Foundry CLI and Lab text is kept below under "Earlier work". DESIGN.md section 9a. REPRODUCE.md and `kit/expected.json` are still the 0.5.1 numbers: bring them up when the queue has drained and the counts are final.
 - Not pushed.
