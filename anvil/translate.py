@@ -404,4 +404,6 @@ class Codex:
         return out.read_text(errors='replace')
 
 
-PROVIDERS = dict(replay=Replay, ollama=Ollama, claude=Claude, codex=Codex)
+# Codex was a second translator until 27 December 2026 (owner: not used any more). The class above stays as the record of how it was
+# called; it is not a provider, so no route can name it.
+PROVIDERS = dict(replay=Replay, ollama=Ollama, claude=Claude)

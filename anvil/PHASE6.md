@@ -1,0 +1,65 @@
+# Anvil phase 6: proof
+
+Written 2026-12-27 for Anvil 0.5.5, Linux 7.3.8, x86-64, `lab` config, branch `research`. Ordered by the owner on 27 December 2026
+("everything you just listed, make it as new phase"). Runs **alongside** phase 5 (verified functions in a booted kernel,
+`~/Documents/to-do tasks/normal priority/HANDOFF Anvil Phase 5 Into the Kernel.md`); the owner chose that order.
+Read first: this file, `anvil/DESIGN.md` sections 3 and 9a, `BACKLOG.md`, `SESSION.md`. Check every number against the live state.
+
+## Goal
+
+Three verdicts must each mean what they say:
+
+- **verified**: wrong translations do not get this. Today two known-wrong functions have it (`choose_sched_idle_rq`, `kstrtol_from_user`).
+- **weak**: the tests really could not tell the translation from a damaged copy. Today it also holds results whose only surviving copies
+  are damage in code no valid input can reach.
+- **set aside**: nothing known could make the C run by itself. Today it means only "the engine's guesses failed".
+
+The original C stays the only judge. A model may propose (a translation, a precondition, a comment); only execution decides.
+
+## The owner's decisions (27 December 2026)
+
+| Question | Decision |
+|---|---|
+| Weak pile | Better inputs and more differential testing methods; not the ladder |
+| Second translator | A fresh Claude session. Codex is not used any more |
+| Who gets a second translation | All weak results, 500 verified ones, and every function another check raises doubt about |
+| AI comment on a refusal | Every final no; alike ones share one comment |
+| The reference index | For models to look things up: functions, pointers, what did not match. Plus the file tree |
+| Host-tool functions (`scripts/`, `tools/`) | Taken out of queue and counts |
+| Duplicate header functions | Merged into one record |
+| Order against phase 5 | Alongside |
+
+## Steps
+
+Each step ends as a new Anvil version, so the set-aside pile and the stored results are tried again by themselves (rules of 0.5.3).
+"No model" means processor time only.
+
+| Step | What | Done when | Model calls |
+|---|---|---|---|
+| 6.0 Clean counts | Take host-tool functions out (A4-5); merge functions stored under two paths (A-REP2). Run stopped while the store changes; state copied first | Reports count kernel functions once; nothing deleted from the store unseen; counts before and after recorded | none |
+| 6.1 Reference index | `anvil index`: one record per function (where its C is, signature, pointer roles of every argument, what it calls and who calls it, state, reason, who translated it, attempts, damaged copies caught) and one per mismatch (the input, the C's answer, the Rust's answer). `FILETREE.md` with Anvil first | A model or a person finds any function, pointer shape or mismatch with one search of one folder; the index is rebuilt by one command and says when it was made | none |
+| 6.2 Coverage | Measure which lines of the C and of the Rust the stored inputs run. Sort every surviving damaged copy: in code the inputs never ran / in code only refused inputs run / in code that ran. Mark results with nothing to damage as trivial | Every weak result has its class; the numbers of the 60-function sample of 26 Dec are reproduced; trivial results are counted apart | none |
+| 6.3 Copy hunt | For each surviving copy: fuzz the translation against the copy (Rust against Rust). An input that tells them apart goes to the C; if the C accepts it, it becomes a stored input | On the sample, copies newly caught are counted; a copy in code that ran and survives the hunt is recorded as "no difference found", with the time spent | none |
+| 6.4 Edge inputs always | The edge-case inputs and the offset check run for every result, not only weak ones (A5-4) | `choose_sched_idle_rq` and `kstrtol_from_user` are refused; every other result is judged again and what moved is listed | none |
+| 6.5 C against itself | The original built by two compilers at two optimisation levels. An input on which the C disagrees with itself is no evidence for or against a translation | Such inputs are flagged and left out; functions that have only such inputs are listed | none |
+| 6.6 Real inputs | Boot the lab kernel in the virtual machine of phase 5, record the arguments functions really get, replay them as inputs | Recorded inputs exist for a counted set of functions; set-aside functions whose C runs cleanly on them go to the ladder | none |
+| 6.7 Second translation | A fresh Claude session translates again without seeing the first answer. Both Rust versions run on millions of random inputs; disagreements go to the C | Disagreement rate for weak and for the 500 verified; every verified result shown wrong goes back; if the sample finds any, the owner decides about widening | about 3,700 now (weak + 500), plus the doubted ones |
+| 6.8 The exact issue | A model reads a refused function's own history (C, refusals, inputs that differed) and writes two or three sentences: what went wrong, what would be needed. Stored with the function, shown by `anvil show`, counted by kind | Every exhausted function has one; every distinct set-aside reason has one; weak results get theirs from step 6.2's class. The comment never changes a verdict | a few hundred |
+| 6.9 Set aside, tagged | Every set-aside reason names who could change it: the engine, better inputs, or nothing known. The best failed attempt (which inputs crashed, what the sanitizer said) is kept | The pile is three counted piles; "nothing known" is a claim per function with its evidence | none |
+| 6.10 Proposed preconditions | For "no inputs under which the C runs cleanly": a model proposes what must hold (this pointer is never null, this struct is filled in). Accepted only if the original C then runs cleanly under the sanitizers | Functions rescued are counted; a proposal the C does not confirm changes nothing | one per function tried (trial of 100 first) |
+| 6.11 Proof for small functions | Loop-free functions on plain numbers: a solver compares C and Rust for all inputs. A new state above verified: proven | Trial on 50; if it works, every eligible function is tried and counted | none |
+| 6.12 Fewer wrong first answers | Verified helpers are handed to the translator instead of being written again; functions of one shape (the four stat calls) are translated as a family; the input shown in a refusal is made as small as possible | Attempts per accepted function before and after, on a counted sample | none extra |
+
+Order: 6.0 and 6.1 first (everything after reads the index and wants honest counts), then 6.2, 6.3, 6.4 together (the inputs work the
+owner ordered second, A-IN1), then 6.8 and 6.9, then 6.5, 6.6, 6.7, then 6.10, 6.11, 6.12. Phase 5 boots go on beside it.
+
+## Not in this phase
+
+- Nothing installs a kernel. Promotion stays on HOLD.
+- Weak results do not go up the ladder (owner's decision).
+- No verdict is changed by a model's opinion, and no check is made weaker to move a number.
+
+## What is owed first, from before this phase
+
+When the 0.5.5 run has drained its queue: counts before and after for set aside and exhausted, what each rung rescued, the result
+of the re-judging (AW-3), the measurement of copies caught only by hanging (AW-4), one evidence page.

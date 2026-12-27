@@ -21,8 +21,11 @@ CAPABILITY = 'scalar+buffer+record+world/2'
 DEFAULT_CONFIG = dict(
     corpus='lab',
     workers=6,
-    routes=[dict(provider='claude', model='sonnet', attempts=4), dict(provider='codex', model='', attempts=3)],
-    providers=dict(claude=dict(concurrency=2), codex=dict(concurrency=2), ollama=dict(concurrency=1), replay=dict(concurrency=4)),
+    # The ladder (owner's rules of 26 and 27 December 2026): three refusals and the next rung is asked; the last one may do research.
+    # Codex is no longer a translator here (owner, 27 December 2026).
+    routes=[dict(provider='claude', model='sonnet', attempts=3), dict(provider='claude', model='opus', attempts=3),
+            dict(provider='claude', model='fable', attempts=3), dict(provider='claude', model='fable', attempts=3, research=True)],
+    providers=dict(claude=dict(concurrency=2), ollama=dict(concurrency=1), replay=dict(concurrency=4)),
     mutants=8,
     min_inputs=150,
 )
