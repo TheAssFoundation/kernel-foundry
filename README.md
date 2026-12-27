@@ -22,6 +22,8 @@ Counted from the live state on 27 December 2026, 05:11, **while a run was going*
 | exhausted | 7 | refused on every rung of the ladder |
 | parked | 1 | a fault of the engine, kept for a person |
 
+These are records, not distinct functions: a header function reached by two paths is stored twice (on 26 December 26,286 verified records were 25,643 functions), and about 700 records belong to build tools under `scripts/` and `tools/`, not to the kernel. Both are open in the backlog.
+
 Never add these up as "converted". Known faults and what is unproven are listed at the end and in [REPRODUCE.md](REPRODUCE.md).
 
 ## How one function travels
