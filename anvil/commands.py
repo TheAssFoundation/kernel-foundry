@@ -182,6 +182,15 @@ def cmd_report(a):
     print(json.dumps(summary(_store()), indent=1))
 
 
+def cmd_index(a):
+    """Write the reference index (index.py): every function, pointer argument and mismatch in plain files. Reads only."""
+    from . import index, census, VERSION
+    from .pipeline import load_config
+    from .cli import corpus_dir
+    fns = {f['key']: f for f in census.load(corpus_dir(load_config(_out())['corpus']))}
+    print(json.dumps(index.build(_store(), fns, Path(a.dest) if a.dest else _out() / 'index', VERSION), indent=1))
+
+
 def cmd_export(a):
     """Write every verified translation as a file, with the evidence beside it."""
     store = _store()
@@ -459,6 +468,7 @@ def register(sub):
     add('pause', cmd_pause, 'stop starting new work')
     add('resume', cmd_resume, 'continue')
     add('report', cmd_report, 'totals and quality numbers')
+    add('index', cmd_index, 'write the reference index: every function, pointer argument and mismatch as plain files', (('--dest',), {}))
     add('export', cmd_export, 'write verified translations as files', (('--dest',), {}), (('--weak',), dict(action='store_true')))
     add('gc', cmd_gc, 'delete unreferenced stored blobs', (('--dry-run',), dict(action='store_true')))
     add('recheck', cmd_recheck, 'check stored translations again without calling a model', (('--states',), dict(default='verified,weak')),

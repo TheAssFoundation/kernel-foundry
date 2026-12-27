@@ -205,6 +205,33 @@ class Outdated(unittest.TestCase):
         self.assertEqual(translate.callable_now(old), o['callable'], 'an oracle that does not say what stayed alive is read as before')
         self.assertEqual(translate.folded(old, ['vfs_fstatat'], symbols), [])
 
+    def test_the_index_joins_what_is_known_about_a_function(self):
+        """27 December 2026, for models to look things up: functions, pointers, what did not match."""
+        import json, tempfile
+        from pathlib import Path
+        from anvil import index
+        from anvil.store import Store
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / 'state')
+            o = store.put_json(dict(contract=dict(variant='strings', params=[dict(name='s', role='buf', elem=1, len='cstr', char=True, const=True)]),
+                                    stats=dict(tune_valid=10, held_valid=5), callable=['g', 'h'], live=['f', 'g'], units=['a.o']))
+            store.add('a.c::f', 'new'); store.move('a.c::f', 'exhausted', reason='last failure: link · attempts: link, link',
+                                                   data=dict(oracle=o, history=[dict(stage='link')], feedback='the translation calls `h`.'))
+            store.add('a.c::v', 'new'); store.move('a.c::v', 'unsupported', reason='needs zero_page_pfn (not declared in its unit)', data={})
+            ptr = dict(c='const char *', kind='ptr', name='s', to='char', const=True)
+            fn = lambda n, calls: dict(key='a.c::' + n, file='a.c', line=1, name=n, ret=dict(c='int'), params=[ptr], tier='T1', calls=calls, tu='a.o')
+            fns = {'a.c::f': fn('f', ['g']), 'a.c::g': fn('g', []), 'a.c::v': fn('v', ['f'])}
+            got = index.build(store, fns, Path(tmp) / 'index', '0', now=0)
+            rows = lambda name: [json.loads(l) for l in (Path(tmp) / 'index' / name).read_text().splitlines()]
+            f = next(r for r in rows('functions.jsonl') if r['key'] == 'a.c::f')
+            self.assertEqual((f['state'], f['signature'], f['may_call'], f['refusals']), ('exhausted', 'int f(const char * s)', ['g'], ['link']))
+            self.assertEqual(next(r for r in rows('functions.jsonl') if r['key'] == 'a.c::g')['state'], 'not queued')
+            self.assertEqual(next(r for r in rows('pointers.jsonl') if r['key'] == 'a.c::f')['test_shape'], 'buffer, element 1 byte(s), length rule cstr, text, read only')
+            self.assertEqual({r['key']: r['checker_said'] for r in rows('unmatched.jsonl')}, {'a.c::f': 'the translation calls `h`.', 'a.c::v': ''})
+            self.assertEqual(next(r for r in rows('calls.jsonl') if r['name'] == 'f')['called_by'], ['v'])
+            self.assertIn('exhausted\t1\tlast failure: link\t', (Path(tmp) / 'index' / 'reasons.tsv').read_text())
+            self.assertEqual((got['functions'], got['pointers'], got['unmatched']), (3, 3, 2))
+
     def test_an_answer_cut_by_the_old_driver_is_made_anew(self):
         from anvil import commands, driver
         import inspect

@@ -69,6 +69,11 @@ anvil/bin/anvil report                      # totals and quality numbers
 anvil/bin/anvil recheck --states verified,weak --rebuild --outdated-only   # judge stored results again, no model
 ```
 
+To look something up (a function, what a pointer argument points to, what did not match and why), build the reference index and read its
+README: `anvil/bin/anvil index`, then `out/anvil/index/README.md`. It is made for models as much as for people.
+
+What comes next is in [anvil/PHASE6.md](anvil/PHASE6.md) (phase 6, proof: making verified, weak and set aside each mean what they say).
+
 First use on a machine (kernel build, census, source pack) and the test suites: [anvil/DESIGN.md](anvil/DESIGN.md), section 10.
 The ladder is `routes` in `out/anvil/config.json`; a copy of the one in use is `evidence/anvil-ladder/config-ladder.json`.
 Only the signed-in plans of the command line clients are used; no API keys are passed on.

@@ -53,6 +53,16 @@ Each step ends as a new Anvil version, so the set-aside pile and the stored resu
 Order: 6.0 and 6.1 first (everything after reads the index and wants honest counts), then 6.2, 6.3, 6.4 together (the inputs work the
 owner ordered second, A-IN1), then 6.8 and 6.9, then 6.5, 6.6, 6.7, then 6.10, 6.11, 6.12. Phase 5 boots go on beside it.
 
+## Look before building
+
+The checker already records per result how many damaged copies were the same program (`equivalent`), how many inputs a fuzzer
+added (`fuzzed`) and how many extra inputs ran (`extra`); `anvil/fuzz.py` fuzzes the original C and the link has a coverage
+variant (`cov`). Steps 6.2 to 6.4 start from those, they do not start again.
+
+Found while making the index (27 December): functions from the build machine's own C library headers (`/usr/include/...`,
+for example `feof_unlocked`, `atol`) are in the store and are being sent up the ladder. They belong to step 6.0 and cost
+model calls until it is done.
+
 ## Not in this phase
 
 - Nothing installs a kernel. Promotion stays on HOLD.

@@ -1,5 +1,78 @@
 # Kernel Foundry file tree
 
+Anvil first (the method in use, 27 December 2026); everything from before is kept below as it was written.
+To look up a **function**, a **pointer argument** or **what did not match**, do not search here: run `anvil/bin/anvil index` and read
+`out/anvil/index/README.md` (see "Made by running Anvil").
+
+## Start here
+
+| Path | What it is |
+|---|---|
+| `README.md` | What Anvil is, where it stands, how one function travels, how to run it, what is not proven |
+| `BACKLOG.md` | Every open request with what done means and the evidence so far |
+| `SESSION.md` | Dated log; the top entry is the exact point to resume from |
+| `anvil/DESIGN.md` | Why and how, measured results, the standing rules (section 9a), first use on a machine (section 10) |
+| `anvil/PHASE6.md` | Phase 6, proof: steps 6.0 to 6.12, the owner's decisions of 27 December |
+| `REPRODUCE.md`, `kit/` | Work order for another machine or agent to check, repeat and boot the results (numbers of 0.5.1); `kit/kit.py` checks and queues, `kit/expected.json` values measured here, `kit/sample-*.txt` fixed samples |
+| `Kernel-Foundry-Conversion-Plan.md` | Long-range plan, phases 5 to 8 |
+| `~/Documents/to-do tasks/normal priority/HANDOFF Anvil Phase 5 Into the Kernel.md` | Phase 5 work order (outside the repository) |
+
+## Anvil: the engine (`anvil/`)
+
+| Path | What it does |
+|---|---|
+| `bin/anvil` | Runs any Anvil command in a capped systemd scope with RAM scratch. Always start Anvil through this |
+| `bin/corpus` | Builds one kernel configuration with LLVM in RAM; keeps each preprocessed unit and its command |
+| `__init__.py`, `__main__.py`, `cli.py` | Version, entry point, `census` and `srcpack` commands, where a corpus lives |
+| `commands.py` | Every other command: add, run, status, watch, dash, show, index, report, export, recheck, retry, prio, pause, resume, faults, gc |
+| `engine.py` | Supervisor: fault classes, breakers, backoff, parking, leases; set-aside functions come back when the capability name changes |
+| `store.py` | SQLite items, events, fault ledger, content-addressed blobs (`out/anvil/state/`) |
+| `pipeline.py` | The life of one function: free step, the ladder of routes, checker; default config; "a new version tries the set-aside again" |
+| `translate.py` | The prompt, reading a reply, the translators (Claude with tools off; the research rung with web search and fetch; Ollama; recorded answers), what a translation may call |
+| `context.py` | Everything a translator needs to read one function: original text, preprocessed text, declarations |
+| `corpus_collect.py`, `census.py` | Capture a finished kernel build; describe every function as one unit (signature, calls, tier) |
+| `contract.py`, `layout.py` | How to call a function legally (which pointer is a string, which length governs which buffer); record layouts from the compiler |
+| `vectors.py`, `fuzz.py` | Visible and hidden inputs; libFuzzer on the original C for functions still weak |
+| `driver.py`, `worlddrv.py` | The C test driver shared by the C side and the Rust side; the driver for a world of kernel objects |
+| `world.py` | What a function reaches (variables, objects, calls) and the world built for it |
+| `oracle.py` | The free step: isolate the original C, validate inputs with sanitizers, record what the C answers |
+| `check.py` | Judge a Rust candidate: compile, ABI, link, behaviour, hidden inputs, damaged copies, extra inputs |
+| `pool.py`, `proc.py` | Helper processes for input making and checking; every external program with a time limit and its own process group |
+| `index.py` | The reference index for models and people (`anvil index`) |
+| `qualify.py` | Many verified functions in one kernel image, bisecting to the guilty one (simulated backend) |
+| `report.py` | Totals and quality numbers |
+| `results/lab-7.3.8/` | 95 verified Rust functions of 22 December, each with its evidence |
+| `tests/test_*.py` | engine (16), check (27), qualify (9), pool (1), world (10), pipeline (24, needs the lab corpus); `tests/replay/` recorded right and wrong translations; `tests/chaos_live.sh` kills the real pipeline repeatedly |
+
+## Made by running Anvil (`out/anvil/`, not in Git)
+
+| Path | What it is |
+|---|---|
+| `config.json` | The ladder in use (`routes`) and the allowance per run; `config-before-ladder.json` the one before 27 December |
+| `state/anvil.sqlite`, `state/cas/` | Every function's state, history and events; the stored blobs (C answers, Rust, contracts) |
+| `index/` | **The reference index**: `README.md` (start there), `functions.jsonl`, `pointers.jsonl`, `unmatched.jsonl`, `reasons.tsv`, `calls.jsonl`. Rebuilt by `anvil/bin/anvil index` |
+| `corpus/lab/` | The kernel build Anvil works on: preprocessed units, census, symbols, `meta.json` (kernel 7.3.8) |
+| `objcache/` | Compiled units for the test processes |
+| `run.log` | Output of the runs |
+| `weak-before/` | Copy of the state before the checker fixes of 26 December |
+| `verified/` | What `anvil export` writes |
+
+## Evidence (`evidence/`)
+
+| Path | What it shows |
+|---|---|
+| `anvil-ladder/` | 27 December: the ladder, the research rung (`web-rung-live-check.txt`), the link fix seen live (`link-fix-live.txt`), counts before and after each switch (`counts-*.txt`), `config-ladder.json` |
+| `anvil-weak/` | 26 December: why results are weak. `kit/` the kit written outside the lab; `breakdown-*`, `look-*` measurements; `aw2-*` 200 weak judged again; `aw3-*`, `aw3_compare.py` the re-judging after the fixes; `after-*.sh` the chains that ran it |
+| `anvil-p5/` | Phase 5 trial: 44 functions in a booted kernel (`spike.sh`, `spike.py`, `candidates.py`, `spike/`), checks of the plan, `fixes/` |
+| `anvil-phase3/`, `anvil-t3/`, `anvil-t2/` | Review pages and measurements of phases 3 and earlier (records, worlds, the Fable trial of 24 December) |
+| `anvil/` | Review page for Anvil 0.1 |
+| `anvil-panel/`, `forge/` | The dashboard panel and theme: screenshots and video |
+| `7.3.8/` | The first method's receipts (migration, boots, survey) |
+
+---
+
+# Earlier trees (kept as written)
+
 ## December 18 lab update
 
 The [lab source guide](foundry-lab/README.md) describes the controller, installer inputs and reproducible checks. Start with [the current handoff](SESSION.md).

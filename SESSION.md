@@ -2,6 +2,14 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-27 06:20 · Phase 6 planned; reference index; Codex out
+
+- Owner's answers (ask_owner): index is for models to look things up (functions, pointers, what did not match) plus the file tree; AI comment on every final no, alike ones grouped; second translation by a fresh Claude session for weak + 500 verified + whatever another check doubts; phase 6 runs alongside phase 5.
+- `anvil/PHASE6.md`: steps 6.0 to 6.12. Codex removed from the default routes and from the providers (class kept as a record).
+- `anvil index` -> `out/anvil/index/` (made 06:10 from the live state). FILETREE.md rewritten.
+- Found: `/usr/include/...` functions of the build machine's C library are in the store and climb the ladder (step 6.0, A4-5).
+- Next, in this order: when the run has drained, the owed reports (see the entry below); step 6.0 with the run stopped; then 6.2 to 6.4.
+
 ## 2026-12-27 05:45 · 0.5.5 run going; the link fix seen working
 
 - RUNNING: `anvil-run-1705980.scope` (AssCode background job; Anvil 0.5.5, four rungs, prompt version 7). After a restart of the machine: `anvil/bin/anvil run --until-idle --workers 12`.
