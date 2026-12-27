@@ -2,7 +2,7 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
-## 2026-12-27 06:50 · Host programs taken out; review of phase 6 adopted
+## 2026-12-27 07:15 · Host programs taken out; review of phase 6 adopted
 
 - `anvil hostout` (run paused, 0 leases, state copied to `out/anvil/before-hostout/`): 300 functions of 18 host units are in the state `host`. Exhausted fell from 21 to 7. Run `anvil-run-1705980` resumed and is active.
 - Owner adopted the browser session's five proposals; they are in `anvil/PHASE6.md` (6.4a, 6.6a, 6.7a, one-answer count in 6.2, host out).
