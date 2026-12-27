@@ -201,6 +201,17 @@ def build_candidate(oracle, units, rec, src, work, name='cand', seen=None, role=
     ok, undef, lerr = link(units, [lib2, *objs], [*linkflags(c), work / 'drv.c', entry, work / 'shim.c'], exe, work, 'plain')
     if not ok:
         if undef:
+            # Most often the translation itself never named these: it called a kernel function that the compiler folded
+            # into the original, and the linker then wanted what that function's separate copy needs. Name the call.
+            from .translate import folded, callable_now
+            gone = folded(oracle, undefined, units.symbols)
+            if gone:
+                may = callable_now(oracle)
+                return None, fail('link', 'the translation calls ' + ', '.join(f'`{g}`' for g in gone[:6]) + '. In this build the compiler folded '
+                                  + ('that function' if len(gone) == 1 else 'those functions') + ' into the original, so there is nothing to call: '
+                                  'write what it does inline, from the preprocessed source. '
+                                  + ('Kernel functions you may call: ' + ', '.join(f'`{m}`' for m in may) + '.' if may and not c.get('world')
+                                     else 'Call only what the task lists.')), {}
             return None, fail('link', 'the translation refers to undefined symbols: ' + ', '.join(u.removeprefix('kc_') for u in undef[:6])), {}
         raise Transient('candidate link failed: ' + lerr[-300:])
     return exe, None, dict(can_panic=panics)

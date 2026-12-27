@@ -190,6 +190,21 @@ class Outdated(unittest.TestCase):
         from anvil import contract as contracts
         return dict(contract=dict(dict(inputs=contracts.INPUTS), **contract), tune_expected=['0', line], held_expected=['~'])
 
+    def test_a_function_folded_into_the_original_is_not_offered_and_is_named(self):
+        """27 December 2026: `__x64_sys_stat` was refused at the link step 9 times by three models. They called
+        `vfs_fstatat`, which the compiler had folded into the original; the checker then named symbols they never wrote."""
+        from anvil import translate
+        o = dict(units=['fs/stat.o', 'lib/usercopy.o'], callable=['_copy_to_user', 'generic_fillattr', 'vfs_fstatat'],
+                 live=['__x64_sys_stat', '_copy_to_user', 'generic_fillattr', 'vfs_statx'],
+                 contract=dict(world=dict(globals=[dict(sym='overflowuid')], consts=[], stubs=[dict(name='getname_flags')], asm=[])))
+        symbols = {'vfs_fstatat': ['fs/stat.o'], '_copy_to_user': ['lib/usercopy.o'], 'overflowuid': ['kernel/sys.o'], 'getname_flags': ['fs/namei.o'],
+                   'strlen': ['lib/string.o']}
+        self.assertEqual(translate.callable_now(o), ['_copy_to_user', 'generic_fillattr'], 'the prompt offers only what exists as a function')
+        self.assertEqual(translate.folded(o, ['_copy_to_user', 'abort', 'overflowuid', 'getname_flags', 'vfs_fstatat', 'strlen'], symbols), ['vfs_fstatat'])
+        old = dict(o, live=None)
+        self.assertEqual(translate.callable_now(old), o['callable'], 'an oracle that does not say what stayed alive is read as before')
+        self.assertEqual(translate.folded(old, ['vfs_fstatat'], symbols), [])
+
     def test_an_answer_cut_by_the_old_driver_is_made_anew(self):
         from anvil import commands, driver
         import inspect

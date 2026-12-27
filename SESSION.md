@@ -2,6 +2,12 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-27 06:20 · Link refusals no model could fix (A-LNK1), Anvil 0.5.5
+
+- Cause: a call to a kernel function the compiler folded into the original (not in the oracle's `live`), accepted because its unit is linked; the feedback then named that copy's needs. The prompt offered such functions itself (79 of 617 waiting).
+- Fix: `translate.callable_now`, `translate.folded`, new refusal text in `check.build_candidate`; prompt version 7 (so exhausted functions get a new round from the first rung), Anvil 0.5.5 (set-aside tried again). All suites pass.
+- The 0.5.4 run is replaced by a 0.5.5 run after this entry; see the next one or `anvil status`.
+
 ## 2026-12-27 05:40 · Owner's decisions; 0.5.4 run started
 
 - Decisions (ask_owner, 27 Dec): weak pile = better inputs plus more differential testing methods, no model (AW-6); host-tool functions under `scripts/` and `tools/` are taken out of queue and counts (A4-5); duplicate header functions are merged (A-REP2); switch to 0.5.4 now; order of work: link failures (A-LNK1), then inputs and differential tests (A-IN1), then phase 5.

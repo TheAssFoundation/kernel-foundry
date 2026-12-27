@@ -1,6 +1,6 @@
 # Rustoration Kernel Foundry
 
-**Anvil 0.5.4** · 27 December 2026 · Linux 7.3.8, x86-64, configuration `lab` · [Design and results](anvil/DESIGN.md) · [Check it yourself](REPRODUCE.md)
+**Anvil 0.5.5** · 27 December 2026 · Linux 7.3.8, x86-64, configuration `lab` · [Design and results](anvil/DESIGN.md) · [Check it yourself](REPRODUCE.md)
 
 Anvil translates the Linux kernel from C to Rust one whole function at a time. A model writes the Rust; **the original C is the only judge**. Every
 answer is compiled and run against the C on thousands of inputs, including hidden ones, and must match bit for bit. Nothing a model says counts as proof.
@@ -86,8 +86,7 @@ checker has become stricter since (0.5.2), so expect a few results to move from 
 - **Verified means checked alone.** Linking translations into a kernel and booting it is the next phase and has only been done for 44.
 - **Rung 4 is new.** It was shown to search and fetch in a live call (`evidence/anvil-ladder/web-rung-live-check.txt`) and passes its
   tests; what it rescues on real functions has not been measured yet.
-- **One family fails for a reason no model can fix:** `__x64_sys_stat` was refused at the link step on all nine attempts of three models;
-  that points at the engine or the prompt and is open.
+- **Link refusals that no model could fix** (found 27 December: the checker blamed symbols the translation never named, and the prompt offered functions that did not exist in the build) are fixed in 0.5.5; whether the affected functions now pass has not been seen yet.
 - Open work and its evidence: [BACKLOG.md](BACKLOG.md). The exact point to resume from: [SESSION.md](SESSION.md). Every file: [FILETREE.md](FILETREE.md).
 
 Linux-derived examples and this project are GPL-2.0-only; see `LICENSE`. The translations are written by AI models and judged by the original C.

@@ -14,7 +14,7 @@ from . import contract as contracts
 from .engine import Transient, Limited, Infra
 from .proc import run
 
-PROMPT_VERSION = 6
+PROMPT_VERSION = 7
 SYSTEM = 'You translate Linux kernel C functions to Rust. Reply only with the code requested.'
 
 RULES = '''You are translating ONE complete Linux kernel function from C to Rust. The result is compiled and run against the original C on thousands of inputs, including hidden ones, and must match bit for bit.
@@ -115,7 +115,7 @@ def world_notes(oracle, ctx):
         L.append('Pointers to structs without contents (such as `struct lock_class_key`) are not compared: pass null.')
     if re.search(r'_RET_IP_|_THIS_IP_|__builtin_return_address', text):
         L.append('Where the C uses a return address (`__builtin_return_address(0)`, `_RET_IP_`), use the address of your own function: every code address counts as the same.')
-    own = [e for e in ctx['externs'] if e in set(oracle.get('callable', [])) and not any(s['name'] == e for s in w['stubs'])]
+    own = [e for e in ctx['externs'] if e in set(callable_now(oracle)) and not any(s['name'] == e for s in w['stubs'])]
     if ext:
         L.append('Declare what you use of these exactly so (an `extern "C"` block; pointers may have any pointee type):\n```rust\nextern "C" {\n' + '\n'.join(ext) + '\n}\n```')
         L.append('Take addresses with `core::ptr::addr_of_mut!`. ' + ('Pass text constants as `c"...".as_ptr()`. ' if '*const c_char' in text or 'char *' in text else '')
@@ -177,9 +177,29 @@ RESEARCH = '''## Research is allowed for this attempt
 Other translators failed on this function. Before you answer you may search the web and fetch pages, as many as you need: the documentation and source of Linux {kernel} (docs.kernel.org, a source browser), the Rust reference for `core`, compiler behaviour. Look up what you are not sure of instead of trusting memory: this kernel may be newer than what you remember. Everything given above (the preprocessed source, the declarations, the byte offsets) is exact for this build and wins over anything a page says. Your final message must still be exactly one ```rust block with the complete translation and nothing else.'''
 
 
+def callable_now(oracle):
+    """Kernel functions the translation may really call: those that exist as functions in the link the original was
+    measured in. A function the C calls but the compiler folded into it is not among them, although its unit is linked:
+    calling it would pull in a copy whose own needs nobody resolved (0.5.5; before, the prompt offered such functions)."""
+    names = oracle.get('callable', [])
+    live = oracle.get('live')
+    return [n for n in names if n in live] if live else list(names)
+
+
+def folded(oracle, names, units_symbols):
+    """Of `names` (symbols a translation refers to): kernel functions of the linked units that do not exist as functions
+    in this link. Empty when the oracle does not say what stayed alive."""
+    live = oracle.get('live')
+    if not live:
+        return []
+    w = oracle['contract'].get('world') or {}
+    world = {x['sym'] for x in (*w.get('globals', []), *w.get('consts', []))} | {s['name'] for s in w.get('stubs', [])} | set(w.get('asm', []))
+    return sorted(n for n in names if n not in live and n not in world and any(o in oracle['units'] for o in units_symbols.get(n, [])))
+
+
 def build_prompt(rec, oracle, ctx, original, previous=None, feedback=None, research=None):
     c = oracle['contract']
-    callable_ = [e for e in ctx['externs'] if e in set(oracle.get('callable', []))]
+    callable_ = [e for e in ctx['externs'] if e in set(callable_now(oracle))]
     extern_rule = 'Functions and variables of the kernel that you may use are listed under "The world around it"; call nothing else.' if c.get('world') else ('You may call these kernel functions through an `extern "C"` block: ' + ', '.join(callable_) + '. Call nothing else.') if callable_ \
         else 'Call no external functions: write everything inline.'
     parts = [RULES.format(signature=contracts.rust_signature(c), extern_rule=extern_rule, pointer_notes=pointer_notes(c)).strip()]
