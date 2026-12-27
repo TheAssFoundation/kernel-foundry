@@ -251,7 +251,7 @@ tools/foundry-backup — Back up all Foundry and Anvil data with bup; `--if-due`
 
 Added 2026-12-26:
 - `Kernel-Foundry-Conversion-Plan.md`: roadmap for phases 5 to 8 (Astra, checked and corrected)
-- `evidence/anvil-ladder/`: the owner's rule of 26 Dec, no yes after 3 attempts and the next model is asked (A-LAD1). `0001-ladder.patch` = the change to `anvil/pipeline.py` and its test, `config-ladder.json` = Sonnet, Opus, Fable; both are put in by `evidence/anvil-weak/after-recheck2.sh` before the model run starts.
+- `evidence/anvil-ladder/`: the owner's rule of 26 Dec, no yes after 3 attempts and the next model is asked (A-LAD1). `0001-ladder.patch` = the change to `anvil/pipeline.py` and its test, `config-ladder.json` = Sonnet, Opus, Fable; applied 27 Dec; `counts-*.txt` = state counts before and after the first run with it. `evidence/anvil-weak/after-run3.sh` starts that run.
 - `evidence/anvil-weak/`: why results are weak (26 Dec). `kit/` = the kit written outside the lab (handoff, `weak_look.py`, `weak_breakdown.py`, `test_weak_look.py`, the 0-is-not-1 patch, its evidence); `breakdown-*.txt`, `look-*.txt/.json` = the tools run on the live state, read only; `patch-test-*.log`, `suites-both-patches.log` = the patch tried in a RAM copy; `ready/` = the two checker patches as applied on 26 Dec; `aw2-*` = 200 weak results judged again; `aw3-*`, `aw3_compare.py`, `after-recheck.sh` = the re-judging after the fixes and what follows it.
 - `evidence/anvil-p5/`: phase 5 trial (`spike.sh`, `spike.py`, `candidates.py`, `spike/`), checks of the plan (`audit_astra.py`, `unseen_pointers.py`,
   `header-variants.json`, `unseen-pointers.json`), `fixes/` (patch, sabotage proof, second judgement)

@@ -2,6 +2,14 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-27 04:00 · Set-aside tried again by every version (A-SA1); ladder in the checkout (A-LAD1)
+
+- The machine was restarted 27 Dec 02:45: the re-judging run and `after-recheck2.sh` ended with it (2,598 results still waited). A run started at 03:39 (`anvil-run-84395`, not by this session; old code, Sonnet only); it also judges the waiting results.
+- In the checkout now, effective at the next run START: ladder patch applied (Sonnet 3, Opus 3, Fable 3; `out/anvil/config.json` switched, old one `config-before-ladder.json`), Anvil 0.5.3: capability name includes the version, so each version tries every set-aside function again (no model). Suites: pipeline 23, engine 16, check 26, qualify 9, pool 1, world 10 pass.
+- Finding for the owner: set-aside came back only on capability raises (16,009 revivals 23 to 25 Dec); not after 0.5.1, 0.5.2 or the 26 Dec checker fixes.
+- RUNNING when written: `evidence/anvil-weak/after-run3.sh anvil-run-84395.scope` (AssCode background job): waits, writes `aw3-result.txt`, AW-4 look, then starts a run. Counts in `evidence/anvil-ladder/counts-*.txt`.
+- Next: compare set-aside and exhausted counts before and after; look at a function with two models in its history.
+
 ## 2026-12-26 16:50 · Ladder: no yes after 3 attempts, next model up (A-LAD1)
 
 Owner rule: "if no yes on 3 attempts climb ladder". Until now `out/anvil/config.json` had one rung (Sonnet, 3), so 161 functions sit in exhausted and nothing was ever passed up.

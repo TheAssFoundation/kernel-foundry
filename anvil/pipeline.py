@@ -5,7 +5,7 @@
                          ▲                    │
                          └──── feedback ◀─────┘   (whole function again, next attempt)
 
-    attempts on a route used up  ──▶ next route ──▶ ... ──▶ exhausted
+    attempts on a route used up  ──▶ next route (the ladder: a stronger model) ──▶ ... ──▶ exhausted
     C cannot be isolated honestly ──▶ unsupported (returns when the engine learns that tier)
 
 `verified` means: checked alone against the original C. Linking into a kernel
@@ -75,6 +75,16 @@ class Pipeline:
 
     def route_state(self, i):
         return 'translate:' + self.cfg['routes'][i]['provider']
+
+    def _route_id(self, i):
+        """The name of one rung of the ladder alone, under today's prompt: the id a list of only that route has."""
+        return hashlib.sha256(json.dumps([[self.cfg['routes'][i]], translate.PROMPT_VERSION], sort_keys=True).encode()).hexdigest()[:12]
+
+    def _next_route(self, after, d):
+        """The next rung above `after` this function has not already used up, or None. What it ran out on is in `tried`
+        (single rungs) and `ran_out` (whole lists: a list of one rung has that rung's id)."""
+        done = {*d.get('tried', []), *d.get('ran_out', [])}
+        return next((i for i in range(after + 1, len(self.cfg['routes'])) if self._route_id(i) not in done), None)
 
     # ---- stages ----------------------------------------------------------
     def st_oracle(self, item, eng):
@@ -156,7 +166,7 @@ class Pipeline:
         if d.get('written_by') or d['route'] >= len(self.cfg['routes']):
             # A stored result failed its recheck. The next answer is a new one: it starts on today's first route, with
             # the reason, and is credited to whoever writes it.
-            d = {k: v for k, v in d.items() if k != 'written_by'} | dict(route=0, attempt=0)
+            d = {k: v for k, v in d.items() if k not in ('written_by', 'tried')} | dict(route=0, attempt=0)
         route = self.cfg['routes'][d['route']]
         data = dict(d, history=hist, feedback=feedback)
         if cand:
@@ -164,11 +174,14 @@ class Pipeline:
         if d['attempt'] < route['attempts']:
             data['attempt'] = d['attempt'] + 1
             return Step(self.route_state(d['route']), data=data)
-        if d['route'] + 1 < len(self.cfg['routes']):
+        # No yes after this rung's attempts: the function climbs to the next rung it has not used up.
+        data['tried'] = sorted({*d.get('tried', []), self._route_id(d['route'])})
+        up = self._next_route(d['route'], data)
+        if up is not None:
             # A fresh translator starts from the C alone, not from another model's mistakes.
-            data.update(route=d['route'] + 1, attempt=1)
+            data.update(route=up, attempt=1)
             data.pop('feedback', None); data.pop('cand', None)
-            return Step(self.route_state(d['route'] + 1), data=data)
+            return Step(self.route_state(up), data=data)
         stages = [h['stage'] for h in hist]
         # These are the routes it ran out on, whichever were configured when it was queued or sent back: only other
         # routes or another prompt are a new chance (_requeue_exhausted).
@@ -186,7 +199,10 @@ class Pipeline:
         return st
 
     def engine(self, revive=True, **kw):
-        eng = Engine(self.store, self.stages(), workers=self.cfg['workers'], capability=CAPABILITY, **kw)
+        # Every new version of Anvil is a new method of study: whatever was set aside gets another go under it (owner's
+        # rule of 27 December 2026), not only when the capability above is raised. No model is asked for that.
+        from . import VERSION
+        eng = Engine(self.store, self.stages(), workers=self.cfg['workers'], capability=f'{CAPABILITY} · anvil {VERSION}', **kw)
         if revive:
             self._requeue_exhausted()
         return eng
@@ -195,6 +211,10 @@ class Pipeline:
         """New routes or a new prompt are a new chance for everything that ran out of attempts."""
         for it in self.store.select(state='exhausted'):
             if self.routes_id not in (it['data'].get('routes_id'), *it['data'].get('ran_out', [])) and it['data'].get('oracle'):
-                data = {k: it['data'][k] for k in ('oracle', 'stats', 'ran_out') if k in it['data']}
-                data.update(route=0, attempt=1, routes_id=self.routes_id, history=it['data'].get('history', []))
-                self.store.move(it['key'], self.route_state(0), data=data, event='requeued: routes changed')
+                # It starts on the lowest rung it has not used up: three refusals by one model are not asked for again.
+                up = self._next_route(-1, it['data'])
+                if up is None:
+                    continue
+                data = {k: it['data'][k] for k in ('oracle', 'stats', 'ran_out', 'tried') if k in it['data']}
+                data.update(route=up, attempt=1, routes_id=self.routes_id, history=it['data'].get('history', []))
+                self.store.move(it['key'], self.route_state(up), data=data, event='requeued: routes changed')

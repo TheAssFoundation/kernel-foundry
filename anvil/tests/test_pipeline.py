@@ -352,6 +352,38 @@ class PipelineTests(unittest.TestCase):
         self.again(store, fable, providers={'replay': Counting()})
         self.assertEqual(len(asked), 9)
 
+    def test_no_yes_after_three_attempts_climbs_the_ladder(self):
+        """Owner rule of 26 December 2026: three refusals by one model and the next model up is asked. A function that
+        already ran out on the lowest rung starts on the next one when the ladder is added."""
+        from anvil import translate
+        from anvil.pipeline import Pipeline, load_config
+        from anvil.store import Store
+        real = translate.Replay(Path(__file__).parent / 'replay')
+        asked = []
+
+        class Counting:
+            def ask(self, prompt, model, meta):
+                asked.append(model)
+                return real.ask(prompt, model, meta)
+        key = 'lib/string.c::strcmp'                      # its recorded answer is always wrong
+        rung = lambda m: dict(provider='replay', model=m, attempts=3)
+        ladder = [rung('sonnet'), rung('opus'), rung('fable')]
+        store = self.run_pipeline([key], providers={'replay': Counting()}, routes=ladder)
+        it = store.item(key)
+        self.assertEqual((it['state'], asked), ('exhausted', ['sonnet'] * 3 + ['opus'] * 3 + ['fable'] * 3))
+        self.assertEqual([h['route'] for h in it['data']['history']], [0] * 3 + [1] * 3 + [2] * 3)
+        self.again(store, ladder, providers={'replay': Counting()})
+        self.assertEqual(len(asked), 9, 'the same ladder is not a new chance')
+        # ran out on Sonnet alone, as the 161 of the lab did; then the owner adds the ladder
+        del asked[:]
+        store = self.run_pipeline([key], providers={'replay': Counting()}, routes=[rung('sonnet')])
+        self.assertEqual((store.item(key)['state'], asked), ('exhausted', ['sonnet'] * 3))
+        self.again(store, ladder, providers={'replay': Counting()})
+        self.assertEqual((store.item(key)['state'], asked[3:]), ('exhausted', ['opus'] * 3 + ['fable'] * 3), 'Sonnet is not asked again')
+        # a rung it never reached is a new chance although the rest of the list is old
+        self.again(store, [rung('sonnet'), rung('fable'), rung('haiku')], providers={'replay': Counting()})
+        self.assertEqual(asked[9:], ['haiku'] * 3)
+
     def test_export_never_leaves_its_folder(self):
         from anvil import commands
         from unittest import mock
@@ -365,6 +397,24 @@ class PipelineTests(unittest.TestCase):
             commands.cmd_export(argparse.Namespace(dest=str(dest), weak=False))
         self.assertFalse(outside.exists())
         self.assertEqual(len(list(dest.rglob('int_pow.rs'))), 2)
+
+    def test_a_new_version_tries_the_set_aside_again(self):
+        """Owner rule of 27 December 2026: every new method of study gives what was set aside another go. A new Anvil
+        version is one, also when the capability name stays."""
+        import anvil
+        store = self.run_pipeline(['kernel/printk/printk.c::_printk'])
+        self.assertEqual(store.counts(), {'unsupported': 1})
+        seen = lambda: sum(1 for (k,) in store.db.execute("select kind from events where kind like 'revived by capability%'"))
+        self.again(store, [dict(provider='replay', model='', attempts=3)])
+        self.assertEqual(seen(), 0, 'the same version is not a new go')
+        old = anvil.VERSION
+        try:
+            anvil.VERSION = old + '.test'
+            self.again(store, [dict(provider='replay', model='', attempts=3)])
+        finally:
+            anvil.VERSION = old
+        self.assertEqual(seen(), 1)
+        self.assertEqual(store.counts(), {'unsupported': 1}, 'tried again and, nothing having changed, set aside again')
 
     def test_retry_can_be_limited(self):
         from anvil import commands
