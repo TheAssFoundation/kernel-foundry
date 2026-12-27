@@ -2,7 +2,12 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
-## 2026-12-27 05:25 · Last rung: Fable with web search and page fetch (A-WEB1), Anvil 0.5.4
+## 2026-12-27 05:20 · README and DESIGN describe 0.5.4 (DOC-2)
+
+- README.md rewritten at the top (Anvil 0.5.4, counts of 27 Dec 05:11, ladder, standing rules, commands, limits); the old Foundry CLI and Lab text is kept below under "Earlier work". DESIGN.md section 9a. REPRODUCE.md and `kit/expected.json` are still the 0.5.1 numbers: bring them up when the queue has drained and the counts are final.
+- Not pushed.
+
+## 2026-12-27 05:10 · Last rung: Fable with web search and page fetch (A-WEB1), Anvil 0.5.4
 
 - Owner: "web access with fable is last escalation step". Route option `research: true`: `translate.Claude` gives that call WebSearch and WebFetch only; the prompt gets a research section (kernel version from the corpus) and the checker's last words to the translator below. `out/anvil/config.json`: Sonnet 3, Opus 3, Fable 3, Fable with research 3.
 - Tests: pipeline 24, engine 16, check 26 pass. Live check in `evidence/anvil-ladder/web-rung-live-check.txt`.

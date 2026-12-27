@@ -1,10 +1,100 @@
 # Rustoration Kernel Foundry
 
-**Foundry Lab · Standalone Cycle 1.12.2** · [Operator guide](foundry-lab/standalone/README.md)
+**Anvil 0.5.4** · 27 December 2026 · Linux 7.3.8, x86-64, configuration `lab` · [Design and results](anvil/DESIGN.md) · [Check it yourself](REPRODUCE.md)
 
-**Try it yourself:** [REPRODUCE.md](REPRODUCE.md) is a step-by-step order for your own AI agent (or you): check our 25,643 verified translations on your machine, let a model translate again, boot 44 of them in a virtual machine. It also says where the project stands and what is wrong with it.
+Anvil translates the Linux kernel from C to Rust one whole function at a time. A model writes the Rust; **the original C is the only judge**. Every
+answer is compiled and run against the C on thousands of inputs, including hidden ones, and must match bit for bit. Nothing a model says counts as proof.
 
-**Anvil 0.5.1** · [Design and results](anvil/DESIGN.md) · whole-function conversion engine: the original C judges every Rust candidate, and no fault stops the run. Run it with `anvil/bin/anvil`. 44 of its functions have run inside a kernel in a virtual machine.
+**Promotion is on HOLD.** Nothing here installs a kernel. No complete kernel has been converted. 44 translated functions have run inside a
+kernel in a virtual machine; everything else is checked function by function, outside a kernel.
+
+## Where it stands
+
+Counted from the live state on 27 December 2026, 05:11, **while a run was going** (35,496 functions in the store; the numbers move):
+
+| State | Functions | Meaning |
+|---|---:|---|
+| verified | 26,870 | matches the C on every input, and the inputs told it apart from damaged copies of itself |
+| weak | 3,230 | matches the C on every input, but the inputs could not tell it from most damaged copies. Kept, **not** counted as verified |
+| waiting to be judged | 4,485 | set-aside functions and stored results queued again under the new rules below |
+| waiting for a translator | 613 | |
+| set aside | 290 | the C cannot be run honestly by itself yet (exact reason stored). The count is low only because 2,746 were queued again |
+| exhausted | 7 | refused on every rung of the ladder |
+| parked | 1 | a fault of the engine, kept for a person |
+
+Never add these up as "converted". Known faults and what is unproven are listed at the end and in [REPRODUCE.md](REPRODUCE.md).
+
+## How one function travels
+
+1. **The free step, no model.** Anvil isolates the function from the kernel build, works out which inputs the C accepts, and records what the C
+   answers. If the C cannot be run honestly by itself (no clean inputs, a missing symbol, a variadic signature), the function is **set aside**
+   with the exact reason. No model is asked, because there would be nothing to check its answer against.
+2. **The ladder.** A translator gets the function, its declarations and the compiler's byte offsets, and returns one Rust function. Three
+   refusals by the checker and the next rung is asked:
+
+   | Rung | Translator | Attempts |
+   |---|---|---:|
+   | 1 | Claude Sonnet | 3 |
+   | 2 | Claude Opus | 3 |
+   | 3 | Claude Fable | 3 |
+   | 4 | Claude Fable with web search and page fetch | 3 |
+
+   Rungs 1 to 3 have every tool switched off: one prompt in, one function out. Rung 4 may look things up (this kernel is newer than any model
+   remembers); it has no shell and no files, and is told what the checker said last. A function never repeats a rung it has used up.
+3. **The checker.** Compile, link, run against the C on the tuning inputs and on hidden ones, then against eight damaged copies of the
+   translation. All inputs match and the damaged copies are caught: **verified**. All inputs match but the copies slip through: **weak**.
+   Anything else: the reason goes back to the translator as the next attempt.
+
+Two standing rules keep old verdicts from going stale:
+
+- **Every new version tries the set-aside again.** A version is a new method of study. When Anvil's version changes, every set-aside
+  function goes through the free step again, and those that now pass go on to the ladder.
+- **New rungs are a new chance.** When the ladder in `out/anvil/config.json` gains a rung, exhausted functions start on the lowest rung they
+  have not used up.
+
+No fault stops a run: a usage limit rests that provider, a crash of a tool is recorded and the function waits, the queue stays.
+
+## Run it
+
+Everything runs from the repository root. State lives in `out/anvil/` (not in Git).
+
+```sh
+anvil/bin/anvil status                      # what is waiting, running, done
+anvil/bin/anvil run --until-idle            # work the whole queue; a new version or ladder takes effect when a run starts
+anvil/bin/anvil pause                       # stop starting new work (anvil resume to continue)
+anvil/bin/anvil show KEY --code             # one function: its history, the Rust, why it was refused
+anvil/bin/anvil report                      # totals and quality numbers
+anvil/bin/anvil recheck --states verified,weak --rebuild --outdated-only   # judge stored results again, no model
+```
+
+First use on a machine (kernel build, census, source pack) and the test suites: [anvil/DESIGN.md](anvil/DESIGN.md), section 10.
+The ladder is `routes` in `out/anvil/config.json`; a copy of the one in use is `evidence/anvil-ladder/config-ladder.json`.
+Only the signed-in plans of the command line clients are used; no API keys are passed on.
+
+## Check it without trusting us
+
+[REPRODUCE.md](REPRODUCE.md) is a work order for your own AI agent, or for you: check the stored translations on your machine without any
+model, let a model translate again, boot 44 functions in a virtual machine. Its numbers were made with Anvil 0.5.1 on 26 December; the
+checker has become stricter since (0.5.2), so expect a few results to move from verified to weak when you judge them with this version.
+
+## What is not proven
+
+- **Weak results** (3,230) are unfinished work. Measurements of 26 December say most of them need better inputs, not a better model
+  (`evidence/anvil-weak/`).
+- **Verified means checked alone.** Linking translations into a kernel and booting it is the next phase and has only been done for 44.
+- **Rung 4 is new.** It was shown to search and fetch in a live call (`evidence/anvil-ladder/web-rung-live-check.txt`) and passes its
+  tests; what it rescues on real functions has not been measured yet.
+- **One family fails for a reason no model can fix:** `__x64_sys_stat` was refused at the link step on all nine attempts of three models;
+  that points at the engine or the prompt and is open.
+- Open work and its evidence: [BACKLOG.md](BACKLOG.md). The exact point to resume from: [SESSION.md](SESSION.md). Every file: [FILETREE.md](FILETREE.md).
+
+Linux-derived examples and this project are GPL-2.0-only; see `LICENSE`. The translations are written by AI models and judged by the original C.
+
+---
+
+# Earlier work: the Foundry CLI and Foundry Lab (to 18 December 2026)
+
+Kept as written. This is the first method, before Anvil: **Foundry Lab · Standalone Cycle 1.12.2** · [Operator guide](foundry-lab/standalone/README.md).
 
 Research CLI for incremental Linux-to-Rust migration. It inventories a source
 tree, joins it to one configured Kbuild output, stages C2Rust drafts, constructs

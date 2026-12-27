@@ -254,6 +254,18 @@ The existing 32 GB tmpfs on a 64 GB machine is enough. Nothing needs changing.
 5. **Header functions** (18,858) through the same pipeline; **defconfig** as a second corpus.
 6. Kani and IR equivalence as optional gates; the benchmark phase.
 
+## 9a. Standing rules since 0.5.3 (the owner's, 26 and 27 December 2026)
+
+- **No yes after three attempts: climb.** The routes in `config.json` are a ladder (Sonnet, Opus, Fable, Fable with research). A function
+  remembers the rungs it used up (`tried`) and never repeats one; an exhausted function starts on the lowest unused rung when the ladder
+  changes. A translator on a new rung starts from the C alone.
+- **The last rung may do research (0.5.4).** A route with `research: true` gets web search and page fetch and nothing else, forty minutes
+  per call, and the checker's last words to the translator below it. The checker decides as before, so research cannot make a wrong answer pass.
+- **Every version tries the set-aside again (0.5.3).** The engine's capability name includes the Anvil version: a new version sends every
+  set-aside function through the oracle stage again, without a model; what passes goes to the ladder.
+- **A stored result is never trusted across a change of the checker.** `recheck --rebuild --outdated-only` remakes the C's answers that an
+  older driver made and judges the stored Rust on them (0.5.2).
+
 ## 10. Running it
 
 Everything runs on the desktop from the repository root. State lives in `out/anvil/` (ignored by Git).
