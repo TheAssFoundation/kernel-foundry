@@ -73,6 +73,12 @@ class Pipeline:
         row = self.units.rows[rec['tu']]
         return census.load_i(self.corpus, row['i'])[rec['start']:rec['stop']].decode('utf8', 'replace')
 
+    def kernel(self):
+        try:
+            return json.loads((Path(self.corpus) / 'meta.json').read_text()).get('kernel')
+        except (OSError, ValueError):
+            return None
+
     def route_state(self, i):
         return 'translate:' + self.cfg['routes'][i]['provider']
 
@@ -112,7 +118,8 @@ class Pipeline:
         o = self.store.get_json(d['oracle'])
         ctx = context.gather(self.corpus, self.units.rows[rec['tu']], rec)
         prev = self.store.get(d['cand']).decode() if d.get('cand') and d.get('feedback') else None
-        prompt = translate.build_prompt(rec, o, ctx, context.original(self.corpus, rec), prev, d.get('feedback'))
+        research = dict(kernel=self.kernel(), earlier=d.get('earlier')) if route.get('research') else None
+        prompt = translate.build_prompt(rec, o, ctx, context.original(self.corpus, rec), prev, d.get('feedback'), research)
         name = route['provider']
         cap = self.cfg['providers'].get(name, {}).get('max_calls')
         if cap is not None and self.calls.get(name, 0) >= cap:
@@ -120,7 +127,7 @@ class Pipeline:
             raise Limited('provider:' + name, time.time() + 10 * 365 * 86400, f'this run was allowed {cap} calls to {name}')
         self.calls[name] = self.calls.get(name, 0) + 1
         w = self.work(item['key'], 'ask')
-        meta = dict(key=item['key'], attempt=d['attempt'], work=str(w))
+        meta = dict(key=item['key'], attempt=d['attempt'], work=str(w), research=bool(route.get('research')))
         try:
             reply = self.provider(name).ask(prompt, route.get('model', ''), meta)
         finally:
@@ -130,6 +137,8 @@ class Pipeline:
         data = dict(d, prompt_chars=len(prompt), tokens=[tok[0] + new[0], tok[1] + new[1]], calls=d.get('calls', 0) + 1)
         if meta.get('served_by'):
             data['served_by'] = meta['served_by']
+        if meta.get('web'):
+            old = d.get('web', [0, 0]); data['web'] = [old[0] + meta['web'][0], old[1] + meta['web'][1]]
         if not code:
             # Not an error of the machine: the model answered without a function. It costs that attempt.
             return self._failed(item, data, 'reply', 'The reply contained no Rust function named `' + rec['name'] + '`. Reply with one ```rust block containing the complete translation.', None)
@@ -180,6 +189,10 @@ class Pipeline:
         if up is not None:
             # A fresh translator starts from the C alone, not from another model's mistakes.
             data.update(route=up, attempt=1)
+            # ... except the rung that may do research: it is told what the checker said last, so it knows what to look up.
+            data.pop('earlier', None)
+            if self.cfg['routes'][up].get('research') and feedback:
+                data['earlier'] = feedback
             data.pop('feedback', None); data.pop('cand', None)
             return Step(self.route_state(up), data=data)
         stages = [h['stage'] for h in hist]

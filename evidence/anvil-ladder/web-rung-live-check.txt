@@ -1,0 +1,11 @@
+27 December 2026, about 05:10. One question to Fable through Anvil's own client (anvil/translate.py, Claude.ask), twice:
+"Use the web search tool once for 'linux kernel vfs_fstatat documentation', then fetch https://docs.kernel.org/filesystems/vfs.html.
+Reply with the title of the first search result and the first heading of the fetched page. If a tool is not available, say which."
+
+research rung (--tools WebSearch,WebFetch --allowedTools WebSearch,WebFetch, still --restricted):
+  served by claude-fable-5-2 (search run by claude-haiku-5-5), 6,053 tokens in, 331 out
+  answer: "android.googlesource.com" / "Overview of the Linux Virtual File System", with both addresses as sources
+
+plain rung (--tools ""):
+  served by claude-fable-5-2, 724 tokens in, 185 out
+  answer: "Neither tool is available to me: I have no web search tool and no web fetch tool in this environment."

@@ -398,6 +398,34 @@ class PipelineTests(unittest.TestCase):
         self.assertFalse(outside.exists())
         self.assertEqual(len(list(dest.rglob('int_pow.rs'))), 2)
 
+    def test_only_the_last_rung_may_do_research(self):
+        """Owner rule of 27 December 2026: Fable with web search and page fetch is the last step of the ladder. Only that
+        rung is told so, it learns what the checker said last, and the client gets the two web tools and nothing else."""
+        from anvil import translate
+        real = translate.Replay(Path(__file__).parent / 'replay')
+        asked = []
+
+        class Counting:
+            def ask(self, prompt, model, meta):
+                asked.append((model, meta['research'], 'Research is allowed' in prompt, 'earlier translator was rejected' in prompt))
+                return real.ask(prompt, model, meta)
+        key = 'lib/string.c::strcmp'                      # its recorded answer is always wrong
+        ladder = [dict(provider='replay', model='sonnet', attempts=1), dict(provider='replay', model='fable', attempts=1),
+                  dict(provider='replay', model='fable', attempts=2, research=True)]
+        store = self.run_pipeline([key], providers={'replay': Counting()}, routes=ladder)
+        self.assertEqual(asked, [('sonnet', False, False, False), ('fable', False, False, False),
+                                 ('fable', True, True, True), ('fable', True, True, False)],
+                         'the second research attempt repairs its own answer instead')
+        self.assertEqual(store.item(key)['state'], 'exhausted')
+        # ran out on plain Fable before the research rung existed: it starts there
+        del asked[:]
+        store = self.run_pipeline([key], providers={'replay': Counting()}, routes=ladder[:2])
+        self.again(store, ladder, providers={'replay': Counting()})
+        self.assertEqual([a[:2] for a in asked], [('sonnet', False), ('fable', False), ('fable', True), ('fable', True)])
+        tools = translate.Claude.tools
+        self.assertEqual(tools(False), ['--tools', ''])
+        self.assertEqual(tools(True), ['--tools', 'WebSearch,WebFetch', '--allowedTools', 'WebSearch,WebFetch'])
+
     def test_a_new_version_tries_the_set_aside_again(self):
         """Owner rule of 27 December 2026: every new method of study gives what was set aside another go. A new Anvil
         version is one, also when the capability name stays."""

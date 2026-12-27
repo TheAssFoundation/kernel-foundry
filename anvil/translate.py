@@ -173,7 +173,11 @@ def _mode(c, s, p=None):
     return 'is NULL'
 
 
-def build_prompt(rec, oracle, ctx, original, previous=None, feedback=None):
+RESEARCH = '''## Research is allowed for this attempt
+Other translators failed on this function. Before you answer you may search the web and fetch pages, as many as you need: the documentation and source of Linux {kernel} (docs.kernel.org, a source browser), the Rust reference for `core`, compiler behaviour. Look up what you are not sure of instead of trusting memory: this kernel may be newer than what you remember. Everything given above (the preprocessed source, the declarations, the byte offsets) is exact for this build and wins over anything a page says. Your final message must still be exactly one ```rust block with the complete translation and nothing else.'''
+
+
+def build_prompt(rec, oracle, ctx, original, previous=None, feedback=None, research=None):
     c = oracle['contract']
     callable_ = [e for e in ctx['externs'] if e in set(oracle.get('callable', []))]
     extern_rule = 'Functions and variables of the kernel that you may use are listed under "The world around it"; call nothing else.' if c.get('world') else ('You may call these kernel functions through an `extern "C"` block: ' + ', '.join(callable_) + '. Call nothing else.') if callable_ \
@@ -190,6 +194,11 @@ def build_prompt(rec, oracle, ctx, original, previous=None, feedback=None):
             f'- `{t}`: ' + ', '.join(f'`{n}` {a}' + (f' (bit {b})' if b else '') for n, (a, b) in m.items()) for t, m in sorted(ctx['fields'].items())))
     if c.get('world'):
         parts.append(world_notes(oracle, ctx))
+    if research:
+        # research = dict(kernel=..., earlier=the checker's last words to the translators below, or None)
+        if research.get('earlier') and not previous:
+            parts.append('## Why the last answer of an earlier translator was rejected\n' + research['earlier'])
+        parts.append(RESEARCH.format(kernel=research.get('kernel') or 'of this build'))
     if previous:
         parts.append('## Your previous translation\n```rust\n' + previous.strip() + '\n```')
         parts.append('## Why it was rejected\n' + (feedback or 'It did not match the C original.') +
@@ -298,19 +307,25 @@ def _limit_until(text, now):
 
 
 class Claude:
-    """The signed-in Claude Code CLI, with every tool switched off. One prompt in, one text out."""
+    """The signed-in Claude Code CLI, with every tool switched off. One prompt in, one text out. A route marked
+    `research` (the last rung of the ladder) may search the web and fetch pages; it still has no shell and no files."""
 
-    def __init__(self, path='', timeout=900, **_):
-        self.path, self.timeout = path, timeout
+    def __init__(self, path='', timeout=900, research_timeout=2400, **_):
+        self.path, self.timeout, self.research_timeout = path, timeout, research_timeout
+
+    @staticmethod
+    def tools(research):
+        return ['--tools', 'WebSearch,WebFetch', '--allowedTools', 'WebSearch,WebFetch'] if research else ['--tools', '']
 
     def ask(self, prompt, model, meta):
         exe = _find('claude', self.path)
         # --system-prompt replaces the agent's large default prompt: the call is one question, one answer, no tools.
-        args = [exe, '-p', '--restricted', '--tools', '', '--strict-mcp-config', '--disable-slash-commands', '--permission-mode', 'dontAsk',
+        research = bool(meta.get('research'))
+        args = [exe, '-p', '--restricted', *self.tools(research), '--strict-mcp-config', '--disable-slash-commands', '--permission-mode', 'dontAsk',
                 '--no-session-persistence', '--output-format', 'json', '--system-prompt', SYSTEM]
         if model:
             args += ['--model', model]
-        r = run(args, timeout=self.timeout, stdin=prompt.encode(), env=_client_env(exe), cwd=meta['work'], tool='claude')
+        r = run(args, timeout=self.research_timeout if research else self.timeout, stdin=prompt.encode(), env=_client_env(exe), cwd=meta['work'], tool='claude')
         if r.timed_out:
             raise Transient('claude did not answer in time')
         try:
@@ -334,6 +349,10 @@ class Claude:
         meta['tokens'] = [int(u.get('input_tokens', 0)) + int(u.get('cache_creation_input_tokens', 0)) + int(u.get('cache_read_input_tokens', 0)),
                           int(u.get('output_tokens', 0))]
         meta['served_by'] = ','.join(list((data.get('modelUsage') or {}).keys())[:3])
+        if research:
+            # searches as the client counts them (it does not count fetched pages), and the turns the answer took
+            meta['web'] = [sum(int(m.get('webSearchRequests', 0)) for m in (data.get('modelUsage') or {}).values() if isinstance(m, dict)),
+                           int(data.get('num_turns', 0))]
         return text
 
 

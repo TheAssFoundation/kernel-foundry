@@ -2,6 +2,13 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-27 05:25 · Last rung: Fable with web search and page fetch (A-WEB1), Anvil 0.5.4
+
+- Owner: "web access with fable is last escalation step". Route option `research: true`: `translate.Claude` gives that call WebSearch and WebFetch only; the prompt gets a research section (kernel version from the corpus) and the checker's last words to the translator below. `out/anvil/config.json`: Sonnet 3, Opus 3, Fable 3, Fable with research 3.
+- Tests: pipeline 24, engine 16, check 26 pass. Live check in `evidence/anvil-ladder/web-rung-live-check.txt`.
+- Live at 04:57 before this: 8 functions had reached plain Fable (1 verified, 5 exhausted, 2 under way); Opus 2 verified, 4 weak. `__x64_sys_stat` failed at link on all 9 attempts of 3 models: look at the engine side of that family (stat, lstat, newstat, newlstat) before blaming models.
+- Effective at the next run START (the run `anvil-run-18862` going now was started under 0.5.3 with three rungs). 0.5.4 also tries the set-aside again at that start. `after-run3.sh anvil-run-18862.scope` (AssCode background job) starts that run when this one has ended; after a restart of the machine start it by hand: `anvil/bin/anvil run --until-idle --workers 12`.
+
 ## 2026-12-27 04:00 · Set-aside tried again by every version (A-SA1); ladder in the checkout (A-LAD1)
 
 - The machine was restarted 27 Dec 02:45: the re-judging run and `after-recheck2.sh` ended with it (2,598 results still waited). A run started at 03:39 (`anvil-run-84395`, not by this session; old code, Sonnet only); it also judges the waiting results.
