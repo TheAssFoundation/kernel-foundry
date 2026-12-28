@@ -2,7 +2,7 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
-## 2026-12-28 04:00 · Several processors (lab-smp), safe pass planned, trial additions
+## 2026-12-28 03:50 · Several processors (lab-smp), safe pass planned, trial additions
 
 - State found at 03:10 after a restart of the machine (00:32): queue of new/check empty, 525 waiting for a translator, verified 28,178, weak 3,780, set aside 2,695, exhausted 13, parked 5, host 300. A run was started (`anvil run --until-idle --workers 8`, AssCode background job) but Anvil is **paused by owner** (not by this session): `anvil resume` continues it.
 - `lab-smp` corpus built and its census made; boots with 8 processors (3 of 3). Comparison with lab: 11,590 of 28,178 verified certainly the same. Details in `anvil/PHASE6.md` ("Several processors"), evidence in `evidence/anvil-smp/`.
