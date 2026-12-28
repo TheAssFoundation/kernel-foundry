@@ -433,6 +433,17 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(tools(False, True), ['--tools', 'Read,Grep,Glob', '--allowedTools', 'Read,Grep,Glob'], 'the folder: reading and searching, no shell, no writing')
         self.assertEqual(tools(True, True)[1], 'Read,Grep,Glob,WebSearch,WebFetch')
 
+    def test_a_function_named_like_a_rust_keyword_can_be_answered(self):
+        """`yield` (kernel/sched/syscalls.c) ran out of every rung with "the reply contained no Rust function": the request
+        asked for `fn yield(`, which is not Rust, and the reader did not know `fn r#yield(`."""
+        from anvil import translate, contract
+        self.tmp = tempfile.TemporaryDirectory()
+        c = dict(name='yield', params=[], ret=dict(kind='void'))
+        self.assertIn('fn r#yield()', contract.rust_signature(c))
+        src = '#[no_mangle]\npub unsafe extern "C" fn r#yield() {\n}\n'
+        self.assertEqual(translate.extract_rust('```rust\n' + src + '```', 'yield'), src)
+        self.assertIsNone(contract.abi_problem(c, src))
+
     def test_a_new_version_tries_the_set_aside_again(self):
         """Owner rule of 27 December 2026: every new method of study gives what was set aside another go. A new Anvil
         version is one, also when the capability name stays."""

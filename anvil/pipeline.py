@@ -217,6 +217,8 @@ class Pipeline:
             old = d.get('web', [0, 0]); data['web'] = [old[0] + meta['web'][0], old[1] + meta['web'][1]]
         if not code:
             # Not an error of the machine: the model answered without a function. It costs that attempt.
+            # What came instead is kept (0.6.0): three such refusals in a row could not be explained afterwards.
+            data['no_code'] = (reply or '')[:600]
             return self._failed(item, data, 'reply', 'The reply contained no Rust function named `' + rec['name'] + '`. Reply with one ```rust block containing the complete translation.', None)
         data['cand'] = self.store.put(code)
         return Step('check', data=data)

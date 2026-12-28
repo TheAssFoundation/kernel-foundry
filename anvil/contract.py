@@ -191,7 +191,8 @@ def rust_signature(c):
     args = ', '.join(f"{_ident(p['name'])}: {rust_type(p)}" for p in c['params'])
     r = c['ret']
     ret = '' if r['kind'] == 'void' else ' -> ' + ('bool' if r['kind'] == 'bool' else '*mut u8' if r['kind'] == 'ptr' else ('i' if r['signed'] else 'u') + str(r['bits']))
-    return f'#[no_mangle]\npub unsafe extern "C" fn {c["name"]}({args}){ret}'
+    # A kernel function named like a Rust keyword (`yield`) is written `r#yield`; the exported symbol is still `yield`.
+    return f'#[no_mangle]\npub unsafe extern "C" fn {"r#" if c["name"] in RUST_KEYWORDS else ""}{c["name"]}({args}){ret}'
 
 
 RUST_KEYWORDS = {'as', 'box', 'break', 'const', 'continue', 'crate', 'dyn', 'else', 'enum', 'extern', 'false', 'fn', 'for', 'if', 'impl', 'in',
@@ -220,7 +221,7 @@ def _norm(t):
 
 def abi_problem(c, rust_src):
     """Compare the exported function's Rust signature with the contract. Returns a message for the translator or None."""
-    m = re.search(r'\bfn\s+' + re.escape(c['name']) + r'\s*\(([^)]*)\)\s*(?:->\s*([^{]+?))?\s*(?:where\b[^{]*)?\{', rust_src, re.S)
+    m = re.search(r'\bfn\s+(?:r#)?' + re.escape(c['name']) + r'\s*\(([^)]*)\)\s*(?:->\s*([^{]+?))?\s*(?:where\b[^{]*)?\{', rust_src, re.S)
     if not m:
         return f"the output must define `{c['name']}` exactly once as a function with a body"
     head = rust_src[max(0, m.start() - 200):m.start()]

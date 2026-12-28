@@ -295,17 +295,17 @@ def extract_rust(reply, name):
     """Find the translation in a model reply. Accepts fenced code in any style, or bare code. Returns '' if there is none."""
     blocks = FENCE.findall(reply or '')
     rust = [b for lang, b in blocks if lang.lower() in ('rust', 'rs', '')]
-    with_fn = [b for b in rust if re.search(r'\bfn\s+' + re.escape(name) + r'\b', b)]
+    with_fn = [b for b in rust if re.search(r'\bfn\s+(?:r#)?' + re.escape(name) + r'\b', b)]
     if with_fn:
         return max(with_fn, key=len).strip() + '\n'
     if rust:
         joined = '\n'.join(rust)
-        if re.search(r'\bfn\s+' + re.escape(name) + r'\b', joined):
+        if re.search(r'\bfn\s+(?:r#)?' + re.escape(name) + r'\b', joined):
             return joined.strip() + '\n'
     # an unterminated fence or no fence at all
     m = re.search(r'```[ \t]*(?:rust|rs)?[ \t]*\n(.*)$', reply or '', re.S)
     body = m.group(1) if m else (reply or '')
-    if re.search(r'\bfn\s+' + re.escape(name) + r'\s*\(', body):
+    if re.search(r'\bfn\s+(?:r#)?' + re.escape(name) + r'\s*\(', body):
         start = min([i for i in (body.find('#[no_mangle]'), body.find('use core'), body.find('extern "C"'), body.find('pub unsafe'), body.find('const '), body.find('fn '), body.find('#[inline')) if i >= 0] or [0])
         return body[start:].replace('```', '').strip() + '\n'
     return ''
