@@ -231,6 +231,48 @@ def prepare(oracle, units, rec, work):
         raise Transient('oracle driver no longer links: ' + err[-300:])
 
 
+def brief(oracle, units, rec, work, n=14, most=2200):
+    """Exact facts about the C original for the translator, from this build and nothing else (0.6.0):
+
+      examples  what the compiled C answers to `n` of the visible test inputs, in the words the checker uses when it
+                refuses (arguments, result, memory afterwards, calls made). Inputs with different answers come first.
+                The hidden inputs are never shown.
+      asm       the function as the compiler made it for these tests.
+
+    Returns dict(examples=[text, ...], total=number of visible inputs, asm=text)."""
+    work = Path(work)
+    prepare(oracle, units, rec, work)
+    exp = oracle['tune_expected']
+    order, kinds = [], {}
+    for i, e in enumerate(exp):
+        kinds.setdefault(str(e).split(' ')[0], []).append(i)
+    lists = list(kinds.values())
+    while lists and len(order) < n:          # one of each kind of answer, then a second of each, ...
+        for l in lists:
+            if l and len(order) < n:
+                order.append(l.pop(0))
+        lists = [l for l in lists if l]
+    examples = []
+    for i in order:
+        c = run([work / 'drv_c', work / 'tune.bin', work / 'x', str(i)], timeout=20)
+        text = c.out.strip()
+        if exp[i] == '!trap' or not c.ok:
+            text = (text.split('\n')[0] + '\nthe C function stops the kernel here (BUG); the Rust must panic!()').strip()
+        if text:
+            examples.append(text if len(text) <= most else text[:most] + ' ...')
+    asm = ''
+    try:
+        cl = _closure(oracle, units, rec, work)
+        obj = cl.objects('plain')[cl.names.index(rec['tu'])]
+        r = run(['llvm-objdump', '-d', '-r', '--no-show-raw-insn', '--no-leading-addr', '--x86-asm-syntax=intel',
+                 f"--disassemble-symbols=kc_{rec['name']}", obj], timeout=60)
+        if r.ok and f"<kc_{rec['name']}>:" in r.out:
+            asm = re.sub(r'\bkc_(?!' + re.escape(ENTRY) + ')', '', r.out[r.out.index(f"<kc_{rec['name']}>:") - 1:]).strip()
+    except Exception:       # a convenience for the reader: never a reason to lose the request
+        asm = ''
+    return dict(examples=examples, total=len(exp), asm=asm)
+
+
 def settle(oracle, work):
     """Ask the C again. An input on which it no longer gives its stored answer (it read memory that is not its own, which
     the sanitizer cannot see in inline assembly) says nothing about a translation and does not count."""

@@ -262,7 +262,12 @@ class PipelineTests(unittest.TestCase):
         it = self.run_pipeline([key], providers={'replay': Listening(Path(__file__).parent / 'replay')}).item(key)
         self.assertRegex(asked[0], r'You may call these kernel functions[^\n]*: is_x86_event\.')
         self.assertIn('return is_x86_event(leader) ?', asked[0], 'the helper itself, although struct perf_event fills the allowance')
-        self.assertIn('PERF_X86_EVENT_PEBS_CNTR = 128', asked[0], 'its enum is too long to show, the value is not')
+        self.assertIn('PERF_X86_EVENT_PEBS_CNTR = 0x0000080', asked[0], 'its enum, whole since 0.6.0')
+        # 0.6.0: the facts of the build come with the request (the replay provider gets no folder: it cannot look)
+        self.assertRegex(asked[0], r'## What the C original answers \(\d+ of the \d+ visible test inputs\)\n[^\n]*\n```\ninput 1:\n')
+        self.assertIn('## The C original as compiled for these tests', asked[0])
+        self.assertIn('<is_pebs_counter_event_group>:', asked[0])
+        self.assertNotIn('A folder of facts', asked[0])
         self.assertIn(it['state'], ('verified', 'weak'), it.get('reason')); self.assertEqual(len(asked), 1)
 
     def test_a_function_that_refuses_only_tiny_inputs_is_supported(self):
@@ -407,15 +412,15 @@ class PipelineTests(unittest.TestCase):
 
         class Counting:
             def ask(self, prompt, model, meta):
-                asked.append((model, meta['research'], 'Research is allowed' in prompt, 'earlier translator was rejected' in prompt))
+                asked.append((model, meta['research'], 'Research is allowed' in prompt, 'What the checker said to earlier answers' in prompt))
                 return real.ask(prompt, model, meta)
         key = 'lib/string.c::strcmp'                      # its recorded answer is always wrong
         ladder = [dict(provider='replay', model='sonnet', attempts=1), dict(provider='replay', model='fable', attempts=1),
                   dict(provider='replay', model='fable', attempts=2, research=True)]
         store = self.run_pipeline([key], providers={'replay': Counting()}, routes=ladder)
-        self.assertEqual(asked, [('sonnet', False, False, False), ('fable', False, False, False),
-                                 ('fable', True, True, True), ('fable', True, True, False)],
-                         'the second research attempt repairs its own answer instead')
+        # 0.6.0: every rung after the first learns what the checker said before (the words, never the refused code)
+        self.assertEqual(asked, [('sonnet', False, False, False), ('fable', False, False, True),
+                                 ('fable', True, True, True), ('fable', True, True, True)])
         self.assertEqual(store.item(key)['state'], 'exhausted')
         # ran out on plain Fable before the research rung existed: it starts there
         del asked[:]
@@ -425,6 +430,8 @@ class PipelineTests(unittest.TestCase):
         tools = translate.Claude.tools
         self.assertEqual(tools(False), ['--tools', ''])
         self.assertEqual(tools(True), ['--tools', 'WebSearch,WebFetch', '--allowedTools', 'WebSearch,WebFetch'])
+        self.assertEqual(tools(False, True), ['--tools', 'Read,Grep,Glob', '--allowedTools', 'Read,Grep,Glob'], 'the folder: reading and searching, no shell, no writing')
+        self.assertEqual(tools(True, True)[1], 'Read,Grep,Glob,WebSearch,WebFetch')
 
     def test_a_new_version_tries_the_set_aside_again(self):
         """Owner rule of 27 December 2026: every new method of study gives what was set aside another go. A new Anvil

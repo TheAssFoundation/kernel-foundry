@@ -31,18 +31,32 @@ Never add these up as "converted". Known faults and what is unproven are listed 
 1. **The free step, no model.** Anvil isolates the function from the kernel build, works out which inputs the C accepts, and records what the C
    answers. If the C cannot be run honestly by itself (no clean inputs, a missing symbol, a variadic signature), the function is **set aside**
    with the exact reason. No model is asked, because there would be nothing to check its answer against.
-2. **The ladder.** A translator gets the function, its declarations and the compiler's byte offsets, and returns one Rust function. Three
-   refusals by the checker and the next rung is asked:
+2. **Information first, the ladder last (0.6.0, 28 December).** A wrong translation is mostly a guess where a fact was missing, so every
+   translator gets the facts of this build, nothing guessed and nothing from memory:
+
+   - the function as written and after preprocessing, every declaration it refers to (three to five times as much as before), the
+     compiler's byte offsets of every field;
+   - what the compiled C answers to 14 of the visible test inputs (arguments, result, memory afterwards, the calls it made);
+   - the C as compiled for the tests (assembly);
+   - the Rust already accepted for the functions it uses;
+   - what the checker said to every earlier answer for this function (the words, never the refused code);
+   - a folder with all of that plus the whole preprocessed source file, which it may read and search (Read, Grep, Glob, confined to that
+     folder: no shell, no writing).
+
+   Three refusals by the checker and the next rung is asked. The smallest model goes first; a stronger one is for what facts alone do not
+   solve:
 
    | Rung | Translator | Attempts |
    |---|---|---:|
-   | 1 | Claude Sonnet | 3 |
-   | 2 | Claude Opus | 3 |
-   | 3 | Claude Fable | 3 |
-   | 4 | Claude Fable with web search and page fetch | 3 |
+   | 1 | Claude Haiku | 3 |
+   | 2 | Claude Sonnet | 3 |
+   | 3 | Claude Opus | 3 |
+   | 4 | Claude Fable | 3 |
+   | 5 | Claude Fable with web search and page fetch | 3 |
 
-   Rungs 1 to 3 have every tool switched off: one prompt in, one function out. Rung 4 may look things up (this kernel is newer than any model
-   remembers); it has no shell and no files, and is told what the checker said last. A function never repeats a rung it has used up.
+   Measured on 86 functions, one first answer each from Haiku (`evidence/anvil-info/result.txt`): of 30 that Sonnet had needed more than
+   one try for, 8 verified with the request of 0.5 and 20 with the facts; of the 26 that every rung had failed, 0 against 2 verified and 5
+   weak; of 30 easy ones, 28 both ways. The price is about 5.5 times the input tokens. A function never repeats a rung it has used up.
 3. **The checker.** Compile, link, run against the C on the tuning inputs and on hidden ones, then against eight damaged copies of the
    translation. All inputs match and the damaged copies are caught: **verified**. All inputs match but the copies slip through: **weak**.
    Anything else: the reason goes back to the translator as the next attempt.

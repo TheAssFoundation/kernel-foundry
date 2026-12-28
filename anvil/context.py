@@ -13,9 +13,12 @@ import clang.cindex as ci
 from clang.cindex import CursorKind as K
 from . import census
 
-BUDGET = 48_000      # characters of declarations
-HELPERS = 48_000     # characters of helper functions: counted apart, or one huge struct hides what the code calls
-BIG_DECL = 8_000     # a single declaration larger than this is summarised by its first line
+# 0.6.0 (owner, 28 December 2026: "bombard it till almost cutoff context window"): three to five times what 0.5 showed.
+# A declaration that is left out is a thing the translator has to guess; the folder (translate.dossier) has all of them.
+BUDGET = 160_000     # characters of declarations
+HELPERS = 120_000    # characters of helper functions: counted apart, or one huge struct hides what the code calls
+BIG_DECL = 40_000    # a single declaration larger than this is summarised by its first line
+EVERYTHING = 10 ** 9
 
 
 def build_srcpack(corpus, tarball):
@@ -86,8 +89,9 @@ def _squash(t):
     return re.sub(r'\n\s*\n+', '\n', re.sub(r'[ \t]+', ' ', t)).strip()
 
 
-def gather(corpus, row, rec):
-    """Return dict(pre, deps, helpers, externs, fields) for the function described by rec."""
+def gather(corpus, row, rec, budget=None, helpers_budget=None, big=None):
+    """Return dict(pre, deps, helpers, externs, fields, omitted) for the function described by rec. The three limits
+    default to the module's; EVERYTHING for each gives every declaration whole."""
     src, tu = _parse(corpus, row)
     target = None
     for cur in tu.cursor.get_children():
@@ -97,7 +101,8 @@ def gather(corpus, row, rec):
     if target is None:
         raise LookupError('function not found in its unit: ' + rec['key'])
     order, seen, helpers, externs = [], set(), [], []
-    budget, bodies = [BUDGET], [HELPERS]
+    big = BIG_DECL if big is None else big
+    budget, bodies = [BUDGET if budget is None else budget], [HELPERS if helpers_budget is None else helpers_budget]
     fields = {}                 # 'struct x' -> {member: (byte, bit or None)}: every member the code names, laid out by the compiler
     used, cut = {}, set()       # enum constants the code names, by enum; declarations that did not fit
 
@@ -141,7 +146,7 @@ def gather(corpus, row, rec):
                 return
             seen.add(key)
             body = _text(src, d)
-            if len(body) > BIG_DECL or len(body) > budget[0]:
+            if len(body) > big or len(body) > budget[0]:
                 body = body.split('\n')[0][:300] + ' /* ... definition omitted: too large ... */'
                 cut.add(d.extent.start.offset)
             else:
@@ -178,4 +183,4 @@ def gather(corpus, row, rec):
     for at in sorted(cut & set(used)):      # the enum is too long to show; the values the code uses are not
         order.append((at + 1, 'enum { /* the constants used here */ ' + ', '.join(f'{n} = {v}' for n, v in used[at].items()) + ' }'))
     order.sort()
-    return dict(pre=_text(src, target), deps='\n\n'.join(_squash(t) for _, t in order), helpers=helpers, externs=externs, fields=fields)
+    return dict(pre=_text(src, target), deps='\n\n'.join(_squash(t) for _, t in order), helpers=helpers, externs=externs, fields=fields, omitted=len(cut))

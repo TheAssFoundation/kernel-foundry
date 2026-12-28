@@ -2,6 +2,20 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-28 19:00 · Information first, the ladder last (Anvil 0.6.0)
+
+- Owner: more information to the translator, Haiku first, the ladder as last resort (backlog A-INFO1).
+- Built: every request now carries the C's answers on 14 real inputs, the compiled C, accepted Rust of what the function uses, every earlier
+  refusal, three to five times the declarations, and a folder the translator may read and search (`translate.dossier`, `check.brief`,
+  `Pipeline.accepted`). Ladder in `out/anvil/config.json`: Haiku, Sonnet, Opus, Fable, Fable with web, 3 tries each (before: `evidence/anvil-info/config-before.json`).
+- Measured with Haiku on 86 functions (`evidence/anvil-info/result.txt`, `trial.py`): 8 -> 20 verified of 30 hard ones, 0 -> 2 verified + 5 weak
+  of the 26 exhausted, 28 = 28 of 30 easy ones; 5.5 times the input tokens.
+- Started: `anvil recheck --states verified` (all verified judged again by the stricter checker of 0.5.6/0.6.0; what is refused goes to Haiku
+  with the facts) and `anvil run --until-idle --workers 8`. Counts before: `evidence/anvil-info/counts-before-0.6.0.txt`.
+  After a restart of the computer: `anvil/bin/anvil run --until-idle --workers 8` (the queue is in the store, nothing is lost).
+- Found: `rdseed_long` and `native_save_fl` can never match (backlog A-OR1).
+- Owed when the queue is empty: what moved from verified, what each rung solved, tokens per rung, evidence page.
+
 ## 2026-12-28 16:45 · Step 6.4: two precise checks instead of more fuzzing (Anvil 0.5.6)
 
 - Owner asked whether "better inputs" was addressed. It was only planned. Done now, the smallest part (backlog A-IN1a):

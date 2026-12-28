@@ -41,7 +41,12 @@ def judge(units, rec, work, o, src, mutants):
     return check.check(o, units, rec, src, work, mutants=mutants)
 
 
-JOBS = dict(oracle=make_oracle, check=judge)
+def brief(units, rec, work, o):
+    from . import check
+    return check.brief(o, units, rec, work)
+
+
+JOBS = dict(oracle=make_oracle, check=judge, brief=brief)
 
 
 def _do(job, args):

@@ -14,7 +14,8 @@ from . import contract as contracts
 from .engine import Transient, Limited, Infra
 from .proc import run
 
-PROMPT_VERSION = 7
+PROMPT_VERSION = 8
+LIMIT = 380_000      # characters of one request: about two thirds of the smallest model's window, the rest is for looking things up and the answer
 SYSTEM = 'You translate Linux kernel C functions to Rust. Reply only with the code requested.'
 
 RULES = '''You are translating ONE complete Linux kernel function from C to Rust. The result is compiled and run against the original C on thousands of inputs, including hidden ones, and must match bit for bit.
@@ -153,9 +154,7 @@ def record_note(c, p):
             rows.append((l['off'], f"    offset {l['off']}: `{l['path']}` {l['size']} bytes (array, union or other plain data)"))
     for s in p['ptrs']:
         rows.append((s['off'], f"    offset {s['off']}: `{s['path']}` pointer; on entry it {_mode(c, s, p)}"))
-    rows.sort(key=lambda r: r[0])
-    if len(rows) > 60:
-        rows = rows[:60] + [(0, f'    ... and {len(rows) - 60} more fields (see the C declaration)')]
+    rows.sort(key=lambda r: r[0])       # every field (0.6.0; 60 until then, the rest was "see the C declaration")
     return '\n'.join(L + [r[1] for r in rows])
 
 
@@ -197,7 +196,64 @@ def folded(oracle, names, units_symbols):
     return sorted(n for n in names if n not in live and n not in world and any(o in oracle['units'] for o in units_symbols.get(n, [])))
 
 
-def build_prompt(rec, oracle, ctx, original, previous=None, feedback=None, research=None):
+LOOKUP = '''## A folder of facts you can look things up in
+Your working folder holds everything this build knows about the function. Use Read, Grep and Glob there whenever you are not certain: a guess is what made earlier translations fail, a look costs nothing.
+{listing}
+Look first, then answer. Your final message must be exactly one ```rust block with the complete translation and nothing else.'''
+
+
+def facts(brief, related, earlier):
+    """The optional sections of a request, most useful first: [(title, text)]. `brief` is check.brief's result,
+    `related` [(name, key, rust)] of verified functions this one uses, `earlier` the checker's words to earlier answers."""
+    out = []
+    if brief and brief.get('examples'):
+        ex = brief['examples']
+        out.append(('examples', f"## What the C original answers ({len(ex)} of the {brief.get('total', len(ex))} visible test inputs)\n"
+                    'Each block is one input run through the compiled C: what went in, what came back, the memory afterwards'
+                    ' and the calls it made. Your Rust must give exactly this on these and on the hidden inputs. Use them to check your reading of every branch.\n```\n'
+                    + '\n\n'.join(f'input {i + 1}:\n' + e for i, e in enumerate(ex)) + '\n```'))
+    if earlier:
+        out.append(('earlier', '## What the checker said to earlier answers for this function\nEvery one of these was a wrong answer. Do not repeat any of them, and do not '
+                    'trade one for another (an answer that fixes the last complaint by bringing back an older one is refused again).\n'
+                    + '\n'.join(f'{i + 1}. ' + e.strip().replace('\n', '\n   ') for i, e in enumerate(earlier))))
+    if related:
+        out.append(('related', '## Rust already accepted for functions this one uses\nEach of these matched its C original on thousands of inputs, tested on its own (so its '
+                    'signature is the one of its own test). Reuse the logic; do not call them, write what you need as private functions in your answer.\n'
+                    + '\n'.join(f'### `{n}` ({k})\n```rust\n{code.strip()}\n```' for n, k, code in related)))
+    if brief and brief.get('asm'):
+        out.append(('asm', '## The C original as compiled for these tests (x86-64, Intel syntax)\nThis is exact for this build: field offsets, integer widths, the order of '
+                    'stores and calls, which branches the compiler removed. Where your reading of the C source and this disagree, this is what runs.\n```asm\n' + brief['asm'] + '\n```'))
+    return out
+
+
+def dossier(folder, rec, original, ctx, unit_text, notes, brief=None, related=(), earlier=()):
+    """Write the folder a translator may search (Read, Grep, Glob; the client confines them to it). Returns its listing for
+    the request. Everything in it comes from the build or from Anvil's own store; `ctx` is context.gather with no limits."""
+    d = Path(folder)
+    rows = []
+
+    def put(name, text, what):
+        if text:
+            p = d / name
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text) if isinstance(text, str) else p.write_bytes(text)
+            rows.append(f'- `{name}` ({p.stat().st_size // 1024 + 1} KB): {what}')
+
+    put('function.c', (original + '\n\n/* ---- after preprocessing ---- */\n' if original else '') + ctx['pre'], 'the function as written and as the compiler saw it')
+    put('declarations.c', ctx['deps'], 'every struct, union, enum, typedef, variable, prototype and static helper it refers to, complete, none cut')
+    put('layout.txt', notes, 'byte offsets of every field of the record arguments, and the kernel objects and variables around the function')
+    put('unit.i', unit_text, 'the whole source file after preprocessing (large: Grep it for a name, then Read around the line)')
+    if brief:
+        put('compiled.s', brief.get('asm'), 'the C original as compiled for the tests')
+        put('examples.txt', '\n\n'.join(f'input {i + 1}:\n' + e for i, e in enumerate(brief.get('examples', []))), 'inputs with what the C original answers')
+    put('refusals.txt', '\n\n'.join(f'{i + 1}. {e}' for i, e in enumerate(earlier)), 'what the checker said to every earlier answer')
+    for n, k, code in related:
+        put(f'accepted/{n}.rs', f'// {k}\n' + code, 'accepted Rust of a function this one uses')
+    rows = [r for r in rows if 'accepted/' not in r] + ([f'- `accepted/*.rs` ({len(related)} files): Rust already accepted for functions this one uses, one file per function'] if related else [])
+    return '\n'.join(rows)
+
+
+def build_prompt(rec, oracle, ctx, original, previous=None, feedback=None, research=None, brief=None, related=(), earlier=(), listing=''):
     c = oracle['contract']
     callable_ = [e for e in ctx['externs'] if e in set(callable_now(oracle))]
     extern_rule = 'Functions and variables of the kernel that you may use are listed under "The world around it"; call nothing else.' if c.get('world') else ('You may call these kernel functions through an `extern "C"` block: ' + ', '.join(callable_) + '. Call nothing else.') if callable_ \
@@ -214,16 +270,22 @@ def build_prompt(rec, oracle, ctx, original, previous=None, feedback=None, resea
             f'- `{t}`: ' + ', '.join(f'`{n}` {a}' + (f' (bit {b})' if b else '') for n, (a, b) in m.items()) for t, m in sorted(ctx['fields'].items())))
     if c.get('world'):
         parts.append(world_notes(oracle, ctx))
+    tail = []
     if research:
-        # research = dict(kernel=..., earlier=the checker's last words to the translators below, or None)
-        if research.get('earlier') and not previous:
-            parts.append('## Why the last answer of an earlier translator was rejected\n' + research['earlier'])
-        parts.append(RESEARCH.format(kernel=research.get('kernel') or 'of this build'))
+        tail.append(RESEARCH.format(kernel=research.get('kernel') or 'of this build'))
+    if listing:
+        tail.append(LOOKUP.format(listing=listing))
     if previous:
-        parts.append('## Your previous translation\n```rust\n' + previous.strip() + '\n```')
-        parts.append('## Why it was rejected\n' + (feedback or 'It did not match the C original.') +
-                     '\n\nReply with the complete corrected translation (the whole function again, not a patch).')
-    return '\n\n'.join(parts) + '\n'
+        tail.append('## Your previous translation\n```rust\n' + previous.strip() + '\n```')
+        tail.append('## Why it was rejected\n' + (feedback or 'It did not match the C original.') +
+                    '\n\nReply with the complete corrected translation (the whole function again, not a patch).')
+    # The facts, most useful first, as long as the request stays inside LIMIT; what does not fit is in the folder.
+    room = LIMIT - sum(len(p) + 2 for p in parts + tail)
+    for _, text in facts(brief, related, earlier):
+        if len(text) + 2 <= room:
+            parts.append(text)
+            room -= len(text) + 2
+    return '\n\n'.join(parts + tail) + '\n'
 
 
 FENCE = re.compile(r'```[ \t]*([A-Za-z0-9_+-]*)[ \t]*\n(.*?)```', re.S)
@@ -328,24 +390,27 @@ def _limit_until(text, now):
 
 class Claude:
     """The signed-in Claude Code CLI, with every tool switched off. One prompt in, one text out. A route marked
-    `research` (the last rung of the ladder) may search the web and fetch pages; it still has no shell and no files."""
+    `research` (the last rung of the ladder) may search the web and fetch pages. With `lookup` it may read and search the
+    files of its working folder (the dossier of this one function), nothing else: no shell, no writing, no other folder."""
 
     def __init__(self, path='', timeout=900, research_timeout=2400, **_):
         self.path, self.timeout, self.research_timeout = path, timeout, research_timeout
 
     @staticmethod
-    def tools(research):
-        return ['--tools', 'WebSearch,WebFetch', '--allowedTools', 'WebSearch,WebFetch'] if research else ['--tools', '']
+    def tools(research, lookup=False):
+        t = ','.join((['Read', 'Grep', 'Glob'] if lookup else []) + (['WebSearch', 'WebFetch'] if research else []))
+        return ['--tools', t, '--allowedTools', t] if t else ['--tools', '']
 
     def ask(self, prompt, model, meta):
         exe = _find('claude', self.path)
         # --system-prompt replaces the agent's large default prompt: the call is one question, one answer, no tools.
         research = bool(meta.get('research'))
-        args = [exe, '-p', '--restricted', *self.tools(research), '--strict-mcp-config', '--disable-slash-commands', '--permission-mode', 'dontAsk',
+        lookup = bool(meta.get('lookup'))
+        args = [exe, '-p', '--restricted', *self.tools(research, lookup), '--strict-mcp-config', '--disable-slash-commands', '--permission-mode', 'dontAsk',
                 '--no-session-persistence', '--output-format', 'json', '--system-prompt', SYSTEM]
         if model:
             args += ['--model', model]
-        r = run(args, timeout=self.research_timeout if research else self.timeout, stdin=prompt.encode(), env=_client_env(exe), cwd=meta['work'], tool='claude')
+        r = run(args, timeout=self.research_timeout if research else self.timeout * 2 if lookup else self.timeout, stdin=prompt.encode(), env=_client_env(exe), cwd=meta['work'], tool='claude')
         if r.timed_out:
             raise Transient('claude did not answer in time')
         try:

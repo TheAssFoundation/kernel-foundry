@@ -1,0 +1,45 @@
+Haiku, one first answer per function, judged by the ordinary checker of 0.6.0 (28 Dec 2026)
+
+arm old: 86 functions; tokens in 1,678,021 out 1,431,411; median request 30,742 characters; median seconds to answer 21.3
+  exhausted  26: {'behaviour': 11, 'link': 10, 'compile': 3, 'held-out': 1, 'reply': 1}
+  hard       30: {'behaviour': 17, 'verified': 8, 'link': 2, 'weak': 2, 'compile': 1}
+  easy       30: {'verified': 28, 'abi': 1, 'weak': 1}
+
+arm new: 86 functions; tokens in 9,316,444 out 1,391,232; median request 62,712 characters; median seconds to answer 20.0
+  exhausted  26: {'behaviour': 8, 'link': 6, 'weak': 5, 'held-out': 3, 'verified': 2, 'reply': 1, 'compile': 1}
+  hard       30: {'verified': 20, 'behaviour': 7, 'weak': 2, 'link': 1}
+  easy       30: {'verified': 28, 'weak': 1, 'behaviour': 1}
+
+by function, old -> new, where they differ:
+  exhausted arch/x86/events/intel/core.c::glc_get_event_constraints: link -> held-out
+  exhausted drivers/tty/n_tty.c::__receive_buf: behaviour -> weak
+  exhausted drivers/tty/n_tty.c::n_tty_receive_buf_standard: compile -> weak
+  exhausted drivers/tty/tty_port.c::tty_port_close: link -> verified
+  exhausted drivers/tty/vt/keyboard.c::k_dead2: behaviour -> held-out
+  exhausted drivers/tty/vt/keyboard.c::k_meta: compile -> behaviour
+  exhausted drivers/tty/vt/keyboard.c::k_self: behaviour -> verified
+  exhausted fs/namei.c::do_file_open: link -> weak
+  exhausted fs/namei.c::start_creating_path: compile -> link
+  exhausted fs/stat.c::__se_sys_lstat: link -> weak
+  exhausted include/asm-generic/rqspinlock.h::res_spin_unlock: behaviour -> weak
+  exhausted mm/vmalloc.c::alloc_vmap_area: link -> compile
+  hard      include/net/netmem.h::netmem_address: behaviour -> verified
+  hard      drivers/input/serio/serio.c::serio_interrupt: behaviour -> verified
+  hard      arch/x86/kernel/apic/io_apic.c::io_apic_get_redir_entries: behaviour -> verified
+  hard      drivers/tty/serial/serial_core.c::uart_tiocmget: behaviour -> verified
+  hard      drivers/tty/n_tty.c::n_tty_receive_buf_closing: weak -> verified
+  hard      arch/x86/kernel/traps.c::exc_general_protection: behaviour -> verified
+  hard      fs/super.c::super_dev_put: behaviour -> verified
+  hard      fs/file_table.c::__fput_deferred: behaviour -> verified
+  hard      mm/page_alloc.c::__free_pages: link -> verified
+  hard      fs/xattr.c::__x64_sys_fsetxattr: behaviour -> verified
+  hard      mm/folio-compat.c::end_page_writeback: behaviour -> verified
+  hard      mm/slab.h::nearest_obj: behaviour -> verified
+  hard      kernel/sys.c::__do_sys_uname: verified -> weak
+  hard      kernel/irq/resend.c::clear_irq_resend: compile -> verified
+  easy      include/asm-generic/vdso/vsyscall.h::__arch_update_vdso_clock: abi -> verified
+  easy      fs/xattr.c::do_getxattr: verified -> weak
+  easy      kernel/dma/swiotlb.c::swiotlb_adjust_size: weak -> verified
+  easy      lib/iov_iter.c::copy_to_user_iter: verified -> behaviour
+
+errors: []

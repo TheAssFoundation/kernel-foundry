@@ -10,7 +10,7 @@
 
 `verified` means: checked alone against the original C. Linking into a kernel
 image and booting it is the integration phase and has its own states."""
-import hashlib, json, os, shutil, tempfile
+import hashlib, json, os, shutil, tempfile, threading
 from pathlib import Path
 import time
 from . import census, context, oracle as oracles, pool, translate
@@ -23,8 +23,12 @@ DEFAULT_CONFIG = dict(
     workers=6,
     # The ladder (owner's rules of 26 and 27 December 2026): three refusals and the next rung is asked; the last one may do research.
     # Codex is no longer a translator here (owner, 27 December 2026).
-    routes=[dict(provider='claude', model='sonnet', attempts=3), dict(provider='claude', model='opus', attempts=3),
+    # 0.6.0 (owner, 28 December 2026): the information comes first, the ladder is the last resort. Haiku with every fact of
+    # the build in front of it is asked first; a stronger model is for what facts alone do not solve.
+    routes=[dict(provider='claude', model='haiku', attempts=3),
+            dict(provider='claude', model='sonnet', attempts=3), dict(provider='claude', model='opus', attempts=3),
             dict(provider='claude', model='fable', attempts=3), dict(provider='claude', model='fable', attempts=3, research=True)],
+    lookup=True,       # every translator may read and search a folder of facts about its one function (translate.dossier)
     providers=dict(claude=dict(concurrency=2), ollama=dict(concurrency=1), replay=dict(concurrency=4)),
     mutants=8,
     min_inputs=150,
@@ -68,6 +72,7 @@ class Pipeline:
         self.providers = providers or {}
         self.scratch = Path(os.environ.get('ANVIL_SCRATCH') or tempfile.gettempdir())
         self.calls = {}
+        self._known, self._known_at, self._known_lock = {}, 0.0, threading.Lock()
         self.routes_id = hashlib.sha256(json.dumps([self.cfg['routes'], translate.PROMPT_VERSION], sort_keys=True).encode()).hexdigest()[:12]
 
     # ---- helpers ---------------------------------------------------------
@@ -91,6 +96,46 @@ class Pipeline:
             return json.loads((Path(self.corpus) / 'meta.json').read_text()).get('kernel')
         except (OSError, ValueError):
             return None
+
+    def accepted(self, rec, ctx, most=60_000, each=14_000):
+        """[(name, key, rust)] of verified functions this one uses (its helpers and what it calls), its own file first."""
+        with self._known_lock:
+            if time.time() - self._known_at > 900:
+                known = {}
+                for it in self.store.select(state='verified', limit=10 ** 9):
+                    r = it['data'].get('result') or {}
+                    if r.get('rust'):
+                        known.setdefault(it['key'].rpartition('::')[2], []).append((it['key'], r['rust']))
+                self._known, self._known_at = known, time.time()
+            known = self._known
+        out, room = [], most
+        for name in dict.fromkeys([*ctx.get('helpers', []), *ctx.get('externs', []), *rec.get('calls', [])]):
+            hits = sorted(known.get(name, []), key=lambda h: (not h[0].startswith(rec['file'] + '::'), h[0]))
+            if not hits or name == rec['name']:
+                continue
+            try:
+                code = self.store.get(hits[0][1]).decode()
+            except Exception:
+                continue
+            if len(code) <= min(each, room):
+                out.append((name, hits[0][0], code)); room -= len(code)
+        return out
+
+    def brief(self, item, d, rec, o):
+        """(check.brief's result or None, its address in the store). Made once per function and kept; never a reason to fail."""
+        if d.get('brief'):
+            try:
+                return self.store.get_json(d['brief']), d['brief']
+            except Exception:
+                pass
+        w = self.work(item['key'], 'brief')
+        try:
+            b = self.do('brief', rec, w, o)
+            return b, self.store.put_json(b)
+        except Exception:
+            return None, None
+        finally:
+            shutil.rmtree(w, ignore_errors=True)
 
     def route_state(self, i):
         return 'translate:' + self.cfg['routes'][i]['provider']
@@ -131,23 +176,41 @@ class Pipeline:
         o = self.store.get_json(d['oracle'])
         ctx = context.gather(self.corpus, self.units.rows[rec['tu']], rec)
         prev = self.store.get(d['cand']).decode() if d.get('cand') and d.get('feedback') else None
-        research = dict(kernel=self.kernel(), earlier=d.get('earlier')) if route.get('research') else None
-        prompt = translate.build_prompt(rec, o, ctx, context.original(self.corpus, rec), prev, d.get('feedback'), research)
+        research = dict(kernel=self.kernel()) if route.get('research') else None
         name = route['provider']
+        original = context.original(self.corpus, rec)
+        brief, brief_at = self.brief(item, d, rec, o)
+        related = self.accepted(rec, ctx)
+        # Every refusal so far, in the checker's words (not the refused code): the one being repaired is shown apart.
+        said = [h['said'] for h in d.get('history', []) if h.get('said')]
+        if prev and said and d.get('feedback', '').startswith(said[-1][:200]):
+            said = said[:-1]
+        earlier = list(dict.fromkeys([*([d['earlier']] if d.get('earlier') and not said else []), *said]))[-8:]
         cap = self.cfg['providers'].get(name, {}).get('max_calls')
         if cap is not None and self.calls.get(name, 0) >= cap:
             # The owner's allowance is a resource like any other: when this run's share is spent the provider rests, the queue stays.
             raise Limited('provider:' + name, time.time() + 10 * 365 * 86400, f'this run was allowed {cap} calls to {name}')
         self.calls[name] = self.calls.get(name, 0) + 1
         w = self.work(item['key'], 'ask')
-        meta = dict(key=item['key'], attempt=d['attempt'], work=str(w), research=bool(route.get('research')))
+        lookup = bool(route.get('lookup', self.cfg.get('lookup'))) and name == 'claude'
+        listing = ''
+        if lookup:
+            try:
+                row = self.units.rows[rec['tu']]
+                full = context.gather(self.corpus, row, rec, context.EVERYTHING, context.EVERYTHING, context.EVERYTHING)
+                notes = '\n\n'.join(x for x in (translate.pointer_notes(o['contract']), translate.world_notes(o, full) if o['contract'].get('world') else '') if x)
+                listing = translate.dossier(w, rec, original, full, census.load_i(self.corpus, row['i']), notes, brief, related, earlier)
+            except Exception:
+                lookup, listing = False, ''       # the request still goes out, with what fits in it
+        prompt = translate.build_prompt(rec, o, ctx, original, prev, d.get('feedback'), research, brief, related, earlier, listing)
+        meta = dict(key=item['key'], attempt=d['attempt'], work=str(w), research=bool(route.get('research')), lookup=lookup)
         try:
             reply = self.provider(name).ask(prompt, route.get('model', ''), meta)
         finally:
             shutil.rmtree(w, ignore_errors=True)
         code = translate.extract_rust(reply, rec['name'])
         tok = d.get('tokens', [0, 0]); new = meta.get('tokens', [0, 0])
-        data = dict(d, prompt_chars=len(prompt), tokens=[tok[0] + new[0], tok[1] + new[1]], calls=d.get('calls', 0) + 1)
+        data = dict(d, prompt_chars=len(prompt), **({'brief': brief_at} if brief_at else {}), tokens=[tok[0] + new[0], tok[1] + new[1]], calls=d.get('calls', 0) + 1)
         if meta.get('served_by'):
             data['served_by'] = meta['served_by']
         if meta.get('web'):
@@ -184,7 +247,7 @@ class Pipeline:
 
     def _failed(self, item, d, stage, feedback, cand):
         """One attempt is spent. Decide where the function goes next."""
-        hist = d.get('history', []) + [dict(route=d['route'], attempt=d['attempt'], stage=stage)]
+        hist = d.get('history', []) + [dict(route=d['route'], attempt=d['attempt'], stage=stage, said=(feedback or '')[:900])]
         if d.get('written_by') or d['route'] >= len(self.cfg['routes']):
             # A stored result failed its recheck. The next answer is a new one: it starts on today's first route, with
             # the reason, and is credited to whoever writes it.
@@ -202,10 +265,12 @@ class Pipeline:
         if up is not None:
             # A fresh translator starts from the C alone, not from another model's mistakes.
             data.update(route=up, attempt=1)
-            # ... except the rung that may do research: it is told what the checker said last, so it knows what to look up.
+            # ... but it is told what the checker said to every answer before (0.6.0; until then only the research rung, and
+            # only the last one): functions went link, behaviour, link, behaviour through three models, each new one making
+            # the mistake the one before had just been told about.
             data.pop('earlier', None)
-            if self.cfg['routes'][up].get('research') and feedback:
-                data['earlier'] = feedback
+            if feedback:
+                data['earlier'] = feedback[:900]
             data.pop('feedback', None); data.pop('cand', None)
             return Step(self.route_state(up), data=data)
         stages = [h['stage'] for h in hist]
@@ -241,6 +306,8 @@ class Pipeline:
                 up = self._next_route(-1, it['data'])
                 if up is None:
                     continue
-                data = {k: it['data'][k] for k in ('oracle', 'stats', 'ran_out', 'tried') if k in it['data']}
+                data = {k: it['data'][k] for k in ('oracle', 'stats', 'ran_out', 'tried', 'brief') if k in it['data']}
+                if it['data'].get('feedback'):
+                    data['earlier'] = it['data']['feedback'][:900]
                 data.update(route=up, attempt=1, routes_id=self.routes_id, history=it['data'].get('history', []))
                 self.store.move(it['key'], self.route_state(up), data=data, event='requeued: routes changed')
