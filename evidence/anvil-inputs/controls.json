@@ -1,0 +1,41 @@
+[
+{
+"key": "kernel/sched/fair.c::choose_sched_idle_rq",
+"was": "verified",
+"verdict": "fail",
+"stage": "layout",
+"strong": null,
+"killed": null,
+"extra": null,
+"shaped": null,
+"was_extra": 0,
+"secs": 4.5,
+"feedback": "The record declarations do not match the C layout:\n  `task_struct.policy` is at byte 680 in the Rust declaration, the C has it at byte 768 (`struct task_struct`, 2048 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through t"
+},
+{
+"key": "include/linux/blkdev.h::bio_offset_from_zone_start",
+"was": "verified",
+"verdict": "pass",
+"stage": "done",
+"strong": true,
+"killed": 6,
+"extra": 4000,
+"shaped": 2634,
+"was_extra": 0,
+"secs": 6.0,
+"feedback": ""
+},
+{
+"key": "lib/kstrtox.c::kstrtol_from_user",
+"was": "verified",
+"verdict": "fail",
+"stage": "behaviour",
+"strong": null,
+"killed": null,
+"extra": null,
+"shaped": null,
+"was_extra": 0,
+"secs": 8.2,
+"feedback": "2 of 4000 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: s=\"-+a0ac0fafb\\x0a0\\x0a+X00aca1xfC1x\\x0abc00x9--Ya C9Y_b0C 9+Z1a+a---0f+f90fXcYfxba_x-c00-cax-f-+ZxY1\" count=89 base=1215752193 res=\"-+a0ac0f\"\n    ffffffea res=20e6cfad40ebdb44\n    after: res=\"-"
+}
+]

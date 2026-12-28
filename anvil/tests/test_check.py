@@ -136,6 +136,44 @@ pub unsafe extern "C" fn sum(a: i32, b: i32) -> i32 {
 '''
 
 
+class Layout(unittest.TestCase):
+    """A field declared at another byte than the C has it (step 6.4). `choose_sched_idle_rq` was accepted with
+    `policy` at byte 680 instead of 768: no input had the two bytes differ in a way the function showed."""
+    P = dict(role='rec', tname='task', cname='struct task', size=1024, name='p', ptrs=[dict(off=16, path='next')],
+             leaves=[dict(kind='int', off=0, bits=32, signed=False, path='state'), dict(kind='int', off=768, bits=32, signed=False, path='policy'),
+                     dict(kind='int', off=156, bits=32, signed=False, path='cfs.h_nr_idle'), dict(kind='int', off=160, bits=32, signed=False, path='cfs.other'),
+                     dict(kind='bits', bit=8000, width=1, signed=False, path='flag')])
+    C = dict(name='f', params=[P])
+
+    def problem(self, body, unused=()):
+        with tempfile.TemporaryDirectory() as t:
+            use = ''.join(f'    let _ = (*p).{f};\n' for f in ('state', 'next', 'policy', 'h_nr_idle', 'cfs', 'mine', 'flag') if f + ':' in body and f not in unused)
+            return check.offset_problem(self.C, '#[repr(C)]\npub struct task {\n' + body + '\n}\nunsafe fn g(p: *mut task) {\n' + use + '}\n', t)
+
+    def test_a_field_at_the_wrong_byte_is_refused_with_both_numbers(self):
+        got = self.problem('    _pad: [u8; 680],\n    pub policy: u32,')
+        self.assertIn('`task.policy` is at byte 680', got)
+        self.assertIn('byte 768', got)
+
+    def test_the_right_bytes_pass(self):
+        self.assertIsNone(self.problem('    pub state: u32,\n    _a: [u8; 12],\n    pub next: *mut task,\n    _b: [u8; 744],\n    pub policy: u32,'))
+
+    def test_a_nested_field_may_be_named_by_its_last_part_or_as_a_whole(self):
+        self.assertIsNone(self.problem('    _a: [u8; 156],\n    pub h_nr_idle: u32,'))
+        self.assertIsNone(self.problem('    _a: [u8; 156],\n    pub cfs: [u32; 2],'))
+        self.assertIn('byte 156', self.problem('    _a: [u8; 152],\n    pub h_nr_idle: u32,'))
+
+    def test_names_the_c_does_not_have_and_bit_fields_are_left_alone(self):
+        self.assertIsNone(self.problem('    pub mine: u64,\n    pub flag: u8,'))
+
+    def test_a_wrong_field_the_code_never_touches_is_left_alone(self):
+        self.assertIsNone(self.problem('    pub state: u32,\n    _pad: [u8; 676],\n    pub policy: u32,', unused=('policy',)))
+
+    def test_a_record_the_translation_does_not_declare_is_left_alone(self):
+        with tempfile.TemporaryDirectory() as t:
+            self.assertIsNone(check.offset_problem(self.C, 'pub struct other { pub policy: u32 }', t))
+
+
 class SameCode(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()

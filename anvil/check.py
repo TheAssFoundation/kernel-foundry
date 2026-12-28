@@ -247,6 +247,82 @@ def settle(oracle, work):
     return out, unstable
 
 
+def _fields(src, name):
+    """Names of the fields of `struct name { ... }` in Rust source, or [] (not declared, generic, a tuple struct)."""
+    m = re.search(r'\bstruct\s+' + re.escape(name) + r'\s*\{', src)
+    if not m:
+        return []
+    depth, i, body = 1, m.end(), []
+    while i < len(src) and depth:
+        ch = src[i]
+        depth += ch in '{([<' and not (ch == '<' and src[i - 1] == '-')
+        depth -= ch in '})]' or (ch == '>' and src[i - 1] not in '-=')
+        if depth >= 1:
+            body.append(ch if depth == 1 else ' ')
+        i += 1
+    body = re.sub(r'//[^\n]*', '', ''.join(body))
+    return [f for f in re.findall(r'(?:^|,)\s*(?:pub(?:\s*\([^)]*\))?\s+)?([A-Za-z_]\w*)\s*:', body) if not f.startswith('_')]
+
+
+def _c_offsets(p, field):
+    """Byte offsets at which the C record of parameter `p` has something called `field`; empty when it cannot be said."""
+    rows = [(l['path'], l['off']) for l in (*p.get('leaves', []), *p.get('ptrs', [])) if 'off' in l and l.get('path')]
+    bits = {l['path'] for l in p.get('leaves', []) if l['kind'] == 'bits'}
+    if field in bits or any(b.startswith((field + '.', field + '[')) for b in bits):
+        return set()
+    exact = {o for q, o in rows if q == field}
+    if exact:
+        return exact
+    inside = {o for q, o in rows if q.startswith((field + '.', field + '['))}
+    if inside:
+        return {min(inside)}
+    return {o for q, o in rows if re.sub(r'\[\d+\]$', '', q.rsplit('.', 1)[-1]) == field}
+
+
+def offset_problem(c, src, work):
+    """A named field of a record argument that the translation declares at another byte than the C has it.
+
+    The Rust compiler is asked where each field lies (an array type of an impossible length makes it print the real
+    one); the C side comes from the contract, which has it from clang. Random inputs find such a mistake only when the
+    wrong and the right byte happen to differ in a way the function shows: `choose_sched_idle_rq` read `policy` at
+    byte 680 instead of 768 and passed 3,669 inputs. Returns a message for the translator or None."""
+    probes = []
+    for p in c['params']:
+        t = p.get('tname', '')
+        if p.get('role') != 'rec' or p.get('opaque') or not re.fullmatch(r'[A-Za-z_]\w*', t):
+            continue
+        for f in _fields(src, t):
+            # Only what the code reads or writes: a field declared for completeness and never touched changes nothing
+            # (`bio_offset_from_zone_start` had `bi_end_io` 8 bytes off behind the two fields it uses, and is right).
+            if not re.search(r'\.\s*' + re.escape(f) + r'\b', src):
+                continue
+            want = _c_offsets(p, f)
+            if want:
+                probes.append((t, f, want, p))
+    if not probes:
+        return None
+    work = Path(work)
+    rs = work / 'offsets.rs'
+    head = PRELUDE + clean(src) + '\n'
+    rs.write_text(head + ''.join(f'const _: [(); 987654321] = [(); core::mem::offset_of!({t}, {f})];\n' for t, f, _, _ in probes))
+    r = run([*RUSTC[:3], '--crate-type', 'lib', '--crate-name', 'cand', '--emit', 'metadata', '--cap-lints', 'allow', '--error-format', 'short',
+             '-o', work / 'offsets.rmeta', rs], timeout=60, cwd=work)
+    first = head.count('\n') + 1
+    bad = []
+    for m in re.finditer(r'offsets\.rs:(\d+):\d+: error\[E0308\][^\n]*?987654321[^\n]*?(\d+)', r.err):
+        i = int(m.group(1)) - first
+        if 0 <= i < len(probes):
+            t, f, want, p = probes[i]
+            got = int(m.group(2))
+            if got not in want:
+                bad.append(f"`{t}.{f}` is at byte {got} in the Rust declaration, the C has it at byte {' or '.join(map(str, sorted(want)))} "
+                           f"(`{p['cname']}`, {p['size']} bytes)")
+    if not bad:
+        return None
+    return ('The record declarations do not match the C layout:\n  ' + '\n  '.join(bad[:12])
+            + '\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields.')
+
+
 def check(oracle, units, rec, src, work, mutants=8, seed=0):
     work = Path(work)
     c = oracle['contract']
@@ -259,6 +335,9 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0):
     exe, verdict, facts = build_candidate(oracle, units, rec, src, work, 'rs', seen=seen, role='translation')
     if verdict:
         return verdict
+    problem = offset_problem(c, src, work)
+    if problem:
+        return fail('layout', problem)
     n = len(oracle['tune'])
     got = run_driver(exe, work / 'tune.bin', work / 'tune.rs.out', n, timeout=180)
     counted, bad = compare(oracle['tune_expected'], got)
@@ -286,11 +365,13 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0):
     killed, tried, alive, same = mutation_score(oracle, units, rec, src, work, mutants, seed, seen)
     extra = {}
     for tier in (augment, reshape, reach) if shaped else (augment, reach):
-        if strong(killed, tried, src) or not (alive or tried == 0):
+        # New inputs: first around the constants the translation itself uses, then with other pointer shapes, then
+        # wherever libFuzzer finds unvisited code in the C. The first two run for every result (0.5.6): a result whose
+        # damaged copies were all caught had skipped them, and two verified functions were wrong on exactly these inputs
+        # (`choose_sched_idle_rq` read a field at the wrong offset, `kstrtol_from_user` returned another error). The
+        # fuzzer costs seconds per function and stays for results the tests could not tell from damaged copies.
+        if tier is reach and (strong(killed, tried, src) or not (alive or tried == 0)):
             break
-        # The tests could not tell the translation from damaged copies of it. Before calling that weak: new inputs, first
-        # around the constants the translation itself uses, then with other pointer shapes, then wherever libFuzzer finds
-        # unvisited code in the C.
         if tier is reshape:
             more = shaped
             (work / 'extra.bin').write_bytes((work / 'shapes.bin').read_bytes())

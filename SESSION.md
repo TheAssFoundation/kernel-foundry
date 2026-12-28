@@ -2,6 +2,15 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-28 16:45 · Step 6.4: two precise checks instead of more fuzzing (Anvil 0.5.6)
+
+- Owner asked whether "better inputs" was addressed. It was only planned. Done now, the smallest part (backlog A-IN1a):
+  the edge-case inputs run for every result, and a new layout check compares where the Rust declares each record field it touches with where clang has it.
+- Both known-wrong verified functions are refused: `kstrtol_from_user` (2 of 4,000 inputs), `choose_sched_idle_rq` (`policy` at byte 680, C 768).
+- 300 random verified results judged again: 298 pass, `update_vsyscall` newly refused (real difference), one false alarm fixed (only fields the code touches are compared). Median 6.3 s.
+- Evidence `evidence/anvil-inputs/` (`rejudge.py`, `controls.json`, `sample300.*`).
+- Not done: the change is live only from the next run start; stored verified results are not judged again yet (needs the run stopped: owner's call). Steps 6.2, 6.3 of A-IN1 still open.
+
 ## 2026-12-28 08:55 · Why Anvil crawled: a false memory alarm
 
 - The machine restarted several times between 05:20 and 08:04; the lab's standby service started a run at 08:13. It sat at ONE worker saying "memory pressure on the desktop": the machine-wide pressure figure was 9 to 12 because another job's 1 GiB sandbox stalled at its own limit, with 28 GiB free and processor pressure 0.
