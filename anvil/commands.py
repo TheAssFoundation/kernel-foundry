@@ -17,20 +17,35 @@ def _store():
     return Store(_out() / STATE)
 
 
-def guard():
-    """How many workers the desktop can spare right now. Never raises a stop: it only slows down."""
-    avail = 0
-    for line in Path('/proc/meminfo').read_text().splitlines():
-        if line.startswith('MemAvailable:'):
-            avail = int(line.split()[1]) // 1024
+def _read(path):
+    try:
+        return Path(path).read_text()
+    except OSError:
+        return ''
+
+
+def _memory(meminfo, pressure):
+    """(workers, why) when memory says to hold back, else (None, ''). The machine-wide pressure figure also counts
+    programs stalling at a limit of their own (28 Dec 2026: another job's 1 GiB sandbox put it at 9 to 12 with 28 GiB
+    free, and Anvil sat at one worker for it). So pressure counts only when less than a quarter of the memory is free."""
+    kb = {l.split(':')[0]: int(l.split()[1]) for l in meminfo.splitlines() if ':' in l and l.split()[1].isdecimal()}
+    avail, total = kb.get('MemAvailable', 0) // 1024, kb.get('MemTotal', 0) // 1024
     if avail < 4096:
         return 0, f'waiting for memory ({avail} MiB available)'
     try:
-        psi = Path('/proc/pressure/memory').read_text().splitlines()[1].split()
-        if float(psi[1].split('=')[1]) > 5:
-            return 1, 'memory pressure on the desktop'
-    except (OSError, IndexError, ValueError):
-        pass
+        full = float(pressure.splitlines()[1].split()[1].split('=')[1])
+    except (IndexError, ValueError):
+        full = 0
+    if full > 5 and avail < total // 4:
+        return 1, 'memory pressure on the desktop'
+    return None, ''
+
+
+def guard():
+    """How many workers the desktop can spare right now. Never raises a stop: it only slows down."""
+    avail, why = _memory(Path('/proc/meminfo').read_text(), _read('/proc/pressure/memory'))
+    if why:
+        return avail, why
     for p in Path('/proc').iterdir():
         if p.name.isdecimal():
             try:

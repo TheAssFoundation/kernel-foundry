@@ -21,6 +21,16 @@ class StoreTests(unittest.TestCase):
             self.assertEqual(store.get(h), b'what the C answered')
             self.assertEqual([x.name for x in p.parent.iterdir()], [p.name])    # no temporary file left
 
+    def test_another_jobs_own_limit_does_not_hold_anvil_back(self):
+        from anvil.commands import _memory
+        mem = lambda avail: f'MemTotal:       64000000 kB\nMemAvailable:   {avail} kB\n'
+        psi = lambda full: f'some avg10=20.00 avg60=1.00 avg300=1.00 total=1\nfull avg10={full} avg60=1.00 avg300=1.00 total=1\n'
+        self.assertEqual(_memory(mem(28_000_000), psi('12.65')), (None, ''))          # a small sandbox stalls, 28 GiB free
+        self.assertEqual(_memory(mem(9_000_000), psi('12.65'))[0], 1)                 # the machine itself is short
+        self.assertEqual(_memory(mem(9_000_000), psi('0.00')), (None, ''))
+        self.assertEqual(_memory(mem(3_000_000), psi('0.00'))[0], 0)
+        self.assertEqual(_memory(mem(28_000_000), ''), (None, ''))
+
 
 if __name__ == '__main__':
     unittest.main()
