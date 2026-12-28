@@ -2,6 +2,14 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-28 08:55 · Why Anvil crawled: a false memory alarm
+
+- The machine restarted several times between 05:20 and 08:04; the lab's standby service started a run at 08:13. It sat at ONE worker saying "memory pressure on the desktop": the machine-wide pressure figure was 9 to 12 because another job's 1 GiB sandbox stalled at its own limit, with 28 GiB free and processor pressure 0.
+- Fix (commit caa6e1e): pressure counts only when less than a quarter of memory is free. Run restarted with nothing in flight: `anvil-run-676651.scope`, 8 workers, AssCode background job of this chat (ends with a restart of the machine or of AssCode: then `anvil/bin/anvil run --until-idle --workers 8`). Backlog row A-ST2.
+- The true limit now: three model calls at once (`out/anvil/config.json`, providers.claude.concurrency 3); about 506 functions wait.
+- Mistake of this session: a script emptied the working copy of BACKLOG.md; restored from the last commit plus the uncommitted A-VM25 row (from an AssCode undo copy). Never write `open(f,'w').write(g(open(f).read()))`.
+- Next: unchanged from the entries below.
+
 ## 2026-12-28 05:30 · Anvil resumed; empty blobs from the power cut repaired
 
 - Anvil had been paused since 04:16 (pause file; not by this session). Resumed 05:17 on the owner's word; run `anvil-run-447921.scope` (8 workers) is working, about 520 functions wait for a translator.
