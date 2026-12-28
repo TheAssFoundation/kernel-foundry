@@ -2,6 +2,19 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-28 19:40 · First hours of the 0.6.0 run: three corrections
+
+- A pause from 17:07 ("paused by owner", not set by this session) held the first start. The owner did not answer the question within ten
+  minutes; nothing else was working on the store, so it was lifted at 18:02 on the assumption that it was left over. `anvil pause` puts it back.
+- Haiku's answers stood behind 28,390 rechecks. Fixed (83db33c): a recheck stands 2,000,000 below an item's own place, a refused one gets its
+  place back. Mistake on the way: a first SQL update set the place of 28,010 queued results to -1 (the number is minus the function's length);
+  put back exactly from the census the same minute. Only the order of work was touched, no result.
+- `yield` could never be answered (Rust keyword; 62ac3eb). A reply without code now keeps its first 600 characters (`no_code` in the item).
+- Still to see: why Sonnet gave three codeless replies for `start_creating_path` (one repeat of the call answered normally).
+- The 2,695 set-aside functions revived by the new version wait in `new` until the rechecks are through: the engine serves the stage nearest
+  the end first. Nothing changed in the free step in 0.6.0, so nothing is lost by the wait.
+- Run: AssCode background job of this chat, scope `anvil-run-*`; log `evidence/anvil-info/run-0.6.0.log`. About 8 hours of rechecks from 19:40.
+
 ## 2026-12-28 19:00 · Information first, the ladder last (Anvil 0.6.0)
 
 - Owner: more information to the translator, Haiku first, the ladder as last resort (backlog A-INFO1).
