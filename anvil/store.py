@@ -50,10 +50,15 @@ class Store:
             data = data.encode()
         h = hashlib.sha256(data).hexdigest()
         p = self.root / 'cas' / h[:2] / (h + '.zst')
-        if not p.exists():
+        # An empty file is what a power cut leaves of a blob that was being written (27 Dec 2026: ten of them, four in use).
+        # It counts as missing, and a new blob is on the drive before it gets its name.
+        if not p.exists() or p.stat().st_size == 0:
             p.parent.mkdir(exist_ok=True)
             tmp = p.with_name(f'.{h}.{os.getpid()}.{threading.get_ident()}')
-            tmp.write_bytes(zstd.compress(data, level=6))
+            with open(tmp, 'wb') as f:
+                f.write(zstd.compress(data, level=6))
+                f.flush()
+                os.fsync(f.fileno())
             os.replace(tmp, p)
         return h
 

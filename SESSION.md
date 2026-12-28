@@ -2,6 +2,13 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-28 05:30 · Anvil resumed; empty blobs from the power cut repaired
+
+- Anvil had been paused since 04:16 (pause file; not by this session). Resumed 05:17 on the owner's word; run `anvil-run-447921.scope` (8 workers) is working, about 520 functions wait for a translator.
+- Four functions were parked for good because their stored C answers were empty files from the power cut of 27 Dec 04:26. `Store.put` now writes an empty blob again and syncs before naming (`anvil/tests/test_store.py`). The ten empty files are in `out/anvil/empty-blobs/`; the four were judged again and are verified. Backlog row A-ST1.
+- Still parked: `kernel/cpu.c::cpuhp_store_callbacks` (the C driver does not answer every input), not examined.
+- Next: unchanged from the entry below.
+
 ## 2026-12-28 03:50 · Several processors (lab-smp), safe pass planned, trial additions
 
 - State found at 03:10 after a restart of the machine (00:32): queue of new/check empty, 525 waiting for a translator, verified 28,178, weak 3,780, set aside 2,695, exhausted 13, parked 5, host 300. A run was started (`anvil run --until-idle --workers 8`, AssCode background job) but Anvil is **paused by owner** (not by this session): `anvil resume` continues it.

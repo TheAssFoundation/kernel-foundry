@@ -66,6 +66,7 @@ To look up a **function**, a **pointer argument** or **what did not match**, do 
 | `anvil-ladder/` | 27 December: the ladder, the research rung (`web-rung-live-check.txt`), the link fix seen live (`link-fix-live.txt`), counts before and after each switch (`counts-*.txt`), `config-ladder.json` |
 | `anvil-weak/` | 26 December: why results are weak. `kit/` the kit written outside the lab; `breakdown-*`, `look-*` measurements; `aw2-*` 200 weak judged again; `aw3-*`, `aw3_compare.py` the re-judging after the fixes; `after-*.sh` the chains that ran it |
 | `anvil-smp/` | 28 December: the multi-processor kernel. `boot.sh` and `boot*-smp8.log` (8 processors online), `compare.py`, `compare.json` (which results have different C under `lab-smp`), build and census logs, `first-try-1-socket/` (the boot that saw 1 processor) |
+| `anvil-store/` | 28 December: empty blobs left by the power cut of 27 Dec. `repair-empty-blobs.py` (moves them aside, sends the functions that used them back to the start), `repair-1228.txt` (what it did). Test of the fix: `anvil/tests/test_store.py` |
 | `anvil-safe/` | Phase 7: `count.py`, `count-1228.json` (how much of the verified Rust is unsafe, and why) |
 | `anvil-phase6/` | Phase 6: counts before and after taking the host programs out, what moved (`hostout-moved.json`) |
 | `anvil-p5/` | Phase 5 trial: 44 functions in a booted kernel (`spike.sh`, `spike.py`, `candidates.py`, `spike/`), checks of the plan, `fixes/` |
