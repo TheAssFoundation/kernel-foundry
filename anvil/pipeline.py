@@ -47,6 +47,16 @@ def load_config(out):
     return cfg
 
 
+def weak_reason(stats):
+    """Why a result that matches the C is not counted as verified, in the words the logs and the index show."""
+    stable = stats.get('tune', 0) + stats.get('held', 0)
+    if stats.get('unstable', 0) > stable:
+        # Not the tests' fault: the C itself is not a steady judge here (28 Dec 2026: 57 results said "rejected only 8 of 8").
+        return (f"the C gave a different answer on a second run for {stats['unstable']} inputs and a steady one for only {stable}; "
+                f"tests rejected {stats['killed']} of {stats['mutants']} damaged copies")
+    return f"tests rejected only {stats['killed']} of {stats['mutants']} damaged copies"
+
+
 class Pipeline:
     def __init__(self, out, store, cfg=None, providers=None, processes=0):
         self.out, self.store = Path(out), store
@@ -168,7 +178,7 @@ class Pipeline:
             if not v['stats']['strong']:
                 # Matches the C on every input, but the inputs could not tell it from damaged copies. Kept, not counted as verified.
                 return Step('weak', data=dict(keep, result=result, history=d.get('history', [])),
-                            reason=f"tests rejected only {v['stats']['killed']} of {v['stats']['mutants']} damaged copies", event='weak')
+                            reason=weak_reason(v['stats']), event='weak')
             return Step('verified', data=dict(keep, result=result, history=d.get('history', [])), event='verified')
         return self._failed(item, d, v['stage'], v['feedback'], d['cand'])
 

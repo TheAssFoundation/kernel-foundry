@@ -31,6 +31,14 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(_memory(mem(3_000_000), psi('0.00'))[0], 0)
         self.assertEqual(_memory(mem(28_000_000), ''), (None, ''))
 
+    def test_weak_because_the_c_wavers_says_so(self):
+        from anvil.pipeline import weak_reason
+        self.assertEqual(weak_reason(dict(killed=2, mutants=8, tune=100, held=50, unstable=3)), 'tests rejected only 2 of 8 damaged copies')
+        why = weak_reason(dict(killed=8, mutants=8, tune=108, held=71, unstable=1872))
+        self.assertIn('different answer on a second run for 1872 inputs', why)
+        self.assertIn('rejected 8 of 8', why)
+        self.assertNotIn('only 8 of 8', why)
+
 
 if __name__ == '__main__':
     unittest.main()
