@@ -252,6 +252,8 @@ class Pipeline:
             # A stored result failed its recheck. The next answer is a new one: it starts on today's first route, with
             # the reason, and is credited to whoever writes it.
             d = {k: v for k, v in d.items() if k not in ('written_by', 'tried')} | dict(route=0, attempt=0)
+            f = self.fns.get(item['key'])      # from here on it is new work, not a recheck: its own place in the queue again
+            self.store.prio(item['key'], -min(10 ** 6, f['stop'] - f['start']) if f else 0)
         route = self.cfg['routes'][d['route']]
         data = dict(d, history=hist, feedback=feedback)
         if cand:

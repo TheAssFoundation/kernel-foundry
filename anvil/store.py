@@ -30,6 +30,9 @@ CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT);
 '''
 
 
+RECHECK = 2_000_000      # how far below new work a recheck stands (lengths are capped at 1,000,000)
+
+
 class Store:
     def __init__(self, root):
         self.root = Path(root)
@@ -121,6 +124,12 @@ class Store:
             if event:
                 self.db.execute('INSERT INTO events(at,key,kind,detail) VALUES(?,?,?,?)', (now, key, event, reason[:500]))
         return True
+
+    def prio(self, key, value):
+        """Higher goes first within a stage. An item's own number is minus its length (small functions first, cmd_add);
+        judging a stored result again is RECHECK below that, so a new answer never waits behind it."""
+        with self.lock, self.db:
+            self.db.execute('UPDATE items SET priority=? WHERE key=?', (value, key))
 
     def release(self, key, not_before=0, tries=None, now=None, expect=None):
         now = time.time() if now is None else now

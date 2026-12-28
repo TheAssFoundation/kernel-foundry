@@ -2,6 +2,7 @@
 """Run, inspect and steer the engine."""
 import collections, fcntl, json, os, re, signal, sys, time
 from pathlib import Path
+from .store import RECHECK
 
 
 def _out():
@@ -325,6 +326,8 @@ def recheck(store, states=('verified', 'weak'), match=None, fresh=None, limit=No
                 store.move(it['key'], 'new', data=dict(again=again), event='rebuild')
             else:
                 store.move(it['key'], 'check', data=data, event='recheck')
+            if it['priority'] > -RECHECK:      # behind every new answer (0.6.0: 28,390 rechecks stood in front of Haiku's answers)
+                store.prio(it['key'], it['priority'] - RECHECK)
             n += 1
     return n
 
