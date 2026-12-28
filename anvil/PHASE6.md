@@ -65,6 +65,44 @@ Each was checked against the live state before the owner decided.
 | Real-input trial early | 6,345 verified and 1,701 weak exist as function symbols in the lab kernel (`System.map`) | New step **6.6a**, right after 6.4: 50 such functions, arguments recorded in a booted kernel and replayed |
 | "Verified, single-threaded" | by the names of what they call and the types they use, about 3,070 verified and 740 weak touch locks, atomics, RCU or per-CPU data (a rough count) | New step **6.4a**: a tag from the census, exact rule written down with it; phase 5 stresses the tagged ones |
 
+## Several processors (owner, 28 December): where it stands
+
+Every result so far was judged against `lab`, a kernel built for **one** processor (`SMP` off). Giving a virtual machine
+more cores changes nothing for such a kernel. Done on 28 December:
+
+- **`lab-smp`**: a second corpus beside `lab` (`anvil/bin/corpus lab-smp`): the same options, `SMP` on, `NR_CPUS=8`.
+  616 units (lab: 593), 37,210 functions (lab: 35,840). `lab` is untouched; the stored results stay judged against it.
+- **Booted with 8 processors, 3 of 3 boots** (`evidence/anvil-smp/boot.sh`, logs beside it): the guest prints
+  "smp: Brought up 1 node, 8 CPUs". 8 is half of this machine's 16 threads. First try: 1 of 8 came up, because this tiny
+  kernel has no ACPI and the VM's legacy processor table lists one processor per socket; the 8 are now given as 8 sockets
+  (`first-try-1-socket/` keeps the failed logs). The image has no init: it stops after start-up, as expected.
+- **How many results have different C under it** (`evidence/anvil-smp/compare.py`, `compare.json`; text after
+  preprocessing, counters that move with anything taken out):
+
+  | | verified (28,178) | weak (3,780) |
+  |---|---:|---:|
+  | the same, own text and everything it depends on | 11,590 | 952 |
+  | own text the same, something it depends on differs (a struct, an inline helper, a macro) | 14,751 | 2,464 |
+  | own text differs | 1,543 | 355 |
+  | not in `lab-smp` at all | 294 | 9 |
+
+  So 41% of the verified results are certainly the same function on a multi-processor kernel. The middle row is an upper bound: it counts a
+  function whenever a struct it mentions changed anywhere, also in a field it never touches. The tighter number (is the
+  compiled code of the function different?) is the next step, **6.5a**: compare the object code per function, then judge
+  again against `lab-smp` every function that differs, before anything runs in a multi-processor kernel.
+- Not done: nothing has been judged against `lab-smp`; phase 5's boots still use `lab` with one processor; 1,677
+  functions exist only in `lab-smp` and are not queued.
+
+## Trial 6.7a, additions of 28 December (owner)
+
+Checked on the live state first:
+
+| Addition | What is there today |
+|---|---|
+| `choose_sched_idle_rq` and `kstrtol_from_user` as known-wrong controls, on top of the 100 | Both are still **verified** (by Sonnet, 8 of 8 damaged copies caught, 0 fuzzed inputs, 0 extra inputs): good controls. A method that does not refuse both has not shown it can find a wrong translation, and its other results are read that way |
+| A mismatch counts only if the sanitized C accepts the input | The rule already exists for stored inputs (`oracle.expected`: the plain and the sanitized run of the C must agree, or the input is no evidence). The trial uses the same function, nothing new |
+| The fuzz time per function is fixed up front and stored with each result | Today it is one constant in the code (`fuzz.py`: 12 seconds, 400,000 runs) and a result stores only how many inputs the fuzzer added (`fuzzed`), not the time. The trial names its time before it starts and writes seconds and runs into every result |
+
 ## Look before building
 
 The checker already records per result how many damaged copies were the same program (`equivalent`), how many inputs a fuzzer

@@ -1,0 +1,96 @@
+{
+ "examples": {
+  "calls kernel C": [
+   "arch/x86/events/amd/ibs.c::get_eilvt",
+   "arch/x86/events/amd/ibs.c::put_eilvt",
+   "arch/x86/events/intel/core.c::intel_pmu_cpu_dying",
+   "arch/x86/include/asm/apic.h::__apic_send_IPI",
+   "arch/x86/include/asm/apic.h::__apic_send_IPI_all",
+   "arch/x86/include/asm/apic.h::__apic_send_IPI_allbutself",
+   "arch/x86/include/asm/apic.h::__apic_send_IPI_self",
+   "arch/x86/include/asm/apic.h::apic_eoi"
+  ],
+  "hardware": [
+   "arch/x86/events/amd/../perf_event.h::__intel_pmu_arch_lbr_disable",
+   "arch/x86/events/amd/../perf_event.h::__intel_pmu_lbr_disable",
+   "arch/x86/events/amd/../perf_event.h::__intel_pmu_pebs_disable_all",
+   "arch/x86/events/amd/core.c::amd_pmu_ack_global_status",
+   "arch/x86/events/amd/core.c::amd_pmu_core_disable_all",
+   "arch/x86/events/amd/core.c::amd_pmu_get_global_status",
+   "arch/x86/events/amd/core.c::amd_pmu_set_global_ctl",
+   "arch/x86/events/amd/core.c::amd_pmu_test_overflow_status"
+  ],
+  "not needed": [
+   "arch/x86/entry/vdso/vma.c::vdso_futex_robust_unlock_update_ips",
+   "arch/x86/events/amd/../perf_event.h::amd_brs_disable",
+   "arch/x86/events/amd/../perf_event.h::amd_brs_disable_all",
+   "arch/x86/events/amd/../perf_event.h::amd_brs_drain",
+   "arch/x86/events/amd/../perf_event.h::amd_brs_enable",
+   "arch/x86/events/amd/../perf_event.h::amd_brs_enable_all",
+   "arch/x86/events/amd/../perf_event.h::amd_brs_init",
+   "arch/x86/events/amd/../perf_event.h::amd_brs_lopwr_init"
+  ],
+  "pointer from C": [
+   "arch/x86/entry/syscall_64.c::x32_sys_call",
+   "arch/x86/entry/vdso/vma.c::arch_syscall_is_vdso_sigreturn",
+   "arch/x86/entry/vdso/vma.c::vvar_vclock_fault",
+   "arch/x86/events/amd/../perf_event.h::amd_brs_hw_config",
+   "arch/x86/events/amd/../perf_event.h::amd_pmu_brs_add",
+   "arch/x86/events/amd/../perf_event.h::amd_pmu_brs_del",
+   "arch/x86/events/amd/../perf_event.h::amd_pmu_brs_sched_task",
+   "arch/x86/events/amd/../perf_event.h::constraint_match"
+  ],
+  "several reasons": [
+   "arch/x86/boot/startup/gdt_idt.c::startup_64_load_idt",
+   "arch/x86/boot/startup/map_kernel.c::check_la57_support",
+   "arch/x86/boot/startup/map_kernel.c::sme_postprocess_startup",
+   "arch/x86/entry/syscall_64.c::do_syscall_x32",
+   "arch/x86/entry/vdso/vdso64/../common/vclock_gettime.c::__vdso_clock_getres",
+   "arch/x86/entry/vdso/vdso64/../common/vclock_gettime.c::__vdso_time",
+   "arch/x86/entry/vdso/vdso64/vdso64-image.c::init_vdso64_image",
+   "arch/x86/entry/vdso/vma.c::arch_setup_additional_pages"
+  ],
+  "shared state": [
+   "arch/x86/kernel/apic/io_apic.c::ioapic_zap_locks",
+   "arch/x86/mm/cpu_entry_area.c::cea_offset",
+   "arch/x86/mm/pat/memtype.c::pat_enabled",
+   "drivers/tty/tty_io.c::console_sysfs_notify",
+   "include/net/netmem.h::netmem_is_pref_nid",
+   "mm/mempool.c::mempool_faul_inject_init",
+   "mm/page_alloc.h::check_retry_zonelist",
+   "mm/vmalloc.c::addr_to_node_id"
+  ]
+ },
+ "functions_by_single_reason": {
+  "calls kernel C": 380,
+  "hardware": 156,
+  "not needed": 3766,
+  "pointer from C": 10469,
+  "several reasons": 13398,
+  "shared state": 9
+ },
+ "lines_by_single_reason": {
+  "calls kernel C": 6728,
+  "hardware": 4122,
+  "not needed": 31461,
+  "pointer from C": 221697,
+  "several reasons": 777802,
+  "shared state": 274
+ },
+ "reason_applies": {
+  "calls kernel C": 10806,
+  "hardware": 2204,
+  "not needed": 3766,
+  "pointer from C": 21719,
+  "shared state": 9572
+ },
+ "totals": {
+  "declared unsafe as a whole (unsafe fn)": 28178,
+  "functions": 28178,
+  "functions with a raw pointer parameter": 21719,
+  "lines": 1042084,
+  "raw dereferences": 89179,
+  "raw pointer parameters": 31076,
+  "unsafe blocks": 68
+ }
+}

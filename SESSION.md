@@ -2,6 +2,14 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-28 04:00 · Several processors (lab-smp), safe pass planned, trial additions
+
+- State found at 03:10 after a restart of the machine (00:32): queue of new/check empty, 525 waiting for a translator, verified 28,178, weak 3,780, set aside 2,695, exhausted 13, parked 5, host 300. A run was started (`anvil run --until-idle --workers 8`, AssCode background job) but Anvil is **paused by owner** (not by this session): `anvil resume` continues it.
+- `lab-smp` corpus built and its census made; boots with 8 processors (3 of 3). Comparison with lab: 11,590 of 28,178 verified certainly the same. Details in `anvil/PHASE6.md` ("Several processors"), evidence in `evidence/anvil-smp/`.
+- `anvil/PHASE7.md`: the safe pass. First count in `evidence/anvil-safe/`.
+- Trial 6.7a: two known-wrong controls, sanitized-C rule, fixed and stored fuzz time (in PHASE6.md).
+- Next: the owed reports of 27 Dec (what each rung rescued, set-aside before and after, AW-3, AW-4, evidence page); A-REP2 (merge duplicates); 6.5a; 6.2 to 6.4a.
+
 ## 2026-12-27 07:15 · Host programs taken out; review of phase 6 adopted
 
 - `anvil hostout` (run paused, 0 leases, state copied to `out/anvil/before-hostout/`): 300 functions of 18 host units are in the state `host`. Exhausted fell from 21 to 7. Run `anvil-run-1705980` resumed and is active.

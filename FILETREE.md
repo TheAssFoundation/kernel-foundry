@@ -13,6 +13,7 @@ To look up a **function**, a **pointer argument** or **what did not match**, do 
 | `SESSION.md` | Dated log; the top entry is the exact point to resume from |
 | `anvil/DESIGN.md` | Why and how, measured results, the standing rules (section 9a), first use on a machine (section 10) |
 | `anvil/PHASE6.md` | Phase 6, proof: steps 6.0 to 6.12, the owner's decisions of 27 December |
+| `anvil/PHASE7.md` | Phase 7, the safe pass: from all-unsafe translations to about 15% trusted code |
 | `REPRODUCE.md`, `kit/` | Work order for another machine or agent to check, repeat and boot the results (numbers of 0.5.1); `kit/kit.py` checks and queues, `kit/expected.json` values measured here, `kit/sample-*.txt` fixed samples |
 | `Kernel-Foundry-Conversion-Plan.md` | Long-range plan, phases 5 to 8 |
 | `~/Documents/to-do tasks/normal priority/HANDOFF Anvil Phase 5 Into the Kernel.md` | Phase 5 work order (outside the repository) |
@@ -51,6 +52,7 @@ To look up a **function**, a **pointer argument** or **what did not match**, do 
 | `config.json` | The ladder in use (`routes`) and the allowance per run; `config-before-ladder.json` the one before 27 December |
 | `state/anvil.sqlite`, `state/cas/` | Every function's state, history and events; the stored blobs (C answers, Rust, contracts) |
 | `index/` | **The reference index**: `README.md` (start there), `functions.jsonl`, `pointers.jsonl`, `unmatched.jsonl`, `reasons.tsv`, `calls.jsonl`. Rebuilt by `anvil/bin/anvil index` |
+| `corpus/lab-smp/` | The same kernel built for several processors (SMP on, NR_CPUS=8); nothing is judged against it yet |
 | `corpus/lab/` | The kernel build Anvil works on: preprocessed units, census, symbols, `meta.json` (kernel 7.3.8) |
 | `objcache/` | Compiled units for the test processes |
 | `run.log` | Output of the runs |
@@ -63,6 +65,8 @@ To look up a **function**, a **pointer argument** or **what did not match**, do 
 |---|---|
 | `anvil-ladder/` | 27 December: the ladder, the research rung (`web-rung-live-check.txt`), the link fix seen live (`link-fix-live.txt`), counts before and after each switch (`counts-*.txt`), `config-ladder.json` |
 | `anvil-weak/` | 26 December: why results are weak. `kit/` the kit written outside the lab; `breakdown-*`, `look-*` measurements; `aw2-*` 200 weak judged again; `aw3-*`, `aw3_compare.py` the re-judging after the fixes; `after-*.sh` the chains that ran it |
+| `anvil-smp/` | 28 December: the multi-processor kernel. `boot.sh` and `boot*-smp8.log` (8 processors online), `compare.py`, `compare.json` (which results have different C under `lab-smp`), build and census logs, `first-try-1-socket/` (the boot that saw 1 processor) |
+| `anvil-safe/` | Phase 7: `count.py`, `count-1228.json` (how much of the verified Rust is unsafe, and why) |
 | `anvil-phase6/` | Phase 6: counts before and after taking the host programs out, what moved (`hostout-moved.json`) |
 | `anvil-p5/` | Phase 5 trial: 44 functions in a booted kernel (`spike.sh`, `spike.py`, `candidates.py`, `spike/`), checks of the plan, `fixes/` |
 | `anvil-phase3/`, `anvil-t3/`, `anvil-t2/` | Review pages and measurements of phases 3 and earlier (records, worlds, the Fable trial of 24 December) |

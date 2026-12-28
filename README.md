@@ -72,7 +72,8 @@ anvil/bin/anvil recheck --states verified,weak --rebuild --outdated-only   # jud
 To look something up (a function, what a pointer argument points to, what did not match and why), build the reference index and read its
 README: `anvil/bin/anvil index`, then `out/anvil/index/README.md`. It is made for models as much as for people.
 
-What comes next is in [anvil/PHASE6.md](anvil/PHASE6.md) (phase 6, proof: making verified, weak and set aside each mean what they say).
+What comes next is in [anvil/PHASE6.md](anvil/PHASE6.md) (phase 6, proof: making verified, weak and set aside each mean what they say)
+and [anvil/PHASE7.md](anvil/PHASE7.md) (phase 7, the safe pass: from all-unsafe translations to about 15% trusted code).
 
 First use on a machine (kernel build, census, source pack) and the test suites: [anvil/DESIGN.md](anvil/DESIGN.md), section 10.
 The ladder is `routes` in `out/anvil/config.json`; a copy of the one in use is `evidence/anvil-ladder/config-ladder.json`.
@@ -89,6 +90,10 @@ checker has become stricter since (0.5.2), so expect a few results to move from 
 - **Weak results** (3,230) are unfinished work. Measurements of 26 December say most of them need better inputs, not a better model
   (`evidence/anvil-weak/`).
 - **Verified means checked alone.** Linking translations into a kernel and booting it is the next phase and has only been done for 44.
+- **One processor.** Every result was judged against a kernel built for one processor. A multi-processor build of the same kernel
+  (`lab-smp`, boots with 8 processors) exists since 28 December; 41% of the verified results are certainly the same function there, the rest
+  has to be compared more closely and judged again (`anvil/PHASE6.md`).
+- **All of it is unsafe Rust.** Every translation is one `unsafe` function; phase 7 is the plan to change that.
 - **Rung 4 is new.** It was shown to search and fetch in a live call (`evidence/anvil-ladder/web-rung-live-check.txt`) and passes its
   tests; what it rescues on real functions has not been measured yet.
 - **Link refusals that no model could fix** (found 27 December: the checker blamed symbols the translation never named, and the prompt offered functions that did not exist in the build) are fixed in 0.5.5; whether the affected functions now pass has not been seen yet.
