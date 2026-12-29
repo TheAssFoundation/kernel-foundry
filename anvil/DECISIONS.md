@@ -2,7 +2,7 @@
 
 Made on the owner's order: "make a decision tree for the outstanding before we proceed and use websearch to get current
 info to help your decisions". Numbers are the store's at 29 Dec, after the first 0.6.0 run
-(`evidence/anvil-info/run-0.6.0-result.txt`). **(R)** marks the recommended branch. Nothing below is started.
+(`evidence/anvil-info/run-0.6.0-result.txt`). **(R)** marks the recommended branch.
 
 ## Where it stands
 
@@ -81,3 +81,15 @@ Publishing
 Not on the tree because nothing is to decide: closing backlog rows of phases 3 and 4 that later work overtook (each
 checked against today's state, with its evidence), the unexplained three codeless answers, phase 7 (waits for the
 owner's reading of `PHASE7.md`), the multi-processor corpus (waits for 1d).
+
+## The owner's choices (29 December 2026, through the decision window)
+
+| Fork | Chosen | In the backlog as |
+|---|---|---|
+| Where first | Test the checker: 1a controls and catch rate, 1b merge the doubles, then weak, then set aside | A-CHK1, A-REP2 |
+| Weak pile | 2a, Haiku writes the telling input, trial on 200, measure, then decide on all | A-WKIN1 |
+| 1,581 that run on no input | 3a record real inputs in a booted kernel; "but also build richer kernel objects at the same time, seems helpful, dont if its not": richer objects only where the look at the reasons shows one cause that covers many | A-REAL1, A-WORLD2 |
+| Memory errors in the Rust | 1c trial on 300 verified, then decide | A-MEM1 |
+| Publishing | After the checker is tested | A-REL6 |
+
+Order of work: A-CHK1, A-REP2, A-MEM1, A-OR1 and the last five, A-WKIN1, A-REAL1 with A-WORLD2, A-REL6.
