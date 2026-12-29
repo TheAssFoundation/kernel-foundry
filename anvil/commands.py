@@ -161,7 +161,12 @@ def cmd_status(a):
     fresh = live and time.time() - live.get('at', 0) < 15
     print(json.dumps(dict(engine='running' if fresh else 'not running', waiting=live.get('waiting', '') if fresh else '',
                           breakers=live.get('breakers', {}) if fresh else {}, counts=dict(sorted(c.items())),
-                          paused=(_out() / STATE / 'pause').exists()), indent=1))
+                          paused=(_out() / STATE / 'pause').exists(), pause=_pause_line()), indent=1))
+
+
+def _pause_line():
+    from . import pause
+    return pause.line(pause.read(_out() / STATE / 'pause'))
 
 
 def cmd_faults(a):
@@ -193,14 +198,15 @@ def cmd_show(a):
 
 
 def cmd_pause(a):
-    (_out() / STATE).mkdir(parents=True, exist_ok=True)
-    (_out() / STATE / 'pause').write_text('paused by owner\n')
-    print('paused: running steps finish, nothing new starts. `anvil resume` continues.')
+    from . import pause
+    rec, new = pause.set(_out() / STATE / 'pause', ' '.join(a.why or []))
+    print(('paused: running steps finish, nothing new starts. `anvil resume` continues.\n' if new else 'it was paused already; this call is in the log.\n') + pause.line(rec))
 
 
 def cmd_resume(a):
-    (_out() / STATE / 'pause').unlink(missing_ok=True)
-    print('resumed')
+    from . import pause
+    was = pause.lift(_out() / STATE / 'pause')
+    print('resumed' + ('; it was ' + pause.line(was) if was else ' (it was not paused)'))
 
 
 def cmd_report(a):
@@ -431,7 +437,7 @@ def _snapshot(store):
     except (OSError, ValueError):
         pass
     L = [f"Anvil {VERSION}  ·  state {root}",
-         f"engine: {'RUNNING' if fresh else 'not running'}{'  ·  PAUSED' if paused else ''}"
+         f"engine: {'RUNNING' if fresh else 'not running'}{'  ·  ' + _pause_line().upper()[:6] + _pause_line()[6:] if paused else ''}"
          f"{'  ·  ' + str(live.get('waiting')) if fresh and live.get('waiting') else ''}",
          f"model calls allowed per run: {_find(cfg, 'max_calls', 'no limit')}  ·  routes: "
          + (', '.join(f"{r.get('provider')} {r.get('model', '')}".strip() for r in cfg.get('routes', []) if isinstance(r, dict)) or 'default'), '']
@@ -452,6 +458,7 @@ def _snapshot(store):
 def cmd_watch(a):
     """Live view; with a terminal: r run the queue, p pause, c continue, q quit."""
     import select, subprocess
+    from . import pause as pauses
     store = _store()
     tty = sys.stdin.isatty() and sys.stdout.isatty() and not a.once
     old = None
@@ -480,9 +487,9 @@ def cmd_watch(a):
             if k == 'q':
                 return
             if k == 'p':
-                (_out() / STATE / 'pause').write_text('paused from watch\n'); note = 'paused: nothing new starts'
+                pauses.set(_out() / STATE / 'pause', 'the key p was pressed', 'key p in anvil watch'); note = 'paused: nothing new starts'
             elif k == 'c':
-                (_out() / STATE / 'pause').unlink(missing_ok=True); note = 'continuing'
+                pauses.lift(_out() / STATE / 'pause', 'key c in anvil watch'); note = 'continuing'
             elif k == 'r':
                 if fresh:
                     note = 'already running'
@@ -546,8 +553,8 @@ def register(sub):
     add('dash', cmd_dash, 'one JSON object with everything a dashboard shows')
     add('faults', cmd_faults, 'distinct problems seen, most frequent first', (('--limit',), dict(type=int, default=30)), (('-v', '--verbose'), dict(action='store_true')))
     add('show', cmd_show, 'one function', (('key',), {}), (('--code',), dict(action='store_true')))
-    add('pause', cmd_pause, 'stop starting new work')
-    add('resume', cmd_resume, 'continue')
+    add('pause', cmd_pause, 'stop starting new work; say why, it is recorded with who and when', (('why',), dict(nargs='*', help='the reason, in words')))
+    add('resume', cmd_resume, 'continue (says who had paused, when and why)')
     add('report', cmd_report, 'totals and quality numbers')
     add('hostout', cmd_hostout, 'take functions of host programs (modpost, kconfig, relocs) out of the queue and the counts')
     add('controls', cmd_controls, 'feed the checker known-wrong translations: how many does it refuse?', (('--planted',), dict(type=int, default=0, help='also plant defects into this many verified translations')),

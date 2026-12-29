@@ -254,7 +254,12 @@ class Engine:
 
     def _allowed_workers(self):
         if self.pause_file.exists():
-            self.waiting = 'paused by owner'
+            self.waiting = 'paused by owner'      # the words `anvil status` shows; who it really was is in the file (pause.py)
+            try:
+                from . import pause
+                self.waiting = pause.line(pause.read(self.pause_file)) or self.waiting
+            except Exception:
+                pass
             return 0
         if self.guard:
             try:

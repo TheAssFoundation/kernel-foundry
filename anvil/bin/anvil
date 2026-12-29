@@ -19,9 +19,21 @@ trap 'rm -rf -- "$scratch"' EXIT
 [[ $(findmnt -T "$scratch" -n -o FSTYPE) == tmpfs ]] || { echo "scratch $scratch is not in RAM" >&2; exit 1; }
 unit="anvil-$1-$$"
 echo "scope $unit · scratch $scratch" >&2
+# The command runs a copy of the code taken now, not the checkout: a run lasts a day, its helper processes load
+# modules when they first need them, and an edit in the checkout would otherwise reach a run that is half done
+# (29 December 2026). ANVIL_LIVE_CODE=1 runs the checkout itself.
+code="$root"
+if [[ -z "${ANVIL_LIVE_CODE:-}" ]]; then
+    code="$scratch/code"
+    mkdir "$code"
+    cp -r --no-preserve=mode "$root/anvil" "$code/anvil"
+    find "$code/anvil" -name __pycache__ -prune -exec rm -rf {} +
+    echo "code: a copy of $(git -C "$root" rev-parse --short HEAD 2>/dev/null || echo '?')$(git -C "$root" diff --quiet -- anvil 2>/dev/null || echo ' with uncommitted changes') in $code" >&2
+fi
 cd "$root"
 systemd-run --user --scope --quiet --collect --unit="$unit" \
     -p MemoryHigh="${ANVIL_MEM_HIGH:-16G}" -p MemoryMax="${ANVIL_MEM_MAX:-24G}" -p MemorySwapMax=4G \
     -p CPUWeight=20 -p IOWeight=20 \
     nice -n 10 env ANVIL_SCRATCH="$scratch" TMPDIR="$scratch" PYTHONDONTWRITEBYTECODE=1 \
-    /usr/bin/python3 -B -m anvil "$@"
+    ANVIL_OUT="${ANVIL_OUT:-$root/out/anvil}" ANVIL_ROOT="$root" PYTHONPATH="$code" \
+    /usr/bin/python3 -B -P -m anvil "$@"

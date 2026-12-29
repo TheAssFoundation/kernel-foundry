@@ -2,13 +2,24 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
-## 2026-12-29 08:30 · Anvil 0.6.3: the fuzzer explores the translation too; the big re-judging run
+## 2026-12-29 08:15 · A run works from a copy of the code; a pause says who set it
+
+Stage: two jobs running (re-judging with 0.6.3 since 07:12; memory-error pass over all stored results since 07:29). Earlier entries and the evidence page gave these times as 08:30 and 09:10: wrong, guessed instead of read; corrected.
+
+Done:
+- `anvil/bin/anvil` runs a copy of `anvil/` taken at start (A-SNAP1): editing the checkout during a run is safe from the next run on.
+- `anvil/pause.py` (A-PAUSE1): `anvil pause WORDS` records when, why, how and who (person at a terminal, agent with AssCode chat and turn, script) and the chain of programs; `pause-log.jsonl` keeps every pause and resume.
+- Nothing pauses Anvil by itself: the guard (`commands.guard`) only lowers the workers, to 2 while Unreal runs, to 1 or 0 when memory is really short, and raises them again.
+
+Next: as below.
+
+## 2026-12-29 07:12 · Anvil 0.6.3: the fuzzer explores the translation too; the big re-judging run
 
 Stage: the owner's four answers (re-judge everything now; set-aside through the free step only; build the side-by-side fuzz check and measure; `native_save_fl` stays set aside). Re-judging of all 32,499 stored results is RUNNING as a background job of the AssCode chat (after a reboot: `anvil/bin/anvil run --until-idle --workers 12`).
 
 Done:
 - Tier `across` (0.6.3): plants refused 142 → 145/147, accepted 32 → 29, nothing lost; adopted. The planted set is frozen in `anvil/controls/planted.json`.
-- The 0.6.2 run was stopped after 1 h 50 min and restarted with 0.6.3 (one checker for every result).
+- The 0.6.2 run was stopped after 57 minutes and restarted with 0.6.3 (one checker for every result).
 - Rule learnt: never edit `anvil/*.py` in the live checkout while a run is on (helper processes import lazily). Develop in a copy (`AgentScratch/anvil-dev/kf`, `out` linked to the live one, `ANVIL_KEPT` for its own kept inputs).
 
 Next: when the queue is empty: what moved (counts before in `evidence/anvil-controls/counts-before-0.6.2.txt`), `anvil explain` for the newly refused, evidence page. Then A-REP2, A-MEM1, A-WKIN1, A-REAL1 + A-WORLD2, A-REL6.

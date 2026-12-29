@@ -68,6 +68,7 @@ To look up a **function**, a **pointer argument** or **what did not match**, do 
 | `anvil-smp/` | 28 December: the multi-processor kernel. `boot.sh` and `boot*-smp8.log` (8 processors online), `compare.py`, `compare.json` (which results have different C under `lab-smp`), build and census logs, `first-try-1-socket/` (the boot that saw 1 processor) |
 | `anvil/DECISIONS.md` | 29 December: the decision tree for everything outstanding after 0.6.0, with what five papers of 2026 say; recommended branch at each fork |
 | `anvil/controls.py`, `anvil/controls/real.jsonl` | 29 December, A-CHK1: known-wrong translations the checker is run against (`anvil controls`); the file holds the real ones, one JSON object per line |
+| `anvil/pause.py` | 29 December, A-PAUSE1: the pause as a record (when, why, how, who, calling programs) and the log of every pause and resume |
 | `anvil/explain.py` | 29 December, A-LOG1: the log of results shown wrong (`shown-wrong.jsonl`) and a model's account of each fault (`anvil explain`, `explained.jsonl`) |
 | `anvil/controls/planted.json` | 0.6.3: the 170 verified translations (by content address) into which `anvil controls --planted` plants its 300 defects: the set stands still |
 | `anvil/controls/not-wrong.jsonl` | controls that turned out not to be wrong (false alarms), with the reason; never fed to the checker as wrong |

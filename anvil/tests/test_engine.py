@@ -123,7 +123,7 @@ class EngineTests(unittest.TestCase):
         store, clock, eng = make(self.tmp, {'a': Stage(lambda it, e: Step('done'))})
         eng.pause_file.write_text('owner')
         eng.run(max_seconds=30)
-        self.assertEqual(store.counts(), {'a': 40}); self.assertEqual(eng.waiting, 'paused by owner')
+        self.assertEqual(store.counts(), {'a': 40}); self.assertIn('paused since', eng.waiting); self.assertIn('unknown: written without a record (owner)', eng.waiting)
         eng.pause_file.unlink()
         eng.run(until_idle=True)
         self.assertEqual(store.counts(), {'done': 40})
@@ -254,6 +254,46 @@ Engine(store, {{"a": Stage(slow("b")), "b": Stage(slow("done"))}}, workers=4).ru
         self.assertEqual(sum(mid.values()), 300)
         subprocess.run([sys.executable, '-B', str(script)], check=True, stdout=subprocess.DEVNULL, timeout=120)
         self.assertEqual(Store(self.tmp).counts(), {'done': 300})
+
+
+class PauseRecord(unittest.TestCase):
+    """Owner, 29 December 2026: a pause says who set it, when, why, with what call and from what."""
+
+    def test_the_record_and_the_log(self):
+        import json, tempfile
+        from pathlib import Path
+        from anvil import pause
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / 'state' / 'pause'
+            rec, new = pause.set(f, 'an Unreal bake needs the memory', now=1000.0)
+            self.assertTrue(new); self.assertEqual(rec['why'], 'an Unreal bake needs the memory'); self.assertEqual(rec['how'], 'anvil pause')
+            self.assertTrue(rec['chain'] and rec['who'])
+            again, new = pause.set(f, 'someone else', now=1100.0)
+            self.assertFalse(new); self.assertEqual(again['why'], 'an Unreal bake needs the memory', 'who paused first stays the answer')
+            text = pause.line(pause.read(f), now=1000.0 + 3 * 3600 + 55 * 60)
+            self.assertIn('(3 h 55 min)', text); self.assertIn('with anvil pause: an Unreal bake needs the memory', text)
+            was = pause.lift(f, 'key c in anvil watch', now=1300.0)
+            self.assertEqual(was['why'], 'an Unreal bake needs the memory'); self.assertFalse(f.exists()); self.assertIsNone(pause.lift(f))
+            log = [json.loads(l) for l in (f.parent / 'pause-log.jsonl').read_text().splitlines()]
+            self.assertEqual([r['event'] for r in log], ['pause', 'pause asked again', 'resume'])
+            self.assertEqual((log[2]['paused_for'], log[2]['how'], log[2]['was']['why']), (300, 'key c in anvil watch', 'an Unreal bake needs the memory'))
+
+    def test_who_it_was(self):
+        from anvil import pause
+        chat = [[5, 'bash', 'bash -c anvil pause'], [4, 'asscode', '/usr/bin/asscode _mcp /home/u/.local/share/asscode/chats/chat-1798283714541348701/turns/63/mcp-job.json']]
+        self.assertEqual(pause.who(chat, tty='', env={}), 'an agent in AssCode, chat 1798283714541348701, turn 63')
+        self.assertEqual(pause.who([[5, 'bash', 'bash'], [4, 'claude', 'claude']], tty='', env={}), 'an agent (claude, process 4)')
+        self.assertEqual(pause.who([[5, 'bash', '-bash'], [4, 'kitty', 'kitty']], tty='/dev/pts/3', env={}), 'a person at a terminal (/dev/pts/3)')
+        self.assertEqual(pause.who([[5, 'systemd', 'systemd --user']], tty='', env={}), 'a script or service (systemd)')
+        self.assertEqual(pause.who([[5, 'bash', 'bash']], tty='/dev/pts/3', env={'ASSCODE_ACTION_ID': 'x'}), 'an agent in AssCode')
+
+    def test_a_pause_from_before_the_record_says_so(self):
+        import tempfile
+        from pathlib import Path
+        from anvil import pause
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / 'pause'; f.write_text('paused by owner\n')
+            self.assertIn('unknown: written without a record (paused by owner)', pause.line(pause.read(f)))
 
 
 if __name__ == '__main__':
