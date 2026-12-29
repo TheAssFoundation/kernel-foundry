@@ -47,7 +47,15 @@ if __name__ == '__main__':
     for label, key, kind, text, base in controls.jobs(store, 300):
         if label in want:
             jobs.append((label + ' · ' + next(r['outcome'] for r in acc['rows'] if r['label'] == label), key, text))
-    for s in json.load(open(sys.argv[2] if len(sys.argv) > 2 else '/home/gamer/Documents/kernel-foundry/evidence/anvil-inputs/sample300.json')):
+    if len(sys.argv) > 2 and sys.argv[2] == 'ALL':      # every stored result, whatever the re-judging run is doing with it just now
+        jobs = []
+        for state in ('verified', 'weak', 'check'):
+            for it in store.select(state=state, limit=10 ** 9):
+                d = it['data']; h = (d.get('result') or {}).get('rust') or (d.get('cand') if d.get('written_by') else None)
+                if h and d.get('oracle'):
+                    jobs.append(('stored', it['key'], store.get(h).decode()))
+        jobs.sort(key=lambda j: j[1])
+    for s in [] if len(sys.argv) > 2 and sys.argv[2] == 'ALL' else json.load(open(sys.argv[2] if len(sys.argv) > 2 else '/home/gamer/Documents/kernel-foundry/evidence/anvil-inputs/sample300.json')):
         it = store.item(s['key']); d = it['data'] if it else {}
         h = (d.get('result') or {}).get('rust') or (d.get('cand') if d.get('written_by') else None)
         if s.get('was') == 'verified' and h:
@@ -55,10 +63,10 @@ if __name__ == '__main__':
     if os.environ.get('ONLY'):
         jobs = jobs[:int(os.environ['ONLY'])]
     rows = []
-    with mp.get_context('fork').Pool(6, maxtasksperchild=20) as p:
+    with mp.get_context('fork').Pool(int(os.environ.get('PROCS', 6)), maxtasksperchild=20) as p:
         for r in p.imap_unordered(one, jobs):
             rows.append(r); print(len(rows), len(jobs), r['outcome'], r['label'], r['key'], r.get('kinds') or r.get('why', '')[:120], file=sys.stderr, flush=True)
     import collections
-    summary = {g: dict(collections.Counter(r['outcome'] for r in rows if (r['label'] == 'verified') == (g == 'verified'))) for g in ('verified', 'planted: one element further')}
+    summary = {g: dict(collections.Counter(r['outcome'] for r in rows if (r['label'] in ('verified', 'stored')) == (g == 'verified'))) for g in ('verified', 'planted: one element further')}
     json.dump(dict(summary=summary, rows=sorted(rows, key=lambda r: (r['outcome'] == 'clean', r['label'], r['key']))), open(sys.argv[1], 'w'), indent=1)
     print(json.dumps(summary, indent=1))
