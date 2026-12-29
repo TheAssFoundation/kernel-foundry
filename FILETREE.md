@@ -71,6 +71,9 @@ To look up a **function**, a **pointer argument** or **what did not match**, do 
 | `anvil/telling.py` | 29 December, A-WKIN1: a model names values that tell surviving damaged copies apart; the generator builds inputs around them (`check(last=)`), with a control arm |
 | `anvil/doubles.py` | 29 December, A-REP2: one record per function in the store; `anvil doubles` shows the plan, `anvil run` merges at its start; what was removed is kept in `state/doubles-merged.jsonl` |
 | `anvil/tests/test_doubles.py` | Tests of the one-spelling census (`census.single`) and of the merge |
+| `anvil/cpus.py` | 29 December, A-CPU28: the processors a run may use (all but the owner's two cores); `python3 -m anvil.cpus` prints the list for the launcher |
+| `anvil/tests/test_cpus.py` | Tests of it: 16 cores leave two with both threads, other machines, the setting |
+| `evidence/anvil-cpu/` | A-CPU28: `measure.sh`, the four control runs with 6 and 28 helpers, `README.md` with the figures |
 | `anvil/pause.py` | 29 December, A-PAUSE1: the pause as a record (when, why, how, who, calling programs) and the log of every pause and resume |
 | `anvil/explain.py` | 29 December, A-LOG1: the log of results shown wrong (`shown-wrong.jsonl`) and a model's account of each fault (`anvil explain`, `explained.jsonl`) |
 | `anvil/controls/planted.json` | 0.6.3: the 170 verified translations (by content address) into which `anvil controls --planted` plants its 300 defects: the set stands still |

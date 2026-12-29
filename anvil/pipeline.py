@@ -20,7 +20,7 @@ from .engine import Engine, Stage, Step, Unsupported, Transient, Limited
 CAPABILITY = 'scalar+buffer+record+world/2'
 DEFAULT_CONFIG = dict(
     corpus='lab',
-    workers=6,
+    workers=0,         # 0: one per processor the run may use (cpus.py: all but the owner's two cores). A number fixes it.
     # The ladder (owner's rules of 26 and 27 December 2026): three refusals and the next rung is asked; the last one may do research.
     # Codex is no longer a translator here (owner, 27 December 2026).
     # 0.6.0 (owner, 28 December 2026): the information comes first, the ladder is the last resort. Haiku with every fact of
@@ -48,6 +48,9 @@ def load_config(out):
                     cfg[k] = v
         except ValueError:
             pass   # an unreadable config never stops the engine: the defaults apply and status says so
+    if not (isinstance(cfg.get('workers'), int) and cfg['workers'] > 0):
+        from . import cpus
+        cfg['workers'] = cpus.workers()
     return cfg
 
 

@@ -2,6 +2,20 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-29 18:50 · New processor: two cores stay the owner's, Anvil works on the other 28 threads (A-CPU28)
+
+Stage: the re-judging run goes on as scope `anvil-run-2789697`, started 18:41 detached from any chat (log `out/anvil/run.log`; after a restart of the computer: `anvil/bin/anvil run --until-idle`, no `--workers` needed). At 18:48: check 13,734, verified 17,091, weak 973, new 2,670.
+
+Done:
+- The computer is a Ryzen 9 9950X3D since 17:20 (16 cores, 32 threads). Owner: "save me 2 rest is for work".
+- `anvil/cpus.py` + launcher: the scope is kept on processors 2-15,18-31 (`AllowedCPUs`); cores 0 and 1 with their second threads are never used. Workers: one per processor of the scope. Setting: `owner_cores` in `out/anvil/config.json`.
+- `out/anvil/config.json`: `workers` 8 -> 0 (automatic); before: `config-before-cpu28.json`.
+- The run the Foundry lab had started at 18:16 (8 workers, any processor) was ended with SIGTERM to its engine process and started again with the new launcher.
+- Measurements and what they do not say: `evidence/anvil-cpu/README.md`.
+- AssCode's RAM sandbox got the same rule (asscode 1.0.48-1, AC-51 there).
+
+Not done: a rate on an undisturbed machine (a Fedora package compile of the Mesmerize release ran beside both figures). After this run ends: `anvil doubles` must show 0, then `anvil srcpack lab` once (from the 12:15 entry).
+
 ## 2026-12-29 13:30 · Doubles batch tester, body A/B, Haiku value-writer pilot, memory pass ended
 
 Stage: re-judging run still on (about 14,500 of 32,499 at 13:15). 

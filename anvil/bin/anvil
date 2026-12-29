@@ -6,6 +6,8 @@
 #   anvil/bin/anvil COMMAND [ARGS]        e.g.  anvil/bin/anvil status
 #
 # ANVIL_MEM_HIGH / ANVIL_MEM_MAX override the default 16G / 24G cap.
+# The scope is kept off the owner's two cores (anvil/cpus.py: owner_cores in out/anvil/config.json,
+# ANVIL_OWNER_CORES=N, or ANVIL_CPUS=LIST; ANVIL_CPUS= lifts it).
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 case "${1:-}" in
@@ -31,9 +33,11 @@ if [[ -z "${ANVIL_LIVE_CODE:-}" ]]; then
     echo "code: a copy of $(git -C "$root" rev-parse --short HEAD 2>/dev/null || echo '?')$(git -C "$root" diff --quiet -- anvil 2>/dev/null || echo ' with uncommitted changes') in $code" >&2
 fi
 cd "$root"
+cpus=$(ANVIL_OUT="${ANVIL_OUT:-$root/out/anvil}" /usr/bin/python3 -B -m anvil.cpus 2>/dev/null || true)
+[[ -n $cpus ]] && echo "processors $cpus (the owner's cores stay free)" >&2
 systemd-run --user --scope --quiet --collect --unit="$unit" \
     -p MemoryHigh="${ANVIL_MEM_HIGH:-16G}" -p MemoryMax="${ANVIL_MEM_MAX:-24G}" -p MemorySwapMax=4G \
-    -p CPUWeight=20 -p IOWeight=20 \
+    -p CPUWeight=20 -p IOWeight=20 ${cpus:+-p AllowedCPUs="$cpus"} \
     nice -n 10 env ANVIL_SCRATCH="$scratch" TMPDIR="$scratch" PYTHONDONTWRITEBYTECODE=1 \
     ANVIL_OUT="${ANVIL_OUT:-$root/out/anvil}" ANVIL_ROOT="$root" PYTHONPATH="$code" \
     /usr/bin/python3 -B -P -m anvil "$@"
