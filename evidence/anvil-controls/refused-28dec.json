@@ -1,0 +1,192 @@
+[
+ [
+  "lib/kstrtox.c::kstrtol_from_user",
+  "behaviour",
+  "2 of 4000 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: s=\"-+a0ac0fafb\\x0a0\\x0a+X00aca1xfC1x\\x0abc00x9--Ya C9Y_b0C 9+Z1a+a---0f+f90fXcYfxba_x-c00-cax-f-+ZxY1\" count=89 base=1215752193 res=\"-+a0ac0f\"\n    ffffffea res=20e6cfad40ebdb44\n    after: res=\"-+a0ac0f\"\n  your Rust:\n    args: s=\"-+a0ac0fafb\\x0a0\\x0a+X00aca1xfC1x\\x0abc00x9--Ya C9Y_b0C 9+Z1a+a---0f+f90fXcYfxba_x-c00-cax-f-+ZxY1\" count=89 base=1215752193 res=\"-+a0ac0f\"\n    ffffffde res=20e6cfad40ebdb44\n    after: res=\"-+a0ac0f\"\ninput 2:\n  C original:\n    args: s=\"-+1\" count=3 base=2 res=\"92233720\"\n    ffffffea res=510e4a59e000606f\n    after: res=\"92233720\"\n  your Rust:\n    args: s=\"-+1\" count=3 base=2 res=\"92233720\"\n    0 res=a2e4fe0a8a14645b\n    after: res=\"\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\""
+ ],
+ [
+  "include/linux/sched.h::test_tsk_need_resched",
+  "layout",
+  "The record declarations do not match the C layout:\n  `task_struct.flags` is at byte 0 in the Rust declaration, the C has it at byte 44 (`struct task_struct`, 2048 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields."
+ ],
+ [
+  "include/linux/mm_types.h::__mm_flags_overwrite_word",
+  "layout",
+  "The record declarations do not match the C layout:\n  `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`struct mm_struct`, 896 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields."
+ ],
+ [
+  "include/linux/mm_types.h::__mm_flags_get_bitmap",
+  "layout",
+  "The record declarations do not match the C layout:\n  `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`const struct mm_struct`, 896 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields."
+ ],
+ [
+  "include/linux/mm_types.h::__mm_flags_get_word",
+  "layout",
+  "The record declarations do not match the C layout:\n  `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`const struct mm_struct`, 896 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields."
+ ],
+ [
+  "include/linux/sched/signal.h::test_tsk_restore_sigmask",
+  "layout",
+  "The record declarations do not match the C layout:\n  `task_struct.bits` is at byte 968 in the Rust declaration, the C has it at byte 808 or 1672 (`struct task_struct`, 2048 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields."
+ ],
+ [
+  "include/linux/mm.h::mm_flags_set",
+  "layout",
+  "The record declarations do not match the C layout:\n  `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`struct mm_struct`, 896 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields."
+ ],
+ [
+  "include/linux/mm.h::__vma_atomic_valid_flag",
+  "behaviour",
+  "1 of 2769 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: vma={union vm_area_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:926:2)=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\" vm_page_prot.pgprot=65537 union vm_area_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:947:2)=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\" __vm_anon_pgoff_lo=9 vm_pgoff=16187511426333747 __vm_anon_pgoff_hi=2049 shared.rb.__rb_parent_color=10 shared.rb_subtree_last=35184372088832 vm_mm->k0_0+0 anon_vma_chain.next->l0_0.0+0 anon_vma_chain.prev->l0_0.2+0 anon_vma->null vm_ops->k0_4+0 vm_file->k0_5+0 vm_private_data->k0_6+0 shared.rb.rb_right->p0+112 shared.rb.rb_left->p0+112 pfnmap_track_ctx->k0_9+0 } bit=32769\n    0 vma=9691750f4954b89c vma.vm_mm>k0_0+0 vma.anon_vma_chain.next>l0_0.0+0 vma.anon_vma_chain.prev>l0_0.2+0 vma.anon_v"
+ ],
+ [
+  "include/linux/ptrace.h::ptrace_reparented",
+  "layout",
+  "The record declarations do not match the C layout:\n  `task_struct.signal` is at byte 1432 in the Rust declaration, the C has it at byte 1424 (`struct task_struct`, 2048 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields."
+ ],
+ [
+  "include/linux/perf_event.h::is_sampling_event",
+  "layout",
+  "The record declarations do not match the C layout:\n  `perf_event.sample_period` is at byte 232 in the Rust declaration, the C has it at byte 552 (`struct perf_event`, 1096 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields."
+ ],
+ [
+  "drivers/input/keyboard/atkbd.c::atkbd_set_extra",
+  "behaviour",
+  "1 of 1460 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: buf=\"0\\x00\\x00\" count=3\n      atkbd: {name=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\" phys=\"t) 9t%asakdt9b 0ttlbToo_\" id=0xe3ff keycode=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\" force_release_mask=\"\\x00@z\\x10\\xf3Z\\x00\\x00\\x15\\x00\\x00\\x00\\x00\\x00\\x00\\x00k\\xa2\\xf3 \\x00\\x00\\x00\\x00\" set=0x18 translated=0x1 extra=0x1 write=0x1 softrepeat=0x1 emul=0xa event_jiffies=0x8ac7230489e80001 event_mask=0x7e }\n      atkbd.ps2dev.serio: {name=\"2107483647\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\" phys=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\" id.id=0xf0 dev.power.power_state.event=0x1c dev.id=0x1df parent=NULL }\n     "
+ ],
+ [
+  "include/linux/oom.h::check_stable_address_space",
+  "layout",
+  "The record declarations do not match the C layout:\n  `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`struct mm_struct`, 896 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields."
+ ],
+ [
+  "kernel/events/hw_breakpoint.c::__modify_bp_slot",
+  "behaviour",
+  "1 of 935 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: old_type=0 new_type=3\n      bp: {count.a.a.counter=0x2 child_count.counter=0x4 attr.bp_type=0x7ff hw.prev_count.a.a.counter=0x2 hw.period_left.a.a.counter=0x2 refcount.counter=0x4 child_total_time_enabled.counter=0x8 cpu=0x7783e mmap_count.refs.counter=0x1 pending_disable_irq.node.a_flags.counter=0x2 event_limit.counter=0x1 lost_samples.counter=0x1 hlist_entry.next=NULL pending_disable_irq.node.llist.next=NULL pending_task.next=NULL callback_head.next=NULL }\n      bp.hlist_entry.next: {next=NULL }\n      bp.hlist_entry.next.next: {}\n      bp.hw.hrtimer.node.node.next: {}\n      bp.hw.hrtimer.node.node.next.next: {}\n      bp.hw.target: {usage.refs.counter=0x3 wake_entry.a_flags.counter=0xfffffffd tlb_ubc.arch.cpumask.bits=0x1 task_frag.size=0x2 rcu_users.refs.counter=0x1 thread.tls_array"
+ ],
+ [
+  "kernel/printk/printk.c::record_print_text",
+  "behaviour",
+  "4 of 1244 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: syslog=1 time=1\n      r: {text_buf_size=0x1 }\n      r.info: {text_len=0x1 facility=0x27 level=0 }\n      r.text_buf: {bytes=\"6%%6u\\x0auu0l<X%l0\\x0a bC \\x00\\x00\\x00\\x00\" }\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      call 1: sprintf((local variable) {+0=NULL}, \"<%u>\")\n      call 2: sprintf((local variable) {+0=NULL}, \"[%5lu.%06lu]\")\n      returned 0 calls=2:8c9be15022b09dc2 mem=f60625d539f9c2f3 r.text_buf\n      after: r.text_buf+0 offset 0: 0x75750a7536252536 -> 0x75750a7536252500\n  your Rust:\n    args: syslog=1 time=1\n      r: {text_buf_size=0x1 }\n      r.info: {text_len=0x1 facility=0x27 level=0 }\n      r.text_buf: {bytes=\"6%%6u\\x0auu0l<X%l0\\x0a bC \\x00\\x00\\x00\\x00\" }\n      (integer fields not listed are 0; pointers not "
+ ],
+ [
+  "kernel/sched/sched.h::idle_rq",
+  "layout",
+  "The record declarations do not match the C layout:\n  `rq.curr` is at byte 16 in the Rust declaration, the C has it at byte 208 or 2008 or 2072 or 2096 (`struct rq`, 3136 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields."
+ ],
+ [
+  "kernel/sched/sched.h::task_current",
+  "layout",
+  "The record declarations do not match the C layout:\n  `rq.curr` is at byte 16 in the Rust declaration, the C has it at byte 208 or 2008 or 2072 or 2096 (`struct rq`, 3136 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields."
+ ],
+ [
+  "kernel/sched/deadline.c::dl_task_is_earliest_deadline",
+  "layout",
+  "The record declarations do not match the C layout:\n  `task_struct.dl_deadline` is at byte 504 in the Rust declaration, the C has it at byte 464 (`struct task_struct`, 2048 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields."
+ ],
+ [
+  "kernel/sched/fair.c::choose_sched_idle_rq",
+  "layout",
+  "The record declarations do not match the C layout:\n  `task_struct.policy` is at byte 680 in the Rust declaration, the C has it at byte 768 (`struct task_struct`, 2048 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields."
+ ],
+ [
+  "kernel/sched/fair.c::asym_active_balance",
+  "behaviour",
+  "1 of 1344 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      env: {src_cpu=0x71 dst_cpu=0x26adc idle=0x100001 flags=0x7fffffff }\n      env.sd: {flags=0x4876e801 }\n      cpu_bit_bitmap: {}\n      sched_smt_present: {key.enabled.counter=0x80 }\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      returned 0 calls=0:14650fb0739d0383 mem=0000000000000007\n  your Rust:\n    args:\n      env: {src_cpu=0x71 dst_cpu=0x26adc idle=0x100001 flags=0x7fffffff }\n      env.sd: {flags=0x4876e801 }\n      cpu_bit_bitmap: {}\n      sched_smt_present: {key.enabled.counter=0x80 }\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      call 1: idle_cpu(0)\n      returned 0 calls=1:d8b703f69ef9f03a mem=0000000000000007"
+ ],
+ [
+  "lib/maple_tree.c::mt_root_locked",
+  "layout",
+  "The record declarations do not match the C layout:\n  `maple_tree.ma_flags` is at byte 4 in the Rust declaration, the C has it at byte 0 (`struct maple_tree`, 16 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields."
+ ],
+ [
+  "mm/gup.c::mm_set_has_pinned_flag",
+  "layout",
+  "The record declarations do not match the C layout:\n  `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`struct mm_struct`, 896 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields."
+ ],
+ [
+  "mm/vma.c::do_vmi_align_munmap",
+  "behaviour",
+  "145 of 811 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: start=0 end=1 unlock=1\n      vmi: {mas.index=0x4 mas.last=0x4 mas.end=0x81 }\n      vmi.mas.tree: {ma_flags=0x8 }\n      vmi.mas.tree.ma_root: {bytes=\"-2i47483648\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\" }\n      vmi.mas.node: {}\n      vma: {vm_start=0x3 vm_flags=0x1 __vm_anon_pgoff_lo=0x1 }\n      vma.vm_mm: {mm_mt.ma_flags=0x21 hiwater_rss=0x3 total_vm=0x1 locked_vm=0x8 pinned_vm.counter=0x3 data_vm=0x1 def_vma_flags.__vma_flags=0x6477dfc1d6b2c5fe rss_stat[2].count=0x2 rss_stat[3].count=0x8 context.tlb_gen.counter=0xffffffffffffffec context.flags=0x1 context.lock.owner.counter=0x46fdd91a context.perf_rdpmc_allowed.counter=0x1 tlb_flush_pending.counter=0xfa0a1f00 tlb_flush_batched.counter=0x8 }\n      vma.vm_mm.mm_mt.ma_root: {bytes=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\"
+ ],
+ [
+  "include/linux/mm_types.h::__mm_flags_set_mask_bits_word",
+  "layout",
+  "The record declarations do not match the C layout:\n  `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`struct mm_struct`, 896 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields."
+ ],
+ [
+  "arch/x86/events/intel/lbr.c::intel_pmu_setup_hw_lbr_filter",
+  "behaviour",
+  "1 of 1331 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      event: {attr.branch_sample_type=0x2386f26fc0ffff hw.idx=0x3 hw.extra_reg.reg=0x1 hw.branch_reg.reg=0x2 hw.branch_reg.idx=0x1 }\n      boot_cpu_data: {x86_capability=\"\\x03\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x01\\x00\\x00\\x00\" }\n      x86_pmu: {lbr_sel_mask=0x4 lbr_has_info=0 }\n      x86_pmu.lbr_sel_map: {bytes=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\" }\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      returned 0 calls=0:14650fb0739d0383 mem=7a7c3d9f457b6742 event\n      after: event.hw.branch_reg.config offset 488: NULL -> 0x4\n      after: event.hw.branch_reg.idx offset 504: 0x1 -> 0x2\n  your Rust:\n    args:\n      event: {attr."
+ ],
+ [
+  "arch/x86/kernel/dumpstack.c::oops_begin",
+  "behaviour",
+  "1500 of 1500 test inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      die_nest_count: {value=0x1 }\n      die_owner: {}\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      call 1: oops_enter()\n      call 2: cli()\n      call 3: console_verbose()\n          memory then: die_nest_count.value offset 0: 0x1 -> 0x2\n      call 4: bust_spinlocks(1)\n          memory then: die_nest_count.value offset 0: 0x1 -> 0x2\n      returned 202 calls=4:bea8b9bcc6ab3b67 mem=72241fea54376d7f die_nest_count\n      after: die_nest_count.value offset 0: 0x1 -> 0x2\n  your Rust:\n    args:\n      die_nest_count: {value=0x1 }\n      die_owner: {}\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      call 1: oops_enter()\n      call 2: cli()\n      call 3: console_verbose()\n   "
+ ],
+ [
+  "arch/x86/mm/fault.c::do_user_addr_fault",
+  "behaviour",
+  "1 of 486 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: error_code=30 address=72057594021150727\n      regs: {ip=0x40000000000 cs=0x300 flags=0xffffffd1ffffff00 sp=0x32eafffeffffff }\n      __preempt_count: {value=0x800000000 }\n      _etext: {}\n      _stext: {}\n      boot_cpu_data: {x86_vendor=0x1 x86_capability=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x95y\\x01\\x00\\x1d\\x00\\x00\\x00\\x00\\xcd\\x1c\\x00\\x00\\x01\\x00\\x00\" topo.pkg_id=0x38377520 topo.core_id=0x302e5836 }\n      cpu_info: {x86_model=0x69 x86=0x66 x86_vendor=0x6e x86_capability=\"6l/nx x.c/11bau./-aa8l 8\" topo.pkg_id=0x10000 }\n      current_task: {}\n      current_task.value: {thread_info.flags=0x100000000000000 usage.refs.counter=0xf2000800 flags=0x1 dl.flags=0x40000 restart_block.futex.val=0x3e30000 comm=\"\\x00\\x04\\x00\\x00\\x00\\x03\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x00\\x00\" real_blocked.sig=0x300 p"
+ ],
+ [
+  "drivers/char/random.c::entropy_timer",
+  "behaviour",
+  "1 of 413 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      timer: {timer.flags=0x7 samples.counter=0x20000 samples_per_bit=0x1 }\n      timer.timer.entry.next: {}\n      timer.timer.entry.next.next: {}\n      __preempt_count: {value=0xea000b }\n      _credit_init_bits.set_ready: {data.counter=0x100e501770000 }\n      base_crng: {key=\"\\x00\\x00\\x00\\x00\\x00\\xe0\\x18\\x0b0\\x00\\x80\\x00\\x10\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\" generation=0x1000000005a655c }\n      boot_cpu_data: {x86_capability=\"\\x00\\x00\\x00\\x00\\x00\\x00\\xe3\\xff\\xff\\xff\\x00\\x00\\x08\\x00\\xcc\\xdc;*\\xa9\\xc1{\\x13\\xdf\\x14\" }\n      crng_init: {}\n      crng_init_wait: {}\n      crng_is_ready: {}\n      crng_reseed.next_reseed: {}\n      crng_reseed.next_reseed.timer.entry.next: {}\n      crng_reseed.next_reseed.timer.entry.next.next: {}\n      crng_reseed_interval.early_boot: {}\n      fasy"
+ ],
+ [
+  "drivers/tty/vt/ucs.c::ucs_get_width",
+  "behaviour",
+  "3 of 3687 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: cp=9895\n    0\n  your Rust:\n    args: cp=9895\n    2\ninput 2:\n  C original:\n    args: cp=9794\n    0\n  your Rust:\n    args: cp=9794\n    2\ninput 3:\n  C original:\n    args: cp=9792\n    0\n  your Rust:\n    args: cp=9792\n    2"
+ ],
+ [
+  "kernel/events/core.c::perf_scope_cpu_topology_cpumask",
+  "behaviour",
+  "17 of 1430 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: scope=2047 cpu=465982386\n      __cpu_online_mask: {}\n      cpu_bit_bitmap: {}\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      returned NULL calls=0:14650fb0739d0383 mem=0000000000000007\n  your Rust:\n    args: scope=2047 cpu=465982386\n      __cpu_online_mask: {}\n      cpu_bit_bitmap: {}\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      returned NULL calls=0:14650fb0739d0383 mem=0000000000000007\ninput 2:\n  C original:\n    args: scope=3 cpu=520\n      __cpu_online_mask: {}\n      cpu_bit_bitmap: {}\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      returned cpu_bit_bitmap+8 calls=0:14650fb0739d0383 mem=0000000000"
+ ],
+ [
+  "kernel/kthread.c::kthread_cancel_delayed_work_timer",
+  "held-out",
+  "The translation matches the visible tests but differs from the C original on 650 of 650 hidden inputs. Re-derive every branch, loop bound, comparison and integer width from the C source; do not special-case test values."
+ ],
+ [
+  "kernel/sched/debug.c::update_sched_domain_debugfs",
+  "behaviour",
+  "214 of 1475 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      __cpu_online_mask: {bits=0x1 }\n      debugfs_sched: {}\n      debugfs_sched.value: {}\n      debugfs_sched.value.__d_name.name: {bytes=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\" }\n      runqueues: {fair_server.flags=0x8a16a37 scratch_mask[0].bits=0x2 }\n      runqueues.sd: {min_interval=0x200000000001 busy_factor=0x9 imbalance_pct=0xff cache_nice_tries=0x1 max_newidle_lb_cost=0x1 parent=NULL }\n      runqueues.sd.parent: {min_interval=0x19 busy_factor=0x26 imbalance_pct=0x2 cache_nice_tries=0x1 flags=0x8 level=0x8000 }\n      runqueues.sd.parent.groups: {asym_prefer_cpu=0x1 flags=0x1 }\n      runqueues.sd.parent.name: {bytes=\"\\xad\\x89;\\x0a\\x83\\x9c\\x1e\\x90\\x1f\\x1d\\xcc\\xb8b\\x9f k \\xa9\\xab\\xda\\xe5\\xb3g\\x15\" }\n      runqueues.sd.p"
+ ],
+ [
+  "kernel/sched/topology.c::detach_destroy_domains",
+  "behaviour",
+  "473 of 1460 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      cpu_map: {bits=0x1 }\n      __cpu_active_mask: {}\n      __preempt_count: {value=0x63 }\n      def_root_domain: {refcount.counter=0x8 rto_count.counter=0x46c span[0].bits=0x1 online[0].bits=0x8 dlo_count.counter=0x3 cpudl.free_cpus[0].bits=0xf084eef47180f4ce rto_mask[0].bits=0xe2a9241e530900c7 }\n      def_root_domain.rcu.next: {next=NULL }\n      def_root_domain.rcu.next.next: {}\n      def_root_domain.cpupri.cpu_to_pri: {bytes=\"\\xe4H\\x1cq1\\x0fz\\x12\\x0b\\x89\\x84_\\xfdfm\\xbe\\xeekVBx\\x87E\\xe9\" }\n      def_root_domain.pd: {next=NULL rcu.next=NULL }\n      def_root_domain.pd.next: {rcu.next=NULL }\n      def_root_domain.pd.next.rcu.next: {}\n      def_root_domain.pd.rcu.next: {next=NULL }\n      def_root_domain.pd.rcu.next.next: {}\n      runqueues: {dl.earliest_dl.next=0xb909f7cf82ee fair_s"
+ ],
+ [
+  "kernel/time/tick-broadcast.c::tick_install_broadcast_device",
+  "behaviour",
+  "1 of 1476 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: cpu=131071\n      dev: {next_event=0x778ea3ae478 state_use_accessors=0x7fff features=0x7da783e7 next_event_forced=0x1ba rating=0x5b398000 irq=0x5393 }\n      dev.cpumask: {bits=0x75cfd927e }\n      dev.owner: {}\n      __cpu_online_mask: {bits=0x3ab023c6beef41d }\n      __preempt_count: {value=0x1b }\n      cpu_bit_bitmap: {}\n      tick_broadcast_device: {mode=0x59a0c11 evtdev=NULL }\n      tick_broadcast_device.evtdev: {next_event=0x4000 state_use_accessors=0xa17a features=0x12 next_event_forced=0x54f6f97 rating=0xfc000000 irq=0x30 }\n      tick_broadcast_device.evtdev.cpumask: {bits=0x19 }\n      tick_broadcast_device.evtdev.owner: {}\n      tick_broadcast_force_mask: {}\n      tick_broadcast_mask: {[0].bits=0x80663442d0994cd0 }\n      tick_broadcast_oneshot_mask: {[0].bits=0xb6add3742593 }\n  "
+ ],
+ [
+  "kernel/time/timekeeping.c::timekeeping_inject_offset",
+  "behaviour",
+  "1 of 1071 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      ts: {tv_sec=0x3 tv_nsec=0x4 }\n      __preempt_count: {value=0x3 }\n      clocksource_read_inlined: {}\n      cycles_at_suspend: {value=0x5 }\n      dummy_clock: {mult=0x1 shift=0x8 flags=0x1 }\n      dummy_clock.base: {id=0x4 }\n      pvclock_gtod_chain: {}\n      timekeeper_data: {[0].timekeeper.tkr_mono.mask=0x3 [0].timekeeper.tkr_mono.cycle_last=0x2 [0].timekeeper.tkr_mono.shift=0x1 [0].timekeeper.tkr_mono.xtime_nsec=0x3 [0].timekeeper.tkr_mono.base=0x5 [0].timekeeper.ktime_sec=0x3 [0].timekeeper.wall_to_monotonic.tv_sec=0x1 [0].timekeeper.offs_real=0x3 [0].timekeeper.offs_boot=0x1 [0].timekeeper.id=0x8 [0].timekeeper.tkr_raw.mask=0x1 [0].timekeeper.tkr_raw.mult=0x2 [0].timekeeper.tkr_raw.shift=0x8 [0].timekeeper.tkr_raw.base=0x8 [0].timekeeper.raw_sec=0x1 [0].timekeeper.cs_id=0x1"
+ ],
+ [
+  "kernel/time/vsyscall.c::update_vsyscall",
+  "behaviour",
+  "2 of 1006 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      tk: {tkr_mono.mask=0x8 tkr_mono.cycle_last=0x3 tkr_mono.mult=0x7f tkr_mono.shift=0x4 tkr_mono.xtime_nsec=0x2000000000000001 xtime_sec=0x6a3ce7de7538a564 wall_to_monotonic.tv_sec=0x1 wall_to_monotonic.tv_nsec=0x3 coarse_nsec=0x4e729fff tkr_raw.cycle_last=0x1 tkr_raw.mult=0x1e296 tkr_raw.shift=0x8 tkr_raw.xtime_nsec=0x2 raw_sec=0x2 monotonic_to_boot.tv_sec=0xffffffffff676981 }\n      tk.tkr_mono.clock: {mask=0x8 mult=0x4 max_cycles=0x4 vdso_clock_mode=0x4 }\n      tk.tkr_raw.clock: {mask=0x4 shift=0x2 vdso_clock_mode=0x1 }\n      hrtimer_resolution: {value=0x4 }\n      vdso_k_time_data: {}\n      vdso_k_time_data.value: {clock_data[0].seq=0x1e clock_data[0].clock_mode=0x8 clock_data[0].max_cycles=0x9184e72a000 clock_data[0].mask=0x1 clock_data[0].shift=0x1 clock_data[0].basetime[0].se"
+ ],
+ [
+  "kernel/workqueue.c::try_to_grab_pending",
+  "behaviour",
+  "1463 of 1463 test inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: cflags=5 irq_flags=\"aaaaaaaa\"\n      work: {work.data.counter=0x1 timer.flags=0x80000 cpu=0x1 timer.entry.next=NULL }\n      work.timer.entry.next: {next=NULL }\n      work.timer.entry.next.next: {}\n      work.wq: {flush_color=0x4 max_active=0x2 attrs=NULL }\n      work.wq.first_flusher: {done.done=0x3 }\n      work.wq.attrs: {nice=0xff67697f }\n      work.wq.rcu.next: {}\n      work.wq.rcu.next.next: {}\n      __preempt_count: {value=0x2 }\n      jiffies: {value=0x4 }\n      pwq_release_worker: {}\n      pwq_release_worker.value: {flags=0x1 }\n      pwq_release_worker.value.task: {thread_info.flags=0x8 flags=0x8 wake_entry.a_flags.counter=0x4 restart_block.futex.flags=0x2 rcu_users.refs.counter=0x4 unwind_info.unwind_mask.counter=0x1 unwind_info.id.id=0x3 wake_entry.llist.next=NULL dl.inactive_tim"
+ ],
+ [
+  "mm/memblock.c::memblock_remove",
+  "behaviour",
+  "1 of 924 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: base=1 size=8\n      __highest_present_section_nr: {value=0x2 }\n      __preempt_count: {}\n      boot_cpu_data: {x86_capability=\"\\x1d\\xd6P\\xef\\x7f\\x8c\\x9dN\\xca\\xd4\\x16\\xfd\\x88\\x11\\xc5\\x0d\\xdeS\\x89\\xf5Q\\xbakH\" }\n      mem_section: {}\n      mem_section.value: {}\n      mem_section.value.value: {section_mem_map=0x8 }\n      mem_section.value.value.usage: {subsection_map=0x395f613143637943 }\n      memblock: {memory.cnt=0x8 memory.total_size=0x3 reserved.total_size=0x2 }\n      memblock.memory.regions: {base=0x1 size=0x3 flags=0x1 }\n      memblock.memory.name: {bytes=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\" }\n      memblock.reserved.regions: {base=0x4 }\n      memblock.reserved.name: {bytes=\"0ZC\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00"
+ ],
+ [
+  "mm/memblock.c::__memblock_reserve",
+  "behaviour",
+  "2 of 855 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: base=5 size=4 nid=60 flags=49\n      __highest_present_section_nr: {value=0x3 }\n      __preempt_count: {}\n      boot_cpu_data: {x86_capability=\"\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\xe9\\x01\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x00\\x00\\x00\" }\n      mem_section: {}\n      mem_section.value: {}\n      mem_section.value.value: {}\n      mem_section.value.value.usage: {subsection_map=0x4 }\n      memblock: {current_limit=0x4 memory.cnt=0xbafbe5aa8a3005 memory.max=0x26 }\n      memblock.memory.regions: {base=0x1 }\n      memblock.memory.name: {bytes=\"-184467440737095516151.5\" }\n      memblock.reserved.regions: {base=0x1 size=0x3 flags=0x4 }\n      memblock.reserved.name: {bytes=\"\\xad\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\" }\n      memblock_can_"
+ ]
+]

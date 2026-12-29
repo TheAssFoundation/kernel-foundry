@@ -11,7 +11,9 @@ from . import vectors
 from .oracle import link
 from .proc import run
 
-SECONDS, RUNS, SEEDS, KEEP = 12, 400_000, 400, 3000
+# The count of runs is the limit, the clock only a guard (0.6.2). With the clock as the limit a busy machine got fewer inputs
+# than an idle one, and since the fuzzer now runs for every result the verdict must not depend on that.
+SECONDS, RUNS, SEEDS, KEEP = 45, 150_000, 400, 3000
 
 
 def explore(oracle, cl, work, seconds=SECONDS):

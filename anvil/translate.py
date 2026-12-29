@@ -407,7 +407,7 @@ class Claude:
         research = bool(meta.get('research'))
         lookup = bool(meta.get('lookup'))
         args = [exe, '-p', '--restricted', *self.tools(research, lookup), '--strict-mcp-config', '--disable-slash-commands', '--permission-mode', 'dontAsk',
-                '--no-session-persistence', '--output-format', 'json', '--system-prompt', SYSTEM]
+                '--no-session-persistence', '--output-format', 'json', '--system-prompt', meta.get('system') or SYSTEM]
         if model:
             args += ['--model', model]
         r = run(args, timeout=self.research_timeout if research else self.timeout * 2 if lookup else self.timeout, stdin=prompt.encode(), env=_client_env(exe), cwd=meta['work'], tool='claude')

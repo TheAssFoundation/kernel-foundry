@@ -6,7 +6,7 @@ reproduces every in-contract output on the visible inputs and on the held-out
 inputs it could never have been repaired against, and if the same test set
 demonstrably rejects damaged copies of it (a check that cannot fail proves
 nothing). Every failure comes back as text a translator can act on."""
-import hashlib, random, re
+import hashlib, json, os, random, re
 from pathlib import Path
 from . import contract as contracts, vectors
 from .oracle import ENTRY, link, linkflags, run_driver, read_lines, LIBC
@@ -273,20 +273,62 @@ def brief(oracle, units, rec, work, n=14, most=2200):
     return dict(examples=examples, total=len(exp), asm=asm)
 
 
+# How often the C is asked again (0.6.2; once until then). An answer that changes from run to run with even odds slipped
+# through one repeat half of the time, and the verdict went with the luck of that run (`try_to_grab_pending` prints the
+# processor's flags: accepted, weak, weak, refused in four runs).
+ASK_AGAIN = 3
+EXTRA = 4000         # inputs asked for around the translation's own constants (a function with a world makes fewer)
+# The share of its answers the C may take back and still be the judge. Above it the same translation was accepted in one run and
+# refused in the next (`do_user_addr_fault` 15 %, `try_to_grab_pending` every answer); such a result is weak, with that reason.
+UNSTEADY = 0.10
+
+
 def settle(oracle, work):
     """Ask the C again. An input on which it no longer gives its stored answer (it read memory that is not its own, which
     the sanitizer cannot see in inline assembly) says nothing about a translation and does not count."""
     out, unstable = dict(oracle), 0
     for label in ('tune', 'held'):
         exp = list(oracle[label + '_expected'])
-        now = run_driver(work / 'drv_c', work / f'{label}.bin', work / f'{label}.c.out', len(exp), timeout=180)
-        if '!lost' in now:
-            raise Transient('the C driver did not answer every input')
-        for i, (e, g) in enumerate(zip(exp, now)):
-            if e != '~' and (g != '!bug' if e == '!trap' else g != e):
-                exp[i] = '~'; unstable += 1
+        for again in range(ASK_AGAIN):
+            now = run_driver(work / 'drv_c', work / f'{label}.bin', work / f'{label}.c.out', len(exp), timeout=180)
+            if '!lost' in now:
+                raise Transient('the C driver did not answer every input')
+            for i, (e, g) in enumerate(zip(exp, now)):
+                if e != '~' and (g != '!bug' if e == '!trap' else g != e):
+                    exp[i] = '~'; unstable += 1
         out[label + '_expected'] = exp
     return out, unstable
+
+
+def confirm(exe, vectors_file, exp, got, bad, work, timeout=120):
+    """Before an input counts against a translation, both sides are asked again (0.6.2). Returns (exp, bad, how many
+    inputs the C took back).
+
+    Found by `anvil controls` on 29 December 2026: the same translation was refused in one run and accepted in the
+    next. The C answered an input differently from run to run (it prints a value it never set, such as the processor's
+    flags), or one side hit the one-second limit once while eight checks ran side by side. Neither says anything about
+    the translation. An input the C answers differently in any of two more runs is taken out; an input on which the
+    translation only ran out of time is asked twice more and forgiven if it then gives the C's answer."""
+    exp, n, took_back = list(exp), len(exp), 0
+    for again in range(2):
+        now = run_driver(work / 'drv_c', vectors_file, work / f'again.c{again}.out', n, timeout=timeout)
+        for i in bad:
+            if exp[i] != '~' and (now[i] != '!bug' if exp[i] == '!trap' else now[i] != exp[i]):
+                exp[i] = '~'; took_back += 1
+    bad = [i for i in bad if exp[i] != '~']
+    # Out of time in the row of all inputs (60 ms of processor time each with a world, a second without): asked alone, with
+    # two seconds, and compared with the C asked the same way, word for word.
+    # The same for any input that differs, when they are few: the row of inputs runs in one process, and a function that reads
+    # what an earlier input left behind answers by the order it was asked in (`__vma_atomic_valid_flag`: its one differing
+    # input matched as soon as it was asked first). One call on the given state is the contract, so asked alone decides.
+    for i in ([i for i in bad if got[i].startswith(('!sig 14', '!lost'))] if len(bad) > 40 else list(bad))[:40]:
+        for again in range(2):
+            c = run([work / 'drv_c', vectors_file, work / 'x', str(i)], timeout=20)
+            r = run([exe, vectors_file, work / 'x', str(i)], timeout=20)
+            if c.ok and r.ok and c.out == r.out:
+                bad = [b for b in bad if b != i]
+                break
+    return exp, bad, took_back
 
 
 def _fields(src, name):
@@ -365,13 +407,14 @@ def offset_problem(c, src, work):
             + '\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields.')
 
 
-def check(oracle, units, rec, src, work, mutants=8, seed=0):
+def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fuzz_always=True):
     work = Path(work)
     c = oracle['contract']
     problem = contracts.abi_problem(c, src)
     if problem:
         return fail('abi', problem + f"\nRequired signature:\n{contracts.rust_signature(c)}")
     prepare(oracle, units, rec, work)
+    before = oracle
     oracle, unstable = settle(oracle, work)
     seen = {}
     exe, verdict, facts = build_candidate(oracle, units, rec, src, work, 'rs', seen=seen, role='translation')
@@ -380,15 +423,28 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0):
     problem = offset_problem(c, src, work)
     if problem:
         return fail('layout', problem)
+    asked = sum(e != '~' for label in ('tune', 'held') for e in before[label + '_expected'])
+    if unstable > asked * UNSTEADY:
+        # The C took back more than a tenth of its answers: it is no judge of this function, and no translation can be shown
+        # right or wrong against it (`rdseed_long` returns a hardware random number and cost 15 model calls; A-OR1).
+        left = [sum(e != '~' for e in oracle[label + '_expected']) for label in ('tune', 'held')]
+        return Verdict(verdict='pass', stage='done', feedback='', stats=dict(tune=left[0], held=left[1], extra=0, shaped=0, fuzzed=0, mutants=0, killed=0, strong=False,
+                       equivalent=0, duplicate=0, unstable=unstable, unsteady=True, raw_pointer_uses=len(re.findall(r'\*\s*(?:const|mut)\b', src)), lines=src.count('\n') + 1, **facts))
     n = len(oracle['tune'])
     got = run_driver(exe, work / 'tune.bin', work / 'tune.rs.out', n, timeout=180)
     counted, bad = compare(oracle['tune_expected'], got)
+    if bad:
+        exp, bad, back = confirm(exe, work / 'tune.bin', oracle['tune_expected'], got, bad, work, 180)
+        oracle = dict(oracle, tune_expected=exp); unstable += back; counted -= back
     if bad:
         return fail('behaviour', f'{len(bad)} of {counted} test inputs give a different result than the C original.\n' + explain(oracle, work, bad, got),
                     failed=len(bad), of=counted)
     hn = len(oracle['held'])
     hgot = run_driver(exe, work / 'held.bin', work / 'held.rs.out', hn, timeout=180)
     hcount, hbad = compare(oracle['held_expected'], hgot)
+    if hbad:
+        exp, hbad, back = confirm(exe, work / 'held.bin', oracle['held_expected'], hgot, hbad, work, 180)
+        oracle = dict(oracle, held_expected=exp); unstable += back; hcount -= back
     if hbad:
         return fail('held-out', f'The translation matches the visible tests but differs from the C original on {len(hbad)} of {hcount} hidden inputs. '
                     'Re-derive every branch, loop bound, comparison and integer width from the C source; do not special-case test values.',
@@ -398,8 +454,11 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0):
     shaped = reshape(oracle, units, rec, src, work)
     if shaped:
         (work / 'shapes.bin').write_bytes((work / 'extra.bin').read_bytes())
-        got = run_driver(exe, work / 'shapes.bin', work / 'shapes.rs.out', len(shaped[0]), timeout=120)
+        got = run_driver(exe, work / 'shapes.bin', work / 'shapes.rs.out', len(shaped[0]), timeout=300)
         scount, sbad = compare(shaped[1], got)
+        if sbad:
+            exp, sbad, back = confirm(exe, work / 'shapes.bin', shaped[1], got, sbad, work)
+            shaped = (shaped[0], exp); unstable += back; scount -= back
         if sbad:
             (work / 'tune.bin').write_bytes((work / 'shapes.bin').read_bytes())
             return fail('behaviour', f'{len(sbad)} of {scount} inputs with a NULL, a self-reference or a second object behind a pointer give a different result than the C original.\n'
@@ -411,31 +470,25 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0):
         # wherever libFuzzer finds unvisited code in the C. The first two run for every result (0.5.6): a result whose
         # damaged copies were all caught had skipped them, and two verified functions were wrong on exactly these inputs
         # (`choose_sched_idle_rq` read a field at the wrong offset, `kstrtol_from_user` returned another error). The
-        # fuzzer costs seconds per function and stays for results the tests could not tell from damaged copies.
-        if tier is reach and (strong(killed, tried, src) or not (alive or tried == 0)):
+        # fuzzer runs for every result too since 0.6.2 (`fuzz_always`): of 43 planted defects the checker accepted it refused 4,
+        # four times as many generated inputs refused none, at about 3 seconds more per result (`evidence/anvil-controls/more-look.json`).
+        if tier is reach and not fuzz_always and (strong(killed, tried, src) or not (alive or tried == 0)):
             break
         if tier is reshape:
             more = shaped
             (work / 'extra.bin').write_bytes((work / 'shapes.bin').read_bytes())
         else:
-            more = tier(oracle, units, rec, src, work)
+            more = tier(oracle, units, rec, src, work, more_inputs) if tier is augment and more_inputs else tier(oracle, units, rec, src, work)
         if not more:
             continue
         vecs, exp = more
-        got = run_driver(exe, work / 'extra.bin', work / 'extra.rs.out', len(vecs), timeout=120)
+        got = run_driver(exe, work / 'extra.bin', work / 'extra.rs.out', len(vecs), timeout=300)
         extra[tier.__name__], bad2 = compare(exp, got)
         if bad2:
-            # Ask the C again before blaming the translation (0.6.1). The first two tiers of inputs get a second opinion in
-            # `settle`; these did not, and two results were refused in one run of three because the C itself answered an
-            # input differently from run to run (`entropy_timer`, `timekeeping_inject_offset`; found by `anvil controls`).
-            exp = list(exp)
-            for again in range(2):
-                now = run_driver(work / 'drv_c', work / 'extra.bin', work / f'extra.c{again}.out', len(vecs))
-                for i in bad2:
-                    if exp[i] != '~' and exp[i] != '!trap' and now[i] != exp[i]:
-                        exp[i] = '~'; unstable += 1
-            extra[tier.__name__], bad2 = compare(exp, got)
+            exp, bad2, back = confirm(exe, work / 'extra.bin', exp, got, bad2, work)
+            unstable += back; extra[tier.__name__] -= back
         if bad2:
+            keep(units, rec, oracle, [vecs[i] for i in bad2[:20]])
             (work / 'tune.bin').write_bytes((work / 'extra.bin').read_bytes())
             oracle = dict(oracle, tune_expected=exp)
             return fail('behaviour', f'{len(bad2)} of {extra[tier.__name__]} additional inputs give a different result than the C original.\n'
@@ -443,8 +496,11 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0):
         left = []
         for k, m in alive:
             mexe, verdict, _ = build_candidate(oracle, units, rec, m, work, f'x{k}')
-            if verdict is None and compare(exp, run_driver(mexe, work / 'extra.bin', work / f'x{k}.out', len(vecs), timeout=60))[1]:
+            told = compare(exp, run_driver(mexe, work / 'extra.bin', work / f'x{k}.out', len(vecs), timeout=60))[1] if verdict is None else []
+            if told:
                 killed += 1
+                if tier is reach:      # the generated tiers make the same inputs every time; only the fuzzer's finds need keeping
+                    keep(units, rec, oracle, [vecs[i] for i in told[:3]])
             else:
                 left.append((k, m))
         alive = left
@@ -467,12 +523,53 @@ def strong(killed, tried, src):
     return len([l for l in code.split('\n') if l.strip()]) <= 14      # nothing to damage in a one-line body: thousands of matching outputs are the evidence
 
 
-def augment(oracle, units, rec, src, work):
-    """Extra inputs built around the candidate's own constants, with the C's answers. None if the C cannot be consulted."""
+KEPT = 300       # telling inputs kept per function
+
+
+def _kept_file(units, rec, oracle):
+    """Where the telling inputs of this function live: beside the object cache, named by the function and the exact shape
+    of its inputs (another contract, another file: old inputs would mean something else)."""
+    ident = hashlib.sha256((rec['key'] + '\0' + json.dumps(oracle['contract'], sort_keys=True)).encode()).hexdigest()[:32]
+    return Path(units.cache).parent / 'kept-inputs' / ident[:2] / (ident + '.txt')
+
+
+def kept(units, rec, oracle):
+    """Inputs that once told a translation or a damaged copy of this function from the C (0.6.2). The fuzzer does not find
+    the same inputs twice, so a defect it showed in one run passed in the next; what it found is now asked every time,
+    and a verdict can only become stricter."""
+    try:
+        return [bytes.fromhex(l) for l in _kept_file(units, rec, oracle).read_text().split()]
+    except (OSError, ValueError):
+        return []
+
+
+def keep(units, rec, oracle, inputs):
+    """Add telling inputs (newest stay when there are more than KEPT). Never raises: losing one costs a later find, nothing else."""
+    if not inputs:
+        return
+    try:
+        p = _kept_file(units, rec, oracle)
+        have = [l for l in (p.read_text().split() if p.exists() else [])]
+        for v in inputs:
+            h = v.hex()
+            if h not in have:
+                have.append(h)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(f'.{os.getpid()}.tmp')
+        tmp.write_text('\n'.join(have[-KEPT:]) + '\n'); os.replace(tmp, p)
+    except OSError:
+        pass
+
+
+def augment(oracle, units, rec, src, work, n=EXTRA):
+    """Extra inputs: the telling ones kept for this function, then new ones built around the candidate's own constants, with
+    the C's answers. None if the C cannot be consulted."""
     from . import vectors as vec
-    vs, _ = vec.make(oracle['contract'], src, rec['key'] + ':extra', tune=4000, held=0)
+    vs, _ = vec.make(oracle['contract'], src, rec['key'] + ':extra', tune=n, held=0)
     seen = set(oracle['tune']) | set(oracle['held'])
-    return _answered([v for v in vs if v.hex() not in seen], _closure(oracle, units, rec, work), work)
+    first = [v for v in dict.fromkeys(kept(units, rec, oracle)) if v.hex() not in seen]
+    seen |= {v.hex() for v in first}
+    return _answered(first + [v for v in vs if v.hex() not in seen], _closure(oracle, units, rec, work), work)
 
 
 def reshape(oracle, units, rec, src, work):
@@ -506,8 +603,13 @@ def _answered(vs, cl, work):
     if not ok:
         return None
     (work / 'extra.bin').write_bytes(vectors.pack(vs))
-    plain = run_driver(work / 'drv_c', work / 'extra.bin', work / 'extra.c.out', len(vs))
-    san = run_driver(work / 'drv_san', work / 'extra.bin', work / 'extra.san.out', len(vs), env=SAN_ENV)
+    plain = run_driver(work / 'drv_c', work / 'extra.bin', work / 'extra.c.out', len(vs), timeout=300)
+    san = run_driver(work / 'drv_san', work / 'extra.bin', work / 'extra.san.out', len(vs), env=SAN_ENV, timeout=600)
+    if '!lost' in plain or '!lost' in san:
+        # Cut off by the clock, not by the function (every input has its own limit). Until 0.6.2 the whole row had one minute;
+        # on a busy machine the rest of the inputs then counted as "outside the contract" and a wrong translation passed
+        # for lack of inputs (`do_vmi_align_munmap`: 105 of 811 differ, accepted in one run of five).
+        raise Transient('the C driver did not answer every extra input')
     return vs, expected(plain, san)
 
 

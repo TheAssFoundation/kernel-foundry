@@ -54,6 +54,9 @@ def load_config(out):
 def weak_reason(stats):
     """Why a result that matches the C is not counted as verified, in the words the logs and the index show."""
     stable = stats.get('tune', 0) + stats.get('held', 0)
+    if stats.get('unsteady'):
+        return (f"the C is no steady judge of this function: asked again it took back {stats['unstable']} of its answers and kept {stable}; "
+                'no translation can be shown right or wrong against it')
     if stats.get('unstable', 0) > stable:
         # Not the tests' fault: the C itself is not a steady judge here (28 Dec 2026: 57 results said "rejected only 8 of 8").
         return (f"the C gave a different answer on a second run for {stats['unstable']} inputs and a steady one for only {stable}; "
@@ -254,12 +257,10 @@ class Pipeline:
             # A stored result failed its recheck. The next answer is a new one: it starts on today's first route, with
             # the reason, and is credited to whoever writes it.
             if d.get('written_by') and cand:
-                # A stored result shown wrong is a control from now on (controls.py): which Rust it was must not be lost.
-                try:
-                    with open(self.store.root / 'shown-wrong.jsonl', 'a') as f:
-                        f.write(json.dumps(dict(key=item['key'], rust=cand, stage=stage, why=(feedback or '')[:200], at=round(time.time()), was=item['data'].get('was', ''))) + '\n')
-                except OSError:
-                    pass
+                # A stored result shown wrong: which Rust it was, who wrote it and the checker's full words are kept
+                # (explain.py); it is a control from now on (controls.py) and `anvil explain` has a model say what was wrong.
+                from . import explain
+                explain.shown_wrong(self.store, item['key'], cand, stage, feedback, d.get('written_by'))
             d = {k: v for k, v in d.items() if k not in ('written_by', 'tried')} | dict(route=0, attempt=0)
             f = self.fns.get(item['key'])      # from here on it is new work, not a recheck: its own place in the queue again
             self.store.prio(item['key'], -min(10 ** 6, f['stop'] - f['start']) if f else 0)

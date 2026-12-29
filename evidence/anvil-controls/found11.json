@@ -1,0 +1,211 @@
+[
+ {
+  "key": "kernel/printk/printk.c::record_print_text",
+  "rust": "d91736643bcc67ead779bc391b7d6784f201b53d9b8c7988750c8ac0548a7fab",
+  "stage": "behaviour",
+  "why": "4 of 1244 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: syslog=1 time=1\n      r: {text_buf_size=0x1 }\n      r.info: {text_len=0x1 facility=0x27 level=0 }\n      r.text_buf: {bytes=\"6%%6u\\x0auu0l<X%l0\\x0a bC \\x00\\x00\\x00\\x00\" }\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      call 1: sprintf((local variable) {+0=NULL}, \"<%u>\")\n      call 2: sprintf((local variable) {+0=NULL}, \"[%5lu.%06lu]\")\n      returned 0 calls=2:8c9be15022b09dc2 mem=f60625d539f9c2f3 r.text_buf\n      after: r.text_buf+0 offset 0: 0x75750a7536252536 -> 0x75750a7536252500\n  your Rust:\n    args: syslog=1 time=1\n      r: {text_buf_size=0x1 }\n      r.info: {text_len=0x1 facility=0x27 level=0 }\n      r.text_buf: {bytes=\"6%%6u\\x0auu0l<X%l0\\x0a bC \\x00\\x00\\x00\\x00\" }\n      (integer fields not listed are 0; pointers not ",
+  "now": [
+   "refused",
+   "refused",
+   "refused"
+  ],
+  "now_0.6.2": [
+   "refused",
+   "refused",
+   "refused",
+   "refused",
+   "refused"
+  ],
+  "says": "4 of 1244 additional inputs give a different result than the C original. input 1:   C original:     "
+ },
+ {
+  "key": "mm/vma.c::do_vmi_align_munmap",
+  "rust": "e8a0a737424ab94558a1f8e6f56d88d5905886400f41f8a56bfb3e35b53c8d2c",
+  "stage": "behaviour",
+  "why": "145 of 811 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: start=0 end=1 unlock=1\n      vmi: {mas.index=0x4 mas.last=0x4 mas.end=0x81 }\n      vmi.mas.tree: {ma_flags=0x8 }\n      vmi.mas.tree.ma_root: {bytes=\"-2i47483648\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\" }\n      vmi.mas.node: {}\n      vma: {vm_start=0x3 vm_flags=0x1 __vm_anon_pgoff_lo=0x1 }\n      vma.vm_mm: {mm_mt.ma_flags=0x21 hiwater_rss=0x3 total_vm=0x1 locked_vm=0x8 pinned_vm.counter=0x3 data_vm=0x1 def_vma_flags.__vma_flags=0x6477dfc1d6b2c5fe rss_stat[2].count=0x2 rss_stat[3].count=0x8 context.tlb_gen.counter=0xffffffffffffffec context.flags=0x1 context.lock.owner.counter=0x46fdd91a context.perf_rdpmc_allowed.counter=0x1 tlb_flush_pending.counter=0xfa0a1f00 tlb_flush_batched.counter=0x8 }\n      vma.vm_mm.mm_mt.ma_root: {bytes=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\",
+  "now": [
+   "refused",
+   "refused",
+   "refused"
+  ],
+  "now_0.6.2": [
+   "refused",
+   "refused",
+   "refused",
+   "refused",
+   "refused"
+  ],
+  "says": "105 of 811 additional inputs give a different result than the C original. input 1:   C original:    "
+ },
+ {
+  "key": "arch/x86/events/intel/lbr.c::intel_pmu_setup_hw_lbr_filter",
+  "rust": "d7f0c851581bbfda93411336e768bf3c67e2b5512ac14677e3bac9d9e1b4434c",
+  "stage": "behaviour",
+  "why": "1 of 1331 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      event: {attr.branch_sample_type=0x2386f26fc0ffff hw.idx=0x3 hw.extra_reg.reg=0x1 hw.branch_reg.reg=0x2 hw.branch_reg.idx=0x1 }\n      boot_cpu_data: {x86_capability=\"\\x03\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x01\\x00\\x00\\x00\" }\n      x86_pmu: {lbr_sel_mask=0x4 lbr_has_info=0 }\n      x86_pmu.lbr_sel_map: {bytes=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\" }\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      returned 0 calls=0:14650fb0739d0383 mem=7a7c3d9f457b6742 event\n      after: event.hw.branch_reg.config offset 488: NULL -> 0x4\n      after: event.hw.branch_reg.idx offset 504: 0x1 -> 0x2\n  your Rust:\n    args:\n      event: {attr.",
+  "now": [
+   "refused",
+   "refused",
+   "refused"
+  ],
+  "now_0.6.2": [
+   "refused",
+   "refused",
+   "refused",
+   "refused",
+   "refused"
+  ],
+  "says": "1 of 1331 additional inputs give a different result than the C original. input 1:   C original:     "
+ },
+ {
+  "key": "arch/x86/mm/fault.c::do_user_addr_fault",
+  "rust": "e59df0c7897980605232456e016383bab66382fb4e455f55de717ddffa3a28dc",
+  "stage": "behaviour",
+  "why": "1 of 486 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: error_code=30 address=72057594021150727\n      regs: {ip=0x40000000000 cs=0x300 flags=0xffffffd1ffffff00 sp=0x32eafffeffffff }\n      __preempt_count: {value=0x800000000 }\n      _etext: {}\n      _stext: {}\n      boot_cpu_data: {x86_vendor=0x1 x86_capability=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x95y\\x01\\x00\\x1d\\x00\\x00\\x00\\x00\\xcd\\x1c\\x00\\x00\\x01\\x00\\x00\" topo.pkg_id=0x38377520 topo.core_id=0x302e5836 }\n      cpu_info: {x86_model=0x69 x86=0x66 x86_vendor=0x6e x86_capability=\"6l/nx x.c/11bau./-aa8l 8\" topo.pkg_id=0x10000 }\n      current_task: {}\n      current_task.value: {thread_info.flags=0x100000000000000 usage.refs.counter=0xf2000800 flags=0x1 dl.flags=0x40000 restart_block.futex.val=0x3e30000 comm=\"\\x00\\x04\\x00\\x00\\x00\\x03\\x00\\x00\\x00\\x02\\x00\\x00\\x00\\x00\\x00\\x00\" real_blocked.sig=0x300 p",
+  "now": [
+   "accepted",
+   "refused",
+   "refused"
+  ],
+  "now_0.6.2": [
+   "weak",
+   "weak",
+   "weak",
+   "weak",
+   "weak"
+  ],
+  "says": ""
+ },
+ {
+  "key": "drivers/tty/vt/ucs.c::ucs_get_width",
+  "rust": "f55444f9ea619b1ad0d1787feffc9892c88e15b51e2f8649a97b418f27d93b9a",
+  "stage": "behaviour",
+  "why": "3 of 3687 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: cp=9895\n    0\n  your Rust:\n    args: cp=9895\n    2\ninput 2:\n  C original:\n    args: cp=9794\n    0\n  your Rust:\n    args: cp=9794\n    2\ninput 3:\n  C original:\n    args: cp=9792\n    0\n  your Rust:\n    args: cp=9792\n    2",
+  "now": [
+   "refused",
+   "refused",
+   "refused"
+  ],
+  "now_0.6.2": [
+   "refused",
+   "refused",
+   "refused",
+   "refused",
+   "refused"
+  ],
+  "says": "3 of 3687 additional inputs give a different result than the C original. input 1:   C original:     "
+ },
+ {
+  "key": "kernel/kthread.c::kthread_cancel_delayed_work_timer",
+  "rust": "749f10a8590e7f5ba27fb3c6f16b25b192d9629c0431e505d08295480ac5c937",
+  "stage": "held-out",
+  "why": "The translation matches the visible tests but differs from the C original on 650 of 650 hidden inputs. Re-derive every branch, loop bound, comparison and integer width from the C source; do not special-case test values.",
+  "now": [
+   "refused",
+   "refused",
+   "refused"
+  ],
+  "now_0.6.2": [
+   "weak",
+   "weak",
+   "weak",
+   "weak",
+   "weak"
+  ],
+  "says": ""
+ },
+ {
+  "key": "kernel/sched/debug.c::update_sched_domain_debugfs",
+  "rust": "45937c8d7020ed797a612e330373ba123dba5f3775f4e9e51305c22a962e48df",
+  "stage": "behaviour",
+  "why": "214 of 1475 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      __cpu_online_mask: {bits=0x1 }\n      debugfs_sched: {}\n      debugfs_sched.value: {}\n      debugfs_sched.value.__d_name.name: {bytes=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\" }\n      runqueues: {fair_server.flags=0x8a16a37 scratch_mask[0].bits=0x2 }\n      runqueues.sd: {min_interval=0x200000000001 busy_factor=0x9 imbalance_pct=0xff cache_nice_tries=0x1 max_newidle_lb_cost=0x1 parent=NULL }\n      runqueues.sd.parent: {min_interval=0x19 busy_factor=0x26 imbalance_pct=0x2 cache_nice_tries=0x1 flags=0x8 level=0x8000 }\n      runqueues.sd.parent.groups: {asym_prefer_cpu=0x1 flags=0x1 }\n      runqueues.sd.parent.name: {bytes=\"\\xad\\x89;\\x0a\\x83\\x9c\\x1e\\x90\\x1f\\x1d\\xcc\\xb8b\\x9f k \\xa9\\xab\\xda\\xe5\\xb3g\\x15\" }\n      runqueues.sd.p",
+  "now": [
+   "refused",
+   "refused",
+   "refused"
+  ],
+  "now_0.6.2": [
+   "refused",
+   "refused",
+   "refused",
+   "refused",
+   "refused"
+  ],
+  "says": "1 of 1262 additional inputs give a different result than the C original. input 1:   C original:     "
+ },
+ {
+  "key": "kernel/sched/topology.c::detach_destroy_domains",
+  "rust": "27b278d50e72bad80c0a5a8fd5fea2413b738666555ea05acee7c6b581f17fc8",
+  "stage": "behaviour",
+  "why": "473 of 1460 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      cpu_map: {bits=0x1 }\n      __cpu_active_mask: {}\n      __preempt_count: {value=0x63 }\n      def_root_domain: {refcount.counter=0x8 rto_count.counter=0x46c span[0].bits=0x1 online[0].bits=0x8 dlo_count.counter=0x3 cpudl.free_cpus[0].bits=0xf084eef47180f4ce rto_mask[0].bits=0xe2a9241e530900c7 }\n      def_root_domain.rcu.next: {next=NULL }\n      def_root_domain.rcu.next.next: {}\n      def_root_domain.cpupri.cpu_to_pri: {bytes=\"\\xe4H\\x1cq1\\x0fz\\x12\\x0b\\x89\\x84_\\xfdfm\\xbe\\xeekVBx\\x87E\\xe9\" }\n      def_root_domain.pd: {next=NULL rcu.next=NULL }\n      def_root_domain.pd.next: {rcu.next=NULL }\n      def_root_domain.pd.next.rcu.next: {}\n      def_root_domain.pd.rcu.next: {next=NULL }\n      def_root_domain.pd.rcu.next.next: {}\n      runqueues: {dl.earliest_dl.next=0xb909f7cf82ee fair_s",
+  "now": [
+   "refused",
+   "refused",
+   "refused"
+  ],
+  "now_0.6.2": [
+   "weak",
+   "weak",
+   "weak",
+   "weak",
+   "weak"
+  ],
+  "says": ""
+ },
+ {
+  "key": "kernel/time/tick-broadcast.c::tick_install_broadcast_device",
+  "rust": "5e817534fe045b5afb6fa398371fc24e68b4a736157363fa861400799bbfea28",
+  "stage": "behaviour",
+  "why": "1 of 1476 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: cpu=131071\n      dev: {next_event=0x778ea3ae478 state_use_accessors=0x7fff features=0x7da783e7 next_event_forced=0x1ba rating=0x5b398000 irq=0x5393 }\n      dev.cpumask: {bits=0x75cfd927e }\n      dev.owner: {}\n      __cpu_online_mask: {bits=0x3ab023c6beef41d }\n      __preempt_count: {value=0x1b }\n      cpu_bit_bitmap: {}\n      tick_broadcast_device: {mode=0x59a0c11 evtdev=NULL }\n      tick_broadcast_device.evtdev: {next_event=0x4000 state_use_accessors=0xa17a features=0x12 next_event_forced=0x54f6f97 rating=0xfc000000 irq=0x30 }\n      tick_broadcast_device.evtdev.cpumask: {bits=0x19 }\n      tick_broadcast_device.evtdev.owner: {}\n      tick_broadcast_force_mask: {}\n      tick_broadcast_mask: {[0].bits=0x80663442d0994cd0 }\n      tick_broadcast_oneshot_mask: {[0].bits=0xb6add3742593 }\n  ",
+  "now": [
+   "refused",
+   "refused",
+   "refused"
+  ],
+  "now_0.6.2": [
+   "refused",
+   "refused",
+   "refused",
+   "refused",
+   "refused"
+  ],
+  "says": "1 of 1476 additional inputs give a different result than the C original. input 1:   C original:     "
+ },
+ {
+  "key": "kernel/time/vsyscall.c::update_vsyscall",
+  "rust": "6a25c9077a33e8fac70381594a7077b61881e2870190f4abdd112806f8431454",
+  "stage": "behaviour",
+  "why": "2 of 1006 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      tk: {tkr_mono.mask=0x8 tkr_mono.cycle_last=0x3 tkr_mono.mult=0x7f tkr_mono.shift=0x4 tkr_mono.xtime_nsec=0x2000000000000001 xtime_sec=0x6a3ce7de7538a564 wall_to_monotonic.tv_sec=0x1 wall_to_monotonic.tv_nsec=0x3 coarse_nsec=0x4e729fff tkr_raw.cycle_last=0x1 tkr_raw.mult=0x1e296 tkr_raw.shift=0x8 tkr_raw.xtime_nsec=0x2 raw_sec=0x2 monotonic_to_boot.tv_sec=0xffffffffff676981 }\n      tk.tkr_mono.clock: {mask=0x8 mult=0x4 max_cycles=0x4 vdso_clock_mode=0x4 }\n      tk.tkr_raw.clock: {mask=0x4 shift=0x2 vdso_clock_mode=0x1 }\n      hrtimer_resolution: {value=0x4 }\n      vdso_k_time_data: {}\n      vdso_k_time_data.value: {clock_data[0].seq=0x1e clock_data[0].clock_mode=0x8 clock_data[0].max_cycles=0x9184e72a000 clock_data[0].mask=0x1 clock_data[0].shift=0x1 clock_data[0].basetime[0].se",
+  "now": [
+   "refused",
+   "accepted",
+   "refused"
+  ],
+  "now_0.6.2": [
+   "accepted",
+   "accepted",
+   "accepted",
+   "accepted",
+   "accepted"
+  ],
+  "says": ""
+ },
+ {
+  "key": "kernel/workqueue.c::try_to_grab_pending",
+  "rust": "c819931d5aa44c07f1efa1843071e1d327f474e576e720a343733acf8bf8c5f1",
+  "stage": "behaviour",
+  "why": "1463 of 1463 test inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: cflags=5 irq_flags=\"aaaaaaaa\"\n      work: {work.data.counter=0x1 timer.flags=0x80000 cpu=0x1 timer.entry.next=NULL }\n      work.timer.entry.next: {next=NULL }\n      work.timer.entry.next.next: {}\n      work.wq: {flush_color=0x4 max_active=0x2 attrs=NULL }\n      work.wq.first_flusher: {done.done=0x3 }\n      work.wq.attrs: {nice=0xff67697f }\n      work.wq.rcu.next: {}\n      work.wq.rcu.next.next: {}\n      __preempt_count: {value=0x2 }\n      jiffies: {value=0x4 }\n      pwq_release_worker: {}\n      pwq_release_worker.value: {flags=0x1 }\n      pwq_release_worker.value.task: {thread_info.flags=0x8 flags=0x8 wake_entry.a_flags.counter=0x4 restart_block.futex.flags=0x2 rcu_users.refs.counter=0x4 unwind_info.unwind_mask.counter=0x1 unwind_info.id.id=0x3 wake_entry.llist.next=NULL dl.inactive_tim",
+  "now": [
+   "refused",
+   "weak",
+   "refused"
+  ],
+  "now_0.6.2": [
+   "weak",
+   "weak",
+   "weak",
+   "weak",
+   "weak"
+  ],
+  "says": ""
+ }
+]

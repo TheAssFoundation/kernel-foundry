@@ -193,9 +193,39 @@ class Controls(unittest.TestCase):
         import json
         from anvil import controls
         rows = [json.loads(l) for l in controls.REAL.read_text().splitlines() if l.strip()]
-        self.assertGreaterEqual(len(rows), 69)
+        self.assertGreaterEqual(len(rows), 73)
         for r in rows:
             self.assertTrue(r['key'] and r['origin'] and r['why'] and 'fn ' in r['rust'])
+
+
+class AskedAgain(unittest.TestCase):
+    """Before an input counts against a translation both sides are asked again (0.6.2), and a telling input is kept."""
+
+    def test_an_answer_the_c_takes_back_does_not_count(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as t:
+            w = Path(t)
+            answers = iter([['1', '9', '3'], ['1', '2', '3']])          # asked twice more: input 1 changes its answer
+            with mock.patch.object(check, 'run_driver', lambda *a, **k: next(answers)), mock.patch.object(check, 'run', lambda *a, **k: mock.Mock(ok=False, out='')):
+                exp, bad, back = check.confirm(w / 'rs', w / 'v.bin', ['1', '2', '3'], ['1', '7', '4'], [1, 2], w)
+        self.assertEqual((exp, bad, back), (['1', '~', '3'], [2], 1))
+
+    def test_out_of_time_in_the_row_is_asked_alone(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as t:
+            w = Path(t)
+            with mock.patch.object(check, 'run_driver', lambda *a, **k: ['1', '2']), mock.patch.object(check, 'run', lambda *a, **k: mock.Mock(ok=True, out='same words')):
+                exp, bad, back = check.confirm(w / 'rs', w / 'v.bin', ['1', '2'], ['1', '!sig 14'], [1], w)
+        self.assertEqual((bad, back), ([], 0))
+
+    def test_telling_inputs_are_kept_per_function_and_shape(self):
+        with tempfile.TemporaryDirectory() as t:
+            units = type('U', (), dict(cache=str(Path(t) / 'objcache')))()
+            rec, o = dict(key='a.c::f'), dict(contract=dict(name='f', params=[]))
+            self.assertEqual(check.kept(units, rec, o), [])
+            check.keep(units, rec, o, [b'\x01\x02', b'\x03']); check.keep(units, rec, o, [b'\x03', b'\x04'])
+            self.assertEqual(check.kept(units, rec, o), [b'\x01\x02', b'\x03', b'\x04'])
+            self.assertEqual(check.kept(units, rec, dict(contract=dict(name='f', params=[1]))), [], 'another shape of inputs, another file')
 
 
 class SameCode(unittest.TestCase):

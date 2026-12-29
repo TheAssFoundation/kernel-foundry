@@ -570,6 +570,10 @@ def candidates(rec, reach, undefined, present, deep=False):
             node['fill'] = [[at + k * one, n] for k in range(4) for at, n in node['fill']]
         ps.append(dict(name=p['name'], role='node', node=node['id'], const=bool(p.get('const')), tname=node['tname'], cname=node['cname']))
     globs, consts, stubs, asm = [], [], [], []
+    if rec['name'] in undefined:
+        # `extern inline` with gnu_inline (native_save_fl): the compiler emits no body, so "the C original" would be a stub that
+        # writes down a call to the function itself and answers from the tape. No translation can equal that (A-OR1).
+        raise Unsupported(f"the C has no body of its own here: {rec['name']} is extern inline, its unit emits none, and the test would compare against a recorded call to itself")
     # one function may hold several statics of one name (each use of a macro makes one): clang numbers them
     for n in [n for n in reach.vars if '.' in n]:
         reach.vars.update({q: reach.vars[n] for q in present if q.startswith(n + '.') and q[len(n) + 1:].isdigit()})

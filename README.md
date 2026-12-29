@@ -61,6 +61,15 @@ Never add these up as "converted". Known faults and what is unproven are listed 
    translation. All inputs match and the damaged copies are caught: **verified**. All inputs match but the copies slip through: **weak**.
    Anything else: the reason goes back to the translator as the next attempt.
 
+   **The checker is tested too (0.6.2, 29 December).** `anvil controls` feeds it translations known to be wrong: 73 real ones it once
+   accepted and 300 planted defects (a field moved, a value cut to 32 bits, another error number, one element further). Version 0.6.2
+   lets none of the 73 through as verified (61 refused, 12 weak) and refuses 142 to 143 of the 182 defects that could be planted; 32 are
+   accepted, of which 6 are known real misses and the rest showed no difference from the C in about 10,000 inputs
+   (`evidence/anvil-controls/`). What the test changed: before an input counts against a translation the C is asked again twice and the
+   input is run alone for both sides; a C whose own answers waver makes the result weak, never refused; the fuzzer runs for every result
+   and inputs that once told a wrong copy from the C are kept. Every stored result later shown wrong is logged with its Rust and the
+   checker's words, and `anvil explain` has a model write what exactly was wrong (`anvil show KEY` prints it).
+
 Two standing rules keep old verdicts from going stale:
 
 - **Every new version tries the set-aside again.** A version is a new method of study. When Anvil's version changes, every set-aside

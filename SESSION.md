@@ -2,6 +2,21 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-29 · Anvil 0.6.2: the checker's verdict no longer depends on the weather
+
+Stage: checker tested and corrected (A-CHK1 to A-CHK3, A-LOG1); engine idle, queue empty, nothing running. 0.6.2 is committed but **not yet applied to the store** (that is a run: owner's decision A-RUN62).
+
+Done:
+- The controls showed the verdict itself was unsteady (same Rust, different answer on a busy machine). Fixed in `check.py`: the C is asked three times when inputs are made; before an input counts against a translation the C is asked twice more and then each failing input is run alone for both sides (`confirm`); a lost answer is a retry, never a verdict; a C that wavers on more than 10 % of inputs makes the result weak, not refused.
+- The fuzzer tier runs for every result, to a count of runs; telling inputs are kept per function (`out/anvil/kept-inputs/`).
+- Controls: 73 real (0 accepted in every run), planted 142-143 of 182 refused, 32 accepted (6 known certain misses).
+- The 38 refusals of 28 Dec: 28 wrong, 5 C-not-steady, 5 false alarms (`evidence/anvil-controls/the-38.txt`).
+- `anvil explain` (new `anvil/explain.py`): 31 accounts by Sonnet of what exactly was wrong (`evidence/anvil-controls/accounts-0.6.2.txt`); every result shown wrong is logged with its Rust from now on.
+- `native_save_fl`: extern inline without a body, was judged against a call to itself; now set aside in the free step (only such case among 32,504).
+- Suites: test_check, test_pipeline, test_engine, test_store 85 OK; test_world 10 OK.
+
+Next: the owner's answers to A-RUN62, A-DIFF1, A-SA2; then the chosen order: A-REP2 (merge header functions stored twice), A-MEM1 (memory-error trial on 300), A-WKIN1 (Haiku writes telling inputs for 200 weak), A-REAL1 + A-WORLD2, A-REL6 (release).
+
 ## 2026-12-29 · The 0.6.0 run ended; decision tree; the checker gets its first catch rate
 
 - Run of 28 Dec ended 23:29, queue empty: verified 28,375, weak 4,124, set aside 2,692, exhausted 3, parked 2

@@ -1,0 +1,227 @@
+What exactly was wrong: one account by a model (Sonnet) per result shown wrong on 28 December and per exhausted function.
+Written by `anvil explain` on 29 December 2026; the store keeps them (out/anvil/state/explained.jsonl), `anvil show KEY` prints them.
+An account is a reading by a model, not a measurement: each ends with how sure it is.
+
+=== arch/x86/events/intel/lbr.c::intel_pmu_setup_hw_lbr_filter  (shown wrong, claude-sonnet-5-6)
+FAULT: Most likely `pmu.add(618).read() != 0`, which tests a whole byte where the C reads the one-bit field `lbr_has_info` (going by my recollection of `struct x86_pmu`, not shown here).
+C DOES: It tests only `lbr_has_info`, which is 0 on this input, so `config` stays `0x4`.
+RUST DOES: Any neighbouring flag set in that byte would also count, so with NO_FLAGS and NO_CYCLES both set (as in `0x2386f26fc0ffff`) on the non-Arch-LBR path, it would OR in bit 63, giving `0x8000000000000004`.
+FIX: Use `(pmu.add(618).read() & 1) != 0`, after confirming the field's byte and bit position with `pahole` or the build's generated bindings.
+SURE: No. The checker output is cut off before the Rust result, and it lists no neighbouring flags as set. A wrong offset for `618`, or for `48` in `boot_cpu_data` (taking the Arch LBR path), could also cause a mismatch.
+
+=== drivers/input/keyboard/atkbd.c::atkbd_set_extra  (shown wrong, claude-sonnet-5-6)
+FAULT: `let ptr = __kmalloc_noprof((n as u64).wrapping_mul(4), 0xdc0);` in `atkbd_get_keymap_from_fwnode` allocates a buffer that is never freed (`kfree` isn't even declared).
+C DOES: in the upstream driver as I recall it, the temporary `linux,keymap` array is released with `kfree` on every exit after allocation.
+RUST DOES: it leaks `ptr` on success, on the `-22` read failure and on the `scancode >= 512` return. This shows when the property count is 1..=512 and the allocation succeeds.
+FIX: declare `fn kfree(p: *const u8);` and call `kfree(ptr)` before each of those three returns.
+SURE: no. The helper's C source isn't shown, and the checker's report stops before the C results and any Rust results, so I can't tell what differed or confirm that input 1 reaches this path.
+
+=== drivers/tty/vt/ucs.c::ucs_get_width  (shown wrong, claude-sonnet-5-6)
+FAULT: In `bmp_is_wide`, the arm `0x231A..=0x2B55 => true,` marks every table entry starting in that range as wide, including `0x2640`, `0x2642` and `0x26A7`.
+C DOES: It finds each of these in `ucs_bmp_ranges`, reads a clear width bit for that entry from `ucs_nonbmp_ranges[idx / 8].last`, and returns 0.
+RUST DOES: It finds the same entries, but `build_nonbmp` has set their bits, so it returns 2 for cp=9792 (U+2640 ♀), 9794 (U+2642 ♂) and 9895 (U+26A7 ⚧).
+FIX: Add `0x2640 | 0x2642 | 0x26A7 => false,` above the `0x231A..=0x2B55` arm, or better, generate both tables from the real `ucs_width_table.h`.
+SURE: Yes for these three inputs; the other reconstructed table data remains unverified against the real header.
+
+=== include/linux/mm.h::mm_flags_set  (shown wrong, claude-sonnet-5-6)
+FAULT: the struct declaration `_pad0: [u8; 840], flags: [u64; 1]` puts `flags` at the wrong offset.
+C DOES: `set_bit(flag, &mm->flags.__mm_flags)` atomically sets the bit in the flags word at byte 792 of the 896-byte `struct mm_struct`.
+RUST DOES: it sets the bit at byte 840 (plus `(flag >> 6) * 8`), 48 bytes too high. This shows for every `flag`: the real flags word is left unchanged and another field is modified.
+FIX: declare `_pad0: [u8; 792], flags: [u64; 1], _pad1: [u8; 96]`, which keeps the total size at 896 bytes.
+SURE: yes
+
+=== include/linux/mm_types.h::__mm_flags_get_bitmap  (shown wrong, claude-sonnet-5-6)
+FAULT: The padding `_pad0: [u8; 840],` puts `flags` at the wrong offset in `mm_struct`.
+C DOES: Returns the address of `mm->flags.__mm_flags`, which is `mm + 792` bytes in this layout.
+RUST DOES: Returns `mm + 840`, 48 bytes too far, for every valid `mm`, so the caller reads the wrong memory as the flags bitmap.
+FIX: Use `_pad0: [u8; 792]` and `_pad1: [u8; 96]`, which keeps the struct at 896 bytes with an 8-byte `flags`.
+SURE: yes
+
+=== include/linux/mm_types.h::__mm_flags_get_word  (shown wrong, claude-sonnet-5-6)
+FAULT: The padding `_before_flags: [u64; 105]` puts `flags: mm_flags_t` at byte 840, but the checker reports that the C `struct mm_struct` has it at byte 792.
+C DOES: It reads the first `unsigned long` of `mm->flags`, at byte 792 of `mm`.
+RUST DOES: It reads the 8 bytes at offset 840, 48 bytes too far, so the result is wrong whenever the words at offsets 792 and 840 differ.
+FIX: Use `_before_flags: [u64; 99]` and `_after_flags: [u64; 12]` (offsets 800..896), which keeps the size at 896; the accessor bodies can stay as they are.
+SURE: yes
+
+=== include/linux/mm_types.h::__mm_flags_overwrite_word  (shown wrong, claude-sonnet-5-6)
+FAULT: The padding `_pad0: [u8; 840],` puts `flags` 48 bytes too far into `mm_struct`.
+C DOES: It stores `value` in the first word of `mm->flags`, at byte offset 792 of the 896-byte `struct mm_struct`.
+RUST DOES: On every call, it stores `value` at byte offset 840. The real flags word at 792 keeps its old contents, and whatever occupies bytes 840..848 is overwritten. A comparison can miss this only if it can't observe a difference in either place.
+FIX: Use `_pad0: [u8; 792],` and `_pad1: [u8; 96],`, which keeps the total size at 896 bytes (792 + 8 + 96).
+SURE: yes
+
+=== include/linux/mm_types.h::__mm_flags_set_mask_bits_word  (shown wrong, claude-sonnet-5-6)
+FAULT: The padding `_pad0: [u8; 840]` puts `flags` at byte 840 of `mm_struct`, but the C layout has it at byte 792.
+C DOES: It atomically replaces the 64-bit word at `mm + 792` with `(old & !mask) | bits`.
+RUST DOES: It applies that update to `mm + 840`, so the real flags stay unchanged and an unrelated field may be overwritten. Any call reads the wrong word; memory changes whenever `(old & !mask) | bits` differs from the word at 840.
+FIX: Use `_pad0: [u8; 792]`, keep `flags: u64`, and use `_pad1: [u8; 896 - 800]`, so the size stays 896.
+SURE: yes
+
+=== include/linux/oom.h::check_stable_address_space  (shown wrong, claude-sonnet-5-6)
+FAULT: The padding `_pad0: [u64; 105]` puts `flags` at byte 840 (105 × 8), so `addr_of!((*mm).flags)` points to the wrong word.
+C DOES: `mm_flags_test(MMF_UNSTABLE, mm)` tests the bit in the flags word at byte 792 of the 896-byte `struct mm_struct`.
+RUST DOES: It tests bit 22 of the word at byte 840, 48 bytes too far. It differs whenever bit 22 at offsets 792 and 840 differs, returning 0 instead of `VM_FAULT_SIGBUS` (2) or the reverse.
+FIX: Declare `_pad0: [u64; 99]` (792 / 8) and `_pad1: [u64; 12]`, so `flags` is at 792 and the struct stays 896 bytes (99 + 1 + 12 = 112 words).
+SURE: yes
+
+=== include/linux/perf_event.h::is_sampling_event  (shown wrong, claude-sonnet-5-6)
+FAULT: `_pad0: [u8; 232],` puts `sample_period` at byte 232, but the C has it at byte 552.
+C DOES: `event->attr.sample_period != 0` reads the 8 bytes at offset 552 of `struct perf_event` and tests them for nonzero.
+RUST DOES: it tests the 8 bytes at offset 232, which are different data. The results differ whenever exactly one of the two 8-byte words is zero.
+FIX: use `_pad0: [u8; 552],` and `_pad1: [u8; 536],` (552 + 8 + 536 = 1096), leaving the function body unchanged.
+SURE: yes
+
+=== include/linux/ptrace.h::ptrace_reparented  (shown wrong, claude-sonnet-5-6)
+FAULT: The padding `_pad1: [u8; 368],` is 8 bytes too long, which puts `signal` at byte 1432.
+C DOES: `same_thread_group` compares the `signal` pointers that `real_parent` and `parent` each hold at byte 1424 of `struct task_struct`.
+RUST DOES: It compares the 8 bytes at 1432 in both tasks, which is a different field or padding. The result is wrong whenever equality at 1432 differs from equality at 1424: it can return 0 for different thread groups, or 1 for the same group.
+FIX: Use `_pad1: [u8; 360],` and `_pad2: [u8; 616],`, which puts `signal` at 1424 and keeps the struct at 2048 bytes.
+SURE: yes
+
+=== include/linux/sched.h::test_tsk_need_resched  (shown wrong, claude-sonnet-5-6)
+FAULT: The checker reports only a declaration mismatch, not a differing return value: `flags: u64,` sits at byte 0 under the name of C's `task_struct.flags`, which is at byte 44.
+C DOES: `test_tsk_thread_flag` tests bit `TIF_NEED_RESCHED` of `tsk->thread_info.flags`, not of `tsk->flags` (the `PF_*` word).
+RUST DOES: It reads the u64 at byte 0, which is where `thread_info.flags` sits when `thread_info` is the first member of `task_struct`. No input showing a behavioural difference is given.
+FIX: Declare `thread_info_flags: u64, _pad: [u8; 36], flags: u32, _rest: [u8; 2000]` and read `addr_of!((*tsk).thread_info_flags)`. Do not move the read to byte 44.
+SURE: No. I couldn't confirm from what's shown that `thread_info` is at byte 0, or that `TIF_NEED_RESCHED` is 4 in this build (it depends on architecture and kernel version), so check `>> 4` against the headers.
+
+=== include/linux/sched/signal.h::test_tsk_restore_sigmask  (shown wrong, claude-sonnet-5-6)
+FAULT: `_pad0: [u8; 968],` puts `bits` at byte 968, so `addr_of!((*task).bits)` points to a byte where the C does not keep `restore_sigmask`.
+C DOES: reads the `restore_sigmask` member of `task_struct`, which the checker places at byte 808 or 1672.
+RUST DOES: reads byte 968 and tests bit 3, so it can differ whenever that bit differs from the task's real `restore_sigmask` value.
+FIX: confirm the target build's byte and bit position (e.g. `pahole -C task_struct vmlinux`), then use `_pad0: [u8; OFF]` and `_pad1: [u8; 2048 - OFF - 1]`, and shift by the confirmed bit.
+SURE: no. The offset 968 is wrong by the checker's layout report, but I can't tell whether 808 or 1672 applies, or whether bit 3 is right. The report shows a layout mismatch, not the inputs or outputs of a run.
+
+=== kernel/events/hw_breakpoint.c::__modify_bp_slot  (shown wrong, claude-sonnet-5-6)
+FAULT: `let _ = __reserve_bp_slot(bp, old_type);` throws away the result, so the C's `WARN_ON` is missing.
+C DOES: if the new reservation fails and restoring the old one also fails, it raises a kernel warning, then returns the first `err`.
+RUST DOES: it returns the same `err` but never warns. With `old_type=0` (`HW_BREAKPOINT_EMPTY`), the restore cannot succeed (`-EINVAL`, or `-ENOMEM` if constraints are uninitialized), so this shows whenever reserving `new_type=3` also fails.
+FIX: test the result and, if nonzero, raise a real warning through the binding or `__bug_table`-backed `ud2` (with the warning flag) that your build uses for `WARN_ON`. A bare `ud2` would act as `BUG`, and a comment or empty `if` would change nothing.
+SURE: no. The checker text is cut off before showing which output differed or whether reserving `new_type` failed, so this is inferred from the code and arguments.
+
+=== kernel/printk/printk.c::record_print_text  (shown wrong, claude-sonnet-5-6)
+FAULT: I can't name one, because the checker's text stops before the Rust result, so the differing value isn't shown.
+C DOES: on input 1 it makes two `sprintf` calls, returns 0, and changes only `text_buf[0]`, from 0x36 to 0.
+RUST DOES: by my trace the same, if both `sprintf` calls return 0: `prefix_len` is 1, there is no newline, `line_len` is 1, `0+1+1+2 > 1` breaks the loop, and 0 is written to `text_buf[0]`.
+FIX: none proposed yet. Send the rest of input 1's "your Rust" block (`returned`, `calls=`, `mem=`, `after:`).
+SURE: no. I don't have the Rust output, the C source of `print_syslog`, `print_time` and `info_print_prefix`, or how the checker's `sprintf` stub writes and returns.
+If only `calls=` differs, check what the checker records from the local prefix buffer: C leaves `prefix` uninitialized, while Rust zeroes it. That is a lead, not a finding.
+
+=== kernel/sched/deadline.c::dl_task_is_earliest_deadline  (shown wrong, claude-sonnet-5-6)
+FAULT: The padding `_pad0: [u8; 504]` in `task_struct` puts `dl_deadline` at the wrong offset.
+C DOES: It reads `p->dl.deadline` as a 64-bit value at byte 464 of `struct task_struct`.
+RUST DOES: It reads 8 bytes at byte 504, 40 bytes too far, so it compares unrelated memory. This can change the result only when `dl_nr_running != 0` (otherwise both return true without reading the deadline).
+FIX: Use `_pad0: [u8; 464]` and `_pad1: [u8; 2048 - 472]`, which keeps the struct at 2048 bytes; the comparison logic needs no change.
+SURE: Yes; the checker reported no other layout mismatch.
+
+=== kernel/sched/debug.c::update_sched_domain_debugfs  (shown wrong, claude-sonnet-5-6)
+FAULT: Not established; my leading but unverified suspect is the hard-coded `rq.add(2576)` used to read `rq->sd`.
+C DOES: It starts `for_each_domain` at `cpu_rq(cpu)->sd`, using the compiler's field offset for this kernel config, then follows `->parent`.
+RUST DOES: It assumes `sd` is at byte 2576. If that is wrong, it walks some other field whenever the loop body runs, giving different `domainN` calls or an invalid dereference.
+FIX: Check `offsetof(struct rq, sd)` with the C build's headers and config and use that value. If it really is 2576, this diagnosis is wrong.
+SURE: No. The report cuts off before showing either side's result, and I don't have the struct layouts or config.
+Also unchecked: the Rust limits the CPU loop to one bit, which is right only if `NR_CPUS` is 1; the omitted `debugfs_lookup_and_remove` is harmless only if it is an empty stub in that build.
+Please send the rest of input 1, especially the "C original" versus Rust outputs (calls, final globals or crash).
+
+=== kernel/sched/fair.c::asym_active_balance  (shown wrong, claude-sonnet-5-6)
+FAULT: none found in the Rust logic; the difference most likely comes from the test input `dst_cpu=0x26adc` (158428), which makes the mask lookup read far outside `cpu_bit_bitmap`.
+C DOES: with this input it passes the flag and SMT checks and reaches `is_core_idle(dst_cpu)`; assuming its mask is `cpumask_of(cpu)`, as the Rust and test symbols suggest, it computes a pointer 2446 words (19568 bytes) before the array, and makes no `idle_cpu` call.
+RUST DOES: the same pointer arithmetic, but evidently finds bit 0 set there and calls `idle_cpu(0)`. What lies at that address depends on each binary's memory layout, not on the listed inputs. Both still return 0.
+FIX: restrict `src_cpu` and `dst_cpu` to valid CPU numbers (below `nr_cpu_ids`, apparently only 0 in this one-bit build) and rerun. Don't alter the Rust to imitate the stray read.
+SURE: no. I don't have the C definitions of `cpu_smt_mask`/`for_each_cpu` for this config, or the word each binary read at that address.
+
+=== kernel/sched/fair.c::choose_sched_idle_rq  (shown wrong, claude-sonnet-5-6)
+FAULT: `_pad: [u8; 680],` in `task_struct` puts `pub policy: u32` at byte 680, but the C layout has `policy` at byte 768.
+C DOES: `task_has_idle_policy(p)` reads `p->policy` at offset 768 and compares it with `SCHED_IDLE` (5).
+RUST DOES: it reads 4 bytes at offset 680, which is some other data, 88 bytes too early. The result differs when `sched_idle_rq(rq)` is true and exactly one of the values at offsets 680 and 768 equals 5.
+FIX: change the padding to `_pad: [u8; 768],`. To match the full 2048-byte struct, you can also add `_tail: [u8; 1276],` after `policy`.
+SURE: yes for this fault. The C source of `sched_idle_rq` isn't shown, so I haven't checked the Rust version of its logic against it.
+
+=== kernel/sched/sched.h::idle_rq  (shown wrong, claude-sonnet-5-6)
+FAULT: the declaration `#[repr(C)] pub struct rq { nr_running: u32, ttwu_pending: u32, cpu_capacity: u64, curr: usize, idle: usize, ... }` puts fields at invented offsets, so `(*rq).curr` reads byte 16.
+C DOES: reads `curr`, `idle`, `nr_running` and `ttwu_pending` at their real offsets in the 3136-byte `struct rq`; `curr` is at 208, 2008, 2072 or 2096 according to the checker.
+RUST DOES: reads `curr` from byte 16 and, under this declaration, `idle`, `nr_running` and `ttwu_pending` from bytes 24, 0 and 4. It can return the wrong result whenever those bytes don't give the same outcome as the real fields. The matching total size does not make the field offsets right.
+FIX: declare all four fields at the exact offsets listed in the task, with padding arrays between them and after the last one, keeping the size at 3136. The boolean expression itself matches the C.
+SURE: no. The layout fault is certain, but I don't have the task's offset list or know which `curr` candidate applies, and the checker reports a declaration mismatch without showing any differing input or output.
+
+=== kernel/sched/sched.h::task_current  (shown wrong, claude-sonnet-5-6)
+FAULT: The declaration `curr: *mut task_struct,   // offset 16 (union donor/curr)` puts `curr` at the wrong byte, so `(*rq).curr` in `((*rq).curr == p) as i32` reads the wrong memory.
+C DOES: `rq->curr == p` loads the pointer at the real offset of `curr` in the 3136-byte `struct rq` and returns 1 if it equals `p`, otherwise 0.
+RUST DOES: It compares `p` with the 8 bytes at offset 16. The results differ when exactly one of the values at offset 16 and at the real `curr` offset equals `p`.
+FIX: Set `const CURR: usize = offsetof(struct rq, curr)` from the C build, declare `_before: [u8; CURR], curr: *mut task_struct, _after: [u8; 3136 - CURR - 8]`, and keep any other listed fields at their listed offsets.
+SURE: No. The layout error is certain, but the checker gives 208, 2008, 2072 or 2096 for `curr`, and I can't tell which applies without the task's offset list or `pahole -C rq` on the same build.
+
+=== kernel/time/tick-broadcast.c::tick_install_broadcast_device  (shown wrong, claude-sonnet-5-6)
+The difference comes from the test input, not from a visible fault in the Rust: cpu=131071 makes both versions read outside `cpu_bit_bitmap`.
+WHERE: `get_cpu_mask(cpu as u32)` computes word 64 − 2047 of the array, 15864 bytes before its start. The C `cpumask_of(cpu)` does the same arithmetic (assuming the single-CPU build that the Rust's plain globals and `& 1` mask tests imply).
+WHY IT MATTERS: `dev` passes the feature tests, so bit 0 of that stray word decides the cpumask comparison. A match can install `dev` as the oneshot wakeup device (subject to the rating test). A mismatch falls through to the broadcast check, which rejects `dev` (PERCPU set), so nothing is installed.
+LIKELY CAUSE: the stray word depends on each binary's memory layout or harness fill, so C and Rust can see different values.
+FIX: restrict the test's `cpu` to valid IDs (0 on a single-CPU build), or give both sides identical memory at that address. Don't change the Rust to match this case.
+SURE: no. The report shows neither the differing output nor the word each side read, and I don't have the build config to confirm the single-CPU assumption.
+
+=== lib/kstrtox.c::kstrtol_from_user  (shown wrong, claude-sonnet-5-6)
+FAULT: `if buf[p] == b'+' { p += 1; }` is inside `kstrtoull_impl`, so it also runs on the negative path, `kstrtoull_impl(buf, 1, ...)`.
+C DOES: only the public `kstrtoull` skips a `+`. For a leading `-`, `kstrtoll` calls the internal `_kstrtoull(s + 1, ...)`, which does not, so `-+...` has no digits and returns -EINVAL (-22).
+RUST DOES: it skips the `+` after the `-` and parses what follows. With `"-+1"`, base 2, it returns 0 and writes -1. With `"-+a0ac0f..."` and the huge base, it consumes digits until overflow and returns -34 instead of -22.
+FIX: remove the `+` skip from `kstrtoull_impl`, and in the non-`-` branch of `kstrtoll_impl` pass `if buf[0] == b'+' { 1 } else { 0 }` as `start`.
+SURE: yes
+
+=== lib/maple_tree.c::mt_root_locked  (shown wrong, claude-sonnet-5-6)
+FAULT: The declaration `ma_lock: u32, ma_flags: u32,` in `struct maple_tree` puts `ma_flags` at byte 4, but the C has it at byte 0.
+C DOES: `mt_root_locked` returns `mt->ma_root`. The `mt_write_locked(mt)` check is not evaluated, as the Rust comment states.
+RUST DOES: It reads `ma_flags` from the wrong bytes in `mt_external_lock`, which this function never calls. The report shows a layout mismatch, not a differing return value, and no input that produces one.
+FIX: Declare `#[repr(C)] pub struct maple_tree { ma_flags: u32, _pad: [u8; 4], ma_root: *mut u8 }`, replacing `_pad` with `ma_lock` at its listed offset if the task places it at byte 4.
+SURE: No. The C offsets of `ma_lock` and `ma_root` are not shown. I infer `ma_root` is at byte 8, since the record is 16 bytes and the checker did not flag it.
+
+=== mm/gup.c::mm_set_has_pinned_flag  (shown wrong, claude-sonnet-5-6)
+FAULT: The padding `_pad0: [u8; 840],` places `mm_struct.flags` at byte 840, but the C has it at byte 792.
+C DOES: It tests bit 27 (`MMF_HAS_PINNED`) of the flags word at byte 792 of `mm`, and atomically sets that bit only if it is clear.
+RUST DOES: It applies the same test and set to byte 840, 48 bytes too far, so it never reads or sets the real flag and may modify unrelated data. This affects every call; the visible result differs with the contents at bytes 792 and 840.
+FIX: Use `_pad0: [u8; 792],` and `_pad1: [u8; 96],`, which keeps `flags: [u64; 1]` and the total size of 896 bytes.
+SURE: yes
+
+=== mm/memblock.c::__memblock_reserve  (shown wrong, claude-sonnet-5-6)
+FAULT: `let _ = nid;` in `__memblock_reserve` throws the node ID away, so `add_range(mb().add(56), base, size, flags)` and `insert_region` never store it in a region.
+C DOES: `memblock_add_range` receives `nid` and calls `memblock_set_region_node()` on each new region, both in the empty-array case and in `memblock_insert_region` (assuming `CONFIG_NUMA`). Merging also requires neighbouring regions to have equal nids.
+RUST DOES: It writes only base, size and flags, leaving stale bytes at region offset 20, and `merge_regions` ignores nid. This shows when a region is inserted with a nid that differs from those bytes (input 1 passes nid=60), or when adjacent equal-flag regions have different nids.
+FIX: Pass `nid` through `add_range` and `insert_region` and write it as an `i32` at offset 20, including in the empty-array case. In both `remove_range` splits, pass the original region's nid. In `merge_regions`, also refuse to merge when nids differ.
+SURE: No. The checker output is cut off before the differing result, so I couldn't confirm that the nid field is what differed on either input.
+
+=== mm/memblock.c::memblock_remove  (shown wrong, claude-sonnet-5-6)
+FAULT: In `next_range_rev`, the skip test beginning `if (flags & 2 != 0 && mf & 2 == 0)` leaves out the hotplug condition of `should_skip_region()`.
+C DOES: It also skips a memory region when `movable_node_is_enabled() && memblock_is_hotpluggable(m) && !(flags & MEMBLOCK_HOTPLUG)`.
+RUST DOES: It never reads `movable_node_enabled`, so it can place a new region array in hotpluggable memory (flag 0x1, as on your region). This shows when the array must be doubled before slab is available, the search is top-down, and movable-node is enabled.
+FIX: Declare `static mut movable_node_enabled: bool;` and add `|| (core::ptr::read(addr_of_mut!(movable_node_enabled)) && mf & 1 != 0 && flags & 1 == 0)` to the skip test.
+SURE: No. The input is cut off and shows no outputs, so I couldn't confirm `movable_node_enabled`, `memory.max`, slab state or search direction, or that this path caused the mismatch.
+
+=== mm/vma.c::do_vmi_align_munmap  (shown wrong, claude-sonnet-5-6)
+FAULT: Unconfirmed, but my best suspect is `core::arch::asm!("cli");` (with the matching `pushfq` and `sti`) in `vm_committed_add`, which hand-inlines the C's per-CPU counter update.
+C DOES: `vm_unacct_memory(vms.nr_accounted)` subtracts from `vm_committed_as` through the kernel's `percpu_counter` helpers, using whatever IRQ protection that build configures.
+RUST DOES: It always executes raw x86 `cli`/`sti`, which faults in user mode if the checker stubs IRQ control for the C. This would affect every successful unmap with `nr_pages != 0`; input 1 appears to take that path, depending on what the tree returns.
+FIX: Replace the hand-written asm and direct write with a call to the same counter helper or IRQ save/restore hooks that the C build uses.
+SURE: No. Your paste cuts off inside input 1's arguments, so I can't see which return value, field, call or crash differs. I also don't know the build config or how the checker handles IRQ instructions. Please send the "C original" versus Rust result lines for input 1.
+
+=== arch/x86/include/asm/archrandom.h::rdseed_long  (exhausted, claude-sonnet-5-6)
+The difference comes from the test, not from the Rust: the C's own answers change from call to call.
+Evidence: for input 1, the C traces v=1b4aa4344a15d7b6, but its `after:` bytes read as 0x669ee5de80081a76 (little-endian).
+Cause: `rdseed` returns fresh hardware entropy on each execution, so the stored `*v` from separate calls is not expected to match.
+Rust versus C: both run a 64-bit RDSEED, return the carry flag (`setb` is the same test as `setc`) and store the register through `v`. I see no fault in the Rust.
+FIX: change the test, not the code. Don't compare `*v` after a successful call, or replace RDSEED in both versions with the same deterministic stub for value and carry.
+Note: the return flag can also differ between runs, since RDSEED can fail when entropy is unavailable (CF=0, destination 0).
+SURE: no. The examples show only value mismatches. I can't tell why the other 722 inputs matched, or whether any of the 311 differ in the return flag.
+
+=== arch/x86/include/asm/irqflags.h::native_save_fl  (exhausted, claude-sonnet-5-6)
+FAULT: The difference is mainly in the test: its "C original" is not running the shown `pushf ; pop` body, but records a call to `native_save_fl()` and returns what appear to be scripted stub values.
+C DOES: As written, it reads the real RFLAGS and calls nothing. In RFLAGS, bit 1 is always 1 and bits 63:32 are 0, so `0`, `7e00000000000000` and `7e984fc645039904` cannot come from it.
+RUST DOES: `"call native_save_fl@PLT"` evidently lands back in its own `#[no_mangle]` definition, not the stub. The depth guard then runs `pushfq`, giving `202` with `calls=0` on the inputs shown (all 1500 differ).
+FIX: Fix the harness to run the real C body, or compare flags under controlled conditions without a `native_save_fl` stub. Then make the Rust just `raw_save_flags()` under the exported name, removing the self-call and `NATIVE_SAVE_FL_DEPTH`.
+SURE: No. I cannot see the harness, so how it builds the C side and resolves the symbol is inferred from the `call 1:` and `calls=` output.
+
+=== mm/vma.c::do_vmi_align_munmap  (exhausted, claude-sonnet-5-6)
+FAULT: `vms_complete_munmap_vmas` ends in `panic!();` right after `if vms.clear_ptes { mas_set(mas_detach, 1); }`, so the rest of the unmap was never translated.
+C DOES: after `mas_set`, it clears the page tables (`tlb_gather_mmu`, `unmap_vmas`, `free_pgtables`, `tlb_finish_mmu`), updates the mm's VM counters, frees each detached VMA (`mas_find`, `vm_area_free`), then finishes its cleanup and returns 0.
+RUST DOES: it panics after `downgrade_write` (if `unlock`) without making any of those calls. This shows whenever gathering and clearing the tree succeed and `nr_pages != 0`, as in input 1 (calls 8 onward).
+The comment claiming these calls are out of bounds is contradicted by the C trace, which makes them.
+FIX: replace `panic!()` with a full translation of the rest of `vms_clear_ptes()` and `vms_complete_munmap_vmas()`, declaring the needed externs and returning normally.
+SURE: yes for this fault. The trace is cut off and shows only input 1, and the helpers' source isn't included, so I couldn't check the exact remaining steps or whether all 7 failures have only this cause.

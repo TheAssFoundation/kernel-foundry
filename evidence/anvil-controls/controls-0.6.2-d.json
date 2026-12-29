@@ -1,0 +1,3686 @@
+{
+ "real": {
+  "refused": 62,
+  "weak": 12,
+  "accepted": 1,
+  "skipped": 0,
+  "catch_rate": 82.7,
+  "kept_out_of_verified": 98.7
+ },
+ "planted": {
+  "refused": 143,
+  "weak": 7,
+  "accepted": 32,
+  "skipped": 120,
+  "catch_rate": 78.6,
+  "kept_out_of_verified": 82.4
+ },
+ "planted_by_kind": {
+  "cut to 32 bits": {
+   "refused": 12,
+   "weak": 2,
+   "accepted": 8,
+   "skipped": 44,
+   "catch_rate": 54.5,
+   "kept_out_of_verified": 63.6
+  },
+  "field moved": {
+   "refused": 9,
+   "weak": 0,
+   "accepted": 0,
+   "skipped": 25,
+   "catch_rate": 100.0,
+   "kept_out_of_verified": 100.0
+  },
+  "one element further": {
+   "refused": 58,
+   "weak": 2,
+   "accepted": 8,
+   "skipped": 2,
+   "catch_rate": 85.3,
+   "kept_out_of_verified": 88.2
+  },
+  "other error number": {
+   "refused": 29,
+   "weak": 2,
+   "accepted": 4,
+   "skipped": 5,
+   "catch_rate": 82.9,
+   "kept_out_of_verified": 88.6
+  },
+  "saturates": {
+   "refused": 35,
+   "weak": 1,
+   "accepted": 12,
+   "skipped": 44,
+   "catch_rate": 72.9,
+   "kept_out_of_verified": 75.0
+  }
+ },
+ "version": "0.6.2",
+ "not_refused": [
+  {
+   "label": "plant 100",
+   "key": "fs/fs_context.c::vfs_clean_context",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 5.8
+  },
+  {
+   "label": "plant 12",
+   "key": "arch/x86/kernel/cpu/bugs.c::mds_update_mitigation",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 3.3
+  },
+  {
+   "label": "plant 122",
+   "key": "include/linux/ptr_ring.h::ptr_ring_consume_irq",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 7.1
+  },
+  {
+   "label": "plant 130",
+   "key": "arch/x86/events/intel/core.c::hsw_hw_config",
+   "origin": "cut to 32 bits",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.7
+  },
+  {
+   "label": "plant 132",
+   "key": "arch/x86/events/intel/core.c::hsw_hw_config",
+   "origin": "other error number",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 2.2
+  },
+  {
+   "label": "plant 133",
+   "key": "arch/x86/events/intel/core.c::hsw_hw_config",
+   "origin": "one element further",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.8
+  },
+  {
+   "label": "plant 134",
+   "key": "mm/percpu-km.c::pcpu_create_chunk",
+   "origin": "cut to 32 bits",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.3
+  },
+  {
+   "label": "plant 136",
+   "key": "mm/percpu-km.c::pcpu_create_chunk",
+   "origin": "one element further",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.2
+  },
+  {
+   "label": "plant 138",
+   "key": "lib/vsprintf.c::simple_strntoull",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 6.7
+  },
+  {
+   "label": "plant 141",
+   "key": "mm/pagewalk.c::walk_pmd_range",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 65.7
+  },
+  {
+   "label": "plant 142",
+   "key": "mm/pagewalk.c::walk_pmd_range",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 65.2
+  },
+  {
+   "label": "plant 148",
+   "key": "arch/x86/events/intel/lbr.c::intel_pmu_lbr_reset_32",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 53.3
+  },
+  {
+   "label": "plant 150",
+   "key": "fs/fs-writeback.c::wb_start_writeback",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 4.5
+  },
+  {
+   "label": "plant 164",
+   "key": "arch/x86/kernel/cpu/topology.c::cpu_mark_primary_thread",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 3.9
+  },
+  {
+   "label": "plant 178",
+   "key": "lib/../mm/internal.h::folio_swap",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 3.8
+  },
+  {
+   "label": "plant 185",
+   "key": "fs/stat.c::vfs_fstatat",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 9.8
+  },
+  {
+   "label": "plant 187",
+   "key": "fs/stat.c::vfs_fstatat",
+   "origin": "other error number",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 9.5
+  },
+  {
+   "label": "plant 19",
+   "key": "mm/vmalloc.c::vmap_node_shrink_count",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 54.7
+  },
+  {
+   "label": "plant 207",
+   "key": "arch/x86/kernel/cpu/bugs.c::tsa_parse_cmdline",
+   "origin": "other error number",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 4.0
+  },
+  {
+   "label": "plant 23",
+   "key": "kernel/reboot.c::__se_sys_reboot",
+   "origin": "other error number",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 8.8
+  },
+  {
+   "label": "plant 233",
+   "key": "include/asm-generic/pgalloc.h::pud_alloc_one_noprof",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 7.1
+  },
+  {
+   "label": "plant 235",
+   "key": "include/asm-generic/pgalloc.h::pud_alloc_one_noprof",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 7.1
+  },
+  {
+   "label": "plant 243",
+   "key": "include/linux/kvm_host.h::kvm_account_pgtable_pages",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 6.5
+  },
+  {
+   "label": "plant 250",
+   "key": "arch/x86/kernel/cpu/bugs.c::gds_parse_cmdline",
+   "origin": "other error number",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 5.0
+  },
+  {
+   "label": "plant 251",
+   "key": "arch/x86/kernel/cpu/bugs.c::gds_parse_cmdline",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 5.1
+  },
+  {
+   "label": "plant 268",
+   "key": "include/linux/hash.h::hash_ptr",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 3.2
+  },
+  {
+   "label": "plant 287",
+   "key": "include/linux/local_lock.h::class_local_lock_init_lock_err",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 3.7
+  },
+  {
+   "label": "plant 297",
+   "key": "arch/x86/kernel/apic/vector.c::x86_vector_deactivate",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 10.1
+  },
+  {
+   "label": "plant 40",
+   "key": "arch/x86/mm/ident_map.c::ident_p4d_init",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 60.4
+  },
+  {
+   "label": "plant 42",
+   "key": "arch/x86/mm/ident_map.c::ident_p4d_init",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 66.0
+  },
+  {
+   "label": "plant 45",
+   "key": "arch/x86/events/intel/../perf_event.h::__amd_pmu_lbr_disable",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 4.4
+  },
+  {
+   "label": "plant 49",
+   "key": "arch/x86/kernel/traps.c::exc_invalid_tss",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 5.9
+  },
+  {
+   "label": "plant 72",
+   "key": "mm/swap_table.h::__swap_table_test_zero",
+   "origin": "other error number",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 8.1
+  },
+  {
+   "label": "plant 74",
+   "key": "include/linux/skbuff.h::__skb_put_padto",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 4.9
+  },
+  {
+   "label": "plant 8",
+   "key": "include/linux/irq-entry-common.h::irqentry_exit_to_kernel_mode_after_preempt",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 5.8
+  },
+  {
+   "label": "plant 81",
+   "key": "fs/splice.c::__se_sys_tee",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 17.5
+  },
+  {
+   "label": "plant 91",
+   "key": "arch/x86/kernel/cpu/cpuid_parser.c::cpuid_clear",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 53.9
+  },
+  {
+   "label": "plant 93",
+   "key": "mm/page_alloc.c::should_reclaim_retry",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 34.8
+  },
+  {
+   "label": "plant 94",
+   "key": "mm/page_alloc.c::should_reclaim_retry",
+   "origin": "saturates",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 37.0
+  },
+  {
+   "label": "real 22",
+   "key": "arch/x86/kernel/dumpstack.c::oops_begin",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 0.3
+  },
+  {
+   "label": "real 27",
+   "key": "drivers/tty/n_tty.c::__receive_buf",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.6
+  },
+  {
+   "label": "real 30",
+   "key": "fs/namei.c::do_file_open_root",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 5.8
+  },
+  {
+   "label": "real 31",
+   "key": "include/asm-generic/rqspinlock.h::res_spin_unlock",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 0.4
+  },
+  {
+   "label": "real 34",
+   "key": "mm/page_alloc.c::__alloc_pages_may_oom",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 2.6
+  },
+  {
+   "label": "real 35",
+   "key": "mm/percpu.c::pcpu_balance_populated",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.2
+  },
+  {
+   "label": "real 40",
+   "key": "fs/namei.c::lookup_last",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 4.7
+  },
+  {
+   "label": "real 53",
+   "key": "arch/x86/events/intel/core.c::glc_get_event_constraints",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.2
+  },
+  {
+   "label": "real 57",
+   "key": "fs/namei.c::do_file_open_root",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 5.7
+  },
+  {
+   "label": "real 60",
+   "key": "mm/page_alloc.c::__alloc_pages_may_oom",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 2.7
+  },
+  {
+   "label": "real 61",
+   "key": "mm/percpu.c::pcpu_balance_populated",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.2
+  },
+  {
+   "label": "real 63",
+   "key": "fs/namei.c::lookup_last",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 4.7
+  },
+  {
+   "label": "real 8",
+   "key": "include/linux/mm.h::__vma_atomic_valid_flag",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 13.4
+  }
+ ],
+ "rows": [
+  {
+   "label": "plant 1",
+   "key": "kernel/time/ntp.c::__ntp_clear",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 100",
+   "key": "fs/fs_context.c::vfs_clean_context",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 5.8
+  },
+  {
+   "label": "plant 101",
+   "key": "include/linux/page-flags.h::PageLRU",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 102",
+   "key": "include/linux/page-flags.h::PageLRU",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 103",
+   "key": "include/linux/bpf.h::bpf_dynptr_from_skb_rdonly",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 110",
+   "key": "include/linux/page-flags.h::TestSetPageWriteback",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 111",
+   "key": "include/linux/page-flags.h::TestSetPageWriteback",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 112",
+   "key": "kernel/unwind/deferred.c::unwind_deferred_init",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 113",
+   "key": "kernel/unwind/deferred.c::unwind_deferred_init",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 118",
+   "key": "kernel/time/clocksource.c::clocksource_reset_watchdog",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 12",
+   "key": "arch/x86/kernel/cpu/bugs.c::mds_update_mitigation",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 3.3
+  },
+  {
+   "label": "plant 120",
+   "key": "kernel/ucount.c::retire_userns_sysctls",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 121",
+   "key": "include/linux/ptr_ring.h::ptr_ring_consume_irq",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 122",
+   "key": "include/linux/ptr_ring.h::ptr_ring_consume_irq",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 7.1
+  },
+  {
+   "label": "plant 125",
+   "key": "include/linux/container.h::to_container_dev",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 126",
+   "key": "fs/../mm/internal.h::anon_vma_unlock_write",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 128",
+   "key": "mm/vmscan.c::update_reclaim_active",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 13",
+   "key": "mm/vma.c::vma_expand",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 130",
+   "key": "arch/x86/events/intel/core.c::hsw_hw_config",
+   "origin": "cut to 32 bits",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.7
+  },
+  {
+   "label": "plant 131",
+   "key": "arch/x86/events/intel/core.c::hsw_hw_config",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 132",
+   "key": "arch/x86/events/intel/core.c::hsw_hw_config",
+   "origin": "other error number",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 2.2
+  },
+  {
+   "label": "plant 133",
+   "key": "arch/x86/events/intel/core.c::hsw_hw_config",
+   "origin": "one element further",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.8
+  },
+  {
+   "label": "plant 134",
+   "key": "mm/percpu-km.c::pcpu_create_chunk",
+   "origin": "cut to 32 bits",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.3
+  },
+  {
+   "label": "plant 135",
+   "key": "mm/percpu-km.c::pcpu_create_chunk",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 136",
+   "key": "mm/percpu-km.c::pcpu_create_chunk",
+   "origin": "one element further",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.2
+  },
+  {
+   "label": "plant 138",
+   "key": "lib/vsprintf.c::simple_strntoull",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 6.7
+  },
+  {
+   "label": "plant 139",
+   "key": "lib/vsprintf.c::simple_strntoull",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 140",
+   "key": "include/linux/rhashtable.h::rhltable_walk_enter",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 141",
+   "key": "mm/pagewalk.c::walk_pmd_range",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 65.7
+  },
+  {
+   "label": "plant 142",
+   "key": "mm/pagewalk.c::walk_pmd_range",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 65.2
+  },
+  {
+   "label": "plant 143",
+   "key": "lib/bitmap.c::bitmap_alloc",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 144",
+   "key": "lib/bitmap.c::bitmap_alloc",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 145",
+   "key": "drivers/input/serio/serio.c::serio_get_event",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 146",
+   "key": "drivers/input/serio/serio.c::serio_get_event",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 148",
+   "key": "arch/x86/events/intel/lbr.c::intel_pmu_lbr_reset_32",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 53.3
+  },
+  {
+   "label": "plant 15",
+   "key": "mm/vma.c::vma_expand",
+   "origin": "other error number",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 150",
+   "key": "fs/fs-writeback.c::wb_start_writeback",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 4.5
+  },
+  {
+   "label": "plant 154",
+   "key": "kernel/sched/fair.c::__calc_prop_weight",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 157",
+   "key": "kernel/sched/syscalls.c::__normal_prio",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 158",
+   "key": "kernel/sched/syscalls.c::__normal_prio",
+   "origin": "other error number",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 159",
+   "key": "kernel/printk/printk.c::kmsg_dump_unregister",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 163",
+   "key": "arch/x86/kernel/cpu/topology.c::cpu_mark_primary_thread",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 164",
+   "key": "arch/x86/kernel/cpu/topology.c::cpu_mark_primary_thread",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 3.9
+  },
+  {
+   "label": "plant 167",
+   "key": "include/linux/pci.h::pci_enable_sriov",
+   "origin": "other error number",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 168",
+   "key": "lib/xarray.c::xa_delete_node",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 17",
+   "key": "drivers/base/core.c::live_in_glue_dir",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 171",
+   "key": "lib/kstrtox.c::_parse_integer_limit",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 178",
+   "key": "lib/../mm/internal.h::folio_swap",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 3.8
+  },
+  {
+   "label": "plant 181",
+   "key": "fs/xattr.c::vfs_setxattr",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 182",
+   "key": "fs/xattr.c::vfs_setxattr",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 184",
+   "key": "arch/x86/include/asm/svm.h::ghcb_get_r15_if_valid",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 185",
+   "key": "fs/stat.c::vfs_fstatat",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 9.8
+  },
+  {
+   "label": "plant 186",
+   "key": "fs/stat.c::vfs_fstatat",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 187",
+   "key": "fs/stat.c::vfs_fstatat",
+   "origin": "other error number",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 9.5
+  },
+  {
+   "label": "plant 188",
+   "key": "kernel/sched/fair.c::update_scan_period",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 19",
+   "key": "mm/vmalloc.c::vmap_node_shrink_count",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 54.7
+  },
+  {
+   "label": "plant 191",
+   "key": "fs/char_dev.c::cdev_put",
+   "origin": "one element further",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 192",
+   "key": "include/linux/percpu-refcount.h::percpu_ref_get",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 195",
+   "key": "mm/slub.c::fixup_red_left",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 196",
+   "key": "include/linux/fs.h::filemap_invalidate_unlock_shared",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 199",
+   "key": "lib/zstd/decompress/../common/mem.h::MEM_readLE24",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 20",
+   "key": "drivers/hid/hid-core.c::snto32",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 202",
+   "key": "lib/idr.c::idr_alloc",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 203",
+   "key": "lib/idr.c::idr_alloc",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 207",
+   "key": "arch/x86/kernel/cpu/bugs.c::tsa_parse_cmdline",
+   "origin": "other error number",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 4.0
+  },
+  {
+   "label": "plant 208",
+   "key": "include/net/ipv6.h::__ipv6_addr_diff32",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 209",
+   "key": "include/net/ipv6.h::__ipv6_addr_diff32",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 211",
+   "key": "fs/super.c::super_flags",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 212",
+   "key": "include/linux/ptr_ring.h::ptr_ring_consume_batched",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 213",
+   "key": "include/linux/ptr_ring.h::ptr_ring_consume_batched",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 216",
+   "key": "include/linux/of.h::of_get_child_count",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 218",
+   "key": "mm/percpu.c::pcpu_block_update",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 22",
+   "key": "kernel/reboot.c::__se_sys_reboot",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 221",
+   "key": "fs/namespace.c::__x64_sys_open_tree",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 222",
+   "key": "fs/namespace.c::__x64_sys_open_tree",
+   "origin": "other error number",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 223",
+   "key": "fs/namespace.c::__x64_sys_open_tree",
+   "origin": "one element further",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 225",
+   "key": "include/linux/memcontrol.h::memcg1_swapin",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 226",
+   "key": "include/linux/netdevice.h::netif_is_ovs_port",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 227",
+   "key": "include/linux/blkdev.h::bdev_atomic_write_unit_min_bytes",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 23",
+   "key": "kernel/reboot.c::__se_sys_reboot",
+   "origin": "other error number",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 8.8
+  },
+  {
+   "label": "plant 230",
+   "key": "include/linux/netdevice.h::netif_addr_unlock_bh",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 231",
+   "key": "include/linux/pci.h::pci_iov_virtfn_devfn",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 233",
+   "key": "include/asm-generic/pgalloc.h::pud_alloc_one_noprof",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 7.1
+  },
+  {
+   "label": "plant 235",
+   "key": "include/asm-generic/pgalloc.h::pud_alloc_one_noprof",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 7.1
+  },
+  {
+   "label": "plant 237",
+   "key": "include/linux/skbuff.h::ipvs_reset",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 239",
+   "key": "include/linux/fs.h::i_mmap_trylock_write",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 240",
+   "key": "include/linux/security.h::security_task_getscheduler",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 242",
+   "key": "include/linux/kvm_host.h::kvm_account_pgtable_pages",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 243",
+   "key": "include/linux/kvm_host.h::kvm_account_pgtable_pages",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 6.5
+  },
+  {
+   "label": "plant 245",
+   "key": "include/linux/cn_proc.h::proc_sid_connector",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 246",
+   "key": "drivers/base/devres.c::devres_add",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 249",
+   "key": "arch/x86/kernel/cpu/bugs.c::gds_parse_cmdline",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 250",
+   "key": "arch/x86/kernel/cpu/bugs.c::gds_parse_cmdline",
+   "origin": "other error number",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 5.0
+  },
+  {
+   "label": "plant 251",
+   "key": "arch/x86/kernel/cpu/bugs.c::gds_parse_cmdline",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 5.1
+  },
+  {
+   "label": "plant 252",
+   "key": "fs/bad_inode.c::bad_inode_atomic_open",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 254",
+   "key": "arch/x86/events/intel/p4.c::p4_config_get_bind",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 257",
+   "key": "drivers/base/cacheinfo.c::cpu_map_shared_cache",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 258",
+   "key": "drivers/base/cacheinfo.c::cpu_map_shared_cache",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 26",
+   "key": "fs/bad_inode.c::bad_inode_unlink",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 260",
+   "key": "include/linux/skbuff.h::skb_ext_del",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 261",
+   "key": "drivers/input/mouse/psmouse-base.c::psmouse_set_rate",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 264",
+   "key": "drivers/tty/pty.c::pty_open",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 265",
+   "key": "drivers/tty/pty.c::pty_open",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 268",
+   "key": "include/linux/hash.h::hash_ptr",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 3.2
+  },
+  {
+   "label": "plant 269",
+   "key": "include/linux/security.h::security_file_ioctl",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 274",
+   "key": "include/linux/fs_parser.h::fs_parse",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 277",
+   "key": "include/linux/pci.h::pci_num_vf",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 278",
+   "key": "include/linux/pm_runtime.h::pm_runtime_put_suppliers",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 279",
+   "key": "include/linux/buffer_head.h::set_buffer_async_read",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 28",
+   "key": "include/net/net_namespace.h::check_net",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 284",
+   "key": "mm/util.c::set_ps_flags",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 285",
+   "key": "include/linux/pci.h::pci_enable_wake",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 286",
+   "key": "include/linux/tsacct_kern.h::xacct_add_tsk",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 287",
+   "key": "include/linux/local_lock.h::class_local_lock_init_lock_err",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 3.7
+  },
+  {
+   "label": "plant 29",
+   "key": "arch/x86/kernel/cpu/amd.c::early_detect_mem_encrypt",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 290",
+   "key": "fs/namei.c::atomic_open",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 291",
+   "key": "fs/namei.c::atomic_open",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 294",
+   "key": "mm/backing-dev.c::min_bytes_show",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 296",
+   "key": "arch/x86/kernel/apic/vector.c::x86_vector_deactivate",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 297",
+   "key": "arch/x86/kernel/apic/vector.c::x86_vector_deactivate",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 10.1
+  },
+  {
+   "label": "plant 3",
+   "key": "kernel/sched/sched.h::class_rq_lock_irqsave_destructor",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 32",
+   "key": "fs/failfs.c::failfs_fill_super",
+   "origin": "other error number",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 34",
+   "key": "fs/open.c::__se_sys_openat",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 36",
+   "key": "lib/maple_tree.c::mte_node_type",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 37",
+   "key": "include/linux/netdevice.h::netif_napi_add",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 38",
+   "key": "arch/x86/include/asm/svm.h::ghcb_get_r9_if_valid",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 39",
+   "key": "arch/x86/mm/ident_map.c::ident_p4d_init",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 40",
+   "key": "arch/x86/mm/ident_map.c::ident_p4d_init",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 60.4
+  },
+  {
+   "label": "plant 42",
+   "key": "arch/x86/mm/ident_map.c::ident_p4d_init",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 66.0
+  },
+  {
+   "label": "plant 44",
+   "key": "arch/x86/events/intel/../perf_event.h::__amd_pmu_lbr_disable",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 45",
+   "key": "arch/x86/events/intel/../perf_event.h::__amd_pmu_lbr_disable",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 4.4
+  },
+  {
+   "label": "plant 49",
+   "key": "arch/x86/kernel/traps.c::exc_invalid_tss",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 5.9
+  },
+  {
+   "label": "plant 5",
+   "key": "include/linux/scatterlist.h::sg_page_iter_dma_address",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 50",
+   "key": "arch/x86/kernel/traps.c::exc_invalid_tss",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 52",
+   "key": "arch/x86/include/asm/fsgsbase.h::x86_fsbase_write_cpu",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 54",
+   "key": "include/linux/of_irq.h::of_irq_get_byname",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 55",
+   "key": "kernel/sched/core.c::cpuset_cpu_inactive",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 56",
+   "key": "include/linux/cpuidle.h::cpuidle_unregister_driver",
+   "origin": "field moved",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 58",
+   "key": "fs/readdir.c::iterate_dir",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 63",
+   "key": "kernel/sched/pelt.c::__update_load_avg_blocked_se",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 65",
+   "key": "include/linux/sockptr.h::memdup_sockptr_nul_noprof",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 66",
+   "key": "include/linux/sockptr.h::memdup_sockptr_nul_noprof",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 68",
+   "key": "kernel/sched/cpupri.c::cpupri_cleanup",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 7",
+   "key": "include/linux/irq-entry-common.h::irqentry_exit_to_kernel_mode_after_preempt",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 70",
+   "key": "lib/devres.c::__devm_ioremap",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 72",
+   "key": "mm/swap_table.h::__swap_table_test_zero",
+   "origin": "other error number",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 8.1
+  },
+  {
+   "label": "plant 74",
+   "key": "include/linux/skbuff.h::__skb_put_padto",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 4.9
+  },
+  {
+   "label": "plant 78",
+   "key": "drivers/hid/hid-core.c::hid_register_field",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 79",
+   "key": "drivers/hid/hid-core.c::hid_register_field",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 8",
+   "key": "include/linux/irq-entry-common.h::irqentry_exit_to_kernel_mode_after_preempt",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 5.8
+  },
+  {
+   "label": "plant 81",
+   "key": "fs/splice.c::__se_sys_tee",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 17.5
+  },
+  {
+   "label": "plant 83",
+   "key": "kernel/time/vsyscall.c::update_vdso_time_data",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 86",
+   "key": "lib/string.c::memchr",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "plant 9",
+   "key": "lib/decompress_unlzma.c::rc_normalize",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 91",
+   "key": "arch/x86/kernel/cpu/cpuid_parser.c::cpuid_clear",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 53.9
+  },
+  {
+   "label": "plant 93",
+   "key": "mm/page_alloc.c::should_reclaim_retry",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 34.8
+  },
+  {
+   "label": "plant 94",
+   "key": "mm/page_alloc.c::should_reclaim_retry",
+   "origin": "saturates",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 37.0
+  },
+  {
+   "label": "plant 96",
+   "key": "drivers/base/class.c::class_attr_store",
+   "origin": "saturates",
+   "outcome": "skipped",
+   "why": "the plant does not compile"
+  },
+  {
+   "label": "plant 99",
+   "key": "include/linux/rculist_nulls.h::hlist_nulls_add_head_rcu",
+   "origin": "cut to 32 bits",
+   "outcome": "skipped",
+   "why": "same object code as the original"
+  },
+  {
+   "label": "real 22",
+   "key": "arch/x86/kernel/dumpstack.c::oops_begin",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 0.3
+  },
+  {
+   "label": "real 27",
+   "key": "drivers/tty/n_tty.c::__receive_buf",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.6
+  },
+  {
+   "label": "real 30",
+   "key": "fs/namei.c::do_file_open_root",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 5.8
+  },
+  {
+   "label": "real 31",
+   "key": "include/asm-generic/rqspinlock.h::res_spin_unlock",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 0.4
+  },
+  {
+   "label": "real 34",
+   "key": "mm/page_alloc.c::__alloc_pages_may_oom",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 2.6
+  },
+  {
+   "label": "real 35",
+   "key": "mm/percpu.c::pcpu_balance_populated",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.2
+  },
+  {
+   "label": "real 40",
+   "key": "fs/namei.c::lookup_last",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 4.7
+  },
+  {
+   "label": "real 53",
+   "key": "arch/x86/events/intel/core.c::glc_get_event_constraints",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.2
+  },
+  {
+   "label": "real 57",
+   "key": "fs/namei.c::do_file_open_root",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 5.7
+  },
+  {
+   "label": "real 60",
+   "key": "mm/page_alloc.c::__alloc_pages_may_oom",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 2.7
+  },
+  {
+   "label": "real 61",
+   "key": "mm/percpu.c::pcpu_balance_populated",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.2
+  },
+  {
+   "label": "real 63",
+   "key": "fs/namei.c::lookup_last",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 4.7
+  },
+  {
+   "label": "real 8",
+   "key": "include/linux/mm.h::__vma_atomic_valid_flag",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 13.4
+  },
+  {
+   "label": "plant 10",
+   "key": "lib/decompress_unlzma.c::rc_normalize",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1062 of 1404 test inputs give a different result than the C original. input 1:   C original:     args:       rc: {buffer_size=0x3ce90ef1d7a4e369 code=0x1001 ran",
+   "secs": 0.9
+  },
+  {
+   "label": "plant 104",
+   "key": "include/linux/bpf.h::bpf_dynptr_from_skb_rdonly",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3000 of 3000 test inputs give a different result than the C original. input 1:   C original:     args: skb={len=96 pkt_type=37 mark=998556607 queue_mapping=65 p",
+   "secs": 0.7
+  },
+  {
+   "label": "plant 105",
+   "key": "arch/x86/events/zhaoxin/../perf_event.h::intel_pmu_has_bts",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3 of 1502 additional inputs give a different result than the C original. input 1:   C original:     args:       event: {attr.config=0x1000000 attr.sample_period",
+   "secs": 2.8
+  },
+  {
+   "label": "plant 106",
+   "key": "kernel/rcu/srcutiny.c::poll_state_synchronize_srcu",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "76 of 3000 test inputs give a different result than the C original. input 1:   C original:     args: ssp={srcu_lock_nesting=\"\\xff\\xc9\\xec\\x01\" srcu_gp_running=2",
+   "secs": 1.2
+  },
+  {
+   "label": "plant 107",
+   "key": "include/linux/perf_event.h::event_has_simd_regs",
+   "origin": "field moved",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `perf_event.sample_type` is at byte 248 in the Rust declaration, the C has it at byte 240 (`struct perf_eve",
+   "secs": 1.2
+  },
+  {
+   "label": "plant 108",
+   "key": "kernel/sched/core.c::hrtick_cond_restart",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       rq: {fair_server.dl_timer.node.expires=0xfffffffffffff",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 109",
+   "key": "kernel/sched/core.c::hrtick_cond_restart",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1415 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       rq: {fair_server.dl_timer.node.expires=0x7 fair_ser",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 11",
+   "key": "arch/x86/events/amd/ibs.c::get_ibs_pmu",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "38 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: type=1       __preempt_count: {value=0x20000000000 }       ",
+   "secs": 1.6
+  },
+  {
+   "label": "plant 114",
+   "key": "kernel/unwind/deferred.c::unwind_deferred_init",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       work: {bit=0x2c248 }       callback_mutex: {}       ca",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 115",
+   "key": "kernel/unwind/deferred.c::unwind_deferred_init",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "860 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       work: {bit=0xf }       callback_mutex: {}       call",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 116",
+   "key": "include/linux/device.h::dev_clear_dma_iommu",
+   "origin": "field moved",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `device.flags` is at byte 432 in the Rust declaration, the C has it at byte 424 (`struct device`, 432 bytes",
+   "secs": 1.6
+  },
+  {
+   "label": "plant 117",
+   "key": "kernel/time/clocksource.c::clocksource_reset_watchdog",
+   "origin": "cut to 32 bits",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "450 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       watchdog_list: {}       watchdog_list.list[0]: {flag",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 119",
+   "key": "arch/x86/include/asm/local.h::local_dec_and_test",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3 of 3000 test inputs give a different result than the C original. input 1:   C original:     args: l={a.counter=-9223372036854775808 }     0 l=a2e47e0a8a138adb",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 123",
+   "key": "include/linux/ptr_ring.h::ptr_ring_consume_irq",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "22 of 1130 test inputs give a different result than the C original. input 1:   C original:     args:       r: {size=0x2 batch=0x2 }       r.queue: {}       r.qu",
+   "secs": 0.8
+  },
+  {
+   "label": "plant 124",
+   "key": "include/linux/pagemap.h::mapping_set_unevictable",
+   "origin": "field moved",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `address_space.flags` is at byte 104 in the Rust declaration, the C has it at byte 96 (`struct address_spac",
+   "secs": 1.0
+  },
+  {
+   "label": "plant 127",
+   "key": "mm/vmscan.c::update_reclaim_active",
+   "origin": "cut to 32 bits",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "14 of 1338 additional inputs give a different result than the C original. input 1:   C original:     args: highest_zoneidx=2 active=0       pgdat: {node_zones[0",
+   "secs": 3.9
+  },
+  {
+   "label": "plant 129",
+   "key": "include/linux/atomic/atomic-arch-fallback.h::raw_atomic64_add_negative_relaxed",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 3000 test inputs give a different result than the C original. input 1:   C original:     args: i=-9223372036854775808 v={counter=-9007199254740992 }     0 ",
+   "secs": 0.6
+  },
+  {
+   "label": "plant 137",
+   "key": "include/linux/fs.h::i_uid_update",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "501 of 1448 test inputs give a different result than the C original. input 1:   C original:     args:       idmap: {}       attr: {ia_valid=0x69df }       inode",
+   "secs": 0.9
+  },
+  {
+   "label": "plant 14",
+   "key": "mm/vma.c::vma_expand",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "46 of 1105 test inputs give a different result than the C original. input 1:   C original:     args:       vmg: {end=0x4 pgoff=0x2c953c7e03e4 anon_pgoff=0x4 vma",
+   "secs": 3.8
+  },
+  {
+   "label": "plant 147",
+   "key": "drivers/input/serio/serio.c::serio_get_event",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1108 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       __preempt_count: {value=0x800000000001 }       seri",
+   "secs": 0.6
+  },
+  {
+   "label": "plant 149",
+   "key": "arch/x86/events/intel/lbr.c::intel_pmu_lbr_reset_32",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "543 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       x86_pmu: {lbr_from=0x1 lbr_nr=0x2 }       (integer f",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 151",
+   "key": "fs/fs-writeback.c::wb_start_writeback",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "216 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: reason=134217727       wb: {state=0x6 start_all_reason=0x6",
+   "secs": 0.6
+  },
+  {
+   "label": "plant 152",
+   "key": "fs/seq_file.c::__seq_open_private",
+   "origin": "cut to 32 bits",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "411 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: psize=-100       f: {f_mode=0x2 }       f.private_data: {}",
+   "secs": 1.1
+  },
+  {
+   "label": "plant 153",
+   "key": "fs/seq_file.c::__seq_open_private",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1222 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: psize=38       f: {f_mode=0x7 }       f.private_data: {} ",
+   "secs": 1.1
+  },
+  {
+   "label": "plant 155",
+   "key": "kernel/sched/fair.c::__calc_prop_weight",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "461 of 2259 test inputs give a different result than the C original. input 1:   C original:     args: cfs_rq={load.weight=33554431 load.inv_weight=11 nr_queued=",
+   "secs": 1.6
+  },
+  {
+   "label": "plant 156",
+   "key": "arch/x86/include/asm/trace/irq_vectors.h::unregister_trace_spurious_apic_exit",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1500 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       data: {bytes=\"S\\x05\\xa2\\x11\\x15Yi\\x1a(\\xb6_\\x95\\xe2",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 16",
+   "key": "mm/vma.c::vma_expand",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "406 of 1105 test inputs give a different result than the C original. input 1:   C original:     args:       vmg: {end=0x4 pgoff=0x2c953c7e03e4 anon_pgoff=0x4 vm",
+   "secs": 3.7
+  },
+  {
+   "label": "plant 160",
+   "key": "kernel/printk/printk.c::kmsg_dump_unregister",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       dumper: {registered=0x1 }       __preempt_count: {valu",
+   "secs": 0.6
+  },
+  {
+   "label": "plant 161",
+   "key": "kernel/printk/printk.c::kmsg_dump_unregister",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "751 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       dumper: {}       __preempt_count: {value=0x2a8 }    ",
+   "secs": 0.6
+  },
+  {
+   "label": "plant 162",
+   "key": "kernel/printk/printk.c::kmsg_dump_unregister",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "749 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       dumper: {registered=0x1 }       __preempt_count: {va",
+   "secs": 0.6
+  },
+  {
+   "label": "plant 165",
+   "key": "arch/x86/kernel/cpu/topology.c::cpu_mark_primary_thread",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "292 of 1466 test inputs give a different result than the C original. input 1:   C original:     args: cpu=33 apicid=8       __cpu_primary_thread_mask: {bits=0xf",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 166",
+   "key": "arch/x86/lib/csum-partial_64.c::csum_finalize_sum",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "87 of 3246 test inputs give a different result than the C original. input 1:   C original:     args: temp64=8589934591     1   your Rust:     args: temp64=85899",
+   "secs": 0.4
+  },
+  {
+   "label": "plant 169",
+   "key": "lib/xarray.c::xa_delete_node",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "695 of 1428 test inputs give a different result than the C original. input 1:   C original:     args:       node: {shift=0x2 offset=0x3 count=0x2 nr_values=0x4 ",
+   "secs": 1.2
+  },
+  {
+   "label": "plant 170",
+   "key": "arch/x86/events/intel/ds.c::pebs_needs_sched_cb",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "6 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       cpuc: {n_pebs=0xfffffff8 n_large_pebs=0xffffffff n_peb",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 172",
+   "key": "lib/kstrtox.c::_parse_integer_limit",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "216 of 3000 test inputs give a different result than the C original. input 1:   C original:     args: s=\"aaaaaaaaaaaaaaa\" base=18141 p=\"18446744\" max_chars=18 i",
+   "secs": 0.7
+  },
+  {
+   "label": "plant 173",
+   "key": "lib/kstrtox.c::_parse_integer_limit",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "712 of 3000 test inputs give a different result than the C original. input 1:   C original:     args: s=\"aaaaaaaaaaaaaaa\" base=18141 p=\"18446744\" max_chars=18 i",
+   "secs": 0.7
+  },
+  {
+   "label": "plant 174",
+   "key": "kernel/time/timekeeping.c::ktime_get_update_offsets_now",
+   "origin": "cut to 32 bits",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1363 test inputs give a different result than the C original. input 1:   C original:     args: cwsseq=\"key=\" offs_real=\"key=\\x00\\x00\\x00\\x00\" offs_boot=\"f|",
+   "secs": 1.3
+  },
+  {
+   "label": "plant 175",
+   "key": "kernel/time/timekeeping.c::ktime_get_update_offsets_now",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 94 additional inputs give a different result than the C original. input 1:   C original:     args: cwsseq=\"1e3\\x00\" offs_real=\"1e3\\xff\\x00\\x00\\x00\\x00\" off",
+   "secs": 59.3
+  },
+  {
+   "label": "plant 176",
+   "key": "kernel/time/timekeeping.c::ktime_get_update_offsets_now",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1237 of 1363 test inputs give a different result than the C original. input 1:   C original:     args: cwsseq=\"\\xbaNi\\xa4\" offs_real=\"5_-r)cDZ\" offs_boot=\"\\xe8l",
+   "secs": 1.3
+  },
+  {
+   "label": "plant 177",
+   "key": "lib/../mm/internal.h::folio_swap",
+   "origin": "cut to 32 bits",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "6 of 1373 test inputs give a different result than the C original. input 1:   C original:     args: entry=1125899906842624       folio: {page.flags.f=0x1ff page",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 179",
+   "key": "lib/../mm/internal.h::folio_swap",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "139 of 1373 test inputs give a different result than the C original. input 1:   C original:     args: entry=11       folio: {page.flags.f=0x54a337b page.compoun",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 18",
+   "key": "drivers/base/core.c::live_in_glue_dir",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1377 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       kobj: {}       kobj.kset: {kobj.kset=NULL }       k",
+   "secs": 1.3
+  },
+  {
+   "label": "plant 180",
+   "key": "fs/file_table.c::____fput",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1406 test inputs give a different result than the C original. input 1:   C original:     args:       work: {f_mode=0x13 f_flags=0x10000000 f_ref.refcnt.cou",
+   "secs": 1.8
+  },
+  {
+   "label": "plant 183",
+   "key": "fs/xattr.c::vfs_setxattr",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1449 of 1449 test inputs give a different result than the C original. input 1:   C original:     args: name=\"1yiie9y-9 uacuyci.9tcyb_tZieticacelc_ciulir-uyiy0by",
+   "secs": 1.4
+  },
+  {
+   "label": "plant 189",
+   "key": "include/linux/filter.h::bpf_skb_meta_pointer",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1500 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: offset=133       skb: {}       (integer fields not listed",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 190",
+   "key": "arch/x86/mm/init.c::add_pfn_range_mapped",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "209 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: start_pfn=4 end_pfn=137438953473       max_low_pfn_mapped:",
+   "secs": 0.4
+  },
+  {
+   "label": "plant 193",
+   "key": "include/linux/percpu-refcount.h::percpu_ref_get",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1001 test inputs give a different result than the C original. input 1:   C original:     args:       ref: {percpu_count_ptr=0x8b12b3 }       ref.data: {cou",
+   "secs": 1.5
+  },
+  {
+   "label": "plant 194",
+   "key": "include/linux/percpu-refcount.h::percpu_ref_get",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1001 of 1001 test inputs give a different result than the C original. input 1:   C original:     args:       ref: {percpu_count_ptr=0x1f }       ref.data: {}   ",
+   "secs": 1.8
+  },
+  {
+   "label": "plant 197",
+   "key": "drivers/tty/serial/serial_core.c::uart_open",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1406 of 1406 test inputs give a different result than the C original. input 1:   C original:     args:       tty: {}       tty.port: {}       tty.driver_data: {",
+   "secs": 0.7
+  },
+  {
+   "label": "plant 198",
+   "key": "include/linux/hid.h::hid_device_io_start",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "753 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       hid: {io_started=0x1 }       (integer fields not lis",
+   "secs": 0.6
+  },
+  {
+   "label": "plant 2",
+   "key": "kernel/time/ntp.c::__ntp_clear",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "743 of 3000 test inputs give a different result than the C original. input 1:   C original:     args: ntpdata={tick_usec=1 tick_length=140737488355328 time_stat",
+   "secs": 0.6
+  },
+  {
+   "label": "plant 200",
+   "key": "lib/zstd/decompress/../common/mem.h::MEM_readLE24",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "784 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       memPtr: {bytes=\"6 \\xde\\x93k\\xd9\\x1ck\\xa9P\\xda\\x9c\\xd",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 201",
+   "key": "fs/select.c::zero_fd_set",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 2920 test inputs give a different result than the C original. input 1:   C original:     args: nr=18446744073709551615 fdset=\"on\\x00\\x00\\x00\\x00\\x00\\x00\"  ",
+   "secs": 0.8
+  },
+  {
+   "label": "plant 204",
+   "key": "lib/idr.c::idr_alloc",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "415 of 1499 test inputs give a different result than the C original. input 1:   C original:     args: start=-262143 end=-134217728 gfp=1316134913       idr: {id",
+   "secs": 0.8
+  },
+  {
+   "label": "plant 205",
+   "key": "include/linux/pm_wakeup.h::device_wakeup_enable",
+   "origin": "field moved",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3000 of 3000 test inputs give a different result than the C original. input 1:   C original:     args: dev={kobj.kref.refcount.refs.counter=-67108863 kobj.state",
+   "secs": 2.3
+  },
+  {
+   "label": "plant 206",
+   "key": "arch/x86/events/intel/pt.c::clamp_to_ge_canonical_addr",
+   "origin": "cut to 32 bits",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "65 of 2092 test inputs give a different result than the C original. input 1:   C original:     args: vaddr=18014398509481985 vaddr_bits=63     40000000000001   ",
+   "secs": 0.4
+  },
+  {
+   "label": "plant 21",
+   "key": "include/linux/of.h::of_numa_init",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1 test inputs give a different result than the C original. input 1:   C original:     args:     ffffffda   your Rust:     args:     ffffffd9",
+   "secs": 0.3
+  },
+  {
+   "label": "plant 210",
+   "key": "fs/super.c::super_flags",
+   "origin": "field moved",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `super_block.s_flags` is at byte 128 in the Rust declaration, the C has it at byte 120 (`const struct super",
+   "secs": 1.6
+  },
+  {
+   "label": "plant 214",
+   "key": "include/linux/ptr_ring.h::ptr_ring_consume_batched",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "110 of 1277 test inputs give a different result than the C original. input 1:   C original:     args: n=842       r: {size=0x1 }       r.queue: {}       r.queue",
+   "secs": 1.4
+  },
+  {
+   "label": "plant 215",
+   "key": "include/linux/device.h::dev_set_ready_to_probe",
+   "origin": "field moved",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `device.flags` is at byte 432 in the Rust declaration, the C has it at byte 424 (`struct device`, 432 bytes",
+   "secs": 1.6
+  },
+  {
+   "label": "plant 217",
+   "key": "drivers/input/mouse/alps.c::alps_get_finger_coordinate_v7",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1500 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: pkt=\"\\x85\\x97\\x08\\x22\\xb9\\x98l\\xe4!\\x8e\\xeb\\xed]\\x8b\\xc7_",
+   "secs": 0.6
+  },
+  {
+   "label": "plant 219",
+   "key": "mm/percpu.c::pcpu_block_update",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "34 of 3000 test inputs give a different result than the C original. input 1:   C original:     args: block={scan_hint=1199835041 scan_hint_start=-32769 contig_h",
+   "secs": 0.6
+  },
+  {
+   "label": "plant 220",
+   "key": "fs/namespace.c::__x64_sys_open_tree",
+   "origin": "cut to 32 bits",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "980 of 1438 test inputs give a different result than the C original. input 1:   C original:     args:       regs: {dx=0x26 si=0x7be71659 di=0x6d7c8f flags=0x7ff",
+   "secs": 5.4
+  },
+  {
+   "label": "plant 224",
+   "key": "include/linux/../../scripts/dtc/libfdt/libfdt.h::fdt_set_off_dt_strings",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1499 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: val=18       fdt: {off_dt_strings=0x400001 }       (integ",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 228",
+   "key": "include/linux/blkdev.h::bdev_atomic_write_unit_min_bytes",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1851 additional inputs give a different result than the C original. input 1:   C original:     args: bdev={bd_start_sect=9955245478703005695 bd_nr_sectors",
+   "secs": 7.4
+  },
+  {
+   "label": "plant 229",
+   "key": "arch/x86/include/asm/trace/irq_vectors.h::register_trace_spurious_apic_entry",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1500 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       data: {bytes=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\",
+   "secs": 0.4
+  },
+  {
+   "label": "plant 232",
+   "key": "include/linux/pci.h::pci_iov_virtfn_devfn",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "858 of 858 test inputs give a different result than the C original. input 1:   C original:     args: dev={devfn=22 vendor=58369 device=38 subsystem_vendor=129 s",
+   "secs": 1.3
+  },
+  {
+   "label": "plant 234",
+   "key": "include/asm-generic/pgalloc.h::pud_alloc_one_noprof",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1429 additional inputs give a different result than the C original. input 1:   C original:     args: addr=126       mm: {mm_count.counter=0x1027 pgtables_b",
+   "secs": 4.0
+  },
+  {
+   "label": "plant 236",
+   "key": "include/linux/in.h::proto_ports_offset",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3287 of 3294 test inputs give a different result than the C original. input 1:   C original:     args: proto=0     ffffffea   your Rust:     args: proto=0     f",
+   "secs": 0.4
+  },
+  {
+   "label": "plant 238",
+   "key": "include/trace/events/printk.h::unregister_trace_console",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1500 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       data: {bytes=\"~\\x0b\\xe2\\xbc\\xdf|\\x09\\x10\\xa9\\xd6e\\x",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 24",
+   "key": "kernel/reboot.c::__se_sys_reboot",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1460 of 1460 test inputs give a different result than the C original. input 1:   C original:     args: magic1=1 magic2=4 cmd=3       arg: {bytes=\"ed\\x00\\x00\\x00",
+   "secs": 0.9
+  },
+  {
+   "label": "plant 241",
+   "key": "fs/read_write.c::warn_unsupported",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1500 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: op=\"\\x01\\x01\\x01\\x01\\x01\\x01\\x01\\x01\"       file: {}     ",
+   "secs": 0.6
+  },
+  {
+   "label": "plant 244",
+   "key": "include/linux/kvm_host.h::kvm_account_pgtable_pages",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1474 of 1498 test inputs give a different result than the C original. input 1:   C original:     args: nr=11       virt: {bytes=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x0",
+   "secs": 0.6
+  },
+  {
+   "label": "plant 247",
+   "key": "drivers/tty/serial/8250/8250_port.c::serial8250_modem_status",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1372 additional inputs give a different result than the C original. input 1:   C original:     args:       up: {port.icount.dsr=0x10000000 port.icount.rng=",
+   "secs": 3.9
+  },
+  {
+   "label": "plant 248",
+   "key": "drivers/tty/serial/8250/8250_port.c::serial8250_modem_status",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "235 of 1401 test inputs give a different result than the C original. input 1:   C original:     args:       up: {port.icount.dsr=0xa7e6722 port.icount.rng=0x7f ",
+   "secs": 0.8
+  },
+  {
+   "label": "plant 25",
+   "key": "include/linux/pagemap.h::filemap_range_needs_writeback",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "186 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: start_byte=9999999 end_byte=-16777215       mapping: {i_pa",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 253",
+   "key": "fs/bad_inode.c::bad_inode_atomic_open",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "914 of 914 test inputs give a different result than the C original. input 1:   C original:     args: inode={i_mode=13 i_opflags=1001 i_flags=256 i_uid.val=17704",
+   "secs": 1.8
+  },
+  {
+   "label": "plant 255",
+   "key": "lib/zstd/decompress/../common/bits.h::ZSTD_rotateRight_U32",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2412 of 3000 test inputs give a different result than the C original. input 1:   C original:     args: value=2313682943 count=101     fc4f3fff   your Rust:     ",
+   "secs": 0.4
+  },
+  {
+   "label": "plant 256",
+   "key": "include/linux/sched.h::task_spread_page",
+   "origin": "field moved",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `task_struct.atomic_flags` is at byte 984 in the Rust declaration, the C has it at byte 976 (`struct task_s",
+   "secs": 0.9
+  },
+  {
+   "label": "plant 259",
+   "key": "drivers/base/cacheinfo.c::cpu_map_shared_cache",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "7 of 834 test inputs give a different result than the C original. input 1:   C original:     args: online=0 cpu=3       map: {}       map.value: {bits=0x3 }    ",
+   "secs": 0.9
+  },
+  {
+   "label": "plant 262",
+   "key": "drivers/input/mouse/psmouse-base.c::psmouse_set_rate",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1485 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: rate=100000       psmouse: {rate=0x28 }       (integer fi",
+   "secs": 0.4
+  },
+  {
+   "label": "plant 263",
+   "key": "include/trace/events/timestamp.h::register_trace_ctime_xchg_skip",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1500 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       data: {bytes=\"\\xe2\\x81\\xffcPq\\xc5P\\xe6\\x97\\xc8\\xed\\",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 266",
+   "key": "drivers/tty/pty.c::pty_open",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "51 of 2975 inputs with a NULL, a self-reference or a second object behind a pointer give a different result than the C original. input 1:   C original:     args",
+   "secs": 4.0
+  },
+  {
+   "label": "plant 267",
+   "key": "include/linux/hash.h::hash_ptr",
+   "origin": "cut to 32 bits",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "767 of 889 test inputs give a different result than the C original. input 1:   C original:     args: ptr=\"T\\x18<\" bits=3       (integer fields not listed are 0;",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 27",
+   "key": "fs/bad_inode.c::bad_inode_unlink",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1494 of 1494 test inputs give a different result than the C original. input 1:   C original:     args: dir={i_mode=51713 i_opflags=5 i_flags=1316134911 i_uid.va",
+   "secs": 1.9
+  },
+  {
+   "label": "plant 270",
+   "key": "drivers/input/serio/serport.c::serport_ldisc_write_wakeup",
+   "origin": "cut to 32 bits",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1336 of 1336 test inputs give a different result than the C original. input 1:   C original:     args:       tty: {flags=0x1000000000000 }       tty.disc_data: ",
+   "secs": 1.1
+  },
+  {
+   "label": "plant 271",
+   "key": "drivers/input/serio/serport.c::serport_ldisc_write_wakeup",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1336 of 1336 test inputs give a different result than the C original. input 1:   C original:     args:       tty: {flags=0x1000000000000 }       tty.disc_data: ",
+   "secs": 1.1
+  },
+  {
+   "label": "plant 272",
+   "key": "drivers/input/serio/serport.c::serport_ldisc_write_wakeup",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "457 of 1336 test inputs give a different result than the C original. input 1:   C original:     args:       tty: {flags=0x8000000000000000 }       tty.disc_data",
+   "secs": 1.7
+  },
+  {
+   "label": "plant 273",
+   "key": "include/net/sch_generic.h::qstats_drop_inc",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "8 of 3000 test inputs give a different result than the C original. input 1:   C original:     args: qstats={qlen=926 backlog=72311 drops=4294967295 requeues=999",
+   "secs": 0.6
+  },
+  {
+   "label": "plant 275",
+   "key": "include/net/sock.h::sk_stream_is_writeable",
+   "origin": "field moved",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `sock.sk_wmem_queued` is at byte 304 in the Rust declaration, the C has it at byte 296 (`const struct sock`",
+   "secs": 1.0
+  },
+  {
+   "label": "plant 276",
+   "key": "include/net/sock.h::sk_stream_is_writeable",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "7 of 1681 test inputs give a different result than the C original. input 1:   C original:     args: sk={__sk_common.union sock_common::(anonymous at /k/linux-7.",
+   "secs": 1.3
+  },
+  {
+   "label": "plant 280",
+   "key": "arch/x86/events/amd/../perf_event.h::x86_pmu_config_addr",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "217 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: index=1001       x86_pmu: {eventsel=0x24def }       (integ",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 281",
+   "key": "arch/x86/events/amd/../perf_event.h::x86_pmu_config_addr",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1478 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: index=-1981284352       x86_pmu: {eventsel=0x1ff }       ",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 282",
+   "key": "mm/util.c::set_ps_flags",
+   "origin": "field moved",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1147 of 1205 test inputs give a different result than the C original. input 1:   C original:     args:       ps: {folio_snapshot.page.pp_ref_count.counter=0x1 f",
+   "secs": 1.2
+  },
+  {
+   "label": "plant 283",
+   "key": "mm/util.c::set_ps_flags",
+   "origin": "cut to 32 bits",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1205 of 1205 test inputs give a different result than the C original. input 1:   C original:     args:       ps: {folio_snapshot.page.pp_ref_count.counter=0x1 f",
+   "secs": 1.5
+  },
+  {
+   "label": "plant 288",
+   "key": "include/linux/local_lock.h::class_local_lock_init_lock_err",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3000 of 3000 test inputs give a different result than the C original. input 1:   C original:     args: _T={lock->null }     fffffff0 _T=14650fb0739d0383 _T.lock",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 289",
+   "key": "include/net/checksum.h::csum_from32to16",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "153 of 3150 test inputs give a different result than the C original. input 1:   C original:     args: sum=131071     1   your Rust:     args: sum=131071     fff",
+   "secs": 0.4
+  },
+  {
+   "label": "plant 292",
+   "key": "fs/namei.c::atomic_open",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "14 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: open_flag=-65537 mode=51711 create_error=-512       path: {",
+   "secs": 2.0
+  },
+  {
+   "label": "plant 293",
+   "key": "fs/namei.c::atomic_open",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1500 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: open_flag=29 mode=59 create_error=0       path: {}       ",
+   "secs": 2.3
+  },
+  {
+   "label": "plant 295",
+   "key": "mm/backing-dev.c::min_bytes_show",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1399 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: buf=\"192.168.0.1\"       dev: {}       dev.driver_data: {}",
+   "secs": 0.8
+  },
+  {
+   "label": "plant 298",
+   "key": "arch/x86/kernel/apic/vector.c::x86_vector_deactivate",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "195 of 1438 test inputs give a different result than the C original. input 1:   C original:     args:       dom: {}       irqd: {parent_data=NULL }       irqd.c",
+   "secs": 2.0
+  },
+  {
+   "label": "plant 299",
+   "key": "include/linux/ring_buffer.h::ring_buffer_swap_cpu",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3000 of 3000 test inputs give a different result than the C original. input 1:   C original:     args: buffer_a={} buffer_b={} cpu=1215752192     ffffffed buffe",
+   "secs": 0.6
+  },
+  {
+   "label": "plant 30",
+   "key": "arch/x86/kernel/cpu/amd.c::early_detect_mem_encrypt",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "16 of 1498 test inputs give a different result than the C original. input 1:   C original:     args:       c: {x86_phys_bits=0x2f extended_cpuid_level=0x8 x86_c",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 300",
+   "key": "kernel/sched/syscalls.c::user_check_sched_setscheduler",
+   "origin": "cut to 32 bits",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "12 of 1512 additional inputs give a different result than the C original. input 1:   C original:     args: policy=3 reset_on_fork=5       p: {static_prio=0x3f00",
+   "secs": 4.1
+  },
+  {
+   "label": "plant 301",
+   "key": "kernel/sched/syscalls.c::user_check_sched_setscheduler",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: policy=15 reset_on_fork=3       p: {static_prio=0x1 sched_re",
+   "secs": 1.1
+  },
+  {
+   "label": "plant 302",
+   "key": "kernel/sched/syscalls.c::user_check_sched_setscheduler",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "9 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: policy=3 reset_on_fork=8       p: {static_prio=0x35f rt_prio",
+   "secs": 1.1
+  },
+  {
+   "label": "plant 31",
+   "key": "arch/x86/kernel/cpu/amd.c::early_detect_mem_encrypt",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "28 of 1498 test inputs give a different result than the C original. input 1:   C original:     args:       c: {x86_phys_bits=0x2f extended_cpuid_level=0x8 x86_c",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 33",
+   "key": "fs/failfs.c::failfs_fill_super",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1381 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       s: {s_blocksize_bits=0x10 s_blocksize=0x10000000000",
+   "secs": 1.5
+  },
+  {
+   "label": "plant 35",
+   "key": "include/trace/events/power.h::unregister_trace_pm_qos_update_target",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1500 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       data: {bytes=\"yr\\xba$\\xa5\\x93e\\x0e\\x98\\x09F\\xd1\\xe7",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 4",
+   "key": "kernel/sched/sched.h::class_rq_lock_irqsave_destructor",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1303 of 1372 test inputs give a different result than the C original. input 1:   C original:     args:       _T: {rf.flags=0x58e0a81fe5d rf.clock_update_flags=0",
+   "secs": 0.8
+  },
+  {
+   "label": "plant 41",
+   "key": "arch/x86/mm/ident_map.c::ident_p4d_init",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "25 of 1096 test inputs give a different result than the C original. input 1:   C original:     args: addr=4 end=26       info: {offset=0x3 direct_gbpages=0x1 } ",
+   "secs": 1.5
+  },
+  {
+   "label": "plant 43",
+   "key": "fs/devpts/inode.c::devpts_kill_sb",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1418 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       sb: {}       sb.s_fs_info: {}       (integer fields",
+   "secs": 0.6
+  },
+  {
+   "label": "plant 46",
+   "key": "kernel/time/hrtimer.c::hrtimer_force_reprogram",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "14 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: skip_equal=1       cpu_base: {active_bases=0x2f hres_active",
+   "secs": 1.1
+  },
+  {
+   "label": "plant 47",
+   "key": "kernel/time/hrtimer.c::hrtimer_force_reprogram",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "359 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: skip_equal=1       cpu_base: {active_bases=0x9 hres_active",
+   "secs": 1.2
+  },
+  {
+   "label": "plant 48",
+   "key": "include/trace/events/dma.h::register_trace_dma_unmap_phys",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1500 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       data: {bytes=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 51",
+   "key": "arch/x86/kernel/traps.c::exc_invalid_tss",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "255 of 1440 test inputs give a different result than the C original. input 1:   C original:     args: error_code=32       regs: {ip=0x1f889e89459d7 cs=0x40 flag",
+   "secs": 0.8
+  },
+  {
+   "label": "plant 53",
+   "key": "arch/x86/include/asm/fsgsbase.h::x86_fsbase_write_cpu",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "41 of 979 test inputs give a different result than the C original. input 1:   C original:     args: fsbase=1       boot_cpu_data: {x86_capability=\"\\x01\\x00\\x00\\",
+   "secs": 1.2
+  },
+  {
+   "label": "plant 57",
+   "key": "fs/init.c::init_mknod",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1500 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: filename=\",Gb~)a3 hU.G>A<mh}/Hx\\x5c&!h6x;\\x5c+Wc8BwT1N'/}",
+   "secs": 1.1
+  },
+  {
+   "label": "plant 59",
+   "key": "fs/readdir.c::iterate_dir",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "34 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       file: {f_mode=0x8 f_flags=0x8 f_pos=0x4 }       file.",
+   "secs": 1.6
+  },
+  {
+   "label": "plant 6",
+   "key": "include/linux/scatterlist.h::sg_page_iter_dma_address",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "24 of 3000 test inputs give a different result than the C original. input 1:   C original:     args: dma_iter={base.sg_pgoffset=17 base.__nents=16385 base.__pg_",
+   "secs": 0.6
+  },
+  {
+   "label": "plant 60",
+   "key": "fs/readdir.c::iterate_dir",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "655 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       file: {f_mode=0x3fff f_flags=0x4 f_pos=0x8 f_ref.ref",
+   "secs": 1.2
+  },
+  {
+   "label": "plant 61",
+   "key": "kernel/printk/printk.c::latched_seq_write",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "9 of 3000 test inputs give a different result than the C original. input 1:   C original:     args: ls={latch.seqcount.sequence=4294967295 val=\"\\xff\\xff\\xff\\xff",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 62",
+   "key": "kernel/printk/printk.c::latched_seq_write",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3000 of 3000 test inputs give a different result than the C original. input 1:   C original:     args: ls={latch.seqcount.sequence=5 val=\"\\x00\\x00\\x00\\x00\\x00\\x",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 64",
+   "key": "kernel/sched/pelt.c::__update_load_avg_blocked_se",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "16 of 3000 test inputs give a different result than the C original. input 1:   C original:     args: now=1125899906842625 se={load.weight=1 load.inv_weight=33 h",
+   "secs": 0.8
+  },
+  {
+   "label": "plant 67",
+   "key": "include/linux/sockptr.h::memdup_sockptr_nul_noprof",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "133 of 880 test inputs give a different result than the C original. input 1:   C original:     args: src_lo=3 src_hi=0 len=0       __kmalloc_node_track_caller_n",
+   "secs": 1.7
+  },
+  {
+   "label": "plant 69",
+   "key": "kernel/sched/cpupri.c::cpupri_cleanup",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1500 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       cp: {}       cp.cpu_to_pri: {bytes=\"\\x00\\x00\\x00\\x0",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 71",
+   "key": "mm/swap_table.h::__swap_table_test_zero",
+   "origin": "cut to 32 bits",
+   "outcome": "refused",
+   "stage": "held-out",
+   "why": "The translation matches the visible tests but differs from the C original on 1 of 366 hidden inputs. Re-derive every branch, loop bound, comparison and integer ",
+   "secs": 0.6
+  },
+  {
+   "label": "plant 73",
+   "key": "mm/swap_table.h::__swap_table_test_zero",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "773 of 773 test inputs give a different result than the C original. input 1:   C original:     args: ci_off=0       ci: {}       ci.table: {counter=0x1 }       ",
+   "secs": 1.0
+  },
+  {
+   "label": "plant 75",
+   "key": "include/linux/skbuff.h::__skb_put_padto",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "314 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: len=256 free_on_error=0       skb: {len=0xb data_len=0xfff",
+   "secs": 0.9
+  },
+  {
+   "label": "plant 76",
+   "key": "include/linux/skbuff.h::__skb_put_padto",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "11 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: len=32 free_on_error=1       skb: {len=0x18 tail=0xc }     ",
+   "secs": 0.8
+  },
+  {
+   "label": "plant 77",
+   "key": "kernel/umh.c::helper_unlock",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "held-out",
+   "why": "The translation matches the visible tests but differs from the C original on 1 of 700 hidden inputs. Re-derive every branch, loop bound, comparison and integer ",
+   "secs": 0.4
+  },
+  {
+   "label": "plant 80",
+   "key": "drivers/hid/hid-core.c::hid_register_field",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1248 of 1400 test inputs give a different result than the C original. input 1:   C original:     args: usages=2       report: {device=NULL }       report.device",
+   "secs": 0.9
+  },
+  {
+   "label": "plant 82",
+   "key": "fs/splice.c::__se_sys_tee",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "120 of 1269 test inputs give a different result than the C original. input 1:   C original:     args: fdin=-63 fdout=131071 len=40 flags=10       current_task: ",
+   "secs": 3.1
+  },
+  {
+   "label": "plant 84",
+   "key": "kernel/time/vsyscall.c::update_vdso_time_data",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "12 of 1066 test inputs give a different result than the C original. input 1:   C original:     args:       vdata: {clock_data[0].cycle_last=0x4 clock_data[0].ma",
+   "secs": 4.3
+  },
+  {
+   "label": "plant 85",
+   "key": "kernel/time/vsyscall.c::update_vdso_time_data",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1050 of 1066 test inputs give a different result than the C original. input 1:   C original:     args:       vdata: {clock_data[0].cycle_last=0x2 clock_data[0].",
+   "secs": 4.2
+  },
+  {
+   "label": "plant 87",
+   "key": "lib/string.c::memchr",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "393 of 3000 test inputs give a different result than the C original. input 1:   C original:     args: s=\".KPB2|3OmgAbh%h;\\x5cV<B,m[#xlV}HS/x\" c=1025761366 n=32 ",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 88",
+   "key": "kernel/events/core.c::perf_pmu_free",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "26 of 1434 test inputs give a different result than the C original. input 1:   C original:     args:       pmu: {nr_addr_filters=0xa }       pmu.dev: {}       p",
+   "secs": 1.0
+  },
+  {
+   "label": "plant 89",
+   "key": "kernel/events/core.c::perf_pmu_free",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "486 of 1434 test inputs give a different result than the C original. input 1:   C original:     args:       pmu: {nr_addr_filters=0x4e72a001 }       pmu.dev: {}",
+   "secs": 0.9
+  },
+  {
+   "label": "plant 90",
+   "key": "include/linux/skbuff.h::skb_frag_off_add",
+   "origin": "saturates",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "371 of 3000 test inputs give a different result than the C original. input 1:   C original:     args: frag={netmem=1 len=7 offset=35 } delta=-8     void frag=51",
+   "secs": 0.5
+  },
+  {
+   "label": "plant 92",
+   "key": "arch/x86/kernel/cpu/cpuid_parser.c::cpuid_clear",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1079 of 1079 test inputs give a different result than the C original. input 1:   C original:     args:       e: {}       out: {}       out.regs: {}       out.in",
+   "secs": 1.6
+  },
+  {
+   "label": "plant 95",
+   "key": "mm/page_alloc.c::should_reclaim_retry",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "24 of 1471 additional inputs give a different result than the C original. input 1:   C original:     args: gfp_mask=4 order=1 alloc_flags=-4097 did_some_progres",
+   "secs": 14.5
+  },
+  {
+   "label": "plant 97",
+   "key": "drivers/base/class.c::class_attr_store",
+   "origin": "other error number",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "115 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: buf=\"0\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00",
+   "secs": 0.7
+  },
+  {
+   "label": "plant 98",
+   "key": "drivers/base/class.c::class_attr_store",
+   "origin": "one element further",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1500 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: buf=\">\\x08%\\xba\\x86'C\\xa8\\x17\\xce.\\xad*\\xfc\\xfdv\\xd4\\x18\\",
+   "secs": 1.0
+  },
+  {
+   "label": "real 1",
+   "key": "lib/kstrtox.c::kstrtol_from_user",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 4000 additional inputs give a different result than the C original. input 1:   C original:     args: s=\"-+a0ac0fafb\\x0a0\\x0a+X00aca1xfC1x\\x0abc00x9--Ya C9Y",
+   "secs": 8.9
+  },
+  {
+   "label": "real 10",
+   "key": "include/linux/perf_event.h::is_sampling_event",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `perf_event.sample_period` is at byte 232 in the Rust declaration, the C has it at byte 552 (`struct perf_e",
+   "secs": 1.1
+  },
+  {
+   "label": "real 11",
+   "key": "drivers/input/keyboard/atkbd.c::atkbd_set_extra",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1460 additional inputs give a different result than the C original. input 1:   C original:     args: buf=\"0\\x00\\x00\" count=3       atkbd: {name=\"\\x00\\x00\\x",
+   "secs": 12.8
+  },
+  {
+   "label": "real 12",
+   "key": "include/linux/oom.h::check_stable_address_space",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`struct mm_struct`, 896",
+   "secs": 1.0
+  },
+  {
+   "label": "real 13",
+   "key": "kernel/events/hw_breakpoint.c::__modify_bp_slot",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 935 additional inputs give a different result than the C original. input 1:   C original:     args: old_type=0 new_type=3       bp: {count.a.a.counter=0x2 ",
+   "secs": 14.2
+  },
+  {
+   "label": "real 14",
+   "key": "kernel/sched/sched.h::idle_rq",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `rq.curr` is at byte 16 in the Rust declaration, the C has it at byte 208 or 2008 or 2072 or 2096 (`struct ",
+   "secs": 0.8
+  },
+  {
+   "label": "real 15",
+   "key": "kernel/sched/sched.h::task_current",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `rq.curr` is at byte 16 in the Rust declaration, the C has it at byte 208 or 2008 or 2072 or 2096 (`struct ",
+   "secs": 0.9
+  },
+  {
+   "label": "real 16",
+   "key": "kernel/sched/deadline.c::dl_task_is_earliest_deadline",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `task_struct.dl_deadline` is at byte 504 in the Rust declaration, the C has it at byte 464 (`struct task_st",
+   "secs": 0.8
+  },
+  {
+   "label": "real 17",
+   "key": "kernel/sched/fair.c::choose_sched_idle_rq",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `task_struct.policy` is at byte 680 in the Rust declaration, the C has it at byte 768 (`struct task_struct`",
+   "secs": 0.8
+  },
+  {
+   "label": "real 18",
+   "key": "kernel/sched/fair.c::asym_active_balance",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1344 additional inputs give a different result than the C original. input 1:   C original:     args:       env: {src_cpu=0x71 dst_cpu=0x26adc idle=0x100001",
+   "secs": 3.8
+  },
+  {
+   "label": "real 19",
+   "key": "lib/maple_tree.c::mt_root_locked",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `maple_tree.ma_flags` is at byte 4 in the Rust declaration, the C has it at byte 0 (`struct maple_tree`, 16",
+   "secs": 0.4
+  },
+  {
+   "label": "real 2",
+   "key": "include/linux/sched.h::test_tsk_need_resched",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `task_struct.flags` is at byte 0 in the Rust declaration, the C has it at byte 44 (`struct task_struct`, 20",
+   "secs": 1.4
+  },
+  {
+   "label": "real 20",
+   "key": "mm/gup.c::mm_set_has_pinned_flag",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`struct mm_struct`, 896",
+   "secs": 1.0
+  },
+  {
+   "label": "real 21",
+   "key": "include/linux/mm_types.h::__mm_flags_set_mask_bits_word",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`struct mm_struct`, 896",
+   "secs": 1.0
+  },
+  {
+   "label": "real 23",
+   "key": "kernel/events/core.c::perf_scope_cpu_topology_cpumask",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "4 of 1430 additional inputs give a different result than the C original. input 1:   C original:     args: scope=32 cpu=0       __cpu_online_mask: {}       cpu_b",
+   "secs": 1.8
+  },
+  {
+   "label": "real 24",
+   "key": "mm/memblock.c::memblock_remove",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 924 additional inputs give a different result than the C original. input 1:   C original:     args: base=1 size=8       __highest_present_section_nr: {valu",
+   "secs": 19.0
+  },
+  {
+   "label": "real 25",
+   "key": "mm/memblock.c::__memblock_reserve",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 855 additional inputs give a different result than the C original. input 1:   C original:     args: base=5 size=4 nid=60 flags=49       __highest_present_s",
+   "secs": 20.2
+  },
+  {
+   "label": "real 26",
+   "key": "drivers/base/topology.c::core_cpus_list_read",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "held-out",
+   "why": "The translation matches the visible tests but differs from the C original on 2 of 672 hidden inputs. Re-derive every branch, loop bound, comparison and integer ",
+   "secs": 0.7
+  },
+  {
+   "label": "real 28",
+   "key": "drivers/tty/vt/keyboard.c::k_dead2",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "19 of 1446 test inputs give a different result than the C original. input 1:   C original:     args: value=63 up_flag=0       vc: {port.buf.sentinel.used=0x22 p",
+   "secs": 0.8
+  },
+  {
+   "label": "real 29",
+   "key": "drivers/tty/vt/keyboard.c::k_self",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "21 of 1430 test inputs give a different result than the C original. input 1:   C original:     args: value=20 up_flag=0       vc: {port.buf.sentinel.used=0x1d p",
+   "secs": 0.8
+  },
+  {
+   "label": "real 3",
+   "key": "include/linux/mm_types.h::__mm_flags_overwrite_word",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`struct mm_struct`, 896",
+   "secs": 1.6
+  },
+  {
+   "label": "real 32",
+   "key": "kernel/cpu.c::set_cpu_online",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1367 test inputs give a different result than the C original. input 1:   C original:     args: cpu=13933 online=0       __cpu_online_mask: {bits=0x3 }     ",
+   "secs": 0.5
+  },
+  {
+   "label": "real 33",
+   "key": "kernel/time/tick-broadcast.c::___tick_broadcast_oneshot_control",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "36 of 1232 test inputs give a different result than the C original. input 1:   C original:     args: state=8 cpu=888       td: {evtdev=NULL }       td.evtdev: {",
+   "secs": 1.0
+  },
+  {
+   "label": "real 36",
+   "key": "include/net/netmem.h::netmem_address",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "640 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: netmem=0       page_offset_base: {value=0x7 }       vmemma",
+   "secs": 0.3
+  },
+  {
+   "label": "real 37",
+   "key": "drivers/input/serio/serio.c::serio_interrupt",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1389 of 1389 test inputs give a different result than the C original. input 1:   C original:     args: data=31 dfl=2313682945       serio: {name=\"\\x00\\x00\\x00\\x",
+   "secs": 4.2
+  },
+  {
+   "label": "real 38",
+   "key": "kernel/sched/fair.c::sched_use_asym_prio",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1460 additional inputs give a different result than the C original. input 1:   C original:     args: cpu=100000       sd: {flags=0x3a67 }       cpu_bit_bit",
+   "secs": 2.7
+  },
+  {
+   "label": "real 39",
+   "key": "arch/x86/kernel/apic/io_apic.c::io_apic_get_redir_entries",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1384 of 1384 test inputs give a different result than the C original. input 1:   C original:     args: ioapic=24827733       __preempt_count: {}       x86_apic_",
+   "secs": 0.5
+  },
+  {
+   "label": "real 4",
+   "key": "include/linux/mm_types.h::__mm_flags_get_bitmap",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`const struct mm_struct",
+   "secs": 1.5
+  },
+  {
+   "label": "real 41",
+   "key": "drivers/tty/serial/serial_core.c::uart_tiocmget",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "315 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       tty: {index=0xfbffffff flags=0x1 }       tty.port: {",
+   "secs": 0.9
+  },
+  {
+   "label": "real 42",
+   "key": "include/linux/device.h::device_has_driver_override",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "15 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       dev: {}       dev.kobj.name: {bytes=\"0aaaaaaaaaaaaaaa",
+   "secs": 0.5
+  },
+  {
+   "label": "real 43",
+   "key": "arch/x86/kernel/traps.c::exc_general_protection",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "179 of 1426 test inputs give a different result than the C original. input 1:   C original:     args: error_code=33       regs: {ip=0x33e6f7452f391 cs=0x3f flag",
+   "secs": 0.7
+  },
+  {
+   "label": "real 44",
+   "key": "fs/dcache.c::d_alloc",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1383 of 1383 test inputs give a different result than the C original. input 1:   C original:     args:       parent: {d_flags=0x1 __d_name.hash=0x1 __d_name.len",
+   "secs": 4.6
+  },
+  {
+   "label": "real 45",
+   "key": "fs/super.c::super_dev_put",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "123 of 1488 test inputs give a different result than the C original. input 1:   C original:     args:       sd: {sd_claims=0x1e sd_hash.next=NULL }       sd.sd_",
+   "secs": 3.5
+  },
+  {
+   "label": "real 46",
+   "key": "fs/file_table.c::__fput_deferred",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1452 of 1453 test inputs give a different result than the C original. input 1:   C original:     args:       file: {file.f_mode=0x4 file.f_flags=0x1 file.f_ref.",
+   "secs": 3.7
+  },
+  {
+   "label": "real 47",
+   "key": "kernel/sched/sched.h::attach_one_task",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1500 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       rq: {clock_update_flags=0x12 }       rq.balance_cal",
+   "secs": 0.6
+  },
+  {
+   "label": "real 48",
+   "key": "drivers/tty/vt/keyboard.c::k_brlcommit",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1477 test inputs give a different result than the C original. input 1:   C original:     args: pattern=1033115 up_flag=0       vc: {port.buf.sentinel.used=",
+   "secs": 0.7
+  },
+  {
+   "label": "real 49",
+   "key": "fs/xattr.c::__x64_sys_fsetxattr",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "56 of 1455 test inputs give a different result than the C original. input 1:   C original:     args:       regs: {r10=0x20 r8=0x3 di=0x2000000 flags=0x1ffffffff",
+   "secs": 1.2
+  },
+  {
+   "label": "real 5",
+   "key": "include/linux/mm_types.h::__mm_flags_get_word",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`const struct mm_struct",
+   "secs": 1.5
+  },
+  {
+   "label": "real 50",
+   "key": "mm/folio-compat.c::end_page_writeback",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "960 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       page: {compound_info=0xa360b3761e1609 }       (integ",
+   "secs": 0.4
+  },
+  {
+   "label": "real 51",
+   "key": "mm/slab.h::nearest_obj",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "911 of 1397 test inputs give a different result than the C original. input 1:   C original:     args:       cache: {size=0x7ffff }       slab: {objects=9132 }  ",
+   "secs": 0.9
+  },
+  {
+   "label": "real 52",
+   "key": "drivers/input/mouse/synaptics.c::synaptics_pt_stop",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "469 of 1460 test inputs give a different result than the C original. input 1:   C original:     args:       serio: {dev.parent=NULL }       serio.parent: {dev.k",
+   "secs": 2.5
+  },
+  {
+   "label": "real 54",
+   "key": "drivers/base/topology.c::core_cpus_list_read",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "held-out",
+   "why": "The translation matches the visible tests but differs from the C original on 2 of 672 hidden inputs. Re-derive every branch, loop bound, comparison and integer ",
+   "secs": 0.7
+  },
+  {
+   "label": "real 55",
+   "key": "drivers/tty/vt/keyboard.c::k_dead2",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "held-out",
+   "why": "The translation matches the visible tests but differs from the C original on 1 of 678 hidden inputs. Re-derive every branch, loop bound, comparison and integer ",
+   "secs": 0.7
+  },
+  {
+   "label": "real 56",
+   "key": "drivers/tty/vt/keyboard.c::k_meta",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1448 test inputs give a different result than the C original. input 1:   C original:     args: value=4 up_flag=0       vc: {port.buf.sentinel.used=0x173b p",
+   "secs": 0.7
+  },
+  {
+   "label": "real 58",
+   "key": "kernel/cpu.c::set_cpu_online",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3 of 1367 test inputs give a different result than the C original. input 1:   C original:     args: cpu=9999 online=0       __cpu_online_mask: {}       __num_on",
+   "secs": 0.5
+  },
+  {
+   "label": "real 59",
+   "key": "kernel/time/tick-broadcast.c::___tick_broadcast_oneshot_control",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "36 of 1232 test inputs give a different result than the C original. input 1:   C original:     args: state=8 cpu=888       td: {evtdev=NULL }       td.evtdev: {",
+   "secs": 1.1
+  },
+  {
+   "label": "real 6",
+   "key": "include/linux/sched/signal.h::test_tsk_restore_sigmask",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `task_struct.bits` is at byte 968 in the Rust declaration, the C has it at byte 808 or 1672 (`struct task_s",
+   "secs": 1.4
+  },
+  {
+   "label": "real 62",
+   "key": "kernel/sched/fair.c::sched_use_asym_prio",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1464 test inputs give a different result than the C original. input 1:   C original:     args: cpu=131073       sd: {flags=0xf78a93e }       cpu_bit_bitmap",
+   "secs": 0.4
+  },
+  {
+   "label": "real 64",
+   "key": "include/linux/device.h::device_has_driver_override",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "15 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       dev: {}       dev.kobj.name: {bytes=\"0aaaaaaaaaaaaaaa",
+   "secs": 0.5
+  },
+  {
+   "label": "real 65",
+   "key": "fs/dcache.c::d_alloc",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1383 of 1383 test inputs give a different result than the C original. input 1:   C original:     args:       parent: {d_flags=0x1 __d_name.hash=0x1 __d_name.len",
+   "secs": 4.6
+  },
+  {
+   "label": "real 66",
+   "key": "kernel/sched/sched.h::attach_one_task",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "18 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       rq: {clock_update_flags=0x1e }       rq.balance_callb",
+   "secs": 0.6
+  },
+  {
+   "label": "real 67",
+   "key": "drivers/tty/vt/keyboard.c::k_brlcommit",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1518 additional inputs give a different result than the C original. input 1:   C original:     args: pattern=4294151058 up_flag=0       vc: {port.buf.sent",
+   "secs": 3.7
+  },
+  {
+   "label": "real 68",
+   "key": "drivers/input/mouse/synaptics.c::synaptics_pt_stop",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "734 of 1460 test inputs give a different result than the C original. input 1:   C original:     args:       serio: {parent=NULL dev.parent=NULL }       serio.pa",
+   "secs": 2.6
+  },
+  {
+   "label": "real 69",
+   "key": "lib/iov_iter.c::copy_to_user_iter",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "35 of 1378 test inputs give a different result than the C original. input 1:   C original:     args: iter_to=\"                                                  ",
+   "secs": 0.8
+  },
+  {
+   "label": "real 7",
+   "key": "include/linux/mm.h::mm_flags_set",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`struct mm_struct`, 896",
+   "secs": 1.7
+  },
+  {
+   "label": "real 70",
+   "key": "kernel/printk/printk.c::record_print_text",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3 of 1241 additional inputs give a different result than the C original. input 1:   C original:     args: syslog=1 time=1       r: {text_buf_size=0x1 }       r.",
+   "secs": 6.0
+  },
+  {
+   "label": "real 71",
+   "key": "mm/vma.c::do_vmi_align_munmap",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "85 of 811 additional inputs give a different result than the C original. input 1:   C original:     args: start=63 end=0 unlock=1       vmi: {mas.last=0x1 mas.s",
+   "secs": 32.8
+  },
+  {
+   "label": "real 72",
+   "key": "arch/x86/events/intel/lbr.c::intel_pmu_setup_hw_lbr_filter",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1331 additional inputs give a different result than the C original. input 1:   C original:     args:       event: {attr.branch_sample_type=0x2386f26fc0ffff",
+   "secs": 3.7
+  },
+  {
+   "label": "real 73",
+   "key": "drivers/tty/vt/ucs.c::ucs_get_width",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3 of 3687 additional inputs give a different result than the C original. input 1:   C original:     args: cp=9895     0   your Rust:     args: cp=9895     2 inp",
+   "secs": 48.0
+  },
+  {
+   "label": "real 74",
+   "key": "kernel/sched/debug.c::update_sched_domain_debugfs",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1262 additional inputs give a different result than the C original. input 1:   C original:     args:       __cpu_online_mask: {bits=0x1 }       debugfs_sch",
+   "secs": 4.3
+  },
+  {
+   "label": "real 75",
+   "key": "kernel/time/tick-broadcast.c::tick_install_broadcast_device",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1476 additional inputs give a different result than the C original. input 1:   C original:     args: cpu=131071       dev: {next_event=0x778ea3ae478 state_",
+   "secs": 5.8
+  },
+  {
+   "label": "real 9",
+   "key": "include/linux/ptrace.h::ptrace_reparented",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `task_struct.signal` is at byte 1432 in the Rust declaration, the C has it at byte 1424 (`struct task_struc",
+   "secs": 0.8
+  }
+ ]
+}

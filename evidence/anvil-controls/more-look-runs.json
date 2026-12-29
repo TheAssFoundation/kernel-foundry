@@ -1,0 +1,862 @@
+[
+ {
+  "label": "plant 8",
+  "key": "include/linux/irq-entry-common.h::irqentry_exit_to_kernel_mode_after_preempt",
+  "kind": "one element further",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 6.6,
+  "extra": 1150,
+  "fuzzed": 4
+ },
+ {
+  "label": "plant 8",
+  "key": "include/linux/irq-entry-common.h::irqentry_exit_to_kernel_mode_after_preempt",
+  "kind": "one element further",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 6.7,
+  "extra": 1150,
+  "fuzzed": 4
+ },
+ {
+  "label": "plant 12",
+  "key": "arch/x86/kernel/cpu/bugs.c::mds_update_mitigation",
+  "kind": "one element further",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 3.3,
+  "extra": 1450,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 12",
+  "key": "arch/x86/kernel/cpu/bugs.c::mds_update_mitigation",
+  "kind": "one element further",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 3.2,
+  "extra": 1450,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 19",
+  "key": "mm/vmalloc.c::vmap_node_shrink_count",
+  "kind": "saturates",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 54.7,
+  "extra": 1089,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 19",
+  "key": "mm/vmalloc.c::vmap_node_shrink_count",
+  "kind": "saturates",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 54.7,
+  "extra": 1089,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 23",
+  "key": "kernel/reboot.c::__se_sys_reboot",
+  "kind": "other error number",
+  "way": "fuzzer_run_1",
+  "outcome": "weak",
+  "secs": 9.3,
+  "extra": 1465,
+  "fuzzed": 173
+ },
+ {
+  "label": "plant 23",
+  "key": "kernel/reboot.c::__se_sys_reboot",
+  "kind": "other error number",
+  "way": "fuzzer_run_2",
+  "outcome": "weak",
+  "secs": 9.6,
+  "extra": 1465,
+  "fuzzed": 299
+ },
+ {
+  "label": "plant 40",
+  "key": "arch/x86/mm/ident_map.c::ident_p4d_init",
+  "kind": "saturates",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 60.2,
+  "extra": 1106,
+  "fuzzed": 89
+ },
+ {
+  "label": "plant 40",
+  "key": "arch/x86/mm/ident_map.c::ident_p4d_init",
+  "kind": "saturates",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 60.6,
+  "extra": 1106,
+  "fuzzed": 72
+ },
+ {
+  "label": "plant 42",
+  "key": "arch/x86/mm/ident_map.c::ident_p4d_init",
+  "kind": "one element further",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 65.8,
+  "extra": 1103,
+  "fuzzed": 78
+ },
+ {
+  "label": "plant 42",
+  "key": "arch/x86/mm/ident_map.c::ident_p4d_init",
+  "kind": "one element further",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 66.9,
+  "extra": 1103,
+  "fuzzed": 80
+ },
+ {
+  "label": "plant 45",
+  "key": "arch/x86/events/intel/../perf_event.h::__amd_pmu_lbr_disable",
+  "kind": "one element further",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 4.3,
+  "extra": 1500,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 45",
+  "key": "arch/x86/events/intel/../perf_event.h::__amd_pmu_lbr_disable",
+  "kind": "one element further",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 4.2,
+  "extra": 1500,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 49",
+  "key": "arch/x86/kernel/traps.c::exc_invalid_tss",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 5.9,
+  "extra": 1430,
+  "fuzzed": 58
+ },
+ {
+  "label": "plant 49",
+  "key": "arch/x86/kernel/traps.c::exc_invalid_tss",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 5.8,
+  "extra": 1430,
+  "fuzzed": 58
+ },
+ {
+  "label": "plant 72",
+  "key": "mm/swap_table.h::__swap_table_test_zero",
+  "kind": "other error number",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 8.2,
+  "extra": 815,
+  "fuzzed": 1
+ },
+ {
+  "label": "plant 72",
+  "key": "mm/swap_table.h::__swap_table_test_zero",
+  "kind": "other error number",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 8.3,
+  "extra": 815,
+  "fuzzed": 1
+ },
+ {
+  "label": "plant 74",
+  "key": "include/linux/skbuff.h::__skb_put_padto",
+  "kind": "saturates",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 4.8,
+  "extra": 1500,
+  "fuzzed": 75
+ },
+ {
+  "label": "plant 74",
+  "key": "include/linux/skbuff.h::__skb_put_padto",
+  "kind": "saturates",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 4.8,
+  "extra": 1500,
+  "fuzzed": 75
+ },
+ {
+  "label": "plant 81",
+  "key": "fs/splice.c::__se_sys_tee",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 18.1,
+  "extra": 1294,
+  "fuzzed": 53
+ },
+ {
+  "label": "plant 81",
+  "key": "fs/splice.c::__se_sys_tee",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 17.6,
+  "extra": 1294,
+  "fuzzed": 61
+ },
+ {
+  "label": "plant 91",
+  "key": "arch/x86/kernel/cpu/cpuid_parser.c::cpuid_clear",
+  "kind": "saturates",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 53.9,
+  "extra": 1100,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 91",
+  "key": "arch/x86/kernel/cpu/cpuid_parser.c::cpuid_clear",
+  "kind": "saturates",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 53.5,
+  "extra": 1100,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 93",
+  "key": "mm/page_alloc.c::should_reclaim_retry",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 40.4,
+  "extra": 1454,
+  "fuzzed": 145
+ },
+ {
+  "label": "plant 93",
+  "key": "mm/page_alloc.c::should_reclaim_retry",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 39.1,
+  "extra": 1454,
+  "fuzzed": 145
+ },
+ {
+  "label": "plant 94",
+  "key": "mm/page_alloc.c::should_reclaim_retry",
+  "kind": "saturates",
+  "way": "fuzzer_run_1",
+  "outcome": "weak",
+  "secs": 41.4,
+  "extra": 1454,
+  "fuzzed": 150
+ },
+ {
+  "label": "plant 94",
+  "key": "mm/page_alloc.c::should_reclaim_retry",
+  "kind": "saturates",
+  "way": "fuzzer_run_2",
+  "outcome": "weak",
+  "secs": 41.9,
+  "extra": 1454,
+  "fuzzed": 143
+ },
+ {
+  "label": "plant 100",
+  "key": "fs/fs_context.c::vfs_clean_context",
+  "kind": "one element further",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 5.8,
+  "extra": 1500,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 100",
+  "key": "fs/fs_context.c::vfs_clean_context",
+  "kind": "one element further",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 5.9,
+  "extra": 1500,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 105",
+  "key": "arch/x86/events/zhaoxin/../perf_event.h::intel_pmu_has_bts",
+  "kind": "one element further",
+  "way": "fuzzer_run_1",
+  "outcome": "refused",
+  "secs": 3.8,
+  "extra": null,
+  "fuzzed": null
+ },
+ {
+  "label": "plant 105",
+  "key": "arch/x86/events/zhaoxin/../perf_event.h::intel_pmu_has_bts",
+  "kind": "one element further",
+  "way": "fuzzer_run_2",
+  "outcome": "refused",
+  "secs": 4.0,
+  "extra": null,
+  "fuzzed": null
+ },
+ {
+  "label": "plant 122",
+  "key": "include/linux/ptr_ring.h::ptr_ring_consume_irq",
+  "kind": "saturates",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 6.9,
+  "extra": 1121,
+  "fuzzed": 69
+ },
+ {
+  "label": "plant 122",
+  "key": "include/linux/ptr_ring.h::ptr_ring_consume_irq",
+  "kind": "saturates",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 7.0,
+  "extra": 1121,
+  "fuzzed": 69
+ },
+ {
+  "label": "plant 127",
+  "key": "mm/vmscan.c::update_reclaim_active",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_1",
+  "outcome": "refused",
+  "secs": 6.8,
+  "extra": null,
+  "fuzzed": null
+ },
+ {
+  "label": "plant 127",
+  "key": "mm/vmscan.c::update_reclaim_active",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_2",
+  "outcome": "refused",
+  "secs": 6.7,
+  "extra": null,
+  "fuzzed": null
+ },
+ {
+  "label": "plant 130",
+  "key": "arch/x86/events/intel/core.c::hsw_hw_config",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_1",
+  "outcome": "weak",
+  "secs": 1.6,
+  "extra": 0,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 130",
+  "key": "arch/x86/events/intel/core.c::hsw_hw_config",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_2",
+  "outcome": "weak",
+  "secs": 1.5,
+  "extra": 0,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 132",
+  "key": "arch/x86/events/intel/core.c::hsw_hw_config",
+  "kind": "other error number",
+  "way": "fuzzer_run_1",
+  "outcome": "weak",
+  "secs": 1.6,
+  "extra": 0,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 132",
+  "key": "arch/x86/events/intel/core.c::hsw_hw_config",
+  "kind": "other error number",
+  "way": "fuzzer_run_2",
+  "outcome": "weak",
+  "secs": 1.5,
+  "extra": 0,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 133",
+  "key": "arch/x86/events/intel/core.c::hsw_hw_config",
+  "kind": "one element further",
+  "way": "fuzzer_run_1",
+  "outcome": "weak",
+  "secs": 1.4,
+  "extra": 0,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 133",
+  "key": "arch/x86/events/intel/core.c::hsw_hw_config",
+  "kind": "one element further",
+  "way": "fuzzer_run_2",
+  "outcome": "weak",
+  "secs": 1.6,
+  "extra": 0,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 134",
+  "key": "mm/percpu-km.c::pcpu_create_chunk",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_1",
+  "outcome": "weak",
+  "secs": 1.1,
+  "extra": 0,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 134",
+  "key": "mm/percpu-km.c::pcpu_create_chunk",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_2",
+  "outcome": "weak",
+  "secs": 1.2,
+  "extra": 0,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 136",
+  "key": "mm/percpu-km.c::pcpu_create_chunk",
+  "kind": "one element further",
+  "way": "fuzzer_run_1",
+  "outcome": "weak",
+  "secs": 1.1,
+  "extra": 0,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 136",
+  "key": "mm/percpu-km.c::pcpu_create_chunk",
+  "kind": "one element further",
+  "way": "fuzzer_run_2",
+  "outcome": "weak",
+  "secs": 1.2,
+  "extra": 0,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 138",
+  "key": "lib/vsprintf.c::simple_strntoull",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 6.7,
+  "extra": 3994,
+  "fuzzed": 127
+ },
+ {
+  "label": "plant 138",
+  "key": "lib/vsprintf.c::simple_strntoull",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 6.7,
+  "extra": 3994,
+  "fuzzed": 133
+ },
+ {
+  "label": "plant 141",
+  "key": "mm/pagewalk.c::walk_pmd_range",
+  "kind": "saturates",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 88.6,
+  "extra": 970,
+  "fuzzed": 167
+ },
+ {
+  "label": "plant 141",
+  "key": "mm/pagewalk.c::walk_pmd_range",
+  "kind": "saturates",
+  "way": "fuzzer_run_2",
+  "outcome": "weak",
+  "secs": 67.1,
+  "extra": 970,
+  "fuzzed": 45
+ },
+ {
+  "label": "plant 148",
+  "key": "arch/x86/events/intel/lbr.c::intel_pmu_lbr_reset_32",
+  "kind": "saturates",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 52.5,
+  "extra": 1500,
+  "fuzzed": 1
+ },
+ {
+  "label": "plant 148",
+  "key": "arch/x86/events/intel/lbr.c::intel_pmu_lbr_reset_32",
+  "kind": "saturates",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 53.6,
+  "extra": 1500,
+  "fuzzed": 1
+ },
+ {
+  "label": "plant 150",
+  "key": "fs/fs-writeback.c::wb_start_writeback",
+  "kind": "saturates",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 4.5,
+  "extra": 1500,
+  "fuzzed": 2
+ },
+ {
+  "label": "plant 150",
+  "key": "fs/fs-writeback.c::wb_start_writeback",
+  "kind": "saturates",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 4.3,
+  "extra": 1500,
+  "fuzzed": 2
+ },
+ {
+  "label": "plant 164",
+  "key": "arch/x86/kernel/cpu/topology.c::cpu_mark_primary_thread",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 4.0,
+  "extra": 1463,
+  "fuzzed": 45
+ },
+ {
+  "label": "plant 164",
+  "key": "arch/x86/kernel/cpu/topology.c::cpu_mark_primary_thread",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 4.0,
+  "extra": 1463,
+  "fuzzed": 45
+ },
+ {
+  "label": "plant 175",
+  "key": "kernel/time/timekeeping.c::ktime_get_update_offsets_now",
+  "kind": "saturates",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 58.6,
+  "extra": 1370,
+  "fuzzed": 98
+ },
+ {
+  "label": "plant 175",
+  "key": "kernel/time/timekeeping.c::ktime_get_update_offsets_now",
+  "kind": "saturates",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 57.8,
+  "extra": 1370,
+  "fuzzed": 100
+ },
+ {
+  "label": "plant 178",
+  "key": "lib/../mm/internal.h::folio_swap",
+  "kind": "saturates",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 3.7,
+  "extra": 1349,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 178",
+  "key": "lib/../mm/internal.h::folio_swap",
+  "kind": "saturates",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 3.8,
+  "extra": 1349,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 185",
+  "key": "fs/stat.c::vfs_fstatat",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 9.8,
+  "extra": 1391,
+  "fuzzed": 56
+ },
+ {
+  "label": "plant 185",
+  "key": "fs/stat.c::vfs_fstatat",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 9.4,
+  "extra": 1391,
+  "fuzzed": 60
+ },
+ {
+  "label": "plant 187",
+  "key": "fs/stat.c::vfs_fstatat",
+  "kind": "other error number",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 9.3,
+  "extra": 1391,
+  "fuzzed": 58
+ },
+ {
+  "label": "plant 187",
+  "key": "fs/stat.c::vfs_fstatat",
+  "kind": "other error number",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 9.5,
+  "extra": 1391,
+  "fuzzed": 61
+ },
+ {
+  "label": "plant 207",
+  "key": "arch/x86/kernel/cpu/bugs.c::tsa_parse_cmdline",
+  "kind": "other error number",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 3.7,
+  "extra": 1500,
+  "fuzzed": 1
+ },
+ {
+  "label": "plant 207",
+  "key": "arch/x86/kernel/cpu/bugs.c::tsa_parse_cmdline",
+  "kind": "other error number",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 3.8,
+  "extra": 1500,
+  "fuzzed": 1
+ },
+ {
+  "label": "plant 228",
+  "key": "include/linux/blkdev.h::bdev_atomic_write_unit_min_bytes",
+  "kind": "saturates",
+  "way": "fuzzer_run_1",
+  "outcome": "refused",
+  "secs": 11.7,
+  "extra": null,
+  "fuzzed": null
+ },
+ {
+  "label": "plant 228",
+  "key": "include/linux/blkdev.h::bdev_atomic_write_unit_min_bytes",
+  "kind": "saturates",
+  "way": "fuzzer_run_2",
+  "outcome": "refused",
+  "secs": 12.4,
+  "extra": null,
+  "fuzzed": null
+ },
+ {
+  "label": "plant 233",
+  "key": "include/asm-generic/pgalloc.h::pud_alloc_one_noprof",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 6.7,
+  "extra": 1429,
+  "fuzzed": 25
+ },
+ {
+  "label": "plant 233",
+  "key": "include/asm-generic/pgalloc.h::pud_alloc_one_noprof",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 6.8,
+  "extra": 1429,
+  "fuzzed": 25
+ },
+ {
+  "label": "plant 235",
+  "key": "include/asm-generic/pgalloc.h::pud_alloc_one_noprof",
+  "kind": "one element further",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 6.9,
+  "extra": 1436,
+  "fuzzed": 25
+ },
+ {
+  "label": "plant 235",
+  "key": "include/asm-generic/pgalloc.h::pud_alloc_one_noprof",
+  "kind": "one element further",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 6.5,
+  "extra": 1436,
+  "fuzzed": 25
+ },
+ {
+  "label": "plant 243",
+  "key": "include/linux/kvm_host.h::kvm_account_pgtable_pages",
+  "kind": "saturates",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 6.5,
+  "extra": 1499,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 243",
+  "key": "include/linux/kvm_host.h::kvm_account_pgtable_pages",
+  "kind": "saturates",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 6.4,
+  "extra": 1499,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 250",
+  "key": "arch/x86/kernel/cpu/bugs.c::gds_parse_cmdline",
+  "kind": "other error number",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 4.7,
+  "extra": 1500,
+  "fuzzed": 35
+ },
+ {
+  "label": "plant 250",
+  "key": "arch/x86/kernel/cpu/bugs.c::gds_parse_cmdline",
+  "kind": "other error number",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 5.0,
+  "extra": 1500,
+  "fuzzed": 35
+ },
+ {
+  "label": "plant 251",
+  "key": "arch/x86/kernel/cpu/bugs.c::gds_parse_cmdline",
+  "kind": "one element further",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 4.9,
+  "extra": 1500,
+  "fuzzed": 35
+ },
+ {
+  "label": "plant 251",
+  "key": "arch/x86/kernel/cpu/bugs.c::gds_parse_cmdline",
+  "kind": "one element further",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 4.7,
+  "extra": 1500,
+  "fuzzed": 35
+ },
+ {
+  "label": "plant 268",
+  "key": "include/linux/hash.h::hash_ptr",
+  "kind": "saturates",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 3.1,
+  "extra": 898,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 268",
+  "key": "include/linux/hash.h::hash_ptr",
+  "kind": "saturates",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 3.1,
+  "extra": 898,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 287",
+  "key": "include/linux/local_lock.h::class_local_lock_init_lock_err",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 3.6,
+  "extra": 3744,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 287",
+  "key": "include/linux/local_lock.h::class_local_lock_init_lock_err",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 3.8,
+  "extra": 3744,
+  "fuzzed": 0
+ },
+ {
+  "label": "plant 297",
+  "key": "arch/x86/kernel/apic/vector.c::x86_vector_deactivate",
+  "kind": "saturates",
+  "way": "fuzzer_run_1",
+  "outcome": "accepted",
+  "secs": 10.3,
+  "extra": 1441,
+  "fuzzed": 33
+ },
+ {
+  "label": "plant 297",
+  "key": "arch/x86/kernel/apic/vector.c::x86_vector_deactivate",
+  "kind": "saturates",
+  "way": "fuzzer_run_2",
+  "outcome": "accepted",
+  "secs": 9.3,
+  "extra": 1441,
+  "fuzzed": 40
+ },
+ {
+  "label": "plant 300",
+  "key": "kernel/sched/syscalls.c::user_check_sched_setscheduler",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_1",
+  "outcome": "refused",
+  "secs": 8.0,
+  "extra": null,
+  "fuzzed": null
+ },
+ {
+  "label": "plant 300",
+  "key": "kernel/sched/syscalls.c::user_check_sched_setscheduler",
+  "kind": "cut to 32 bits",
+  "way": "fuzzer_run_2",
+  "outcome": "refused",
+  "secs": 7.5,
+  "extra": null,
+  "fuzzed": null
+ }
+]

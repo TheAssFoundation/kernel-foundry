@@ -111,6 +111,8 @@ def jobs(store, planted=0, seed=1229, real=REAL):
             c = json.loads(line); rust = store.get(c['rust']).decode()
         except Exception:
             continue
+        if c.get('outcome', 'wrong') != 'wrong':      # looked at again and not wrong after all: no control
+            continue
         if (c['key'], rust) not in have:
             have.add((c['key'], rust)); out.append((f'real {len(out) + 1}', c['key'], 'a stored result shown wrong', rust, None))
     if planted:

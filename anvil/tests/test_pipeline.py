@@ -444,6 +444,26 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(translate.extract_rust('```rust\n' + src + '```', 'yield'), src)
         self.assertIsNone(contract.abi_problem(c, src))
 
+    def test_a_result_shown_wrong_is_logged_with_its_rust_and_the_reason(self):
+        """Owner, 29 December 2026: "make sure its logged well with exact reason". 11 of 38 results refused on 28 December
+        had left no pointer to the Rust that was refused."""
+        from anvil import explain, commands
+        key = 'lib/string.c::strcmp'                      # its recorded answer is always wrong
+        store = self.run_pipeline([key])
+        d = store.item(key)['data']; wrong = d['cand']
+        store.move(key, 'verified', data=dict(oracle=d['oracle'], stats=d.get('stats'), result=dict(rust=wrong, provider='replay', model='m', route=0, attempt=1)))
+        commands.recheck(store, ('verified',))
+        from anvil.pipeline import Pipeline, load_config
+        from anvil import translate
+        cfg = load_config('/nonexistent'); cfg.update(routes=[dict(provider='replay', model='', attempts=1)], workers=2)
+        eng = Pipeline(OUT, store, cfg, providers={'replay': translate.Replay(Path(__file__).parent / 'replay')}).engine()
+        eng.run(until_idle=True, horizon=5)
+        rows, _ = explain.of(store, key)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]['rust'], wrong); self.assertEqual(rows[0]['written_by'], dict(provider='replay', model='m'))
+        self.assertIn('give a different result than the C original', rows[0]['why']); self.assertTrue(rows[0]['checker'])
+        self.assertEqual([(p[0], p[1]) for p in explain.pending(store) if p[0] == 'shown wrong'], [('shown wrong', key)])
+
     def test_a_new_version_tries_the_set_aside_again(self):
         """Owner rule of 27 December 2026: every new method of study gives what was set aside another go. A new Anvil
         version is one, also when the capability name stays."""

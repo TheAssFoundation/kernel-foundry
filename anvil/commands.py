@@ -180,6 +180,13 @@ def cmd_show(a):
     print(json.dumps({k: v for k, v in it.items() if k != 'data'} | {'data': {k: v for k, v in d.items() if k not in ('feedback',)}}, indent=1))
     if d.get('feedback'):
         print('--- last feedback ---\n' + d['feedback'])
+    from . import explain
+    wrong, told = explain.of(store, it['key'])
+    for r in wrong:
+        print(f"--- shown wrong {time.strftime('%d %b %Y %H:%M', time.localtime(r.get('at', 0)))} (checker {r.get('checker', '?')}, stage {r.get('stage')}, Rust {r['rust'][:12]}"
+              + (f", later: {r['outcome']}" if r.get('outcome') else '') + ') ---\n' + r.get('why', ''))
+    for e in told:
+        print(f"--- a model's account ({e.get('model')}, {e['about']}, Rust {e['rust'][:12]}) ---\n" + e['text'])
     h = (d.get('result') or {}).get('rust') or d.get('cand')
     if h and a.code:
         print('--- rust ---\n' + store.get(h).decode())
@@ -248,7 +255,22 @@ def cmd_controls(a):
     print(json.dumps(r, indent=1))
 
 
+def cmd_explain(a):
+    """Have a model say what exactly was wrong, once for every result shown wrong and every exhausted function (explain.py)."""
+    from . import explain, census, translate
+    from .pipeline import load_config
+    from .cli import corpus_dir
+    store = _store()
+    if a.list:
+        print(json.dumps([dict(about=p[0], key=p[1], stage=p[3]) for p in explain.pending(store)], indent=1)); return
+    corpus = corpus_dir(load_config(_out())['corpus'])
+    n = explain.run(store, corpus, {f['key']: f for f in census.load(corpus)}, translate.Claude(), a.model, a.limit, os.environ.get('ANVIL_SCRATCH', '/tmp'),
+                    progress=lambda k, t: print(k, '|', t, file=sys.stderr, flush=True))
+    print(json.dumps(dict(explained=n, still_waiting=len(explain.pending(store)))))
+
+
 def cmd_export(a):
+
     """Write every verified translation as a file, with the evidence beside it."""
     store = _store()
     dest = Path(a.dest) if a.dest else _out() / 'verified'
@@ -530,6 +552,8 @@ def register(sub):
     add('hostout', cmd_hostout, 'take functions of host programs (modpost, kconfig, relocs) out of the queue and the counts')
     add('controls', cmd_controls, 'feed the checker known-wrong translations: how many does it refuse?', (('--planted',), dict(type=int, default=0, help='also plant defects into this many verified translations')),
         (('--seed',), dict(type=int, default=1229)), (('--jobs',), dict(type=int, default=6)), (('--out',), dict(help='write every row to this file')))
+    add('explain', cmd_explain, 'a model says what exactly was wrong: once per result shown wrong and per exhausted function', (('--model',), dict(default='sonnet')),
+        (('--limit',), dict(type=int)), (('--list',), dict(action='store_true', help='only list what has no account yet')))
     add('index', cmd_index, 'write the reference index: every function, pointer argument and mismatch as plain files', (('--dest',), {}))
     add('export', cmd_export, 'write verified translations as files', (('--dest',), {}), (('--weak',), dict(action='store_true')))
     add('gc', cmd_gc, 'delete unreferenced stored blobs', (('--dry-run',), dict(action='store_true')))

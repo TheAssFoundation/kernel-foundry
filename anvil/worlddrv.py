@@ -339,7 +339,9 @@ def generate(c, symbol):
     struct sigaction sa;memset(&sa,0,sizeof sa);sa.sa_sigaction=on_show;sa.sa_flags=SA_ONSTACK|SA_SIGINFO;sigaction(SIGSEGV,&sa,0);sigaction(SIGILL,&sa,0);alarm(2);run_one(v[i],l[i],stdout,1)''')
     # A kernel function may wait for ever on some inputs (a timer that is moving, a lock that is held). Those inputs are not
     # the function's; the others are. So a wait costs a sixteenth of a second of processor time, and many are allowed.
-    for a, b in (('alarm(1);run_one(v[i],l[i],o,0);', '{struct itimerval t={{0,0},{0,60000}};setitimer(ITIMER_PROF,&t,0);}run_one(v[i],l[i],o,0);'),
+    # The sanitized build gets four times that (0.6.2): it is two to three times slower, and with eight checks side by side half
+    # of a heavy function's inputs ran out of time there, so which inputs counted changed from run to run (`do_user_addr_fault`).
+    for a, b in (('alarm(1);run_one(v[i],l[i],o,0);', '{struct itimerval t={{0,0},{0,\n#ifdef SAN\n250000\n#else\n60000\n#endif\n}};setitimer(ITIMER_PROF,&t,0);}run_one(v[i],l[i],o,0);'),
                  ('SIGALRM,SIGTRAP}', 'SIGALRM,SIGPROF,SIGTRAP}'), ('char m[16];int n=0;', 'char m[16];int n=0;if(s==SIGPROF)s=SIGALRM;'),
                  ('strikes>=5||hangs>=12', 'strikes>=25||hangs>=150')):
         if main.count(a) != 1:

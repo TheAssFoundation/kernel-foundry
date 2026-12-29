@@ -1,0 +1,75 @@
+[
+ {
+  "key": "arch/x86/mm/fault.c::do_user_addr_fault",
+  "inputs": 1212,
+  "c_wavers": 0,
+  "rust_wavers": 0,
+  "both": 0,
+  "steady_and_different": 0,
+  "example": null
+ },
+ {
+  "key": "kernel/time/vsyscall.c::update_vsyscall",
+  "inputs": 1007,
+  "c_wavers": 2,
+  "rust_wavers": 2,
+  "both": 0,
+  "steady_and_different": 0,
+  "example": {
+   "input": 483,
+   "c": [
+    "void calls=0:14650fb0739d0383 mem=2019a0343703e17d vdso_k_time_data.value"
+   ],
+   "rust": [
+    "!sig 14",
+    "void calls=0:14650fb0739d0383 mem=2019a0343703e17d vdso_k_time_data.value"
+   ]
+  }
+ },
+ {
+  "key": "kernel/workqueue.c::try_to_grab_pending",
+  "inputs": 1452,
+  "c_wavers": 1452,
+  "rust_wavers": 1452,
+  "both": 1452,
+  "steady_and_different": 0,
+  "example": {
+   "input": 0,
+   "c": [
+    "0 calls=1:f906485b44f3e825 mem=19f5017ede37008a work irq_flags=65231fd0dffd650a",
+    "0 calls=1:f906485b44f3e825 mem=19f5017ede37008a work irq_flags=de0106bf0407be26"
+   ],
+   "rust": [
+    "0 calls=1:f906485b44f3e825 mem=19f5017ede37008a work irq_flags=65231fd0dffd650a",
+    "0 calls=1:f906485b44f3e825 mem=19f5017ede37008a work irq_flags=de0106bf0407be26"
+   ]
+  }
+ },
+ {
+  "key": "drivers/char/random.c::entropy_timer",
+  "inputs": 1482,
+  "c_wavers": 0,
+  "rust_wavers": 0,
+  "both": 0,
+  "steady_and_different": 0,
+  "example": null
+ },
+ {
+  "key": "kernel/time/timekeeping.c::timekeeping_inject_offset",
+  "inputs": 1071,
+  "c_wavers": 1,
+  "rust_wavers": 0,
+  "both": 0,
+  "steady_and_different": 0,
+  "example": {
+   "input": 405,
+   "c": [
+    "!sig 14",
+    "0 calls=10:7b3358b7cdc5d483 mem=47ab4de73f226066 timekeeper_data"
+   ],
+   "rust": [
+    "0 calls=10:7b3358b7cdc5d483 mem=47ab4de73f226066 timekeeper_data"
+   ]
+  }
+ }
+]
