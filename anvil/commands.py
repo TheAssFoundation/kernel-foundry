@@ -233,6 +233,21 @@ def cmd_index(a):
     print(json.dumps(index.build(_store(), fns, Path(a.dest) if a.dest else _out() / 'index', VERSION), indent=1))
 
 
+def cmd_controls(a):
+    """Feed the checker known-wrong translations and say how many it refuses (controls.py). Reads the store, changes nothing."""
+    from . import controls, VERSION
+    from .pipeline import load_config
+    from .cli import corpus_dir
+    store = _store()
+    r = controls.run(_out(), corpus_dir(load_config(_out())['corpus']), store, planted=a.planted, seed=a.seed, workers=a.jobs,
+                     progress=lambda row, i, n: print(f"{i}/{n} {row['outcome']:8} {row['label']} {row['key']} ({row['origin']})", file=sys.stderr, flush=True))
+    rows = r.pop('rows')
+    r['version'], r['not_refused'] = VERSION, [x for x in rows if x['outcome'] in ('weak', 'accepted')]
+    if a.out:
+        Path(a.out).write_text(json.dumps(dict(r, rows=rows), indent=1))
+    print(json.dumps(r, indent=1))
+
+
 def cmd_export(a):
     """Write every verified translation as a file, with the evidence beside it."""
     store = _store()
@@ -513,6 +528,8 @@ def register(sub):
     add('resume', cmd_resume, 'continue')
     add('report', cmd_report, 'totals and quality numbers')
     add('hostout', cmd_hostout, 'take functions of host programs (modpost, kconfig, relocs) out of the queue and the counts')
+    add('controls', cmd_controls, 'feed the checker known-wrong translations: how many does it refuse?', (('--planted',), dict(type=int, default=0, help='also plant defects into this many verified translations')),
+        (('--seed',), dict(type=int, default=1229)), (('--jobs',), dict(type=int, default=6)), (('--out',), dict(help='write every row to this file')))
     add('index', cmd_index, 'write the reference index: every function, pointer argument and mismatch as plain files', (('--dest',), {}))
     add('export', cmd_export, 'write verified translations as files', (('--dest',), {}), (('--weak',), dict(action='store_true')))
     add('gc', cmd_gc, 'delete unreferenced stored blobs', (('--dry-run',), dict(action='store_true')))

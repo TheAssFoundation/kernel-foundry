@@ -2,6 +2,17 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-29 · The 0.6.0 run ended; decision tree; the checker gets its first catch rate
+
+- Run of 28 Dec ended 23:29, queue empty: verified 28,375, weak 4,124, set aside 2,692, exhausted 3, parked 2
+  (`evidence/anvil-info/run-0.6.0-result.txt`). 38 verified results were wrong under the stricter checker, 37 have a yes again.
+- Owner ordered a decision tree with current published work: `anvil/DECISIONS.md` (five papers of 2026). Chosen: test the checker first
+  (A-CHK1), merge doubles (A-REP2), memory-error trial on 300 (A-MEM1), Haiku writes telling inputs for 200 weak (A-WKIN1), real inputs from
+  a booted kernel for the 1,581 (A-REAL1) with richer objects only where one cause covers many (A-WORLD2), release after the checker test (A-REL6).
+- A-CHK1 started: `anvil/bin/anvil controls --planted 300 --out FILE`. First rate: real 68 of 71 refused, planted 143 of 182.
+  Two real controls are refused only in some runs. Next: the four remaining points of the A-CHK1 row, in that order.
+- Nothing is running. The engine is idle with an empty queue.
+
 ## 2026-12-28 19:40 · First hours of the 0.6.0 run: three corrections
 
 - A pause from 17:07 ("paused by owner", not set by this session) held the first start. The owner did not answer the question within ten

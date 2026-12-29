@@ -174,6 +174,30 @@ class Layout(unittest.TestCase):
             self.assertIsNone(check.offset_problem(self.C, 'pub struct other { pub policy: u32 }', t))
 
 
+class Controls(unittest.TestCase):
+    """The planted defects of `anvil controls` (step 6.7a): one of each kind that fits, and none the checker's own copies make."""
+    SRC = ('#[repr(C)]\npub struct t { _pad: [u8; 680], pub policy: u32 }\n#[no_mangle]\npub unsafe extern "C" fn f(p: *mut t, n: u64) -> i64 {\n'
+           '    if n == 0 { return -22; }\n    let v = (*p).policy as u64;\n    let q = (p as *mut u8).add(4);\n    v.wrapping_add(n) as i64\n}\n')
+
+    def test_one_plant_of_each_kind(self):
+        from anvil import controls
+        got = dict(controls.plant(self.SRC, 1))
+        self.assertEqual(sorted(got), ['cut to 32 bits', 'field moved', 'one element further', 'other error number', 'saturates'])
+        self.assertIn('[u8; 688]', got['field moved']); self.assertIn('return -23;', got['other error number'])
+        self.assertIn('.add(5)', got['one element further']); self.assertIn('saturating_add', got['saturates'])
+        self.assertIn('as u32 as u64', got['cut to 32 bits'])
+        own = set(check.mutants_of(self.SRC, 500, 0))
+        self.assertFalse(own & set(got.values()), 'a plant the checker also makes itself would test nothing new')
+
+    def test_the_real_controls_are_whole(self):
+        import json
+        from anvil import controls
+        rows = [json.loads(l) for l in controls.REAL.read_text().splitlines() if l.strip()]
+        self.assertGreaterEqual(len(rows), 71)
+        for r in rows:
+            self.assertTrue(r['key'] and r['origin'] and r['why'] and 'fn ' in r['rust'])
+
+
 class SameCode(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
