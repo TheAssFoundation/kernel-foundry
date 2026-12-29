@@ -286,6 +286,8 @@ class PauseRecord(unittest.TestCase):
         self.assertEqual(pause.who([[5, 'bash', '-bash'], [4, 'kitty', 'kitty']], tty='/dev/pts/3', env={}), 'a person at a terminal (/dev/pts/3)')
         self.assertEqual(pause.who([[5, 'systemd', 'systemd --user']], tty='', env={}), 'a script or service (systemd)')
         self.assertEqual(pause.who([[5, 'bash', 'bash']], tty='/dev/pts/3', env={'ASSCODE_ACTION_ID': 'x'}), 'an agent in AssCode')
+        lab = [[9, 'bash', 'bash anvil/bin/anvil pause Foundry lab: Unreal detected'], [8, 'python3', 'python3 -B /home/u/.local/share/foundry-lab/src/standby.py serve'], [1, 'systemd', 'systemd --user']]
+        self.assertEqual(pause.who(lab, tty='', env={}), 'the Foundry lab (its controller, process 8)')
 
     def test_a_pause_from_before_the_record_says_so(self):
         import tempfile

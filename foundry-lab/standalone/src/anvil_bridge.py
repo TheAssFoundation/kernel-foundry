@@ -55,8 +55,21 @@ def _quiet(*args):
     try:return sp.run([str(LAUNCHER),*args],capture_output=True,timeout=12,stdin=sp.DEVNULL).returncode==0
     except (OSError,sp.TimeoutExpired):return False
 
-def pause():return _quiet('pause')
+OWN='Foundry lab:'  # how the lab's own pauses start in Anvil's pause record
+
+def pause(reason=''):
+    """Pause Anvil and say why. With a reason it is the lab's own pause, which only the lab's own resume lifts."""
+    return _quiet('pause',OWN,reason) if reason else _quiet('pause','Foundry dashboard: the owner pressed pause for Anvil')
 def resume():return _quiet('resume')
+def resume_own():
+    """Lift the pause only if the lab set it; one set by the owner's Anvil button, a terminal or an agent stays."""
+    return _quiet('resume','--if-why',OWN)
+def pauses_anvil(cause,recover=False):
+    """Owner's decision, 29 December 2026: the lab pauses Anvil only for the owner's own pause and while Unreal runs.
+    A late heartbeat, a monitor error, a cleanup question or a failed check is the lab's own trouble; Anvil's guard
+    already lowers its workers by itself for Unreal and for short memory. A controller that starts up paused does
+    not pause Anvil again either."""
+    return cause in ('owner','unreal') and not recover
 
 def queue_more():
     """Queue every function this Anvil version supports that is not in its store yet. Spends no model calls."""

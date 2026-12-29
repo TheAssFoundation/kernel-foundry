@@ -131,7 +131,7 @@ Linux-derived examples and this project are GPL-2.0-only; see `LICENSE`. The tra
 
 # Earlier work: the Foundry CLI and Foundry Lab (to 18 December 2026)
 
-Kept as written. This is the first method, before Anvil: **Foundry Lab · Standalone Cycle 1.12.2** · [Operator guide](foundry-lab/standalone/README.md).
+Kept as written. This is the first method, before Anvil: **Foundry Lab · Standalone Cycle 1.12.3** · [Operator guide](foundry-lab/standalone/README.md).
 
 Research CLI for incremental Linux-to-Rust migration. It inventories a source
 tree, joins it to one configured Kbuild output, stages C2Rust drafts, constructs

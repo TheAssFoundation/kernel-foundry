@@ -286,6 +286,7 @@ foundry-lab/research/tractor/
 - `foundry-lab/standalone/src/reconcile.py` — recheck recovered model records.
 - `foundry-lab/standalone/src/run_control.py` — compare batch identity with saved evidence.
 - `foundry-lab/standalone/assets/index.html` — separate continuation from starting over.
+- `foundry-lab/standalone/anvil_pause_test.py` — which lab pauses reach Anvil, the reason they carry, and that the lab lifts only its own (runs the real `anvil pause`).
 - `foundry-lab/standalone/control_test.py` — exercise isolated retries and model evidence.
 - `foundry-lab/standalone/dashboard_test.mjs` — capture the dashboard inside a fixture.
 - `foundry-lab/standalone/stage-test` — stage a disposable copy for tests.

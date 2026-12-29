@@ -89,6 +89,9 @@ class Lab:
                 hits=unreal()
                 self.engine=hits;self.heartbeat=now()
                 if hits and self.phase=='open':self.pause('Unreal detected')
+                if not hits and getattr(self,'anvil_held',False):
+                    # Unreal is gone: Anvil goes on by itself; the lab stays paused until the owner resumes it.
+                    self.anvil_held=False;background(anvil_bridge.resume_own)
                 if i%3==0:self.caps=resources()
                 if i%10==0 and self.phase=='open':
                     self.verify_local()
@@ -124,7 +127,9 @@ class Lab:
             if self.phase=='attention' and self.pause_cause=='unreal':reason='Unreal detected'
             self.pause_cause=cycle.pause_type(reason)
             self.sweep.stop.set();self.stop.set();self.relay.interrupt(reason);atomic(GUARD,reason)
-            anvil_bridge.pause()  # the lab pause blocks every model call, Anvil's too
+            # Until 29 Dec 2026 every lab pause paused Anvil too ('Monitor delayed' under a build among them) and nothing lifted it.
+            if anvil_bridge.pauses_anvil(self.pause_cause,recover):
+                anvil_bridge.pause(reason);self.anvil_held=self.pause_cause=='unreal'
             self.update('draining',1,'New calls blocked')
             self.book.event('lab','Pause requested',reason)
             background(self.drain,reason)
@@ -155,7 +160,7 @@ class Lab:
         with self.lock:
             demand(self.phase=='paused' and not self.pending,'Finish saving first')
             self.engine=unreal();demand(not self.engine,'Close Unreal before resuming')
-            self.update('opening',0,'Verifying local ledger');anvil_bridge.resume();background(self.reopen)
+            self.update('opening',0,'Verifying local ledger');self.anvil_held=False;anvil_bridge.resume_own();background(self.reopen)
     def reopen(self):
         try:
             self.verify_local()

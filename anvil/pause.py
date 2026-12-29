@@ -45,6 +45,9 @@ def who(ch=None, tty=None, env=None):
     for pid, name, cmd in ch:
         if any(a in name.lower() for a in AGENTS):
             return f'an agent ({name}, process {pid})'
+    for pid, name, cmd in ch:
+        if 'foundry-lab' in cmd and 'standby.py' in cmd:
+            return f'the Foundry lab (its controller, process {pid})'
     if tty is None:
         try:
             tty = os.ttyname(0)

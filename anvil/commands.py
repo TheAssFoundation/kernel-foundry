@@ -232,7 +232,14 @@ def cmd_doubles(a):
 
 def cmd_resume(a):
     from . import pause
-    was = pause.lift(_out() / STATE / 'pause')
+    path = _out() / STATE / 'pause'
+    if a.if_why:
+        # Whoever paused for its own reason lifts only that pause (the Foundry lab, 29 Dec 2026): a pause someone else set stays.
+        was = pause.read(path)
+        if was is not None and not was.get('why', '').startswith(a.if_why):
+            print('left paused: this pause is not one that starts with "' + a.if_why + '". It is ' + pause.line(was))
+            return 0
+    was = pause.lift(path)
     print('resumed' + ('; it was ' + pause.line(was) if was else ' (it was not paused)'))
 
 
@@ -583,7 +590,8 @@ def register(sub):
     add('doubles', cmd_doubles, 'functions stored more than once (a header reached by several spellings of its path): show, or merge',
         (('--merge',), dict(action='store_true', help='keep the best record of each, remove the others (kept in state/doubles-merged.jsonl)')))
     add('pause', cmd_pause, 'stop starting new work; say why, it is recorded with who and when', (('why',), dict(nargs='*', help='the reason, in words')))
-    add('resume', cmd_resume, 'continue (says who had paused, when and why)')
+    add('resume', cmd_resume, 'continue (says who had paused, when and why)',
+        (('--if-why',), dict(default='', help='only if the pause was set with a reason that starts with these words')))
     add('report', cmd_report, 'totals and quality numbers')
     add('hostout', cmd_hostout, 'take functions of host programs (modpost, kconfig, relocs) out of the queue and the counts')
     add('controls', cmd_controls, 'feed the checker known-wrong translations: how many does it refuse?', (('--planted',), dict(type=int, default=0, help='also plant defects into this many verified translations')),
