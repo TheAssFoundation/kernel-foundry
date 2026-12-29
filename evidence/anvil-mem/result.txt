@@ -1,0 +1,30 @@
+A-MEM1: verified translations watched for memory errors while they run (trial, 29 December 2026)
+
+Method: the stored Rust is compiled with rustc's AddressSanitizer (-Zsanitizer=address) and linked with the sanitized
+build of the C around it, whose driver puts every object between guard zones. It then answers its own test inputs
+(tune + held, about 2,000 to 4,500 per function). Any read or write outside an object stops the run and is reported.
+Script: mem_trial.py (reads the store, changes nothing). Needs check.build_candidate(variant='san'): check-variant.patch,
+not in the live checker while the 0.6.3 run is on.
+
+Does the detector fire? Yes: lib/string.c::strcmp as stored: clean on 4,500 inputs; the same with its end-of-string
+test broken on purpose: heap-buffer-overflow on 1,059 of 4,500.
+
+300 random verified translations (the sample of evidence/anvil-inputs/sample300.json), 2 min 53 s with 6 processes
+on a machine busy with the re-judging run:
+  clean                  299
+  memory error reported    1   fs/xattr.c::__do_sys_lgetxattr, "use-after-poison", 1,328 of 1,943 inputs
+
+The one report, looked at: the Rust copies the attribute name byte by byte until a zero or 256 bytes
+(import_xattr_name, candidate line 35). The test's name is a single byte without a terminating zero, so the copy runs
+on past the object. The C does exactly the same through strncpy_from_user, and gives the same answer (-34); but the
+C reads user memory through inline assembly, which AddressSanitizer cannot watch, so the C's sanitized run called this
+input clean. It is not a fault of the translation: it is an input outside what the function may be given, which the
+free step failed to rule out. Rust memory errors that the C does not share: 0 of 300.
+
+Planted "one element further" defects (70 of the standing set), same detector: 3 reported as memory errors, 53 differ
+in their answers without a report (the element further lies inside the same object), 14 clean. All 7 that checker 0.6.3
+still accepts are among the clean ones: this detector does not catch what the checker misses.
+
+Reading: with 0 in 300, at most about 1 % of verified translations have such an error (95 % bound). The pass is
+cheap (about 5 hours for all 28,375, no model). What it does find is inputs the C only seems to handle cleanly
+(1 in 300, so perhaps 100 functions): a blind spot of the C side wherever it reads through inline assembly.

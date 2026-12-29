@@ -1,0 +1,370 @@
+1 370 clean plant 12 · accepted arch/x86/kernel/cpu/bugs.c::mds_update_mitigation 
+2 370 clean plant 8 · refused include/linux/irq-entry-common.h::irqentry_exit_to_kernel_mode_after_preempt 
+3 370 differs without a report plant 11 · refused arch/x86/events/amd/ibs.c::get_ibs_pmu 
+4 370 differs without a report plant 10 · refused lib/decompress_unlzma.c::rc_normalize 
+5 370 differs without a report plant 18 · refused drivers/base/core.c::live_in_glue_dir 
+6 370 differs without a report plant 4 · refused kernel/sched/sched.h::class_rq_lock_irqsave_destructor 
+7 370 differs without a report plant 24 · refused kernel/reboot.c::__se_sys_reboot 
+8 370 differs without a report plant 31 · refused arch/x86/kernel/cpu/amd.c::early_detect_mem_encrypt 
+9 370 differs without a report plant 25 · refused include/linux/pagemap.h::filemap_range_needs_writeback 
+10 370 clean plant 45 · accepted arch/x86/events/intel/../perf_event.h::__amd_pmu_lbr_disable 
+11 370 differs without a report plant 43 · refused fs/devpts/inode.c::devpts_kill_sb 
+12 370 differs without a report plant 33 · refused fs/failfs.c::failfs_fill_super 
+13 370 differs without a report plant 16 · refused mm/vma.c::vma_expand 
+14 370 differs without a report plant 47 · refused kernel/time/hrtimer.c::hrtimer_force_reprogram 
+15 370 differs without a report plant 51 · refused arch/x86/kernel/traps.c::exc_invalid_tss 
+16 370 differs without a report plant 69 · refused kernel/sched/cpupri.c::cpupri_cleanup 
+17 370 differs without a report plant 60 · refused fs/readdir.c::iterate_dir 
+18 370 differs without a report plant 53 · refused arch/x86/include/asm/fsgsbase.h::x86_fsbase_write_cpu 
+19 370 clean plant 42 · accepted arch/x86/mm/ident_map.c::ident_p4d_init 
+20 370 differs without a report plant 80 · refused drivers/hid/hid-core.c::hid_register_field 
+21 370 differs without a report plant 76 · refused include/linux/skbuff.h::__skb_put_padto 
+22 370 differs without a report plant 89 · refused kernel/events/core.c::perf_pmu_free 
+23 370 clean plant 95 · refused mm/page_alloc.c::should_reclaim_retry 
+24 370 differs without a report plant 73 · refused mm/swap_table.h::__swap_table_test_zero 
+25 370 differs without a report plant 85 · refused kernel/time/vsyscall.c::update_vdso_time_data 
+26 370 clean plant 100 · accepted fs/fs_context.c::vfs_clean_context 
+27 370 clean plant 105 · refused arch/x86/events/zhaoxin/../perf_event.h::intel_pmu_has_bts 
+28 370 differs without a report plant 109 · refused kernel/sched/core.c::hrtick_cond_restart 
+29 370 differs without a report plant 115 · refused kernel/unwind/deferred.c::unwind_deferred_init 
+30 370 differs without a report plant 92 · refused arch/x86/kernel/cpu/cpuid_parser.c::cpuid_clear 
+31 370 differs without a report plant 123 · refused include/linux/ptr_ring.h::ptr_ring_consume_irq 
+32 370 clean plant 133 · weak arch/x86/events/intel/core.c::hsw_hw_config 
+33 370 clean plant 136 · weak mm/percpu-km.c::pcpu_create_chunk 
+34 370 differs without a report plant 137 · refused include/linux/fs.h::i_uid_update 
+35 370 differs without a report plant 147 · refused drivers/input/serio/serio.c::serio_get_event 
+36 370 differs without a report plant 98 · refused drivers/base/class.c::class_attr_store 
+37 370 differs without a report plant 149 · refused arch/x86/events/intel/lbr.c::intel_pmu_lbr_reset_32 
+38 370 differs without a report plant 162 · refused kernel/printk/printk.c::kmsg_dump_unregister 
+39 370 differs without a report plant 151 · refused fs/fs-writeback.c::wb_start_writeback 
+40 370 differs without a report plant 153 · refused fs/seq_file.c::__seq_open_private 
+41 370 differs without a report plant 170 · refused arch/x86/events/intel/ds.c::pebs_needs_sched_cb 
+42 370 clean plant 142 · accepted mm/pagewalk.c::walk_pmd_range 
+43 370 differs without a report plant 176 · refused kernel/time/timekeeping.c::ktime_get_update_offsets_now 
+44 370 differs without a report plant 179 · refused lib/../mm/internal.h::folio_swap 
+45 370 memory error plant 62 · refused kernel/printk/printk.c::latched_seq_write ['heap-buffer-overflow']
+46 370 memory error plant 87 · refused lib/string.c::memchr ['heap-buffer-overflow']
+47 370 memory error plant 173 · refused lib/kstrtox.c::_parse_integer_limit ['heap-buffer-overflow']
+48 370 clean plant 191 · skipped fs/char_dev.c::cdev_put 
+49 370 differs without a report plant 198 · refused include/linux/hid.h::hid_device_io_start 
+50 370 differs without a report plant 197 · refused drivers/tty/serial/serial_core.c::uart_open 
+51 370 differs without a report plant 169 · refused lib/xarray.c::xa_delete_node 
+52 370 differs without a report plant 183 · refused fs/xattr.c::vfs_setxattr 
+53 370 differs without a report plant 200 · refused lib/zstd/decompress/../common/mem.h::MEM_readLE24 
+54 370 differs without a report plant 224 · refused include/linux/../../scripts/dtc/libfdt/libfdt.h::fdt_set_off_dt_strings 
+55 370 differs without a report plant 217 · refused drivers/input/mouse/alps.c::alps_get_finger_coordinate_v7 
+56 370 clean plant 235 · accepted include/asm-generic/pgalloc.h::pud_alloc_one_noprof 
+57 370 clean plant 251 · accepted arch/x86/kernel/cpu/bugs.c::gds_parse_cmdline 
+58 370 differs without a report plant 244 · refused include/linux/kvm_host.h::kvm_account_pgtable_pages 
+59 370 differs without a report plant 214 · refused include/linux/ptr_ring.h::ptr_ring_consume_batched 
+60 370 differs without a report plant 248 · refused drivers/tty/serial/8250/8250_port.c::serial8250_modem_status 
+61 370 differs without a report plant 262 · refused drivers/input/mouse/psmouse-base.c::psmouse_set_rate 
+62 370 differs without a report plant 281 · refused arch/x86/events/amd/../perf_event.h::x86_pmu_config_addr 
+63 370 differs without a report plant 295 · refused mm/backing-dev.c::min_bytes_show 
+64 370 clean plant 223 · skipped fs/namespace.c::__x64_sys_open_tree 
+65 370 differs without a report plant 302 · refused kernel/sched/syscalls.c::user_check_sched_setscheduler 
+66 370 differs without a report plant 259 · refused drivers/base/cacheinfo.c::cpu_map_shared_cache 
+67 370 differs without a report plant 272 · refused drivers/input/serio/serport.c::serport_ldisc_write_wakeup 
+68 370 differs without a report plant 194 · refused include/linux/percpu-refcount.h::percpu_ref_get 
+69 370 differs without a report plant 298 · refused arch/x86/kernel/apic/vector.c::x86_vector_deactivate 
+70 370 clean verified include/linux/debugfs.h::debugfs_lookup_and_remove 
+71 370 clean verified drivers/tty/tty_io.c::console_sysfs_notify 
+72 370 clean verified drivers/tty/tty_ldisc.c::tty_ldisc_close 
+73 370 clean verified include/linux/module.h::__free_module_put 
+74 370 clean verified include/linux/uaccess.h::pagefault_disabled_dec 
+75 370 clean verified include/trace/events/power.h::trace_pm_qos_update_flags_enabled 
+76 370 clean verified drivers/base/base.h::dev_has_sync_state 
+77 370 clean verified include/net/addrconf.h::in6_ifa_put 
+78 370 clean verified include/linux/mm.h::mm_inc_nr_ptes 
+79 370 clean verified include/linux/interrupt.h::tasklet_disable 
+80 370 clean verified include/trace/events/power.h::trace_wakeup_source_activate_enabled 
+81 370 clean verified include/linux/gpio/consumer.h::devm_gpiod_get_array 
+82 370 clean verified include/linux/crash_dump.h::vmcore_add_device_dump 
+83 370 differs without a report plant 293 · refused fs/namei.c::atomic_open 
+84 370 clean verified mm/vma.c::vm_unlock_mapping 
+85 370 clean verified arch/x86/events/intel/core.c::intel_pmu_assign_event 
+86 370 clean verified include/trace/events/kmem.h::__trace_mm_page_pcpu_drain_enabled 
+87 370 clean verified include/net/sch_generic.h::qdisc_skb_cb 
+88 370 clean verified include/linux/ioport.h::resource_size 
+89 370 clean verified drivers/base/core.c::__fwnode_link_del 
+90 370 clean verified include/linux/seqlock.h::__seqprop_raw_spinlock_preemptible 
+91 370 clean verified include/linux/blkdev.h::bio_offset_from_zone_start 
+92 370 clean verified include/linux/spinlock.h::class_raw_spinlock_irq_try_destructor 
+93 370 clean verified drivers/base/platform.c::platform_device_unregister 
+94 370 clean verified include/linux/pagemap.h::folio_trylock 
+95 370 clean verified arch/x86/include/asm/pgtable.h::pte_present 
+96 370 clean verified include/linux/srcu.h::__class_srcu_cleanup_ctx 
+97 370 clean verified lib/rhashtable.c::rhashtable_walk_next 
+98 370 clean verified include/linux/spinlock.h::__class_raw_spinlock_cleanup_ctx 
+99 370 clean verified arch/x86/include/asm/checksum_64.h::csum_tcpudp_nofold 
+100 370 clean verified include/trace/events/power.h::unregister_trace_dev_pm_qos_add_request 
+101 370 clean verified arch/x86/events/intel/core.c::intel_pmu_sched_task 
+102 370 clean verified lib/buildid.c::freader_fetch 
+103 370 clean verified lib/win_minmax.c::minmax_running_min 
+104 370 clean verified kernel/sched/completion.c::complete 
+105 370 clean verified kernel/sched/rt.c::dequeue_top_rt_rq 
+106 370 clean verified include/uapi/linux/mdio.h::mdio_phy_id_c45 
+107 370 clean verified arch/x86/include/asm/mem_encrypt.h::sme_encrypt_kernel 
+108 370 clean verified mm/pgalloc-track.h::pud_alloc_track 
+109 370 clean verified lib/crypto/sha256.c::sha256_mod_init 
+110 370 clean verified include/linux/regulator/consumer.h::regulator_list_hardware_vsel 
+111 370 clean verified init/do_mounts.c::parse_root_device 
+112 370 clean verified include/linux/blkdev.h::printk_all_partitions 
+113 370 memory error verified fs/xattr.c::__do_sys_lgetxattr ['use-after-poison']
+114 370 clean verified include/asm-generic/vdso/vsyscall.h::__arch_sync_vdso_time_data 
+115 370 clean verified include/linux/blkdev.h::bdev_is_partition 
+116 370 clean verified include/linux/skbuff.h::skb_frag_size 
+117 370 clean verified arch/x86/include/asm/runtime-const.h::__runtime_fixup_mask 
+118 370 clean verified include/linux/list.h::list_add_tail_release 
+119 370 clean verified kernel/sched/rt.c::rq_online_rt 
+120 370 clean verified include/linux/uaccess.h::class_pagefault_destructor 
+121 370 clean verified kernel/time/hrtimer.c::hrtimer_cpu_base_unlock_expiry 
+122 370 clean verified fs/fcntl.c::check_fcntl_cmd 
+123 370 clean verified include/linux/page-flags.h::folio_test_private_2 
+124 370 clean verified include/linux/audit.h::audit_cfg_lsm 
+125 370 clean verified include/linux/kcsan-checks.h::kcsan_disable_current 
+126 370 clean verified lib/maple_tree.c::mt_write_locked 
+127 370 clean verified include/trace/events/timer.h::trace_timer_start 
+128 370 clean verified kernel/time/timekeeping.c::change_clocksource 
+129 370 clean verified include/linux/sched/isolation.h::housekeeping_test_cpu 
+130 370 clean verified include/linux/spinlock.h::class_raw_spinlock_irq_try_constructor 
+131 370 clean verified include/trace/events/writeback.h::trace_call__writeback_bdi_register 
+132 370 clean verified kernel/sched/sched.h::class_double_rq_lock_lock_err 
+133 370 clean verified arch/x86/include/asm/desc.h::native_store_tr 
+134 370 clean verified include/linux/file.h::class_fd_pos_constructor 
+135 370 clean verified include/trace/events/filemap.h::__trace_file_check_and_advance_wb_err_enabled 
+136 370 clean verified kernel/sched/core.c::setup_proxy_exec 
+137 370 clean verified include/linux/swapops.h::make_pte_marker_entry 
+138 370 clean verified include/linux/unaligned.h::put_unaligned_be24 
+139 370 clean verified include/linux/uaccess.h::pagefault_disable 
+140 370 clean verified drivers/base/core.c::device_create_groups_vargs 
+141 370 clean verified lib/xz/xz_dec_lzma2.c::xz_dec_lzma2_end 
+142 370 clean verified drivers/base/base.h::devtmpfs_init 
+143 370 clean verified fs/char_dev.c::alloc_chrdev_region 
+144 370 clean verified include/linux/swapops.h::is_hwpoison_entry 
+145 370 clean verified arch/x86/include/asm/page_types.h::get_max_mapped 
+146 370 clean verified kernel/sched/sched.h::sched_update_numa 
+147 370 clean verified fs/namei.c::lookup_one_positive_killable 
+148 370 clean verified drivers/tty/tty_io.c::tty_free_file 
+149 370 clean verified fs/stat.c::vfs_fstatat 
+150 370 clean verified include/trace/events/irq_matrix.h::trace_irq_matrix_assign_enabled 
+151 370 clean verified kernel/time/timer.c::run_timer_base 
+152 370 clean verified include/linux/dma-direct.h::__phys_to_dma 
+153 370 clean verified mm/vma.h::vma_iter_store_gfp 
+154 370 clean verified include/linux/rcutiny.h::start_poll_synchronize_rcu_expedited_full 
+155 370 clean verified fs/../mm/vma.h::vma_set_pgoff 
+156 370 clean verified kernel/time/vsyscall.c::update_vsyscall 
+157 370 clean verified include/linux/signal.h::copy_siginfo_to_external 
+158 370 clean verified include/linux/dmaengine.h::async_dmaengine_get 
+159 370 clean verified include/linux/pagemap.h::grab_cache_page_nowait 
+160 370 clean verified kernel/softirq.c::irq_enter_rcu 
+161 370 clean verified kernel/ptrace.c::looks_like_a_spurious_pid 
+162 370 clean verified include/linux/sysfb.h::sysfb_handles_screen_info 
+163 370 clean verified drivers/base/dd.c::driver_deferred_probe_check_state 
+164 370 clean verified lib/iomap.c::ioread8_rep 
+165 370 clean verified lib/xarray.c::xas_squash_marks 
+166 370 clean verified include/linux/netdevice.h::netdev_name 
+167 370 clean verified fs/fs-writeback.c::bdi_down_write_wb_switch_rwsem 
+168 370 clean verified include/net/sock.h::skb_prepare_for_gro 
+169 370 clean verified include/net/sock.h::sk_drops_read 
+170 370 clean verified include/linux/irq-entry-common.h::exit_to_user_mode 
+171 370 clean verified fs/xattr.c::__x64_sys_removexattrat 
+172 370 clean verified arch/x86/events/perf_event.h::intel_pmu_has_bts_period 
+173 370 clean verified drivers/tty/tty_ldsem.c::ldsem_down_write 
+174 370 clean verified include/acpi/acpixf.h::acpi_initialize_tables 
+175 370 clean verified include/linux/page-flags.h::PageLRU 
+176 370 clean verified arch/x86/events/intel/core.c::intel_pmu_get_status 
+177 370 clean verified include/linux/uidgid.h::from_kuid_munged 
+178 370 clean verified include/linux/memory-tiers.h::mt_calc_adistance 
+179 370 clean verified include/linux/list_nulls.h::hlist_nulls_empty 
+180 370 clean verified kernel/notifier.c::blocking_notifier_chain_unregister 
+181 370 clean verified fs/libfs.c::kfree_link 
+182 370 clean verified mm/debug.c::dump_page 
+183 370 clean verified include/linux/rbtree_augmented.h::rb_set_parent_color 
+184 370 clean verified kernel/sys.c::__x64_sys_uname 
+185 370 clean verified drivers/input/mouse/alps.c::alps_absolute_mode_v1_v2 
+186 370 clean verified arch/x86/kernel/apic/apic.c::setup_apicpmtimer 
+187 370 clean verified include/linux/scs.h::scs_is_enabled 
+188 370 clean verified arch/x86/kernel/fpu/xstate.c::get_xsave_size_user 
+189 370 clean verified include/linux/mm.h::vm_flags_mod 
+190 370 clean verified include/linux/leafops.h::softleaf_to_pte 
+191 370 clean verified include/net/addrconf.h::__in6_ifa_put 
+192 370 clean verified drivers/base/dd.c::device_is_bound 
+193 370 clean verified include/linux/usb/xhci-dbgp.h::early_xdbc_register_console 
+194 370 clean verified include/net/flow_dissector.h::skb_flow_dissector_target 
+195 370 clean verified arch/x86/events/amd/../perf_event.h::is_topdown_event 
+196 370 clean verified include/net/netlink.h::nla_get_uint_default 
+197 370 clean verified include/linux/mdio.h::mdio_phy_id_devad 
+198 370 clean verified arch/x86/kernel/process.c::__do_sys_ni_syscall 
+199 370 clean verified include/linux/netdevice.h::dev_xmit_recursion 
+200 370 clean verified include/linux/trace_seq.h::trace_seq_has_overflowed 
+201 370 clean verified kernel/irq/chip.c::irq_state_clr_started 
+202 370 clean verified include/linux/nodemask.h::__nodemask_pr_bits 
+203 370 clean verified include/linux/ktime.h::ktime_to_us 
+204 370 clean verified include/trace/events/signal.h::trace_signal_generate_enabled 
+205 370 clean verified kernel/sched/syscalls.c::__x64_sys_sched_setaffinity 
+206 370 clean verified include/linux/hugetlb.h::hugetlb_change_protection 
+207 370 clean verified mm/vmscan.c::apply_proportional_protection 
+208 370 clean verified arch/x86/include/asm/pgtable.h::pte_decrypted 
+209 370 clean verified fs/pipe.c::pipe_release 
+210 370 clean verified include/linux/sunrpc/xdr.h::xdr_pad_size 
+211 370 clean verified mm/percpu.c::pcpu_chunk_depopulated 
+212 370 clean verified include/linux/backing-dev.h::writeback_in_progress 
+213 370 clean verified include/linux/bpf.h::bpf_dev_bound_netdev_unregister 
+214 370 clean verified kernel/sched/fair.c::entity_before 
+215 370 clean verified include/trace/events/writeback.h::check_trace_callback_type_writeback_queue_io 
+216 370 clean verified include/linux/security.h::security_ismaclabel 
+217 370 clean verified kernel/time/clockevents.c::clockevents_unbind_device 
+218 370 clean verified include/linux/pipe_fs_i.h::pipe_buf_try_steal 
+219 370 clean verified include/linux/tick.h::tick_dep_set_task 
+220 370 clean verified include/net/netprio_cgroup.h::sock_update_netprioidx 
+221 370 clean verified include/net/sock.h::sk_owner_put 
+222 370 clean verified mm/page-writeback.c::bdi_check_pages_limit 
+223 370 clean verified include/trace/events/sched.h::trace_sched_entry_tp_enabled 
+224 370 clean verified kernel/time/alarmtimer.c::alarmtimer_rtc_timer_init 
+225 370 clean verified lib/maple_tree.c::mt_is_alloc 
+226 370 clean verified include/linux/buffer_head.h::clear_buffer_async_read 
+227 370 clean verified include/linux/of.h::of_property_read_u8_array 
+228 370 clean verified include/linux/input.h::input_abs_set_max 
+229 370 clean verified drivers/input/keyboard/atkbd.c::atkbd_probe 
+230 370 clean verified include/linux/kernfs.h::kernfs_find_and_get_ns 
+231 370 clean verified drivers/tty/vt/vt_ioctl.c::pm_set_vt_switch 
+232 370 clean verified arch/x86/include/asm/insn.h::insn_last_prefix_id 
+233 370 clean verified kernel/time/clockevents.c::clockevents_resume 
+234 370 clean verified drivers/input/serio/i8042.c::i8042_remove 
+235 370 clean verified include/linux/generic-radix-tree.h::genradix_root_to_depth 
+236 370 clean verified fs/file_table.c::alloc_file_pseudo 
+237 370 clean verified kernel/sched/fair.c::account_numa_enqueue 
+238 370 clean verified kernel/sched/sched.h::task_has_sched_core 
+239 370 clean verified mm/slab.h::slab_want_init_on_alloc 
+240 370 clean verified include/linux/filter.h::bpf_prog_run_clear_cb 
+241 370 clean verified drivers/tty/serial/8250/../serial_mctrl_gpio.h::mctrl_gpio_disable_ms_sync 
+242 370 clean verified mm/vmalloc.c::get_va_next_sibling 
+243 370 clean verified arch/x86/kernel/fpu/core.c::kernel_fpu_end 
+244 370 clean verified kernel/sched/sched.h::task_has_idle_policy 
+245 370 clean verified include/linux/in.h::ipv4_is_anycast_6to4 
+246 370 clean verified include/linux/atomic/atomic-long.h::raw_atomic_long_dec_if_positive 
+247 370 clean verified fs/mount.h::get_mnt_ns 
+248 370 clean verified include/linux/mm.h::ptdesc_set_kernel 
+249 370 clean verified kernel/rcu/rcu.h::rcu_check_boost_fail 
+250 370 clean verified include/linux/vmstat.h::lruvec_stat_mod_folio 
+251 370 clean verified kernel/sched/fair.c::update_load_add 
+252 370 clean verified drivers/tty/pty.c::legacy_pty_init 
+253 370 clean verified include/linux/stackdepot.h::stack_depot_early_init 
+254 370 clean verified include/net/dst.h::skb_dst_drop 
+255 370 clean verified arch/x86/events/intel/core.c::intel_pmu_needs_branch_stack 
+256 370 clean verified include/linux/sysfs.h::sysfs_remove_bin_file 
+257 370 clean verified include/linux/bootconfig.h::xbc_find_value 
+258 370 clean verified drivers/tty/vt/vt.c::vt_bind 
+259 370 clean verified include/linux/pm_opp.h::dev_pm_opp_of_find_icc_paths 
+260 370 clean verified mm/show_mem.c::show_mem_node_skip 
+261 370 clean verified include/trace/events/maple_tree.h::register_trace_ma_read 
+262 370 clean verified include/linux/bitops.h::ror32 
+263 370 clean verified kernel/sys.c::__x64_sys_setregid 
+264 370 clean verified include/linux/leafops.h::pte_is_uffd_marker 
+265 370 clean verified include/linux/device.h::dev_can_match 
+266 370 clean verified fs/namei.c::lookup_inode_permission_may_exec 
+267 370 clean verified mm/slab_common.c::slab_is_available 
+268 370 clean verified kernel/sched/fair.c::tg_is_idle 
+269 370 clean verified drivers/input/input.c::input_wakeup_procfs_readers 
+270 370 clean verified drivers/base/power/power.h::device_pm_sleep_init 
+271 370 clean verified arch/x86/include/asm/mce.h::mce_save_apei_thr_limit 
+272 370 clean verified include/linux/fs.h::kiocb_clone 
+273 370 clean verified fs/xattr.c::__do_sys_removexattrat 
+274 370 clean verified lib/maple_tree.c::mte_node_type 
+275 370 clean verified kernel/signal.c::send_sig_info 
+276 370 clean verified lib/kobject.c::kobject_cleanup 
+277 370 clean verified arch/x86/include/asm/shstk.h::shstk_update_last_frame 
+278 370 clean verified lib/xarray.c::xas_descend 
+279 370 clean verified include/linux/etherdevice.h::eth_skb_pad 
+280 370 clean verified include/net/ip_fib.h::fib_combine_itag 
+281 370 clean verified include/linux/pagemap.h::filemap_write_and_wait 
+282 370 clean verified include/linux/page-flags.h::SetPageUptodate 
+283 370 clean verified kernel/user.c::alloc_uid 
+284 370 clean verified kernel/time/timer.c::timer_set_idx 
+285 370 clean verified arch/x86/mm/fault.c::kmmio_fault 
+286 370 clean verified include/linux/fscrypt.h::fscrypt_set_ops 
+287 370 clean verified include/linux/acpi.h::acpi_reconfig_notifier_register 
+288 370 clean verified include/linux/buffer_head.h::set_buffer_uptodate 
+289 370 clean verified kernel/sys_ni.c::__x64_sys_rseq_slice_yield 
+290 370 clean verified include/linux/netdevice.h::netdev_intersect_features 
+291 370 clean verified arch/x86/include/asm/vmx.h::vmx_basic_vmcs_revision_id 
+292 370 clean verified mm/backing-dev.c::bdi_register_va 
+293 370 clean verified fs/xattr.c::__x64_sys_setxattrat 
+294 370 clean verified arch/x86/include/asm/svm.h::ghcb_r8_is_valid 
+295 370 clean verified include/linux/tty_port.h::class_tty_port_tty_lock_err 
+296 370 clean verified fs/open.c::ksys_fallocate 
+297 370 clean verified arch/x86/mm/ident_map.c::ident_pud_init 
+298 370 clean verified kernel/printk/printk.c::console_setup 
+299 370 clean verified include/linux/mm_types.h::mm_alloc_cid 
+300 370 clean verified include/linux/pm_wakeup.h::device_set_wakeup_path 
+301 370 clean verified fs/read_write.c::vfs_llseek 
+302 370 clean verified arch/x86/kernel/quirks.c::old_ich_force_hpet_resume 
+303 370 clean verified include/linux/mmu_context.h::mm_untag_mask 
+304 370 clean verified include/linux/unaligned.h::get_unaligned_be32 
+305 370 clean verified include/uapi/linux/cn_proc.h::valid_event 
+306 370 clean verified kernel/sched/wait.c::do_wait_intr 
+307 370 clean verified include/trace/events/oom.h::check_trace_callback_type_finish_task_reaping 
+308 370 clean verified include/linux/bitmap.h::bitmap_allocate_region 
+309 370 clean verified include/linux/atomic/atomic-instrumented.h::atomic64_add_return_acquire 
+310 370 clean verified kernel/signal.c::collect_signal 
+311 370 clean verified include/linux/memory_hotplug.h::pgdat_resize_lock 
+312 370 clean verified arch/x86/kernel/cpu/cacheinfo.c::intel_cacheinfo_done 
+313 370 clean verified arch/x86/events/amd/ibs.c::ibs_op_strmst_is_visible 
+314 370 clean verified kernel/resource.c::reserve_setup 
+315 370 clean verified lib/zstd/decompress/../common/cpu.h::ZSTD_cpuid_sse2 
+316 370 clean verified include/linux/buffer_head.h::invalidate_bh_lrus_cpu 
+317 370 clean verified kernel/sys_ni.c::__x64_sys_sysfs 
+318 370 clean verified include/linux/posix_acl_xattr.h::posix_acl_xattr_count 
+319 370 clean verified arch/x86/include/asm/numa.h::numa_add_cpu 
+320 370 clean verified include/trace/events/sched.h::trace_pelt_rt_tp 
+321 370 clean verified arch/x86/kernel/nmi.c::stop_nmi 
+322 370 clean verified include/trace/events/percpu.h::trace_percpu_create_chunk_enabled 
+323 370 clean verified include/linux/mm.h::folio_xchg_access_time 
+324 370 clean verified include/linux/tcp.h::tcp_move_syn 
+325 370 clean verified include/linux/trace_seq.h::trace_seq_pop 
+326 370 clean verified include/linux/power_supply.h::power_supply_charge_behaviour_parse 
+327 370 clean verified include/linux/atomic/atomic-arch-fallback.h::raw_atomic_inc_unless_negative 
+328 370 clean verified lib/kobject.c::kobject_del 
+329 370 clean verified include/linux/property.h::fwnode_graph_is_endpoint 
+330 370 clean verified include/net/ipv6.h::ipv6_iface_scope_id 
+331 370 clean verified fs/namei.c::__se_sys_mknodat 
+332 370 clean verified kernel/kthread.c::kthreads_update_housekeeping 
+333 370 clean verified include/linux/sched/topology.h::rebuild_sched_domains_energy 
+334 370 clean verified fs/nullfs.c::nullfs_fs_get_tree 
+335 370 clean verified include/trace/events/vmscan.h::trace_mm_vmscan_throttled_enabled 
+336 370 clean verified include/net/checksum.h::csum_from32to16 
+337 370 clean verified kernel/sys_ni.c::__x64_sys_memfd_secret 
+338 370 clean verified lib/xz/xz_dec_lzma2.c::rc_reset 
+339 370 clean verified arch/x86/kernel/apic/apic.c::apic_set_fixmap 
+340 370 clean verified include/trace/events/writeback.h::trace_writeback_mark_inode_dirty_enabled 
+341 370 clean verified include/linux/bvec.h::bvec_iter_advance 
+342 370 clean verified include/linux/atomic/atomic-instrumented.h::atomic_long_sub_return 
+343 370 clean verified kernel/sched/fair.c::cfs_rq_is_idle 
+344 370 clean verified drivers/input/ff-core.c::compat_effect 
+345 370 clean verified drivers/hid/hid-core.c::hid_scan_feature_usage 
+346 370 clean verified kernel/ptrace.c::ptrace_getsiginfo 
+347 370 clean verified include/linux/seq_file.h::seq_commit 
+348 370 clean verified fs/../mm/vma.h::vma_wants_manual_pte_write_upgrade 
+349 370 clean verified include/acpi/acpixf.h::acpi_any_fixed_event_status_set 
+350 370 clean verified lib/refcount.c::refcount_dec_if_one 
+351 370 clean verified drivers/tty/tty_ioctl.c::kernel_termios_to_user_termios 
+352 370 clean verified kernel/sys_ni.c::__x64_sys_mq_getsetattr 
+353 370 clean verified kernel/sched/syscalls.c::__do_sys_sched_rr_get_interval 
+354 370 clean verified arch/x86/kernel/quirks.c::nvidia_force_hpet_resume 
+355 370 clean verified include/linux/mmzone.h::zone_spans_pfn 
+356 370 clean verified include/linux/device.h::class_device_destructor 
+357 370 clean verified arch/x86/events/amd/core.c::amd_get_event_constraints 
+358 370 clean verified kernel/sched/topology.c::sd_parent_degenerate 
+359 370 clean verified arch/x86/kernel/unwind_guess.c::unwind_get_return_address 
+360 370 clean verified include/linux/kernfs.h::kernfs_create_link 
+361 370 clean verified arch/x86/events/amd/lbr.c::amd_pmu_lbr_get_from 
+362 370 clean verified arch/x86/include/asm/pgtable.h::pmdp_huge_get_and_clear 
+363 370 clean verified lib/parser.c::match_strdup 
+364 370 clean verified drivers/input/input.c::input_stop_autorepeat 
+365 370 clean verified lib/zstd/common/zstd_common.c::ZSTD_isError 
+366 370 clean verified include/linux/cpumask.h::cpumask_test_and_clear_cpu 
+367 370 clean verified include/linux/dmi.h::dmi_check_system 
+368 370 clean verified include/linux/quotaops.h::dquot_transfer 
+369 370 clean verified kernel/events/core.c::perf_addr_filter_new 
+370 370 clean verified mm/memblock.c::memblock_trim_memory 

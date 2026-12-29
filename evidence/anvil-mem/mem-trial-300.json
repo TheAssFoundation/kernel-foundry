@@ -1,0 +1,6516 @@
+{
+ "summary": {
+  "verified": {
+   "clean": 299,
+   "memory error": 1
+  },
+  "planted: one element further": {
+   "clean": 14,
+   "differs without a report": 53,
+   "memory error": 3
+  }
+ },
+ "rows": [
+  {
+   "label": "plant 10 \u00b7 refused",
+   "key": "lib/decompress_unlzma.c::rc_normalize",
+   "differ": 1525,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2049,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "void calls=0:14650fb0739d0383 mem=06f9bbad44beace7 rc",
+     "rust": "void calls=0:14650fb0739d0383 mem=1405d8935f483c7f rc",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "void calls=0:14650fb0739d0383 mem=02a01ed6d4062beb rc",
+     "rust": "void calls=0:14650fb0739d0383 mem=46ca55f257e14bea rc",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "void calls=0:14650fb0739d0383 mem=b71950002312446b rc",
+     "rust": "void calls=0:14650fb0739d0383 mem=cea231777cdc858a rc",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "void calls=0:14650fb0739d0383 mem=c46d60a00dd91a15 rc",
+     "rust": "void calls=0:14650fb0739d0383 mem=70747b77fb1b445e rc",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "void calls=0:14650fb0739d0383 mem=bed6997d54c7a3d6 rc",
+     "rust": "void calls=0:14650fb0739d0383 mem=8bc0af7a557f956b rc",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 6,
+     "c": "void calls=0:14650fb0739d0383 mem=523cd00d579ba28d rc",
+     "rust": "void calls=0:14650fb0739d0383 mem=6e085fb2beb371b4 rc",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 2.7
+  },
+  {
+   "label": "plant 109 \u00b7 refused",
+   "key": "kernel/sched/core.c::hrtick_cond_restart",
+   "differ": 2069,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "void calls=1:7ae568dbca8d92f0 mem=0000000000000007",
+     "rust": "void calls=1:0720d05e6d388c2d mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "void calls=1:41648a0168bf29f7 mem=0000000000000007",
+     "rust": "void calls=1:0720d05e6d388c2d mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "void calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "void calls=1:4cfd9352279335e9 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "void calls=1:80a46db6ee28f0c1 mem=0000000000000007",
+     "rust": "void calls=1:9dad7a94daf9cc24 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "void calls=1:0918df188f6d511a mem=0000000000000007",
+     "rust": "void calls=1:25e97e072d8d5060 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 6,
+     "c": "void calls=1:c06cbe16ff127564 mem=0000000000000007",
+     "rust": "void calls=1:d6553a698ba0f13d mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 1.8
+  },
+  {
+   "label": "plant 11 \u00b7 refused",
+   "key": "arch/x86/events/amd/ibs.c::get_ibs_pmu",
+   "differ": 59,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 111,
+     "c": "perf_ibs_fetch calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "perf_ibs_op calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 203,
+     "c": "NULL calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "perf_ibs_fetch calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 272,
+     "c": "perf_ibs_fetch calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "perf_ibs_op calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 282,
+     "c": "NULL calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "perf_ibs_fetch calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 364,
+     "c": "NULL calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "perf_ibs_fetch calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 380,
+     "c": "perf_ibs_fetch calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "NULL calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 2.5
+  },
+  {
+   "label": "plant 115 \u00b7 refused",
+   "key": "kernel/unwind/deferred.c::unwind_deferred_init",
+   "differ": 1262,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "0 calls=2:5a4290a840c8248a mem=c9602b6d6e460d9d work callbacks unwind_mask",
+     "rust": "0 calls=2:685609b1a9e8e904 mem=01e5d13373edb63c work callbacks unwind_mask",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "0 calls=2:095b8e88b2159545 mem=c63afef05fe51348 work callbacks unwind_mask",
+     "rust": "0 calls=2:9b75b2b53974b551 mem=603a2ed4822f2112 work callbacks unwind_mask",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 7,
+     "c": "0 calls=2:ee7163849f99c8a2 mem=17d6e50fd8904f65 work callbacks unwind_mask",
+     "rust": "0 calls=2:f9731d49bd402e88 mem=c2d71184a3794b4b work callbacks unwind_mask",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 9,
+     "c": "0 calls=2:e8348ddd2d64c765 mem=83011a64c40f2409 work callbacks unwind_mask",
+     "rust": "0 calls=2:f23a4d173e16113a mem=4b0f4ef5e25128e1 work callbacks unwind_mask",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 12,
+     "c": "0 calls=2:28874ee56fe1aaf1 mem=43b688239a1ed054 work callbacks unwind_mask",
+     "rust": "0 calls=2:52d0bf317510d681 mem=b7386e03ed5852b5 work callbacks unwind_mask",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 14,
+     "c": "0 calls=2:4c6390aba8774b52 mem=f3c96cda9605d3dc work callbacks unwind_mask",
+     "rust": "0 calls=2:303a6b17bea86f30 mem=66205d51a7229031 work callbacks unwind_mask",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 1.8
+  },
+  {
+   "label": "plant 123 \u00b7 refused",
+   "key": "include/linux/ptr_ring.h::ptr_ring_consume_irq",
+   "differ": 31,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 1648,
+   "found": [
+    {
+     "set": "tune",
+     "input": 26,
+     "c": "r.queue.value calls=2:b97541cfcb8af24f mem=e90b1bcf1f132a63 r",
+     "rust": "r.queue.value calls=2:651833b9b9e44332 mem=3d4bd724e521eabc r r.queue",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 30,
+     "c": "r.queue.value calls=3:68e3a21611a4d6ec mem=0a9a041b2b27c467 r",
+     "rust": "r.queue.value calls=3:ddda9a99145d2fbb mem=4dddb9b772a07425 r r.queue",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 210,
+     "c": "r.queue.value calls=3:7e51b9928da2ff50 mem=26cb06c7600bfb78 r",
+     "rust": "r.queue.value calls=3:d230e75b4122d110 mem=081e1559d860f449 r r.queue",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 301,
+     "c": "r.queue.value calls=2:a5b5eb8cd1f746ed mem=0637754db2f444d6 r",
+     "rust": "r.queue.value calls=2:d5cfb0e0b1c98308 mem=6fe7da681f7cf8b9 r r.queue",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 308,
+     "c": "r.queue.value calls=2:a60a2475ba02f11c mem=3e2266bddb46af4b r",
+     "rust": "r.queue.value calls=2:118da5de9b4f0d0b mem=d8be157486bf13be r r.queue",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 325,
+     "c": "r.queue.value calls=2:e9d07c32150e21f0 mem=8b461063f597f699 r",
+     "rust": "r.queue.value calls=2:5750da1ad5749971 mem=0b0cbb3556cbee6a r r.queue",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 6.0
+  },
+  {
+   "label": "plant 137 \u00b7 refused",
+   "key": "include/linux/fs.h::i_uid_update",
+   "differ": 728,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2131,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "void calls=1:e536911e4d3cfdcc mem=8ec3f85e2280f445 inode",
+     "rust": "void calls=1:c2eec5a141e540cf mem=8ec3f85e2280f445 inode",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "void calls=1:e536911e4d3cfdcc mem=0000000000000007",
+     "rust": "void calls=1:c2eec5a141e540cf mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 6,
+     "c": "void calls=1:e536911e4d3cfdcc mem=8b90befc646c5502 inode",
+     "rust": "void calls=1:c2eec5a141e540cf mem=8b90befc646c5502 inode",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 7,
+     "c": "void calls=1:e536911e4d3cfdcc mem=7c1c2d6c55642028 inode",
+     "rust": "void calls=1:c2eec5a141e540cf mem=7c1c2d6c55642028 inode",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 9,
+     "c": "void calls=1:d4c441b35fa2e779 mem=c08a8b9e99f89110 inode",
+     "rust": "void calls=1:4196a544aa279d53 mem=c08a8b9e99f89110 inode",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 10,
+     "c": "void calls=1:a1199ae6ba9460a5 mem=0000000000000007",
+     "rust": "void calls=1:b476a9ebbc0b2163 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 2.8
+  },
+  {
+   "label": "plant 147 \u00b7 refused",
+   "key": "drivers/input/serio/serio.c::serio_get_event",
+   "differ": 1624,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "serio_event_list.list[0] calls=2:f4d7fe1d53fd7c83 mem=2003e0d729b5dd77 serio_eve",
+     "rust": "serio_event_list.list[0] calls=2:8cac163e034bd3c3 mem=6089dd1b85cb6263 serio_eve",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "serio_event_list.list[0] calls=2:3ba3e01cffa7aca3 mem=ba9fc645bd1c5b8f serio_eve",
+     "rust": "serio_event_list.list[0] calls=2:dd7a9b9dae60f340 mem=cf672080673decc8 serio_eve",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "serio_event_list.list[0] calls=2:d301e79e03ba3f02 mem=ab19a1c5c7142bd9 serio_eve",
+     "rust": "serio_event_list.list[0] calls=2:d998573dde9cfb57 mem=8a50896821be7944 serio_eve",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "serio_event_list.list[0] calls=2:8a314edfce0e2ed1 mem=0eb240a27323b94a serio_eve",
+     "rust": "serio_event_list.list[0] calls=2:70be6bf0f1faf4f3 mem=98b9ef70148cd40d serio_eve",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "serio_event_list.list[0] calls=2:e6a7e3bfcb2ab79f mem=1a85217d2fd9acfb serio_eve",
+     "rust": "serio_event_list.list[0] calls=2:e802b541b5a5db31 mem=0c2e01a27f574bc7 serio_eve",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 6,
+     "c": "serio_event_list.list[0] calls=2:98831259d1135136 mem=26d0a0493873f008 serio_eve",
+     "rust": "serio_event_list.list[0] calls=2:84acfa4ffcbeeb14 mem=a0af4c54a580aed0 serio_eve",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 1.8
+  },
+  {
+   "label": "plant 149 \u00b7 refused",
+   "key": "arch/x86/events/intel/lbr.c::intel_pmu_lbr_reset_32",
+   "differ": 794,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2199,
+   "found": [
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "void calls=2:e3e09d5166a3da64 mem=0000000000000007",
+     "rust": "void calls=2:a858d7d54d9fc57c mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 6,
+     "c": "void calls=3:fe0e1ede2c329da1 mem=0000000000000007",
+     "rust": "void calls=3:2ae1212cfa7091a7 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 9,
+     "c": "void calls=1:9a9d4594f2153ef6 mem=0000000000000007",
+     "rust": "void calls=1:91e448ec609aad72 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 11,
+     "c": "void calls=2:f095f0c4933dc5bb mem=0000000000000007",
+     "rust": "void calls=2:8ddce658bf8ec353 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 12,
+     "c": "void calls=2:f095f0c4933dc5bb mem=0000000000000007",
+     "rust": "void calls=2:aebebf3129f56787 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 14,
+     "c": "void calls=3:5706f3efab841994 mem=0000000000000007",
+     "rust": "void calls=3:fe0e1ede2c329da1 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 1.4
+  },
+  {
+   "label": "plant 151 \u00b7 refused",
+   "key": "fs/fs-writeback.c::wb_start_writeback",
+   "differ": 315,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "void calls=2:251f4868365c2932 mem=43d53ad1f877ccbc wb",
+     "rust": "void calls=2:3694ad27e47fa661 mem=3d5c43f31015a080 wb",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "void calls=3:f3d5d6ddfc28dcc6 mem=9921c4419b0b4e14 wb",
+     "rust": "void calls=3:09271366f5f40158 mem=170e30ac3f60187f wb",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 15,
+     "c": "void calls=3:4193d881f74c36bf mem=2b0f37c312e72782 wb",
+     "rust": "void calls=3:093ea89eac593e94 mem=5de5e9f27370d594 wb",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 17,
+     "c": "void calls=2:41a0c52a20500240 mem=6be8439c5cd53a1b wb",
+     "rust": "void calls=2:f0c1b4539e18d0de mem=f6fa11d1735f5a16 wb",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 25,
+     "c": "void calls=3:70a8809fddfbb52a mem=8b3cee4b5b8b8913 wb",
+     "rust": "void calls=3:e274d14f76b84583 mem=1277a15b9f291015 wb",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 39,
+     "c": "void calls=3:e861724e3dd54508 mem=490e72404c701ee0 wb",
+     "rust": "void calls=3:81aaf717fd637ffc mem=170c5e98b023eee4 wb",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 1.7
+  },
+  {
+   "label": "plant 153 \u00b7 refused",
+   "key": "fs/seq_file.c::__seq_open_private",
+   "differ": 1800,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2199,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "__kmalloc_noprof()#2 calls=3:467132e1e6ed023b mem=83469bcf3d7d352a f kmem_cache_",
+     "rust": "__kmalloc_noprof()#2 calls=3:467132e1e6ed023b mem=df985256dc359cbb f kmem_cache_",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "__kmalloc_noprof()#2 calls=3:3ea2ea2398ba5081 mem=3f66ec25583eb1c5 f kmem_cache_",
+     "rust": "__kmalloc_noprof()#2 calls=3:3ea2ea2398ba5081 mem=c6abec129a4988bc f kmem_cache_",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "__kmalloc_noprof()#2 calls=3:a6e927d47e3ad69c mem=afe0307d9edf93b9 f kmem_cache_",
+     "rust": "__kmalloc_noprof()#2 calls=3:a6e927d47e3ad69c mem=aee42df3ce687b9c f kmem_cache_",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "__kmalloc_noprof()#2 calls=3:95c592dcf735383d mem=8c3db3f4e309cf2f f kmem_cache_",
+     "rust": "__kmalloc_noprof()#2 calls=3:95c592dcf735383d mem=97b58f84df8288b1 f kmem_cache_",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "__kmalloc_noprof()#2 calls=3:7d0a7a51642088c6 mem=d15afa63979b3b51 f kmem_cache_",
+     "rust": "__kmalloc_noprof()#2 calls=3:7d0a7a51642088c6 mem=27aeb36b97de381b f kmem_cache_",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "__kmalloc_noprof()#2 calls=3:738fa68b13b32294 mem=6ebf6aa0ccb78722 f kmem_cache_",
+     "rust": "__kmalloc_noprof()#2 calls=3:738fa68b13b32294 mem=321b86fd52fb8972 f kmem_cache_",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 2.3
+  },
+  {
+   "label": "plant 16 \u00b7 refused",
+   "key": "mm/vma.c::vma_expand",
+   "differ": 579,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 1608,
+   "found": [
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "0 calls=23:74304bcc4cc67b1c mem=d0cc7896b03337d9 vmg.vmi vmg.middle vmg.middle.v",
+     "rust": "0 calls=23:c3adf93c8ededcf0 mem=3387a773661c81e0 vmg.vmi vmg.middle vmg.middle.v",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 7,
+     "c": "0 calls=14:900ad3190812b427 mem=0dc663e0a5a429e1 vmg.vmi vmg.middle",
+     "rust": "0 calls=14:854dfd5b05ca9b6e mem=5a59431b43504958 vmg.vmi vmg.middle",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 8,
+     "c": "0 calls=18:bcde70d1f9ffb6f8 mem=a7975bdcaa41b2e6 vmg.vmi vmg.target vmg.target.v",
+     "rust": "0 calls=18:6ca2cd84b2843fcf mem=3691004022600b02 vmg.vmi vmg.target vmg.target.v",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 11,
+     "c": "0 calls=12:95c69f91490c38a5 mem=c3d15c2e532b8ecf vmg.vmi vmg.target",
+     "rust": "0 calls=12:339b132716cf1989 mem=d2e0c9b5d9c79143 vmg.vmi vmg.target",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 17,
+     "c": "0 calls=22:de3164ee9d61025c mem=0c6a1df9ebde1815 vmg vmg.vmi vmg.middle vmg.midd",
+     "rust": "0 calls=22:9e7610eb9606f727 mem=580809972d4a6fd9 vmg vmg.vmi vmg.middle vmg.midd",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 19,
+     "c": "0 calls=23:79a7e67136ad8a81 mem=80127798c97dc1e5 vmg.vmi vmg.middle vmg.middle.v",
+     "rust": "0 calls=23:1f833e4635df171d mem=035a9e65f6261366 vmg.vmi vmg.middle vmg.middle.v",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 6.3
+  },
+  {
+   "label": "plant 162 \u00b7 refused",
+   "key": "kernel/printk/printk.c::kmsg_dump_unregister",
+   "differ": 1104,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "0 calls=3:5843a99f57cb2603 mem=6fc908c374e4796a dumper",
+     "rust": "ffffffea calls=3:bddb1ef36d7c932a mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "0 calls=3:f04780797df24ab6 mem=96e89522dfff5f66 dumper",
+     "rust": "ffffffea calls=3:d83e824b9a9a10f1 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "0 calls=3:4308135768110d14 mem=e563847e0ca60132 dumper",
+     "rust": "ffffffea calls=3:98f55acc2a08c2d0 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "0 calls=3:641589e3c03f3bcd mem=94eb5d0b58a25982 dumper",
+     "rust": "ffffffea calls=3:7dd3652d293820f5 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "0 calls=3:635e12b71483e8fe mem=3611a2601bd6315b dumper",
+     "rust": "ffffffea calls=3:a4fc5306298b466f mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 7,
+     "c": "0 calls=3:20ace70c661c4a6d mem=e15b22f3e8c5b4e1 dumper",
+     "rust": "ffffffea calls=3:03356cb6d6926080 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 1.6
+  },
+  {
+   "label": "plant 169 \u00b7 refused",
+   "key": "lib/xarray.c::xa_delete_node",
+   "differ": 1060,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2083,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "void calls=0:14650fb0739d0383 mem=0156257347d81a5c node.array",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "void calls=0:14650fb0739d0383 mem=005625522789e7e4 node.array",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "void calls=0:14650fb0739d0383 mem=b2ff7db4e2510b74 node.array",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 8,
+     "c": "void calls=0:14650fb0739d0383 mem=005625522789e7e4 node.array",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 9,
+     "c": "void calls=0:14650fb0739d0383 mem=bb8db60a785d9c7f node.array",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 10,
+     "c": "void calls=0:14650fb0739d0383 mem=005625522789e7e4 node.array",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 7.5
+  },
+  {
+   "label": "plant 170 \u00b7 refused",
+   "key": "arch/x86/events/intel/ds.c::pebs_needs_sched_cb",
+   "differ": 7,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 504,
+     "c": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "1 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 512,
+     "c": "1 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 922,
+     "c": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "1 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1171,
+     "c": "1 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1177,
+     "c": "1 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1309,
+     "c": "1 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 0.9
+  },
+  {
+   "label": "plant 173 \u00b7 refused",
+   "key": "lib/kstrtox.c::_parse_integer_limit",
+   "differ": 1213,
+   "outcome": "memory error",
+   "kinds": [
+    "heap-buffer-overflow"
+   ],
+   "asked": 4500,
+   "found": [
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "8000000f p=a2e4fe0a8a14645b",
+     "rust": "!sig 6",
+     "asan": "heap-buffer-overflow",
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "2 p=a6e02cb8cbf9902b",
+     "rust": "1 p=058b92943bbfc4df",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 7,
+     "c": "1 p=1d6e2bbc0fc3e44b",
+     "rust": "2 p=45d7ef38cf2d12fe",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 9,
+     "c": "3 p=9d8795f777c60b0e",
+     "rust": "80000007 p=a2e4fe0a8a14645b",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 12,
+     "c": "3 p=7c541990c9fd7032",
+     "rust": "!sig 6",
+     "asan": "heap-buffer-overflow",
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 14,
+     "c": "80000002 p=a2e4fe0a8a14645b",
+     "rust": "80000001 p=a2e4fe0a8a14645b",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 4.7
+  },
+  {
+   "label": "plant 176 \u00b7 refused",
+   "key": "kernel/time/timekeeping.c::ktime_get_update_offsets_now",
+   "differ": 1807,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 1997,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "2 calls=1:159db3c8eaca85bb mem=0000000000000007 cwsseq=9ab646e36f08e214 offs_rea",
+     "rust": "2 calls=1:159db3c8eaca85bb mem=0000000000000007 cwsseq=9ab646e36f08e214 offs_rea",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "2 calls=1:159db3c8eaca85bb mem=0000000000000007 cwsseq=bc960e915490c270 offs_rea",
+     "rust": "2 calls=1:159db3c8eaca85bb mem=0000000000000007 cwsseq=bc960e915490c270 offs_rea",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "7ffffff calls=1:b6ce8adad058798f mem=0000000000000007 cwsseq=bc960e915490c270 of",
+     "rust": "7ffffff calls=1:b6ce8adad058798f mem=0000000000000007 cwsseq=bc960e915490c270 of",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "1f6 calls=1:b6ce8adad058798f mem=0000000000000007 cwsseq=7bf4ebb20f40a819 offs_r",
+     "rust": "1f6 calls=1:b6ce8adad058798f mem=0000000000000007 cwsseq=7bf4ebb20f40a819 offs_r",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 6,
+     "c": "1 calls=1:b6ce8adad058798f mem=0000000000000007 cwsseq=58fe3b4458ccdd65 offs_rea",
+     "rust": "1 calls=1:b6ce8adad058798f mem=0000000000000007 cwsseq=58fe3b4458ccdd65 offs_rea",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 7,
+     "c": "3 calls=1:159db3c8eaca85bb mem=0000000000000007 cwsseq=58fe3b4458ccdd65 offs_rea",
+     "rust": "3 calls=1:159db3c8eaca85bb mem=0000000000000007 cwsseq=58fe3b4458ccdd65 offs_rea",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 3.0
+  },
+  {
+   "label": "plant 179 \u00b7 refused",
+   "key": "lib/../mm/internal.h::folio_swap",
+   "differ": 202,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2022,
+   "found": [
+    {
+     "set": "tune",
+     "input": 17,
+     "c": "8 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "b calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 26,
+     "c": "34b08c31131100 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "34b08c31131184 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 39,
+     "c": "84fe0 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "84fe1 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 46,
+     "c": "200000000000000 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "200000000000001 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 48,
+     "c": "1fffffc calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "1ffffff calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 49,
+     "c": "1466cd98000 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "1466cd9deda calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 1.5
+  },
+  {
+   "label": "plant 18 \u00b7 refused",
+   "key": "drivers/base/core.c::live_in_glue_dir",
+   "differ": 2017,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "0 calls=2:281f5c8a3dadea58 mem=0000000000000007",
+     "rust": "0 calls=2:d9707771e97383da mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "0 calls=2:281f5c8a3dadea58 mem=0000000000000007",
+     "rust": "0 calls=2:d9707771e97383da mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "0 calls=2:281f5c8a3dadea58 mem=0000000000000007",
+     "rust": "0 calls=2:d9707771e97383da mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "0 calls=2:281f5c8a3dadea58 mem=0000000000000007",
+     "rust": "0 calls=2:d9707771e97383da mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "0 calls=2:281f5c8a3dadea58 mem=0000000000000007",
+     "rust": "0 calls=2:d9707771e97383da mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 6,
+     "c": "0 calls=2:281f5c8a3dadea58 mem=0000000000000007",
+     "rust": "0 calls=2:d9707771e97383da mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 2.2
+  },
+  {
+   "label": "plant 183 \u00b7 refused",
+   "key": "fs/xattr.c::vfs_setxattr",
+   "differ": 2129,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2129,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "ffffffa1 calls=7:a1240d50791968dc mem=0000000000000007",
+     "rust": "ffffffa1 calls=7:b386c971ec576fdb mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "ffffffa1 calls=7:35fddbc1e55dbe8b mem=0000000000000007",
+     "rust": "ffffffa1 calls=7:eaf02382c3cc327b mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "ffffffff calls=2:03ea526a934c2d83 mem=0000000000000007",
+     "rust": "ffffffff calls=2:66f46ac065d4a78c mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "fffffffe calls=5:b898148bbbe1b442 mem=0000000000000007",
+     "rust": "fffffffe calls=5:0b0c8fe42018cca2 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "ffffffff calls=2:03ea526a934c2d83 mem=0000000000000007",
+     "rust": "ffffffff calls=2:026273fbf4647896 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 6,
+     "c": "fffffffb calls=7:9ac217f2b1a1b743 mem=0000000000000007",
+     "rust": "fffffffb calls=7:404e12238aea89bc mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 3.6
+  },
+  {
+   "label": "plant 194 \u00b7 refused",
+   "key": "include/linux/percpu-refcount.h::percpu_ref_get",
+   "differ": 1454,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 1454,
+   "found": [
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "void calls=0:14650fb0739d0383 mem=96fcb6708e3d0830 ref.data",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "void calls=0:14650fb0739d0383 mem=20e9250b5cdd363d ref.data",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "void calls=0:14650fb0739d0383 mem=970d81ca2b0517ec ref.data",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 6,
+     "c": "void calls=0:14650fb0739d0383 mem=bc57d2ff75c4cd8e ref.data",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 7,
+     "c": "void calls=0:14650fb0739d0383 mem=1db5b73fc4d46cc7 ref.data",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 9,
+     "c": "void calls=0:14650fb0739d0383 mem=f3fb908d76ab7ddf ref.data",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 15.5
+  },
+  {
+   "label": "plant 197 \u00b7 refused",
+   "key": "drivers/tty/serial/serial_core.c::uart_open",
+   "differ": 2064,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2064,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "0 calls=1:7ba8090e1ca74e9e mem=0000000000000007",
+     "rust": "0 calls=1:18da5fccd5a67eb4 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "0 calls=1:7ba8090e1ca74e9e mem=0000000000000007",
+     "rust": "0 calls=1:18da5fccd5a67eb4 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "0 calls=1:7ba8090e1ca74e9e mem=0000000000000007",
+     "rust": "0 calls=1:ab5fdf2f458e7e4d mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "0 calls=1:7ba8090e1ca74e9e mem=0000000000000007",
+     "rust": "0 calls=1:9d97da421703a5fd mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "0 calls=1:7ba8090e1ca74e9e mem=0000000000000007",
+     "rust": "0 calls=1:18da5fccd5a67eb4 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "0 calls=1:7ba8090e1ca74e9e mem=0000000000000007",
+     "rust": "0 calls=1:1a6fbb2e4ff2d4cb mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 1.9
+  },
+  {
+   "label": "plant 198 \u00b7 refused",
+   "key": "include/linux/hid.h::hid_device_io_start",
+   "differ": 1111,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "void calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "void calls=1:fb20f4794d9f4935 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "void calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "void calls=1:fb20f4794d9f4935 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "void calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "void calls=1:fb20f4794d9f4935 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 7,
+     "c": "void calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "void calls=1:fb20f4794d9f4935 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 15,
+     "c": "void calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "void calls=1:fb20f4794d9f4935 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 18,
+     "c": "void calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "void calls=1:fb20f4794d9f4935 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 1.7
+  },
+  {
+   "label": "plant 200 \u00b7 refused",
+   "key": "lib/zstd/decompress/../common/mem.h::MEM_readLE24",
+   "differ": 1141,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "de2036 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "932036 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "108308 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "d38308 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 8,
+     "c": "63312d calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "39312d calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 9,
+     "c": "2e692a calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "8b692a calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 11,
+     "c": "c1fd2e calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "1afd2e calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 12,
+     "c": "18bbd2 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "3cbbd2 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 1.6
+  },
+  {
+   "label": "plant 214 \u00b7 refused",
+   "key": "include/linux/ptr_ring.h::ptr_ring_consume_batched",
+   "differ": 152,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 1855,
+   "found": [
+    {
+     "set": "tune",
+     "input": 6,
+     "c": "1 calls=0:14650fb0739d0383 mem=d234879d1daa44c4 r.queue array",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 8,
+     "c": "1 calls=1:068f34ceb872c94e mem=bf1ec2ffc53bd69c r array",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 12,
+     "c": "1 calls=0:14650fb0739d0383 mem=52ff9bb437a3977c r r.queue array",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 13,
+     "c": "1 calls=0:14650fb0739d0383 mem=d234879d1daa44c4 r.queue array",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 22,
+     "c": "1 calls=1:91a41ef2098448eb mem=d234879d1daa44c4 r.queue array",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 44,
+     "c": "1 calls=0:14650fb0739d0383 mem=a3e6fbcebd192241 r array",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 4.5
+  },
+  {
+   "label": "plant 217 \u00b7 refused",
+   "key": "drivers/input/mouse/alps.c::alps_get_finger_coordinate_v7",
+   "differ": 2200,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "void calls=0:14650fb0739d0383 mem=60c16153055ae667 mt",
+     "rust": "void calls=0:14650fb0739d0383 mem=44430d957ae30247 mt",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "void calls=0:14650fb0739d0383 mem=fe67c8b579de6959 mt",
+     "rust": "void calls=0:14650fb0739d0383 mem=21c6b4bfc0444756 mt",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "void calls=0:14650fb0739d0383 mem=e16164ba21b3be7e mt",
+     "rust": "void calls=0:14650fb0739d0383 mem=322010a39ccba05d mt",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "void calls=0:14650fb0739d0383 mem=ea59171d73ace69a mt",
+     "rust": "void calls=0:14650fb0739d0383 mem=a32b3ed58ad59b61 mt",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "void calls=0:14650fb0739d0383 mem=10941d37764eb7fa mt",
+     "rust": "void calls=0:14650fb0739d0383 mem=2ffa8450516d7c6f mt",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "void calls=0:14650fb0739d0383 mem=4c569b5dc13e97c1 mt",
+     "rust": "void calls=0:14650fb0739d0383 mem=52e4217ef6f6bece mt",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 1.7
+  },
+  {
+   "label": "plant 224 \u00b7 refused",
+   "key": "include/linux/../../scripts/dtc/libfdt/libfdt.h::fdt_set_off_dt_strings",
+   "differ": 2197,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "void calls=0:14650fb0739d0383 mem=4df70000f5a0a9ad fdt",
+     "rust": "void calls=0:14650fb0739d0383 mem=084eeb2540cdbe34 fdt",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "void calls=0:14650fb0739d0383 mem=3e170cbc283ee905 fdt",
+     "rust": "void calls=0:14650fb0739d0383 mem=863eb604c3c3f1ca fdt",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "void calls=0:14650fb0739d0383 mem=11f63dd2c6b22f26 fdt",
+     "rust": "void calls=0:14650fb0739d0383 mem=a93cf9878b2f7516 fdt",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "void calls=0:14650fb0739d0383 mem=a26cdb59545deec2 fdt",
+     "rust": "void calls=0:14650fb0739d0383 mem=4aa492f30b716744 fdt",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "void calls=0:14650fb0739d0383 mem=ad0eedbaf5e4c972 fdt",
+     "rust": "void calls=0:14650fb0739d0383 mem=e087a4256cd2fbe4 fdt",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "void calls=0:14650fb0739d0383 mem=da03e10a8003fc79 fdt",
+     "rust": "void calls=0:14650fb0739d0383 mem=7558ca02ca2b985b fdt",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 1.4
+  },
+  {
+   "label": "plant 24 \u00b7 refused",
+   "key": "kernel/reboot.c::__se_sys_reboot",
+   "differ": 2148,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2148,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "ffffffffffffffff calls=2:6cdffa2a6ac388b3 mem=0000000000000007",
+     "rust": "ffffffffffffffff calls=2:5a25d5968376bca3 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "ffffffffffffffff calls=2:6cdffa2a6ac388b3 mem=0000000000000007",
+     "rust": "ffffffffffffffff calls=2:5a25d5968376bca3 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "ffffffffffffffff calls=2:6cdffa2a6ac388b3 mem=0000000000000007",
+     "rust": "ffffffffffffffff calls=2:5a25d5968376bca3 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "ffffffffffffffea calls=2:6cdffa2a6ac388b3 mem=0000000000000007",
+     "rust": "ffffffffffffffea calls=2:5a25d5968376bca3 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "ffffffffffffffff calls=2:6cdffa2a6ac388b3 mem=0000000000000007",
+     "rust": "ffffffffffffffff calls=2:5a25d5968376bca3 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "ffffffffffffffff calls=2:6cdffa2a6ac388b3 mem=0000000000000007",
+     "rust": "ffffffffffffffff calls=2:5a25d5968376bca3 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 2.4
+  },
+  {
+   "label": "plant 244 \u00b7 refused",
+   "key": "include/linux/kvm_host.h::kvm_account_pgtable_pages",
+   "differ": 2170,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2196,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "void calls=0:14650fb0739d0383 mem=80d99cd200222b36 contig_page_data vm_node_stat",
+     "rust": "void calls=0:14650fb0739d0383 mem=0d4a7c3dc45b01e2 contig_page_data vm_node_stat",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "void calls=0:14650fb0739d0383 mem=b94933230f4cb940 contig_page_data vm_node_stat",
+     "rust": "void calls=0:14650fb0739d0383 mem=ca51ebb3b7a68f54 contig_page_data vm_node_stat",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "void calls=0:14650fb0739d0383 mem=b1507f892f396c04 contig_page_data vm_node_stat",
+     "rust": "void calls=0:14650fb0739d0383 mem=770cf19f1c37a1cf contig_page_data vm_node_stat",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "void calls=0:14650fb0739d0383 mem=3491bcabf202bb0e contig_page_data vm_node_stat",
+     "rust": "void calls=0:14650fb0739d0383 mem=a44677610518dadb contig_page_data vm_node_stat",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "void calls=0:14650fb0739d0383 mem=46e30a1d7efba26f contig_page_data vm_node_stat",
+     "rust": "void calls=0:14650fb0739d0383 mem=f027ead6c1fe6365 contig_page_data vm_node_stat",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 6,
+     "c": "void calls=0:14650fb0739d0383 mem=2f46563a208b7edc contig_page_data vm_node_stat",
+     "rust": "void calls=0:14650fb0739d0383 mem=0626539218a7a71e contig_page_data vm_node_stat",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 1.9
+  },
+  {
+   "label": "plant 248 \u00b7 refused",
+   "key": "drivers/tty/serial/8250/8250_port.c::serial8250_modem_status",
+   "differ": 359,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2049,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "3f calls=4:66a195e2f204ab4e mem=a7e9582b46208638 up",
+     "rust": "3f calls=4:e9b4716559e173b4 mem=ae081b30d3ac2fad up",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "ffffff93 calls=3:b05e2c3d89d9738d mem=54d6ad59be4335ba up",
+     "rust": "ffffff93 calls=3:3ff72bdb4d56f63a mem=deacb5b8cea82515 up",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 30,
+     "c": "12 calls=2:7696240a089a1b82 mem=3fd38efadc962702 up",
+     "rust": "12 calls=2:cdf6ce3629061f8e mem=4881bbd1f3afcf95 up",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 38,
+     "c": "13 calls=3:31aef80e50c3b485 mem=5295cdafe5b2f018 up",
+     "rust": "13 calls=3:f77bc28b773f2eb0 mem=064985f368b66e56 up",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 42,
+     "c": "12 calls=2:a28ae31718e9495e mem=4d91427c46131461 up",
+     "rust": "12 calls=2:8ff492255c04fd2b mem=4f0ac2c3ff6a9888 up",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 45,
+     "c": "fffffffa calls=3:034377f45a2ef55a mem=921fb9b37257f321 up",
+     "rust": "fffffffa calls=3:0b9061c46b5a2956 mem=6d1708137604b315 up",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 3.1
+  },
+  {
+   "label": "plant 25 \u00b7 refused",
+   "key": "include/linux/pagemap.h::filemap_range_needs_writeback",
+   "differ": 281,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 9,
+     "c": "0 calls=1:517cb4ff39a4d747 mem=0000000000000007",
+     "rust": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 30,
+     "c": "1 calls=1:9c0bde7f8956bddf mem=0000000000000007",
+     "rust": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 34,
+     "c": "1 calls=1:8706e2b11d381ee9 mem=0000000000000007",
+     "rust": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 38,
+     "c": "0 calls=1:d4717964c980f14a mem=0000000000000007",
+     "rust": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 45,
+     "c": "0 calls=1:136fbef50ef56a63 mem=0000000000000007",
+     "rust": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 50,
+     "c": "0 calls=1:37fe82e1d1720442 mem=0000000000000007",
+     "rust": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 1.5
+  },
+  {
+   "label": "plant 259 \u00b7 refused",
+   "key": "drivers/base/cacheinfo.c::cpu_map_shared_cache",
+   "differ": 14,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 1211,
+   "found": [
+    {
+     "set": "tune",
+     "input": 163,
+     "c": "1 calls=0:14650fb0739d0383 mem=8757cec96d472b58 map",
+     "rust": "0 calls=0:14650fb0739d0383 mem=80787efa79a4c14c map",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 268,
+     "c": "1 calls=0:14650fb0739d0383 mem=8757cec96d472b58 map",
+     "rust": "0 calls=0:14650fb0739d0383 mem=80787efa79a4c14c map",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 323,
+     "c": "1 calls=0:14650fb0739d0383 mem=8757cec96d472b58 map",
+     "rust": "0 calls=0:14650fb0739d0383 mem=80787efa79a4c14c map",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 425,
+     "c": "1 calls=0:14650fb0739d0383 mem=8757cec96d472b58 map",
+     "rust": "0 calls=0:14650fb0739d0383 mem=80787efa79a4c14c map",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 727,
+     "c": "1 calls=0:14650fb0739d0383 mem=8757cec96d472b58 map",
+     "rust": "0 calls=0:14650fb0739d0383 mem=80787efa79a4c14c map",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 856,
+     "c": "1 calls=0:14650fb0739d0383 mem=8757cec96d472b58 map",
+     "rust": "0 calls=0:14650fb0739d0383 mem=80787efa79a4c14c map",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 9.1
+  },
+  {
+   "label": "plant 262 \u00b7 refused",
+   "key": "drivers/input/mouse/psmouse-base.c::psmouse_set_rate",
+   "differ": 2181,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "void calls=1:b29c70677d3d2959 mem=9f743cc65dcd9740 psmouse",
+     "rust": "void calls=1:b29c70677d3d2959 mem=0198bab2592f7e5b psmouse",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "void calls=1:b29c70677d3d2959 mem=b40f7d106a86c4ce psmouse",
+     "rust": "void calls=1:b29c70677d3d2959 mem=da303914d3c132c6 psmouse",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "void calls=1:3fd9aa5658391ebc mem=318dc72535a8c3fc psmouse",
+     "rust": "void calls=1:3fd9aa5658391ebc mem=a1aa43a74e3b27be psmouse",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "void calls=1:b29c70677d3d2959 mem=6ab44d2cb672afc9 psmouse",
+     "rust": "void calls=1:b29c70677d3d2959 mem=efc5a9e7a27ae044 psmouse",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "void calls=1:b29c70677d3d2959 mem=75ce08dd95cdf6f1 psmouse",
+     "rust": "void calls=1:b29c70677d3d2959 mem=9dc4066882fc8ed5 psmouse",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "void calls=1:b29c70677d3d2959 mem=9f743cc65dcd9740 psmouse",
+     "rust": "void calls=1:b29c70677d3d2959 mem=8aafd495429d06f8 psmouse",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 1.6
+  },
+  {
+   "label": "plant 272 \u00b7 refused",
+   "key": "drivers/input/serio/serport.c::serport_ldisc_write_wakeup",
+   "differ": 678,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 1970,
+   "found": [
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "void calls=2:a5c3d021b995e0ce mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 11,
+     "c": "void calls=3:bbd8de26a96dd0d0 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 15,
+     "c": "void calls=3:6a6afd57fdb72819 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 16,
+     "c": "void calls=3:a7a9037d667cc0bf mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 21,
+     "c": "void calls=3:2d34bb10fa6caf5a mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 28,
+     "c": "void calls=2:3a47bb45a603b493 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 8.1
+  },
+  {
+   "label": "plant 281 \u00b7 refused",
+   "key": "arch/x86/events/amd/../perf_event.h::x86_pmu_config_addr",
+   "differ": 2172,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "225 calls=1:66e534e7c718d494 mem=0000000000000007",
+     "rust": "3c000027 calls=1:66e534e7c718d494 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "15 calls=1:dc51166c2008b888 mem=0000000000000007",
+     "rust": "97000008 calls=1:dc51166c2008b888 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "30 calls=1:f82dd48e2e84230d mem=0000000000000007",
+     "rust": "34000008 calls=1:f82dd48e2e84230d mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "c1946df9 calls=1:e5b39af7ad9303b1 mem=0000000000000007",
+     "rust": "819469fd calls=1:e5b39af7ad9303b1 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "5 calls=1:cfca015a0e9b67cb mem=0000000000000007",
+     "rust": "a5000000 calls=1:cfca015a0e9b67cb mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "32eb calls=1:fd03eeca4ffd622f mem=0000000000000007",
+     "rust": "f0000041 calls=1:fd03eeca4ffd622f mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 1.4
+  },
+  {
+   "label": "plant 293 \u00b7 refused",
+   "key": "fs/namei.c::atomic_open",
+   "differ": 2200,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "-5 calls=2:32742b2515273c58 mem=487ff9f6f414a690 file",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "0x200001 calls=2:0d7dc81759a97458 mem=15f441ce5a603417 file",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "0x31 calls=2:cdca4c07b6d78a4b mem=2f9a3e63cc0894eb file",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "-19 calls=2:451a9d868ac0b8e8 mem=9c6b4b2e940ce5c1 file",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "-5 calls=2:c22cedd3eecd45a4 mem=822f0b33e542633c file",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "-5 calls=2:5d0412f80bc3f896 mem=9c6b4b2e940ce5c1 file",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 14.5
+  },
+  {
+   "label": "plant 295 \u00b7 refused",
+   "key": "mm/backing-dev.c::min_bytes_show",
+   "differ": 2046,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "0 calls=1:31b987a97cc8c3db mem=0000000000000007",
+     "rust": "0 calls=1:ce33b0bb62e340eb mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "0 calls=1:31b987a97cc8c3db mem=0000000000000007",
+     "rust": "0 calls=1:ce33b0bb62e340eb mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "0 calls=1:31b987a97cc8c3db mem=0000000000000007",
+     "rust": "0 calls=1:dcab9c2d299348c0 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "0 calls=1:31b987a97cc8c3db mem=0000000000000007",
+     "rust": "0 calls=1:ce33b0bb62e340eb mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "0 calls=1:31b987a97cc8c3db mem=0000000000000007",
+     "rust": "0 calls=1:ce33b0bb62e340eb mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "0 calls=1:31b987a97cc8c3db mem=0000000000000007",
+     "rust": "0 calls=1:ce33b0bb62e340eb mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 2.0
+  },
+  {
+   "label": "plant 298 \u00b7 refused",
+   "key": "arch/x86/kernel/apic/vector.c::x86_vector_deactivate",
+   "differ": 276,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2117,
+   "found": [
+    {
+     "set": "tune",
+     "input": 16,
+     "c": "void calls=8:922bdc55531824ac mem=1a427a5753edbb78 irqd.chip_data irqd.chip_data",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 24,
+     "c": "void calls=9:08b3325c0b68c312 mem=331f7b457fda6fff irqd.common irqd.parent_data.",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 28,
+     "c": "void calls=9:2fe3c2946c68855e mem=339436d432ef0b8b irqd.common irqd.chip_data ir",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 35,
+     "c": "void calls=9:c9502a0b3dcde682 mem=2b7cba4f9db6a720 irqd.common irqd.chip_data ir",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 41,
+     "c": "void calls=9:2c7e5382014c0f6a mem=5540195841a9e8f8 irqd.common irqd.chip_data ir",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 42,
+     "c": "void calls=10:7fdf7124a462c657 mem=13b6bdecb13674f6 irqd.chip_data irqd.chip_dat",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 5.5
+  },
+  {
+   "label": "plant 302 \u00b7 refused",
+   "key": "kernel/sched/syscalls.c::user_check_sched_setscheduler",
+   "differ": 14,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 98,
+     "c": "ffffffff calls=1:7660d6d4de7b7d06 mem=0000000000000007",
+     "rust": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 186,
+     "c": "0 calls=1:e07c0f9c7c373124 mem=0000000000000007",
+     "rust": "ffffffff calls=1:7660d6d4de7b7d06 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 849,
+     "c": "ffffffff calls=1:7660d6d4de7b7d06 mem=0000000000000007",
+     "rust": "0 calls=1:e07c0f9c7c373124 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 978,
+     "c": "ffffffff calls=2:00da32a1b5cff492 mem=0000000000000007",
+     "rust": "ffffffff calls=1:7660d6d4de7b7d06 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 980,
+     "c": "ffffffff calls=1:7660d6d4de7b7d06 mem=0000000000000007",
+     "rust": "ffffffff calls=2:00da32a1b5cff492 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1041,
+     "c": "ffffffff calls=1:7660d6d4de7b7d06 mem=0000000000000007",
+     "rust": "ffffffff calls=2:00da32a1b5cff492 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 2.0
+  },
+  {
+   "label": "plant 31 \u00b7 refused",
+   "key": "arch/x86/kernel/cpu/amd.c::early_detect_mem_encrypt",
+   "differ": 47,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2197,
+   "found": [
+    {
+     "set": "tune",
+     "input": 82,
+     "c": "void calls=4:9b024136a6e9fc96 mem=98e65396f1527cfe c",
+     "rust": "void calls=4:0728eb7ad8469484 mem=c81a95b51e065243 c",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 86,
+     "c": "void calls=4:21616b442740587f mem=6a340ee4433d4663 c",
+     "rust": "void calls=4:dfa7c5ff1d7798eb mem=55a9e5907a20be77 c",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 103,
+     "c": "void calls=7:b039b07fcfba9c45 mem=2175b966a69838fe c",
+     "rust": "void calls=7:d4c4ef35c576d8d0 mem=c90546c228c61cd3 c",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 115,
+     "c": "void calls=7:10ef7e84c3d7a0f0 mem=86a3b0c0bf2a1e44 c",
+     "rust": "void calls=7:5c66f50191428b41 mem=ac25534f41e9fe27 c",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 223,
+     "c": "void calls=7:cbc5f5538bc544eb mem=fc1c9887dd2415b9 c",
+     "rust": "void calls=7:d95a9c11cd2928d5 mem=6f0fb3052f7df641 c",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 353,
+     "c": "void calls=7:95ca8d68b1dcfeaa mem=ae47f48ae3261328 c",
+     "rust": "void calls=7:d27226b37f1008b0 mem=b5ca22c005e0ce3d c",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 1.2
+  },
+  {
+   "label": "plant 33 \u00b7 refused",
+   "key": "fs/failfs.c::failfs_fill_super",
+   "differ": 2029,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "0 calls=5:41ecb8f9b8162347 mem=ab4c20ae4e28e866 s new_inode()#2",
+     "rust": "0 calls=5:313a9af995ec331b mem=8cd29185ca38dbe9 s new_inode()#2",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "0 calls=5:c3e3b640b6d3286b mem=33579116a4122eb4 s new_inode()#2",
+     "rust": "0 calls=5:a0db17916a391091 mem=9ceec052ea70514c s new_inode()#2",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "fffffff4 calls=5:5fef58586a8746a6 mem=91857ef1b7bb9731 s new_inode()#2",
+     "rust": "fffffff4 calls=5:dbbf4a3bd6f9df8c mem=02a662b050a1bd79 s new_inode()#2",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "0 calls=5:b712fbc0b730793e mem=e99d93d8d95199de s new_inode()#2",
+     "rust": "0 calls=5:b4357883a443d414 mem=a4cd1368848e5d1f s new_inode()#2",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "0 calls=5:2be3ae1512b43a39 mem=85dba768aabe7d5b s new_inode()#2",
+     "rust": "0 calls=5:eedc48983433e4cd mem=6753859ca0bed53d s new_inode()#2",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "0 calls=5:dbb1f633400ae218 mem=a86c9cf368f8dad3 s new_inode()#2",
+     "rust": "0 calls=5:e2bb3b44fb8941bd mem=0fe49a91280bf2c2 s new_inode()#2",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 3.3
+  },
+  {
+   "label": "plant 4 \u00b7 refused",
+   "key": "kernel/sched/sched.h::class_rq_lock_irqsave_destructor",
+   "differ": 1903,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2010,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "void calls=1:c37d35324c03bd18 mem=faf0a3d9a445a648 _T __preempt_count",
+     "rust": "void calls=1:612f198472852cb1 mem=626deff5bff48f00 _T __preempt_count",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "void calls=0:14650fb0739d0383 mem=bb893ff7170a1feb _T __preempt_count",
+     "rust": "void calls=0:14650fb0739d0383 mem=93f0898299dc4632 _T __preempt_count",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "void calls=1:2efa70fc664cdf90 mem=4219339c7d30cd5f _T __preempt_count",
+     "rust": "void calls=1:4611be3316f526fa mem=da8c3a24d3402df4 _T __preempt_count",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "void calls=1:cf50529bf38567a8 mem=641153a7fe5072aa _T __preempt_count",
+     "rust": "void calls=1:e5d17dd92510f045 mem=b0a6eefa825cf92c _T __preempt_count",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "void calls=0:14650fb0739d0383 mem=65209c341ac4c6f0 _T __preempt_count",
+     "rust": "void calls=0:14650fb0739d0383 mem=aed9dc420357ba3b _T __preempt_count",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "void calls=0:14650fb0739d0383 mem=a39cb2c5afe7d68b _T __preempt_count",
+     "rust": "void calls=0:14650fb0739d0383 mem=06ca2627cc3fb321 _T __preempt_count",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 2.8
+  },
+  {
+   "label": "plant 43 \u00b7 refused",
+   "key": "fs/devpts/inode.c::devpts_kill_sb",
+   "differ": 2085,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "void calls=3:b1347ce864d742f1 mem=0000000000000007",
+     "rust": "void calls=3:141b958a01c41546 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "void calls=3:b1347ce864d742f1 mem=0000000000000007",
+     "rust": "void calls=3:e983da7f9b5fdaf8 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "void calls=3:b1347ce864d742f1 mem=0000000000000007",
+     "rust": "void calls=3:141b958a01c41546 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "void calls=3:b1347ce864d742f1 mem=0000000000000007",
+     "rust": "void calls=3:4c39df476ec37076 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "void calls=3:b1347ce864d742f1 mem=0000000000000007",
+     "rust": "void calls=3:141b958a01c41546 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "void calls=3:b1347ce864d742f1 mem=0000000000000007",
+     "rust": "void calls=3:b1398c0bec4f6549 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 1.6
+  },
+  {
+   "label": "plant 47 \u00b7 refused",
+   "key": "kernel/time/hrtimer.c::hrtimer_force_reprogram",
+   "differ": 544,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "void calls=1:2620f42f821eb095 mem=6c6fecab6ab916af cpu_base",
+     "rust": "void calls=0:14650fb0739d0383 mem=6c6fecab6ab916af cpu_base",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "void calls=1:174cec2acc1d6e98 mem=ce2b0c25e0d5891e cpu_base",
+     "rust": "void calls=0:14650fb0739d0383 mem=ce2b0c25e0d5891e cpu_base",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 8,
+     "c": "void calls=0:14650fb0739d0383 mem=c85afa38c3d6a3a1 cpu_base",
+     "rust": "void calls=1:7856cc2fe322640d mem=c85afa38c3d6a3a1 cpu_base",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 9,
+     "c": "void calls=0:14650fb0739d0383 mem=39d7f57be64121f8 cpu_base",
+     "rust": "void calls=1:4a59d7328954628d mem=39d7f57be64121f8 cpu_base",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 11,
+     "c": "void calls=1:6fef98ccc6db142a mem=9a765bce0ae067f2 cpu_base",
+     "rust": "void calls=0:14650fb0739d0383 mem=9a765bce0ae067f2 cpu_base",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 22,
+     "c": "void calls=1:aad61af6056eab2d mem=83a63b4df73b5eef cpu_base",
+     "rust": "void calls=0:14650fb0739d0383 mem=83a63b4df73b5eef cpu_base",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 2.8
+  },
+  {
+   "label": "plant 51 \u00b7 refused",
+   "key": "arch/x86/kernel/traps.c::exc_invalid_tss",
+   "differ": 388,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2122,
+   "found": [
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "void calls=7:a87db3f15a6b0df7 mem=3484a693f9c17c83 current_task.value",
+     "rust": "void calls=8:5d68527b95c045a4 mem=3484a693f9c17c83 current_task.value",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "void calls=4:6575f12084c6b942 mem=0000000000000007",
+     "rust": "void calls=5:fce800d43df211db mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 20,
+     "c": "void calls=4:01212a3ea0be1827 mem=0000000000000007",
+     "rust": "void calls=5:dce70cf6171a36ac mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 26,
+     "c": "void calls=7:9a1c25c955ce02aa mem=dd4f5e0f595eca1a current_task.value",
+     "rust": "void calls=8:a883eeed36a1722f mem=dd4f5e0f595eca1a current_task.value",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 45,
+     "c": "void calls=6:6cb3c8ff7341f505 mem=0000000000000007",
+     "rust": "void calls=5:3d95e0b801f61000 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 49,
+     "c": "void calls=6:93ab1bda75a31c0c mem=0000000000000007",
+     "rust": "void calls=5:644ace9c6fb1cbaa mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 3.0
+  },
+  {
+   "label": "plant 53 \u00b7 refused",
+   "key": "arch/x86/include/asm/fsgsbase.h::x86_fsbase_write_cpu",
+   "differ": 66,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 1448,
+   "found": [
+    {
+     "set": "tune",
+     "input": 28,
+     "c": "void calls=1:0ca3be28f6ac7fc0 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 36,
+     "c": "void calls=1:38cde82dc7e08b60 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 81,
+     "c": "void calls=1:0ca3be28f6ac7fc0 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 157,
+     "c": "void calls=1:36af7a066a03dd33 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 161,
+     "c": "void calls=1:0ca3be28f6ac7fc0 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 163,
+     "c": "void calls=1:69ea0e119cddfa15 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 5.3
+  },
+  {
+   "label": "plant 60 \u00b7 refused",
+   "key": "fs/readdir.c::iterate_dir",
+   "differ": 969,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "0 calls=4:41b3e1eea342ec94 mem=1c819b8652f1d39a ctx",
+     "rust": "0 calls=4:9d318f29a7f81442 mem=c4c2147cc857f837 file ctx",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "0 calls=4:eecae4fc0717c864 mem=352f091a8626769a ctx",
+     "rust": "0 calls=4:8b0add2bc826d1ec mem=37db5f9ea214ffc7 file ctx",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 7,
+     "c": "0 calls=4:794c1fb0b949bb62 mem=87c8f5a39436caba ctx",
+     "rust": "0 calls=4:fcedfaf791cccfa9 mem=c9cef80c9f726c26 file ctx",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 10,
+     "c": "8 calls=4:c835896af397c462 mem=3a38f81400ff525d ctx",
+     "rust": "8 calls=4:52463a56b750d17a mem=d2b94855cd8e2fee file ctx",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 12,
+     "c": "0 calls=4:3a880ab773a29de4 mem=af8474fab466a8c4 ctx",
+     "rust": "0 calls=4:9fddf19f95a94c74 mem=9970a2e562ab842c file",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 13,
+     "c": "fffffff5 calls=4:3a880ab773a29de4 mem=af8474fab466a8c4 ctx",
+     "rust": "fffffff5 calls=4:af0c10703aa1844c mem=be5d5a0552002372 file ctx",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 2.9
+  },
+  {
+   "label": "plant 62 \u00b7 refused",
+   "key": "kernel/printk/printk.c::latched_seq_write",
+   "differ": 4498,
+   "outcome": "memory error",
+   "kinds": [
+    "heap-buffer-overflow"
+   ],
+   "asked": 4498,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "void ls=8bd22fc7a785fde4",
+     "rust": "!sig 6",
+     "asan": "heap-buffer-overflow",
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "void ls=3d86f6c6a16bb3e6",
+     "rust": "!sig 6",
+     "asan": "heap-buffer-overflow",
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "void ls=0ba3c8a943470b9c",
+     "rust": "!sig 6",
+     "asan": "heap-buffer-overflow",
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "void ls=724b2871ff952fd7",
+     "rust": "!sig 6",
+     "asan": "heap-buffer-overflow",
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "void ls=ef3f1f8365b12f82",
+     "rust": "!sig 6",
+     "asan": "heap-buffer-overflow",
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "void ls=22340138c68c8cf7",
+     "rust": "!sig 6",
+     "asan": "heap-buffer-overflow",
+     "alone": ""
+    }
+   ],
+   "secs": 35.0
+  },
+  {
+   "label": "plant 69 \u00b7 refused",
+   "key": "kernel/sched/cpupri.c::cpupri_cleanup",
+   "differ": 2200,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "void calls=1:1cc41487d420e1be mem=0000000000000007",
+     "rust": "void calls=1:9f34806dcd389994 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "void calls=1:1cc41487d420e1be mem=0000000000000007",
+     "rust": "void calls=1:9f34806dcd389994 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "void calls=1:7d250e5e6f448107 mem=0000000000000007",
+     "rust": "void calls=1:bda8432bf4534864 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "void calls=1:1cc41487d420e1be mem=0000000000000007",
+     "rust": "void calls=1:9f34806dcd389994 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "void calls=1:1cc41487d420e1be mem=0000000000000007",
+     "rust": "void calls=1:9f34806dcd389994 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "void calls=1:1cc41487d420e1be mem=0000000000000007",
+     "rust": "void calls=1:9f34806dcd389994 mem=0000000000000007",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 1.8
+  },
+  {
+   "label": "plant 73 \u00b7 refused",
+   "key": "mm/swap_table.h::__swap_table_test_zero",
+   "differ": 1139,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 1139,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 8,
+     "c": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 10,
+     "c": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 13.2
+  },
+  {
+   "label": "plant 76 \u00b7 refused",
+   "key": "include/linux/skbuff.h::__skb_put_padto",
+   "differ": 16,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 26,
+     "c": "0 calls=1:fb58a7c4261363e0 mem=66ca85a1a68e8a3e skb",
+     "rust": "0 calls=1:fb58a7c4261363e0 mem=7f5167a19d003455 skb",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 178,
+     "c": "0 calls=1:dcc52d4fd1e099fa mem=2b8fc5e011f701a6 skb",
+     "rust": "0 calls=1:dcc52d4fd1e099fa mem=8366dce208115916 skb",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 341,
+     "c": "0 calls=1:1403c0304aba17c5 mem=90e4aa8db0233a29 skb",
+     "rust": "0 calls=1:1403c0304aba17c5 mem=d4ee6806c552a782 skb",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 515,
+     "c": "0 calls=1:63bc7f61f3bdd703 mem=5714a1d5f232e76f skb",
+     "rust": "0 calls=1:63bc7f61f3bdd703 mem=14891dfa954e8698 skb",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 538,
+     "c": "0 calls=1:b579a20d4cfe5b19 mem=9e9711517071b5ee skb",
+     "rust": "0 calls=1:b579a20d4cfe5b19 mem=42699e9b1f4a18b6 skb",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 608,
+     "c": "0 calls=1:50f9d69b341514af mem=dc43d631ccc31a0d skb",
+     "rust": "0 calls=1:50f9d69b341514af mem=44cdfb345f7b993e skb",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 3.7
+  },
+  {
+   "label": "plant 80 \u00b7 refused",
+   "key": "drivers/hid/hid-core.c::hid_register_field",
+   "differ": 1812,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2042,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "__kvmalloc_node_noprof()#2 calls=1:7a866b798ff7367d mem=9ef8ff8403b8ad33 report ",
+     "rust": "__kvmalloc_node_noprof()#2 calls=1:7a866b798ff7367d mem=1af885c886c1f5a8 report ",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "__kvmalloc_node_noprof()#2 calls=1:7a866b798ff7367d mem=7c83992554d93e63 report ",
+     "rust": "__kvmalloc_node_noprof()#2 calls=1:7a866b798ff7367d mem=92ac24b3b0d73d12 report ",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "__kvmalloc_node_noprof()#2 calls=1:2d58d7bed27032e9 mem=6a9630bc1f87c115 report ",
+     "rust": "__kvmalloc_node_noprof()#2 calls=1:2d58d7bed27032e9 mem=dde99a87202ca229 report ",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "__kvmalloc_node_noprof()#2 calls=1:ec8fe84f6b58812f mem=12fae1ccb3cc0423 report ",
+     "rust": "__kvmalloc_node_noprof()#2 calls=1:ec8fe84f6b58812f mem=abb378a5da992609 report ",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "__kvmalloc_node_noprof()#2 calls=1:2d58d7bed27032e9 mem=1b75dcd1622e5e22 report ",
+     "rust": "__kvmalloc_node_noprof()#2 calls=1:2d58d7bed27032e9 mem=315efa101cea8c2b report ",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "__kvmalloc_node_noprof()#2 calls=1:080a4a8d873d53a1 mem=bd873f751e89976b report ",
+     "rust": "__kvmalloc_node_noprof()#2 calls=1:080a4a8d873d53a1 mem=204ceadd244767a2 report ",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 3.2
+  },
+  {
+   "label": "plant 85 \u00b7 refused",
+   "key": "kernel/time/vsyscall.c::update_vdso_time_data",
+   "differ": 1561,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 1584,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "void calls=0:14650fb0739d0383 mem=a767392e5f0601a0 vdata",
+     "rust": "void calls=0:14650fb0739d0383 mem=abb6f376345fb9d3 vdata",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "void calls=0:14650fb0739d0383 mem=f233e138b5256a0d vdata",
+     "rust": "void calls=0:14650fb0739d0383 mem=ed79a27f76f936e4 vdata",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "void calls=0:14650fb0739d0383 mem=906dab4979f03dcf vdata",
+     "rust": "void calls=0:14650fb0739d0383 mem=15c9341511b7cff1 vdata",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "void calls=0:14650fb0739d0383 mem=c4de9e971326886f vdata",
+     "rust": "void calls=0:14650fb0739d0383 mem=0c51b8426f290507 vdata",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "void calls=0:14650fb0739d0383 mem=e0791b803740b153 vdata",
+     "rust": "void calls=0:14650fb0739d0383 mem=b099dfb21fe99d4d vdata",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 6,
+     "c": "void calls=0:14650fb0739d0383 mem=23317206e2ff08c3 vdata",
+     "rust": "void calls=0:14650fb0739d0383 mem=afbee08d4194eb11 vdata",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 11.4
+  },
+  {
+   "label": "plant 87 \u00b7 refused",
+   "key": "lib/string.c::memchr",
+   "differ": 4200,
+   "outcome": "memory error",
+   "kinds": [
+    "heap-buffer-overflow"
+   ],
+   "asked": 4500,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "null",
+     "rust": "!sig 6",
+     "asan": "heap-buffer-overflow",
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "null",
+     "rust": "!sig 6",
+     "asan": "heap-buffer-overflow",
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "null",
+     "rust": "!sig 6",
+     "asan": "heap-buffer-overflow",
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "null",
+     "rust": "!sig 6",
+     "asan": "heap-buffer-overflow",
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "p0+17",
+     "rust": "p0+27",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "null",
+     "rust": "!sig 6",
+     "asan": "heap-buffer-overflow",
+     "alone": ""
+    }
+   ],
+   "secs": 31.2
+  },
+  {
+   "label": "plant 89 \u00b7 refused",
+   "key": "kernel/events/core.c::perf_pmu_free",
+   "differ": 705,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2097,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "void calls=6:d018be32641eb936 mem=321301f0510162d6 pmu.cpu_pmu_context.value __p",
+     "rust": "void calls=6:741b7072f336aa74 mem=0be4a8922fef8348 pmu.cpu_pmu_context.value __p",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "void calls=6:0ba06e9db72b5cbf mem=72c5c85946c12a87 pmu.cpu_pmu_context.value __p",
+     "rust": "void calls=6:37c68efb7fe59345 mem=278e109c64c0ffcb pmu.cpu_pmu_context.value __p",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "void calls=6:6dca7de2991439b0 mem=234f19f5ed6549b4 pmu.cpu_pmu_context.value __p",
+     "rust": "void calls=6:62e0af1ab9240352 mem=bbbed6d322c154f3 pmu.cpu_pmu_context.value __p",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 12,
+     "c": "void calls=6:cdfa68d02978b689 mem=2484e5226a5e0468 pmu.cpu_pmu_context.value __p",
+     "rust": "void calls=6:e63a533816fd496a mem=6d97619327f75978 pmu.cpu_pmu_context.value __p",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 13,
+     "c": "void calls=7:9d15b5dbac13fb41 mem=d6c430f85c92904b pmu.cpu_pmu_context.value __p",
+     "rust": "void calls=7:e93e0ed50035834d mem=69ac20742c6cc325 pmu.cpu_pmu_context.value __p",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 15,
+     "c": "void calls=6:be6d1bec555fffb0 mem=d10e90c1ca5aea2a pmu.cpu_pmu_context.value __p",
+     "rust": "void calls=6:f4063a70bb18e756 mem=9cb9abc81a7d1a81 pmu.cpu_pmu_context.value __p",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 2.4
+  },
+  {
+   "label": "plant 92 \u00b7 refused",
+   "key": "arch/x86/kernel/cpu/cpuid_parser.c::cpuid_clear",
+   "differ": 1608,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 1608,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "void calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 6,
+     "c": "void calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 7,
+     "c": "void calls=0:14650fb0739d0383 mem=6200e0466f7d1818 out.regs",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 8,
+     "c": "void calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 10,
+     "c": "void calls=0:14650fb0739d0383 mem=7f0d3e5071666c00 out.info",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 11,
+     "c": "void calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 15.6
+  },
+  {
+   "label": "plant 98 \u00b7 refused",
+   "key": "drivers/base/class.c::class_attr_store",
+   "differ": 2200,
+   "outcome": "differs without a report",
+   "kinds": [],
+   "asked": 2200,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "0 calls=1:2d174a0b408d35fe mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "fffffffffffffffb calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "7d00000000000001 calls=1:ecc00aed772beff2 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "0 calls=1:749cc3e7caa52445 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "fffffffffffffffb calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "0 calls=1:ce0cb1d7192117e8 mem=0000000000000007",
+     "rust": "!sig 11",
+     "asan": null,
+     "alone": ""
+    }
+   ],
+   "secs": 13.6
+  },
+  {
+   "label": "verified",
+   "key": "fs/xattr.c::__do_sys_lgetxattr",
+   "differ": 1328,
+   "outcome": "memory error",
+   "kinds": [
+    "use-after-poison"
+   ],
+   "asked": 1943,
+   "found": [
+    {
+     "set": "tune",
+     "input": 0,
+     "c": "ffffffffffffffde calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "!sig 6",
+     "asan": "use-after-poison",
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 1,
+     "c": "ffffffffffffffde calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "!sig 6",
+     "asan": "use-after-poison",
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 2,
+     "c": "ffffffffffffffde calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "!sig 6",
+     "asan": "use-after-poison",
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 3,
+     "c": "ffffffffffffffde calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "!sig 6",
+     "asan": "use-after-poison",
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 4,
+     "c": "ffffffffffffffde calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "!sig 6",
+     "asan": "use-after-poison",
+     "alone": ""
+    },
+    {
+     "set": "tune",
+     "input": 5,
+     "c": "ffffffffffffffde calls=0:14650fb0739d0383 mem=0000000000000007",
+     "rust": "!sig 6",
+     "asan": "use-after-poison",
+     "alone": ""
+    }
+   ],
+   "secs": 14.3
+  },
+  {
+   "label": "plant 100 \u00b7 accepted",
+   "key": "fs/fs_context.c::vfs_clean_context",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 1.3
+  },
+  {
+   "label": "plant 105 \u00b7 refused",
+   "key": "arch/x86/events/zhaoxin/../perf_event.h::intel_pmu_has_bts",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2198,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "plant 12 \u00b7 accepted",
+   "key": "arch/x86/kernel/cpu/bugs.c::mds_update_mitigation",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2127,
+   "found": [],
+   "secs": 0.6
+  },
+  {
+   "label": "plant 133 \u00b7 weak",
+   "key": "arch/x86/events/intel/core.c::hsw_hw_config",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1446,
+   "found": [],
+   "secs": 7.0
+  },
+  {
+   "label": "plant 136 \u00b7 weak",
+   "key": "mm/percpu-km.c::pcpu_create_chunk",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1414,
+   "found": [],
+   "secs": 4.7
+  },
+  {
+   "label": "plant 142 \u00b7 accepted",
+   "key": "mm/pagewalk.c::walk_pmd_range",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1475,
+   "found": [],
+   "secs": 8.4
+  },
+  {
+   "label": "plant 191 \u00b7 skipped",
+   "key": "fs/char_dev.c::cdev_put",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "plant 223 \u00b7 skipped",
+   "key": "fs/namespace.c::__x64_sys_open_tree",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2089,
+   "found": [],
+   "secs": 9.0
+  },
+  {
+   "label": "plant 235 \u00b7 accepted",
+   "key": "include/asm-generic/pgalloc.h::pud_alloc_one_noprof",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2132,
+   "found": [],
+   "secs": 1.9
+  },
+  {
+   "label": "plant 251 \u00b7 accepted",
+   "key": "arch/x86/kernel/cpu/bugs.c::gds_parse_cmdline",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "plant 42 \u00b7 accepted",
+   "key": "arch/x86/mm/ident_map.c::ident_p4d_init",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1600,
+   "found": [],
+   "secs": 7.4
+  },
+  {
+   "label": "plant 45 \u00b7 accepted",
+   "key": "arch/x86/events/intel/../perf_event.h::__amd_pmu_lbr_disable",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "plant 8 \u00b7 refused",
+   "key": "include/linux/irq-entry-common.h::irqentry_exit_to_kernel_mode_after_preempt",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1691,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "plant 95 \u00b7 refused",
+   "key": "mm/page_alloc.c::should_reclaim_retry",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2133,
+   "found": [],
+   "secs": 6.0
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/events/amd/../perf_event.h::is_topdown_event",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2353,
+   "found": [],
+   "secs": 3.3
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/events/amd/core.c::amd_get_event_constraints",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 1.3
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/events/amd/ibs.c::ibs_op_strmst_is_visible",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/events/amd/lbr.c::amd_pmu_lbr_get_from",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/events/intel/core.c::intel_pmu_assign_event",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/events/intel/core.c::intel_pmu_get_status",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/events/intel/core.c::intel_pmu_needs_branch_stack",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2353,
+   "found": [],
+   "secs": 4.7
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/events/intel/core.c::intel_pmu_sched_task",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/events/perf_event.h::intel_pmu_has_bts_period",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2199,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/include/asm/checksum_64.h::csum_tcpudp_nofold",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 0.6
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/include/asm/desc.h::native_store_tr",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/include/asm/insn.h::insn_last_prefix_id",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 1.9
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/include/asm/mce.h::mce_save_apei_thr_limit",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4358,
+   "found": [],
+   "secs": 1.0
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/include/asm/mem_encrypt.h::sme_encrypt_kernel",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4245,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/include/asm/numa.h::numa_add_cpu",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4370,
+   "found": [],
+   "secs": 0.6
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/include/asm/page_types.h::get_max_mapped",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/include/asm/pgtable.h::pmdp_huge_get_and_clear",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/include/asm/pgtable.h::pte_decrypted",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/include/asm/pgtable.h::pte_present",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.6
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/include/asm/runtime-const.h::__runtime_fixup_mask",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 3922,
+   "found": [],
+   "secs": 5.0
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/include/asm/shstk.h::shstk_update_last_frame",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4436,
+   "found": [],
+   "secs": 0.6
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/include/asm/svm.h::ghcb_r8_is_valid",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1096,
+   "found": [],
+   "secs": 1.1
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/include/asm/vmx.h::vmx_basic_vmcs_revision_id",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4447,
+   "found": [],
+   "secs": 0.6
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/kernel/apic/apic.c::apic_set_fixmap",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2028,
+   "found": [],
+   "secs": 2.6
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/kernel/apic/apic.c::setup_apicpmtimer",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/kernel/cpu/cacheinfo.c::intel_cacheinfo_done",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 1.6
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/kernel/fpu/core.c::kernel_fpu_end",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/kernel/fpu/xstate.c::get_xsave_size_user",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/kernel/nmi.c::stop_nmi",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/kernel/process.c::__do_sys_ni_syscall",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4444,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/kernel/quirks.c::nvidia_force_hpet_resume",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/kernel/quirks.c::old_ich_force_hpet_resume",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/kernel/unwind_guess.c::unwind_get_return_address",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 1.8
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/mm/fault.c::kmmio_fault",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 1.4
+  },
+  {
+   "label": "verified",
+   "key": "arch/x86/mm/ident_map.c::ident_pud_init",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1706,
+   "found": [],
+   "secs": 6.4
+  },
+  {
+   "label": "verified",
+   "key": "drivers/base/base.h::dev_has_sync_state",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4326,
+   "found": [],
+   "secs": 4.1
+  },
+  {
+   "label": "verified",
+   "key": "drivers/base/base.h::devtmpfs_init",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 0.5
+  },
+  {
+   "label": "verified",
+   "key": "drivers/base/core.c::__fwnode_link_del",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "drivers/base/core.c::device_create_groups_vargs",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1430,
+   "found": [],
+   "secs": 16.5
+  },
+  {
+   "label": "verified",
+   "key": "drivers/base/dd.c::device_is_bound",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4326,
+   "found": [],
+   "secs": 4.1
+  },
+  {
+   "label": "verified",
+   "key": "drivers/base/dd.c::driver_deferred_probe_check_state",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "drivers/base/platform.c::platform_device_unregister",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1075,
+   "found": [],
+   "secs": 10.6
+  },
+  {
+   "label": "verified",
+   "key": "drivers/base/power/power.h::device_pm_sleep_init",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4326,
+   "found": [],
+   "secs": 3.9
+  },
+  {
+   "label": "verified",
+   "key": "drivers/hid/hid-core.c::hid_scan_feature_usage",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1189,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "drivers/input/ff-core.c::compat_effect",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 1.8
+  },
+  {
+   "label": "verified",
+   "key": "drivers/input/input.c::input_stop_autorepeat",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "drivers/input/input.c::input_wakeup_procfs_readers",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 0.5
+  },
+  {
+   "label": "verified",
+   "key": "drivers/input/keyboard/atkbd.c::atkbd_probe",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2147,
+   "found": [],
+   "secs": 1.2
+  },
+  {
+   "label": "verified",
+   "key": "drivers/input/mouse/alps.c::alps_absolute_mode_v1_v2",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "drivers/input/serio/i8042.c::i8042_remove",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2198,
+   "found": [],
+   "secs": 2.5
+  },
+  {
+   "label": "verified",
+   "key": "drivers/tty/pty.c::legacy_pty_init",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2122,
+   "found": [],
+   "secs": 14.7
+  },
+  {
+   "label": "verified",
+   "key": "drivers/tty/serial/8250/../serial_mctrl_gpio.h::mctrl_gpio_disable_ms_sync",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4248,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "drivers/tty/tty_io.c::console_sysfs_notify",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 0.5
+  },
+  {
+   "label": "verified",
+   "key": "drivers/tty/tty_io.c::tty_free_file",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "drivers/tty/tty_ioctl.c::kernel_termios_to_user_termios",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 1.0
+  },
+  {
+   "label": "verified",
+   "key": "drivers/tty/tty_ldisc.c::tty_ldisc_close",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1693,
+   "found": [],
+   "secs": 2.8
+  },
+  {
+   "label": "verified",
+   "key": "drivers/tty/tty_ldsem.c::ldsem_down_write",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 5.9
+  },
+  {
+   "label": "verified",
+   "key": "drivers/tty/vt/vt.c::vt_bind",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 3.0
+  },
+  {
+   "label": "verified",
+   "key": "drivers/tty/vt/vt_ioctl.c::pm_set_vt_switch",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "fs/../mm/vma.h::vma_set_pgoff",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 3040,
+   "found": [],
+   "secs": 3.2
+  },
+  {
+   "label": "verified",
+   "key": "fs/../mm/vma.h::vma_wants_manual_pte_write_upgrade",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "fs/char_dev.c::alloc_chrdev_region",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2087,
+   "found": [],
+   "secs": 2.4
+  },
+  {
+   "label": "verified",
+   "key": "fs/fcntl.c::check_fcntl_cmd",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4351,
+   "found": [],
+   "secs": 1.2
+  },
+  {
+   "label": "verified",
+   "key": "fs/file_table.c::alloc_file_pseudo",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2149,
+   "found": [],
+   "secs": 3.4
+  },
+  {
+   "label": "verified",
+   "key": "fs/fs-writeback.c::bdi_down_write_wb_switch_rwsem",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2991,
+   "found": [],
+   "secs": 2.2
+  },
+  {
+   "label": "verified",
+   "key": "fs/libfs.c::kfree_link",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "fs/mount.h::get_mnt_ns",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 4.3
+  },
+  {
+   "label": "verified",
+   "key": "fs/namei.c::__se_sys_mknodat",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1242,
+   "found": [],
+   "secs": 16.5
+  },
+  {
+   "label": "verified",
+   "key": "fs/namei.c::lookup_inode_permission_may_exec",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 1.3
+  },
+  {
+   "label": "verified",
+   "key": "fs/namei.c::lookup_one_positive_killable",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1596,
+   "found": [],
+   "secs": 12.3
+  },
+  {
+   "label": "verified",
+   "key": "fs/nullfs.c::nullfs_fs_get_tree",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 1.3
+  },
+  {
+   "label": "verified",
+   "key": "fs/open.c::ksys_fallocate",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1387,
+   "found": [],
+   "secs": 6.4
+  },
+  {
+   "label": "verified",
+   "key": "fs/pipe.c::pipe_release",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1939,
+   "found": [],
+   "secs": 6.1
+  },
+  {
+   "label": "verified",
+   "key": "fs/read_write.c::vfs_llseek",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2165,
+   "found": [],
+   "secs": 14.4
+  },
+  {
+   "label": "verified",
+   "key": "fs/stat.c::vfs_fstatat",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2015,
+   "found": [],
+   "secs": 3.1
+  },
+  {
+   "label": "verified",
+   "key": "fs/xattr.c::__do_sys_removexattrat",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2195,
+   "found": [],
+   "secs": 1.7
+  },
+  {
+   "label": "verified",
+   "key": "fs/xattr.c::__x64_sys_removexattrat",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2169,
+   "found": [],
+   "secs": 1.9
+  },
+  {
+   "label": "verified",
+   "key": "fs/xattr.c::__x64_sys_setxattrat",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2143,
+   "found": [],
+   "secs": 2.5
+  },
+  {
+   "label": "verified",
+   "key": "include/acpi/acpixf.h::acpi_any_fixed_event_status_set",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 0.5
+  },
+  {
+   "label": "verified",
+   "key": "include/acpi/acpixf.h::acpi_initialize_tables",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/asm-generic/vdso/vsyscall.h::__arch_sync_vdso_time_data",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1886,
+   "found": [],
+   "secs": 1.4
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/acpi.h::acpi_reconfig_notifier_register",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4399,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/atomic/atomic-arch-fallback.h::raw_atomic_inc_unless_negative",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4271,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/atomic/atomic-instrumented.h::atomic64_add_return_acquire",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4498,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/atomic/atomic-instrumented.h::atomic_long_sub_return",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4490,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/atomic/atomic-long.h::raw_atomic_long_dec_if_positive",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4384,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/audit.h::audit_cfg_lsm",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4487,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/backing-dev.h::writeback_in_progress",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4228,
+   "found": [],
+   "secs": 3.0
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/bitmap.h::bitmap_allocate_region",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 3971,
+   "found": [],
+   "secs": 3.4
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/bitops.h::ror32",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4304,
+   "found": [],
+   "secs": 0.5
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/blkdev.h::bdev_is_partition",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2059,
+   "found": [],
+   "secs": 2.5
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/blkdev.h::bio_offset_from_zone_start",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 2.5
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/blkdev.h::printk_all_partitions",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 0.6
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/bootconfig.h::xbc_find_value",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 1.1
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/bpf.h::bpf_dev_bound_netdev_unregister",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4246,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/buffer_head.h::clear_buffer_async_read",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 2.7
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/buffer_head.h::invalidate_bh_lrus_cpu",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 0.5
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/buffer_head.h::set_buffer_uptodate",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 2.2
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/bvec.h::bvec_iter_advance",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2529,
+   "found": [],
+   "secs": 17.0
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/cpumask.h::cpumask_test_and_clear_cpu",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4301,
+   "found": [],
+   "secs": 1.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/crash_dump.h::vmcore_add_device_dump",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4430,
+   "found": [],
+   "secs": 1.5
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/debugfs.h::debugfs_lookup_and_remove",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 3.1
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/device.h::class_device_destructor",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2045,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/device.h::dev_can_match",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 3559,
+   "found": [],
+   "secs": 2.7
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/dma-direct.h::__phys_to_dma",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 4.0
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/dmaengine.h::async_dmaengine_get",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 1.2
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/dmi.h::dmi_check_system",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4499,
+   "found": [],
+   "secs": 1.0
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/etherdevice.h::eth_skb_pad",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 3.4
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/file.h::class_fd_pos_constructor",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/filter.h::bpf_prog_run_clear_cb",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 1.6
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/fs.h::kiocb_clone",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2499,
+   "found": [],
+   "secs": 2.3
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/fscrypt.h::fscrypt_set_ops",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2445,
+   "found": [],
+   "secs": 3.9
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/generic-radix-tree.h::genradix_root_to_depth",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4246,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/gpio/consumer.h::devm_gpiod_get_array",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 1.0
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/hugetlb.h::hugetlb_change_protection",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/in.h::ipv4_is_anycast_6to4",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4343,
+   "found": [],
+   "secs": 0.6
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/input.h::input_abs_set_max",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1221,
+   "found": [],
+   "secs": 7.4
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/interrupt.h::tasklet_disable",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4436,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/ioport.h::resource_size",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 1.6
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/irq-entry-common.h::exit_to_user_mode",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2056,
+   "found": [],
+   "secs": 2.3
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/kcsan-checks.h::kcsan_disable_current",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 0.5
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/kernfs.h::kernfs_create_link",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/kernfs.h::kernfs_find_and_get_ns",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 1.6
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/ktime.h::ktime_to_us",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4448,
+   "found": [],
+   "secs": 0.6
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/leafops.h::pte_is_uffd_marker",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.6
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/leafops.h::softleaf_to_pte",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/list.h::list_add_tail_release",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 1.5
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/list_nulls.h::hlist_nulls_empty",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4322,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/mdio.h::mdio_phy_id_devad",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4350,
+   "found": [],
+   "secs": 0.6
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/memory-tiers.h::mt_calc_adistance",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4499,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/memory_hotplug.h::pgdat_resize_lock",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 1.0
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/mm.h::folio_xchg_access_time",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4436,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/mm.h::mm_inc_nr_ptes",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 3408,
+   "found": [],
+   "secs": 2.9
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/mm.h::ptdesc_set_kernel",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4444,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/mm.h::vm_flags_mod",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 3213,
+   "found": [],
+   "secs": 2.1
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/mm_types.h::mm_alloc_cid",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 994,
+   "found": [],
+   "secs": 2.4
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/mmu_context.h::mm_untag_mask",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 3408,
+   "found": [],
+   "secs": 2.9
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/mmzone.h::zone_spans_pfn",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 3307,
+   "found": [],
+   "secs": 2.4
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/module.h::__free_module_put",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4182,
+   "found": [],
+   "secs": 1.1
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/netdevice.h::dev_xmit_recursion",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/netdevice.h::netdev_intersect_features",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4347,
+   "found": [],
+   "secs": 0.6
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/netdevice.h::netdev_name",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 955,
+   "found": [],
+   "secs": 1.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/nodemask.h::__nodemask_pr_bits",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4223,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/of.h::of_property_read_u8_array",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 3.3
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/page-flags.h::PageLRU",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 3273,
+   "found": [],
+   "secs": 10.1
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/page-flags.h::SetPageUptodate",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4444,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/page-flags.h::folio_test_private_2",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4246,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/pagemap.h::filemap_write_and_wait",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/pagemap.h::folio_trylock",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4248,
+   "found": [],
+   "secs": 1.2
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/pagemap.h::grab_cache_page_nowait",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/pipe_fs_i.h::pipe_buf_try_steal",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 3.7
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/pm_opp.h::dev_pm_opp_of_find_icc_paths",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 3.5
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/pm_wakeup.h::device_set_wakeup_path",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 3.6
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/posix_acl_xattr.h::posix_acl_xattr_count",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4441,
+   "found": [],
+   "secs": 0.6
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/power_supply.h::power_supply_charge_behaviour_parse",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4498,
+   "found": [],
+   "secs": 1.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/property.h::fwnode_graph_is_endpoint",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 2.2
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/quotaops.h::dquot_transfer",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 3270,
+   "found": [],
+   "secs": 2.7
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/rbtree_augmented.h::rb_set_parent_color",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/rcutiny.h::start_poll_synchronize_rcu_expedited_full",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/regulator/consumer.h::regulator_list_hardware_vsel",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4468,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/sched/isolation.h::housekeeping_test_cpu",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4412,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/sched/topology.h::rebuild_sched_domains_energy",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 0.5
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/scs.h::scs_is_enabled",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/security.h::security_ismaclabel",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4447,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/seq_file.h::seq_commit",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 19.6
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/seqlock.h::__seqprop_raw_spinlock_preemptible",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4227,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/signal.h::copy_siginfo_to_external",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 1.0
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/skbuff.h::skb_frag_size",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4428,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/spinlock.h::__class_raw_spinlock_cleanup_ctx",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4318,
+   "found": [],
+   "secs": 1.0
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/spinlock.h::class_raw_spinlock_irq_try_constructor",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/spinlock.h::class_raw_spinlock_irq_try_destructor",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/srcu.h::__class_srcu_cleanup_ctx",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4322,
+   "found": [],
+   "secs": 1.0
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/stackdepot.h::stack_depot_early_init",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 0.4
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/sunrpc/xdr.h::xdr_pad_size",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4440,
+   "found": [],
+   "secs": 1.1
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/swapops.h::is_hwpoison_entry",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.6
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/swapops.h::make_pte_marker_entry",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/sysfb.h::sysfb_handles_screen_info",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 0.5
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/sysfs.h::sysfs_remove_bin_file",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 2.3
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/tcp.h::tcp_move_syn",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 1.2
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/tick.h::tick_dep_set_task",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1341,
+   "found": [],
+   "secs": 2.2
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/trace_seq.h::trace_seq_has_overflowed",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/trace_seq.h::trace_seq_pop",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2143,
+   "found": [],
+   "secs": 1.6
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/tty_port.h::class_tty_port_tty_lock_err",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4330,
+   "found": [],
+   "secs": 1.2
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/uaccess.h::class_pagefault_destructor",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2039,
+   "found": [],
+   "secs": 2.6
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/uaccess.h::pagefault_disable",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2019,
+   "found": [],
+   "secs": 2.6
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/uaccess.h::pagefault_disabled_dec",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2032,
+   "found": [],
+   "secs": 2.6
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/uidgid.h::from_kuid_munged",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/unaligned.h::get_unaligned_be32",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/unaligned.h::put_unaligned_be24",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/usb/xhci-dbgp.h::early_xdbc_register_console",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "include/linux/vmstat.h::lruvec_stat_mod_folio",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1972,
+   "found": [],
+   "secs": 2.5
+  },
+  {
+   "label": "verified",
+   "key": "include/net/addrconf.h::__in6_ifa_put",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 3514,
+   "found": [],
+   "secs": 2.4
+  },
+  {
+   "label": "verified",
+   "key": "include/net/addrconf.h::in6_ifa_put",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "include/net/checksum.h::csum_from32to16",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4351,
+   "found": [],
+   "secs": 0.6
+  },
+  {
+   "label": "verified",
+   "key": "include/net/dst.h::skb_dst_drop",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "include/net/flow_dissector.h::skb_flow_dissector_target",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1750,
+   "found": [],
+   "secs": 3.4
+  },
+  {
+   "label": "verified",
+   "key": "include/net/ip_fib.h::fib_combine_itag",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 2.6
+  },
+  {
+   "label": "verified",
+   "key": "include/net/ipv6.h::ipv6_iface_scope_id",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/net/netlink.h::nla_get_uint_default",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2154,
+   "found": [],
+   "secs": 1.2
+  },
+  {
+   "label": "verified",
+   "key": "include/net/netprio_cgroup.h::sock_update_netprioidx",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4247,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "include/net/sch_generic.h::qdisc_skb_cb",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 1.9
+  },
+  {
+   "label": "verified",
+   "key": "include/net/sock.h::sk_drops_read",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2521,
+   "found": [],
+   "secs": 2.9
+  },
+  {
+   "label": "verified",
+   "key": "include/net/sock.h::sk_owner_put",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2521,
+   "found": [],
+   "secs": 1.9
+  },
+  {
+   "label": "verified",
+   "key": "include/net/sock.h::skb_prepare_for_gro",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 2.5
+  },
+  {
+   "label": "verified",
+   "key": "include/trace/events/filemap.h::__trace_file_check_and_advance_wb_err_enabled",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 0.5
+  },
+  {
+   "label": "verified",
+   "key": "include/trace/events/irq_matrix.h::trace_irq_matrix_assign_enabled",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 1.1
+  },
+  {
+   "label": "verified",
+   "key": "include/trace/events/kmem.h::__trace_mm_page_pcpu_drain_enabled",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 0.5
+  },
+  {
+   "label": "verified",
+   "key": "include/trace/events/maple_tree.h::register_trace_ma_read",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "include/trace/events/oom.h::check_trace_callback_type_finish_task_reaping",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "include/trace/events/percpu.h::trace_percpu_create_chunk_enabled",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 1.3
+  },
+  {
+   "label": "verified",
+   "key": "include/trace/events/power.h::trace_pm_qos_update_flags_enabled",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 1.1
+  },
+  {
+   "label": "verified",
+   "key": "include/trace/events/power.h::trace_wakeup_source_activate_enabled",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 0.5
+  },
+  {
+   "label": "verified",
+   "key": "include/trace/events/power.h::unregister_trace_dev_pm_qos_add_request",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/trace/events/sched.h::trace_pelt_rt_tp",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4245,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/trace/events/sched.h::trace_sched_entry_tp_enabled",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 0.5
+  },
+  {
+   "label": "verified",
+   "key": "include/trace/events/signal.h::trace_signal_generate_enabled",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 1.5
+  },
+  {
+   "label": "verified",
+   "key": "include/trace/events/timer.h::trace_timer_start",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "include/trace/events/vmscan.h::trace_mm_vmscan_throttled_enabled",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 1.0
+  },
+  {
+   "label": "verified",
+   "key": "include/trace/events/writeback.h::check_trace_callback_type_writeback_queue_io",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "include/trace/events/writeback.h::trace_call__writeback_bdi_register",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2991,
+   "found": [],
+   "secs": 3.1
+  },
+  {
+   "label": "verified",
+   "key": "include/trace/events/writeback.h::trace_writeback_mark_inode_dirty_enabled",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 0.5
+  },
+  {
+   "label": "verified",
+   "key": "include/uapi/linux/cn_proc.h::valid_event",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4362,
+   "found": [],
+   "secs": 0.6
+  },
+  {
+   "label": "verified",
+   "key": "include/uapi/linux/mdio.h::mdio_phy_id_c45",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4405,
+   "found": [],
+   "secs": 0.5
+  },
+  {
+   "label": "verified",
+   "key": "init/do_mounts.c::parse_root_device",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "kernel/events/core.c::perf_addr_filter_new",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 1.7
+  },
+  {
+   "label": "verified",
+   "key": "kernel/irq/chip.c::irq_state_clr_started",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4428,
+   "found": [],
+   "secs": 2.9
+  },
+  {
+   "label": "verified",
+   "key": "kernel/kthread.c::kthreads_update_housekeeping",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2030,
+   "found": [],
+   "secs": 5.2
+  },
+  {
+   "label": "verified",
+   "key": "kernel/notifier.c::blocking_notifier_chain_unregister",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 1.1
+  },
+  {
+   "label": "verified",
+   "key": "kernel/printk/printk.c::console_setup",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2190,
+   "found": [],
+   "secs": 1.9
+  },
+  {
+   "label": "verified",
+   "key": "kernel/ptrace.c::looks_like_a_spurious_pid",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "kernel/ptrace.c::ptrace_getsiginfo",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2040,
+   "found": [],
+   "secs": 1.2
+  },
+  {
+   "label": "verified",
+   "key": "kernel/rcu/rcu.h::rcu_check_boost_fail",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4499,
+   "found": [],
+   "secs": 1.1
+  },
+  {
+   "label": "verified",
+   "key": "kernel/resource.c::reserve_setup",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2184,
+   "found": [],
+   "secs": 5.5
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sched/completion.c::complete",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 3.4
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sched/core.c::setup_proxy_exec",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 1.0
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sched/fair.c::account_numa_enqueue",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 669,
+   "found": [],
+   "secs": 2.3
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sched/fair.c::cfs_rq_is_idle",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4197,
+   "found": [],
+   "secs": 2.1
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sched/fair.c::entity_before",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 1.6
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sched/fair.c::tg_is_idle",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4247,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sched/fair.c::update_load_add",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4497,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sched/rt.c::dequeue_top_rt_rq",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 2.6
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sched/rt.c::rq_online_rt",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1988,
+   "found": [],
+   "secs": 2.4
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sched/sched.h::class_double_rq_lock_lock_err",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4246,
+   "found": [],
+   "secs": 2.7
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sched/sched.h::sched_update_numa",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4376,
+   "found": [],
+   "secs": 0.6
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sched/sched.h::task_has_idle_policy",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1678,
+   "found": [],
+   "secs": 2.4
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sched/sched.h::task_has_sched_core",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1678,
+   "found": [],
+   "secs": 2.3
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sched/syscalls.c::__do_sys_sched_rr_get_interval",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2043,
+   "found": [],
+   "secs": 3.2
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sched/syscalls.c::__x64_sys_sched_setaffinity",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2199,
+   "found": [],
+   "secs": 2.7
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sched/topology.c::sd_parent_degenerate",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2046,
+   "found": [],
+   "secs": 3.1
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sched/wait.c::do_wait_intr",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2021,
+   "found": [],
+   "secs": 5.5
+  },
+  {
+   "label": "verified",
+   "key": "kernel/signal.c::collect_signal",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1629,
+   "found": [],
+   "secs": 2.3
+  },
+  {
+   "label": "verified",
+   "key": "kernel/signal.c::send_sig_info",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 5.2
+  },
+  {
+   "label": "verified",
+   "key": "kernel/softirq.c::irq_enter_rcu",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2024,
+   "found": [],
+   "secs": 2.6
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sys.c::__x64_sys_setregid",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 1.3
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sys.c::__x64_sys_uname",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 1.2
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sys_ni.c::__x64_sys_memfd_secret",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4427,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sys_ni.c::__x64_sys_mq_getsetattr",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4446,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sys_ni.c::__x64_sys_rseq_slice_yield",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4445,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "kernel/sys_ni.c::__x64_sys_sysfs",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4444,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "kernel/time/alarmtimer.c::alarmtimer_rtc_timer_init",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "kernel/time/clockevents.c::clockevents_resume",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "kernel/time/clockevents.c::clockevents_unbind_device",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 1.5
+  },
+  {
+   "label": "verified",
+   "key": "kernel/time/hrtimer.c::hrtimer_cpu_base_unlock_expiry",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4135,
+   "found": [],
+   "secs": 2.7
+  },
+  {
+   "label": "verified",
+   "key": "kernel/time/timekeeping.c::change_clocksource",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1621,
+   "found": [],
+   "secs": 9.1
+  },
+  {
+   "label": "verified",
+   "key": "kernel/time/timer.c::run_timer_base",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1159,
+   "found": [],
+   "secs": 6.2
+  },
+  {
+   "label": "verified",
+   "key": "kernel/time/timer.c::timer_set_idx",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4499,
+   "found": [],
+   "secs": 1.4
+  },
+  {
+   "label": "verified",
+   "key": "kernel/time/vsyscall.c::update_vsyscall",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1519,
+   "found": [],
+   "secs": 10.0
+  },
+  {
+   "label": "verified",
+   "key": "kernel/user.c::alloc_uid",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2199,
+   "found": [],
+   "secs": 1.3
+  },
+  {
+   "label": "verified",
+   "key": "lib/buildid.c::freader_fetch",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1998,
+   "found": [],
+   "secs": 2.5
+  },
+  {
+   "label": "verified",
+   "key": "lib/crypto/sha256.c::sha256_mod_init",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "lib/iomap.c::ioread8_rep",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "lib/kobject.c::kobject_cleanup",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 3.9
+  },
+  {
+   "label": "verified",
+   "key": "lib/kobject.c::kobject_del",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 4.0
+  },
+  {
+   "label": "verified",
+   "key": "lib/maple_tree.c::mt_is_alloc",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4471,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "lib/maple_tree.c::mt_write_locked",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "lib/maple_tree.c::mte_node_type",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "lib/parser.c::match_strdup",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 1.0
+  },
+  {
+   "label": "verified",
+   "key": "lib/refcount.c::refcount_dec_if_one",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4278,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "lib/rhashtable.c::rhashtable_walk_next",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 2.3
+  },
+  {
+   "label": "verified",
+   "key": "lib/win_minmax.c::minmax_running_min",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 1.1
+  },
+  {
+   "label": "verified",
+   "key": "lib/xarray.c::xas_descend",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2119,
+   "found": [],
+   "secs": 1.1
+  },
+  {
+   "label": "verified",
+   "key": "lib/xarray.c::xas_squash_marks",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2296,
+   "found": [],
+   "secs": 11.7
+  },
+  {
+   "label": "verified",
+   "key": "lib/xz/xz_dec_lzma2.c::rc_reset",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 1.0
+  },
+  {
+   "label": "verified",
+   "key": "lib/xz/xz_dec_lzma2.c::xz_dec_lzma2_end",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 1.0
+  },
+  {
+   "label": "verified",
+   "key": "lib/zstd/common/zstd_common.c::ZSTD_isError",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4442,
+   "found": [],
+   "secs": 0.4
+  },
+  {
+   "label": "verified",
+   "key": "lib/zstd/decompress/../common/cpu.h::ZSTD_cpuid_sse2",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "mm/backing-dev.c::bdi_register_va",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2065,
+   "found": [],
+   "secs": 5.4
+  },
+  {
+   "label": "verified",
+   "key": "mm/debug.c::dump_page",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 2.3
+  },
+  {
+   "label": "verified",
+   "key": "mm/memblock.c::memblock_trim_memory",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1103,
+   "found": [],
+   "secs": 6.3
+  },
+  {
+   "label": "verified",
+   "key": "mm/page-writeback.c::bdi_check_pages_limit",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.7
+  },
+  {
+   "label": "verified",
+   "key": "mm/percpu.c::pcpu_chunk_depopulated",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 1882,
+   "found": [],
+   "secs": 4.1
+  },
+  {
+   "label": "verified",
+   "key": "mm/pgalloc-track.h::pud_alloc_track",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2168,
+   "found": [],
+   "secs": 1.7
+  },
+  {
+   "label": "verified",
+   "key": "mm/show_mem.c::show_mem_node_skip",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2108,
+   "found": [],
+   "secs": 1.5
+  },
+  {
+   "label": "verified",
+   "key": "mm/slab.h::slab_want_init_on_alloc",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "mm/slab_common.c::slab_is_available",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.6
+  },
+  {
+   "label": "verified",
+   "key": "mm/vma.c::vm_unlock_mapping",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.8
+  },
+  {
+   "label": "verified",
+   "key": "mm/vma.h::vma_iter_store_gfp",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 2200,
+   "found": [],
+   "secs": 0.9
+  },
+  {
+   "label": "verified",
+   "key": "mm/vmalloc.c::get_va_next_sibling",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 2.3
+  },
+  {
+   "label": "verified",
+   "key": "mm/vmscan.c::apply_proportional_protection",
+   "differ": 0,
+   "outcome": "clean",
+   "kinds": [],
+   "asked": 4500,
+   "found": [],
+   "secs": 2.3
+  }
+ ]
+}

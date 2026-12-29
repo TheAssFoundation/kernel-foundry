@@ -1,0 +1,29 @@
+--- /home/gamer/Documents/kernel-foundry/anvil/check.py	2026-12-29 07:12:27.056720232 -0500
++++ anvil/check.py	2026-12-29 07:16:51.064528894 -0500
+@@ -142,7 +142,7 @@
+             '!sig 14': 'did not return within 1 second', '!sig 4': 'executed an illegal instruction / unreachable', '!lost': 'never returned'}.get(line, 'ended with ' + line)
+ 
+ 
+-def build_candidate(oracle, units, rec, src, work, name='cand', seen=None, role='copy', flags=(), fuzzer=None):
++def build_candidate(oracle, units, rec, src, work, name='cand', seen=None, role='copy', flags=(), fuzzer=None, variant='plain'):
+     """Compile and link the candidate's driver. Returns (exe, Verdict-or-None, facts).
+ 
+     `seen` maps object fingerprints to the role of the candidate that had them ('translation' or 'copy'). A candidate
+@@ -196,12 +196,14 @@
+     entry = work / f'{name}_entry.c'
+     entry.write_text(f"extern void kr_{c['name']}(void);\nvoid *const kc_{ENTRY}{c['name']} = (void*)kr_{c['name']};\n"
+                      "void rust_eh_personality(void) {}\n")
++    # `variant` 'san': the C around the candidate is the sanitized build, whose driver puts every object between guard
++    # zones (with rustc's own AddressSanitizer in `flags` the candidate's reads and writes are then watched too).
+     if oracle.get('expose'):
+-        objs = _closure(oracle, units, rec, work).objects('plain')
++        objs = _closure(oracle, units, rec, work).objects(variant)
+     else:
+-        objs = [units.obj(n, 'plain', work=work) for n in oracle['units']]
++        objs = [units.obj(n, variant, work=work) for n in oracle['units']]
+     exe = work / f'drv_{name}'
+-    ok, undef, lerr = link(units, [lib2, *objs], [*linkflags(c), fuzzer or work / 'drv.c', entry, work / 'shim.c'], exe, work, 'fuzz' if fuzzer else 'plain')
++    ok, undef, lerr = link(units, [lib2, *objs], [*(['-DSAN'] if variant == 'san' else []), *linkflags(c), fuzzer or work / 'drv.c', entry, work / 'shim.c'], exe, work, 'fuzz' if fuzzer else variant)
+     if not ok:
+         if undef:
+             # Most often the translation itself never named these: it called a kernel function that the compiler folded
