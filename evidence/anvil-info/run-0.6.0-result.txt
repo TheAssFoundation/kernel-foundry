@@ -1,0 +1,13 @@
+Anvil 0.6.0, first run (28 Dec 17:53 to 23:29): what the new plan did
+before: {'exhausted': 26, 'host': 300, 'parked': 2, 'unsupported': 2695, 'verified': 28390, 'weak': 4083}
+after:  {'exhausted': 3, 'host': 300, 'parked': 2, 'unsupported': 2692, 'verified': 28375, 'weak': 4124}
+
+the 26 that every rung had failed, by who wrote the accepted answer:
+  haiku: 4 verified, 6 weak; sonnet: 4 verified, 6 weak; opus: 0 verified, 3 weak; fable: 1 verified, 0 weak; no yes: 2
+
+all 28,390 verified judged again by the stricter checker: 38 refused and translated again (first refusal: {'behaviour': 21, 'layout': 16, 'held-out': 1}),
+  haiku: 24 verified, 3 weak; sonnet: 9 verified, 0 weak; opus: 1 verified, 0 weak; no yes: 1
+  {'weak': 20} moved without a refusal (the tests no longer tell the damaged copies apart)
+
+without a yes: ['mm/vma.c::do_vmi_align_munmap', 'arch/x86/include/asm/irqflags.h::native_save_fl', 'arch/x86/include/asm/archrandom.h::rdseed_long']
+tokens, the refused and the 26 together: in 57,350,026 out 4,283,893
