@@ -217,6 +217,20 @@ def cmd_doubles(a):
     from .pipeline import load_config
     out = _out()
     corpus = corpus_dir(load_config(out)['corpus'])
+    if a.trial:
+        import tempfile
+        with tempfile.TemporaryDirectory(prefix='anvil-doubles-') as t:
+            r = doubles.trial(out / 'state', corpus, Path(t) / 'trial', a.trial, a.seed)
+        for f in r['batch']:
+            print(f['function'])
+            for b in f['before']:
+                print('    before  ' + b + ('   <- kept' if b.startswith(f['kept'] + '  ') else ''))
+            print('    after   ' + f['after'])
+            wrong = [k for k, v in f['checks'].items() if not v]
+            print('    ' + (f"{len(f['checks'])} checks hold" if not wrong else 'FAILED: ' + '; '.join(wrong)))
+        print('\n' + '\n'.join(f'{k}: {v}' for k, v in r['summary'].items()))
+        print(f"\n{'ALL CHECKS HOLD' if not r['failed_checks'] else str(r['failed_checks']) + ' CHECKS FAILED'} (a copy was merged; the real store was only read)")
+        return 1 if r['failed_checks'] else 0
     if not a.merge:
         print(json.dumps(doubles.report(doubles.plan(_store(), corpus)), indent=1, sort_keys=True))
         return 0
@@ -588,7 +602,9 @@ def register(sub):
     add('faults', cmd_faults, 'distinct problems seen, most frequent first', (('--limit',), dict(type=int, default=30)), (('-v', '--verbose'), dict(action='store_true')))
     add('show', cmd_show, 'one function', (('key',), {}), (('--code',), dict(action='store_true')))
     add('doubles', cmd_doubles, 'functions stored more than once (a header reached by several spellings of its path): show, or merge',
-        (('--merge',), dict(action='store_true', help='keep the best record of each, remove the others (kept in state/doubles-merged.jsonl)')))
+        (('--merge',), dict(action='store_true', help='keep the best record of each, remove the others (kept in state/doubles-merged.jsonl)')),
+        (('--trial',), dict(type=int, default=0, metavar='N', help='the small batch tester: merge N doubled functions on a copy and show each before and after')),
+        (('--seed',), dict(type=int, default=0, help='another batch for --trial')))
     add('pause', cmd_pause, 'stop starting new work; say why, it is recorded with who and when', (('why',), dict(nargs='*', help='the reason, in words')))
     add('resume', cmd_resume, 'continue (says who had paused, when and why)',
         (('--if-why',), dict(default='', help='only if the pause was set with a reason that starts with these words')))

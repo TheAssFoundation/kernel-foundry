@@ -1,0 +1,78 @@
+scope anvil-doubles-1085065 · scratch /tmp/opencode/anvil.jDLwDd
+arch/x86/events/perf_event.h::x86_pmu_get_event_config
+    before  arch/x86/events/amd/../perf_event.h::x86_pmu_get_event_config  [new]
+    before  arch/x86/events/intel/../perf_event.h::x86_pmu_get_event_config  [check]
+    before  arch/x86/events/perf_event.h::x86_pmu_get_event_config  [check]   <- kept
+    before  arch/x86/events/zhaoxin/../perf_event.h::x86_pmu_get_event_config  [check]
+    after   arch/x86/events/perf_event.h::x86_pmu_get_event_config  [check]
+    6 checks hold
+lib/zstd/common/bits.h::ZSTD_rotateRight_U32
+    before  lib/zstd/common/bits.h::ZSTD_rotateRight_U32  [check]   <- kept
+    before  lib/zstd/decompress/../common/bits.h::ZSTD_rotateRight_U32  [check]
+    after   lib/zstd/common/bits.h::ZSTD_rotateRight_U32  [check]
+    6 checks hold
+lib/zstd/common/fse.h::FSE_updateState
+    before  lib/zstd/common/fse.h::FSE_updateState  [new]
+    before  lib/zstd/decompress/../common/fse.h::FSE_updateState  [check]   <- kept
+    after   lib/zstd/common/fse.h::FSE_updateState  [check]
+    6 checks hold
+lib/zstd/common/mem.h::MEM_readLEST
+    before  lib/zstd/common/mem.h::MEM_readLEST  [check]   <- kept
+    before  lib/zstd/decompress/../common/mem.h::MEM_readLEST  [check]
+    after   lib/zstd/common/mem.h::MEM_readLEST  [check]
+    6 checks hold
+lib/zstd/common/mem.h::MEM_writeLEST
+    before  lib/zstd/common/mem.h::MEM_writeLEST  [check]   <- kept
+    before  lib/zstd/decompress/../common/mem.h::MEM_writeLEST  [check]
+    after   lib/zstd/common/mem.h::MEM_writeLEST  [check]
+    6 checks hold
+mm/internal.h::anon_vma_lock_write
+    before  fs/../mm/internal.h::anon_vma_lock_write  [verified]
+    before  kernel/../mm/internal.h::anon_vma_lock_write  [new]
+    before  lib/../mm/internal.h::anon_vma_lock_write  [verified]
+    before  mm/internal.h::anon_vma_lock_write  [verified]   <- kept
+    after   mm/internal.h::anon_vma_lock_write  [verified]
+    6 checks hold
+mm/internal.h::get_anon_vma
+    before  fs/../mm/internal.h::get_anon_vma  [verified]
+    before  kernel/../mm/internal.h::get_anon_vma  [verified]
+    before  lib/../mm/internal.h::get_anon_vma  [verified]
+    before  mm/internal.h::get_anon_vma  [verified]   <- kept
+    after   mm/internal.h::get_anon_vma  [verified]
+    6 checks hold
+mm/internal.h::pte_next_swp_offset
+    before  fs/../mm/internal.h::pte_next_swp_offset  [verified]
+    before  kernel/../mm/internal.h::pte_next_swp_offset  [verified]
+    before  lib/../mm/internal.h::pte_next_swp_offset  [verified]
+    before  mm/internal.h::pte_next_swp_offset  [verified]   <- kept
+    after   mm/internal.h::pte_next_swp_offset  [verified]
+    6 checks hold
+mm/vma.h::vma_iter_addr
+    before  fs/../mm/vma.h::vma_iter_addr  [verified]
+    before  kernel/../mm/vma.h::vma_iter_addr  [verified]
+    before  lib/../mm/vma.h::vma_iter_addr  [verified]
+    before  mm/vma.h::vma_iter_addr  [verified]   <- kept
+    after   mm/vma.h::vma_iter_addr  [verified]
+    6 checks hold
+scripts/dtc/libfdt/libfdt.h::fdt_get_property_w
+    before  include/linux/../../scripts/dtc/libfdt/libfdt.h::fdt_get_property_w  [check]   <- kept
+    after   scripts/dtc/libfdt/libfdt.h::fdt_get_property_w  [check]
+    6 checks hold
+scripts/dtc/libfdt/libfdt.h::fdt_set_magic
+    before  include/linux/../../scripts/dtc/libfdt/libfdt.h::fdt_set_magic  [check]   <- kept
+    after   scripts/dtc/libfdt/libfdt.h::fdt_set_magic  [check]
+    6 checks hold
+scripts/dtc/libfdt/libfdt.h::fdt_set_off_dt_strings
+    before  include/linux/../../scripts/dtc/libfdt/libfdt.h::fdt_set_off_dt_strings  [check]   <- kept
+    after   scripts/dtc/libfdt/libfdt.h::fdt_set_off_dt_strings  [check]
+    6 checks hold
+
+records before: 35496
+records after: 35477
+removed: 19
+count is right: True
+every other record untouched: True
+a second merge changes nothing: True
+store file sound: True
+
+ALL CHECKS HOLD (a copy was merged; the real store was only read)

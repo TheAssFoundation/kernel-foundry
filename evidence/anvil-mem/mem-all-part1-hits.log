@@ -1,0 +1,54 @@
+108 32499 differs without a report stored arch/x86/events/amd/core.c::amd_pmu_disable_event 
+744 32499 differs without a report stored arch/x86/events/intel/p4.c::p4_pmu_enable_event 
+1077 32499 memory error stored arch/x86/include/asm/bitops.h::arch___change_bit ['heap-buffer-overflow']
+1078 32499 memory error stored arch/x86/include/asm/bitops.h::arch___clear_bit_unlock ['heap-buffer-overflow']
+1079 32499 memory error stored arch/x86/include/asm/bitops.h::arch___clear_bit ['heap-buffer-overflow']
+1081 32499 memory error stored arch/x86/include/asm/bitops.h::arch___test_and_change_bit ['heap-buffer-overflow']
+1082 32499 memory error stored arch/x86/include/asm/bitops.h::arch___test_and_clear_bit ['heap-buffer-overflow']
+1083 32499 memory error stored arch/x86/include/asm/bitops.h::arch___test_and_set_bit ['heap-buffer-overflow']
+1085 32499 memory error stored arch/x86/include/asm/bitops.h::arch_change_bit ['heap-buffer-overflow']
+1086 32499 memory error stored arch/x86/include/asm/bitops.h::arch_clear_bit ['heap-buffer-overflow']
+1087 32499 memory error stored arch/x86/include/asm/bitops.h::arch_clear_bit_unlock ['heap-buffer-overflow']
+1088 32499 memory error stored arch/x86/include/asm/bitops.h::arch_set_bit ['heap-buffer-overflow']
+1089 32499 memory error stored arch/x86/include/asm/bitops.h::arch_test_and_change_bit ['heap-buffer-overflow']
+1090 32499 differs without a report stored arch/x86/include/asm/bitops.h::arch_test_and_set_bit 
+1092 32499 memory error stored arch/x86/include/asm/bitops.h::arch_test_and_clear_bit ['heap-buffer-overflow']
+1093 32499 memory error stored arch/x86/include/asm/bitops.h::arch_test_and_set_bit_lock ['heap-buffer-overflow']
+1108 32499 memory error stored arch/x86/include/asm/bitops.h::variable_test_bit ['heap-buffer-overflow']
+1129 32499 memory error stored arch/x86/include/asm/checksum_64.h::ip_fast_csum ['use-after-poison']
+2513 32499 memory error stored arch/x86/kernel/alternative.c::apply_reloc ['heap-buffer-overflow']
+2528 32499 memory error stored arch/x86/kernel/alternative.c::text_poke_memset ['heap-buffer-overflow']
+2684 32499 differs without a report stored arch/x86/kernel/apic/io_apic.c::io_apic_print_entries 
+2733 32499 differs without a report stored arch/x86/kernel/apic/io_apic.c::print_IO_APIC 
+2949 32499 differs without a report stored arch/x86/kernel/cpu/cacheinfo.c::cache_ap_online 
+3181 32499 memory error stored arch/x86/kernel/cpu/microcode/intel.c::send_data_chunk ['use-after-poison']
+3248 32499 differs without a report stored arch/x86/kernel/dumpstack.c::oops_begin 
+3427 32499 memory error stored arch/x86/kernel/hpet.c::hpet_clkevt_legacy_resume ['use-after-poison']
+3429 32499 memory error stored arch/x86/kernel/hpet.c::hpet_clkevt_set_state_shutdown ['use-after-poison']
+3965 32499 memory error stored arch/x86/lib/csum-partial_64.c::csum_partial ['use-after-poison']
+4456 32499 differs without a report stored drivers/base/cacheinfo.c::cache_add_dev 
+5407 32499 differs without a report stored drivers/input/input.c::input_print_modalias_parts 
+5755 32499 memory error stored drivers/input/mouse/trackpoint.c::trackpoint_set_int_attr ['use-after-poison']
+5766 32499 memory error stored drivers/input/mouse/trackpoint.c::trackpoint_set_bit_attr ['use-after-poison']
+7827 32499 memory error stored fs/ioctl.c::fiemap_fill_next_extent ['heap-buffer-overflow']
+8112 32499 differs without a report stored drivers/tty/vt/vt.c::do_take_over_console 
+8651 32499 memory error stored fs/read_write.c::__do_sys_sendfile ['use-after-poison']
+8652 32499 memory error stored fs/read_write.c::__do_sys_sendfile64 ['use-after-poison']
+9072 32499 memory error stored fs/xattr.c::__do_sys_lgetxattr ['use-after-poison']
+9306 32499 memory error stored include/asm-generic/bitops/instrumented-atomic.h::clear_bit ['heap-buffer-overflow']
+9307 32499 memory error stored include/asm-generic/bitops/instrumented-atomic.h::set_bit ['heap-buffer-overflow']
+9308 32499 memory error stored include/asm-generic/bitops/instrumented-atomic.h::test_and_clear_bit ['heap-buffer-overflow']
+9312 32499 memory error stored include/asm-generic/bitops/instrumented-lock.h::__clear_bit_unlock ['heap-buffer-overflow']
+9313 32499 memory error stored include/asm-generic/bitops/instrumented-lock.h::clear_bit_unlock ['heap-buffer-overflow']
+12017 32499 memory error stored include/linux/etherdevice.h::eth_skb_pkt_type ['use-after-poison']
+12022 32499 memory error stored include/linux/etherdevice.h::ether_addr_equal_64bits ['heap-buffer-overflow']
+12024 32499 memory error stored include/linux/etherdevice.h::ether_addr_equal_unaligned ['heap-buffer-overflow']
+12030 32499 memory error stored include/linux/etherdevice.h::ether_addr_equal ['heap-buffer-overflow']
+12034 32499 memory error stored include/linux/etherdevice.h::is_broadcast_ether_addr ['heap-buffer-overflow']
+12037 32499 memory error stored include/linux/etherdevice.h::is_link_local_ether_addr ['heap-buffer-overflow']
+12041 32499 memory error stored include/linux/etherdevice.h::is_multicast_ether_addr_64bits ['heap-buffer-overflow']
+12042 32499 memory error stored include/linux/etherdevice.h::is_valid_ether_addr ['heap-buffer-overflow']
+12051 32499 memory error stored include/linux/etherdevice.h::is_zero_ether_addr ['heap-buffer-overflow']
+12897 32499 differs without a report stored include/linux/fsnotify_backend.h::fsnotify_iter_step 
+13467 32499 memory error stored include/linux/ip.h::iph_totlen ['heap-buffer-overflow']
+13492 32499 memory error stored include/linux/ipv6.h::ipv6_payload_len ['heap-buffer-overflow']

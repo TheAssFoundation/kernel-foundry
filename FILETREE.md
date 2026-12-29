@@ -68,6 +68,7 @@ To look up a **function**, a **pointer argument** or **what did not match**, do 
 | `anvil-smp/` | 28 December: the multi-processor kernel. `boot.sh` and `boot*-smp8.log` (8 processors online), `compare.py`, `compare.json` (which results have different C under `lab-smp`), build and census logs, `first-try-1-socket/` (the boot that saw 1 processor) |
 | `anvil/DECISIONS.md` | 29 December: the decision tree for everything outstanding after 0.6.0, with what five papers of 2026 say; recommended branch at each fork |
 | `anvil/controls.py`, `anvil/controls/real.jsonl` | 29 December, A-CHK1: known-wrong translations the checker is run against (`anvil controls`); the file holds the real ones, one JSON object per line |
+| `anvil/telling.py` | 29 December, A-WKIN1: a model names values that tell surviving damaged copies apart; the generator builds inputs around them (`check(last=)`), with a control arm |
 | `anvil/doubles.py` | 29 December, A-REP2: one record per function in the store; `anvil doubles` shows the plan, `anvil run` merges at its start; what was removed is kept in `state/doubles-merged.jsonl` |
 | `anvil/tests/test_doubles.py` | Tests of the one-spelling census (`census.single`) and of the merge |
 | `anvil/pause.py` | 29 December, A-PAUSE1: the pause as a record (when, why, how, who, calling programs) and the log of every pause and resume |

@@ -1,0 +1,24 @@
+A-BODY1, 29 December 2026: native_save_fl with a body of its own (A) and without (B)
+
+The function (arch/x86/include/asm/irqflags.h) is `extern inline __attribute__((gnu_inline))`: its unit emits no body, the
+real one is three lines of assembly in irqflags.S. It returns the processor's flags register (pushf ; pop).
+
+B, as the engine is now (0.6.3):   set aside in the free step, 0 s, 0 model calls:
+   "the C has no body of its own here ... the test would compare against a recorded call to itself"
+   Before 0.6.2 it went to the models instead: 27 answers refused, last one by Fable with web access (1500 of 1500 inputs
+   "differ": the C side was a tape that returned made-up numbers, no translation could equal it).
+
+A, with ANVIL_GIVE_BODY=1 (oracle.give_body takes `extern` and `gnu_inline` off that one function; B.json / A.json):
+   the unit now compiles with a body and links (it gets past B's refusal), then the free step sets it aside, 4 s, 0 calls:
+   "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+   Why: Anvil asks the C twice, in the plain build and in the sanitized build, and keeps only inputs on which both agree.
+   This function has no inputs; its answer is whatever the instructions before the call left in the flags register.
+   Shown by hand with the same body in a small program: 0x202 and 0x246 in one run of four calls, 0x202/0x202/0x246/0x246
+   at -O0, 0x206 with the sanitizer. The two builds never agree, so nothing is left to compare a translation with.
+
+Compared: pointers and layout do not come into it (no arguments, no memory); the judge is the same in both arms and in
+both it refuses before any model is asked. A body does not make this function checkable: its result is not a function of
+its inputs. The right Rust is known anyway (the same two instructions); what cannot be had is a proof by running it.
+What a body would need to become a judge: compare only the flag bits the kernel reads from it (interrupt flag, bit 9),
+which is a weaker claim and one function's worth of special case. Not done. `native_save_fl` stays set aside (owner's
+decision of 29 December). The switch ANVIL_GIVE_BODY stays in the code, off, for the next extern inline that has real inputs.

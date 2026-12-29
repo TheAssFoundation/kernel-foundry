@@ -410,7 +410,7 @@ def offset_problem(c, src, work):
             + '\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields.')
 
 
-def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fuzz_always=True):
+def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fuzz_always=True, last=None):
     work = Path(work)
     c = oracle['contract']
     problem = contracts.abi_problem(c, src)
@@ -469,7 +469,11 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
     killed, tried, alive, same = mutation_score(oracle, units, rec, src, work, mutants, seed, seen)
     extra = {}
     tiers = (augment, reshape, reach, across) if shaped else (augment, reach, across)
-    for tier in tiers if os.environ.get('ANVIL_ACROSS', '1') != '0' else tiers[:-1]:
+    tiers = tiers if os.environ.get('ANVIL_ACROSS', '1') != '0' else tiers[:-1]
+    if last:      # one more tier from the caller, shown the damaged copies still alive (telling.py: a model names values that tell them apart)
+        tiers = (*tiers, last)
+    before_last = None
+    for tier in tiers:
         # New inputs: first around the constants the translation itself uses, then with other pointer shapes, then
         # wherever libFuzzer finds unvisited code in the C. The first two run for every result (0.5.6): a result whose
         # damaged copies were all caught had skipped them, and two verified functions were wrong on exactly these inputs
@@ -481,6 +485,9 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
         if tier is reshape:
             more = shaped
             (work / 'extra.bin').write_bytes((work / 'shapes.bin').read_bytes())
+        elif tier is last:
+            before_last = (killed, len(alive))
+            more = tier(oracle, units, rec, src, work, alive)
         else:
             more = tier(oracle, units, rec, src, work, more_inputs) if tier is augment and more_inputs else tier(oracle, units, rec, src, work)
         if not more:
@@ -513,6 +520,8 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
     stats = dict(tune=counted, held=hcount, extra=extra.get('augment', 0), shaped=scount if shaped else 0, fuzzed=extra.get('reach', 0), across=extra.get('across', 0), mutants=tried, killed=killed, strong=settled and strong(killed, tried, src),
                  equivalent=same['translation'], duplicate=same['copy'], unstable=unstable,
                  raw_pointer_uses=len(re.findall(r'\*\s*(?:const|mut)\b', src)), lines=src.count('\n') + 1, **facts)
+    if last:
+        stats.update(last=extra.get(last.__name__, 0), last_before=before_last)
     return Verdict(verdict='pass', stage='done', feedback='', stats=stats)
 
 

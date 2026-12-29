@@ -58,6 +58,16 @@ def flags(row):
     return [f for f in row['flags'] if KEEP.match(f)]
 
 
+def give_body(text, names):
+    """A trial (A-BODY1, 29 December 2026), on only with ANVIL_GIVE_BODY=1. `extern inline __attribute__((gnu_inline))` tells
+    the compiler "use this text where you inline, the real body is elsewhere" (for native_save_fl: in assembly, irqflags.S),
+    so the unit emits none and there is no C original to run. With the two words taken off that one function, in its
+    declaration and its definition, the same text becomes an ordinary function with a body."""
+    for name in names:
+        text = re.sub(rb'extern\s+inline\s+__attribute__\(\(__gnu_inline__\)\)((?:[^;{}]|\n)*?\b' + re.escape(name.encode()) + rb'\s*\()', rb'\1', text)
+    return text
+
+
 class Units:
     """Compiled user-space objects of corpus units, cached on disk by content."""
 
@@ -75,6 +85,9 @@ class Units:
         what = [row['i'], variant, flags(row), tail, 4 if variant == 'san' else 3]
         if expose:
             what += [*expose, 'world 3']; tail += expose[0]
+        body = bool(entries) and os.environ.get('ANVIL_GIVE_BODY') == '1'
+        if body:
+            what.append('body 1')
         ident = hashlib.sha256(json.dumps(what).encode()).hexdigest()[:32]
         out = self.cache / f'{ident}.o'
         if out.exists():
@@ -84,6 +97,8 @@ class Units:
         text = census.load_i(self.corpus, row['i'])
         if variant == 'san':
             text = HOOK.sub(HOOK_BODY, text)
+        if body:
+            text = give_body(text, entries)
         if expose:
             text = SECTION.sub(b'__unused__', text).replace(b'.pushsection .altinstr_aux,', b'.pushsection .altinstr_aux.%=,')      # static_cpu_has(): one shared section tied all its users together
         src.write_bytes(text + tail.encode())

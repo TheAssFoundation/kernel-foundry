@@ -1,0 +1,346 @@
+{
+ "summary": {
+  "functions": 6,
+  "judged": 6,
+  "errors": 0,
+  "control": {
+   "had_survivors": 6,
+   "survivors": 23,
+   "told": 0,
+   "functions_with_a_gain": 0,
+   "now_strong": 0,
+   "translation_shown_wrong": 0
+  },
+  "haiku": {
+   "had_survivors": 6,
+   "survivors": 23,
+   "told": 0,
+   "functions_with_a_gain": 0,
+   "now_strong": 0,
+   "translation_shown_wrong": 0,
+   "calls": 6,
+   "no_values": 0
+  }
+ },
+ "rows": [
+  {
+   "key": "mm/backing-dev.c::inode_to_bdi",
+   "stored": {
+    "killed": 1,
+    "mutants": 2,
+    "strong": false
+   },
+   "reason": "tests rejected only 1 of 2 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 2,
+    "strong": false,
+    "inputs": 550,
+    "killed_before": 1,
+    "alive_before": 1,
+    "gained": 0,
+    "secs": 6.6,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 2,
+    "strong": false,
+    "inputs": 543,
+    "killed_before": 1,
+    "alive_before": 1,
+    "gained": 0,
+    "secs": 9.3,
+    "asked": true,
+    "values": [
+     0
+    ],
+    "strings": [],
+    "why": "Copy 0 changes only the `inode.is_null()` branch, so passing a null inode pointer (0) makes the damaged version return `Default::default()` where the translation returns `&noop_backing_dev_info`.",
+    "prompt_chars": 1929,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     1451,
+     317
+    ]
+   },
+   "secs": 16.0
+  },
+  {
+   "key": "fs/fs_pin.c::pin_kill_wake_function",
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 3 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 3,
+    "alive_before": 5,
+    "gained": 0,
+    "secs": 8.4,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 3,
+    "alive_before": 5,
+    "gained": 0,
+    "secs": 18.1,
+    "asked": true,
+    "values": [
+     0,
+     1,
+     4096,
+     4120,
+     8192,
+     12288,
+     4096,
+     4120,
+     8192,
+     12288
+    ],
+    "strings": [],
+    "why": "['__list_del_entry_valid always returns true, so the edited branch always returns early and skips the unlink; any input with a non-self-linked entry (for example wait=0x1000, entry=0x1018 with distinct neighbours at 0x2000 and 0x3000) leaves the list pointers in memory different from the translation.', 'The removed write sets entry.prev to entry, so the damaged copy differs whenever entry.prev still differs from entry after __list_del_entry, as with a non-self-linked entry at 0x1018 whose prev is 0x2000.', \"The removed write sets entry.next to entry, so the damaged copy differs whenever the en",
+    "prompt_chars": 3337,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     2116,
+     1842
+    ]
+   },
+   "secs": 26.5
+  },
+  {
+   "key": "drivers/base/property.c::fwnode_get_name",
+   "stored": {
+    "killed": 2,
+    "mutants": 6,
+    "strong": false
+   },
+   "reason": "tests rejected only 2 of 6 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 6,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 2,
+    "alive_before": 4,
+    "gained": 0,
+    "secs": 17.0,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 6,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 2,
+    "alive_before": 4,
+    "gained": 0,
+    "secs": 26.2,
+    "asked": true,
+    "values": [
+     4096,
+     8192,
+     12288,
+     0,
+     18446744073709547521
+    ],
+    "strings": [],
+    "why": "['Copy 4: with fwnode=0x1000 (valid, non-error), ops=0x2000 (non-null), and get_name returning 0x3000 (non-null), the translation returns 0x3000 while the copy returns the default null pointer.', \"Copy 5: with fwnode=0x1000 (valid) and ops=0x2000 (non-null), the translation takes the branch and returns 0x3000, but the copy's inverted check skips the branch and returns null.\", \"Copy 6: with fwnode=0xFFFFFFFFFFFFF001 (in the error range), the translation treats it as an error and returns null, but the copy's `&&` makes is_err_or_null false, so it dereferences the bad pointer for ops and faults (",
+    "prompt_chars": 3098,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     2021,
+     1895
+    ]
+   },
+   "secs": 43.4
+  },
+  {
+   "key": "include/net/netlink.h::nla_get_in_addr",
+   "stored": {
+    "killed": 2,
+    "mutants": 3,
+    "strong": false
+   },
+   "reason": "tests rejected only 2 of 3 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 2,
+    "alive_before": 1,
+    "gained": 0,
+    "secs": 4.0,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 2,
+    "alive_before": 1,
+    "gained": 0,
+    "secs": 8.5,
+    "asked": true,
+    "values": [
+     4096,
+     8192,
+     139637976731648,
+     65536
+    ],
+    "strings": [],
+    "why": "copy 0 reads the u32 at nla+5 instead of nla+4, so any buffer whose bytes at offsets 4 and 5 differ (for example a buffer with a nonzero byte at offset 5 and zeros at offset 4) gives a different return value, and the address values above are the buffer bases that would expose this.",
+    "prompt_chars": 1737,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     1368,
+     632
+    ]
+   },
+   "secs": 12.5
+  },
+  {
+   "key": "arch/x86/kernel/e820.c::e820__mapped_all",
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 2 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 550,
+    "killed_before": 2,
+    "alive_before": 6,
+    "gained": 0,
+    "secs": 107.1,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 559,
+    "killed_before": 2,
+    "alive_before": 6,
+    "gained": 0,
+    "secs": 115.9,
+    "asked": true,
+    "values": [
+     0,
+     1,
+     2,
+     10
+    ],
+    "strings": [],
+    "why": "Copy 0: with type_=1, count=1, entry type=2, addr=0, size=1, start=0, end=1, the original filters out the mismatched entry and returns null, while the edit (type_ != 1) keeps it and returns non-null. Copy 1: with type_=0, count=1, addr=0, size=10, start=10, end=10, addr+size equals start, so the original skips the entry and returns null, while the edit (<) keeps it, sets start=10 >= end, and returns non-null. Copy 4: with type_=1, count=1, entry type=1, addr=0, size=1, start=0, end=1, the original keeps the matching entry and returns non-null, while the edit (==) skips it and returns null.",
+    "prompt_chars": 3284,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     1936,
+     1726
+    ]
+   },
+   "secs": 223.0
+  },
+  {
+   "key": "arch/x86/mm/init_64.c::arch_sync_kernel_mappings",
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 2 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 320,
+    "killed_before": 2,
+    "alive_before": 6,
+    "gained": 0,
+    "secs": 188.6,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 310,
+    "killed_before": 2,
+    "alive_before": 6,
+    "gained": 0,
+    "secs": 194.6,
+    "asked": true,
+    "values": [
+     4096,
+     4160,
+     4168,
+     0,
+     0,
+     512,
+     549755813888
+    ],
+    "strings": [],
+    "why": "Copy 0: with vmemmap_base=0x1000, pt=0x1040 (node 0x1048) and page_offset_base=0, pfn is 1, so `<<12` gives 4096 while `>>12` gives 0, changing the returned address. Copy 2: the edited line in p4d_offset is unreachable for every input, because p4d_offset is only called from the l4 path where l5_enabled() is false, so it returns early and the `ptrs_per_p4d - 2` mask never matters (the listed values are hypothetical and would not expose it). Copy 3: on the l5 path with start=end=0, a non-empty pgd_list, page_offset_base=0, and pgd_ref and pgd both nonzero and equal, the original does not panic w",
+    "prompt_chars": 8201,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     4334,
+     2575
+    ]
+   },
+   "secs": 383.3
+  }
+ ]
+}

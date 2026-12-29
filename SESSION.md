@@ -2,6 +2,19 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-29 14:10 · Doubles batch tester, body A/B, Haiku value-writer pilot, memory pass ended
+
+Stage: re-judging run still on (about 14,500 of 32,499 at 13:15). Trial `evidence/anvil-telling/trial-40.json` running as an AssCode background job (scope `anvil-telling-*`); it ends at shutdown, start it again with the line at the top of `trial.py`.
+
+Done:
+- `anvil doubles --trial N`: the small batch tester (A-REP3); 12 real doubled functions merged on a copy, all checks hold.
+- A-BODY1: `native_save_fl` with and without a body (`evidence/anvil-body/result.txt`): a body does not make it checkable, the C's answer is the flags register.
+- A-WKIN1 quick form (`anvil/telling.py`): pilot 0 of 23 surviving copies told, with Haiku and without. Haiku's reasons point at two gaps of the input generator (A-GEN1). The proper writer is A-WKIN2.
+- A-MEM1: the pass over all 32,499 ended 13:15: 82 memory-error reports, 22 "differs without a report" (`evidence/anvil-mem/mem-all-part2.json`, `mem-all-part1-hits.log`). By kind and file they are the C's own reads outside the test object mirrored by the Rust (bit numbers past the word in bitops and thread flags, `skb` fields behind the end pointer). Each one looked at singly: still owed.
+- Everything local pushed (kernel-foundry, asscode, mesmer-glass, Mesmerize).
+
+Next: read trial-40, then A-GEN1 (generator: varied bytes, NULL argument) measured on the frozen controls; the hits of A-MEM1 one by one; after the processor swap the run restarts and merges the doubles.
+
 ## 2026-12-29 12:10 · A header function is stored once; the run so far judged
 
 Stage: the re-judging run (0.6.3, started 10:20 from the Foundry dashboard after the 09:44 restart of the machine) is at 11,494 of 32,499; the memory-error pass was resumed at 11:20 (AssCode background job, log `AgentScratch/anvil-dev/mem-all-2.log`). Both end when the machine is shut down for the new processor; the run continues where it stopped (`anvil/bin/anvil run --until-idle --workers 12`), the memory pass with `RESUME=` over both logs.
