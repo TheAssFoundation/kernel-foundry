@@ -1,0 +1,2159 @@
+{
+ "summary": {
+  "functions": 40,
+  "judged": 40,
+  "errors": 0,
+  "control": {
+   "had_survivors": 40,
+   "survivors": 189,
+   "told": 0,
+   "functions_with_a_gain": 0,
+   "now_strong": 0,
+   "translation_shown_wrong": 0
+  },
+  "haiku": {
+   "had_survivors": 40,
+   "survivors": 189,
+   "told": 0,
+   "functions_with_a_gain": 0,
+   "now_strong": 0,
+   "translation_shown_wrong": 0,
+   "calls": 40,
+   "no_values": 2
+  }
+ },
+ "rows": [
+  {
+   "key": "mm/backing-dev.c::inode_to_bdi",
+   "stored": {
+    "killed": 1,
+    "mutants": 2,
+    "strong": false
+   },
+   "reason": "tests rejected only 1 of 2 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 2,
+    "strong": false,
+    "inputs": 550,
+    "killed_before": 1,
+    "alive_before": 1,
+    "gained": 0,
+    "secs": 6.9,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 2,
+    "strong": false,
+    "inputs": 543,
+    "killed_before": 1,
+    "alive_before": 1,
+    "gained": 0,
+    "secs": 10.2,
+    "asked": true,
+    "values": [
+     0,
+     0
+    ],
+    "strings": [],
+    "why": "Copy 0 only changes the null-inode branch: with inode == NULL the translation returns the address of noop_backing_dev_info, while the damaged copy returns a default raw pointer, which is null, so passing inode = 0 makes the two differ.",
+    "prompt_chars": 1929,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     1453,
+     398
+    ]
+   },
+   "secs": 17.2
+  },
+  {
+   "key": "drivers/base/property.c::fwnode_get_name",
+   "stored": {
+    "killed": 2,
+    "mutants": 6,
+    "strong": false
+   },
+   "reason": "tests rejected only 2 of 6 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 6,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 2,
+    "alive_before": 4,
+    "gained": 0,
+    "secs": 17.4,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 6,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 2,
+    "alive_before": 4,
+    "gained": 0,
+    "secs": 26.8,
+    "asked": true,
+    "values": [
+     4096,
+     8192,
+     4660,
+     18446744073709547521
+    ],
+    "strings": [],
+    "why": "Copy 4: with fwnode=0x1000 (valid, not an error pointer), ops=0x2000 (non-null), and get_name returning non-null 0x1234, the original returns 0x1234 while the copy returns the null default. Copy 5: with fwnode=0x1000 and ops=0x2000, the original calls get_name and returns 0x1234, but the flipped guard `is_err_or_null(fwnode) && ...` is false, so the copy returns null. Copy 6: with fwnode=0xFFFFFFFFFFFFF001 (-4095, an error pointer), the original's `is_null() || addr >= -4095` treats it as an error and returns null, but the copy's `is_null() && ...` lets it through to dereference ops, so the tw",
+    "prompt_chars": 3098,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     2019,
+     1853
+    ]
+   },
+   "secs": 44.3
+  },
+  {
+   "key": "fs/fs_pin.c::pin_kill_wake_function",
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 3 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 3,
+    "alive_before": 5,
+    "gained": 0,
+    "secs": 8.7,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 3,
+    "alive_before": 5,
+    "gained": 0,
+    "secs": 19.7,
+    "asked": true,
+    "values": [
+     0,
+     1,
+     4096,
+     8192,
+     65536
+    ],
+    "strings": [],
+    "why": "Copy 0 inverts the early-return check in __list_del_entry, which always runs because __list_del_entry_valid returns true, so any non-self-linked entry at wait+24 skips the unlink and differs. Copy 2 drops the write of entry+8 (prev) after the unlink, so it differs when the entry's prev is not already the entry itself. Copy 4 drops the final write of entry+0 (next), so it differs when the entry's next is not already the entry itself. The integers cover mode, sync, and the wait pointer; the entry's linked-list memory contents, which decide the difference, cannot be expressed as integers and must",
+    "prompt_chars": 3337,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     2116,
+     1953
+    ]
+   },
+   "secs": 28.4
+  },
+  {
+   "key": "include/net/netlink.h::nla_get_in_addr",
+   "stored": {
+    "killed": 2,
+    "mutants": 3,
+    "strong": false
+   },
+   "reason": "tests rejected only 2 of 3 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 2,
+    "alive_before": 1,
+    "gained": 0,
+    "secs": 4.0,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 2,
+    "alive_before": 1,
+    "gained": 0,
+    "secs": 11.6,
+    "asked": true,
+    "values": [
+     4096,
+     4100,
+     4104,
+     4108,
+     140737488355320
+    ],
+    "strings": [],
+    "why": "copy 0: the extra wrapping_add(1) shifts the returned pointer one byte past nla+4, so the u32 read covers bytes nla+5..nla+8 instead of nla+4..nla+7; this differs whenever those bytes differ, and it reads out of bounds when nla points to an 8-byte-long buffer tail (for example, pointer 4104 with the buffer ending at 4112, or pointer 4096 at a buffer end, where the damaged read reaches one byte further).",
+    "prompt_chars": 1737,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     1367,
+     1235
+    ]
+   },
+   "secs": 15.6
+  },
+  {
+   "key": "include/asm-generic/sections.h::init_section_contains",
+   "stored": {
+    "killed": 1,
+    "mutants": 4,
+    "strong": false
+   },
+   "reason": "tests rejected only 1 of 4 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 4,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 1,
+    "alive_before": 3,
+    "gained": 0,
+    "secs": 5.6,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 4,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 1,
+    "alive_before": 3,
+    "gained": 0,
+    "secs": 13.4,
+    "asked": true,
+    "values": [
+     4096,
+     8192,
+     4096,
+     0,
+     0,
+     256,
+     16,
+     32,
+     4096,
+     8192,
+     6144,
+     2048
+    ],
+    "strings": [],
+    "why": "Copy 1: begin = virt = 0x1000 with size 0 and end = 0x2000 makes the original's >= hold while the copy's > fails. Copy 3: begin = 0, end = 0x100, virt = 0x10, size = 0x20 makes virt+size stay within end while virt-size wraps to a huge value that fails the copy's check. Copy 4: begin = 0x1000, end = 0x2000, virt = 0x1800, size = 0x800 makes virt+size equal end, which the original accepts and the copy's < rejects.",
+    "prompt_chars": 3052,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     1892,
+     1625
+    ]
+   },
+   "secs": 19.0
+  },
+  {
+   "key": "include/linux/xarray.h::xa_is_retry",
+   "stored": {
+    "killed": 1,
+    "mutants": 3,
+    "strong": false
+   },
+   "reason": "tests rejected only 1 of 3 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 3,
+    "strong": false,
+    "inputs": 453,
+    "killed_before": 1,
+    "alive_before": 2,
+    "gained": 0,
+    "secs": 3.9,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 3,
+    "strong": false,
+    "inputs": 437,
+    "killed_before": 1,
+    "alive_before": 2,
+    "gained": 0,
+    "secs": 8.7,
+    "asked": true,
+    "values": [
+     1026,
+     1027,
+     0
+    ],
+    "strings": [],
+    "why": "['Copy 0 makes the comparison target 1027 instead of 1026, so entry 1026 (true in the translation) returns false, and entry 1027 returns true where the translation returns false.', 'Copy 2 makes the target (1024 & 2) = 0, the null pointer, so entry 0 returns true where the translation returns false (its target is 1026).']",
+    "prompt_chars": 1955,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     1488,
+     790
+    ]
+   },
+   "secs": 12.6
+  },
+  {
+   "key": "arch/x86/kernel/cpu/cacheinfo.c::cacheinfo_hygon_init_llc_id",
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 4 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 568,
+    "killed_before": 4,
+    "alive_before": 4,
+    "gained": 0,
+    "secs": 12.0,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 567,
+    "killed_before": 4,
+    "alive_before": 4,
+    "gained": 0,
+    "secs": 22.0,
+    "asked": true,
+    "values": [
+     0,
+     4294967295,
+     1,
+     4,
+     11
+    ],
+    "strings": [],
+    "why": "['Copy 6 differs when the CPUID 0x80000006 EDX result is 0 or 0xFFFFFFFF, because edx+1 then flips the `!= 0` test (0 gives true in the copy vs false in the translation, and 0xFFFFFFFF gives false vs true).', 'Copy 7 changes the ECX subleaf to 1, which can only alter output for subleaf-dependent leaves such as 4 or 11, but cpuid_edx hardcodes leaf 0x80000006, which ignores ECX, so no reachable input distinguishes it.', \"Copy 11 differs when the CPUID 0x80000006 EDX result is exactly 1, since `!= 1` returns false where the translation's `!= 0` returns true.\"]",
+    "prompt_chars": 2913,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     2126,
+     1920
+    ]
+   },
+   "secs": 34.0
+  },
+  {
+   "key": "fs/stat.c::__x64_sys_fstat",
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 1 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 337,
+    "killed_before": 1,
+    "alive_before": 7,
+    "gained": 0,
+    "secs": 22.3,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 307,
+    "killed_before": 1,
+    "alive_before": 7,
+    "gained": 0,
+    "secs": 31.4,
+    "asked": true,
+    "values": [
+     1048576,
+     65536,
+     0,
+     1000,
+     4294967295
+    ],
+    "strings": [],
+    "why": "['No input distinguishes this copy: the extra mask bit is bit 20, which the `as u16` truncation drops, so 1048576 (dev with bit 20 set) is only a candidate that yields identical output.', 'An nlink of 65536 does not fit in u16, so the check at line 80 fails and the original returns -75 while the copy returns 0; the ino check passes with ino 0.', 'Any kuid works because `!uid` always differs from `uid` in the low 16 bits that become st_uid, e.g. kuid 0 or 1000, and kuid 0xFFFFFFFF exercises the overflowuid path.']",
+    "prompt_chars": 5078,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     3097,
+     2069
+    ]
+   },
+   "secs": 53.7
+  },
+  {
+   "key": "arch/x86/kernel/alternative.c::text_poke",
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 0 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 316,
+    "killed_before": 0,
+    "alive_before": 8,
+    "gained": 0,
+    "secs": 36.4,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 298,
+    "killed_before": 0,
+    "alive_before": 8,
+    "gained": 0,
+    "secs": 46.7,
+    "asked": true,
+    "values": [
+     1,
+     2,
+     18446683600570023936,
+     0
+    ],
+    "strings": [],
+    "why": "['Copy 0 drops the `rep movsb` that writes the opcode into the temporary alias, so with len=1 (nonzero, so the memcmp loop runs) and an opcode byte different from the current byte at addr, the final comparison panics in the copy but not in the translation.', 'Copy 1 drops the first `preempt_dec()`, so with an initial __preempt_count of 2 the translation decrements to 0 and calls preempt_schedule_thunk while the copy leaves the count at 1 and never calls it, so the count and thunk call differ.', 'Copy 2 drops the `down_read(mm.add(88))` on the non-kernel-text path, which needs core_kernel_text(",
+    "prompt_chars": 7663,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     4299,
+     1744
+    ]
+   },
+   "secs": 83.1
+  },
+  {
+   "key": "arch/x86/kernel/e820.c::e820__mapped_all",
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 2 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 550,
+    "killed_before": 2,
+    "alive_before": 6,
+    "gained": 0,
+    "secs": 108.2,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 549,
+    "killed_before": 2,
+    "alive_before": 6,
+    "gained": 0,
+    "secs": 116.0,
+    "asked": true,
+    "values": [
+     0,
+     10,
+     1,
+     1,
+     2,
+     0,
+     100,
+     5,
+     5,
+     0,
+     5
+    ],
+    "strings": [],
+    "why": "Copy 0: with type_=1, the entry's type field 2 is skipped by the original filter but accepted by the damaged `!= 1` guard, so the damaged copy returns true (start 0, end 10, one entry at addr 0, size 100, type 2) while the original returns false. Copy 1: with start=5, end=5, and an entry at addr 0 with size 5, addr+size equals start, so the original's `<=` skips it and returns false while the damaged `<` accepts it and returns true. Copy 4: with type_=1 and the same single entry (type 2, addr 0, size 100, start 0, end 10), the inverted `== type_` check skips a non-matching entry that the origi",
+    "prompt_chars": 3284,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     1934,
+     1534
+    ]
+   },
+   "secs": 224.2
+  },
+  {
+   "key": "fs/dcache.c::find_submount",
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 4 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 488,
+    "killed_before": 4,
+    "alive_before": 4,
+    "gained": 0,
+    "secs": 21.3,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 474,
+    "killed_before": 4,
+    "alive_before": 4,
+    "gained": 0,
+    "secs": 28.6,
+    "asked": true,
+    "values": [
+     32768,
+     0
+    ],
+    "strings": [],
+    "why": "[\"Setting d_flags to 0x8000 (DCACHE_MOUNTED) makes dget_dlock run, and with a count of 0 the copy's wrapping_sub leaves -1 where the translation leaves 1 in the dentry memory.\", 'With d_flags = 0x8000 the copy returns dentry+1 (advanced by sizeof(dentry), 192 bytes) instead of dentry, so the pointer written to *victim differs.', \"With d_flags = 0x8000 and a count of 0, the copy's wrapping_add(2) leaves 2 where the translation leaves 1 in the dentry memory.\"]",
+    "prompt_chars": 2938,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     2022,
+     1204
+    ]
+   },
+   "secs": 49.9
+  },
+  {
+   "key": "arch/x86/mm/init_64.c::arch_sync_kernel_mappings",
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 2 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 320,
+    "killed_before": 2,
+    "alive_before": 6,
+    "gained": 0,
+    "secs": 190.3,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 315,
+    "killed_before": 2,
+    "alive_before": 6,
+    "gained": 0,
+    "secs": 205.8,
+    "asked": true,
+    "values": [
+     4096,
+     4096,
+     48,
+     16777216,
+     17039360,
+     549755813888,
+     4097,
+     512
+    ],
+    "strings": [
+     "boot_cpu_data byte 114 bit 0 set (LA57 enabled)"
+    ],
+    "why": "Copy 0: with LA57 on, start=end=4096 and pgdir_shift=48 reach the pgd_list loop, and a node at vmemmap_base+0x40000 gives pfn=0x1000, so pfn<<12 (0x1000000) differs from pfn>>12 (1) after adding page_offset_base. Copy 2: the edited mask only matters in p4d_offset's LA57 branch, but that function is only called from sync_global_pgds_l4, which runs only when LA57 is off, so no input reaches the edited line and the values listed are placeholders (addr=1<<39 would separate ptrs_per_p4d 512 from the 510 mask). Copy 3: with LA57 on and pgd_list non-empty, a present pgd_ref value of 4097 equal to the",
+    "prompt_chars": 8201,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     4333,
+     3006
+    ]
+   },
+   "secs": 396.2
+  },
+  {
+   "key": "fs/binfmt_elf.c::padzero",
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 4 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 337,
+    "killed_before": 4,
+    "alive_before": 4,
+    "gained": 0,
+    "secs": 11.9,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 336,
+    "killed_before": 4,
+    "alive_before": 4,
+    "gained": 0,
+    "secs": 100.2,
+    "asked": true,
+    "values": [
+     3840,
+     16,
+     1,
+     4080,
+     4096,
+     3840,
+     16,
+     18446744073709551600
+    ],
+    "strings": [],
+    "why": "['Copy 0 needs a nonzero page offset such as address 0xF00, so the length changes from 0x100 to 0x1F00 and the larger range can run past a mapped page and fault, flipping the -14 return.', 'Copy 2 needs clear_user with a nonzero size on an address that passes the access check, such as 16 or address 0x10 with length 4080, because the removed rep stosb would have returned 0 on success while the copy returns the unchanged size.', 'Copy 5 needs a nonzero page offset such as address 0x10, so the length becomes 2^64 minus the offset instead of 4080, which faults at the first unmapped page and return",
+    "prompt_chars": 4386,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     2557,
+     2589
+    ]
+   },
+   "secs": 112.1
+  },
+  {
+   "key": "kernel/irq/chip.c::irq_disable",
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 4 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 590,
+    "killed_before": 4,
+    "alive_before": 4,
+    "gained": 0,
+    "secs": 34.7,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 590,
+    "killed_before": 4,
+    "alive_before": 4,
+    "gained": 0,
+    "secs": 42.2,
+    "asked": true,
+    "values": [
+     65536,
+     524288,
+     0
+    ],
+    "strings": [
+     "irq_disable callback NULL in the irq_chip"
+    ],
+    "why": "Copy 6: with IRQD_IRQ_DISABLED (state 65536) and IRQ_DISABLE_UNLAZY (status 524288) set, and IRQD_IRQ_MASKED clear, the original mask_irq masks while the copy's always-true `|` check returns early. Copy 7: the same state and status values make __irq_disable reach the removed mask_irq call in the already-disabled branch, so the original calls irq_mask and sets the masked bit while the copy does not. Copy 8: state 0 with status 524288 sends __irq_disable down the else branch into mask_irq with the masked bit clear, so the original invokes the irq_mask callback while the copy skips it.",
+    "prompt_chars": 5145,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     3055,
+     1548
+    ]
+   },
+   "secs": 76.9
+  },
+  {
+   "key": "arch/x86/kernel/cpu/microcode/intel.c::apply_microcode_early",
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 1 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 574,
+    "killed_before": 1,
+    "alive_before": 7,
+    "gained": 0,
+    "secs": 11.1,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 567,
+    "killed_before": 1,
+    "alive_before": 7,
+    "gained": 0,
+    "secs": 22.3,
+    "asked": true,
+    "values": [
+     4294967248,
+     0,
+     16
+    ],
+    "strings": [],
+    "why": "['Copy 0: pass an mc pointer of 0xFFFFFFD0 with hdr.rev above the current revision, so bits.as_ptr() is 0x1_0000_0000 and the wrmsr edx value is 1 in the original but 0 in the copy.', 'Copy 4: the cpuid leaf is hardcoded and its result is discarded, so no input value changes the output; the only difference is a hardware side effect on MSR 0x8b that no argument controls.', 'Copy 5: set hdr.rev equal to the revision read from MSR 0x8b (for example hdr.rev 0 with a revision reading of 0), so the original takes the OK branch while the copy falls through to the wrmsr path.']",
+    "prompt_chars": 4200,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     2721,
+     2044
+    ]
+   },
+   "secs": 33.4
+  },
+  {
+   "key": "mm/sparse.c::first_present_section_nr",
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 4 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 369,
+    "killed_before": 4,
+    "alive_before": 4,
+    "gained": 0,
+    "secs": 125.7,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 377,
+    "killed_before": 4,
+    "alive_before": 4,
+    "gained": 0,
+    "secs": 142.4,
+    "asked": true,
+    "values": [
+     524288,
+     0,
+     1,
+     0,
+     1
+    ],
+    "strings": [],
+    "why": "['Copy 0: nr=0x80000 with CPU bit 528 clear gives phys_bits=46 and nr_roots=128, so root equals nr_roots; the original returns null while the damaged `>` check proceeds to read mem_section[128], and __highest_present_section_nr must be at least 0x80000 for the loop to reach it.', 'Copy 5: with section 0 absent and section 1 present (__highest_present_section_nr=1, mem_section[0] pointing to a record whose second 16-byte entry has its present bit set), the original returns 1 while the damaged copy returns 0.', 'Copy 6: boot_cpu_data[48+66] (the byte holding bit 528) is 0, so the damaged `!= 1` ",
+    "prompt_chars": 3678,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     2288,
+     3365
+    ]
+   },
+   "secs": 268.2
+  },
+  {
+   "key": "arch/x86/kernel/fpu/xstate.c::copy_uabi_from_kernel_to_xstate",
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 0 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 0,
+    "alive_before": 8,
+    "gained": 0,
+    "secs": 16.4,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 0,
+    "alive_before": 8,
+    "gained": 0,
+    "secs": 26.3,
+    "asked": true,
+    "values": [
+     0,
+     1,
+     512,
+     64,
+     4096,
+     1,
+     2
+    ],
+    "strings": [],
+    "why": "['The edited comparison `== 1` only fires when the masked bit is bit 0, so nr=0 (and nr=64), xcomp_bv=1 with bit 0 set, and fpu_kernel_cfg max bit 0 set reach the early return, where the original returns non-null and the copy returns null.', 'The `wrapping_sub` only differs from `wrapping_add` when offset is nonzero on the user-buffer path (kbuf null, n \u2264 0x7fffffff), so the header copy with offset 512 and size 64 sends a different user pointer to `_copy_from_user`.', 'The edit returns 0 instead of `xstate_offset_of(xfeature)`, which differs whenever that table entry is nonzero, so xfeature=1 ",
+    "prompt_chars": 7621,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     4222,
+     2040
+    ]
+   },
+   "secs": 42.8
+  },
+  {
+   "key": "arch/x86/lib/delay.c::delay_read_timer",
+   "stored": {
+    "killed": 2,
+    "mutants": 7,
+    "strong": false
+   },
+   "reason": "tests rejected only 2 of 7 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 7,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 2,
+    "alive_before": 5,
+    "gained": 0,
+    "secs": 6.6,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 7,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 2,
+    "alive_before": 5,
+    "gained": 0,
+    "secs": 12.4,
+    "asked": true,
+    "values": [
+     0,
+     1,
+     4294967296
+    ],
+    "strings": [],
+    "why": "Copy 2 differs whenever high is nonzero (e.g. high=1 gives 0x100000000 in the translation but 0 in the copy), copy 3 differs when low and high<<32 have different bits (e.g. low=1, high=1 gives 0x100000001 versus 0), and copy 4 differs for every input on the branch (e.g. low=0, high=0 gives 0 versus all ones), provided the delay_fn == delay_tsc check passes.",
+    "prompt_chars": 2417,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     1652,
+     1084
+    ]
+   },
+   "secs": 19.0
+  },
+  {
+   "key": "fs/utimes.c::__do_sys_utimes",
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 1 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 1,
+    "alive_before": 7,
+    "gained": 0,
+    "secs": 15.2,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 1,
+    "alive_before": 7,
+    "gained": 0,
+    "secs": 22.0,
+    "asked": true,
+    "values": [
+     0,
+     1,
+     999999,
+     18446744073709551615,
+     1000000,
+     2,
+     18446744073709551602,
+     18446744073709551594
+    ],
+    "strings": [],
+    "why": "['Copy 0 changes the pointer passed to do_utimes to the second element when utimes is non-null, so any valid non-null input with copy success and in-range usec (e.g. tv_sec=0, tv_usec=0 for both entries) reaches it and gives do_utimes a different address.', 'Copy 2 changes the times[1].tv_usec check to reject zero, so times[1].tv_usec=0 with times[0].tv_usec in range and a successful copy returns -22 instead of proceeding.', 'Copy 3 deletes the tstimes[0].tv_nsec assignment, so times[0].tv_usec=1 or 999999 (nonzero, in range) leaves tv_nsec at 0 instead of 1000 or 999999000, changing what do_u",
+    "prompt_chars": 4314,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     2638,
+     1283
+    ]
+   },
+   "secs": 37.2
+  },
+  {
+   "key": "fs/seq_file.c::seq_put_decimal_ull",
+   "stored": {
+    "killed": 0,
+    "mutants": 1,
+    "strong": false
+   },
+   "reason": "tests rejected only 0 of 1 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 0,
+    "mutants": 1,
+    "strong": false,
+    "inputs": 474,
+    "killed_before": 0,
+    "alive_before": 1,
+    "gained": 0,
+    "secs": 16.6,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 0,
+    "mutants": 1,
+    "strong": false,
+    "inputs": 474,
+    "killed_before": 0,
+    "alive_before": 1,
+    "gained": 0,
+    "secs": 24.1,
+    "asked": true,
+    "values": [
+     0,
+     1,
+     9,
+     10,
+     13,
+     14,
+     15,
+     16
+    ],
+    "strings": [],
+    "why": "Copy 0 changes the width passed to seq_put_decimal_ull_width from 0 to 1, so it only diverges when the callee's result depends on width, most plausibly through a buffer-space check like count + width against size, which needs num 0 and count/size values right at that boundary (the callee body isn't shown, so this is inferred).",
+    "prompt_chars": 2067,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     1517,
+     1356
+    ]
+   },
+   "secs": 40.7
+  },
+  {
+   "key": "kernel/nstree.c::ns_put",
+   "stored": {
+    "killed": 2,
+    "mutants": 5,
+    "strong": false
+   },
+   "reason": "tests rejected only 2 of 5 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 5,
+    "strong": false,
+    "inputs": 566,
+    "killed_before": 2,
+    "alive_before": 3,
+    "gained": 0,
+    "secs": 88.9,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 5,
+    "strong": false,
+    "inputs": 561,
+    "killed_before": 2,
+    "alive_before": 3,
+    "gained": 0,
+    "secs": 97.3,
+    "asked": true,
+    "values": [
+     0,
+     1,
+     4096
+    ],
+    "strings": [],
+    "why": "Copy 1: with ns = NULL, the original short-circuits and does nothing, but the edited condition dereferences (*ns).ops on NULL, so ns must be 0. Copy 3: with ns and ops non-NULL and ops->put = NULL, the original panics but the edited version silently returns, so put must be 0 (ops itself must be a valid non-NULL pointer such as 4096). Copy 4: with ns, ops and ops->put all non-NULL, the original calls put(ns) but the edited version skips it, so put must be a non-NULL function pointer such as 1.",
+    "prompt_chars": 3191,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     2054,
+     1007
+    ]
+   },
+   "secs": 186.2
+  },
+  {
+   "key": "kernel/kallsyms.c::sprint_symbol",
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 1 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 586,
+    "killed_before": 1,
+    "alive_before": 7,
+    "gained": 0,
+    "secs": 14.6,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 584,
+    "killed_before": 1,
+    "alive_before": 7,
+    "gained": 0,
+    "secs": 27.4,
+    "asked": true,
+    "values": [
+     2,
+     3,
+     4,
+     1,
+     257,
+     128,
+     129,
+     2,
+     513
+    ],
+    "strings": [],
+    "why": "['Copy 0: when the entry after the found index has the same address (duplicate), the original scan skips it to find a greater address, while the decremented index exits the loop and falls back to _etext/_einittext, changing symbol_end and thus size.', 'Copy 1: with pos & 0xFF >= 1 and a name whose first length byte has bit 0x80 set, the +2 instead of +1 shifts the name pointer by one extra byte, changing the returned offset.', 'Copy 2: with pos & 0xFF >= 1, advancing name by len+2 instead of len+1 skips an extra byte on every iteration, so the returned offset differs whenever the loop runs at ",
+    "prompt_chars": 8474,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     4399,
+     2467
+    ]
+   },
+   "secs": 42.0
+  },
+  {
+   "key": "fs/read_write.c::__x64_sys_writev",
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 1 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 304,
+    "killed_before": 1,
+    "alive_before": 7,
+    "gained": 0,
+    "secs": 25.1,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 0,
+    "killed_before": 1,
+    "alive_before": 7,
+    "gained": 0,
+    "secs": 29.1,
+    "asked": true,
+    "values": [],
+    "strings": [],
+    "why": "",
+    "prompt_chars": 8394,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     4571,
+     1860
+    ]
+   },
+   "secs": 54.3
+  },
+  {
+   "key": "kernel/time/clocksource.c::clocksource_tick_stable",
+   "stored": {
+    "killed": 1,
+    "mutants": 2,
+    "strong": false
+   },
+   "reason": "tests rejected only 1 of 2 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 2,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 1,
+    "alive_before": 1,
+    "gained": 0,
+    "secs": 4.6,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 2,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 1,
+    "alive_before": 1,
+    "gained": 0,
+    "secs": 8.1,
+    "asked": true,
+    "values": [
+     160,
+     1
+    ],
+    "strings": [],
+    "why": "Copy 4 drops the call to g(cs), so it diverges from the translation whenever cs equals curr_clocksource and the function pointer at byte offset 160 is non-null (e.g. 0x1), because the translation then invokes the callback while the copy does not.",
+    "prompt_chars": 2037,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     1413,
+     425
+    ]
+   },
+   "secs": 12.6
+  },
+  {
+   "key": "lib/vsprintf.c::string",
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 0 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 0,
+    "alive_before": 8,
+    "gained": 0,
+    "secs": 10.5,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 0,
+    "alive_before": 8,
+    "gained": 0,
+    "secs": 33.2,
+    "asked": true,
+    "values": [
+     8192,
+     4096,
+     25769738240,
+     18446744073709547521
+    ],
+    "strings": [
+     "a"
+    ],
+    "why": "Copy 0 differs only when move_right receives buf > end, which string(buf=0x2000, end=0x1000, s=\"a\", spec with field width 5 and lim -1) produces because widen_string passes buf-1 = 0x2000 with end 0x1000; the original returns while the copy writes, and buf == end is indistinguishable since size 0 writes nothing. Copy 1 differs only when ptr == 0xFFFFFFFFFFFFF001 (-4095 as u64): the original returns \"(efault)\" while the copy skips the error and dereferences the pointer. Copy 2 is equivalent on every input: the only case it touches is a lim field of 0xffff, which becomes 0xffff|0x10 = 0xffff ins",
+    "prompt_chars": 4945,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     2917,
+     4731
+    ]
+   },
+   "secs": 43.7
+  },
+  {
+   "key": "arch/x86/kernel/cpu/microcode/amd.c::_load_microcode_amd",
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 1 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 1,
+    "alive_before": 7,
+    "gained": 0,
+    "secs": 25.9,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 1,
+    "alive_before": 7,
+    "gained": 0,
+    "secs": 40.7,
+    "asked": true,
+    "values": [
+     68368,
+     1,
+     64,
+     72,
+     8,
+     4096,
+     16,
+     2048,
+     0,
+     1
+    ],
+    "strings": [],
+    "why": "['Copy 1: with bsp CPUID 0x10f00 (family 0x10), a 64-byte patch section, and zeroed header words at offsets 24 and 28, the original reads proc_id from buf+32 while the copy reads from buf-16, so a proc_id whose high nibble gives a different patch family flips the return value from 1 to 0 or the reverse.', \"Copy 2: buf_size==8 makes the copy return false early, but the original then reaches verify_patch's `buf_size < sh_psize` check (0 < at least 64) and returns -1 with no output written, so no input makes the two answer differently.\", 'Copy 3: with both header words at buf+24 and buf+28 zero a",
+    "prompt_chars": 12429,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     6732,
+     2755
+    ]
+   },
+   "secs": 66.6
+  },
+  {
+   "key": "fs/splice.c::__x64_sys_vmsplice",
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 2 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 479,
+    "killed_before": 2,
+    "alive_before": 6,
+    "gained": 0,
+    "secs": 48.3,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 409,
+    "killed_before": 2,
+    "alive_before": 6,
+    "gained": 0,
+    "secs": 59.4,
+    "asked": true,
+    "values": [
+     3,
+     0,
+     1
+    ],
+    "strings": [],
+    "why": "Copy 2 is reached only via vmsplice_to_pipe with fd 3 (write-mode file), flags 0 and nr_segs 1, which give ret > 0 and need pipe+16 to point somewhere other than itself so the flipped comparison changes whether __wake_up runs. Copy 3 is reached with the same arguments and a 1-byte iovec, so size is nonzero and dropping buf.len = size changes what add_to_pipe receives. Copy 4 is reached when the pipe is full, flags 0 leaves the 0x02 non-blocking bit clear so signal_pending is called, and the thread-flag bit 1 is then what the negation flips.",
+    "prompt_chars": 10628,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     5562,
+     1772
+    ]
+   },
+   "secs": 107.7
+  },
+  {
+   "key": "drivers/input/mouse/synaptics.c::synaptics_show_disable_gesture",
+   "stored": {
+    "killed": 2,
+    "mutants": 6,
+    "strong": false
+   },
+   "reason": "tests rejected only 2 of 6 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 6,
+    "strong": false,
+    "inputs": 547,
+    "killed_before": 2,
+    "alive_before": 4,
+    "gained": 0,
+    "secs": 10.5,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 6,
+    "strong": false,
+    "inputs": 557,
+    "killed_before": 2,
+    "alive_before": 4,
+    "gained": 0,
+    "secs": 15.0,
+    "asked": true,
+    "values": [
+     0,
+     1
+    ],
+    "strings": [],
+    "why": "[\"Copy 1 changes the test to `!= 1`, so disable_gesture = 0 (original '0', copy '1') or 1 (original '1', copy '0') exposes it; the function has no earlier checks, so only the byte at offset 69 of the private struct matters.\", \"Copy 2 changes the true-branch output to '2', so any nonzero disable_gesture such as 1 makes the original print '1' while the copy prints '2'.\", \"Copy 3 inverts the condition to `== 0`, so disable_gesture = 0 (original '0', copy '1') or 1 (original '1', copy '0') distinguishes it.\"]",
+    "prompt_chars": 2848,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     1901,
+     781
+    ]
+   },
+   "secs": 25.5
+  },
+  {
+   "key": "lib/parser.c::match_u64",
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 0 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 0,
+    "alive_before": 8,
+    "gained": 0,
+    "secs": 18.2,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 0,
+    "alive_before": 8,
+    "gained": 0,
+    "secs": 26.7,
+    "asked": true,
+    "values": [
+     24,
+     3
+    ],
+    "strings": [
+     "5",
+     "0xf"
+    ],
+    "why": "Copy 0: with a span of exactly 24 bytes the original returns -34 but the damaged `> 24` check lets parsing proceed, so the copied bytes \"5\" followed by NUL parse successfully and return 0. Copy 1: with a span of exactly 24, the damaged `len` becomes 24 and `buf[len]` indexes out of bounds and panics, while the original sets len to 23 and returns -34. Copy 2: the input \"0xf\" selects base 16, so the digit 'f' (value 15) must be accepted, which the original `<= b'f'` allows but the damaged `< b'f'` rejects, making it return 0 with result 15 instead of -22.",
+    "prompt_chars": 4470,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     2542,
+     1590
+    ]
+   },
+   "secs": 44.9
+  },
+  {
+   "key": "fs/read_write.c::__x64_sys_copy_file_range",
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 3 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 542,
+    "killed_before": 3,
+    "alive_before": 5,
+    "gained": 0,
+    "secs": 19.3,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 537,
+    "killed_before": 3,
+    "alive_before": 5,
+    "gained": 0,
+    "secs": 26.7,
+    "asked": true,
+    "values": [
+     3,
+     4096,
+     4,
+     0,
+     1,
+     0,
+     3,
+     0,
+     4,
+     8192,
+     1,
+     0,
+     3,
+     0,
+     4,
+     0,
+     1,
+     0
+    ],
+    "strings": [],
+    "why": "['Copy 6 needs off_in non-null (si=4096) with a valid fd_in=3 and fd_out=4 so the function reaches the copy_from_user check, and the external _copy_from_user stub must return nonzero for that call.', 'Copy 7 needs off_in null (si=0), off_out non-null (r10=8192), len=1 and flags=0 so vfs_copy_file_range returns a positive count, and copy_to_user must return 0 or 1 so the != 1 test differs from the original != 0.', \"Copy 9 needs off_in null (si=0), off_out null (r10=0), len=1 and flags=0 so the ret>0 write-back runs, and f_in's file position must be nonzero so that dropping the else-branch read ",
+    "prompt_chars": 5158,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     3025,
+     1795
+    ]
+   },
+   "secs": 45.9
+  },
+  {
+   "key": "mm/interval_tree.c::__mapping_rmap_tree_remove",
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 1 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 417,
+    "killed_before": 1,
+    "alive_before": 7,
+    "gained": 0,
+    "secs": 24.8,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 444,
+    "killed_before": 1,
+    "alive_before": 7,
+    "gained": 0,
+    "secs": 40.3,
+    "asked": true,
+    "values": [
+     8192,
+     8448,
+     12288,
+     4096,
+     0
+    ],
+    "strings": [],
+    "why": "[\"Copy 0 needs node's right field (offset 16) to be non-null (0x3000) and child's right field to be null, so the removed write to successor's offset 16 changes memory (child=0x2000 becomes successor, so the write of 0x3000 is observable).\", \"Copy 1 needs child's right field non-null (0x2100) and that node's right field null, so the loop sets successor to 0x2100 with parent child=0x2000, and child's parent word (initially 0) differs from successor, making the removed rb_set_parent observable.\", \"Copy 2 needs node's parent pointer (pc with the pointer bits cleared) to be null, so the original au",
+    "prompt_chars": 6526,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     3497,
+     3011
+    ]
+   },
+   "secs": 65.1
+  },
+  {
+   "key": "mm/vma.c::can_vma_merge_left",
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 2 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 400,
+    "killed_before": 2,
+    "alive_before": 6,
+    "gained": 0,
+    "secs": 23.7,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 0,
+    "killed_before": 2,
+    "alive_before": 6,
+    "gained": 0,
+    "secs": 35.8,
+    "asked": true,
+    "values": [],
+    "strings": [],
+    "why": "",
+    "prompt_chars": 5629,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     3424,
+     3043
+    ]
+   },
+   "secs": 59.5
+  },
+  {
+   "key": "kernel/sched/cputime.c::thread_group_cputime_adjusted",
+   "stored": {
+    "killed": 3,
+    "mutants": 6,
+    "strong": false
+   },
+   "reason": "tests rejected only 3 of 6 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 3,
+    "mutants": 6,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 3,
+    "alive_before": 3,
+    "gained": 0,
+    "secs": 112.0,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 3,
+    "mutants": 6,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 3,
+    "alive_before": 3,
+    "gained": 0,
+    "secs": 116.9,
+    "asked": true,
+    "values": [
+     0,
+     1,
+     2,
+     16,
+     18446744073709551615
+    ],
+    "strings": [],
+    "why": "Copy 1 changes the initial utime to 1, which only matters if thread_group_cputime leaves times->utime unwritten for some p, so the value to find is a p whose accounting path skips that field. Copy 2 changes the initial stime to 1, which only matters if thread_group_cputime leaves times->stime unwritten for some p, so the value to find is a p whose path skips that field. Copy 5 changes the initial sum_exec_runtime to 1, which only matters if thread_group_cputime leaves times->sum_exec_runtime unwritten for some p, so the value to find is a p whose path skips that field.",
+    "prompt_chars": 2519,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     1744,
+     1116
+    ]
+   },
+   "secs": 229.0
+  },
+  {
+   "key": "mm/interval_tree.c::__anon_rmap_tree_remove",
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 3 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 310,
+    "killed_before": 3,
+    "alive_before": 5,
+    "gained": 0,
+    "secs": 27.0,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 323,
+    "killed_before": 3,
+    "alive_before": 5,
+    "gained": 0,
+    "secs": 37.2,
+    "asked": true,
+    "values": [
+     0,
+     1,
+     2
+    ],
+    "strings": [],
+    "why": "Copy 0 needs a node with both children present, so the removed rb_set_parent(tmp, successor) changes the parent word of the left child. Copy 1 needs the right child's left subtree to be exactly one node deep (left(child) non-null and left(left(child)) null), so skipping successor = tmp leaves successor pointing at child. Copy 3 needs a red node (color bit 1) passed to rb_set_parent, so masking with 2 drops the color bit that the original keeps.",
+    "prompt_chars": 6367,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     3417,
+     1713
+    ]
+   },
+   "secs": 64.3
+  },
+  {
+   "key": "include/linux/sched/task_stack.h::kstack_end",
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 3 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 441,
+    "killed_before": 3,
+    "alive_before": 5,
+    "gained": 0,
+    "secs": 5.7,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 459,
+    "killed_before": 3,
+    "alive_before": 5,
+    "gained": 0,
+    "secs": 14.4,
+    "asked": true,
+    "values": [
+     0,
+     16376,
+     16377
+    ],
+    "strings": [],
+    "why": "['Copy 0 tests v == 1, but v is always a multiple of 8 because of the mask, so it never equals 1; with addr=0, v is 0, so the translation returns 1 while copy 0 returns 0.', 'Copy 2 subtracts 8 instead of adding it; with addr=0, a-9 masks to 0x3FF0, which is nonzero, so copy 2 returns 0 while the translation returns 1.', \"Copy 3 adds 9 instead of 7; with addr=0x3FF8, a+9 = 0x4001 masks to 0, so copy 3 returns 1 while the translation's a+7 = 0x3FFF masks to 0x3FF8 and returns 0.\"]",
+    "prompt_chars": 2408,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     1726,
+     1899
+    ]
+   },
+   "secs": 20.2
+  },
+  {
+   "key": "mm/mprotect.c::__x64_sys_mprotect",
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 3 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 563,
+    "killed_before": 3,
+    "alive_before": 5,
+    "gained": 0,
+    "secs": 37.3,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 553,
+    "killed_before": 3,
+    "alive_before": 5,
+    "gained": 0,
+    "secs": 46.8,
+    "asked": true,
+    "values": [
+     4096,
+     4096,
+     0,
+     4096,
+     8192,
+     1,
+     4096,
+     4096,
+     1
+    ],
+    "strings": [],
+    "why": "[\"With prot=0, grows is 0, so the else branch runs. Rust's `&` binds tighter than `!=`, so the edited condition is always true, while the original is false when the 0x02000000 bit is clear. This needs the found vma to start at or below start, which I can't control from the arguments alone.\", 'With len=8192 the range spans two VMAs, so mprotect_fixup must return 0 for the first one and the loop must continue. The edited `error == 0` then breaks early, unlike the original `!= 0`. This also depends on the VMA layout.', \"With prot=1 (PROT_READ), bit 0 of newflags is set, and the edit drops the old",
+    "prompt_chars": 7550,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     3812,
+     2201
+    ]
+   },
+   "secs": 84.1
+  },
+  {
+   "key": "fs/statfs.c::__x64_sys_statfs",
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "reason": "tests rejected only 3 of 8 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 393,
+    "killed_before": 3,
+    "alive_before": 5,
+    "gained": 0,
+    "secs": 18.8,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "inputs": 385,
+    "killed_before": 3,
+    "alive_before": 5,
+    "gained": 0,
+    "secs": 27.5,
+    "asked": true,
+    "values": [
+     0,
+     4096,
+     8192,
+     18446744073709551615
+    ],
+    "strings": [],
+    "why": "Copy 1: with user_statfs returning 0 (pathname=4096) and a valid buf=8192, the skipped copy leaves uninitialized bytes to be sent to user space instead of the kstatfs contents, so the output buffer differs. Copy 2: when user_statfs returns 0 and _copy_to_user returns 0 (the normal success path), !0 is u64::MAX, so the function returns -14 instead of 0, and a _copy_to_user return of 18446744073709551615 also flips the result to 0 instead of -14. Copy 6: with user_statfs returning 0 and _copy_to_user returning 0, the function returns 1 instead of 0.",
+    "prompt_chars": 3091,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     2076,
+     1750
+    ]
+   },
+   "secs": 46.4
+  },
+  {
+   "key": "kernel/events/core.c::mutex_lock_double",
+   "stored": {
+    "killed": 2,
+    "mutants": 4,
+    "strong": false
+   },
+   "reason": "tests rejected only 2 of 4 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 4,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 2,
+    "alive_before": 2,
+    "gained": 0,
+    "secs": 6.4,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 2,
+    "mutants": 4,
+    "strong": false,
+    "inputs": 600,
+    "killed_before": 2,
+    "alive_before": 2,
+    "gained": 0,
+    "secs": 12.0,
+    "asked": true,
+    "values": [
+     8192,
+     4096
+    ],
+    "strings": [],
+    "why": "['Copy 1 is equivalent to the translation: with a == b the `<=` branch swaps two identical pointers, so the sequence of mutex_lock calls is the same and no input can tell them apart.', 'Copy 2 differs when a > b (a = 0x2000, b = 0x1000): the translation locks 0x1000 then 0x2000, but the damaged copy locks 0x2000 then 0x1000 because the swap was removed.']",
+    "prompt_chars": 1834,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     1408,
+     1124
+    ]
+   },
+   "secs": 18.4
+  },
+  {
+   "key": "security/commoncap.c::cap_vm_enough_memory",
+   "stored": {
+    "killed": 1,
+    "mutants": 3,
+    "strong": false
+   },
+   "reason": "tests rejected only 1 of 3 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 3,
+    "strong": false,
+    "inputs": 392,
+    "killed_before": 1,
+    "alive_before": 2,
+    "gained": 0,
+    "secs": 13.8,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 3,
+    "strong": false,
+    "inputs": 406,
+    "killed_before": 1,
+    "alive_before": 2,
+    "gained": 0,
+    "secs": 21.0,
+    "asked": true,
+    "values": [
+     0,
+     2,
+     4,
+     21,
+     1360,
+     2097152
+    ],
+    "strings": [],
+    "why": "['Copy 2 changes the flag word from 2 (CAP_OPT_NOAUDIT) to 4 (bit 2, CAP_OPT_INSETID); this matters when cap_capable takes its inset-id path, which needs a cred whose capability set is checked via that bit, so a cred lacking CAP_SYS_ADMIN (cap 21, bit 0x200000 clear, e.g. effective set 0) exercises it.', 'Copy 3 changes the flag word from 2 to 0 (1u64 >> 1 == 0), clearing NOAUDIT; this matters when the CAP_SYS_ADMIN check fails (cred effective set lacks bit 21, e.g. 0), because audit logging then happens with opts=0 but not with opts=2.']",
+    "prompt_chars": 2545,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     1717,
+     1349
+    ]
+   },
+   "secs": 34.8
+  },
+  {
+   "key": "drivers/tty/serial/8250/8250_port.c::serial8250_startup",
+   "stored": {
+    "killed": 1,
+    "mutants": 3,
+    "strong": false
+   },
+   "reason": "tests rejected only 1 of 3 damaged copies",
+   "control": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 3,
+    "strong": false,
+    "inputs": 560,
+    "killed_before": 1,
+    "alive_before": 2,
+    "gained": 0,
+    "secs": 20.9,
+    "asked": false
+   },
+   "haiku": {
+    "passed": true,
+    "stage": "done",
+    "feedback": "",
+    "killed": 1,
+    "mutants": 3,
+    "strong": false,
+    "inputs": 536,
+    "killed_before": 1,
+    "alive_before": 2,
+    "gained": 0,
+    "secs": 24.8,
+    "asked": true,
+    "values": [
+     0,
+     0,
+     1,
+     18446744073709551615
+    ],
+    "strings": [],
+    "why": "[\"Copy 3 changes the result of serial8250_do_startup to x+1 (wrapping), which differs from x for every i32, so any input where the port's offset-96 startup pointer is null (None) and the call returns any value exposes it; the value 0 for that field and a return of 0 (becoming 1) show it.\", 'Copy 4 changes the result to bitwise NOT, which differs from x for every i32 (since !x = -x-1), so any input with a null offset-96 startup pointer exposes it; a return of 0 (becoming -1) shows it.']",
+    "prompt_chars": 1869,
+    "served_by": "claude-haiku-5-5",
+    "tokens": [
+     1374,
+     712
+    ]
+   },
+   "secs": 45.7
+  }
+ ]
+}

@@ -4,7 +4,7 @@
 
 ## 2026-12-29 14:10 · Doubles batch tester, body A/B, Haiku value-writer pilot, memory pass ended
 
-Stage: re-judging run still on (about 14,500 of 32,499 at 13:15). Trial `evidence/anvil-telling/trial-40.json` running as an AssCode background job (scope `anvil-telling-*`); it ends at shutdown, start it again with the line at the top of `trial.py`.
+Stage: re-judging run still on (about 14,500 of 32,499 at 13:15). 
 
 Done:
 - `anvil doubles --trial N`: the small batch tester (A-REP3); 12 real doubled functions merged on a copy, all checks hold.
@@ -13,7 +13,9 @@ Done:
 - A-MEM1: the pass over all 32,499 ended 13:15: 82 memory-error reports, 22 "differs without a report" (`evidence/anvil-mem/mem-all-part2.json`, `mem-all-part1-hits.log`). By kind and file they are the C's own reads outside the test object mirrored by the Rust (bit numbers past the word in bitops and thread flags, `skb` fields behind the end pointer). Each one looked at singly: still owed.
 - Everything local pushed (kernel-foundry, asscode, mesmer-glass, Mesmerize).
 
-Next: read trial-40, then A-GEN1 (generator: varied bytes, NULL argument) measured on the frozen controls; the hits of A-MEM1 one by one; after the processor swap the run restarts and merges the doubles.
+- Trial on 40 ended 14:45: 189 surviving copies, 0 told by Haiku's values and 0 by the control; nothing runs for it any more. The accounts name what inputs lack (bytes in memory 28, return values of calls 18, NULL 12, untellable 7).
+
+Next: A-GEN1 (generator: varied bytes, NULL argument) measured on the frozen controls; the hits of A-MEM1 one by one; after the processor swap the run restarts and merges the doubles.
 
 ## 2026-12-29 12:10 · A header function is stored once; the run so far judged
 
