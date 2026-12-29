@@ -2,6 +2,17 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-29 12:10 · A header function is stored once; the run so far judged
+
+Stage: the re-judging run (0.6.3, started 10:20 from the Foundry dashboard after the 09:44 restart of the machine) is at 11,494 of 32,499; the memory-error pass was resumed at 11:20 (AssCode background job, log `AgentScratch/anvil-dev/mem-all-2.log`). Both end when the machine is shut down for the new processor; the run continues where it stopped (`anvil/bin/anvil run --until-idle --workers 12`), the memory pass with `RESUME=` over both logs.
+
+Done:
+- A-REP2 (header functions stored twice): cause in `census.py` (file compared as spelled, `a/../b.h`), fixed there; `census.load` gives one record per function also from the old census file; `anvil/doubles.py` merges the store at the start of every run (best record stays, the others whole in `state/doubles-merged.jsonl`). Tried on a copy of the real store: 35,496 records to 34,774. The real store is merged at the next run start, not before (the running engine holds the lock and works from its own code copy).
+- The same header function looks different from unit to unit (in `arch/x86/events/core.o` `is_x86_event` is the unit's own, in the intel unit it is foreign). `corpus/doubles.json` records which unit's record stands for the function: the one whose stored result was kept.
+- A-LOOK2 (the run's output judged): on the same 11,494 functions 11,002/492 verified/weak before, 11,006/488 after; 4 stored results shown wrong and translated again. The long functions, where most of the weak ones are, are still to come.
+
+Next: after the processor swap start the run again and look at the `doubles:` line it prints and at `anvil doubles` (must show 0); `anvil srcpack lab` once; then the reports owed for the run and the memory pass, A-FPAUSE1 (the lab's pause) as the owner decides.
+
 ## 2026-12-29 08:15 · A run works from a copy of the code; a pause says who set it
 
 Stage: two jobs running (re-judging with 0.6.3 since 07:12; memory-error pass over all stored results since 07:29). Earlier entries and the evidence page gave these times as 08:30 and 09:10: wrong, guessed instead of read; corrected.

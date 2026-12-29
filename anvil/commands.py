@@ -138,6 +138,13 @@ def cmd_run(a):
         cfg.update(json.loads(Path(a.config).read_text()))
     if a.workers:
         cfg['workers'] = a.workers
+    # A store written while a header function was kept once per spelling of its file is brought in line first: the census
+    # now knows one key per function, and a record under another key would be set aside as "not in the census".
+    from . import doubles
+    merged = doubles.merge(_store(), out / 'corpus' / cfg['corpus'])
+    if merged['functions']:
+        print(f"doubles: {merged['functions']} functions brought to one record each, {merged['records_removed']} records removed "
+              f"(kept whole in state/doubles-merged.jsonl)", flush=True)
     pipe = Pipeline(out, _store(), cfg, processes=cfg['workers'])
     eng = pipe.engine(revive=not a.no_revive, guard=None if a.no_guard else guard)
     if a.only:
@@ -201,6 +208,26 @@ def cmd_pause(a):
     from . import pause
     rec, new = pause.set(_out() / STATE / 'pause', ' '.join(a.why or []))
     print(('paused: running steps finish, nothing new starts. `anvil resume` continues.\n' if new else 'it was paused already; this call is in the log.\n') + pause.line(rec))
+
+
+def cmd_doubles(a):
+    """What `anvil run` does at its start, on its own: shows the plan, or with --merge does it (never beside an engine)."""
+    from . import doubles
+    from .cli import corpus_dir
+    from .pipeline import load_config
+    out = _out()
+    corpus = corpus_dir(load_config(out)['corpus'])
+    if not a.merge:
+        print(json.dumps(doubles.report(doubles.plan(_store(), corpus)), indent=1, sort_keys=True))
+        return 0
+    lock = open(out / 'state' / 'engine.lock', 'a')
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print('an engine is running on this state folder: it merges at its next start, or stop it first')
+        return 1
+    print(json.dumps(doubles.merge(_store(), corpus), indent=1, sort_keys=True))
+    return 0
 
 
 def cmd_resume(a):
@@ -553,6 +580,8 @@ def register(sub):
     add('dash', cmd_dash, 'one JSON object with everything a dashboard shows')
     add('faults', cmd_faults, 'distinct problems seen, most frequent first', (('--limit',), dict(type=int, default=30)), (('-v', '--verbose'), dict(action='store_true')))
     add('show', cmd_show, 'one function', (('key',), {}), (('--code',), dict(action='store_true')))
+    add('doubles', cmd_doubles, 'functions stored more than once (a header reached by several spellings of its path): show, or merge',
+        (('--merge',), dict(action='store_true', help='keep the best record of each, remove the others (kept in state/doubles-merged.jsonl)')))
     add('pause', cmd_pause, 'stop starting new work; say why, it is recorded with who and when', (('why',), dict(nargs='*', help='the reason, in words')))
     add('resume', cmd_resume, 'continue (says who had paused, when and why)')
     add('report', cmd_report, 'totals and quality numbers')

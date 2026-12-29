@@ -18,6 +18,7 @@ miss: the checker would have called a wrong translation verified. `anvil control
 control that was not refused."""
 import json, os, random, re, tempfile, time, multiprocessing as mp
 from pathlib import Path
+from . import census
 
 REAL = Path(__file__).parent / 'controls' / 'real.jsonl'
 
@@ -124,6 +125,7 @@ def jobs(store, planted=0, seed=1229, real=REAL, frozen=PLANTED):
         # altogether), and two versions of the checker could not be compared.
         n = 0
         for key, rust in json.loads(Path(frozen).read_text())['from']:
+            key = census.plain_key(key)      # written down while a header function had a key per spelling of its file
             if n >= planted:
                 break
             src = store.get(rust).decode()

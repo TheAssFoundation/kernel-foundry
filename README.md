@@ -87,6 +87,7 @@ Everything runs from the repository root. State lives in `out/anvil/` (not in Gi
 ```sh
 anvil/bin/anvil status                      # what is waiting, running, done
 anvil/bin/anvil run --until-idle            # work the whole queue; a new version or ladder takes effect when a run starts
+anvil/bin/anvil doubles                     # functions stored more than once (a header reached as a/../b.h); a run merges them at its start
 anvil/bin/anvil pause WHY IN WORDS          # stop starting new work; who, when, why and from what is recorded
 anvil/bin/anvil resume                      # continue; says who had paused
 anvil/bin/anvil show KEY --code             # one function: its history, the Rust, why it was refused

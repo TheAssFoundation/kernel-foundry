@@ -5,7 +5,7 @@ touches, and the exact declarations a reader needs to understand it.
 
 No text heuristics decide where a function starts or ends; the compiler's own
 parser does. A function is never split."""
-import bisect, json, re
+import bisect, json, posixpath, re
 from pathlib import Path
 from compression import zstd
 import clang.cindex as ci
@@ -112,7 +112,9 @@ def analyse(corpus, tu_row, index=None):
             continue
         f, line = lines.origin(cur.extent.start.line)
         _, end = lines.origin(cur.extent.end.line)
-        f = f.replace('/k/linux-7.3.8/', '')
+        # One file, one spelling (29 Dec 2026): a header reached as `amd/../perf_event.h` is `perf_event.h`. Compared as the
+        # compiler spelled it, each such spelling made a function of its own: 392 functions were stored two or four times.
+        f = posixpath.normpath(f.replace('/k/linux-7.3.8/', ''))
         rec = dict(name=cur.spelling, file=f, line=line, end=end, tu=tu_row['obj'], own=(f == main_src),
                    static=cur.storage_class == ci.StorageClass.STATIC, inline='inline' in text_of(src, cur)[:200].split('(')[0],
                    ret=describe_type(cur.result_type), variadic=_variadic(cur),
@@ -295,8 +297,51 @@ def load_symbols(corpus):
     return json.loads((Path(corpus) / 'symbols.json').read_text())
 
 
-def load(corpus):
+def raw(corpus):
+    """The records exactly as the census file has them. Only `anvil doubles` needs these."""
     return [json.loads(l) for l in zstd.decompress((Path(corpus) / 'census.jsonl.zst').read_bytes()).decode().splitlines()]
+
+
+def plain_key(key):
+    """The key with its file spelled one way: `a/b/../c.h::f` is `a/c.h::f`."""
+    f, sep, name = key.partition('::')
+    return posixpath.normpath(f) + sep + name if sep else key
+
+
+def single(fns, chosen=None):
+    """One record per function. A census written before 29 December 2026 has a header function once for every way its
+    file was spelled (`mm/vma.h`, `fs/../mm/vma.h`, `kernel/../mm/vma.h`, ...): same file, same line, same function.
+    The one whose file was spelled plainly stands for all, unless `chosen` (plain key -> the old key whose stored result
+    was kept, written by `anvil doubles`) names another; the others' keys are in `was`."""
+    chosen, groups = chosen or {}, {}
+    for f in fns:
+        groups.setdefault((posixpath.normpath(f['file']), f['name'], f['line']), []).append(f)
+    out = []
+    for (plain, _, _), group in groups.items():
+        key = plain_key(group[0]['key'])
+        group.sort(key=lambda f: (f['key'] != chosen.get(key), f['file'] != plain, f['key']))
+        f = group[0]
+        if len(group) > 1 or f['file'] != plain:
+            f = dict(f, file=plain, key=key, was=sorted(g['key'] for g in group if g['key'] != key))
+        out.append(f)
+    seen = {}
+    for f in out:
+        seen.setdefault(f['key'], []).append(f)
+    for k, group in seen.items():
+        if len(group) > 1:      # two functions of one name in one file, told apart only by the spelling until now
+            for f in group:
+                f['was'] = sorted(set(f.get('was', [])) | {f['key']})
+                f['key'] = f"{k}@{f['line']}"
+    return out
+
+
+def chosen(corpus):
+    p = Path(corpus) / 'doubles.json'
+    return json.loads(p.read_text()) if p.exists() else {}
+
+
+def load(corpus):
+    return single(raw(corpus), chosen(corpus))
 
 
 def host_units(corpus):

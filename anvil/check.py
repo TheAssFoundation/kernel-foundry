@@ -530,10 +530,10 @@ def strong(killed, tried, src):
 KEPT = 300       # telling inputs kept per function
 
 
-def _kept_file(units, rec, oracle):
+def _kept_file(units, rec, oracle, key=None):
     """Where the telling inputs of this function live: beside the object cache, named by the function and the exact shape
     of its inputs (another contract, another file: old inputs would mean something else)."""
-    ident = hashlib.sha256((rec['key'] + '\0' + json.dumps(oracle['contract'], sort_keys=True)).encode()).hexdigest()[:32]
+    ident = hashlib.sha256(((key or rec['key']) + '\0' + json.dumps(oracle['contract'], sort_keys=True)).encode()).hexdigest()[:32]
     root = os.environ.get('ANVIL_KEPT')      # a trial keeps its finds apart from the store's
     return (Path(root) if root else Path(units.cache).parent / 'kept-inputs') / ident[:2] / (ident + '.txt')
 
@@ -542,10 +542,13 @@ def kept(units, rec, oracle):
     """Inputs that once told a translation or a damaged copy of this function from the C (0.6.2). The fuzzer does not find
     the same inputs twice, so a defect it showed in one run passed in the next; what it found is now asked every time,
     and a verdict can only become stricter."""
-    try:
-        return [bytes.fromhex(l) for l in _kept_file(units, rec, oracle).read_text().split()]
-    except (OSError, ValueError):
-        return []
+    out = []
+    for key in (rec['key'], *rec.get('was', [])):      # `was`: the keys this function had while it was stored twice
+        try:
+            out += [v for v in (bytes.fromhex(l) for l in _kept_file(units, rec, oracle, key).read_text().split()) if v not in out]
+        except (OSError, ValueError):
+            pass
+    return out
 
 
 def keep(units, rec, oracle, inputs):

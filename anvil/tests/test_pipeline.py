@@ -258,8 +258,14 @@ class PipelineTests(unittest.TestCase):
             def ask(self, prompt, model, meta):
                 asked.append(prompt)
                 return super().ask(prompt, model, meta)
-        key = 'arch/x86/events/intel/../perf_event.h::is_pebs_counter_event_group'
-        it = self.run_pipeline([key], providers={'replay': Listening(Path(__file__).parent / 'replay')}).item(key)
+        # The header is read by four units; in arch/x86/events/core.o is_x86_event is the unit's own function, in the intel
+        # unit it comes from another file, and that is the case this test is about. Until 29 Dec 2026 each unit's reading
+        # was a function of its own (intel/../perf_event.h::...); now the census is told which unit stands for it.
+        key = 'arch/x86/events/perf_event.h::is_pebs_counter_event_group'
+        from unittest import mock
+        from anvil import census
+        with mock.patch.object(census, 'chosen', lambda corpus: {key: 'arch/x86/events/intel/../perf_event.h::is_pebs_counter_event_group'}):
+            it = self.run_pipeline([key], providers={'replay': Listening(Path(__file__).parent / 'replay')}).item(key)
         self.assertRegex(asked[0], r'You may call these kernel functions[^\n]*: is_x86_event\.')
         self.assertIn('return is_x86_event(leader) ?', asked[0], 'the helper itself, although struct perf_event fills the allowance')
         self.assertIn('PERF_X86_EVENT_PEBS_CNTR = 0x0000080', asked[0], 'its enum, whole since 0.6.0')
