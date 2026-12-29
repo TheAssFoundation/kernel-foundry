@@ -60,11 +60,22 @@ if __name__ == '__main__':
         h = (d.get('result') or {}).get('rust') or (d.get('cand') if d.get('written_by') else None)
         if s.get('was') == 'verified' and h:
             jobs.append(('verified', s['key'], store.get(h).decode()))
+    done = {}
+    if os.environ.get('RESUME'):      # the progress lines of a pass a restart cut off: "N TOTAL outcome... stored KEY kinds"
+        import re as _re
+        for l in open(os.environ['RESUME'], errors='replace'):
+            m = _re.match(r'\d+ \d+ (clean|memory error|differs without a report|not built|skipped) (?:stored|verified) (\S+)', l)
+            if m:
+                done[m.group(2)] = m.group(1)
+        jobs = [j for j in jobs if j[1] not in done]
+        print('resuming:', len(done), 'done before,', len(jobs), 'to do', file=sys.stderr, flush=True)
     if os.environ.get('ONLY'):
         jobs = jobs[:int(os.environ['ONLY'])]
     rows = []
     with mp.get_context('fork').Pool(int(os.environ.get('PROCS', 6)), maxtasksperchild=20) as p:
         for r in p.imap_unordered(one, jobs):
+            if len(rows) % 500 == 499:      # a restart must not cost the details again
+                json.dump(rows, open(sys.argv[1] + '.part', 'w'))
             rows.append(r); print(len(rows), len(jobs), r['outcome'], r['label'], r['key'], r.get('kinds') or r.get('why', '')[:120], file=sys.stderr, flush=True)
     import collections
     summary = {g: dict(collections.Counter(r['outcome'] for r in rows if (r['label'] in ('verified', 'stored')) == (g == 'verified'))) for g in ('verified', 'planted: one element further')}
