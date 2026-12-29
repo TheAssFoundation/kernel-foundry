@@ -425,6 +425,17 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0):
         got = run_driver(exe, work / 'extra.bin', work / 'extra.rs.out', len(vecs), timeout=120)
         extra[tier.__name__], bad2 = compare(exp, got)
         if bad2:
+            # Ask the C again before blaming the translation (0.6.1). The first two tiers of inputs get a second opinion in
+            # `settle`; these did not, and two results were refused in one run of three because the C itself answered an
+            # input differently from run to run (`entropy_timer`, `timekeeping_inject_offset`; found by `anvil controls`).
+            exp = list(exp)
+            for again in range(2):
+                now = run_driver(work / 'drv_c', work / 'extra.bin', work / f'extra.c{again}.out', len(vecs))
+                for i in bad2:
+                    if exp[i] != '~' and exp[i] != '!trap' and now[i] != exp[i]:
+                        exp[i] = '~'; unstable += 1
+            extra[tier.__name__], bad2 = compare(exp, got)
+        if bad2:
             (work / 'tune.bin').write_bytes((work / 'extra.bin').read_bytes())
             oracle = dict(oracle, tune_expected=exp)
             return fail('behaviour', f'{len(bad2)} of {extra[tier.__name__]} additional inputs give a different result than the C original.\n'

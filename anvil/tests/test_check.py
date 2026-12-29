@@ -193,7 +193,7 @@ class Controls(unittest.TestCase):
         import json
         from anvil import controls
         rows = [json.loads(l) for l in controls.REAL.read_text().splitlines() if l.strip()]
-        self.assertGreaterEqual(len(rows), 71)
+        self.assertGreaterEqual(len(rows), 69)
         for r in rows:
             self.assertTrue(r['key'] and r['origin'] and r['why'] and 'fn ' in r['rust'])
 

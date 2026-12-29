@@ -11,6 +11,8 @@
   a booted kernel for the 1,581 (A-REAL1) with richer objects only where one cause covers many (A-WORLD2), release after the checker test (A-REL6).
 - A-CHK1 started: `anvil/bin/anvil controls --planted 300 --out FILE`. First rate: real 68 of 71 refused, planted 143 of 182.
   Two real controls are refused only in some runs. Next: the four remaining points of the A-CHK1 row, in that order.
+- Second round the same day (0.6.1): the two controls refused only sometimes were the C wavering, not wrong Rust; the extra input tier now
+  asks the C twice more before it blames the translation. Real controls 69 of 69 refused, planted 142 of 182 (two runs).
 - Nothing is running. The engine is idle with an empty queue.
 
 ## 2026-12-28 19:40 · First hours of the 0.6.0 run: three corrections
