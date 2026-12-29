@@ -97,7 +97,10 @@ def _init(args):
     _ctx['args'] = args
 
 
-def jobs(store, planted=0, seed=1229, real=REAL):
+PLANTED = Path(__file__).parent / 'controls' / 'planted.json'
+
+
+def jobs(store, planted=0, seed=1229, real=REAL, frozen=PLANTED):
     out = []
     if Path(real).exists():
         for i, line in enumerate(Path(real).read_text().splitlines()):
@@ -115,7 +118,18 @@ def jobs(store, planted=0, seed=1229, real=REAL):
             continue
         if (c['key'], rust) not in have:
             have.add((c['key'], rust)); out.append((f'real {len(out) + 1}', c['key'], 'a stored result shown wrong', rust, None))
-    if planted:
+    if planted and frozen and Path(frozen).exists():
+        # The standing set (0.6.3): which translations get a defect planted is written down once, by content address. Drawn
+        # afresh from "whatever is verified now" the set changed with the store (during a re-judging run it was another set
+        # altogether), and two versions of the checker could not be compared.
+        n = 0
+        for key, rust in json.loads(Path(frozen).read_text())['from']:
+            if n >= planted:
+                break
+            src = store.get(rust).decode()
+            for kind, text in plant(src, seed):
+                out.append((f'plant {n + 1}', key, kind, text, src)); n += 1
+    elif planted:
         items = sorted((it for it in store.select(state='verified', limit=10 ** 9) if (it['data'].get('result') or {}).get('rust')), key=lambda it: it['key'])
         rng = random.Random(seed); rng.shuffle(items)
         n = 0
@@ -128,9 +142,9 @@ def jobs(store, planted=0, seed=1229, real=REAL):
     return out
 
 
-def run(out, corpus, store, planted=0, seed=1229, workers=6, scratch=None, real=REAL, progress=None):
+def run(out, corpus, store, planted=0, seed=1229, workers=6, scratch=None, real=REAL, progress=None, frozen=PLANTED):
     """Judge every control. Returns dict(real=counts, planted=counts by kind, rows=[...])."""
-    js = jobs(store, planted, seed, real)
+    js = jobs(store, planted, seed, real, frozen)
     scratch = scratch or os.environ.get('ANVIL_SCRATCH') or tempfile.gettempdir()
     rows = []
     with mp.get_context('fork').Pool(workers, initializer=_init, initargs=((str(out), str(corpus), scratch),), maxtasksperchild=25) as p:

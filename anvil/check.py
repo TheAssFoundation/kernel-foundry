@@ -42,14 +42,14 @@ def clean(src):
     return src.strip() + '\n'
 
 
-def compile_rust(src, work, name='cand', timeout=180):
+def compile_rust(src, work, name='cand', timeout=180, flags=()):
     work = Path(work)
     rs = work / f'{name}.rs'
     rs.write_text(PRELUDE + clean(src))
     lib = work / f'lib{name}.a'
     # Panic messages name the source file. Give every compilation the same name, so that the same text always becomes
     # the same object code wherever it lies (object_id compares byte for byte).
-    r = run([*RUSTC, f'--remap-path-prefix={rs}=candidate.rs', '-o', lib, rs], timeout=timeout, cwd=work)
+    r = run([*RUSTC, *flags, f'--remap-path-prefix={rs}=candidate.rs', '-o', lib, rs], timeout=timeout, cwd=work)
     if r.timed_out:
         raise Transient('rustc timed out')
     if not r.ok:
@@ -142,16 +142,19 @@ def _how(line):
             '!sig 14': 'did not return within 1 second', '!sig 4': 'executed an illegal instruction / unreachable', '!lost': 'never returned'}.get(line, 'ended with ' + line)
 
 
-def build_candidate(oracle, units, rec, src, work, name='cand', seen=None, role='copy'):
+def build_candidate(oracle, units, rec, src, work, name='cand', seen=None, role='copy', flags=(), fuzzer=None):
     """Compile and link the candidate's driver. Returns (exe, Verdict-or-None, facts).
 
     `seen` maps object fingerprints to the role of the candidate that had them ('translation' or 'copy'). A candidate
     whose object code is already in it is that same program again: it is not linked and the verdict's stage is
-    'same-code', with the earlier role as feedback. A new fingerprint is recorded under `role`."""
+    'same-code', with the earlier role as feedback. A new fingerprint is recorded under `role`.
+
+    `fuzzer`: the driver compiled for libFuzzer (fuzz.driver); the program is then a fuzzer over the candidate, and `flags`
+    are the rustc flags that let it see the candidate's branches."""
     work = Path(work)
     c = oracle['contract']
     try:
-        lib, err = compile_rust(src, work, name, **({} if role == 'translation' else dict(timeout=45)))
+        lib, err = compile_rust(src, work, name, flags=flags, **({} if role == 'translation' else dict(timeout=45)))
     except Transient:
         if role == 'translation':
             raise
@@ -198,7 +201,7 @@ def build_candidate(oracle, units, rec, src, work, name='cand', seen=None, role=
     else:
         objs = [units.obj(n, 'plain', work=work) for n in oracle['units']]
     exe = work / f'drv_{name}'
-    ok, undef, lerr = link(units, [lib2, *objs], [*linkflags(c), work / 'drv.c', entry, work / 'shim.c'], exe, work, 'plain')
+    ok, undef, lerr = link(units, [lib2, *objs], [*linkflags(c), fuzzer or work / 'drv.c', entry, work / 'shim.c'], exe, work, 'fuzz' if fuzzer else 'plain')
     if not ok:
         if undef:
             # Most often the translation itself never named these: it called a kernel function that the compiler folded
@@ -465,7 +468,8 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
                         + explain(dict(oracle, tune_expected=shaped[1]), work, sbad, got), failed=len(sbad), of=scount)
     killed, tried, alive, same = mutation_score(oracle, units, rec, src, work, mutants, seed, seen)
     extra = {}
-    for tier in (augment, reshape, reach) if shaped else (augment, reach):
+    tiers = (augment, reshape, reach, across) if shaped else (augment, reach, across)
+    for tier in tiers if os.environ.get('ANVIL_ACROSS', '1') != '0' else tiers[:-1]:
         # New inputs: first around the constants the translation itself uses, then with other pointer shapes, then
         # wherever libFuzzer finds unvisited code in the C. The first two run for every result (0.5.6): a result whose
         # damaged copies were all caught had skipped them, and two verified functions were wrong on exactly these inputs
@@ -499,14 +503,14 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
             told = compare(exp, run_driver(mexe, work / 'extra.bin', work / f'x{k}.out', len(vecs), timeout=60))[1] if verdict is None else []
             if told:
                 killed += 1
-                if tier is reach:      # the generated tiers make the same inputs every time; only the fuzzer's finds need keeping
+                if tier in (reach, across):      # the generated tiers make the same inputs every time; only the fuzzer's finds need keeping
                     keep(units, rec, oracle, [vecs[i] for i in told[:3]])
             else:
                 left.append((k, m))
         alive = left
     # If the C took back more than half of its answers, what is left is no evidence, however well it matches.
     settled = unstable <= counted + hcount
-    stats = dict(tune=counted, held=hcount, extra=extra.get('augment', 0), shaped=scount if shaped else 0, fuzzed=extra.get('reach', 0), mutants=tried, killed=killed, strong=settled and strong(killed, tried, src),
+    stats = dict(tune=counted, held=hcount, extra=extra.get('augment', 0), shaped=scount if shaped else 0, fuzzed=extra.get('reach', 0), across=extra.get('across', 0), mutants=tried, killed=killed, strong=settled and strong(killed, tried, src),
                  equivalent=same['translation'], duplicate=same['copy'], unstable=unstable,
                  raw_pointer_uses=len(re.findall(r'\*\s*(?:const|mut)\b', src)), lines=src.count('\n') + 1, **facts)
     return Verdict(verdict='pass', stage='done', feedback='', stats=stats)
@@ -530,7 +534,8 @@ def _kept_file(units, rec, oracle):
     """Where the telling inputs of this function live: beside the object cache, named by the function and the exact shape
     of its inputs (another contract, another file: old inputs would mean something else)."""
     ident = hashlib.sha256((rec['key'] + '\0' + json.dumps(oracle['contract'], sort_keys=True)).encode()).hexdigest()[:32]
-    return Path(units.cache).parent / 'kept-inputs' / ident[:2] / (ident + '.txt')
+    root = os.environ.get('ANVIL_KEPT')      # a trial keeps its finds apart from the store's
+    return (Path(root) if root else Path(units.cache).parent / 'kept-inputs') / ident[:2] / (ident + '.txt')
 
 
 def kept(units, rec, oracle):
@@ -583,6 +588,25 @@ def reach(oracle, units, rec, src, work):
     from . import fuzz
     cl = _closure(oracle, units, rec, work)
     return _answered(fuzz.explore(oracle, cl, work), cl, work)
+
+
+def across(oracle, units, rec, src, work):
+    """Extra inputs that take the TRANSLATION into code none of the others reached, with the C's answers (0.6.3, owner's
+    choice of 29 December 2026). `reach` lets the fuzzer explore the C; a defect that exists only in the Rust (a value
+    that saturates where the C wraps, a branch the C does not have) is a branch and a comparison of the Rust alone, and
+    only a fuzzer that watches the Rust works towards it."""
+    from . import fuzz
+    work = Path(work)
+    drv = fuzz.driver(work)
+    if drv is None:
+        return None
+    try:
+        exe, verdict, _ = build_candidate(oracle, units, rec, src, work, 'fz', flags=fuzz.RUST_COVERAGE, fuzzer=drv)
+    except Transient:
+        return None
+    if verdict is not None:
+        return None
+    return _answered(fuzz.hunt(oracle, exe, work, 'corpus-rs'), _closure(oracle, units, rec, work), work)
 
 
 def _closure(oracle, units, rec, work):

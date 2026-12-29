@@ -124,7 +124,7 @@ class PipelineTests(unittest.TestCase):
         o = oracles.build(rec, pipe.units, work / 'oracle', pipe.fn_text(rec))
         blind = dict(o, tune_expected=['~'] * len(o['tune']), held_expected=['~'] * len(o['held']))
         src = (Path(__file__).parent / 'replay' / 'int_pow.rs').read_text()
-        with mock.patch.object(check, 'augment', lambda *a, **k: None), mock.patch.object(check, 'reach', lambda *a, **k: None):     # extra inputs would cure the blindness
+        with mock.patch.object(check, 'augment', lambda *a, **k: None), mock.patch.object(check, 'reach', lambda *a, **k: None), mock.patch.object(check, 'across', lambda *a, **k: None):     # extra inputs would cure the blindness
             v = check.check(blind, pipe.units, rec, src, work / 'check')
         self.assertTrue(v.passed)
         s = v['stats']

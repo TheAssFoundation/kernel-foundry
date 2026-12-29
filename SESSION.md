@@ -2,6 +2,17 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-29 08:30 · Anvil 0.6.3: the fuzzer explores the translation too; the big re-judging run
+
+Stage: the owner's four answers (re-judge everything now; set-aside through the free step only; build the side-by-side fuzz check and measure; `native_save_fl` stays set aside). Re-judging of all 32,499 stored results is RUNNING as a background job of the AssCode chat (after a reboot: `anvil/bin/anvil run --until-idle --workers 12`).
+
+Done:
+- Tier `across` (0.6.3): plants refused 142 → 145/147, accepted 32 → 29, nothing lost; adopted. The planted set is frozen in `anvil/controls/planted.json`.
+- The 0.6.2 run was stopped after 1 h 50 min and restarted with 0.6.3 (one checker for every result).
+- Rule learnt: never edit `anvil/*.py` in the live checkout while a run is on (helper processes import lazily). Develop in a copy (`AgentScratch/anvil-dev/kf`, `out` linked to the live one, `ANVIL_KEPT` for its own kept inputs).
+
+Next: when the queue is empty: what moved (counts before in `evidence/anvil-controls/counts-before-0.6.2.txt`), `anvil explain` for the newly refused, evidence page. Then A-REP2, A-MEM1, A-WKIN1, A-REAL1 + A-WORLD2, A-REL6.
+
 ## 2026-12-29 · Anvil 0.6.2: the checker's verdict no longer depends on the weather
 
 Stage: checker tested and corrected (A-CHK1 to A-CHK3, A-LOG1); engine idle, queue empty, nothing running. 0.6.2 is committed but **not yet applied to the store** (that is a run: owner's decision A-RUN62).

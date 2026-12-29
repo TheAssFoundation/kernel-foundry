@@ -16,16 +16,36 @@ from .proc import run
 SECONDS, RUNS, SEEDS, KEEP = 45, 150_000, 400, 3000
 
 
+# The translation compiled so that libFuzzer sees its branches and comparisons too (what cargo-fuzz passes to rustc).
+RUST_COVERAGE = ['-C', 'passes=sancov-module', '-C', 'llvm-args=-sanitizer-coverage-level=4', '-C', 'llvm-args=-sanitizer-coverage-inline-8bit-counters',
+                 '-C', 'llvm-args=-sanitizer-coverage-pc-table', '-C', 'llvm-args=-sanitizer-coverage-trace-compares']
+
+
+def driver(work):
+    """The driver compiled for libFuzzer, or None."""
+    obj = Path(work) / 'drv_fuzz.o'
+    if obj.exists():
+        return obj
+    r = run(['clang', '-O1', '-w', '-DFUZZ', '-c', '-o', obj, Path(work) / 'drv.c'], timeout=120)       # uninstrumented: the driver's own branches are no goal
+    return obj if r.ok else None
+
+
 def explore(oracle, cl, work, seconds=SECONDS):
     """New inputs for this function as byte strings, or [] when it cannot be fuzzed. `cl` is its Closure."""
     work = Path(work)
-    obj, exe, corpus = work / 'drv_fuzz.o', work / 'drv_fuzz', work / 'corpus'
-    r = run(['clang', '-O1', '-w', '-DFUZZ', '-c', '-o', obj, work / 'drv.c'], timeout=120)       # uninstrumented: the driver's own branches are no goal
-    if not r.ok:
+    obj, exe = driver(work), work / 'drv_fuzz'
+    if obj is None:
         return []
     ok, _, _ = link(cl.units, cl.objects('fuzz'), [*cl.flags, obj, work / 'shim.c'], exe, work, 'fuzz')
     if not ok:
         return []
+    return hunt(oracle, exe, work, 'corpus', seconds)
+
+
+def hunt(oracle, exe, work, name, seconds=SECONDS):
+    """Run a libFuzzer program built from the driver; its finds as byte strings. The program decides whose branches count:
+    the C's (`explore`) or the translation's (check.across)."""
+    corpus = Path(work) / name
     corpus.mkdir(exist_ok=True)
     good = [v for v, e in zip(oracle['tune'], oracle['tune_expected']) if e != '~']
     known = set()

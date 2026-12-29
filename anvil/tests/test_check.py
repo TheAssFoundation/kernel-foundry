@@ -7,7 +7,7 @@ Two things are pinned down here:
     unchallenged (the old `&` pattern only ever matched a reference in front of a parenthesis).
   * Which damaged copies count at all. A copy that compiles to the same object code as the translation is the same
     program; no input can tell them apart, so it says nothing about the inputs."""
-import sys, tempfile, unittest
+import json, sys, tempfile, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -226,6 +226,24 @@ class AskedAgain(unittest.TestCase):
             check.keep(units, rec, o, [b'\x01\x02', b'\x03']); check.keep(units, rec, o, [b'\x03', b'\x04'])
             self.assertEqual(check.kept(units, rec, o), [b'\x01\x02', b'\x03', b'\x04'])
             self.assertEqual(check.kept(units, rec, dict(contract=dict(name='f', params=[1]))), [], 'another shape of inputs, another file')
+
+
+class Across(unittest.TestCase):
+    """0.6.3: the fuzzer explores the translation too, and the planted set stands still."""
+
+    def test_the_fuzzer_sees_the_branches_of_the_rust(self):
+        from anvil import fuzz
+        with tempfile.TemporaryDirectory() as t:
+            lib, err = check.compile_rust('#[no_mangle] pub extern "C" fn f(a: u64) -> u64 { if a == 0x5eed_1234 { 1 } else { a } }', t, 'fz', flags=fuzz.RUST_COVERAGE)
+            self.assertIsNotNone(lib, err)
+            names = check.run(['llvm-nm', lib], timeout=60).out
+            self.assertIn('__sanitizer_cov_trace_const_cmp', names, 'comparisons are reported to libFuzzer')
+
+    def test_the_planted_set_is_written_down(self):
+        from anvil import controls
+        rows = json.loads(controls.PLANTED.read_text())['from']
+        self.assertGreaterEqual(len(rows), 170)
+        self.assertTrue(all(len(h) == 64 for _, h in rows))
 
 
 class SameCode(unittest.TestCase):

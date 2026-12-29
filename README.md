@@ -67,7 +67,8 @@ Never add these up as "converted". Known faults and what is unproven are listed 
    accepted, of which 6 are known real misses and the rest showed no difference from the C in about 10,000 inputs
    (`evidence/anvil-controls/`). What the test changed: before an input counts against a translation the C is asked again twice and the
    input is run alone for both sides; a C whose own answers waver makes the result weak, never refused; the fuzzer runs for every result
-   and inputs that once told a wrong copy from the C are kept. Every stored result later shown wrong is logged with its Rust and the
+   and inputs that once told a wrong copy from the C are kept. Since 0.6.3 the fuzzer explores the translation as well as the C (a defect
+   that exists only in the Rust is a branch of the Rust alone): 145 to 147 of the 182 plants refused, 29 to 30 accepted. Every stored result later shown wrong is logged with its Rust and the
    checker's words, and `anvil explain` has a model write what exactly was wrong (`anvil show KEY` prints it).
 
 Two standing rules keep old verdicts from going stale:

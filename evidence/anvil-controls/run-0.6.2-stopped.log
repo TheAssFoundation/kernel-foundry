@@ -1,0 +1,39 @@
+scope anvil-run-3804595 · scratch /tmp/opencode/anvil.d1SgYT
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/multiprocessing/util.py", line 430, in _run_finalizers
+    finalizer()
+    ~~~~~~~~~^^
+  File "/usr/lib/python3.14/multiprocessing/util.py", line 354, in __call__
+    res = self._callback(*self._args, **self._kwargs)
+  File "/usr/lib/python3.14/multiprocessing/util.py", line 183, in _remove_temp_dir
+    rmtree(tempdir)
+    ~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/shutil.py", line 859, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/shutil.py", line 721, in _rmtree_safe_fd
+    _rmtree_safe_fd_step(stack, onexc)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/shutil.py", line 800, in _rmtree_safe_fd_step
+    onexc(func, path, err, direntry=orig_entry, dir_fd=parent_fd)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/shutil.py", line 761, in _rmtree_safe_fd_step
+    orig_st = os.lstat(name, dir_fd=dirfd)
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/opencode/anvil.d1SgYT/pymp-yaisp09q'
+{
+ "at": 1798546310.4841864,
+ "breakers": {},
+ "counts": {
+  "check": 30539,
+  "exhausted": 3,
+  "host": 300,
+  "new": 2692,
+  "parked": 2,
+  "verified": 1761,
+  "weak": 199
+ },
+ "running": 0,
+ "steps": 1972,
+ "uptime": 3435,
+ "waiting": "paused by owner"
+}
