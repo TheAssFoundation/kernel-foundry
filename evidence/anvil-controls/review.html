@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><title>Anvil 0.6.3: the checker, tested</title>
+<style>body{background:#14161a;color:#d8dbe0;font:16px/1.5 system-ui,sans-serif;max-width:980px;margin:2em auto;padding:0 1em}
+h1,h2{color:#fff}.now{border:1px solid #4a7;background:#16221b;padding:1em 1.2em;border-radius:8px}
+table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #333;padding:.3em .7em;text-align:left}th{background:#1d2026}
+code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}small{color:#9aa}</style>
+<h1>Anvil 0.6.3: the checker, tested against translations known to be wrong</h1>
+<div class="now"><b>Now (29 December 2026, 09:15)</b><ul>
+<li><b>Installed:</b> nothing to install. Anvil 0.6.3 is committed and pushed (branch <code>research</code>).</li>
+<li><b>Actually running:</b> two background jobs. (1) All 32,499 stored results are being judged again by 0.6.3, started 08:30, about a day. (2) The memory-error pass over every stored result, started 09:10, about 4 hours.</li>
+<li><b>You must do:</b> nothing. After a reboot the first job needs <code>anvil/bin/anvil run --until-idle --workers 12</code>.</li>
+<li><b>Done but not yet seen in the store:</b> how many results move from verified to weak or are refused by the tested checker; the full list of memory-error hits.</li>
+<li><b>Check:</b> <code>anvil/bin/anvil status</code> &nbsp; and &nbsp; <code>anvil/bin/anvil controls --planted 300</code></li></ul></div>
+
+<h2>What you asked, and what came of it</h2>
+<table><tr><th>Your order</th><th>Result</th></tr>
+<tr><td>"more comparison is needed if planted defects are getting through … add another fuzz check … only if this makes sense"</td>
+<td>Measured first. Four times as many random inputs: caught 0 more. The fuzzer on every result: +4. The fuzzer exploring the translation as well as the C (your "build it, measure"): +3 to +5 more. Both adopted; nothing else was.</td></tr>
+<tr><td>"check all 36 against false alarm findings"</td><td>All 38 refusals of 28 December judged again, three times each: <b>28 really wrong, 5 where the C itself gives changing answers, 5 false alarms</b>. The causes of the false alarms are fixed.</td></tr>
+<tr><td>"make sure its logged well with exact reason and elaborate with a call … for ai to explain"</td><td>Every stored result shown wrong is now logged with its Rust, who wrote it and the checker's full words. <code>anvil explain</code> has Sonnet write what exactly was wrong: 31 accounts written (<code>accounts-0.6.2.txt</code>); <code>anvil show KEY</code> prints them.</td></tr>
+<tr><td>"take it to end, no loose ends"</td><td>Four decisions put to you and answered; see below for what is still open.</td></tr></table>
+
+<h2>Catch rate of the checker</h2>
+<table><tr><th>Checker</th><th>Real known-wrong accepted as verified</th><th>Planted defects refused</th><th>Planted accepted</th></tr>
+<tr><td>0.6.0</td><td class="n">3 of 71</td><td class="n">143 of 182</td><td class="n">39</td></tr>
+<tr><td>0.6.1</td><td class="n">0 of 69</td><td class="n">142</td><td class="n">40</td></tr>
+<tr><td>0.6.2 (two runs)</td><td class="n">0 of 73</td><td class="n">142, 143</td><td class="n">32, 32</td></tr>
+<tr><td>0.6.3 (two runs)</td><td class="n">0 of 76</td><td class="n">145, 147</td><td class="n">30, 29</td></tr></table>
+<small>182 = the plants that compile and change the program (of 300). The rest of each row is "weak" (kept out of verified, not refused). Of the plants still accepted, an earlier look found no difference from the C in about 10,000 inputs for most of them: a defect in code no input reaches. Simulated: the plants are made by a script, not by a model.</small>
+
+<h2>What the test changed in the checker</h2>
+<ul><li>The same Rust could get a different verdict on a busy machine. Now the C is asked again twice before an input counts against a translation, and each failing input is run alone for both sides.</li>
+<li>A C whose own answers change (hardware random numbers, processor flags) makes the result <b>weak</b> with that reason; it is never refused.</li>
+<li>The fuzzer runs for every result, counted in runs, not seconds; inputs that once told a wrong copy from the C are kept and asked first next time.</li>
+<li><code>native_save_fl</code>: the compiler emits no body for it, so it had been compared with a recording of a call to itself. Set aside with that reason (your choice); it is the only such case of 32,504.</li>
+<li>The planted set is written down, so two versions of the checker are measured on the same defects.</li></ul>
+
+<h2>Memory-error trial (your choice: trial on 300, then "run on all, report only")</h2>
+<p>300 verified translations run with memory-error detection on the Rust side: <b>299 clean, 1 report</b>. The one report is the C's own overrun, copied faithfully: a test string without its ending zero; the C reads on through assembly the detector cannot see. Rust-only memory errors: 0 of 300. The detector does fire: a <code>strcmp</code> broken on purpose is caught on 1,059 of 4,500 inputs. Details: <code>evidence/anvil-mem/result.txt</code>.</p>
+
+<h2>Not done, not verified</h2>
+<ul><li>The re-judging run has not finished: the numbers of results that move are not known yet.</li>
+<li>Two planted defects still change sides between runs (<code>walk_pmd_range</code>, weak or accepted).</li>
+<li>Cost of the new fuzz tier was measured only while the machine was busy: roughly one second more per result.</li>
+<li>The suites (97 tests) pass; no test plants a Rust-only defect and shows the new tier catching it, the 300 plants are that evidence.</li></ul>
+<h2>History</h2><p>Earlier rounds: <code>controls-0.6.0.txt</code>, <code>controls-0.6.1-a/b.txt</code>, <code>plants-look.txt</code> in this folder.</p>
