@@ -1,0 +1,1039 @@
+scope anvil-controls-1699122 · scratch /tmp/opencode/anvil.aLJq8g
+code: a copy of ? with uncommitted changes in /tmp/opencode/anvil.aLJq8g/code
+processors 2-15,18-31 (the owner's cores stay free)
+1/433 weak     real 21 arch/x86/kernel/dumpstack.c::oops_begin (accepted as verified until 0.5.5, refused by 0.6.0)
+2/433 refused  real 18 lib/maple_tree.c::mt_root_locked (accepted as verified until 0.5.5, refused by 0.6.0)
+3/433 refused  real 13 kernel/sched/sched.h::idle_rq (accepted as verified until 0.5.5, refused by 0.6.0)
+4/433 refused  real 14 kernel/sched/sched.h::task_current (accepted as verified until 0.5.5, refused by 0.6.0)
+5/433 refused  real 16 kernel/sched/fair.c::choose_sched_idle_rq (accepted as verified until 0.5.5, refused by 0.6.0)
+6/433 refused  real 15 kernel/sched/deadline.c::dl_task_is_earliest_deadline (accepted as verified until 0.5.5, refused by 0.6.0)
+7/433 refused  real 5 include/linux/mm_types.h::__mm_flags_get_word (accepted as verified until 0.5.5, refused by 0.6.0)
+8/433 refused  real 19 mm/gup.c::mm_set_has_pinned_flag (accepted as verified until 0.5.5, refused by 0.6.0)
+9/433 refused  real 3 include/linux/mm_types.h::__mm_flags_overwrite_word (accepted as verified until 0.5.5, refused by 0.6.0)
+10/433 weak     real 29 include/asm-generic/rqspinlock.h::res_spin_unlock (a wrong first answer of Haiku, 28 Dec 2026 trial)
+11/433 refused  real 7 include/linux/mm.h::mm_flags_set (accepted as verified until 0.5.5, refused by 0.6.0)
+12/433 refused  real 8 include/linux/ptrace.h::ptrace_reparented (accepted as verified until 0.5.5, refused by 0.6.0)
+13/433 refused  real 6 include/linux/sched/signal.h::test_tsk_restore_sigmask (accepted as verified until 0.5.5, refused by 0.6.0)
+14/433 refused  real 26 drivers/tty/vt/keyboard.c::k_dead2 (a wrong first answer of Haiku, 28 Dec 2026 trial)
+15/433 refused  real 2 include/linux/sched.h::test_tsk_need_resched (accepted as verified until 0.5.5, refused by 0.6.0)
+16/433 refused  real 4 include/linux/mm_types.h::__mm_flags_get_bitmap (accepted as verified until 0.5.5, refused by 0.6.0)
+17/433 refused  real 34 include/net/netmem.h::netmem_address (a wrong first answer of Haiku, 28 Dec 2026 trial)
+18/433 refused  real 11 include/linux/oom.h::check_stable_address_space (accepted as verified until 0.5.5, refused by 0.6.0)
+19/433 refused  real 9 include/linux/perf_event.h::is_sampling_event (accepted as verified until 0.5.5, refused by 0.6.0)
+20/433 refused  real 20 include/linux/mm_types.h::__mm_flags_set_mask_bits_word (accepted as verified until 0.5.5, refused by 0.6.0)
+21/433 refused  real 27 drivers/tty/vt/keyboard.c::k_self (a wrong first answer of Haiku, 28 Dec 2026 trial)
+22/433 weak     real 25 drivers/tty/n_tty.c::__receive_buf (a wrong first answer of Haiku, 28 Dec 2026 trial)
+23/433 refused  real 37 arch/x86/kernel/apic/io_apic.c::io_apic_get_redir_entries (a wrong first answer of Haiku, 28 Dec 2026 trial)
+24/433 refused  real 40 include/linux/device.h::device_has_driver_override (a wrong first answer of Haiku, 28 Dec 2026 trial)
+25/433 refused  real 48 mm/folio-compat.c::end_page_writeback (a wrong first answer of Haiku, 28 Dec 2026 trial)
+26/433 weak     real 33 mm/percpu.c::pcpu_balance_populated (a wrong first answer of Haiku, 28 Dec 2026 trial)
+27/433 refused  real 41 arch/x86/kernel/traps.c::exc_general_protection (a wrong first answer of Haiku, 28 Dec 2026 trial)
+28/433 refused  real 45 kernel/sched/sched.h::attach_one_task (a wrong first answer of Haiku, 28 Dec 2026 trial)
+29/433 refused  real 46 drivers/tty/vt/keyboard.c::k_brlcommit (a wrong first answer of Haiku, 28 Dec 2026 trial)
+30/433 refused  real 39 drivers/tty/serial/serial_core.c::uart_tiocmget (a wrong first answer of Haiku, 28 Dec 2026 trial)
+31/433 refused  real 49 mm/slab.h::nearest_obj (a wrong first answer of Haiku, 28 Dec 2026 trial)
+32/433 refused  real 53 drivers/tty/vt/keyboard.c::k_dead2 (a wrong first answer of Haiku, 28 Dec 2026 trial)
+33/433 refused  real 47 fs/xattr.c::__x64_sys_fsetxattr (a wrong first answer of Haiku, 28 Dec 2026 trial)
+34/433 refused  real 54 drivers/tty/vt/keyboard.c::k_meta (a wrong first answer of Haiku, 28 Dec 2026 trial)
+35/433 refused  real 56 kernel/cpu.c::set_cpu_online (a wrong first answer of Haiku, 28 Dec 2026 trial)
+36/433 weak     real 51 arch/x86/events/intel/core.c::glc_get_event_constraints (a wrong first answer of Haiku, 28 Dec 2026 trial)
+37/433 weak     real 32 mm/page_alloc.c::__alloc_pages_may_oom (a wrong first answer of Haiku, 28 Dec 2026 trial)
+38/433 weak     real 59 mm/percpu.c::pcpu_balance_populated (a wrong first answer of Haiku, 28 Dec 2026 trial)
+39/433 refused  real 62 include/linux/device.h::device_has_driver_override (a wrong first answer of Haiku, 28 Dec 2026 trial)
+40/433 refused  real 64 kernel/sched/sched.h::attach_one_task (a wrong first answer of Haiku, 28 Dec 2026 trial)
+41/433 refused  real 30 kernel/cpu.c::set_cpu_online (a wrong first answer of Haiku, 28 Dec 2026 trial)
+42/433 refused  real 50 drivers/input/mouse/synaptics.c::synaptics_pt_stop (a wrong first answer of Haiku, 28 Dec 2026 trial)
+43/433 weak     real 58 mm/page_alloc.c::__alloc_pages_may_oom (a wrong first answer of Haiku, 28 Dec 2026 trial)
+44/433 refused  real 67 lib/iov_iter.c::copy_to_user_iter (a wrong first answer of Haiku, 28 Dec 2026 trial)
+45/433 refused  real 52 drivers/base/topology.c::core_cpus_list_read (a wrong first answer of Haiku, 28 Dec 2026 trial)
+46/433 refused  real 60 kernel/sched/fair.c::sched_use_asym_prio (a wrong first answer of Haiku, 28 Dec 2026 trial)
+47/433 refused  real 44 fs/file_table.c::__fput_deferred (a wrong first answer of Haiku, 28 Dec 2026 trial)
+48/433 refused  real 43 fs/super.c::super_dev_put (a wrong first answer of Haiku, 28 Dec 2026 trial)
+49/433 weak     real 38 fs/namei.c::lookup_last (a wrong first answer of Haiku, 28 Dec 2026 trial)
+50/433 refused  real 35 drivers/input/serio/serio.c::serio_interrupt (a wrong first answer of Haiku, 28 Dec 2026 trial)
+51/433 weak     real 28 fs/namei.c::do_file_open_root (a wrong first answer of Haiku, 28 Dec 2026 trial)
+52/433 refused  real 66 drivers/input/mouse/synaptics.c::synaptics_pt_stop (a wrong first answer of Haiku, 28 Dec 2026 trial)
+53/433 refused  real 73 kernel/sched/stop_task.c::enqueue_task_stop (a stored result shown wrong)
+54/433 refused  real 42 fs/dcache.c::d_alloc (a wrong first answer of Haiku, 28 Dec 2026 trial)
+55/433 weak     real 61 fs/namei.c::lookup_last (a wrong first answer of Haiku, 28 Dec 2026 trial)
+56/433 refused  real 82 lib/radix-tree.c::calculate_count (a stored result shown wrong)
+57/433 refused  real 70 arch/x86/events/intel/lbr.c::intel_pmu_setup_hw_lbr_filter (accepted as verified until 0.5.5, refused by 0.6.0)
+58/433 weak     real 55 fs/namei.c::do_file_open_root (a wrong first answer of Haiku, 28 Dec 2026 trial)
+59/433 accepted real 24 drivers/base/topology.c::core_cpus_list_read (a wrong first answer of Haiku, 28 Dec 2026 trial)
+60/433 refused  real 63 fs/dcache.c::d_alloc (a wrong first answer of Haiku, 28 Dec 2026 trial)
+61/433 refused  real 1 lib/kstrtox.c::kstrtol_from_user (accepted as verified until 0.5.5, refused by 0.6.0)
+62/433 refused  real 72 kernel/sched/debug.c::update_sched_domain_debugfs (accepted as verified until 0.5.5, refused by 0.6.0)
+63/433 accepted real 17 kernel/sched/fair.c::asym_active_balance (accepted as verified until 0.5.5, refused by 0.6.0)
+64/433 refused  real 71 lib/zstd/decompress/zstd_decompress.c::ZSTD_findFrameCompressedSize_advanced (a stored result shown wrong)
+65/433 refused  real 68 kernel/printk/printk.c::record_print_text (accepted as verified until 0.5.5, refused by 0.6.0)
+66/433 refused  real 78 lib/xarray.c::xas_get_mark (a stored result shown wrong)
+67/433 refused  real 83 arch/x86/include/asm/bitops.h::arch_test_bit (a stored result shown wrong)
+68/433 accepted real 31 kernel/time/tick-broadcast.c::___tick_broadcast_oneshot_control (a wrong first answer of Haiku, 28 Dec 2026 trial)
+69/433 refused  real 84 arch/x86/include/asm/bitops.h::arch_test_bit_acquire (a stored result shown wrong)
+70/433 refused  real 95 kernel/sched/deadline.c::enqueue_pushable_dl_task (a stored result shown wrong)
+71/433 accepted real 57 kernel/time/tick-broadcast.c::___tick_broadcast_oneshot_control (a wrong first answer of Haiku, 28 Dec 2026 trial)
+72/433 refused  real 65 drivers/tty/vt/keyboard.c::k_brlcommit (a wrong first answer of Haiku, 28 Dec 2026 trial)
+73/433 refused  real 99 kernel/sched/fair.c::update_se (a stored result shown wrong)
+74/433 refused  real 101 mm/util.c::__account_locked_vm (a stored result shown wrong)
+75/433 refused  real 10 drivers/input/keyboard/atkbd.c::atkbd_set_extra (accepted as verified until 0.5.5, refused by 0.6.0)
+76/433 refused  real 76 drivers/tty/vt/keyboard.c::k_deadunicode (a stored result shown wrong)
+77/433 refused  real 80 drivers/tty/vt/keyboard.c::k_unicode (a stored result shown wrong)
+78/433 refused  real 79 lib/kasprintf.c::kvasprintf_const (a stored result shown wrong)
+79/433 refused  real 87 drivers/tty/vt/keyboard.c::k_brlcommit (a stored result shown wrong)
+80/433 refused  real 98 kernel/dma/direct.c::dma_direct_free_pages (a stored result shown wrong)
+81/433 refused  real 22 mm/memblock.c::memblock_remove (accepted as verified until 0.5.5, refused by 0.6.0)
+82/433 refused  real 23 mm/memblock.c::__memblock_reserve (accepted as verified until 0.5.5, refused by 0.6.0)
+83/433 refused  real 94 kernel/dma/direct.c::dma_direct_alloc_no_mapping (a stored result shown wrong)
+84/433 refused  real 103 kernel/printk/printk.c::match_devname_and_update_preferred_console (a stored result shown wrong)
+85/433 refused  real 110 drivers/input/serio/libps2.c::ps2_adjust_timeout (a stored result shown wrong)
+86/433 weak     real 91 kernel/sched/fair.c::__update_idle_core (a stored result shown wrong)
+87/433 accepted real 89 drivers/tty/n_tty.c::n_tty_receive_char_flagged (a stored result shown wrong)
+88/433 refused  real 90 mm/memblock.c::memblock_remove (a stored result shown wrong)
+89/433 refused  real 108 kernel/dma/direct.c::dma_direct_alloc_pages (a stored result shown wrong)
+90/433 refused  real 86 drivers/tty/n_tty.c::n_tty_receive_buf_raw (a stored result shown wrong)
+91/433 refused  real 93 mm/page_alloc.c::___free_pages (a stored result shown wrong)
+92/433 accepted real 12 kernel/events/hw_breakpoint.c::__modify_bp_slot (accepted as verified until 0.5.5, refused by 0.6.0)
+93/433 refused  real 115 drivers/tty/vt/keyboard.c::k_pad (a stored result shown wrong)
+94/433 refused  real 120 kernel/sched/rt.c::pick_next_pushable_task (a stored result shown wrong)
+95/433 refused  real 109 kernel/printk/printk.c::kmsg_dump_get_buffer (a stored result shown wrong)
+96/433 refused  real 96 drivers/tty/serial/serial_core.c::uart_port_activate (a stored result shown wrong)
+97/433 refused  real 106 drivers/tty/vt/vt.c::handle_esc (a stored result shown wrong)
+98/433 refused  real 118 kernel/sched/debug.c::sched_server_write_common (a stored result shown wrong)
+99/433 refused  real 123 kernel/dma/direct.c::__dma_direct_alloc_pages (a stored result shown wrong)
+100/433 refused  real 92 kernel/events/core.c::_free_event (a stored result shown wrong)
+101/433 refused  real 102 drivers/input/keyboard/atkbd.c::atkbd_set_scroll (a stored result shown wrong)
+102/433 refused  real 100 drivers/tty/serial/serial_core.c::uart_set_info_user (a stored result shown wrong)
+103/433 refused  real 107 drivers/input/keyboard/atkbd.c::atkbd_set_extra (a stored result shown wrong)
+104/433 refused  real 71 drivers/tty/vt/ucs.c::ucs_get_width (accepted as verified until 0.5.5, refused by 0.6.0)
+105/433 skipped  plant 1 kernel/time/ntp.c::__ntp_clear (cut to 32 bits)
+106/433 refused  plant 2 kernel/time/ntp.c::__ntp_clear (saturates)
+107/433 skipped  plant 3 kernel/sched/sched.h::class_rq_lock_irqsave_destructor (saturates)
+108/433 refused  real 74 kernel/sched/syscalls.c::__x64_sys_sched_setattr (a stored result shown wrong)
+109/433 skipped  plant 5 include/linux/scatterlist.h::sg_page_iter_dma_address (cut to 32 bits)
+110/433 refused  plant 4 kernel/sched/sched.h::class_rq_lock_irqsave_destructor (one element further)
+111/433 skipped  plant 7 include/linux/irq-entry-common.h::irqentry_exit_to_kernel_mode_after_preempt (cut to 32 bits)
+112/433 refused  plant 6 include/linux/scatterlist.h::sg_page_iter_dma_address (saturates)
+113/433 skipped  plant 9 lib/decompress_unlzma.c::rc_normalize (saturates)
+114/433 refused  real 105 fs/namei.c::step_into (a stored result shown wrong)
+115/433 refused  plant 10 lib/decompress_unlzma.c::rc_normalize (one element further)
+116/433 refused  real 128 drivers/tty/vt/keyboard.c::vt_do_kdgkb_ioctl (a stored result shown wrong)
+117/433 skipped  plant 13 mm/vma.c::vma_expand (cut to 32 bits)
+118/433 refused  real 129 fs/namespace.c::build_mount_kattr (a stored result shown wrong)
+119/433 skipped  plant 15 mm/vma.c::vma_expand (other error number)
+120/433 refused  plant 11 arch/x86/events/amd/ibs.c::get_ibs_pmu (one element further)
+121/433 skipped  plant 17 drivers/base/core.c::live_in_glue_dir (saturates)
+122/433 refused  real 113 kernel/events/core.c::__free_event (a stored result shown wrong)
+123/433 accepted real 77 fs/dcache.c::finish_dput (a stored result shown wrong)
+124/433 skipped  plant 20 drivers/hid/hid-core.c::snto32 (saturates)
+125/433 refused  plant 18 drivers/base/core.c::live_in_glue_dir (one element further)
+126/433 skipped  plant 22 kernel/reboot.c::__se_sys_reboot (cut to 32 bits)
+127/433 refused  real 127 kernel/dma/direct.c::dma_direct_alloc (a stored result shown wrong)
+128/433 refused  plant 21 include/linux/of.h::of_numa_init (other error number)
+129/433 accepted plant 12 arch/x86/kernel/cpu/bugs.c::mds_update_mitigation (one element further)
+130/433 refused  plant 14 mm/vma.c::vma_expand (saturates)
+131/433 skipped  plant 26 fs/bad_inode.c::bad_inode_unlink (field moved)
+132/433 skipped  plant 28 include/net/net_namespace.h::check_net (field moved)
+133/433 refused  plant 25 include/linux/pagemap.h::filemap_range_needs_writeback (one element further)
+134/433 skipped  plant 29 arch/x86/kernel/cpu/amd.c::early_detect_mem_encrypt (cut to 32 bits)
+135/433 refused  plant 24 kernel/reboot.c::__se_sys_reboot (one element further)
+136/433 skipped  plant 32 fs/failfs.c::failfs_fill_super (other error number)
+137/433 refused  plant 30 arch/x86/kernel/cpu/amd.c::early_detect_mem_encrypt (saturates)
+138/433 refused  plant 31 arch/x86/kernel/cpu/amd.c::early_detect_mem_encrypt (one element further)
+139/433 skipped  plant 34 fs/open.c::__se_sys_openat (cut to 32 bits)
+140/433 skipped  plant 36 lib/maple_tree.c::mte_node_type (cut to 32 bits)
+141/433 skipped  plant 37 include/linux/netdevice.h::netif_napi_add (saturates)
+142/433 skipped  plant 38 arch/x86/include/asm/svm.h::ghcb_get_r9_if_valid (cut to 32 bits)
+143/433 skipped  plant 39 arch/x86/mm/ident_map.c::ident_p4d_init (cut to 32 bits)
+144/433 refused  plant 35 include/trace/events/power.h::unregister_trace_pm_qos_update_target (other error number)
+145/433 refused  plant 16 mm/vma.c::vma_expand (one element further)
+146/433 refused  plant 8 include/linux/irq-entry-common.h::irqentry_exit_to_kernel_mode_after_preempt (one element further)
+147/433 refused  plant 27 fs/bad_inode.c::bad_inode_unlink (other error number)
+148/433 skipped  plant 44 arch/x86/events/perf_event.h::__amd_pmu_lbr_disable (cut to 32 bits)
+149/433 refused  plant 43 fs/devpts/inode.c::devpts_kill_sb (one element further)
+150/433 refused  plant 33 fs/failfs.c::failfs_fill_super (one element further)
+151/433 refused  real 122 fs/nsfs.c::nsfs_fh_to_dentry (a stored result shown wrong)
+152/433 refused  plant 41 arch/x86/mm/ident_map.c::ident_p4d_init (other error number)
+153/433 refused  plant 48 include/trace/events/dma.h::register_trace_dma_unmap_phys (other error number)
+154/433 skipped  plant 50 arch/x86/kernel/traps.c::exc_invalid_tss (saturates)
+155/433 refused  plant 46 kernel/time/hrtimer.c::hrtimer_force_reprogram (saturates)
+156/433 refused  plant 47 kernel/time/hrtimer.c::hrtimer_force_reprogram (one element further)
+157/433 skipped  plant 52 arch/x86/include/asm/fsgsbase.h::x86_fsbase_write_cpu (cut to 32 bits)
+158/433 skipped  plant 54 include/linux/of_irq.h::of_irq_get_byname (field moved)
+159/433 skipped  plant 55 kernel/sched/core.c::cpuset_cpu_inactive (saturates)
+160/433 skipped  plant 56 include/linux/cpuidle.h::cpuidle_unregister_driver (field moved)
+161/433 refused  plant 51 arch/x86/kernel/traps.c::exc_invalid_tss (one element further)
+162/433 skipped  plant 58 fs/readdir.c::iterate_dir (saturates)
+163/433 refused  plant 57 fs/init.c::init_mknod (other error number)
+164/433 refused  plant 53 arch/x86/include/asm/fsgsbase.h::x86_fsbase_write_cpu (one element further)
+165/433 refused  real 124 kernel/kthread.c::kthread_affine_preferred (a stored result shown wrong)
+166/433 weak     real 104 fs/namespace.c::open_new_namespace (a stored result shown wrong)
+167/433 skipped  plant 63 kernel/sched/pelt.c::__update_load_avg_blocked_se (cut to 32 bits)
+168/433 refused  plant 62 kernel/printk/printk.c::latched_seq_write (one element further)
+169/433 refused  plant 61 kernel/printk/printk.c::latched_seq_write (saturates)
+170/433 skipped  plant 66 include/linux/sockptr.h::memdup_sockptr_nul_noprof (saturates)
+171/433 skipped  plant 65 include/linux/sockptr.h::memdup_sockptr_nul_noprof (cut to 32 bits)
+172/433 skipped  plant 68 kernel/sched/cpupri.c::cpupri_cleanup (saturates)
+173/433 refused  plant 60 fs/readdir.c::iterate_dir (one element further)
+174/433 refused  plant 59 fs/readdir.c::iterate_dir (other error number)
+175/433 skipped  plant 70 lib/devres.c::__devm_ioremap (cut to 32 bits)
+176/433 refused  real 97 drivers/input/input.c::inhibited_store (a stored result shown wrong)
+177/433 refused  real 75 fs/namespace.c::__x64_sys_statmount (a stored result shown wrong)
+178/433 refused  plant 69 kernel/sched/cpupri.c::cpupri_cleanup (one element further)
+179/433 refused  plant 64 kernel/sched/pelt.c::__update_load_avg_blocked_se (saturates)
+180/433 refused  real 125 kernel/fork.c::ksys_unshare (a stored result shown wrong)
+181/433 refused  plant 71 mm/swap_table.h::__swap_table_test_zero (cut to 32 bits)
+182/433 skipped  plant 78 drivers/hid/hid-core.c::hid_register_field (cut to 32 bits)
+183/433 skipped  plant 79 drivers/hid/hid-core.c::hid_register_field (saturates)
+184/433 refused  plant 77 kernel/umh.c::helper_unlock (saturates)
+185/433 accepted plant 45 arch/x86/events/perf_event.h::__amd_pmu_lbr_disable (one element further)
+186/433 refused  plant 73 mm/swap_table.h::__swap_table_test_zero (one element further)
+187/433 skipped  plant 83 kernel/time/vsyscall.c::update_vdso_time_data (cut to 32 bits)
+188/433 refused  plant 75 include/linux/skbuff.h::__skb_put_padto (other error number)
+189/433 refused  plant 76 include/linux/skbuff.h::__skb_put_padto (one element further)
+190/433 skipped  plant 86 lib/string.c::memchr (saturates)
+191/433 refused  plant 80 drivers/hid/hid-core.c::hid_register_field (one element further)
+192/433 refused  plant 67 include/linux/sockptr.h::memdup_sockptr_nul_noprof (other error number)
+193/433 refused  plant 87 lib/string.c::memchr (one element further)
+194/433 weak     real 131 fs/ioctl.c::do_vfs_ioctl (a stored result shown wrong)
+195/433 refused  plant 90 include/linux/skbuff.h::skb_frag_off_add (saturates)
+196/433 refused  plant 89 kernel/events/core.c::perf_pmu_free (one element further)
+197/433 refused  plant 88 kernel/events/core.c::perf_pmu_free (saturates)
+198/433 accepted real 81 fs/dcache.c::d_make_discardable (a stored result shown wrong)
+199/433 refused  real 112 drivers/tty/serial/serial_core.c::uart_do_autoconfig (a stored result shown wrong)
+200/433 refused  plant 92 arch/x86/kernel/cpu/cpuid_parser.c::cpuid_clear (one element further)
+201/433 refused  plant 82 fs/splice.c::__se_sys_tee (other error number)
+202/433 skipped  plant 96 drivers/base/class.c::class_attr_store (saturates)
+203/433 skipped  plant 99 include/linux/rculist_nulls.h::hlist_nulls_add_head_rcu (cut to 32 bits)
+204/433 accepted plant 49 arch/x86/kernel/traps.c::exc_invalid_tss (cut to 32 bits)
+205/433 skipped  plant 101 include/linux/page-flags.h::PageLRU (cut to 32 bits)
+206/433 refused  plant 97 drivers/base/class.c::class_attr_store (other error number)
+207/433 skipped  plant 102 include/linux/page-flags.h::PageLRU (saturates)
+208/433 skipped  plant 103 include/linux/bpf.h::bpf_dynptr_from_skb_rdonly (field moved)
+209/433 weak     plant 23 kernel/reboot.c::__se_sys_reboot (other error number)
+210/433 refused  plant 98 drivers/base/class.c::class_attr_store (one element further)
+211/433 refused  plant 104 include/linux/bpf.h::bpf_dynptr_from_skb_rdonly (other error number)
+212/433 refused  plant 85 kernel/time/vsyscall.c::update_vdso_time_data (one element further)
+213/433 refused  plant 84 kernel/time/vsyscall.c::update_vdso_time_data (saturates)
+214/433 skipped  plant 110 include/linux/page-flags.h::TestSetPageWriteback (cut to 32 bits)
+215/433 skipped  plant 111 include/linux/page-flags.h::TestSetPageWriteback (saturates)
+216/433 skipped  plant 112 kernel/unwind/deferred.c::unwind_deferred_init (cut to 32 bits)
+217/433 skipped  plant 113 kernel/unwind/deferred.c::unwind_deferred_init (saturates)
+218/433 refused  plant 106 kernel/rcu/srcutiny.c::poll_state_synchronize_srcu (saturates)
+219/433 refused  plant 107 include/linux/perf_event.h::event_has_simd_regs (field moved)
+220/433 refused  plant 108 kernel/sched/core.c::hrtick_cond_restart (saturates)
+221/433 accepted plant 74 include/linux/skbuff.h::__skb_put_padto (saturates)
+222/433 refused  plant 109 kernel/sched/core.c::hrtick_cond_restart (one element further)
+223/433 skipped  plant 118 kernel/time/clocksource.c::clocksource_reset_watchdog (saturates)
+224/433 skipped  plant 120 kernel/ucount.c::retire_userns_sysctls (field moved)
+225/433 skipped  plant 121 include/linux/ptr_ring.h::ptr_ring_consume_irq (cut to 32 bits)
+226/433 refused  plant 114 kernel/unwind/deferred.c::unwind_deferred_init (other error number)
+227/433 refused  plant 115 kernel/unwind/deferred.c::unwind_deferred_init (one element further)
+228/433 refused  plant 117 kernel/time/clocksource.c::clocksource_reset_watchdog (cut to 32 bits)
+229/433 refused  plant 119 arch/x86/include/asm/local.h::local_dec_and_test (saturates)
+230/433 skipped  plant 126 mm/internal.h::anon_vma_unlock_write (saturates)
+231/433 skipped  plant 125 include/linux/container.h::to_container_dev (field moved)
+232/433 skipped  plant 128 mm/vmscan.c::update_reclaim_active (saturates)
+233/433 refused  plant 129 include/linux/atomic/atomic-arch-fallback.h::raw_atomic64_add_negative_relaxed (saturates)
+234/433 refused  plant 116 include/linux/device.h::dev_clear_dma_iommu (field moved)
+235/433 refused  plant 123 include/linux/ptr_ring.h::ptr_ring_consume_irq (one element further)
+236/433 refused  plant 124 include/linux/pagemap.h::mapping_set_unevictable (field moved)
+237/433 skipped  plant 131 arch/x86/events/intel/core.c::hsw_hw_config (saturates)
+238/433 refused  plant 105 arch/x86/events/perf_event.h::intel_pmu_has_bts (one element further)
+239/433 skipped  plant 135 mm/percpu-km.c::pcpu_create_chunk (saturates)
+240/433 accepted plant 72 mm/swap_table.h::__swap_table_test_zero (other error number)
+241/433 weak     plant 134 mm/percpu-km.c::pcpu_create_chunk (cut to 32 bits)
+242/433 weak     plant 130 arch/x86/events/intel/core.c::hsw_hw_config (cut to 32 bits)
+243/433 weak     plant 132 arch/x86/events/intel/core.c::hsw_hw_config (other error number)
+244/433 skipped  plant 139 lib/vsprintf.c::simple_strntoull (saturates)
+245/433 weak     plant 133 arch/x86/events/intel/core.c::hsw_hw_config (one element further)
+246/433 refused  real 117 kernel/sched/syscalls.c::__se_sys_sched_setattr (a stored result shown wrong)
+247/433 skipped  plant 143 lib/bitmap.c::bitmap_alloc (cut to 32 bits)
+248/433 refused  plant 137 include/linux/fs.h::i_uid_update (one element further)
+249/433 skipped  plant 144 lib/bitmap.c::bitmap_alloc (saturates)
+250/433 skipped  plant 146 drivers/input/serio/serio.c::serio_get_event (saturates)
+251/433 skipped  plant 140 include/linux/rhashtable.h::rhltable_walk_enter (saturates)
+252/433 skipped  plant 145 drivers/input/serio/serio.c::serio_get_event (cut to 32 bits)
+253/433 weak     plant 136 mm/percpu-km.c::pcpu_create_chunk (one element further)
+254/433 refused  plant 149 arch/x86/events/intel/lbr.c::intel_pmu_lbr_reset_32 (one element further)
+255/433 refused  plant 147 drivers/input/serio/serio.c::serio_get_event (one element further)
+256/433 refused  plant 151 fs/fs-writeback.c::wb_start_writeback (one element further)
+257/433 refused  real 85 kernel/time/clocksource.c::watchdog_check_cpu_skew (a stored result shown wrong)
+258/433 skipped  plant 154 kernel/sched/fair.c::__calc_prop_weight (field moved)
+259/433 refused  plant 152 fs/seq_file.c::__seq_open_private (cut to 32 bits)
+260/433 refused  plant 153 fs/seq_file.c::__seq_open_private (one element further)
+261/433 refused  plant 156 arch/x86/include/asm/trace/irq_vectors.h::unregister_trace_spurious_apic_exit (other error number)
+262/433 skipped  plant 157 kernel/sched/syscalls.c::__normal_prio (saturates)
+263/433 skipped  plant 158 kernel/sched/syscalls.c::__normal_prio (other error number)
+264/433 accepted plant 100 fs/fs_context.c::vfs_clean_context (one element further)
+265/433 refused  plant 155 kernel/sched/fair.c::__calc_prop_weight (saturates)
+266/433 skipped  plant 159 kernel/printk/printk.c::kmsg_dump_unregister (cut to 32 bits)
+267/433 refused  plant 161 kernel/printk/printk.c::kmsg_dump_unregister (other error number)
+268/433 refused  plant 160 kernel/printk/printk.c::kmsg_dump_unregister (saturates)
+269/433 skipped  plant 163 arch/x86/kernel/cpu/topology.c::cpu_mark_primary_thread (field moved)
+270/433 refused  plant 127 mm/vmscan.c::update_reclaim_active (cut to 32 bits)
+271/433 refused  plant 162 kernel/printk/printk.c::kmsg_dump_unregister (one element further)
+272/433 skipped  plant 167 include/linux/pci.h::pci_enable_sriov (other error number)
+273/433 skipped  plant 168 lib/xarray.c::xa_delete_node (cut to 32 bits)
+274/433 refused  plant 166 arch/x86/lib/csum-partial_64.c::csum_finalize_sum (saturates)
+275/433 refused  plant 165 arch/x86/kernel/cpu/topology.c::cpu_mark_primary_thread (saturates)
+276/433 skipped  plant 171 lib/kstrtox.c::_parse_integer_limit (cut to 32 bits)
+277/433 refused  plant 170 arch/x86/events/intel/ds.c::pebs_needs_sched_cb (one element further)
+278/433 refused  plant 172 lib/kstrtox.c::_parse_integer_limit (saturates)
+279/433 refused  plant 173 lib/kstrtox.c::_parse_integer_limit (one element further)
+280/433 refused  plant 169 lib/xarray.c::xa_delete_node (one element further)
+281/433 accepted plant 122 include/linux/ptr_ring.h::ptr_ring_consume_irq (saturates)
+282/433 refused  plant 177 mm/internal.h::folio_swap (cut to 32 bits)
+283/433 refused  plant 174 kernel/time/timekeeping.c::ktime_get_update_offsets_now (cut to 32 bits)
+284/433 refused  plant 176 kernel/time/timekeeping.c::ktime_get_update_offsets_now (one element further)
+285/433 skipped  plant 181 fs/xattr.c::vfs_setxattr (cut to 32 bits)
+286/433 skipped  plant 182 fs/xattr.c::vfs_setxattr (saturates)
+287/433 refused  plant 179 mm/internal.h::folio_swap (one element further)
+288/433 skipped  plant 184 arch/x86/include/asm/svm.h::ghcb_get_r15_if_valid (cut to 32 bits)
+289/433 accepted plant 138 lib/vsprintf.c::simple_strntoull (cut to 32 bits)
+290/433 refused  plant 150 fs/fs-writeback.c::wb_start_writeback (saturates)
+291/433 skipped  plant 186 fs/stat.c::vfs_fstatat (saturates)
+292/433 skipped  plant 188 kernel/sched/fair.c::update_scan_period (field moved)
+293/433 refused  plant 189 include/linux/filter.h::bpf_skb_meta_pointer (other error number)
+294/433 refused  plant 190 arch/x86/mm/init.c::add_pfn_range_mapped (other error number)
+295/433 refused  plant 180 fs/file_table.c::____fput (saturates)
+296/433 refused  plant 183 fs/xattr.c::vfs_setxattr (one element further)
+297/433 skipped  plant 191 fs/char_dev.c::cdev_put (one element further)
+298/433 skipped  plant 192 include/linux/percpu-refcount.h::percpu_ref_get (cut to 32 bits)
+299/433 skipped  plant 195 mm/slub.c::fixup_red_left (saturates)
+300/433 skipped  plant 196 include/linux/fs.h::filemap_invalidate_unlock_shared (saturates)
+301/433 refused  real 114 kernel/irq/spurious.c::poll_spurious_irqs (a stored result shown wrong)
+302/433 accepted plant 164 arch/x86/kernel/cpu/topology.c::cpu_mark_primary_thread (cut to 32 bits)
+303/433 skipped  plant 199 lib/zstd/common/mem.h::MEM_readLE24 (saturates)
+304/433 refused  plant 197 drivers/tty/serial/serial_core.c::uart_open (one element further)
+305/433 refused  plant 198 include/linux/hid.h::hid_device_io_start (one element further)
+306/433 skipped  plant 202 lib/idr.c::idr_alloc (cut to 32 bits)
+307/433 refused  plant 200 lib/zstd/common/mem.h::MEM_readLE24 (one element further)
+308/433 skipped  plant 203 lib/idr.c::idr_alloc (saturates)
+309/433 refused  plant 193 include/linux/percpu-refcount.h::percpu_ref_get (saturates)
+310/433 refused  plant 201 fs/select.c::zero_fd_set (saturates)
+311/433 refused  plant 194 include/linux/percpu-refcount.h::percpu_ref_get (one element further)
+312/433 refused  plant 206 arch/x86/events/intel/pt.c::clamp_to_ge_canonical_addr (cut to 32 bits)
+313/433 refused  plant 204 lib/idr.c::idr_alloc (other error number)
+314/433 skipped  plant 209 include/net/ipv6.h::__ipv6_addr_diff32 (saturates)
+315/433 accepted plant 178 mm/internal.h::folio_swap (saturates)
+316/433 skipped  plant 211 fs/super.c::super_flags (cut to 32 bits)
+317/433 skipped  plant 213 include/linux/ptr_ring.h::ptr_ring_consume_batched (saturates)
+318/433 skipped  plant 212 include/linux/ptr_ring.h::ptr_ring_consume_batched (cut to 32 bits)
+319/433 skipped  plant 208 include/net/ipv6.h::__ipv6_addr_diff32 (cut to 32 bits)
+320/433 skipped  plant 216 include/linux/of.h::of_get_child_count (saturates)
+321/433 refused  plant 210 fs/super.c::super_flags (field moved)
+322/433 skipped  plant 218 mm/percpu.c::pcpu_block_update (cut to 32 bits)
+323/433 refused  plant 214 include/linux/ptr_ring.h::ptr_ring_consume_batched (one element further)
+324/433 refused  plant 217 drivers/input/mouse/alps.c::alps_get_finger_coordinate_v7 (one element further)
+325/433 skipped  plant 221 fs/namespace.c::__x64_sys_open_tree (saturates)
+326/433 refused  plant 205 include/linux/pm_wakeup.h::device_wakeup_enable (field moved)
+327/433 skipped  plant 222 fs/namespace.c::__x64_sys_open_tree (other error number)
+328/433 refused  plant 215 include/linux/device.h::dev_set_ready_to_probe (field moved)
+329/433 skipped  plant 223 fs/namespace.c::__x64_sys_open_tree (one element further)
+330/433 skipped  plant 225 include/linux/memcontrol.h::memcg1_swapin (field moved)
+331/433 skipped  plant 226 include/linux/netdevice.h::netif_is_ovs_port (field moved)
+332/433 skipped  plant 227 include/linux/blkdev.h::bdev_atomic_write_unit_min_bytes (cut to 32 bits)
+333/433 refused  plant 219 mm/percpu.c::pcpu_block_update (saturates)
+334/433 skipped  plant 230 include/linux/netdevice.h::netif_addr_unlock_bh (saturates)
+335/433 skipped  plant 231 include/linux/pci.h::pci_iov_virtfn_devfn (field moved)
+336/433 refused  plant 224 scripts/dtc/libfdt/libfdt.h::fdt_set_off_dt_strings (one element further)
+337/433 refused  plant 229 arch/x86/include/asm/trace/irq_vectors.h::register_trace_spurious_apic_entry (other error number)
+338/433 accepted plant 19 mm/vmalloc.c::vmap_node_shrink_count (saturates)
+339/433 refused  plant 232 include/linux/pci.h::pci_iov_virtfn_devfn (other error number)
+340/433 accepted real 126 fs/namespace.c::create_new_namespace (a stored result shown wrong)
+341/433 skipped  plant 237 include/linux/skbuff.h::ipvs_reset (field moved)
+342/433 refused  plant 236 include/linux/in.h::proto_ports_offset (other error number)
+343/433 skipped  plant 239 include/linux/fs.h::i_mmap_trylock_write (saturates)
+344/433 skipped  plant 240 include/linux/security.h::security_task_getscheduler (field moved)
+345/433 refused  plant 238 include/trace/events/printk.h::unregister_trace_console (other error number)
+346/433 skipped  plant 242 include/linux/kvm_host.h::kvm_account_pgtable_pages (cut to 32 bits)
+347/433 refused  plant 241 fs/read_write.c::warn_unsupported (other error number)
+348/433 accepted plant 207 arch/x86/kernel/cpu/bugs.c::tsa_parse_cmdline (other error number)
+349/433 skipped  plant 245 include/linux/cn_proc.h::proc_sid_connector (field moved)
+350/433 skipped  plant 246 drivers/base/devres.c::devres_add (saturates)
+351/433 refused  plant 244 include/linux/kvm_host.h::kvm_account_pgtable_pages (one element further)
+352/433 accepted plant 81 fs/splice.c::__se_sys_tee (cut to 32 bits)
+353/433 skipped  plant 249 arch/x86/kernel/cpu/bugs.c::gds_parse_cmdline (cut to 32 bits)
+354/433 refused  real 111 drivers/char/random.c::urandom_read_iter (a stored result shown wrong)
+355/433 refused  plant 220 fs/namespace.c::__x64_sys_open_tree (cut to 32 bits)
+356/433 skipped  plant 252 fs/bad_inode.c::bad_inode_atomic_open (field moved)
+357/433 refused  plant 248 drivers/tty/serial/8250/8250_port.c::serial8250_modem_status (one element further)
+358/433 refused  plant 234 include/asm-generic/pgalloc.h::pud_alloc_one_noprof (saturates)
+359/433 skipped  plant 254 arch/x86/events/intel/p4.c::p4_config_get_bind (cut to 32 bits)
+360/433 refused  plant 255 lib/zstd/common/bits.h::ZSTD_rotateRight_U32 (saturates)
+361/433 skipped  plant 257 drivers/base/cacheinfo.c::cpu_map_shared_cache (cut to 32 bits)
+362/433 skipped  plant 258 drivers/base/cacheinfo.c::cpu_map_shared_cache (saturates)
+363/433 refused  plant 256 include/linux/sched.h::task_spread_page (field moved)
+364/433 skipped  plant 260 include/linux/skbuff.h::skb_ext_del (field moved)
+365/433 skipped  plant 261 drivers/input/mouse/psmouse-base.c::psmouse_set_rate (saturates)
+366/433 refused  plant 253 fs/bad_inode.c::bad_inode_atomic_open (other error number)
+367/433 refused  plant 259 drivers/base/cacheinfo.c::cpu_map_shared_cache (one element further)
+368/433 skipped  plant 264 drivers/tty/pty.c::pty_open (field moved)
+369/433 refused  plant 247 drivers/tty/serial/8250/8250_port.c::serial8250_modem_status (saturates)
+370/433 skipped  plant 265 drivers/tty/pty.c::pty_open (cut to 32 bits)
+371/433 refused  plant 263 include/trace/events/timestamp.h::register_trace_ctime_xchg_skip (other error number)
+372/433 refused  real 116 kernel/irq/manage.c::request_percpu_nmi (a stored result shown wrong)
+373/433 refused  plant 262 drivers/input/mouse/psmouse-base.c::psmouse_set_rate (one element further)
+374/433 skipped  plant 269 include/linux/security.h::security_file_ioctl (field moved)
+375/433 refused  plant 267 include/linux/hash.h::hash_ptr (cut to 32 bits)
+376/433 accepted plant 185 fs/stat.c::vfs_fstatat (cut to 32 bits)
+377/433 accepted plant 187 fs/stat.c::vfs_fstatat (other error number)
+378/433 skipped  plant 274 include/linux/fs_parser.h::fs_parse (saturates)
+379/433 refused  plant 273 include/net/sch_generic.h::qstats_drop_inc (saturates)
+380/433 refused  plant 270 drivers/input/serio/serport.c::serport_ldisc_write_wakeup (cut to 32 bits)
+381/433 refused  plant 271 drivers/input/serio/serport.c::serport_ldisc_write_wakeup (saturates)
+382/433 skipped  plant 277 include/linux/pci.h::pci_num_vf (field moved)
+383/433 refused  real 88 kernel/events/core.c::perf_read (a stored result shown wrong)
+384/433 skipped  plant 278 include/linux/pm_runtime.h::pm_runtime_put_suppliers (field moved)
+385/433 refused  plant 275 include/net/sock.h::sk_stream_is_writeable (field moved)
+386/433 skipped  plant 279 include/linux/buffer_head.h::set_buffer_async_read (cut to 32 bits)
+387/433 refused  plant 272 drivers/input/serio/serport.c::serport_ldisc_write_wakeup (one element further)
+388/433 skipped  plant 284 mm/util.c::set_ps_flags (saturates)
+389/433 refused  plant 281 arch/x86/events/perf_event.h::x86_pmu_config_addr (one element further)
+390/433 refused  plant 280 arch/x86/events/perf_event.h::x86_pmu_config_addr (saturates)
+391/433 skipped  plant 285 include/linux/pci.h::pci_enable_wake (field moved)
+392/433 skipped  plant 286 include/linux/tsacct_kern.h::xacct_add_tsk (field moved)
+393/433 accepted plant 233 include/asm-generic/pgalloc.h::pud_alloc_one_noprof (cut to 32 bits)
+394/433 skipped  plant 290 fs/namei.c::atomic_open (cut to 32 bits)
+395/433 refused  plant 289 include/net/checksum.h::csum_from32to16 (saturates)
+396/433 skipped  plant 291 fs/namei.c::atomic_open (saturates)
+397/433 refused  plant 276 include/net/sock.h::sk_stream_is_writeable (saturates)
+398/433 skipped  plant 294 mm/backing-dev.c::min_bytes_show (cut to 32 bits)
+399/433 accepted plant 235 include/asm-generic/pgalloc.h::pud_alloc_one_noprof (one element further)
+400/433 accepted plant 250 arch/x86/kernel/cpu/bugs.c::gds_parse_cmdline (other error number)
+401/433 skipped  plant 296 arch/x86/kernel/apic/vector.c::x86_vector_deactivate (field moved)
+402/433 accepted plant 251 arch/x86/kernel/cpu/bugs.c::gds_parse_cmdline (one element further)
+403/433 refused  plant 282 mm/util.c::set_ps_flags (field moved)
+404/433 refused  plant 283 mm/util.c::set_ps_flags (cut to 32 bits)
+405/433 refused  plant 288 include/linux/local_lock.h::class_local_lock_init_lock_err (other error number)
+406/433 accepted plant 243 include/linux/kvm_host.h::kvm_account_pgtable_pages (saturates)
+407/433 refused  plant 295 mm/backing-dev.c::min_bytes_show (one element further)
+408/433 refused  plant 266 drivers/tty/pty.c::pty_open (other error number)
+409/433 refused  plant 299 include/linux/ring_buffer.h::ring_buffer_swap_cpu (other error number)
+410/433 accepted plant 268 include/linux/hash.h::hash_ptr (saturates)
+411/433 refused  plant 228 include/linux/blkdev.h::bdev_atomic_write_unit_min_bytes (saturates)
+412/433 refused  plant 301 kernel/sched/syscalls.c::user_check_sched_setscheduler (saturates)
+413/433 refused  plant 292 fs/namei.c::atomic_open (other error number)
+414/433 refused  plant 302 kernel/sched/syscalls.c::user_check_sched_setscheduler (one element further)
+415/433 refused  plant 293 fs/namei.c::atomic_open (one element further)
+416/433 refused  plant 298 arch/x86/kernel/apic/vector.c::x86_vector_deactivate (one element further)
+417/433 refused  plant 95 mm/page_alloc.c::should_reclaim_retry (one element further)
+418/433 refused  real 72 kernel/sched/core.c::migrate_enable (a stored result shown wrong)
+419/433 accepted plant 287 include/linux/local_lock.h::class_local_lock_init_lock_err (cut to 32 bits)
+420/433 refused  real 119 fs/pipe.c::fifo_open (a stored result shown wrong)
+421/433 refused  plant 300 kernel/sched/syscalls.c::user_check_sched_setscheduler (cut to 32 bits)
+422/433 accepted real 130 drivers/tty/serial/serial_core.c::uart_set_info (a stored result shown wrong)
+423/433 accepted plant 91 arch/x86/kernel/cpu/cpuid_parser.c::cpuid_clear (saturates)
+424/433 refused  plant 297 arch/x86/kernel/apic/vector.c::x86_vector_deactivate (saturates)
+425/433 weak     plant 93 mm/page_alloc.c::should_reclaim_retry (cut to 32 bits)
+426/433 weak     plant 94 mm/page_alloc.c::should_reclaim_retry (saturates)
+427/433 refused  real 121 fs/namei.c::filename_renameat2 (a stored result shown wrong)
+428/433 refused  plant 42 arch/x86/mm/ident_map.c::ident_p4d_init (one element further)
+429/433 accepted plant 148 arch/x86/events/intel/lbr.c::intel_pmu_lbr_reset_32 (saturates)
+430/433 accepted plant 175 kernel/time/timekeeping.c::ktime_get_update_offsets_now (saturates)
+431/433 refused  plant 142 mm/pagewalk.c::walk_pmd_range (one element further)
+432/433 accepted plant 141 mm/pagewalk.c::walk_pmd_range (saturates)
+433/433 accepted plant 40 arch/x86/mm/ident_map.c::ident_p4d_init (saturates)
+{
+ "real": {
+  "refused": 106,
+  "weak": 15,
+  "accepted": 10,
+  "skipped": 0,
+  "catch_rate": 80.9,
+  "kept_out_of_verified": 92.4
+ },
+ "planted": {
+  "refused": 147,
+  "weak": 8,
+  "accepted": 27,
+  "skipped": 120,
+  "catch_rate": 80.8,
+  "kept_out_of_verified": 85.2
+ },
+ "planted_by_kind": {
+  "cut to 32 bits": {
+   "refused": 12,
+   "weak": 3,
+   "accepted": 7,
+   "skipped": 44,
+   "catch_rate": 54.5,
+   "kept_out_of_verified": 68.2
+  },
+  "field moved": {
+   "refused": 9,
+   "weak": 0,
+   "accepted": 0,
+   "skipped": 25,
+   "catch_rate": 100.0,
+   "kept_out_of_verified": 100.0
+  },
+  "one element further": {
+   "refused": 61,
+   "weak": 2,
+   "accepted": 5,
+   "skipped": 2,
+   "catch_rate": 89.7,
+   "kept_out_of_verified": 92.6
+  },
+  "other error number": {
+   "refused": 29,
+   "weak": 2,
+   "accepted": 4,
+   "skipped": 5,
+   "catch_rate": 82.9,
+   "kept_out_of_verified": 88.6
+  },
+  "saturates": {
+   "refused": 36,
+   "weak": 1,
+   "accepted": 11,
+   "skipped": 44,
+   "catch_rate": 75.0,
+   "kept_out_of_verified": 77.1
+  }
+ },
+ "version": "0.6.4",
+ "not_refused": [
+  {
+   "label": "plant 100",
+   "key": "fs/fs_context.c::vfs_clean_context",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 9.3
+  },
+  {
+   "label": "plant 12",
+   "key": "arch/x86/kernel/cpu/bugs.c::mds_update_mitigation",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 4.6
+  },
+  {
+   "label": "plant 122",
+   "key": "include/linux/ptr_ring.h::ptr_ring_consume_irq",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 9.8
+  },
+  {
+   "label": "plant 130",
+   "key": "arch/x86/events/intel/core.c::hsw_hw_config",
+   "origin": "cut to 32 bits",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.7
+  },
+  {
+   "label": "plant 132",
+   "key": "arch/x86/events/intel/core.c::hsw_hw_config",
+   "origin": "other error number",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.7
+  },
+  {
+   "label": "plant 133",
+   "key": "arch/x86/events/intel/core.c::hsw_hw_config",
+   "origin": "one element further",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.7
+  },
+  {
+   "label": "plant 134",
+   "key": "mm/percpu-km.c::pcpu_create_chunk",
+   "origin": "cut to 32 bits",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.3
+  },
+  {
+   "label": "plant 136",
+   "key": "mm/percpu-km.c::pcpu_create_chunk",
+   "origin": "one element further",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.3
+  },
+  {
+   "label": "plant 138",
+   "key": "lib/vsprintf.c::simple_strntoull",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 8.2
+  },
+  {
+   "label": "plant 141",
+   "key": "mm/pagewalk.c::walk_pmd_range",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 117.6
+  },
+  {
+   "label": "plant 148",
+   "key": "arch/x86/events/intel/lbr.c::intel_pmu_lbr_reset_32",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 99.4
+  },
+  {
+   "label": "plant 164",
+   "key": "arch/x86/kernel/cpu/topology.c::cpu_mark_primary_thread",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 5.6
+  },
+  {
+   "label": "plant 175",
+   "key": "kernel/time/timekeeping.c::ktime_get_update_offsets_now",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 106.9
+  },
+  {
+   "label": "plant 178",
+   "key": "mm/internal.h::folio_swap",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 5.0
+  },
+  {
+   "label": "plant 185",
+   "key": "fs/stat.c::vfs_fstatat",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 13.8
+  },
+  {
+   "label": "plant 187",
+   "key": "fs/stat.c::vfs_fstatat",
+   "origin": "other error number",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 14.0
+  },
+  {
+   "label": "plant 19",
+   "key": "mm/vmalloc.c::vmap_node_shrink_count",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 33.6
+  },
+  {
+   "label": "plant 207",
+   "key": "arch/x86/kernel/cpu/bugs.c::tsa_parse_cmdline",
+   "origin": "other error number",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 5.7
+  },
+  {
+   "label": "plant 23",
+   "key": "kernel/reboot.c::__se_sys_reboot",
+   "origin": "other error number",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 13.4
+  },
+  {
+   "label": "plant 233",
+   "key": "include/asm-generic/pgalloc.h::pud_alloc_one_noprof",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 9.6
+  },
+  {
+   "label": "plant 235",
+   "key": "include/asm-generic/pgalloc.h::pud_alloc_one_noprof",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 9.1
+  },
+  {
+   "label": "plant 243",
+   "key": "include/linux/kvm_host.h::kvm_account_pgtable_pages",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 8.2
+  },
+  {
+   "label": "plant 250",
+   "key": "arch/x86/kernel/cpu/bugs.c::gds_parse_cmdline",
+   "origin": "other error number",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 6.6
+  },
+  {
+   "label": "plant 251",
+   "key": "arch/x86/kernel/cpu/bugs.c::gds_parse_cmdline",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 6.4
+  },
+  {
+   "label": "plant 268",
+   "key": "include/linux/hash.h::hash_ptr",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 4.2
+  },
+  {
+   "label": "plant 287",
+   "key": "include/linux/local_lock.h::class_local_lock_init_lock_err",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 4.0
+  },
+  {
+   "label": "plant 40",
+   "key": "arch/x86/mm/ident_map.c::ident_p4d_init",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 136.9
+  },
+  {
+   "label": "plant 45",
+   "key": "arch/x86/events/perf_event.h::__amd_pmu_lbr_disable",
+   "origin": "one element further",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 5.7
+  },
+  {
+   "label": "plant 49",
+   "key": "arch/x86/kernel/traps.c::exc_invalid_tss",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 8.4
+  },
+  {
+   "label": "plant 72",
+   "key": "mm/swap_table.h::__swap_table_test_zero",
+   "origin": "other error number",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 9.9
+  },
+  {
+   "label": "plant 74",
+   "key": "include/linux/skbuff.h::__skb_put_padto",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 6.8
+  },
+  {
+   "label": "plant 81",
+   "key": "fs/splice.c::__se_sys_tee",
+   "origin": "cut to 32 bits",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 27.0
+  },
+  {
+   "label": "plant 91",
+   "key": "arch/x86/kernel/cpu/cpuid_parser.c::cpuid_clear",
+   "origin": "saturates",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 39.6
+  },
+  {
+   "label": "plant 93",
+   "key": "mm/page_alloc.c::should_reclaim_retry",
+   "origin": "cut to 32 bits",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 47.8
+  },
+  {
+   "label": "plant 94",
+   "key": "mm/page_alloc.c::should_reclaim_retry",
+   "origin": "saturates",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 48.6
+  },
+  {
+   "label": "real 104",
+   "key": "fs/namespace.c::open_new_namespace",
+   "origin": "a stored result shown wrong",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 51.7
+  },
+  {
+   "label": "real 12",
+   "key": "kernel/events/hw_breakpoint.c::__modify_bp_slot",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 37.8
+  },
+  {
+   "label": "real 126",
+   "key": "fs/namespace.c::create_new_namespace",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 45.8
+  },
+  {
+   "label": "real 130",
+   "key": "drivers/tty/serial/serial_core.c::uart_set_info",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 59.7
+  },
+  {
+   "label": "real 131",
+   "key": "fs/ioctl.c::do_vfs_ioctl",
+   "origin": "a stored result shown wrong",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 18.9
+  },
+  {
+   "label": "real 17",
+   "key": "kernel/sched/fair.c::asym_active_balance",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 11.0
+  },
+  {
+   "label": "real 21",
+   "key": "arch/x86/kernel/dumpstack.c::oops_begin",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 2.0
+  },
+  {
+   "label": "real 24",
+   "key": "drivers/base/topology.c::core_cpus_list_read",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 9.7
+  },
+  {
+   "label": "real 25",
+   "key": "drivers/tty/n_tty.c::__receive_buf",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 3.1
+  },
+  {
+   "label": "real 28",
+   "key": "fs/namei.c::do_file_open_root",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 7.3
+  },
+  {
+   "label": "real 29",
+   "key": "include/asm-generic/rqspinlock.h::res_spin_unlock",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 0.4
+  },
+  {
+   "label": "real 31",
+   "key": "kernel/time/tick-broadcast.c::___tick_broadcast_oneshot_control",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 11.3
+  },
+  {
+   "label": "real 32",
+   "key": "mm/page_alloc.c::__alloc_pages_may_oom",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 2.6
+  },
+  {
+   "label": "real 33",
+   "key": "mm/percpu.c::pcpu_balance_populated",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.3
+  },
+  {
+   "label": "real 38",
+   "key": "fs/namei.c::lookup_last",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 4.7
+  },
+  {
+   "label": "real 51",
+   "key": "arch/x86/events/intel/core.c::glc_get_event_constraints",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.3
+  },
+  {
+   "label": "real 55",
+   "key": "fs/namei.c::do_file_open_root",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 6.0
+  },
+  {
+   "label": "real 57",
+   "key": "kernel/time/tick-broadcast.c::___tick_broadcast_oneshot_control",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 11.0
+  },
+  {
+   "label": "real 58",
+   "key": "mm/page_alloc.c::__alloc_pages_may_oom",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 2.6
+  },
+  {
+   "label": "real 59",
+   "key": "mm/percpu.c::pcpu_balance_populated",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.3
+  },
+  {
+   "label": "real 61",
+   "key": "fs/namei.c::lookup_last",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 4.7
+  },
+  {
+   "label": "real 77",
+   "key": "fs/dcache.c::finish_dput",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 54.7
+  },
+  {
+   "label": "real 81",
+   "key": "fs/dcache.c::d_make_discardable",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 66.2
+  },
+  {
+   "label": "real 89",
+   "key": "drivers/tty/n_tty.c::n_tty_receive_char_flagged",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 19.8
+  },
+  {
+   "label": "real 91",
+   "key": "kernel/sched/fair.c::__update_idle_core",
+   "origin": "a stored result shown wrong",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 18.8
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+1 43 drivers/tty/n_tty.c::__receive_buf | on pass 0/0 1.7s 
+2 43 drivers/tty/vt/vt.c::do_con_trol | on pass 0/0 1.5s 
+3 43 arch/x86/kernel/apic/io_apic.c::save_ioapic_entries | on pass 2/8 9.9s 
+4 43 arch/x86/kernel/apic/io_apic.c::restore_ioapic_entries | on pass 1/8 11.0s 
+5 43 arch/x86/mm/tlb.c::allocate_global_asid | on pass 2/8 10.7s 
+6 43 arch/x86/kernel/apic/io_apic.c::mask_ioapic_entries | on pass 0/8 11.6s 
+7 43 kernel/events/core.c::attach_task_ctx_data | on pass 0/0 0.7s 
+8 43 arch/x86/mm/tlb.c::flush_tlb_all | on pass 2/8 11.9s 
+9 43 drivers/input/ff-core.c::input_ff_erase | on pass 3/8 12.5s 
+10 43 arch/x86/mm/tlb.c::kernel_tlb_flush_all | on pass 3/8 12.5s 
+11 43 drivers/tty/pty.c::pty_unix98_ioctl | on pass 4/8 12.7s 
+12 43 drivers/tty/pty.c::pty_bsd_ioctl | on pass 4/8 12.9s 
+13 43 fs/namei.c::handle_lookup_down | on pass 0/0 3.5s 
+14 43 kernel/events/core.c::__perf_event_overflow | on pass 0/0 2.6s 
+15 43 mm/filemap.c::folio_end_dropbehind | on pass 7/8 14.6s 
+16 43 mm/page_alloc.c::free_frozen_page_commit | on pass 0/0 2.1s 
+17 43 drivers/input/ff-core.c::erase_effect | on pass 8/8 15.4s 
+18 43 drivers/input/ff-core.c::input_ff_upload | on pass 5/8 15.9s 
+19 43 lib/vsprintf.c::vsnprintf | on pass 0/0 2.4s 
+20 43 arch/x86/kernel/apic/io_apic.c::unlock_ExtINT_logic | on pass 2/8 16.3s 
+21 43 drivers/tty/serial/8250/8250_port.c::serial8250_do_set_ldisc | on pass 1/8 23.4s 
+22 43 kernel/locking/ww_mutex.h::__ww_mutex_wound | on pass 4/8 14.0s 
+23 43 mm/page_alloc.c::reserve_highatomic_pageblock | on pass 0/8 17.2s 
+24 43 kernel/irq_work.c::run_irq_workd | on pass 2/8 20.3s 
+25 43 drivers/tty/serial/8250/8250_port.c::serial8250_handle_irq | on pass 1/8 34.1s 
+26 43 drivers/input/serio/serio.c::serio_unregister_child_port | on pass 0/8 37.2s 
+27 43 drivers/input/serio/serio.c::serio_disconnect_port | on pass 0/8 41.2s 
+28 43 arch/x86/kernel/apic/io_apic.c::clear_IO_APIC | on pass 1/8 42.3s 
+29 43 drivers/input/serio/serio.c::serio_reconnect_port | on pass 1/8 45.8s 
+30 43 drivers/input/serio/serio.c::serio_reconnect_subtree | on pass 0/8 48.6s 
+31 43 kernel/sched/deadline.c::dl_server_attach_bw | on pass 0/8 41.4s 
+32 43 drivers/tty/vt/vt.c::do_con_write | on pass 0/8 53.5s 
+33 43 kernel/locking/ww_mutex.h::__ww_mutex_add_waiter | on pass 0/8 44.4s 
+34 43 kernel/events/core.c::perf_event_overflow | on pass 3/8 53.8s 
+35 43 drivers/tty/vt/vt.c::csi_DEC | on pass 1/8 71.8s 
+36 43 drivers/tty/n_tty.c::n_tty_receive_char_lnext | on REFUSED None/None 82.3s 
+37 43 drivers/input/ff-core.c::input_ff_flush | on pass 1/8 103.8s 
+38 43 arch/x86/kernel/apic/io_apic.c::enable_IO_APIC | on pass 2/8 110.0s 
+39 43 mm/page_alloc.c::free_pages_nolock | on pass 6/8 124.0s 
+40 43 kernel/events/core.c::perf_swevent_overflow | on pass 2/8 111.8s 
+41 43 kernel/events/core.c::perf_bp_event | on pass 6/8 159.7s 
+42 43 kernel/events/core.c::perf_swevent_event | on pass 0/8 180.7s 
+43 43 arch/x86/kernel/apic/io_apic.c::setup_IO_APIC | on REFUSED None/None 192.6s 
+{
+ "functions": 43,
+ "on": {
+  "judged": 43,
+  "errors": 0,
+  "refused": 2,
+  "strong": 5,
+  "weak": 36,
+  "killed": 74,
+  "mutants": 272,
+  "varied_inputs": 43193,
+  "secs": 1836
+ }
+}

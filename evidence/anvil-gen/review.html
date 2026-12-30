@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><title>Anvil 0.6.5: inputs that test more</title>
+<style>body{background:#14161a;color:#d8dbe0;font:16px/1.5 system-ui,sans-serif;max-width:980px;margin:2em auto;padding:0 1em}
+h1,h2{color:#fff}.now{border:1px solid #4a7;background:#16221b;padding:1em 1.2em;border-radius:8px}
+table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #333;padding:.3em .7em;text-align:left}th{background:#1d2026}
+code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}small{color:#9aa}.g{color:#7d9}</style>
+<h1>Anvil 0.6.5: inputs that test more</h1>
+<div class="now"><b>Now (30 December 2026, 08:55)</b><ul>
+<li><b>Installed:</b> nothing to install. Anvil 0.6.5 is in the repository (branch <code>research</code>).</li>
+<li><b>Actually running:</b> nothing. The engine is idle, the queue is empty.</li>
+<li><b>You must do:</b> one decision: judge the stored results again with the stricter checker, or not yet (asked in the chat).</li>
+<li><b>Built and measured, not yet applied to the store:</b> the new test inputs. No stored result has been judged with them; the piles are as they were (verified 27,628, weak 4,176, set aside 2,666).</li>
+<li><b>Check:</b> <code>anvil/bin/anvil status</code></li></ul></div>
+
+<h2>What changed</h2>
+<p>Until now a test object was filled with zeros or one repeated byte, the function's own argument was never NULL, and the kernel's preempt counter almost never stood at the one value where "enable preemption" must call the scheduler. The checker now asks the C about up to 1,400 more inputs for every function that has objects behind its pointers:</p>
+<ul><li>inputs that already got somewhere, again with the preempt counter at 0 and at 1;</li>
+<li>counters at 0, 1, 2 and all ones (where one step up or down decides);</li>
+<li>different values in every byte the test does not name, and NULL for an argument itself (the C decides whether NULL is allowed).</li></ul>
+<p>Nothing stored had to be remade: old inputs mean exactly what they meant (tested).</p>
+
+<h2>Measured: without and with the new inputs</h2>
+<table><tr><th>Test</th><th>Without (0.6.4)</th><th>With (0.6.5)</th></tr>
+<tr><td>Planted faults refused, of 182 (two runs each)</td><td class="n">147, 147</td><td class="n g">153, 155</td></tr>
+<tr><td>Planted faults accepted as verified</td><td class="n">27, 27</td><td class="n g">21, 20</td></tr>
+<tr><td>Real known-wrong translations refused, of 131</td><td class="n">106, 107</td><td class="n g">108, 111</td></tr>
+<tr><td>Right translations refused, of 300 verified</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>Weak results that become strong, of 200</td><td class="n">1</td><td class="n g">8</td></tr>
+<tr><td>Damaged copies told apart in those 200</td><td class="n">371 of 1,412</td><td class="n g">392 of 1,412</td></tr>
+<tr><td>Time for a check</td><td class="n">100 %</td><td class="n">102 to 109 %</td></tr></table>
+<small>The gain is real and repeatable, and it is modest: about a quarter of the planted faults that slipped through are now caught. "Cut to 32 bits" faults did not improve (12 of 22 as before).</small>
+
+<h2>The 43 suspects (preempt counter lowered without the reschedule call)</h2>
+<table><tr><th>Of 43</th><th>What was found</th></tr>
+<tr><td class="n">23</td><td>False alarms of the earlier text scan: the compiled C of the function has no scheduler call of its own.</td></tr>
+<tr><td class="n">18</td><td>The C has the call, but no test input ever gets that far, even with the counter set. Example: all 2,200 inputs of <code>input_ff_upload</code> end at an early error return. These cannot be judged until inputs reach further.</td></tr>
+<tr><td class="n">2</td><td>Reached: one matches the C there, one has a C whose answers change (not judged).</td></tr></table>
+<p>Refused with 0.6.5: <code>setup_IO_APIC</code> (weak; the Rust makes one call fewer than the C when the counter is 0, in all three runs) and <code>n_tty_receive_char_lnext</code> (counts as verified; refused in 2 of 4 runs by an input the fuzzer finds, not by the new inputs).</p>
+<p><b>What this says:</b> for these functions the weak spot is not the counter but inputs that end too early. That is the next phases: a model writes whole inputs, and real inputs recorded from a booted kernel.</p>
+
+<h2>A mistake of mine on the way, kept in the evidence</h2>
+<p>The first form set only half of the preempt counter. In this kernel it is 64 bits wide, so "counter at zero" was rarely zero. Found by reading the machine code of a one-line function, fixed, and all numbers above are from after the fix. The earlier runs are kept (<code>suspects-1</code>, <code>suspects-2</code>, <code>reach-1</code>, <code>reach-2</code>).</p>
+
+<h2>Not done</h2>
+<ul><li>No stored result has been judged again with 0.6.5. 16,732 of the 31,804 stored results have objects, so the new inputs apply to them.</li>
+<li>NULL arguments for functions without objects.</li>
+<li>Which of the three kinds of input caught each extra fault was not separated.</li></ul>
+<p><small>All numbers: <code>evidence/anvil-gen/results.txt</code>. Tests: 132 pass (<code>tests-live.txt</code>), 6 new in <code>anvil/tests/test_vary.py</code>. Written with AI assistance (Claude).</small></p>

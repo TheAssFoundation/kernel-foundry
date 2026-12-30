@@ -268,6 +268,7 @@ class WorldGen(Gen):
             out.append(bytes([f if f != 0x5a else 0xa5]))      # 0x5a5a5a5a is an address of the test program
             for h in n['hot']:
                 if h['kind'] == 'int':
+                    self.here = n['name'], h['path']
                     v = self.value(h['bits'], h['signed'], h.get('bool'))
                     if h['path'].endswith('sequence'):
                         v &= ~1          # a sequence count is odd only while somebody writes: a reader would wait for ever
@@ -297,6 +298,74 @@ class WorldGen(Gen):
                 v = v & (2 ** 56 - 1) | (0x7E if r < .1 else 0x7D) << 56
             out.append(v.to_bytes(8, 'little'))
         return b''.join(out)
+
+
+GN = b'ANVILGN1'      # ends an input that says more than the contract's bytes (worlddrv.py, `gv`); no stored input ends so
+
+
+class VariedGen(WorldGen):
+    """Inputs for the tier `vary` (A-GEN1, 0.6.5): counters stand where one step reaches zero. The preempt counter is 0 or 1 in
+    three of four inputs (a disable and enable pair, or a lone enable, then calls the scheduler), any other named integer is 0, 1, 2 or all ones half the time."""
+    COUNT = (0, 0, 0, 1, 1, 1, 2, 3)      # with the top bit ("no reschedule needed") in three of ten
+
+    def value(self, bits, signed, bl=False):
+        rng = self.rng
+        if bl:
+            return rng.getrandbits(1)
+        if getattr(self, 'here', ('', ''))[0] == '__preempt_count':
+            return rng.choice(self.COUNT) | (rng.random() < .3) << (bits - 1)
+        if rng.random() < .5:
+            m = (1 << bits) - 1
+            return rng.choice((0, 0, 1, 1, 1, 2, 2, 3, m, m - 1, m >> 1, (m >> 1) + 1)) & m
+        return super().value(bits, signed, bl)
+
+
+def end(c, v, nodes=None, null=None, count=0):
+    """The input v with an end piece for the driver (worlddrv.py, `gv`): one byte for every object (0 as before, odd:
+    every byte the contract does not name is its own value, even: one such byte in eight), one for every parameter
+    (1: NULL is passed instead of the object or buffer), one for the preempt counter (0 as the input says; 1..4 see there)."""
+    nn, ps = len(c['world']['nodes']), c['params']
+    if v.endswith(GN):
+        v = v[:-(nn + len(ps) + 9)]
+    e = bytearray(nn + len(ps) + 1)
+    for k, b in (nodes or {}).items():
+        e[k] = b
+    if null is not None:
+        e[nn + null] = 1
+    e[-1] = count
+    return v + bytes(e) + GN
+
+
+def varied(c, fn_text, key, deep=(), n=600, most=400):
+    """Inputs for the tier `vary`. First inputs of `deep` (answer of the C -> inputs it accepted, or a plain list) with the preempt
+    counter at 0 and at 1, if the function has it; then n of VariedGen, three in four with varied bytes in objects or a
+    NULL for an argument itself. Whether the C copes with a NULL is for the C to say."""
+    if not c.get('world'):
+        return []
+    weight = sum(x['size'] for x in c['world']['nodes'])
+    if weight > 60_000:
+        n, most = max(150, n * 60_000 // weight), max(100, most * 60_000 // weight)
+    g, rng, seen = VariedGen(c, fn_text, key + ':vary'), random.Random(key + ':vary:end'), {}
+    nn, ps = len(c['world']['nodes']), c['params']
+    if any(x['name'] == '__preempt_count' for x in c['world']['nodes']):
+        rows, pick = [list(dict.fromkeys(x)) for x in (deep.values() if isinstance(deep, dict) else [deep])], []
+        while rows and len(pick) < most:      # one of every answer in turn: the rare answers are the far corners of the function
+            rows = [x for x in rows if x]
+            pick += [x.pop(rng.randrange(len(x))) for x in rows][:most - len(pick)]
+        for v in pick:
+            for count in (1, 2):
+                seen.setdefault(end(c, v, count=count))
+    ptrs = [i for i, p in enumerate(ps) if p['role'] in ('node', 'buf')]
+    have = len(seen)
+    for i in range(n * 2):
+        if len(seen) - have >= n:
+            break
+        v, kind = g.vector(), i % 4
+        if kind:
+            nodes = {k: rng.randrange(1, 256) for k in range(nn) if kind == 3 or rng.random() < .5} if kind != 2 or not ptrs else {}
+            v = end(c, v, nodes, rng.choice(ptrs) if ptrs and (kind == 2 or kind == 3 and rng.random() < .15) else None)
+        seen.setdefault(v)
+    return list(seen)
 
 
 def _make_world(c, fn_text, seed, tune, held):

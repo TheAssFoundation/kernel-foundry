@@ -263,6 +263,7 @@ The existing 32 GB tmpfs on a 64 GB machine is enough. Nothing needs changing.
   per call, and the checker's last words to the translator below it. The checker decides as before, so research cannot make a wrong answer pass.
 - **Every version tries the set-aside again (0.5.3).** The engine's capability name includes the Anvil version: a new version sends every
   set-aside function through the oracle stage again, without a model; what passes goes to the ladder.
+- **Inputs that test more ride in an end piece (0.6.5).** The tier `vary` asks the C at check time about inputs whose last bytes (after the mark `ANVILGN1`) tell the driver to vary the bytes the contract does not name, to pass NULL for an argument, or to put the preempt counter at 0 or 1. Stored inputs never end in that mark, so they mean what they meant and no stored answer is remade. `ANVIL_VARY=0` leaves the tier out. Measured in `evidence/anvil-gen/results.txt`.
 - **A stored result is never trusted across a change of the checker.** `recheck --rebuild --outdated-only` remakes the C's answers that an
   older driver made and judges the stored Rust on them (0.5.2).
 

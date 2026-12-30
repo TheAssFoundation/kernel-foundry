@@ -2,6 +2,16 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-30 08:50 · Anvil 0.6.5: inputs that test more (A-GEN1)
+
+Stage: engine idle, queue empty, nothing running. Counts unchanged (verified 27,628, weak 4,176, set aside 2,666, exhausted 2, parked 2): no stored result has been judged with 0.6.5 yet.
+
+Done: a new tier of the checker, `vary`, for functions with objects behind their pointers. It asks the C about inputs with the preempt counter at 0 and 1, counters at 0, 1, 2 and all ones, varied bytes where the contract names none, and NULL for an argument itself. No contract version changed and no stored C answer was remade: the extra settings ride in an end piece of the input that the driver reads. Measured off -> on: planted faults refused 147 -> 153 and 155 of 182, real known-wrong 106/107 -> 108/111 of 131, no verified result of 300 refused, 7 more of 200 weak become strong, 2 to 9 % more time. Tests: 132 pass. Evidence: `evidence/anvil-gen/results.txt`, `review.html`.
+
+Found on the way: the lab kernel's preempt counter is 64 bits wide (`decq`). The 43 suspects of A-PRE1: 23 false alarms of the text scan, 18 where no input reaches the call, 2 refused.
+
+Next: owner's choice whether to judge the stored results again with 0.6.5 (`anvil/bin/anvil recheck`, then `anvil/bin/anvil run --until-idle`). Then A-WKIN2 (a model writes whole inputs), A-REAL1 + A-WORLD2 (inputs that get further: this is what the suspects need), A-REL6. Still owed: A-MEM1 hits one by one, the two parked functions. Dev copy used: `AgentScratch/anvil-dev/kf5` (may be removed).
+
 ## 2026-12-30 00:35 · Anvil 0.6.4: false refusals fixed; the queue is empty; next is better inputs
 
 Stage: engine idle, queue empty. verified 27,628, weak 4,176, set aside 2,666, exhausted 2, parked 2.

@@ -120,12 +120,15 @@ static int emulate(void*uc){ucontext_t*u=uc;uint8_t*s=(uint8_t*)u->uc_mcontext.g
    sanitizer reads the counter for itself. Without cpuid faulting in the processor its real answer stays. */
 static void tsc(int on){prctl(PR_SET_TSC,on?1:PR_TSC_SIGSEGV,0,0,0);syscall(SYS_arch_prctl,0x1012,on);}
 /* ---- one call ---- */
+static const uint8_t*gv;      /* the end piece of an input (vectors.py, GN): one byte for every object, then one for every parameter */
 static void prepare_nodes(void){
   for(int i=0;i<NN;i++){const node_t*n=&N[i];
     if(n->sym){B[i].base=n->sym;B[i].raw=0;B[i].cap=n->size;B[i].shared=1;}else balloc(&B[i],n->size);
     zone(B[i].base,n->size,n->name);}
   for(int i=0;i<NN;i++){const node_t*n=&N[i];uint8_t*b=B[i].base;memset(b,0,n->size);uint8_t f=take(1);
     if(f)for(int k=0;k<n->nf;k++)memset(b+n->fill[k].at,f,n->fill[k].n);
+    if(gv[i]){uint32_t s=gv[i]*2654435761u+(uint32_t)i*40503u+1;int few=!(gv[i]&1);      /* bytes the contract does not name: each its own value */
+      for(int k=0;k<n->nf;k++)for(uint32_t j=0;j<n->fill[k].n;j++){s=s*1103515245u+12345u;if(few&&((s>>24)&7))continue;b[n->fill[k].at+j]=(uint8_t)(s>>16);}}
     for(int k=0;k<n->nh;k++){const hot_t*h=&n->hot[k];
       if(!h->width){for(int j=0;j<h->n;j++)b[h->off+j]=take(1);continue;}
       uint64_t v=take(h->n),cur=0;int by=(h->bit+h->width+7)/8;if(by>8){continue;}memcpy(&cur,b+h->off,by);
@@ -275,6 +278,7 @@ def generate(c, symbol):
     ls = [f'{{{n["id"]},{l["off"]},{l["at"]},{l["refs"][0]},{(l["refs"] + [-1])[1]}}}' for n in w['nodes'] for l in n.get('lists', [])]
     L.append(f'const list_t LS[]={{{",".join(ls) or "{0}"}}};const int NL={len(ls)};')
     L += ['static void run_one(const uint8_t*b,size_t n,FILE*o,int verbose){', '  blob=b;blen=n;pos=0;char line[4096];int w=0;uint64_t here=0;stk=(uint8_t*)&here;talk=verbose;vo=o;',
+          f'  {{static const uint8_t none[{len(c["world"]["nodes"]) + len(ps) + 2}];gv=none;if(blen>=(size_t)NN+{len(ps) + 9}&&!memcmp(blob+blen-8,"ANVILGN1",8)){{blen-=NN+{len(ps) + 9};gv=blob+blen;}}}}',
           '  zc=0;zlo=zhi=0;tn=0;th=1469598103934665603ull;events=0;lost=0;area_at=0;']
     ints = [i for i, p in enumerate(ps) if p['role'] == 'int']
     bufs = [i for i, p in enumerate(ps) if p['role'] == 'buf']
@@ -297,7 +301,13 @@ def generate(c, symbol):
         L.append(f'  zone((void*)s_{i},1,{_q(s["name"])});')
     for i, s in enumerate(w['fns']):
         L.append(f'  zone((void*)f_{i},1,{_q(s["name"])});')
-    L.append('  prepare_nodes();for(int i=0;i<NN;i++){was[i]=malloc(B[i].cap+1);memcpy(was[i],B[i].base,B[i].cap);}')
+    pc = [n for n in w['nodes'] if n['name'] == '__preempt_count' and n['size'] in (4, 8)]
+    # The last byte of the end piece puts the preempt counter where one step decides: 1 = 0 (a disable and enable pair ends
+    # at zero and calls the scheduler), 2 = 1 (a lone enable does), 3 and 4 = the same with "no reschedule needed" (its
+    # top bit). The whole counter is written: it is 64 bits wide in the lab's kernel (`decq`), 32 in older ones.
+    top = pc and 1 << (pc[0]['size'] * 8 - 1)
+    L.append('  prepare_nodes();' + (f'if(gv[NN+{len(ps)}]>=1&&gv[NN+{len(ps)}]<=4){{static const uint64_t at[]={{0,1,{top}ull,{top | 1}ull}};memcpy(B[{pc[0]["id"]}].base,&at[gv[NN+{len(ps)}]-1],{pc[0]["size"]});}}' if pc else '')
+             + 'for(int i=0;i<NN;i++){was[i]=malloc(B[i].cap+1);memcpy(was[i],B[i].base,B[i].cap);}')
     for i in bufs:
         L.append(f'  b{i}.before=canon(b{i}.base,b{i}.cap,0);')
     L.append('  if(verbose){fprintf(o,"args:");')
@@ -306,12 +316,16 @@ def generate(c, symbol):
             L.append(f'    fprintf(o," {p["name"]}={"%lld" if p["signed"] else "%llu"}",({"long long" if p["signed"] else "unsigned long long"})({ctype(p)})i{i});')
         elif p['role'] == 'buf':
             L.append(f'    fprintf(o," {p["name"]}=");show(o,b{i}.base,{f"strlen((char*)b{i}.base)" if p["len"] == "cstr" else f"b{i}.cap"});')
+    for i, p in enumerate(ps):
+        if p['role'] in ('node', 'buf'):
+            L.append(f'    if(gv[NN+{i}]==1)fprintf(o," {p["name"]}=NULL(the argument itself)");')
+    L.append('    for(int i=0;i<NN;i++)if(gv[i]){fprintf(o," (bytes of the objects that are not listed hold varied values in this input)");break;}')
     L.append('''    fprintf(o,"\\n");int left=40;for(int i=0;i<NN&&left>0;i++){const node_t*n=&N[i];if(n->quiet)continue;fprintf(o,"  %s: {",n->name);
       for(int k=0;k<n->nh&&left>0;k++){const hot_t*h=&n->hot[k];if(h->width){uint64_t v=0;int by=(h->bit+h->width+7)/8;if(by<=8){memcpy(&v,B[i].base+h->off,by);v=(v>>h->bit)&(h->width==64?~0ull:((1ull<<h->width)-1));}fprintf(o,"%s=%llu ",h->path,(unsigned long long)v);left--;}
         else if(h->n<=8){uint64_t v=0;memcpy(&v,B[i].base+h->off,h->n);if(v){fprintf(o,"%s=%#llx ",h->path,(unsigned long long)v);left--;}}else{fprintf(o,"%s=",*h->path?h->path:"bytes");show(o,B[i].base+h->off,h->n>24?24:h->n);fputc(' ',o);left--;}}
       for(int k=0;k<n->np;k++){uint64_t v;memcpy(&v,B[i].base+n->ptr[k].off,8);if(!v)fprintf(o,"%s=NULL ",n->ptr[k].path);}
       fprintf(o,"}\\n");}fprintf(o,left>0?"":"  (list cut off here: more fields are set)\\n");fprintf(o,"  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\\n");fflush(o);}''')
-    args = ', '.join(f'({ctype(p)})i{i}' if p['role'] == 'int' else f'b{i}.base' if p['role'] == 'buf' else f'B[{p["node"]}].base+{p.get("at", 0)}' if p['role'] == 'node' else f'(const void*)f_{p["fn"]}' for i, p in enumerate(ps))
+    args = ', '.join(f'({ctype(p)})i{i}' if p['role'] == 'int' else f'(gv[NN+{i}]==1?(uint8_t*)0:b{i}.base)' if p['role'] == 'buf' else f'(gv[NN+{i}]==1?(uint8_t*)0:B[{p["node"]}].base+{p.get("at", 0)})' if p['role'] == 'node' else f'(const void*)f_{p["fn"]}' for i, p in enumerate(ps))
     if r['kind'] == 'void':
         L.append(f'  tsc(0);{symbol}({args});tsc(1);w+=snprintf(line+w,sizeof line-w,"void");')
     elif r['kind'] == 'ptr':

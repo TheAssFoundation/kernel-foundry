@@ -536,6 +536,13 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
     killed, tried, alive, same = mutation_score(oracle, units, rec, src, work, mutants, seed, seen)
     extra = {}
     tiers = (augment, reshape, reach, across) if shaped else (augment, reach, across)
+    if c.get('world') and os.environ.get('ANVIL_VARY', '1') != '0':      # 0.6.5, A-GEN1: after the fuzzers, whose finds it asks again
+        tiers = (*tiers, vary)
+    deep = {}      # what the C answered -> inputs it accepted: `vary` asks some of every answer again
+    for label in ('tune', 'held'):
+        for v, e in zip(oracle[label], oracle[label + '_expected']):
+            if e != '~':
+                deep.setdefault(e, []).append(bytes.fromhex(v))
     tiers = tiers if os.environ.get('ANVIL_ACROSS', '1') != '0' else tiers[:-1]
     if last:      # one more tier from the caller, shown the damaged copies still alive (telling.py: a model names values that tell them apart)
         tiers = (*tiers, last)
@@ -552,6 +559,8 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
         if tier is reshape:
             more = shaped
             (work / 'extra.bin').write_bytes((work / 'shapes.bin').read_bytes())
+        elif tier is vary:
+            more = vary(oracle, units, rec, src, work, deep)
         elif tier is last:
             before_last = (killed, len(alive))
             more = tier(oracle, units, rec, src, work, alive)
@@ -560,6 +569,10 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
         if not more:
             continue
         vecs, exp = more
+        if tier is not vary:
+            for v, e in zip(vecs, exp):
+                if e != '~':
+                    deep.setdefault(e, []).append(v)
         got = run_driver(exe, work / 'extra.bin', work / 'extra.rs.out', len(vecs), timeout=300)
         extra[tier.__name__], bad2 = compare(exp, got)
         if bad2:
@@ -584,7 +597,7 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
         alive = left
     # If the C took back more than half of its answers, what is left is no evidence, however well it matches.
     settled = unstable <= counted + hcount
-    stats = dict(tune=counted, held=hcount, extra=extra.get('augment', 0), shaped=scount if shaped else 0, fuzzed=extra.get('reach', 0), across=extra.get('across', 0), mutants=tried, killed=killed, strong=settled and strong(killed, tried, src),
+    stats = dict(tune=counted, held=hcount, extra=extra.get('augment', 0), varied=extra.get('vary', 0), shaped=scount if shaped else 0, fuzzed=extra.get('reach', 0), across=extra.get('across', 0), mutants=tried, killed=killed, strong=settled and strong(killed, tried, src),
                  equivalent=same['translation'], duplicate=same['copy'], unstable=unstable,
                  raw_pointer_uses=len(re.findall(r'\*\s*(?:const|mut)\b', src)), lines=src.count('\n') + 1, **facts)
     if last:
@@ -654,6 +667,14 @@ def augment(oracle, units, rec, src, work, n=EXTRA):
     first = [v for v in dict.fromkeys(kept(units, rec, oracle)) if v.hex() not in seen]
     seen |= {v.hex() for v in first}
     return _answered(first + [v for v in vs if v.hex() not in seen], _closure(oracle, units, rec, work), work)
+
+
+def vary(oracle, units, rec, src, work, deep=()):
+    """Inputs that test more (0.6.5, A-GEN1), with the C's answers: the inputs that made the C call something, again with
+    the preempt counter at 0 and at 1; counters at the values where one step reaches zero; varied bytes where the
+    contract names none; NULL for an argument itself."""
+    seen = set(oracle['tune']) | set(oracle['held'])
+    return _answered([v for v in vectors.varied(oracle['contract'], src, rec['key'], deep) if v.hex() not in seen], _closure(oracle, units, rec, work), work)
 
 
 def reshape(oracle, units, rec, src, work):

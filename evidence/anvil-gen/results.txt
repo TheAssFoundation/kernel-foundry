@@ -1,0 +1,54 @@
+A-GEN1 (inputs that test more), Anvil 0.6.5, measured 30 December 2026 on the Ryzen 9 9950X3D (28 work threads)
+Written with AI assistance (Claude). Every number below is from a file in this folder.
+
+WHAT THE TIER DOES (anvil/check.py `vary`, anvil/vectors.py `VariedGen`, `varied`, `end`; anvil/worlddrv.py `gv`)
+ For a function with objects behind its pointers the checker asks the C, at check time, about up to 1,400 more inputs:
+ 1. inputs the C accepted before (stored ones and the fuzzers' finds of this check), again with the preempt counter at 0 and at 1;
+ 2. new inputs whose named integers stand at 0, 1, 2 or all ones half the time, and the preempt counter at 0 or 1 in three of four;
+ 3. three in four of those with an end piece: bytes the contract does not name are varied instead of one repeated byte, or
+    NULL is passed for an argument itself (the C decides whether that is inside the contract).
+ No stored input changes its meaning (the end piece starts with 8 bytes no stored input has); no stored C answer is remade.
+ Switch: ANVIL_VARY=0 leaves the tier out.
+
+RESULTS (off = 0.6.4 behaviour, on = with the tier; same code otherwise, private kept-inputs folder for each run)
+ planted faults, frozen set of 182 (controls-vary0*.json, controls-vary1*.json), two runs each
+   refused      off 147, 147      on 153, 155
+   accepted     off  27,  27      on  21,  20
+   by kind (refused off -> on): one element further 61 -> 63, 63 of 68; other error number 29 -> 31, 31 of 35;
+                                saturates 36 -> 38, 40 of 48; cut to 32 bits 12 -> 12 of 22; field moved 9 -> 9 of 9
+ real known-wrong translations, 131 (same files)
+   refused      off 106, 107      on 108, 111
+   accepted     off  10,   8      on   8,   5
+ 300 verified results with objects (verified-2.json)
+   refused      off 0             on 0            (no right translation refused)
+   damaged copies told   off 1,499 of 1,619    on 1,501 of 1,619
+   time         off 4,785 s       on 4,902 s      (+2.4 %)
+ 200 weak results with objects (weak-2.json)
+   strong now   off 1             on 8
+   damaged copies told   off 371 of 1,412    on 392 of 1,412   (18 functions gained 24, 2 lost 3: the fuzzers differ run to run)
+   refused      off 2             on 2            (the same two: print_IO_APIC, perf_event_refresh)
+   time         off 5,910 s       on 6,466 s      (+9.4 %)
+
+THE 43 SUSPECTS OF A-PRE1 (text scan: "lowers the preempt counter without the reschedule call")
+ suspects-3.json, tier on: 2 of 43 refused.
+   setup_IO_APIC (weak): refused in all three runs with the tier; with the counter at 0 the C makes one call more (the scheduler).
+   n_tty_receive_char_lnext (verified): refused in 2 of 4 runs, by an input of the fuzzer (c=129 flag=1), not by the new tier.
+ Why not more (reach-3.json, reach-4.json, own_call.py):
+   23 of 43: the compiled C of the function itself has no call to the scheduler. The scan was wrong about them
+             (the call is in another function of the file, or the Rust only reads the counter).
+   20 of 43: the C has the call. For 18 of them no stored input makes the C reach it, even with the counter put at 0 or 1
+             (600 inputs each, asked four ways). The inputs end at an early return (`input_ff_upload`: all 2,200 inputs
+             return -ENOSYS or -EINVAL), a processor feature that is off, or an empty table.
+              2 reach it: `folio_end_dropbehind` (matches the C there) and `attach_task_ctx_data` (the C is unsteady, not judged).
+ So the limit for these is inputs that get far enough, not the counter: that is A-REAL1 / A-WORLD2 / A-WKIN2.
+
+FAILED AND SUPERSEDED RUNS, KEPT
+ suspects-1.json, suspects-2.json, reach-1.json, reach-2.json: made with a first form of the tier that wrote only 32 bits of
+ the preempt counter. In the lab's kernel the counter is 64 bits wide (`decq`), so the upper half stayed as the input had it
+ and "counter at zero" was rarely zero. Found by disassembling `unlock_vector_lock`; fixed before the runs above.
+
+NOT DONE / NOT SHOWN
+ - No stored result has been judged again with 0.6.5 (owner's decision; `anvil recheck`).
+ - NULL for an argument is passed only for functions with objects; a function without (driver.py) still never gets one.
+ - Which of the three kinds of input told each extra planted fault was not separated.
+ - "cut to 32 bits" plants: no gain (12 of 22 as before).

@@ -1,0 +1,7029 @@
+{
+ "summary": {
+  "functions": 200,
+  "off": {
+   "judged": 200,
+   "errors": 0,
+   "refused": 2,
+   "strong": 1,
+   "weak": 197,
+   "killed": 371,
+   "mutants": 1412,
+   "varied_inputs": 0,
+   "secs": 5910
+  },
+  "on": {
+   "judged": 200,
+   "errors": 0,
+   "refused": 2,
+   "strong": 8,
+   "weak": 190,
+   "killed": 392,
+   "mutants": 1412,
+   "varied_inputs": 148697,
+   "secs": 6466
+  }
+ },
+ "rows": [
+  {
+   "key": "include/linux/fsnotify_backend.h::fsnotify_data_path",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 2,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 2,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 3.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 2,
+    "strong": false,
+    "varied": 592,
+    "failed": null,
+    "of": null,
+    "secs": 3.7
+   },
+   "secs": 7.1
+  },
+  {
+   "key": "include/net/netlink.h::nla_get_u32",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 3,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 3.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 429,
+    "failed": null,
+    "of": null,
+    "secs": 4.3
+   },
+   "secs": 7.9
+  },
+  {
+   "key": "arch/x86/kernel/apic/io_apic.c::mpc_ioapic_addr",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 3,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 3.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "varied": 529,
+    "failed": null,
+    "of": null,
+    "secs": 4.3
+   },
+   "secs": 8.2
+  },
+  {
+   "key": "drivers/input/serio/serio.c::firmware_id_show",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 4,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 4,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 4,
+    "strong": false,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 6.8
+   },
+   "secs": 13.0
+  },
+  {
+   "key": "include/net/dst.h::dst_neigh_lookup",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 3,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "varied": 504,
+    "failed": null,
+    "of": null,
+    "secs": 7.6
+   },
+   "secs": 14.6
+  },
+  {
+   "key": "lib/vsprintf.c::error_string",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 9.5
+   },
+   "secs": 17.5
+  },
+  {
+   "key": "kernel/sched/debug.c::sched_feat_set",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 426,
+    "failed": null,
+    "of": null,
+    "secs": 11.9
+   },
+   "secs": 21.5
+  },
+  {
+   "key": "init/main.c::set_init_arg",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 10.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 596,
+    "failed": null,
+    "of": null,
+    "secs": 12.2
+   },
+   "secs": 22.5
+  },
+  {
+   "key": "kernel/cpu.c::cpuhp_get_teardown_cb",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 3,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 3.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "varied": 512,
+    "failed": null,
+    "of": null,
+    "secs": 4.3
+   },
+   "secs": 8.2
+  },
+  {
+   "key": "drivers/input/ff-core.c::input_ff_erase",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 11.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1314,
+    "failed": null,
+    "of": null,
+    "secs": 12.6
+   },
+   "secs": 23.7
+  },
+  {
+   "key": "kernel/sched/topology.c::dattrs_equal",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 582,
+    "failed": null,
+    "of": null,
+    "secs": 9.0
+   },
+   "secs": 16.7
+  },
+  {
+   "key": "kernel/workqueue.c::work_busy",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 10.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1140,
+    "failed": null,
+    "of": null,
+    "secs": 13.2
+   },
+   "secs": 23.9
+  },
+  {
+   "key": "fs/select.c::select_estimate_accuracy",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 11.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 412,
+    "failed": null,
+    "of": null,
+    "secs": 13.6
+   },
+   "secs": 24.9
+  },
+  {
+   "key": "arch/x86/kernel/irq.c::call_irq_handler",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 10.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 522,
+    "failed": null,
+    "of": null,
+    "secs": 15.2
+   },
+   "secs": 26.1
+  },
+  {
+   "key": "mm/vmalloc.c::is_vmalloc_addr",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 8.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 9.6
+   },
+   "secs": 17.8
+  },
+  {
+   "key": "init/initramfs.c::free_hash",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 8.1
+   },
+   "secs": 15.7
+  },
+  {
+   "key": "drivers/tty/vt/vt.c::con_start",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 3,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 4.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 4.3
+   },
+   "secs": 8.3
+  },
+  {
+   "key": "include/linux/mnt_idmapping.h::is_valid_mnt_idmap",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 3,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 3.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 3.8
+   },
+   "secs": 7.4
+  },
+  {
+   "key": "fs/utimes.c::__do_sys_utime",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 15.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 392,
+    "failed": null,
+    "of": null,
+    "secs": 17.5
+   },
+   "secs": 32.5
+  },
+  {
+   "key": "arch/x86/kernel/unwind_guess.c::__unwind_start",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 15.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 548,
+    "failed": null,
+    "of": null,
+    "secs": 18.2
+   },
+   "secs": 34.1
+  },
+  {
+   "key": "drivers/tty/tty_ldisc.c::tty_ldisc_reinit",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 16.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1223,
+    "failed": null,
+    "of": null,
+    "secs": 19.1
+   },
+   "secs": 35.7
+  },
+  {
+   "key": "arch/x86/mm/pat/set_memory.c::lookup_address_in_pgd",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 0,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 0,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 0,
+    "strong": false,
+    "varied": 202,
+    "failed": null,
+    "of": null,
+    "secs": 8.0
+   },
+   "secs": 14.7
+  },
+  {
+   "key": "mm/vmalloc.c::free_vm_area",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 3,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 19.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "varied": 1181,
+    "failed": null,
+    "of": null,
+    "secs": 25.9
+   },
+   "secs": 45.5
+  },
+  {
+   "key": "lib/string_helpers.c::string_get_size",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 11.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 13.0
+   },
+   "secs": 24.4
+  },
+  {
+   "key": "fs/xattr.c::path_listxattrat",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 13.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 593,
+    "failed": null,
+    "of": null,
+    "secs": 15.3
+   },
+   "secs": 29.1
+  },
+  {
+   "key": "fs/read_write.c::no_seek_end_llseek_size",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 3,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "varied": 1390,
+    "failed": null,
+    "of": null,
+    "secs": 6.9
+   },
+   "secs": 13.1
+  },
+  {
+   "key": "kernel/sys.c::__se_sys_prctl",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 22.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1399,
+    "failed": null,
+    "of": null,
+    "secs": 26.4
+   },
+   "secs": 49.3
+  },
+  {
+   "key": "kernel/cpu.c::cpuhp_issue_call",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 24.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 531,
+    "failed": null,
+    "of": null,
+    "secs": 25.3
+   },
+   "secs": 50.3
+  },
+  {
+   "key": "drivers/base/swnode.c::software_node_get_parent",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 5,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 5,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 24.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 5,
+    "strong": false,
+    "varied": 1400,
+    "failed": null,
+    "of": null,
+    "secs": 27.1
+   },
+   "secs": 51.7
+  },
+  {
+   "key": "arch/x86/kernel/alternative.c::text_poke_set",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 24.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1225,
+    "failed": null,
+    "of": null,
+    "secs": 28.8
+   },
+   "secs": 53.2
+  },
+  {
+   "key": "mm/filemap.c::next_uptodate_folio",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 25.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1248,
+    "failed": null,
+    "of": null,
+    "secs": 30.4
+   },
+   "secs": 56.3
+  },
+  {
+   "key": "arch/x86/kernel/mpparse.c::replace_intsrc_all",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 12.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 321,
+    "failed": null,
+    "of": null,
+    "secs": 14.6
+   },
+   "secs": 27.4
+  },
+  {
+   "key": "drivers/input/mouse/alps.c::alps_monitor_mode_write_reg",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 12.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 355,
+    "failed": null,
+    "of": null,
+    "secs": 13.9
+   },
+   "secs": 26.5
+  },
+  {
+   "key": "include/linux/fs.h::i_uid_write",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 0,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 0,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 5.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 0,
+    "strong": false,
+    "varied": 393,
+    "failed": null,
+    "of": null,
+    "secs": 5.5
+   },
+   "secs": 10.6
+  },
+  {
+   "key": "lib/decompress_unlzma.c::rc_bit_tree_decode",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 19.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 302,
+    "failed": null,
+    "of": null,
+    "secs": 22.2
+   },
+   "secs": 41.9
+  },
+  {
+   "key": "mm/page_alloc.c::page_del_and_expand",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 11.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 308,
+    "failed": null,
+    "of": null,
+    "secs": 12.8
+   },
+   "secs": 24.0
+  },
+  {
+   "key": "fs/open.c::__x64_sys_chmod",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 15.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 285,
+    "failed": null,
+    "of": null,
+    "secs": 17.8
+   },
+   "secs": 33.6
+  },
+  {
+   "key": "lib/generic-radix-tree.c::genradix_free_recurse",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 442,
+    "failed": null,
+    "of": null,
+    "secs": 11.7
+   },
+   "secs": 21.6
+  },
+  {
+   "key": "mm/page_alloc.c::__rmqueue_steal",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 19.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 344,
+    "failed": null,
+    "of": null,
+    "secs": 22.2
+   },
+   "secs": 42.2
+  },
+  {
+   "key": "mm/memory.c::remap_pte_range",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 34.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1273,
+    "failed": null,
+    "of": null,
+    "secs": 39.2
+   },
+   "secs": 73.4
+  },
+  {
+   "key": "arch/x86/mm/tlb.c::kernel_tlb_flush_range",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 35.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 481,
+    "failed": null,
+    "of": null,
+    "secs": 38.7
+   },
+   "secs": 73.7
+  },
+  {
+   "key": "mm/mremap.c::vrm_stat_account",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 7,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 7,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 7,
+    "strong": false,
+    "varied": 422,
+    "failed": null,
+    "of": null,
+    "secs": 8.9
+   },
+   "secs": 16.2
+  },
+  {
+   "key": "lib/vsprintf.c::dentry_name",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 16.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1326,
+    "failed": null,
+    "of": null,
+    "secs": 18.5
+   },
+   "secs": 35.2
+  },
+  {
+   "key": "mm/rmap.c::folio_get_anon_vma",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 14.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1229,
+    "failed": null,
+    "of": null,
+    "secs": 18.6
+   },
+   "secs": 33.6
+  },
+  {
+   "key": "kernel/dma/swiotlb.c::swiotlb_init_late",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 16.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 574,
+    "failed": null,
+    "of": null,
+    "secs": 17.5
+   },
+   "secs": 33.8
+  },
+  {
+   "key": "arch/x86/events/zhaoxin/core.c::zhaoxin_pmu_init",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 40.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 599,
+    "failed": null,
+    "of": null,
+    "secs": 44.7
+   },
+   "secs": 85.4
+  },
+  {
+   "key": "kernel/time/timer_list.c::print_timer",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 8.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 546,
+    "failed": null,
+    "of": null,
+    "secs": 9.7
+   },
+   "secs": 17.7
+  },
+  {
+   "key": "arch/x86/lib/insn-eval.c::insn_fetch_from_user_inatomic",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 13.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 244,
+    "failed": null,
+    "of": null,
+    "secs": 16.1
+   },
+   "secs": 29.1
+  },
+  {
+   "key": "mm/vmalloc.c::__vmap_pages_range_noflush",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 29.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1217,
+    "failed": null,
+    "of": null,
+    "secs": 31.4
+   },
+   "secs": 60.5
+  },
+  {
+   "key": "lib/zstd/decompress/zstd_decompress_block.c::ZSTD_allocateLiteralsBuffer",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 17.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 313,
+    "failed": null,
+    "of": null,
+    "secs": 19.6
+   },
+   "secs": 37.4
+  },
+  {
+   "key": "lib/iov_iter.c::copy_folio_from_iter_atomic",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 41.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1198,
+    "failed": null,
+    "of": null,
+    "secs": 45.7
+   },
+   "secs": 87.2
+  },
+  {
+   "key": "fs/xattr.c::xattr_resolve_name",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 14.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 394,
+    "failed": null,
+    "of": null,
+    "secs": 16.1
+   },
+   "secs": 30.3
+  },
+  {
+   "key": "fs/readdir.c::__do_sys_old_readdir",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 15.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 305,
+    "failed": null,
+    "of": null,
+    "secs": 17.9
+   },
+   "secs": 33.1
+  },
+  {
+   "key": "kernel/events/hw_breakpoint.c::dbg_reserve_bp_slot",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 38.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1132,
+    "failed": null,
+    "of": null,
+    "secs": 43.2
+   },
+   "secs": 81.3
+  },
+  {
+   "key": "kernel/time/timer_list.c::timer_list_header",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 5.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 6.6
+   },
+   "secs": 12.3
+  },
+  {
+   "key": "lib/vsprintf.c::resource_string",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 16.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 556,
+    "failed": null,
+    "of": null,
+    "secs": 18.7
+   },
+   "secs": 34.8
+  },
+  {
+   "key": "arch/x86/kernel/apic/io_apic.c::print_IO_APIC",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": false,
+    "stage": "behaviour",
+    "feedback": "1092 of 1266 test inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: ioapic_idx=3\n      __preempt_count: {value=0x3 }\n      ioapics: {}\n      x86_apic_ops: {}\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      call 1: cli()\n      call 2: x86_apic_ops.io_apic_read(3, 0)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 3: x86_apic_ops.io_apic_read(3, 1)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 4: sti()\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 5: cli()\n      call 6: x86_apic_ops.io_apic_read(3, 16)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 7: x86_apic_ops.io_apic_read(3, 17)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 8: sti()\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 9: snprintf((local variable) {+0=NULL}, 256, \" pin%02x, %s, %s, %s, V(%02X), IRR(%1d), S(%1d)\")\n      returned void calls=9:e14b6fc6fe4eaa6b mem=0000000000000007\n  your Rust:\n    args: ioapic_idx=3\n      __preempt_count: {value=0x3 }\n      ioapics: {}\n      x86_apic_ops: {}\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      call 1: cli()\n      call 2: x86_apic_ops.io_apic_read(3, 0)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 3: x86_api [...] empt_count.value offset 0: 0x3 -> 0x4\n      call 14: x86_apic_ops.io_apic_read(1, 19)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 15: sti()\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 16: snprintf((local variable) {+0=NULL}, 256, \" pin%02x, %s, %s, %s, V(%02X), IRR(%1d), S(%1d)\")\n      call 17: cli()\n      call 18: x86_apic_ops.io_apic_read(1, 20)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 19: x86_apic_ops.io_apic_read(1, 21)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 20: sti()\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 21: snprintf((local variable) {+0=NULL}, 256, \" pin%02x, %s, %s, %s, V(%02X), IRR(%1d), S(%1d)\")\n      call 22: cli()\n      call 23: x86_apic_ops.io_apic_read(1, 22)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 24: x86_apic_ops.io_apic_read(1, 23)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 25: sti()\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 26: snprintf((local variable) {+0=NULL}, 256, \" pin%02x, %s, %s, %s, V(%02X), IRR(%1d), S(%1d)\")\n      call 27: cli()\n      call 28: x86_apic_ops.io_apic_read(1, 24)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 29: x86_apic_ops.io_apic_read(1, 25)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 30: sti()\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 31: snprintf((local variable) {+0=NULL}, 256, \" pin%02x, %s, %s, %s, V(%02X), IRR(%1d), S(%1d)\")\n      returned void calls=31:f38dae23cb0667d3 mem=0000000000000007\n  your Rust:\n    args: ioapic_idx=1\n      __preempt_count: {value=0x3 }\n      ioapics: {}\n      x86_apic_ops: {}\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      call 1: cli()\n      call 2: x86_apic_ops.io_apic_read(1, 0)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 3: x86_apic_ops.io_apic_read(1, 1)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 4: x86_apic_ops.io_apic_read(1, 2)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 5: x86_apic_ops.io_apic_read(1, 3)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 6: sti()\n          memory then: __preempt_count.value offse",
+    "killed": null,
+    "mutants": null,
+    "strong": null,
+    "varied": null,
+    "failed": 1092,
+    "of": 1266,
+    "secs": 3.3
+   },
+   "on": {
+    "passed": false,
+    "stage": "behaviour",
+    "feedback": "1092 of 1266 test inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: ioapic_idx=3\n      __preempt_count: {value=0x3 }\n      ioapics: {}\n      x86_apic_ops: {}\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      call 1: cli()\n      call 2: x86_apic_ops.io_apic_read(3, 0)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 3: x86_apic_ops.io_apic_read(3, 1)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 4: sti()\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 5: cli()\n      call 6: x86_apic_ops.io_apic_read(3, 16)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 7: x86_apic_ops.io_apic_read(3, 17)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 8: sti()\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 9: snprintf((local variable) {+0=NULL}, 256, \" pin%02x, %s, %s, %s, V(%02X), IRR(%1d), S(%1d)\")\n      returned void calls=9:e14b6fc6fe4eaa6b mem=0000000000000007\n  your Rust:\n    args: ioapic_idx=3\n      __preempt_count: {value=0x3 }\n      ioapics: {}\n      x86_apic_ops: {}\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      call 1: cli()\n      call 2: x86_apic_ops.io_apic_read(3, 0)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 3: x86_api [...] empt_count.value offset 0: 0x3 -> 0x4\n      call 14: x86_apic_ops.io_apic_read(1, 19)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 15: sti()\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 16: snprintf((local variable) {+0=NULL}, 256, \" pin%02x, %s, %s, %s, V(%02X), IRR(%1d), S(%1d)\")\n      call 17: cli()\n      call 18: x86_apic_ops.io_apic_read(1, 20)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 19: x86_apic_ops.io_apic_read(1, 21)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 20: sti()\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 21: snprintf((local variable) {+0=NULL}, 256, \" pin%02x, %s, %s, %s, V(%02X), IRR(%1d), S(%1d)\")\n      call 22: cli()\n      call 23: x86_apic_ops.io_apic_read(1, 22)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 24: x86_apic_ops.io_apic_read(1, 23)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 25: sti()\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 26: snprintf((local variable) {+0=NULL}, 256, \" pin%02x, %s, %s, %s, V(%02X), IRR(%1d), S(%1d)\")\n      call 27: cli()\n      call 28: x86_apic_ops.io_apic_read(1, 24)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 29: x86_apic_ops.io_apic_read(1, 25)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 30: sti()\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 31: snprintf((local variable) {+0=NULL}, 256, \" pin%02x, %s, %s, %s, V(%02X), IRR(%1d), S(%1d)\")\n      returned void calls=31:f38dae23cb0667d3 mem=0000000000000007\n  your Rust:\n    args: ioapic_idx=1\n      __preempt_count: {value=0x3 }\n      ioapics: {}\n      x86_apic_ops: {}\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      call 1: cli()\n      call 2: x86_apic_ops.io_apic_read(1, 0)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 3: x86_apic_ops.io_apic_read(1, 1)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 4: x86_apic_ops.io_apic_read(1, 2)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 5: x86_apic_ops.io_apic_read(1, 3)\n          memory then: __preempt_count.value offset 0: 0x3 -> 0x4\n      call 6: sti()\n          memory then: __preempt_count.value offse",
+    "killed": null,
+    "mutants": null,
+    "strong": null,
+    "varied": null,
+    "failed": 1092,
+    "of": 1266,
+    "secs": 3.4
+   },
+   "secs": 6.7
+  },
+  {
+   "key": "lib/rbtree.c::rb_insert_color",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 18.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 171,
+    "failed": null,
+    "of": null,
+    "secs": 22.3
+   },
+   "secs": 40.9
+  },
+  {
+   "key": "fs/file_attr.c::__do_sys_file_getattr",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 12.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 597,
+    "failed": null,
+    "of": null,
+    "secs": 12.7
+   },
+   "secs": 25.0
+  },
+  {
+   "key": "kernel/sched/fair.c::post_init_entity_util_avg",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 41.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1231,
+    "failed": null,
+    "of": null,
+    "secs": 49.8
+   },
+   "secs": 91.3
+  },
+  {
+   "key": "arch/x86/kernel/apic/apic.c::fred_sysvec_error_interrupt",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 12.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 369,
+    "failed": null,
+    "of": null,
+    "secs": 14.1
+   },
+   "secs": 26.7
+  },
+  {
+   "key": "kernel/workqueue.c::show_one_workqueue",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 10.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1228,
+    "failed": null,
+    "of": null,
+    "secs": 12.6
+   },
+   "secs": 22.6
+  },
+  {
+   "key": "include/linux/srcutiny.h::srcu_torture_stats_print",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 6,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 6,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 6,
+    "strong": false,
+    "varied": 540,
+    "failed": null,
+    "of": null,
+    "secs": 8.8
+   },
+   "secs": 16.4
+  },
+  {
+   "key": "arch/x86/events/intel/bts.c::intel_bts_enable_local",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 16.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 294,
+    "failed": null,
+    "of": null,
+    "secs": 19.7
+   },
+   "secs": 36.3
+  },
+  {
+   "key": "fs/namespace.c::mark_mounts_for_expiry",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 58.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1230,
+    "failed": null,
+    "of": null,
+    "secs": 65.8
+   },
+   "secs": 124.2
+  },
+  {
+   "key": "kernel/events/core.c::perf_event_read",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 59.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1197,
+    "failed": null,
+    "of": null,
+    "secs": 64.9
+   },
+   "secs": 124.3
+  },
+  {
+   "key": "kernel/ptrace.c::__x64_sys_ptrace",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 62.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1220,
+    "failed": null,
+    "of": null,
+    "secs": 66.6
+   },
+   "secs": 128.9
+  },
+  {
+   "key": "arch/x86/include/asm/sync_core.h::iret_to_self",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 2,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 2,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 2.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 2,
+    "strong": false,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 3.0
+   },
+   "secs": 5.7
+  },
+  {
+   "key": "include/linux/highmem.h::zero_user_segments",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 20.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 258,
+    "failed": null,
+    "of": null,
+    "secs": 23.6
+   },
+   "secs": 44.3
+  },
+  {
+   "key": "kernel/irq_work.c::irq_work_tick",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 21.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 24.6
+   },
+   "secs": 45.9
+  },
+  {
+   "key": "kernel/cpu.c::__cpuhp_setup_state_cpuslocked",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 10.6
+   },
+   "secs": 20.2
+  },
+  {
+   "key": "kernel/static_call_inline.c::static_call_text_reserved",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 10.4
+   },
+   "secs": 20.0
+  },
+  {
+   "key": "kernel/printk/printk.c::console_flush_on_panic",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 54.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 277,
+    "failed": null,
+    "of": null,
+    "secs": 57.0
+   },
+   "secs": 111.2
+  },
+  {
+   "key": "include/net/inetpeer.h::inet_getpeer_v6",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 3,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 3,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 3,
+    "strong": false,
+    "varied": 509,
+    "failed": null,
+    "of": null,
+    "secs": 7.1
+   },
+   "secs": 13.4
+  },
+  {
+   "key": "mm/mempool.c::poison_error",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 5,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 5,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 5,
+    "strong": false,
+    "varied": 464,
+    "failed": null,
+    "of": null,
+    "secs": 10.2
+   },
+   "secs": 19.3
+  },
+  {
+   "key": "lib/zstd/zstd_decompress_module.c::zstd_reset_dstream",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 3,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 3.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "varied": 429,
+    "failed": null,
+    "of": null,
+    "secs": 4.1
+   },
+   "secs": 7.5
+  },
+  {
+   "key": "kernel/time/clocksource.c::clocksource_unbind",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 43.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1244,
+    "failed": null,
+    "of": null,
+    "secs": 50.9
+   },
+   "secs": 94.9
+  },
+  {
+   "key": "fs/exec.c::count",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 18.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 578,
+    "failed": null,
+    "of": null,
+    "secs": 20.2
+   },
+   "secs": 39.0
+  },
+  {
+   "key": "arch/x86/mm/pat/set_memory.c::try_to_free_pmd_page",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 14.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 381,
+    "failed": null,
+    "of": null,
+    "secs": 17.5
+   },
+   "secs": 31.5
+  },
+  {
+   "key": "kernel/events/core.c::perf_event_task_disable",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 59.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1355,
+    "failed": null,
+    "of": null,
+    "secs": 67.4
+   },
+   "secs": 127.3
+  },
+  {
+   "key": "kernel/regset.c::regset_get_alloc",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 10.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 492,
+    "failed": null,
+    "of": null,
+    "secs": 12.6
+   },
+   "secs": 23.0
+  },
+  {
+   "key": "mm/vmalloc.c::find_vm_area",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 1,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 1,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 59.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 1,
+    "strong": false,
+    "varied": 1090,
+    "failed": null,
+    "of": null,
+    "secs": 51.7
+   },
+   "secs": 110.7
+  },
+  {
+   "key": "init/initramfs.c::do_header",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 15.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 560,
+    "failed": null,
+    "of": null,
+    "secs": 18.0
+   },
+   "secs": 33.1
+  },
+  {
+   "key": "drivers/base/core.c::dev_vprintk_emit",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 17.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 490,
+    "failed": null,
+    "of": null,
+    "secs": 19.3
+   },
+   "secs": 36.5
+  },
+  {
+   "key": "drivers/base/devres.c::devres_action_find",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 7,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 7,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 10.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 7,
+    "strong": false,
+    "varied": 517,
+    "failed": null,
+    "of": null,
+    "secs": 12.3
+   },
+   "secs": 23.0
+  },
+  {
+   "key": "drivers/input/mouse/alps.c::alps_set_defaults_ss4_v2",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 14.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 530,
+    "failed": null,
+    "of": null,
+    "secs": 16.5
+   },
+   "secs": 31.4
+  },
+  {
+   "key": "drivers/tty/serial/8250/8250_platform.c::serial8250_probe_platform",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 42.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 310,
+    "failed": null,
+    "of": null,
+    "secs": 44.7
+   },
+   "secs": 86.8
+  },
+  {
+   "key": "fs/xattr.c::__se_sys_listxattr",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 18.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 368,
+    "failed": null,
+    "of": null,
+    "secs": 20.5
+   },
+   "secs": 38.8
+  },
+  {
+   "key": "drivers/tty/vt/keyboard.c::setkeycode",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 17.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1400,
+    "failed": null,
+    "of": null,
+    "secs": 21.2
+   },
+   "secs": 38.6
+  },
+  {
+   "key": "fs/utimes.c::__do_sys_utimes",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 12.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 574,
+    "failed": null,
+    "of": null,
+    "secs": 14.2
+   },
+   "secs": 26.4
+  },
+  {
+   "key": "kernel/time/hrtimer.c::__x64_sys_nanosleep",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 46.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1082,
+    "failed": null,
+    "of": null,
+    "secs": 54.6
+   },
+   "secs": 101.2
+  },
+  {
+   "key": "fs/stat.c::__do_sys_stat",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 14.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 401,
+    "failed": null,
+    "of": null,
+    "secs": 16.9
+   },
+   "secs": 31.7
+  },
+  {
+   "key": "kernel/exit.c::__se_sys_exit_group",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 5,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 5,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 41.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 5,
+    "strong": false,
+    "varied": 1321,
+    "failed": null,
+    "of": null,
+    "secs": 55.6
+   },
+   "secs": 96.6
+  },
+  {
+   "key": "arch/x86/mm/pat/set_memory.c::__cpa_pfn_in_highmap",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 6.4
+   },
+   "secs": 12.5
+  },
+  {
+   "key": "mm/page_alloc.c::setup_zone_pageset",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 433,
+    "failed": null,
+    "of": null,
+    "secs": 12.8
+   },
+   "secs": 22.1
+  },
+  {
+   "key": "drivers/char/random.c::random_pm_notification",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 23.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1377,
+    "failed": null,
+    "of": null,
+    "secs": 26.3
+   },
+   "secs": 49.8
+  },
+  {
+   "key": "include/linux/if_vlan.h::__vlan_insert_inner_tag",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 15.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 273,
+    "failed": null,
+    "of": null,
+    "secs": 17.7
+   },
+   "secs": 33.0
+  },
+  {
+   "key": "kernel/printk/printk.c::append_char",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 3,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 3,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 3,
+    "strong": false,
+    "varied": 485,
+    "failed": null,
+    "of": null,
+    "secs": 8.6
+   },
+   "secs": 16.2
+  },
+  {
+   "key": "lib/zstd/decompress/huf_decompress.c::HUF_fillDTableX2",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 20.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 321,
+    "failed": null,
+    "of": null,
+    "secs": 23.6
+   },
+   "secs": 44.0
+  },
+  {
+   "key": "kernel/regset.c::copy_regset_to_user",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 16.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 275,
+    "failed": null,
+    "of": null,
+    "secs": 19.0
+   },
+   "secs": 35.7
+  },
+  {
+   "key": "drivers/tty/vt/vt.c::unblank_screen",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 2,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 2,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 5.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 2,
+    "strong": false,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 6.5
+   },
+   "secs": 12.4
+  },
+  {
+   "key": "kernel/events/core.c::perf_event_for_each",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 41.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 219,
+    "failed": null,
+    "of": null,
+    "secs": 42.9
+   },
+   "secs": 84.7
+  },
+  {
+   "key": "drivers/base/swnode.c::software_node_add_links",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 29.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1400,
+    "failed": null,
+    "of": null,
+    "secs": 33.6
+   },
+   "secs": 63.3
+  },
+  {
+   "key": "fs/open.c::do_faccessat",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 21.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 22.4
+   },
+   "secs": 43.5
+  },
+  {
+   "key": "mm/mlock.c::mlock_folio_batch",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 20.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 942,
+    "failed": null,
+    "of": null,
+    "secs": 24.0
+   },
+   "secs": 44.1
+  },
+  {
+   "key": "fs/xattr.c::__do_sys_flistxattr",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 17.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 313,
+    "failed": null,
+    "of": null,
+    "secs": 20.2
+   },
+   "secs": 38.0
+  },
+  {
+   "key": "drivers/tty/vt/vt.c::con_font_default",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 14.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 384,
+    "failed": null,
+    "of": null,
+    "secs": 16.5
+   },
+   "secs": 30.8
+  },
+  {
+   "key": "arch/x86/include/asm/processor.h::on_thread_stack",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 7,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 7,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 7,
+    "strong": false,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 7.4
+   },
+   "secs": 13.6
+  },
+  {
+   "key": "include/linux/ioremap.h::is_ioremap_addr",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 9.1
+   },
+   "secs": 17.0
+  },
+  {
+   "key": "kernel/sched/fair.c::__update_idle_core",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 17.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1204,
+    "failed": null,
+    "of": null,
+    "secs": 20.1
+   },
+   "secs": 37.9
+  },
+  {
+   "key": "fs/fs-writeback.c::wait_sb_inodes",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 19.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1225,
+    "failed": null,
+    "of": null,
+    "secs": 23.5
+   },
+   "secs": 43.1
+  },
+  {
+   "key": "arch/x86/events/core.c::x86_pmu_enable",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 27.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 574,
+    "failed": null,
+    "of": null,
+    "secs": 29.6
+   },
+   "secs": 57.1
+  },
+  {
+   "key": "kernel/sched/fair.c::update_curr_fair",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 49.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 388,
+    "failed": null,
+    "of": null,
+    "secs": 55.6
+   },
+   "secs": 105.6
+  },
+  {
+   "key": "mm/page-writeback.c::wb_dirty_freerun",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 20.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 220,
+    "failed": null,
+    "of": null,
+    "secs": 25.3
+   },
+   "secs": 46.2
+  },
+  {
+   "key": "drivers/base/core.c::device_shutdown",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 11.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1357,
+    "failed": null,
+    "of": null,
+    "secs": 13.6
+   },
+   "secs": 25.5
+  },
+  {
+   "key": "kernel/time/timer.c::call_timer_fn",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 5.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1400,
+    "failed": null,
+    "of": null,
+    "secs": 6.9
+   },
+   "secs": 12.5
+  },
+  {
+   "key": "kernel/sched/topology.c::init_sched_domain_shared",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 22.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 463,
+    "failed": null,
+    "of": null,
+    "secs": 23.6
+   },
+   "secs": 45.7
+  },
+  {
+   "key": "kernel/events/core.c::_free_event",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 66.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1217,
+    "failed": null,
+    "of": null,
+    "secs": 71.1
+   },
+   "secs": 137.3
+  },
+  {
+   "key": "kernel/sched/rt.c::task_tick_rt",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 54.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1187,
+    "failed": null,
+    "of": null,
+    "secs": 62.8
+   },
+   "secs": 117.7
+  },
+  {
+   "key": "fs/utimes.c::__do_sys_utimensat",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 11.5
+   },
+   "secs": 21.5
+  },
+  {
+   "key": "kernel/sched/topology.c::init_overlap_sched_group",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 20.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 310,
+    "failed": null,
+    "of": null,
+    "secs": 23.5
+   },
+   "secs": 44.3
+  },
+  {
+   "key": "lib/xarray.c::xas_delete_node",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 16.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 394,
+    "failed": null,
+    "of": null,
+    "secs": 19.1
+   },
+   "secs": 35.2
+  },
+  {
+   "key": "arch/x86/events/intel/bts.c::bts_buffer_reset",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 15.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 248,
+    "failed": null,
+    "of": null,
+    "secs": 18.6
+   },
+   "secs": 34.4
+  },
+  {
+   "key": "drivers/base/bus.c::subsys_system_register",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 53.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1111,
+    "failed": null,
+    "of": null,
+    "secs": 60.0
+   },
+   "secs": 113.7
+  },
+  {
+   "key": "mm/mprotect.c::__do_sys_mprotect",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 26.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1351,
+    "failed": null,
+    "of": null,
+    "secs": 32.5
+   },
+   "secs": 59.4
+  },
+  {
+   "key": "arch/x86/kernel/stacktrace.c::arch_stack_walk_user",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 12.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 497,
+    "failed": null,
+    "of": null,
+    "secs": 13.1
+   },
+   "secs": 25.1
+  },
+  {
+   "key": "arch/x86/events/intel/pt.c::pt_buffer_reset_markers",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 17.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 252,
+    "failed": null,
+    "of": null,
+    "secs": 19.7
+   },
+   "secs": 36.7
+  },
+  {
+   "key": "lib/buildid.c::build_id_parse",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 16.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 545,
+    "failed": null,
+    "of": null,
+    "secs": 19.8
+   },
+   "secs": 36.7
+  },
+  {
+   "key": "kernel/events/core.c::perf_event_bpf_emit_ksymbols",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 41.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1047,
+    "failed": null,
+    "of": null,
+    "secs": 46.4
+   },
+   "secs": 88.1
+  },
+  {
+   "key": "kernel/exit.c::__do_sys_exit",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 2,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 2,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 35.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 2,
+    "strong": false,
+    "varied": 1312,
+    "failed": null,
+    "of": null,
+    "secs": 46.6
+   },
+   "secs": 81.7
+  },
+  {
+   "key": "kernel/sched/fair.c::sched_balance_find_dst_group_cpu",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 18.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 400,
+    "failed": null,
+    "of": null,
+    "secs": 19.5
+   },
+   "secs": 37.5
+  },
+  {
+   "key": "kernel/events/core.c::perf_event_overflow",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 65.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1153,
+    "failed": null,
+    "of": null,
+    "secs": 67.9
+   },
+   "secs": 133.1
+  },
+  {
+   "key": "mm/rmap.c::mapping_wrprotect_range_one",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 101.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 494,
+    "failed": null,
+    "of": null,
+    "secs": 104.0
+   },
+   "secs": 205.7
+  },
+  {
+   "key": "arch/x86/kernel/cpu/microcode/amd.c::load_microcode_amd",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 20.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 488,
+    "failed": null,
+    "of": null,
+    "secs": 22.4
+   },
+   "secs": 43.1
+  },
+  {
+   "key": "include/asm-generic/pgalloc.h::__pgd_free",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 25.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 527,
+    "failed": null,
+    "of": null,
+    "secs": 31.0
+   },
+   "secs": 56.2
+  },
+  {
+   "key": "fs/namespace.c::class_namespace_excl_destructor",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 54.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1400,
+    "failed": null,
+    "of": null,
+    "secs": 59.2
+   },
+   "secs": 113.6
+  },
+  {
+   "key": "drivers/base/core.c::devlink_remove_symlinks",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 28.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 421,
+    "failed": null,
+    "of": null,
+    "secs": 31.6
+   },
+   "secs": 60.5
+  },
+  {
+   "key": "include/linux/highmem.h::clear_user_highpages",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 5,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 5,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 5,
+    "strong": false,
+    "varied": 313,
+    "failed": null,
+    "of": null,
+    "secs": 10.8
+   },
+   "secs": 19.9
+  },
+  {
+   "key": "arch/x86/kernel/cpu/topology.c::topo_get_cpunr",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 294,
+    "failed": null,
+    "of": null,
+    "secs": 9.3
+   },
+   "secs": 17.3
+  },
+  {
+   "key": "drivers/base/devres.c::devres_release",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 5,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 5,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 11.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 5,
+    "strong": false,
+    "varied": 1314,
+    "failed": null,
+    "of": null,
+    "secs": 14.0
+   },
+   "secs": 25.9
+  },
+  {
+   "key": "fs/dcache.c::d_invalidate",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 139.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1229,
+    "failed": null,
+    "of": null,
+    "secs": 146.2
+   },
+   "secs": 286.0
+  },
+  {
+   "key": "fs/statfs.c::__do_sys_fstatfs64",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 597,
+    "failed": null,
+    "of": null,
+    "secs": 11.3
+   },
+   "secs": 21.1
+  },
+  {
+   "key": "kernel/kthread.c::kthread_affine_preferred",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 41.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1262,
+    "failed": null,
+    "of": null,
+    "secs": 44.6
+   },
+   "secs": 85.6
+  },
+  {
+   "key": "kernel/events/core.c::perf_event_modify_attr",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 69.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1228,
+    "failed": null,
+    "of": null,
+    "secs": 77.0
+   },
+   "secs": 146.3
+  },
+  {
+   "key": "kernel/events/core.c::perf_fill_ns_link_info",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 15.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 401,
+    "failed": null,
+    "of": null,
+    "secs": 17.2
+   },
+   "secs": 32.5
+  },
+  {
+   "key": "kernel/sched/deadline.c::update_curr_dl_se",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 156.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 997,
+    "failed": null,
+    "of": null,
+    "secs": 161.1
+   },
+   "secs": 317.8
+  },
+  {
+   "key": "arch/x86/include/asm/processor.h::weak_wrmsr_fence",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 1,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 1,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 2.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 1,
+    "strong": false,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 2.5
+   },
+   "secs": 4.8
+  },
+  {
+   "key": "fs/open.c::__x64_sys_fchroot",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 13.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 381,
+    "failed": null,
+    "of": null,
+    "secs": 15.4
+   },
+   "secs": 29.0
+  },
+  {
+   "key": "include/asm-generic/sections.h::init_section_intersects",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 5,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 5,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 4.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 5,
+    "strong": true,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 5.2
+   },
+   "secs": 9.8
+  },
+  {
+   "key": "arch/x86/mm/tlb.c::kernel_tlb_flush_all",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 10.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1365,
+    "failed": null,
+    "of": null,
+    "secs": 11.7
+   },
+   "secs": 21.8
+  },
+  {
+   "key": "drivers/base/swnode.c::fwnode_remove_software_node",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 3,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 3,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 24.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 3,
+    "strong": false,
+    "varied": 1400,
+    "failed": null,
+    "of": null,
+    "secs": 27.5
+   },
+   "secs": 52.4
+  },
+  {
+   "key": "fs/xattr.c::__vfs_removexattr",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 12.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 496,
+    "failed": null,
+    "of": null,
+    "secs": 14.0
+   },
+   "secs": 26.3
+  },
+  {
+   "key": "security/commoncap.c::cap_capable_helper",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 13.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 310,
+    "failed": null,
+    "of": null,
+    "secs": 15.4
+   },
+   "secs": 28.9
+  },
+  {
+   "key": "mm/folio.c::__lru_cache_activate_folio",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 8.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1176,
+    "failed": null,
+    "of": null,
+    "secs": 9.7
+   },
+   "secs": 17.8
+  },
+  {
+   "key": "arch/x86/events/intel/ds.c::intel_pmu_pebs_fixup_ip",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 432,
+    "failed": null,
+    "of": null,
+    "secs": 11.0
+   },
+   "secs": 20.3
+  },
+  {
+   "key": "kernel/sched/swait.c::swake_up_all",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1224,
+    "failed": null,
+    "of": null,
+    "secs": 11.4
+   },
+   "secs": 20.6
+  },
+  {
+   "key": "kernel/irq_work.c::run_irq_workd",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 18.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1400,
+    "failed": null,
+    "of": null,
+    "secs": 25.6
+   },
+   "secs": 44.2
+  },
+  {
+   "key": "kernel/sched/core.c::preempt_schedule_irq",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 71.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1400,
+    "failed": null,
+    "of": null,
+    "secs": 93.3
+   },
+   "secs": 165.2
+  },
+  {
+   "key": "drivers/input/keyboard/atkbd.c::atkbd_show_softrepeat",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 6,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 6,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 6,
+    "strong": false,
+    "varied": 519,
+    "failed": null,
+    "of": null,
+    "secs": 7.9
+   },
+   "secs": 14.7
+  },
+  {
+   "key": "kernel/time/hrtimer.c::__do_sys_nanosleep",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 45.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1189,
+    "failed": null,
+    "of": null,
+    "secs": 54.2
+   },
+   "secs": 99.7
+  },
+  {
+   "key": "kernel/events/core.c::perf_event_fork",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 55.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1192,
+    "failed": null,
+    "of": null,
+    "secs": 63.7
+   },
+   "secs": 119.5
+  },
+  {
+   "key": "fs/dcache.c::d_splice_alias",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 1,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 1,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 23.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 1,
+    "strong": false,
+    "varied": 1272,
+    "failed": null,
+    "of": null,
+    "secs": 31.9
+   },
+   "secs": 55.2
+  },
+  {
+   "key": "kernel/time/timer.c::__forward_timer_base",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 6,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 6,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 6,
+    "strong": true,
+    "varied": 422,
+    "failed": null,
+    "of": null,
+    "secs": 7.3
+   },
+   "secs": 13.6
+  },
+  {
+   "key": "kernel/events/core.c::perf_event_text_poke_output",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 25.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 336,
+    "failed": null,
+    "of": null,
+    "secs": 29.4
+   },
+   "secs": 55.0
+  },
+  {
+   "key": "lib/radix-tree.c::radix_tree_shrink",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 8.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 424,
+    "failed": null,
+    "of": null,
+    "secs": 10.2
+   },
+   "secs": 18.5
+  },
+  {
+   "key": "include/net/netlink.h::nla_get_in_addr_default",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 4,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 4,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 3.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 4,
+    "strong": true,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 4.5
+   },
+   "secs": 8.4
+  },
+  {
+   "key": "drivers/base/swnode.c::software_node_graph_get_next_endpoint",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 27.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1400,
+    "failed": null,
+    "of": null,
+    "secs": 31.4
+   },
+   "secs": 59.0
+  },
+  {
+   "key": "arch/x86/include/asm/gsseg.h::load_gs_index",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 509,
+    "failed": null,
+    "of": null,
+    "secs": 9.0
+   },
+   "secs": 17.0
+  },
+  {
+   "key": "fs/namespace.c::get_mountpoint",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 41.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1082,
+    "failed": null,
+    "of": null,
+    "secs": 47.3
+   },
+   "secs": 89.2
+  },
+  {
+   "key": "kernel/events/core.c::perf_event_task_tick",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 50.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1362,
+    "failed": null,
+    "of": null,
+    "secs": 55.1
+   },
+   "secs": 105.2
+  },
+  {
+   "key": "kernel/workqueue.c::cpus_share_smt",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 5.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 493,
+    "failed": null,
+    "of": null,
+    "secs": 7.1
+   },
+   "secs": 13.1
+  },
+  {
+   "key": "kernel/locking/mutex.c::__mutex_lock_slowpath",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 160.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1204,
+    "failed": null,
+    "of": null,
+    "secs": 162.6
+   },
+   "secs": 322.8
+  },
+  {
+   "key": "kernel/time/ntp.c::ntp_update_offset",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 11.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 234,
+    "failed": null,
+    "of": null,
+    "secs": 13.7
+   },
+   "secs": 25.0
+  },
+  {
+   "key": "include/linux/kvm_host.h::id_to_memslot",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 426,
+    "failed": null,
+    "of": null,
+    "secs": 8.4
+   },
+   "secs": 14.9
+  },
+  {
+   "key": "kernel/events/core.c::perf_event_refresh",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": false,
+    "stage": "behaviour",
+    "feedback": "1 of 48 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: refresh=203189\n      event: {group_index=0x1 event_caps=0xffffdfff group_caps=0x514e717 state=0xffffffff attach_state=0x4e72a000 count.a.a.counter=0x27 child_count.counter=0xfffffffffffffffd total_time_enabled=0x400000000000001 total_time_running=0x80000000000001 tstamp=0x80000000000001 attr.type=0x26 attr.size=0x3 attr.sample_period=0x2d000000000007 attr.sample_type=0x5af3107a3fff00 attr.inherit=0 attr.pinned=0 attr.exclusive=0 attr.freq=0 attr.task=0 attr.sample_id_all=0 attr.exclude_guest=1 attr.cgroup=1 hw.hrtimer.node.expires=0x186a100000000 hw.hrtimer._softexpires=0x100000000 hw.state=0xfe000000 hw.prev_count.a.a.counter=0x4 hw.sample_period=0xfe00000000000000 hw.period_left.a.a.counter=0xffe0000000000001 hw.interrupts=0x5f5e100 child_total_time_enabled.counter=0xf4e729fff child_mutex.owner.counter=0x810000b865 oncpu=0x7a590f cpu=0x9 mmap_mutex.owner.counter=0x2000000013 mmap_count.refs.counter=0x97e pending_wakeup=0x22 pending_disable=0xde8c106b pending_irq.node.a_flags.counter=0x2 pending_disable_irq.node.a_flags.counter=0x1010100 id=0x10000000000 group_node.rb_left=NULL pmu=NULL pmu_ctx=NULL rb=NULL ns=NULL }\n      (list cut off here: more fields are set)\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      call 1: mutex_lock(any struct perf_event_context)\n          memory then: any struct perf_event_context.r [...]      after: event.tstamp offset 208: 0x80000000000001 -> 0xffffffffec966f00\n      after: event.event_limit.counter offset 912: 0x70707070 -> 0x319b570707070\n  your Rust:\n    args: refresh=203189\n      event: {group_index=0x1 event_caps=0xffffdfff group_caps=0x514e717 state=0xffffffff attach_state=0x4e72a000 count.a.a.counter=0x27 child_count.counter=0xfffffffffffffffd total_time_enabled=0x400000000000001 total_time_running=0x80000000000001 tstamp=0x80000000000001 attr.type=0x26 attr.size=0x3 attr.sample_period=0x2d000000000007 attr.sample_type=0x5af3107a3fff00 attr.inherit=0 attr.pinned=0 attr.exclusive=0 attr.freq=0 attr.task=0 attr.sample_id_all=0 attr.exclude_guest=1 attr.cgroup=1 hw.hrtimer.node.expires=0x186a100000000 hw.hrtimer._softexpires=0x100000000 hw.state=0xfe000000 hw.prev_count.a.a.counter=0x4 hw.sample_period=0xfe00000000000000 hw.period_left.a.a.counter=0xffe0000000000001 hw.interrupts=0x5f5e100 child_total_time_enabled.counter=0xf4e729fff child_mutex.owner.counter=0x810000b865 oncpu=0x7a590f cpu=0x9 mmap_mutex.owner.counter=0x2000000013 mmap_count.refs.counter=0x97e pending_wakeup=0x22 pending_disable=0xde8c106b pending_irq.node.a_flags.counter=0x2 pending_disable_irq.node.a_flags.counter=0x1010100 id=0x10000000000 group_node.rb_left=NULL pmu=NULL pmu_ctx=NULL rb=NULL ns=NULL }\n      (list cut off here: more fields are set)\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      call 1: mutex_lock(any struct perf_event_context)\n          memory then: any struct perf_event_context.refcount.refs.counter offset 104: 0x3b -> 0x3c\n      call 2: cli()\n          memory then: event.event_limit.counter offset 912: 0x70707070 -> 0x319b570707070\n          memory then: any struct perf_event_context.refcount.refs.counter offset 104: 0x3b -> 0x3c\n      call 3: sti()\n          memory then: event.event_limit.counter offset 912: 0x70707070 -> 0x319b570707070\n          memory then: any struct perf_event_context.refcount.refs.counter offset 104: 0x3b -> 0x3c\n          memory then: __preempt_count.value offset 0: 0x81000f423f0000 -> 0x81000f423f0001\n      call 4: smp_call_function_single(0, remote_function, (local variable), 1)\n          memory then: event.event_limit.counter offset 912: 0x70707070 -> 0x319b570707070\n          memory then: any struct perf_event_context.refcount.refs.counter offset 104: 0x3b -> 0x3c\n      call 5: cli()\n          memory then: event.event_limit.counter offset 912: 0x70707070 -",
+    "killed": null,
+    "mutants": null,
+    "strong": null,
+    "varied": null,
+    "failed": 1,
+    "of": 48,
+    "secs": 103.8
+   },
+   "on": {
+    "passed": false,
+    "stage": "behaviour",
+    "feedback": "1 of 1129 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: refresh=-276447233 (bytes of the objects that are not listed hold varied values in this input)\n      event: {group_index=0x800000000001 event_caps=0x1 group_caps=0xffffffff state=0xffffffff attach_state=0x1 count.a.a.counter=0x8000 child_count.counter=0x6b total_time_enabled=0xa total_time_running=0x55d3cea8fd01bb tstamp=0x76b5868 attr.size=0x1c attr.sample_period=0x1 attr.sample_type=0xf attr.inherit=0 attr.pinned=0 attr.exclusive=1 attr.freq=0 attr.task=0 attr.sample_id_all=1 attr.exclude_guest=1 attr.cgroup=0 hw.hrtimer.node.expires=0x100 hw.hrtimer._softexpires=0x2 hw.prev_count.a.a.counter=0x8000000000000000 hw.sample_period=0xc hw.interrupts=0x2 refcount.counter=0xffffffff00000000 child_total_time_enabled.counter=0x1 child_mutex.owner.counter=0x402 oncpu=0x1 cpu=0x1001 mmap_count.refs.counter=0xe pending_wakeup=0x1 pending_kill=0x16 pending_disable=0xfffffffe pending_irq.node.a_flags.counter=0x1 pending_disable_irq.node.a_flags.counter=0x7fffffff id=0x9b59252734785f85 lost_samples.counter=0xffffffffffffffff pmu=NULL pending_irq.func=NULL }\n      event.group_node.rb_right: {rb_left=NULL }\n      event.group_node.rb_right.rb_right: {}\n      event.group_node.rb_right.rb_left: {}\n      event.group_node.rb_left: {rb_right=NULL rb_left=NULL }\n      event.group_node.rb_left.rb_right: {}\n      event.group_node.rb_left.rb_left: {}\n      event.hlist_entry.next: {next=NULL }\n   [...] 0x3fffffffffffc\n          memory then: event.event_limit.counter offset 912: NULL -> 0xef85bfff00000000\n          memory then: any struct perf_event_context.refcount.refs.counter offset 104: 0x1 -> 0x2\n      returned 0 calls=7:df314aceaa0edc48 mem=2a83b08906e7bc93 event\n      after: event.state offset 168: 0x1ffffffff -> 0x100000000\n      after: event.tstamp offset 208: 0x76b5868 -> 0x3fffffffffffc\n      after: event.event_limit.counter offset 912: NULL -> 0xef85bfff00000000\n  your Rust:\n    args: refresh=-276447233 (bytes of the objects that are not listed hold varied values in this input)\n      event: {group_index=0x800000000001 event_caps=0x1 group_caps=0xffffffff state=0xffffffff attach_state=0x1 count.a.a.counter=0x8000 child_count.counter=0x6b total_time_enabled=0xa total_time_running=0x55d3cea8fd01bb tstamp=0x76b5868 attr.size=0x1c attr.sample_period=0x1 attr.sample_type=0xf attr.inherit=0 attr.pinned=0 attr.exclusive=1 attr.freq=0 attr.task=0 attr.sample_id_all=1 attr.exclude_guest=1 attr.cgroup=0 hw.hrtimer.node.expires=0x100 hw.hrtimer._softexpires=0x2 hw.prev_count.a.a.counter=0x8000000000000000 hw.sample_period=0xc hw.interrupts=0x2 refcount.counter=0xffffffff00000000 child_total_time_enabled.counter=0x1 child_mutex.owner.counter=0x402 oncpu=0x1 cpu=0x1001 mmap_count.refs.counter=0xe pending_wakeup=0x1 pending_kill=0x16 pending_disable=0xfffffffe pending_irq.node.a_flags.counter=0x1 pending_disable_irq.node.a_flags.counter=0x7fffffff id=0x9b59252734785f85 lost_samples.counter=0xffffffffffffffff pmu=NULL pending_irq.func=NULL }\n      event.group_node.rb_right: {rb_left=NULL }\n      event.group_node.rb_right.rb_right: {}\n      event.group_node.rb_right.rb_left: {}\n      event.group_node.rb_left: {rb_right=NULL rb_left=NULL }\n      event.group_node.rb_left.rb_right: {}\n      event.group_node.rb_left.rb_left: {}\n      event.hlist_entry.next: {next=NULL }\n      event.hlist_entry.next.next: {}\n      event.group_leader: {group_index=0x7fffffffffffffff hw.hrtimer.node.node.node.rb_left=NULL hw.hrtimer.node.node.prev=NULL }\n      (list cut off here: more fields are set)\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      call 1: mutex_lock(any struct perf_event_context)\n          memory then: any struct perf_event_context.refcount.refs.counter offset 104: 0x1 -> 0x2\n      call 2: cli()\n          memory then: event.event_limit.counter offset 912: NULL -> 0xef85bfff00000000\n          memory then: an",
+    "killed": null,
+    "mutants": null,
+    "strong": null,
+    "varied": null,
+    "failed": 1,
+    "of": 1129,
+    "secs": 197.9
+   },
+   "secs": 301.8
+  },
+  {
+   "key": "fs/namespace.c::open_new_namespace",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 59.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1231,
+    "failed": null,
+    "of": null,
+    "secs": 70.2
+   },
+   "secs": 129.8
+  },
+  {
+   "key": "mm/slub.c::sheaf_flush_unused",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 34.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 974,
+    "failed": null,
+    "of": null,
+    "secs": 40.4
+   },
+   "secs": 75.2
+  },
+  {
+   "key": "mm/filemap.c::filemap_splice_read",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 165.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1106,
+    "failed": null,
+    "of": null,
+    "secs": 174.6
+   },
+   "secs": 339.8
+  },
+  {
+   "key": "arch/x86/kernel/cpu/bugs.c::its_select_mitigation",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 5,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 5,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 8.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 5,
+    "strong": false,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 8.4
+   },
+   "secs": 17.0
+  },
+  {
+   "key": "kernel/time/clocksource.c::clocksource_watchdog_work",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 3,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 46.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 3,
+    "strong": false,
+    "varied": 1400,
+    "failed": null,
+    "of": null,
+    "secs": 43.2
+   },
+   "secs": 89.4
+  },
+  {
+   "key": "include/linux/libnvdimm.h::nvdimm_create",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 0,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 0,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 0,
+    "strong": false,
+    "varied": 599,
+    "failed": null,
+    "of": null,
+    "secs": 6.4
+   },
+   "secs": 13.4
+  },
+  {
+   "key": "include/linux/uio.h::iter_iov_len",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 12.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 151,
+    "failed": null,
+    "of": null,
+    "secs": 13.8
+   },
+   "secs": 26.2
+  },
+  {
+   "key": "arch/x86/kernel/apic/io_apic.c::enable_IO_APIC",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 110.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1377,
+    "failed": null,
+    "of": null,
+    "secs": 113.4
+   },
+   "secs": 224.2
+  },
+  {
+   "key": "mm/memory.c::remap_pfn_range_internal",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 28.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1187,
+    "failed": null,
+    "of": null,
+    "secs": 29.7
+   },
+   "secs": 58.1
+  },
+  {
+   "key": "arch/x86/kernel/cpu/microcode/intel.c::parse_microcode_blobs",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 15.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1014,
+    "failed": null,
+    "of": null,
+    "secs": 14.7
+   },
+   "secs": 30.1
+  },
+  {
+   "key": "kernel/fork.c::check_unshare_flags",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 30.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 600,
+    "failed": null,
+    "of": null,
+    "secs": 23.6
+   },
+   "secs": 53.6
+  },
+  {
+   "key": "kernel/sched/deadline.c::__getparam_dl",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 66.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1221,
+    "failed": null,
+    "of": null,
+    "secs": 66.2
+   },
+   "secs": 133.0
+  },
+  {
+   "key": "kernel/locking/rwsem.c::rwsem_downgrade_wake",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 24.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 981,
+    "failed": null,
+    "of": null,
+    "secs": 20.5
+   },
+   "secs": 45.0
+  },
+  {
+   "key": "drivers/base/swnode.c::software_node_notify",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 59.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1384,
+    "failed": null,
+    "of": null,
+    "secs": 54.3
+   },
+   "secs": 113.8
+  },
+  {
+   "key": "lib/maple_tree.c::mas_preallocate",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 18.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 8,
+    "strong": false,
+    "varied": 384,
+    "failed": null,
+    "of": null,
+    "secs": 15.8
+   },
+   "secs": 33.8
+  },
+  {
+   "key": "security/commoncap.c::cap_capable",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 20.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 265,
+    "failed": null,
+    "of": null,
+    "secs": 19.6
+   },
+   "secs": 39.9
+  },
+  {
+   "key": "mm/vmalloc.c::vm_unmap_aliases",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 132.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1123,
+    "failed": null,
+    "of": null,
+    "secs": 132.3
+   },
+   "secs": 264.9
+  },
+  {
+   "key": "fs/namei.c::lookup_one_unlocked",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 91.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1127,
+    "failed": null,
+    "of": null,
+    "secs": 85.8
+   },
+   "secs": 176.8
+  },
+  {
+   "key": "kernel/sched/rt.c::wakeup_preempt_rt",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 56.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1226,
+    "failed": null,
+    "of": null,
+    "secs": 41.8
+   },
+   "secs": 98.0
+  },
+  {
+   "key": "mm/memblock.c::memmap_init_reserved_range",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 143.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1287,
+    "failed": null,
+    "of": null,
+    "secs": 137.2
+   },
+   "secs": 280.4
+  },
+  {
+   "key": "kernel/events/core.c::_perf_ioctl",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 85.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1232,
+    "failed": null,
+    "of": null,
+    "secs": 69.9
+   },
+   "secs": 155.1
+  },
+  {
+   "key": "drivers/tty/vt/vt.c::lf",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 134.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 429,
+    "failed": null,
+    "of": null,
+    "secs": 136.2
+   },
+   "secs": 270.8
+  },
+  {
+   "key": "mm/memory.c::free_pgd_range",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 129.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 8,
+    "strong": false,
+    "varied": 560,
+    "failed": null,
+    "of": null,
+    "secs": 117.7
+   },
+   "secs": 247.6
+  },
+  {
+   "key": "fs/dcache.c::shrink_dcache_tree",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 129.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 1227,
+    "failed": null,
+    "of": null,
+    "secs": 124.5
+   },
+   "secs": 254.3
+  },
+  {
+   "key": "drivers/tty/vt/vt.c::con_scroll",
+   "state": "weak",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 8,
+    "strong": false
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 191.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 8,
+    "strong": false,
+    "varied": 366,
+    "failed": null,
+    "of": null,
+    "secs": 201.4
+   },
+   "secs": 392.6
+  }
+ ]
+}
