@@ -1,0 +1,89 @@
+Fact cards, tests with and without the rules: 24 stored translations (seed 0) of the 824 whose function calls something with a rule (25643 looked at)
+
+   13  judged on both kinds of test      11 had no stand-in with a rule in the end, 0 could not be built
+   13  pass both
+    0  refused only on the tests with rules   <- look at each: a wrong translation newly found, or a false refusal
+    0  refused only on today's tests
+    0  refused by both
+
+Of those that pass both, today -> with rules:
+  inputs the C accepts           19465 -> 18743 (of 19499)
+  distinct answers of the C      8307 -> 6826   more for 2 functions, fewer for 11
+  functions with one answer only 0 -> 0
+  damaged copies                 59 of 59 told -> 59 of 59 told
+  strong (tests tell the copies) 13 -> 13   gained 0, lost 0
+
+Each function (inputs valid / distinct answers / copies told):
+  arch/x86/kernel/apic/io_apic.c::ioapic_insert_resources
+      today: world+small 1499/7/8 of 8
+      rules: world+facts+linked 799/31/8 of 8
+  arch/x86/kernel/traps.c::exc_int3
+      today: world 1467/399/8 of 8
+      rules: world+facts 1444/663/8 of 8
+  drivers/base/dd.c::deferred_probe_initcall
+      today: world 1500/1497/8 of 8
+      rules: world+facts 1500/1494/8 of 8
+  drivers/base/dd.c::deferred_probe_timeout_setup
+      today: world 1500/15/5 of 6
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  drivers/tty/serial/8250/8250_port.c::__serial8250_console_fifo_write
+      today: world 1307/614/8 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  drivers/tty/tty_port.c::tty_port_install
+      today: world 1500/824/3 of 3
+      rules: world+facts 1500/505/3 of 3
+  drivers/tty/vt/keyboard.c::unregister_keyboard_notifier
+      today: world 1500/340/0 of 0
+      rules: world+facts 1500/143/0 of 0
+  fs/attr.c::setattr_should_drop_sgid
+      today: world 1485/106/8 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  fs/fs_parser.c::fs_param_is_u64
+      today: world 1500/824/8 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  fs/ramfs/inode.c::init_ramfs_fs
+      today: world 1500/371/2 of 2
+      rules: world+facts 1500/147/2 of 2
+  include/linux/bitmap.h::bitmap_intersects
+      today: governed 3000/2/8 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  include/linux/cpumask.h::cpumask_parse_user
+      today: world 1500/1497/2 of 2
+      rules: world+facts 1500/1484/2 of 2
+  include/linux/fs.h::check_sticky
+      today: world 1500/112/6 of 6
+      rules: world+facts 1500/56/6 of 6
+  include/linux/posix_acl_xattr.h::posix_acl_type
+      today: strings 3000/1/6 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  include/linux/rwsem.h::class_rwsem_read_intr_constructor
+      today: world 1499/369/8 of 8
+      rules: world+facts 1500/143/8 of 8
+  include/linux/security.h::security_task_setscheduler
+      today: world 1500/360/2 of 2
+      rules: world+facts 1500/153/2 of 2
+  include/linux/srcu.h::__init_srcu_struct
+      today: world 1500/356/2 of 2
+      rules: world+facts 1500/151/2 of 2
+  init/do_mounts.c::wait_for_root
+      today: world 940/6/7 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/nscommon.c::may_see_all_namespaces
+      today: world 1500/2/3 of 3
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/ptrace.c::ptracer_access_allowed
+      today: world 1495/52/8 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  mm/mmap.c::expand_stack_locked
+      today: world 1500/858/2 of 2
+      rules: world+facts 1500/546/2 of 2
+  mm/mmap.c::vma_set_page_prot
+      today: world 1500/1477/8 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  mm/util.c::mmap_action_complete
+      today: world+linked 1500/1317/8 of 8
+      rules: world+facts+linked 1500/1310/8 of 8
+  scripts/mod/modpost.c::verify_module_namespace
+      today: strings 3000/1/5 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+

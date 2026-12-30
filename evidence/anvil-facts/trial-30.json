@@ -1,0 +1,335 @@
+{
+ "another_way": {
+  "world": 1
+ },
+ "cards": true,
+ "faults": 0,
+ "from_pile": 211,
+ "rows": [
+  {
+   "card_says": [
+    "has inline assembly (arch/x86/include/asm/invpcid.h:16): an instruction the test does not step over stops it"
+   ],
+   "key": "arch/x86/include/asm/invpcid.h::__invpcid",
+   "oracle": false,
+   "secs": 10.8,
+   "why": "no input contract under which the C runs cleanly"
+  },
+  {
+   "answers": 1,
+   "held": 700,
+   "key": "arch/x86/include/asm/special_insns.h::serialize",
+   "of": 1500,
+   "oracle": true,
+   "rules": 0,
+   "secs": 2.6,
+   "valid": 1500,
+   "variant": "world"
+  },
+  {
+   "card_says": [
+    "nothing on its card stands out: its text is plain C on its arguments"
+   ],
+   "key": "arch/x86/kernel/apic/ipi.c::default_send_IPI_all",
+   "oracle": false,
+   "secs": 7.8,
+   "why": "no input contract under which the C runs cleanly"
+  },
+  {
+   "card_says": [
+    "nothing on its card stands out: its text is plain C on its arguments"
+   ],
+   "key": "arch/x86/kernel/apic/ipi.c::default_send_IPI_self",
+   "oracle": false,
+   "secs": 7.3,
+   "why": "no input contract under which the C runs cleanly"
+  },
+  {
+   "card_says": [
+    "computes with real addresses or walks page tables: a test process has no kernel address space",
+    "calls 4 function(s) of other files; 0 of them have a rule for what they return"
+   ],
+   "key": "arch/x86/kernel/mpparse.c::smp_scan_config",
+   "oracle": false,
+   "secs": 74.3,
+   "why": "no input contract under which the C runs cleanly (best 41% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "nothing on its card stands out: its text is plain C on its arguments"
+   ],
+   "key": "arch/x86/lib/delay.c::delay_halt_tpause",
+   "oracle": false,
+   "secs": 25.0,
+   "why": "no input contract under which the C runs cleanly"
+  },
+  {
+   "card_says": [
+    "calls 1 function(s) of other files; 0 of them have a rule for what they return"
+   ],
+   "key": "drivers/base/bus.c::subsys_dev_iter_next",
+   "oracle": false,
+   "secs": 14.1,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "calls 3 function(s) of other files; 1 of them have a rule for what they return: strncmp"
+   ],
+   "key": "drivers/input/serio/serio.c::drvctl_store",
+   "oracle": false,
+   "secs": 54.7,
+   "why": "no input contract under which the C runs cleanly (best 43% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "calls 2 function(s) of other files; 0 of them have a rule for what they return"
+   ],
+   "key": "drivers/tty/n_tty.c::n_tty_open",
+   "oracle": false,
+   "secs": 29.8,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "nothing on its card stands out: its text is plain C on its arguments"
+   ],
+   "key": "drivers/tty/vt/keyboard.c::vt_set_leds_compute_shiftstate",
+   "oracle": false,
+   "secs": 123.2,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "nothing on its card stands out: its text is plain C on its arguments"
+   ],
+   "key": "fs/dcache.c::d_lookup",
+   "oracle": false,
+   "secs": 18.3,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "calls 1 function(s) of other files; 0 of them have a rule for what they return"
+   ],
+   "key": "fs/fcntl.c::fcntl_get_rw_hint",
+   "oracle": false,
+   "secs": 22.5,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "walks or changes a list (`hlist_for_each_entry_rcu`, fs/namespace.c:838): every entry has to be a whole structure of the right kind",
+    "calls 4 function(s) of other files; 0 of them have a rule for what they return"
+   ],
+   "key": "fs/namespace.c::__lookup_mnt",
+   "oracle": false,
+   "secs": 21.1,
+   "why": "no input contract under which the C runs cleanly (best 47% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "nothing on its card stands out: its text is plain C on its arguments"
+   ],
+   "key": "include/linux/bpfptr.h::copy_to_bpfptr_offset",
+   "oracle": false,
+   "secs": 9.5,
+   "why": "no input contract under which the C runs cleanly"
+  },
+  {
+   "card_says": [
+    "has inline assembly (include/linux/rculist_nulls.h:149): an instruction the test does not step over stops it",
+    "calls 4 function(s) of other files; 0 of them have a rule for what they return"
+   ],
+   "key": "include/linux/rculist_nulls.h::hlist_nulls_add_tail_rcu",
+   "oracle": false,
+   "secs": 18.7,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "nothing on its card stands out: its text is plain C on its arguments"
+   ],
+   "key": "include/net/dst.h::dst_metric_raw",
+   "oracle": false,
+   "secs": 33.3,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "nothing on its card stands out: its text is plain C on its arguments"
+   ],
+   "key": "include/net/netmem.h::netmem_get_pp",
+   "oracle": false,
+   "secs": 8.1,
+   "why": "no input contract under which the C runs cleanly"
+  },
+  {
+   "card_says": [
+    "calls through a pointer (kernel/irq/autoprobe.c:53): the test has to guess what stands behind it",
+    "calls 7 function(s) of other files; 0 of them have a rule for what they return"
+   ],
+   "key": "kernel/irq/autoprobe.c::probe_irq_on",
+   "oracle": false,
+   "secs": 38.0,
+   "why": "no input contract under which the C runs cleanly (best 1% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "has inline assembly (kernel/locking/rwsem.c:1345): an instruction the test does not step over stops it"
+   ],
+   "key": "kernel/locking/rwsem.c::__down_write_common",
+   "oracle": false,
+   "secs": 81.5,
+   "why": "no input contract under which the C runs cleanly (best 32% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "calls 1 function(s) of other files; 0 of them have a rule for what they return"
+   ],
+   "key": "kernel/params.c::param_get_bool",
+   "oracle": false,
+   "secs": 24.2,
+   "why": "no input contract under which the C runs cleanly (best 40% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "calls 4 function(s) of other files; 1 of them have a rule for what they return: strcmp"
+   ],
+   "key": "kernel/params.c::parse_args",
+   "oracle": false,
+   "secs": 19.3,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "calls 1 function(s) of other files; 0 of them have a rule for what they return"
+   ],
+   "key": "kernel/sched/topology.c::init_sched_groups_capacity",
+   "oracle": false,
+   "secs": 21.9,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "walks or changes a list (`list_add`, lib/klist.c:253): every entry has to be a whole structure of the right kind",
+    "has inline assembly (lib/klist.c:259): an instruction the test does not step over stops it",
+    "reads the running task (`current`, lib/klist.c:250): its fields are test input, but what they point to has to exist",
+    "waits for something another thread does (schedule): alone it may never return",
+    "calls 5 function(s) of other files; 0 of them have a rule for what they return"
+   ],
+   "key": "lib/klist.c::klist_remove",
+   "oracle": false,
+   "secs": 25.9,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "nothing on its card stands out: its text is plain C on its arguments"
+   ],
+   "key": "lib/maple_tree.c::mas_update_gap_known",
+   "oracle": false,
+   "secs": 22.1,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "nothing on its card stands out: its text is plain C on its arguments"
+   ],
+   "key": "lib/maple_tree.c::spanning_ascend",
+   "oracle": false,
+   "secs": 52.2,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "computes with real addresses or walks page tables: a test process has no kernel address space",
+    "calls 2 function(s) of other files; 0 of them have a rule for what they return"
+   ],
+   "key": "mm/memory.c::__apply_to_page_range",
+   "oracle": false,
+   "secs": 91.8,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "computes with real addresses or walks page tables: a test process has no kernel address space"
+   ],
+   "key": "mm/mm_init.c::init_zero_page_pfn",
+   "oracle": false,
+   "secs": 14.2,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "nothing on its card stands out: its text is plain C on its arguments"
+   ],
+   "key": "mm/slub.c::__alloc_empty_sheaf",
+   "oracle": false,
+   "secs": 64.9,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "nothing on its card stands out: its text is plain C on its arguments"
+   ],
+   "key": "mm/slub.c::__kmem_cache_release",
+   "oracle": false,
+   "secs": 61.4,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "nothing on its card stands out: its text is plain C on its arguments"
+   ],
+   "key": "mm/slub.c::krealloc_node_align_noprof",
+   "oracle": false,
+   "secs": 61.1,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  }
+ ],
+ "seconds": 1060,
+ "seed": 0,
+ "still_set_aside": 29,
+ "testable_another_way": 1,
+ "testable_through_facts": 0,
+ "tried": 30,
+ "why_not": [
+  [
+   "nothing on its card stands out",
+   13
+  ],
+  [
+   "calls functions of other files, none of which has a rule for what it returns",
+   11
+  ],
+  [
+   "has inline assembly",
+   4
+  ],
+  [
+   "computes with real addresses or walks page tables",
+   3
+  ],
+  [
+   "calls functions of other files, some of which have a rule for what they return",
+   2
+  ],
+  [
+   "walks or changes a list",
+   2
+  ],
+  [
+   "calls through a pointer",
+   1
+  ],
+  [
+   "reads the running task",
+   1
+  ],
+  [
+   "waits for something another thread does",
+   1
+  ]
+ ]
+}

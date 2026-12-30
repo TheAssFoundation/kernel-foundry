@@ -148,6 +148,9 @@ static void prepare_nodes(void){
 static void finish_nodes(void){for(int i=0;i<NN;i++){free(was[i]);was[i]=0;if(!B[i].shared)bfree(B[i].raw);}}
 '''
 
+# Only in a driver whose contract has stand-ins with a rule (`+facts`): does this input ask them to answer anything?
+WILD = 'static int wild_(void){unsigned h=7;for(int i=0;i<W_TAPE*8;i++)h=h*31+tape[i];return (h>>7)%3==0;}'
+
 THUNK_ASM = r'''
 void anvil_thunk_%(id)s(void){ev_open("%(n)s");ev_close();}
 __asm__(".text\n.globl kc_%(n)s\nkc_%(n)s:\n push %%rbp\n mov %%rsp,%%rbp\n push %%rax\n push %%rcx\n push %%rdx\n push %%rsi\n push %%rdi\n push %%r8\n push %%r9\n push %%r10\n push %%r11\n"
@@ -192,10 +195,33 @@ def _stub(cname, s, w):
             continue
         b += f'ev_int({i},(uint64_t)a{i},{a["bits"]},{int(a["signed"])});' if a['kind'] == 'int' else f'ev_ptr({i},a{i},{int(bool(a.get("text")))});' + _look(i, a, s['args'])
     b += 'ev_close();'
-    if r['kind'] == 'int':
+    cv = r.get('conv')      # facts.py, contracts `+facts`: what the function's own code can return. One answer of the tape per call, as without.
+    # In a third of the inputs (the whole tape decides, for the whole input: WILD) such a stand-in answers as it always
+    # did, anything: the code that guards against an answer the kernel never gives is the function's code too and has to
+    # be translated. In the others it answers by its rule, and the test gets past the first call.
+    wild = 'wild_()'
+    if r['kind'] == 'int' and cv:
+        vals = sorted(cv['ints'], key=lambda v: (v != 0, v))      # 0 first: a calm tape answers 0 often, and 0 is mostly "it worked"
+        err = '(uint64_t)-(int64_t)(1+(v>>24)%133)'
+        b += f'if({wild})return ({rt})ans_int({r["bits"]},{int(bool(r.get("bool")))});uint64_t v=next();'
+        if vals:
+            b += f'static const uint64_t cv[]={{{",".join(f"{v & (2 ** 64 - 1):#x}ull" for v in vals)}}};unsigned k=(unsigned)((v>>8)%{len(vals) + int(cv.get("errno", False))});'
+            b += (f'if(k=={len(vals)})return ({rt}){err};' if cv.get('errno') else '') + f'return ({rt})cv[k];'
+        else:
+            b += f'return ({rt}){err};'
+    elif r['kind'] == 'int':
         b += f'return ({rt})ans_int({r["bits"]},{int(bool(r.get("bool")))});'
     elif r['kind'] == 'pair':
         b += 'uint64_t lo=next(),hi=next();return (unsigned __int128)hi<<64|lo;'
+    elif r['kind'] == 'ptr' and cv:
+        a = [*r['refs'], -1, -1]
+        null, err, obj = int(cv['null']), int(cv['err'] and w['errptr']), int(cv['obj'] and a[0] >= 0)
+        e = '(void*)(int64_t)-(int64_t)(1+(v>>8)%133)'
+        b += f'if({wild})return ans_ptr({a[0]},{a[1]},{int(w["errptr"])});uint64_t v=next();unsigned k=v>>56;(void)k;'
+        if obj:
+            b += ('if(k==0x7E)return 0;' if null else '') + (f'if(k==0x7D)return {e};' if err else '') + f'return OB({a[1]}>=0&&(tp&1)?{a[1]}:{a[0]});'
+        else:      # it never gives an object (or the test could make none): what is left
+            b += f'if(k&1)return {e};return 0;' if null and err else f'return {e};' if err else 'return 0;'
     elif r['kind'] == 'ptr':
         a = [*r['refs'], -1, -1]
         b += f'return ans_ptr({a[0]},{a[1]},{int(w["errptr"])});'
@@ -248,6 +274,8 @@ def generate(c, symbol):
         syms[g['node']] = f'g_{i}'
     for i, k in enumerate(w['consts']):
         L.append(f'extern char q_{i}[] __asm__("kc_{k["sym"]}");')
+    if any(s['ret'].get('conv') for s in (*w['stubs'], *w['fns'])):
+        L.append(WILD)
     for i, s in enumerate(w['stubs']):
         L.append(_stub(f's_{i}', s, w).replace(f' s_{i}(', f' __attribute__((used,noinline)) s_{i}(', 1))
         L.append(f'__asm__(".globl kc_{s["name"]}\\n.set kc_{s["name"]}, s_{i}\\n");')

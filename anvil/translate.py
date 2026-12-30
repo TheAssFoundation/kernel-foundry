@@ -14,7 +14,7 @@ from . import contract as contracts
 from .engine import Transient, Limited, Infra
 from .proc import run
 
-PROMPT_VERSION = 8
+PROMPT_VERSION = 9      # 9 (0.6.7): the cleanup functions behind guard() and __free() are shown, helpers nine calls deep, the fact card
 LIMIT = 380_000      # characters of one request: about two thirds of the smallest model's window, the rest is for looking things up and the answer
 SYSTEM = 'You translate Linux kernel C functions to Rust. Reply only with the code requested.'
 
@@ -92,6 +92,8 @@ def world_notes(oracle, ctx):
         L.append(f"Every object the test makes has {roomy[0]['lead']} more bytes before it and {roomy[0]['room']} behind it, because the C reaches outside the type shown "
                  '(an array behind a structure, a structure that contains the one pointed at). They are zero in most inputs and hold arbitrary values in the others; '
                  'they are compared after the call like the object itself. Read and write there exactly where the C does (`p.sub(n)`, `p.add(n)` with the byte offsets of the C layout).')
+    if c.get('facts'):
+        L.append(f"In these tests {c['facts']} of the functions of other files answer only what their own code can return (the facts below say what that is for each).")
     if c.get('real'):
         L.append('The objects hold bytes recorded in a running kernel at real calls of this function. A pointer field not listed here may hold a kernel address that is no memory in the test: '
                  'follow only the pointers the C follows.')
@@ -234,7 +236,7 @@ def facts(brief, related, earlier):
     return out
 
 
-def dossier(folder, rec, original, ctx, unit_text, notes, brief=None, related=(), earlier=()):
+def dossier(folder, rec, original, ctx, unit_text, notes, brief=None, related=(), earlier=(), card=''):
     """Write the folder a translator may search (Read, Grep, Glob; the client confines them to it). Returns its listing for
     the request. Everything in it comes from the build or from Anvil's own store; `ctx` is context.gather with no limits."""
     d = Path(folder)
@@ -250,6 +252,7 @@ def dossier(folder, rec, original, ctx, unit_text, notes, brief=None, related=()
     put('function.c', (original + '\n\n/* ---- after preprocessing ---- */\n' if original else '') + ctx['pre'], 'the function as written and as the compiler saw it')
     put('declarations.c', ctx['deps'], 'every struct, union, enum, typedef, variable, prototype and static helper it refers to, complete, none cut')
     put('layout.txt', notes, 'byte offsets of every field of the record arguments, and the kernel objects and variables around the function')
+    put('facts.txt', card, 'what the function does that its signature does not say (may it sleep, locks, what each returned value means, lines that are easy to get wrong), each with the line that proves it')
     put('unit.i', unit_text, 'the whole source file after preprocessing (large: Grep it for a name, then Read around the line)')
     if brief:
         put('compiled.s', brief.get('asm'), 'the C original as compiled for the tests')
@@ -261,7 +264,7 @@ def dossier(folder, rec, original, ctx, unit_text, notes, brief=None, related=()
     return '\n'.join(rows)
 
 
-def build_prompt(rec, oracle, ctx, original, previous=None, feedback=None, research=None, brief=None, related=(), earlier=(), listing=''):
+def build_prompt(rec, oracle, ctx, original, previous=None, feedback=None, research=None, brief=None, related=(), earlier=(), listing='', card=''):
     c = oracle['contract']
     callable_ = [e for e in ctx['externs'] if e in set(callable_now(oracle))]
     extern_rule = 'Functions and variables of the kernel that you may use are listed under "The world around it"; call nothing else.' if c.get('world') else ('You may call these kernel functions through an `extern "C"` block: ' + ', '.join(callable_) + '. Call nothing else.') if callable_ \
@@ -278,6 +281,8 @@ def build_prompt(rec, oracle, ctx, original, previous=None, feedback=None, resea
             f'- `{t}`: ' + ', '.join(f'`{n}` {a}' + (f' (bit {b})' if b else '') for n, (a, b) in m.items()) for t, m in sorted(ctx['fields'].items())))
     if c.get('world'):
         parts.append(world_notes(oracle, ctx))
+    if card:      # facts.py: the function's card, every line with its proof (0.6.7)
+        parts.append(card)
     tail = []
     if research:
         tail.append(RESEARCH.format(kernel=research.get('kernel') or 'of this build'))

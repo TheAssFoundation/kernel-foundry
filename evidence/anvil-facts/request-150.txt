@@ -1,0 +1,18 @@
+What the two fixes of the request (anvil/context.py, 0.6.7) add, on 150 functions drawn at random (seed 7) from the
+functions in the kernel's own .c files. context.gather with the limits of the request; nothing sent to a model.
+
+                                          characters shown   helpers shown whole   functions whose request shows the
+                                          (function + deps)                        scheduler call of preempt_enable()
+0.6.6 (helpers 6 calls deep, no cleanup functions)   3,201,716         1,790                 20
+6 deep + the functions behind cleanup attributes     3,188,376         1,838                 24
+9 deep + the functions behind cleanup attributes     3,235,180         2,003                 24      <- 0.6.7
+
+So about 1 % more text, 12 % more helpers shown whole, and for 4 of the 150 the request now holds
+`if (__preempt_count_dec_and_test()) asm("call preempt_schedule_thunk")`, which before was nowhere in it.
+(The middle row is smaller than the first because a helper shown whole replaces its prototype and declarations move.)
+
+The three functions looked at by name, before -> after:
+  kernel/sched/core.c::migrate_enable             helpers 4 -> 6     class_preempt_destructor shown whole: no -> yes
+  drivers/tty/vt/keyboard.c::k_deadunicode        helpers 10 -> 13   class_spinlock_irqsave_destructor shown whole: no -> yes
+  fs/namespace.c::__x64_sys_statmount             helpers 81 -> 115  class_rcu_destructor: no -> yes; __rcu_read_lock (raises the preempt count): prototype -> whole
+All three are in evidence/anvil-address/accounts-0.6.3-run.txt as translated wrongly at exactly that place.

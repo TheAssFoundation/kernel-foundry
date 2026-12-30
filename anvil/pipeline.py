@@ -127,6 +127,16 @@ class Pipeline:
                 out.append((name, hits[0][0], code)); room -= len(code)
         return out
 
+    def card(self, rec, whole=False, helpers=None):
+        """The function's fact card as text (facts.py), or '' when `anvil facts build` has not been run. Never a reason to fail."""
+        try:
+            from . import facts
+            cards = facts.load(self.corpus)
+            c = cards.get(rec['key'])
+            return facts.render(c, cards, most=10 ** 9 if whole else 14_000, helpers=helpers) if c else ''
+        except Exception:
+            return ''
+
     def brief(self, item, d, rec, o):
         """(check.brief's result or None, its address in the store). Made once per function and kept; never a reason to fail."""
         if d.get('brief'):
@@ -205,10 +215,10 @@ class Pipeline:
                 row = self.units.rows[rec['tu']]
                 full = context.gather(self.corpus, row, rec, context.EVERYTHING, context.EVERYTHING, context.EVERYTHING)
                 notes = '\n\n'.join(x for x in (translate.pointer_notes(o['contract']), translate.world_notes(o, full) if o['contract'].get('world') else '') if x)
-                listing = translate.dossier(w, rec, original, full, census.load_i(self.corpus, row['i']), notes, brief, related, earlier)
+                listing = translate.dossier(w, rec, original, full, census.load_i(self.corpus, row['i']), notes, brief, related, earlier, self.card(rec, whole=True, helpers=full['helpers']))
             except Exception:
                 lookup, listing = False, ''       # the request still goes out, with what fits in it
-        prompt = translate.build_prompt(rec, o, ctx, original, prev, d.get('feedback'), research, brief, related, earlier, listing)
+        prompt = translate.build_prompt(rec, o, ctx, original, prev, d.get('feedback'), research, brief, related, earlier, listing, self.card(rec, helpers=ctx['helpers']))
         meta = dict(key=item['key'], attempt=d['attempt'], work=str(w), research=bool(route.get('research')), lookup=lookup)
         try:
             reply = self.provider(name).ask(prompt, route.get('model', ''), meta)
