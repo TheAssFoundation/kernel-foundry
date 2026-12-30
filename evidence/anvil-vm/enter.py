@@ -88,9 +88,48 @@ def run_to(g, ret, sp, limit):
     return got
 
 
+def call(a, g, rg, flags, mask, files, built, victim, work):
+    """One real call judged: the C twice from a snapshot, then every built Rust in its place from the same snapshot."""
+    r = {}
+    ret = int.from_bytes(g.mem(rg['rsp'], 8), 'little'); sp = rg['rsp'] + 8
+    fl = int.from_bytes(bytes.fromhex(flags[:8]), 'little') & ~0x200
+    g.ask('P11=' + fl.to_bytes(4, 'little').hex())
+    monitor(g, 'savevm at_call'); size = a.memory << 20
+    rets = []
+    for k in (1, 2):
+        if k > 1:
+            monitor(g, 'loadvm at_call')
+        got = run_to(g, ret, sp, a.limit)
+        if got is None or 'fault' in got:
+            return dict(outcome='the C did not return' if got is None else 'the C stopped with ' + got['fault'])
+        rets.append(got['rax'] & mask); clear_dead_stack(g, sp)
+        monitor(g, f'pmemsave 0 {size} "{work}/m{k}"')
+    d12 = differing(work / 'm1', work / 'm2')
+    r.update(outcome='ok', args=[rg[x] for x in ('rdi', 'rsi', 'rdx')], c_returned=rets, c_steady=rets[0] == rets[1] and len(d12) <= 1, c_pages_differ=len(d12))
+    for tag, _ in files:
+        blob, entry = built[tag]
+        if blob is None:
+            r[tag] = dict(outcome='not built: ' + built[tag][1]); continue
+        monitor(g, 'loadvm at_call')
+        old = read(g, victim[0], len(blob))
+        if old is None or not write(g, victim[0], blob):
+            r[tag] = dict(outcome='could not write into the guest'); continue
+        g.ask('P10=' + entry.to_bytes(8, 'little').hex())
+        got = run_to(g, ret, sp, a.limit)
+        if got is None or 'fault' in got:
+            r[tag] = dict(outcome='did not return' if got is None else 'stopped with ' + got['fault'], at=hex(got.get('rip', 0)) if got else None, told=True, bytes=len(blob))
+            continue
+        write(g, victim[0], old); clear_dead_stack(g, sp)
+        monitor(g, f'pmemsave 0 {size} "{work}/m3"')
+        r[tag] = dict(outcome='ran', bytes=len(blob), returned=got['rax'] & mask, **told(work / 'm1', work / 'm2', work / 'm3', rets[0], got['rax'] & mask))
+    return r
+
+
 def one(a, name, addr, start, victim, work, rustc):
     r = dict(name=name); t0 = time.time(); src = Path(a.src)
-    files = [(tag, src / f'{name}{ext}.rs') for tag, ext in (('rust', ''), ('plant', '.plant')) if (src / f'{name}{ext}.rs').exists()]
+    files = [('rust', src / f'{name}.rs')] if (src / f'{name}.rs').exists() else []
+    files += [(f.name[len(name) + 1:-3], f) for f in sorted(src.glob(f'{name}.plant*.rs')) if a.plants and f.name != f'{name}.plant.rs'] if a.plants else \
+             [('plant', src / f'{name}.plant.rs')] if (src / f'{name}.plant.rs').exists() else []
     built = {}
     for tag, f in files:
         w = work / tag; w.mkdir()
@@ -98,8 +137,6 @@ def one(a, name, addr, start, victim, work, rustc):
         for p in w.iterdir():
             p.unlink()
         w.rmdir()
-        if built[tag][0] is None:
-            r[tag] = dict(outcome='not built: ' + built[tag][1])
     bits = ret_bits(files[0][1].read_text(), name) if files else 64; mask = (1 << bits) - 1
     (work / 'initrd').write_bytes(cpio({'init': (0o100755, Path(a.init).read_bytes())}))
     sock, disk = str(work / 'gdb.sock'), work / 'snap.qcow2'
@@ -117,38 +154,23 @@ def one(a, name, addr, start, victim, work, rustc):
         rg = g.regs() if stop and stop[:1] in 'TS' else None
         if rg is None or rg['rip'] != addr:
             return dict(r, outcome='never called by the workload')
-        g.ask(f'z1,{addr:x},1')
-        ret = int.from_bytes(g.mem(rg['rsp'], 8), 'little'); sp = rg['rsp'] + 8
-        fl = int.from_bytes(bytes.fromhex(g.ask('p11')[:8]), 'little') & ~0x200
-        g.ask('P11=' + fl.to_bytes(4, 'little').hex())
-        monitor(g, 'savevm at_call'); size = a.memory << 20
-        rets = []
-        for k in (1, 2):
-            if k > 1:
-                monitor(g, 'loadvm at_call')
-            got = run_to(g, ret, sp, a.limit)
-            if got is None or 'fault' in got:
-                return dict(r, outcome='the C did not return' if got is None else 'the C stopped with ' + got['fault'])
-            rets.append(got['rax'] & mask); clear_dead_stack(g, sp)
-            monitor(g, f'pmemsave 0 {size} "{work}/m{k}"')
-        d12 = differing(work / 'm1', work / 'm2')
-        r.update(outcome='ok', ret_bits=bits, c_returned=rets, c_steady=rets[0] == rets[1] and len(d12) <= 1, c_pages_differ=len(d12))
-        for tag, _ in files:
-            blob, entry = built[tag]
-            if blob is None:
-                continue
-            monitor(g, 'loadvm at_call')
-            old = read(g, victim[0], len(blob))
-            if old is None or not write(g, victim[0], blob):
-                r[tag] = dict(outcome='could not write into the guest'); continue
-            g.ask('P10=' + entry.to_bytes(8, 'little').hex())
-            got = run_to(g, ret, sp, a.limit)
-            if got is None or 'fault' in got:
-                r[tag] = dict(outcome='did not return' if got is None else 'stopped with ' + got['fault'], at=hex(got.get('rip', 0)) if got else None, told=True, bytes=len(blob))
-                continue
-            write(g, victim[0], old); clear_dead_stack(g, sp)
-            monitor(g, f'pmemsave 0 {size} "{work}/m3"')
-            r[tag] = dict(outcome='ran', bytes=len(blob), returned=got['rax'] & mask, **told(work / 'm1', work / 'm2', work / 'm3', rets[0], got['rax'] & mask))
+        calls = []
+        while True:
+            g.ask(f'z1,{addr:x},1')
+            flags = g.ask('p11')
+            c = call(a, g, rg, flags, mask, files, built, victim, work)
+            calls.append(c)
+            if len(calls) >= a.calls or c['outcome'] != 'ok':
+                break
+            # On to the next real call: the state at this call again, interrupts as they were, one step in, then wait.
+            monitor(g, 'loadvm at_call'); g.ask('P11=' + flags[:8])
+            g.send('s'); g.recv(10); g.ask(f'Z1,{addr:x},1'); g.send('c'); stop = g.recv(a.seconds)
+            rg = g.regs() if stop and stop[:1] in 'TS' else None
+            if rg is None or rg['rip'] != addr:
+                break
+        r.update(calls[0]); r['ret_bits'] = bits
+        if a.calls > 1:
+            r['calls'] = calls
         r['secs'] = round(time.time() - t0, 1)
         return r
     except Exception as e:
@@ -164,7 +186,7 @@ def main():
     for n in ('kernel', 'vmlinux', 'map', 'init', 'src', 'names', 'out'):
         ap.add_argument('--' + n, required=True)
     ap.add_argument('--after', default='rest_init'); ap.add_argument('--memory', type=int, default=256)
-    ap.add_argument('--seconds', type=float, default=40); ap.add_argument('--limit', type=float, default=3)
+    ap.add_argument('--plants', action='store_true', help='every planted defect NAME.plantN.rs, not only NAME.plant.rs'); ap.add_argument('--calls', type=int, default=1, help='how many real calls of each function are judged'); ap.add_argument('--seconds', type=float, default=40); ap.add_argument('--limit', type=float, default=3)
     ap.add_argument('--victim', required=True, help='a function nothing calls during the trial, whose place the Rust borrows')
     a = ap.parse_args()
     syms = sorted((int(p[0], 16), p[2]) for p in (l.split() for l in Path(a.map).read_text().split('\n')) if len(p) == 3 and p[1] in 'tT')
@@ -188,7 +210,7 @@ def main():
     for name in [n for n in Path(a.names).read_text().split() if n]:
         work = Path(tempfile.mkdtemp(prefix='anvil-vm.'))
         rows.append(one(a, name, where[name][0], where[a.after][0], victim, work, rustc)); work.rmdir()
-        r = rows[-1]; print(len(rows), r['name'], r['outcome'], 'C', r.get('c_returned'), 'steady', r.get('c_steady'), '| rust', r.get('rust'), '| plant', r.get('plant'), flush=True)
+        r = rows[-1]; print(len(rows), r['name'], len(r.get('calls', [])), r['outcome'], 'C', r.get('c_returned'), 'steady', r.get('c_steady'), '| rust', r.get('rust'), '| plant', r.get('plant'), flush=True)
         json.dump(rows, open(a.out, 'w'), indent=1)
 
 

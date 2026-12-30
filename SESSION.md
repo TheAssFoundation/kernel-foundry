@@ -628,10 +628,12 @@ Integrated CLI selection evidence and interrupted batch recovery on the 1.11.5 r
 
 **Next.** (1) The owner's choices on the forks. (2) When `python3 -B -m anvil status` shows nothing in translation or check: the count of what the set-aside pile became (A-WORLD2, A-REAL1), `amd_pmu_disable_event` back to translation (A-MEM3), then the handoff's steps (A-FACT5). (3) A-REL6.
 
-## 30 Dec 2026 19:00 EST: Anvil, stored Rust run inside the booted kernel in the place of the C (A-VM1)
+## 30 Dec 2026 18:54 EST: Anvil, stored Rust run inside the booted kernel in the place of the C (A-VM1)
 
 Stage: the 0.6.6 run (scope `anvil-run-10749`) still translates the set-aside pile (174 left at 18:52). Nothing else runs.
 
 Done: `evidence/anvil-vm/enter.py` compiles a stored translation for the kernel, writes it into the guest at a snapshot taken at a real call, and enters it in the place of the C. 40 verified functions: 35 reached, 34 run, 32 leave the same return value and the same memory as the C. The 2 told apart are explained and are not wrong translations (a log message left out by rule 6 of the request; a name copied because the trial code lies outside the kernel's read-only data). Planted defects on one call: 3 of 27 told. Numbers: `evidence/anvil-vm/results.txt`.
 
 Next: several calls per function; translations for the 21 set-aside functions the workload reaches; a longer workload; the 3 lost machines. When the run is idle: the steps of the 18:20 entry (count the pile, `amd_pmu_disable_event`, pause + merge of `origin/facts-cards`, 0.6.8 from `AgentScratch/anvil-dev/kf8`).
+
+Added 18:58 EST (the heading above first said 19:00, ahead of the clock; corrected): 8 real calls per function: Rust same as the C on 131 of 133 calls. Every kind of planted defect: the kernel judge tells 10 of 56, the checker's generated inputs 153 of 182. A pass in the kernel is worth a "weak" result. Next for it: varied states at the call. Run at 18:58: 164 translations left, about 1.7 a minute.

@@ -62,6 +62,29 @@ Reading: the method works end to end: stored Rust runs inside the booted kernel 
 a function, and for 32 of 34 leaves the machine as the C leaves it. It also sees what the test process cannot (the
 left-out message). It is weak with one call per function.
 
-NOT DONE: (1) translations of the 21 set-aside functions (never sent to a model) and their judgement; (2) more than
-one state per function: the first N calls; (3) a longer workload: only 23 of 211 are reached today; (4) the 3 lost
-machines not looked at.
+Several real calls per function (enter.py --calls 8; rust-in-kernel-40x8.json, 18:55 EST)
+  The judge follows the first 8 real calls of each function (fewer when the workload calls it less often).
+    functions reached 35, calls judged 141, C steady with itself on 135
+    stored Rust run on 133 calls of 31 functions: same return value and same memory as the C on 131
+    the 2 others are the two explained above (one call each)
+
+How sharp is this judge? (enter.py --plants --calls 8; plants-in-kernel-40x8.json, plants-kinds.json, 18:57 EST)
+  Every kind of planted defect that fits each translation (controls.plant, seed 1229): 80 damaged copies.
+    run in the kernel            56   (5 do not compile; the rest belong to functions not reached or lost)
+    told apart from the C        10 of 56
+      one element further         7 of 15
+      cut to 32 bits              1 of 15
+      saturates                   1 of 16
+      other error number          1 of 10
+  For comparison the checker with its generated inputs refuses 153 of 182 planted defects (evidence/anvil-gen).
+  So real calls of one boot are tame: they seldom go down the path a defect sits on (error paths, large values).
+  A translation that passes here is NOT shown right; one that fails here is shown wrong (or leaves out a message).
+  5 of 40 runs lost the machine this time (3 before): not looked at.
+
+Reading for the set-aside pile: the kernel judge can run a function no test process can hold, and a pass is worth
+about what a "weak" result is worth, not a "verified" one. To make it sharper the state at the call must be varied
+(the checker's `vary` idea applied to the snapshot: change argument values and bytes behind the pointers before both
+runs), not only more boots.
+
+NOT DONE: (1) translations of the 21 set-aside functions (never sent to a model) and their judgement; (2) varied
+states at the call; (3) a longer workload: only 23 of 211 are reached today; (4) the lost machines not looked at.
