@@ -1,0 +1,1121 @@
+{
+ "version": "0.6.4",
+ "rows": [
+  {
+   "key": "lib/zstd/decompress/zstd_decompress.c::ZSTD_findFrameCompressedSize_advanced",
+   "rust": "e9422884f45b241eafbc88099a54763221f3cf1eef5e9b9842825a77254459fd",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3 of 3611 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: src=\"Q*M\\x18\\x03)\\xb5/%\\x00\\x00\\x00=\\x00\\x00\\x00ZrW(\\xb5/\\x1d\\xfd\\x1d\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 3,
+     "left": 3,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/sched/core.c::migrate_enable",
+   "rust": "e2f4af983bf3de281641524adfb0484a4a8d1a61496d1e7839c36c51f5b82be3",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1372 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      __cpu_active_mask: {bits=0x4000 }\n      __cpu_online_mask: {bits=0x40000000000001 }\n      __cpu_possible_mask: {bits=0x1f }\n      __perf_regs: {[0].r15=0x800000000 [0].r14=0x5f5e10100 [0].",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 1,
+     "left": 1,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/sched/stop_task.c::enqueue_task_stop",
+   "rust": "9f0f853c6ef688a7cb0e673cdfa85d9464cc207fb19c718a1d24113e6e2a5644",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:\n  `rq.rd` is at byte 2504 in the Rust declaration, the C has it at byte 2568 (`struct rq`, 3136 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields.",
+   "asked": [],
+   "unstable": null
+  },
+  {
+   "key": "kernel/sched/syscalls.c::__x64_sys_sched_setattr",
+   "rust": "64865a8ac1aa13e609dbfcbb17ccd4afc5aeadfba50147e3540e9e07f20d4fae",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1520 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      regs: {di=0x916bb14000000000 flags=0x9000d8d3f }\n      regs.si: {sched_policy=0x278000 sched_runtime=0x916bb14000000000 sched_deadline=0x9000d8d3f sched_period=0x8000000000000000 }\n      ",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 20,
+     "left": 20,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "fs/namespace.c::__x64_sys_statmount",
+   "rust": "e8bbc2c296b887fa7fcd774d62d064d73fadcaa192b3090b327b8db622b91850",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1495 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      regs: {r10=0x8000000000 dx=0xfffffffffffffe0d si=NULL }\n      regs.si: {mnt_opts=0xd9000000 mask=0x3bc00005810 sb_dev_major=0xffffffff sb_dev_minor=0xffffff sb_magic=0xc00000024 sb_flags=0",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 1,
+     "left": 1,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "drivers/tty/vt/keyboard.c::k_deadunicode",
+   "rust": "d79ba229f485a39d835ca9688c42c05fee913379a1a7069630383d87975955e4",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "10 of 1440 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: value=4294967049 up_flag=0\n      vc: {}\n      vc.port.buf.tail: {}\n      vc.port.xmit_fifo.kfifo.data: {bytes=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 10,
+     "left": 10,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "fs/dcache.c::finish_dput",
+   "rust": "e25149ac348e54425756f35fb0b689b5884b56c88523b11892f966058b139620",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1470 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      dentry: {d_flags=0x1d27 d_seq.seqcount.sequence=0x7ffffffe d_name.hash=0x4e729fff d_shortname.string=\"\\x00\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 1,
+     "left": 1,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "lib/xarray.c::xas_get_mark",
+   "rust": "b38c03df85b8ab0a115d6ac9d00915cb09985bd01e4298b5da564d7579301950",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1315 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: mark=0\n      xas: {xa_node=NULL }\n      xas.xa: {xa_flags=0x81060000 }\n      xas.xa_node: {marks[0]=0x1 marks[1]=0xbf86ba948d546ab7 }\n      (integer fields not listed are 0; pointers not listed ",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 1,
+     "left": 1,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "lib/kasprintf.c::kvasprintf_const",
+   "rust": "2d3434216df1484da67a119d51db4eacb901c88fce851ed7136bb2834f129441",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1502 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: gfp=1027805948 fmt=\"%s\"\n      ap: {[0].gp_offset=0x2d }\n      ap.[0].overflow_arg_area: {bytes=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\" ",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 2,
+     "left": 2,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "drivers/tty/vt/keyboard.c::k_unicode",
+   "rust": "0477a1073d641f63b01598d621e919c122a92a549b85523014feb4f7717e4838",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1453 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: value=33 up_flag=0\n      vc: {port.buf.sentinel.used=0x8000001 port.buf.sentinel.size=0x8 port.buf.sentinel.flags=0x41 port.flags=0x1 vc_font.data=NULL }\n      vc.port.buf.tail: {used=0x24 size",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 20,
+     "left": 20,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "include/linux/bio.h::bio_iov_vecs_to_alloc",
+   "rust": "43120c07e9173727aaddf78d5a96613658313b735f29758150eb41a6a1464ea4",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 3,
+     "left": 0,
+     "moved_ok": true
+    },
+    {
+     "row": "extra.bin",
+     "differ": 3,
+     "left": 0,
+     "moved_ok": true
+    }
+   ],
+   "unstable": 7
+  },
+  {
+   "key": "fs/dcache.c::d_make_discardable",
+   "rust": "2a527ec6906abfc57b2d514632a06512d8cceb32644fc46b014eaa76ed6d2a0b",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1477 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      dentry: {d_flags=0x10e01 d_seq.seqcount.sequence=0x5f5e100 d_name.hash=0x460b d_shortname.string=\"\\x00\\x00\\xa8\\x1fm\\xf9\\xf6\\x0c\\xc7\\x92\\xc1\\xb5\\x97W\\xc3\\xdd\\xa8\\x7f\\xe5\\xf6\\xf6Y\\x96\\xe9\" d",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 2,
+     "left": 2,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "include/linux/buffer_head.h::get_nth_bh",
+   "rust": "1cc63c989547fa9e63229a77a82c03135adc785115c01b48d94d168343674ff9",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "asked": [],
+   "unstable": 0
+  },
+  {
+   "key": "lib/radix-tree.c::calculate_count",
+   "rust": "68809b0a30eaec694baf16bc842c5a2d046c01dd30dc76d4ca688764e21b1295",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:\n  `xarray.xa_flags` is at byte 4 in the Rust declaration, the C has it at byte 0 (`struct xarray`, 16 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields.",
+   "asked": [],
+   "unstable": null
+  },
+  {
+   "key": "arch/x86/include/asm/bitops.h::arch_test_bit",
+   "rust": "6512d2791f796ee3fe95de181fb89478950b81c73c20c9c805aa40ee27de97e6",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 3 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: nr=18446744073709545984 addr=\"?\\xff\\xff?\\x005\\x00\\xfd\"\n    1\n  your Rust:\n    args: nr=18446744073709545984 addr=\"?\\xff\\xff?\\x005\\x00\\xfd\"\n    0",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 1,
+     "left": 1,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "arch/x86/include/asm/bitops.h::arch_test_bit_acquire",
+   "rust": "73d30cbdd2735e06c9ddadeedab36ba75cbe836160049662634c5f314b8966ea",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 3 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: nr=18446744073709551360 addr=\"\\xff\\xff\\xff\\xff\\x0c\\x00\\x00\\x00\"\n    1\n  your Rust:\n    args: nr=18446744073709551360 addr=\"\\xff\\xff\\xff\\xff\\x0c\\x00\\x00\\x00\"\n    0",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 1,
+     "left": 1,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/time/clocksource.c::watchdog_check_cpu_skew",
+   "rust": "0121fc7e1d1b42173812cb66d91a56964f69a2d5a3c0c70b41b7fe0465b9103c",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1518 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      cs: {mask=0x1000 max_raw_delta=0x8500000e0800 flags=0x100 wd_cpu=0x40000000 }\n      __cpu_online_mask: {bits=0x400000000 }\n      __preempt_count: {}\n      watchdog_cpu_data: {cpu_ts=\"\\x00",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 20,
+     "left": 20,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "drivers/tty/n_tty.c::n_tty_receive_buf_raw",
+   "rust": "3a04832f4b1fceef669c6f43001edfd17c7a4c658b1b14a1c115a2e06ffc288a",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1469 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: cp=\"\\xf1\\x19i\\xc4\\x01\\xd8\\xd1~\\xaf_[/X\\x04\\xd7\" fp=\"\\xf1\\x19i\\xc4\\x01\\xd8\\xd1~\\xaf_\\xa4/X\\x04\\xd7\" count=15\n      tty: {termios.c_iflag=0x1e302 termios.c_lflag=0x16 termios_locked.c_iflag=0x2 t",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 20,
+     "left": 20,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "drivers/tty/vt/keyboard.c::k_brlcommit",
+   "rust": "176a2c2ab05c6f6b5d8d1e27fc6027fab73c2831199442a17befab12b006d201",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "18 of 1520 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: pattern=1316159497 up_flag=0\n      vc: {port.buf.sentinel.used=0x19 port.buf.sentinel.size=0x2800 port.buf.sentinel.flags=0x1 port.flags=0xfc4c9f4f806a58 port.xmit_fifo.kfifo.data=NULL }\n      ",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 18,
+     "left": 18,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/events/core.c::perf_read",
+   "rust": "aebcb0f4f513857c2b15a3ca03497b901de77a0122d8eb3500239c56e9594c63",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3 of 1109 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: buf=\"key=value\" count=9 ppos=\"y\\x96Qb\\x96\\xfd}z\"\n      file: {f_pos_lock.owner.counter=0x13 f_ref.refcnt.counter=0x781d0f5f0bc6f48 }\n      file.private_data: {nr_siblings=0x1fffffff group_caps=0",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 3,
+     "left": 3,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "drivers/tty/n_tty.c::n_tty_receive_char_flagged",
+   "rust": "a78749659ad8ff5056d60fae614a98372a05830e45e39f1791dc2d5c3b59e968",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1486 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: c=65 flag=1\n      tty: {termios.c_iflag=0x1a termios.c_lflag=0x1 termios_locked.c_iflag=0x2 termios_locked.c_lflag=0x2b91e3cb flags=0x25 ctrl.packet=0x1a }\n      tty.link: {termios.c_iflag=0x1 t",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 1,
+     "left": 1,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "mm/memblock.c::memblock_remove",
+   "rust": "32a79caf4493a14c61250b097799675b35833b2c9334a0cbb21962db55371296",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 941 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: base=1 size=8\n      __highest_present_section_nr: {value=0x2 }\n      __preempt_count: {}\n      boot_cpu_data: {x86_capability=\"\\x1d\\xd6P\\xef\\x7f\\x8c\\x9dN\\xca\\xd4\\x16\\xfd\\x88\\x11\\xc5\\x0d\\xdeS\\x89\\",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 2,
+     "left": 2,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/sched/fair.c::__update_idle_core",
+   "rust": "63b3ee162f4c8ffc995726303ec05afdd7de8b47ed135ae7f109df6c0f30683b",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1446 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      rq: {nr_running=0x1a ttwu_pending=0x22 rt.highest_prio.curr=0xffffffe1 dl.earliest_dl.curr=0x800001 cpu=0x40102 idle=NULL cfs.curr=NULL }\n      rq.curr: {cpus_mask.bits=0xfff7ffffff6a tlb_",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 3,
+     "left": 2,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/events/core.c::_free_event",
+   "rust": "33158e39919af64beb8ed8fff6ebb0c2c5c25c75fe2b99eb370b773ff2beb0b2",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1465 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      event: {state=0x7ffffff attach_state=0x11e39 count.a.a.counter=0xbd0bad206 child_count.counter=0x2 attr.sample_type=0xf4241 attr.mmap=0 attr.comm=1 attr.freq=0 attr.task=1 attr.mmap_data=1",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 1,
+     "left": 1,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "include/linux/uio.h::iov_iter_npages_cap",
+   "rust": "24ca68b010612d1046a50f147692a2f8964867aca42021d03c86e92f7986211e",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 1,
+     "left": 0,
+     "moved_ok": true
+    }
+   ],
+   "unstable": 1
+  },
+  {
+   "key": "mm/page_alloc.c::___free_pages",
+   "rust": "5525393923699bf28a031640ae327348160cea597d14e970aa411746fe19cc3b",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 927 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: order=2147483649 fpi_flags=255\n      page: {flags.f=0xbe000000 _refcount.counter=0x1 mapping=NULL }\n      page.mapping: {flags=0x100000000 }\n      __preempt_count: {value=0xc2000000 }\n      bad_p",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 2,
+     "left": 2,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/dma/direct.c::dma_direct_alloc_no_mapping",
+   "rust": "2db5cb85e9f4729c1836eb79db3f384063817d1f34142a7302544567c651a7d9",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 810 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: size=14 dma_handle=\"\\x82\\x1f\\xced\\x9e\\x0a#\\x8b\" gfp=65536\n      dev: {coherent_dma_mask=0xfffffffc00000003 bus_dma_limit=0xfa008100ffffffff dma_range_map=NULL }\n      dev.dma_range_map: {cpu_sta",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 20,
+     "left": 20,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/sched/deadline.c::enqueue_pushable_dl_task",
+   "rust": "f4a4c5b483b54f6101f0c7a3bcb9f994ff535ccc7701cff5c58822787eef303b",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:\n  `task_struct.dl_deadline` is at byte 504 in the Rust declaration, the C has it at byte 464 (`struct task_struct`, 2048 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write thro",
+   "asked": [],
+   "unstable": null
+  },
+  {
+   "key": "drivers/tty/n_tty.c::n_tty_receive_char",
+   "rust": "2a20eaada5ddf198315422e4f7dd0469daf34a8d691d890dd79b33edf9a54c4a",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 0,
+     "left": 0,
+     "moved_ok": true
+    },
+    {
+     "row": "extra.bin",
+     "differ": 0,
+     "left": 0,
+     "moved_ok": true
+    }
+   ],
+   "unstable": 0
+  },
+  {
+   "key": "drivers/tty/serial/serial_core.c::uart_port_activate",
+   "rust": "d961d43c003a12d3f4a193bd55938a6c1282d9b64f0e4b18f0d670fcaafdf7a1",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "11 of 1420 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      port: {port.buf.work.data.counter=0xffffffffffffffde port.buf.priority.counter=0x6 port.buf.sentinel.flags=0x1 port.buf.mem_used.counter=0xe port.flags=0x11 port.iflags=0x12 port.buf_mute",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 11,
+     "left": 11,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "drivers/input/input.c::inhibited_store",
+   "rust": "ab9918e55579f8f20b3cc12a6591341fd08d7696bdcdae6d17e0542c3273b8bd",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "9 of 1438 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: buf=\"T\\x00\\x001GFF\\x00\\x00\\x00\\x00\\x00\\x17\\x00\\x0001234\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x11\\x00\\x00\\x00\\x00\\x00\\x00567-89ab-cdef-0\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 9,
+     "left": 9,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/dma/direct.c::dma_direct_free_pages",
+   "rust": "804a3408322b74fab422935750fd59a0f8de5f1994cb89a5659524c84e7df316",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "5 of 1505 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: size=33 dma_addr=99999 dir=0\n      dev: {}\n      dev.dma_io_tlb_mem: {defpool.start=0xc0000012 defpool.end=0x4002000125a00 }\n      page: {}\n      vmemmap_base: {value=0x8a5 }\n      (integer fiel",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 5,
+     "left": 5,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/sched/fair.c::update_se",
+   "rust": "98132bcea14d6e42abbd734f8e86ef93ea13b36309c3b3bc53e7210d5dea8745",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:\n  `rq.curr` is at byte 16 in the Rust declaration, the C has it at byte 208 or 2008 or 2072 or 2096 (`struct rq`, 3136 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write throug",
+   "asked": [],
+   "unstable": null
+  },
+  {
+   "key": "drivers/tty/serial/serial_core.c::uart_set_info_user",
+   "rust": "f0ea28417e63af4ea40130efd16863b4993cb71d3695acb0120f8df0368e4bb0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "19 of 1383 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      tty: {kref.refcount.refs.counter=0xb index=0xc legacy_mutex.owner.counter=0x3cc4218dc termios.c_cflag=0xd6 termios.c_ispeed=0x7c94323 termios.c_ospeed=0x23 termios_locked.c_cflag=0x13 ter",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 19,
+     "left": 19,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "mm/util.c::__account_locked_vm",
+   "rust": "803e69309cc8cbece9f286bc69756eed2dadfad3a3eeeea9ac4c2d57dbcbd898",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:\n  `task_struct.signal` is at byte 1432 in the Rust declaration, the C has it at byte 1424 (`const struct task_struct`, 2048 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write t",
+   "asked": [],
+   "unstable": null
+  },
+  {
+   "key": "drivers/input/keyboard/atkbd.c::atkbd_set_scroll",
+   "rust": "42770c8ac13c338ec81e5af2451dfc356d1f6e564ff1a71d2a0880efe9dea032",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3 of 1418 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: buf=\"1\\x00\\x00\\x00\\x00\\x7f\\xff\\xff\\xff73709551615abc\\xfe\\xff\\xff\\xfa\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 3,
+     "left": 3,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/printk/printk.c::match_devname_and_update_preferred_console",
+   "rust": "b715f85e640297a943bcfd8d83fbd58f8a10879f5181f70799bf51896125872d",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "24 of 1524 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: devname=\"\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\" name=\"\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff\" idx=21\n      console_cmdline: {[0].name=\"\\xff\\x03\\x00\\x00\\xc0\\xff\\xff?\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 24,
+     "left": 24,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "fs/namespace.c::open_new_namespace",
+   "rust": "64c0fe3d5ba698327ba93932a073a1993049af9aa93022b4bdb74eb76f3e9618",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3 of 1500 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: flags=2\n      path: {}\n      path.mnt: {mnt_flags=0x4 }\n      path.mnt.mnt_root: {d_flags=0x1 d_hash.next=NULL d_parent=NULL d_sib.next=NULL d_alias.next=NULL }\n      path.mnt.mnt_root.d_hash.ne",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 3,
+     "left": 3,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "fs/namei.c::step_into",
+   "rust": "2988d2cabedb940aa6494dd8c8b3d9d8b9c2aaeceb022e2b8200e735226898a7",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "5 of 1449 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: flags=1\n      nd: {flags=0xfe0001bf state=0x2d6363 seq=0x2 next_seq=0x6000001 m_seq=0x2000007d total_link_count=0x3 internal[0].seq=0x4 internal[1].seq=0x1 root_seq=0x4a6c3 dir_vfsuid.val=0x3 di",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 5,
+     "left": 5,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "drivers/tty/vt/vt.c::handle_esc",
+   "rust": "141c6520cda56d658b93d09d6302e7c166756092175b352b0398f7068d54ee54",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1478 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: c=90\n      tty: {kref.refcount.refs.counter=0x101 legacy_mutex.owner.counter=0x34b59000000000f throttle_mutex.owner.counter=0x1013600000007 termios_rwsem.count.counter=0x6 }\n      tty.port: {}\n ",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 1,
+     "left": 1,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "drivers/input/keyboard/atkbd.c::atkbd_set_extra",
+   "rust": "3c3d432343b30f418915e91d9b756d5591b6186a761f4f8644f2c6c65b901a03",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "25 of 1485 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: buf=\"1\\x003abc\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x0",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 25,
+     "left": 25,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/dma/direct.c::dma_direct_alloc_pages",
+   "rust": "46b728b936d780e25c68b684ee1028ebdb0bcbe397882a6ba6f8704459821556",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 795 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: size=0 dma_handle=\"\\x00\\xfb\\x00\\x981\\x87-\\xff\" dir=0 gfp=0\n      dev: {coherent_dma_mask=0xffffffffffffffff bus_dma_limit=0x7e00000000fffffb }\n      dev.dma_range_map: {cpu_start=0x1000000000000",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 20,
+     "left": 20,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/printk/printk.c::kmsg_dump_get_buffer",
+   "rust": "2569b140d94fcd5f8c07706a7f3f040e84daf17932abde4d6799657e25dff024",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 383 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: syslog=0 buf=\"\\xa6\\x8f \\xdd\\x1f\\xfdsZn;\\x98\\xde\\xcbRe'\\xceb\\xbf#\\xe8\\xc8\\x9ak\\xd4\\x8226\\x9dBMSg\" size=33 len_out=\"\\xbe\\x81\\xd1\\xe4h\\x80w\\xda\"\n      iter: {cur_seq=0x1 next_seq=0x2 }\n      __log_b",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 1,
+     "left": 1,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "drivers/input/serio/libps2.c::ps2_adjust_timeout",
+   "rust": "99caa4eeb526f9d1e391f132e1522529c0c7fd52c720567e1d113e10c351c0bf",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "13 of 1511 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: command=754 timeout=2046820352\n      ps2dev: {flags=0xfe4e000000000000 cmdbuf=0x1018000000ffff cmdcnt=0x80 }\n      ps2dev.serio: {dev.flags=0x1000800010180000 }\n      __preempt_count: {}\n      ",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 13,
+     "left": 13,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "drivers/char/random.c::urandom_read_iter",
+   "rust": "a5b87737d09c2cba1ea8931c822a46d6a21a6b2ee57b48ba03a27cd944140075",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "9 of 1503 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      kiocb: {}\n      iter: {count=0x62b86235c879 }\n      __cpu_online_mask: {bits=0x26 }\n      __cpu_possible_mask: {bits=0x5af3107a3fff }\n      __preempt_count: {}\n      _credit_init_bits.set_",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 9,
+     "left": 9,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "drivers/tty/serial/serial_core.c::uart_do_autoconfig",
+   "rust": "fc1f596b8fa9e401f27bafedb70950014da3aefdbf2fde729fb285f980ca0ea2",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3 of 1517 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      tty: {kref.refcount.refs.counter=0xfeffffff index=0xd4a51001 throttle_mutex.owner.counter=0x7 winsize_mutex.owner.counter=0x50000 termios.c_cflag=0xffea termios.c_ispeed=0x3e8 termios.c_os",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 3,
+     "left": 3,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/events/core.c::__free_event",
+   "rust": "f5cf6d4293dd289b4ffec4a72e90c5fe2ca3c2f579c2c2ef1adb8212a908f855",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1467 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      event: {attach_state=0x1d count.a.a.counter=0x18 child_count.counter=0xa0000000005 attr.task=1 hw.prev_count.a.a.counter=0x8000000000000 hw.period_left.a.a.counter=0xffffffffffffffe0 refco",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 2,
+     "left": 2,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/irq/spurious.c::poll_spurious_irqs",
+   "rust": "95aa1e6d39feb1220613f3788f39751bf137eac2ee17390eef9d76db49305f78",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1497 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      unused: {}\n      __preempt_count: {}\n      irq_poll_active: {}\n      irq_poll_cpu: {value=0x8190000 }\n      jiffies: {value=0x1200000 }\n      poll_spurious_irq_timer: {flags=0x19000000 }\n ",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 1,
+     "left": 1,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/events/core.c::_perf_event_enable",
+   "rust": "79b8d495b198eb74002abc3e72a5698fe823d7375a160474bec6eb3ab26e341c",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "asked": [],
+   "unstable": 0
+  },
+  {
+   "key": "lib/string_helpers.c::string_escape_mem",
+   "rust": "c885d1e0b814fa81e50f4e00a897bc6ca80f6ab05e51e5a3b2feb8e89a5d5050",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "asked": [],
+   "unstable": 0
+  },
+  {
+   "key": "drivers/tty/vt/keyboard.c::k_pad",
+   "rust": "69a6dd72df0205cf6530ef86ac4a48f9dd95269ef1f94843890f476e67e7034e",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "14 of 1456 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: value=8 up_flag=0\n      vc: {}\n      vc.port.buf.tail: {}\n      vc.port.xmit_fifo.kfifo.data: {bytes=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x0",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 14,
+     "left": 14,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/irq/manage.c::request_percpu_nmi",
+   "rust": "871fa084d0b229125e5151f9364850088e5d539ac41f6a35c7ae0f6df82a5c97",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1473 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: irq=671088642 name=\"\"\n      affinity: {bits=0xb00000000000000 }\n      dev_id: {bytes=\"ello world\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\" }\n      __cpu_possible_mask: {bits=0x9bd",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 2,
+     "left": 2,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/sched/syscalls.c::__se_sys_sched_setattr",
+   "rust": "82b865506d7194a997a3aadf9960bf65a272b31cd51852f56b5d9609bcc00267",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1521 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: pid=0 flags=281474976710656\n      uattr: {sched_policy=0x6 sched_deadline=0x9595000000000088 sched_period=0x9595959595959595 }\n      __cpu_active_mask: {bits=0x95959595 }\n      __preempt_count:",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 20,
+     "left": 20,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/time/tick-broadcast.c::tick_install_broadcast_device",
+   "rust": "20fe074ca2172d11e63ccdbfc3e709d59a98aefe7f2ab307db1fe54dbeb03e7e",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 1,
+     "left": 0,
+     "moved_ok": true
+    }
+   ],
+   "unstable": 1
+  },
+  {
+   "key": "kernel/sched/debug.c::sched_server_write_common",
+   "rust": "b52018d58d0f345dc45affc798e908561faf33245a141d7cd1f8111a4b677e9f",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1377 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: ubuf=\"9\" cnt=1 ppos=\".nesed\\x16e\" param=33554433\n      filp: {}\n      filp.private_data: {}\n      filp.private_data.private: {bytes=\"\\x00>\\xda\\xed\\xb4\\xd4=\\xc2\\x04a\\x84j[FS\\x9d\\x04^\\xe7\\x15w\\xf7",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 1,
+     "left": 1,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "fs/pipe.c::fifo_open",
+   "rust": "a547837f9da9ab0d3a95c974a7e1f95d2639168d8ffa4ef1d8f9d879c9df75d6",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1441 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      inode: {i_version.counter=0xfffffffffffffffc i_sequence.counter=0x5a067 i_count.counter=0x69870000 i_dio_count.counter=0x1482d8f1 i_writecount.counter=0x100000 i_data.invalidate_lock.count",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 1,
+     "left": 1,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/sched/rt.c::pick_next_pushable_task",
+   "rust": "9e7dc5e86602e66e72f68bd2a71b7c5884d20daad96791e6ccb66a4c973f1ca6",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:\n  `rq.curr` is at byte 16 in the Rust declaration, the C has it at byte 208 or 2008 or 2072 or 2096 (`struct rq`, 3136 bytes)\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write throug",
+   "asked": [],
+   "unstable": null
+  },
+  {
+   "key": "fs/namei.c::filename_renameat2",
+   "rust": "1795799ca030acb34a34e6ca1803ba23839ada88b3e418cc0f42b8eef72d5990",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1419 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: olddfd=95314264 newdfd=278579711 flags=0\n      from: {}\n      from.name: {bytes=\"\\xf7\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\xdd\\xd3\\xe8\\x06\\x00\\x00\\x00\\x00\\x00\\x00\\x0018446\" }\n      to: {}\n      to.name: ",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 2,
+     "left": 2,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "fs/nsfs.c::nsfs_fh_to_dentry",
+   "rust": "1b2375d7930a69e6aa61511d398596f2863e2c702ae918a4316eb2e7add644af",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 826 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: fh_len=4 fh_type=241\n      sb: {s_umount.owner.counter=0x100000000 s_active.counter=0x1 s_vfs_rename_mutex.owner.counter=0xffff000000000000 s_remove_count.counter=0xffffffffffffff destroy_work.da",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 1,
+     "left": 1,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/dma/direct.c::__dma_direct_alloc_pages",
+   "rust": "c063b14604176ac6dca898d73ab4e1f608991c2f60ffdf97d8ed7d026aa98d73",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 820 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: size=8 gfp=1313754624 allow_highmem=0\n      dev: {coherent_dma_mask=0x4e4e4e4e4e4e4efa bus_dma_limit=0x4e4e4e4e4e4e4e4e dma_range_map=NULL }\n      dev.dma_range_map: {cpu_start=0x4e4e4e4e4e4e4e4",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 20,
+     "left": 20,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/kthread.c::kthread_affine_preferred",
+   "rust": "f0f21a0a057768331aae6d58254a35bd75db25c78a2acb53426780dcc869061c",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "15 of 1427 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      p: {thread_info.flags=0x5 flags=0x7d5ecb4 dl.flags=0x2 cpus_mask.bits=0x174876e801 restart_block.futex.flags=0x3b8a tlb_ubc.arch.cpumask.bits=0x1 oom_reaper_timer.flags=0x800 wake_entry.l",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 15,
+     "left": 15,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/fork.c::ksys_unshare",
+   "rust": "dd7ff56055eb0b8e5ff42930d7563557285b55082e945dbfd945a261fceeb107",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1494 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: unshare_flags=1024\n      __preempt_count: {}\n      current_task: {}\n      current_task.value: {rcu_users.refs.counter=0x33000000 }\n      current_task.value.wake_entry.llist.next: {next=NULL }\n  ",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 1,
+     "left": 1,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "fs/namespace.c::create_new_namespace",
+   "rust": "857e99fd37cf6095ef9796668d53522c5c98810fa10da5ff790e4dad49d049fa",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1497 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: flags=16\n      path: {}\n      path.mnt: {mnt_root=NULL }\n      path.mnt.mnt_root: {d_alias.next=NULL }\n      path.mnt.mnt_root.d_hash.next: {}\n      any struct hlist_bl_node *: {}\n      any stru",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 1,
+     "left": 1,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "kernel/dma/direct.c::dma_direct_alloc",
+   "rust": "0637cd0c88bea90d272e3ce540a30b188e32cdc301bd7aa00ce95ad029a8eda4",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 782 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: size=17 dma_handle=\"\\x00\\x00\\x00\\x02\\x00\\x10\\x00\\x00\" gfp=0 attrs=6594147238230401688\n      dev: {coherent_dma_mask=0x7a59587625550000 }\n      dev.dma_range_map: {size=0xffe37c0000000000 }\n     ",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 20,
+     "left": 20,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "drivers/tty/vt/keyboard.c::vt_do_kdgkb_ioctl",
+   "rust": "ae51446eeea8961e9ee9cfbd5f6a79d42c95de2f3585cad4db6d792821308b00",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1519 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: cmd=19272 perm=16711680\n      user_kdgkb: {kb_func=0x71 kb_string=\"\\xca\\x86\\x00\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x13\" }\n      __preempt_count: {}\n",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 20,
+     "left": 20,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "fs/namespace.c::build_mount_kattr",
+   "rust": "68eb5a8462c399e6469833e99b4ea523c3f15919d4ce0c214638e7326e5794ba",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "19 of 1519 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: usize=4\n      attr: {attr_set=0x100005 userns_fd=0x2400ff00 }\n      kattr: {attr_set=0x6de9a764 attr_clr=0x493d4f kflags=0x17e0000 }\n      kattr.mnt_userns: {ns.ns_type=0x21000000 }\n      kattr",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 19,
+     "left": 19,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "drivers/tty/serial/serial_core.c::uart_set_info",
+   "rust": "201b4cac7d0f8392be5a426215f755d526c476d11159aaf98130c738b0f89bb8",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1487 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      tty: {kref.refcount.refs.counter=0x4000001 index=0xd4a51001 ldisc_sem.count.counter=0x400 termios.c_cflag=0x1e termios.c_ispeed=0x1d termios.c_ospeed=0x27 termios_locked.c_cflag=0x5f5e100 ",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 2,
+     "left": 2,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "fs/ioctl.c::do_vfs_ioctl",
+   "rust": "4f392a57aadc4cb1d047450b90d68f59149df7b80adcbfb5c9e6cf4c064b5ae1",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1395 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: fd=4279107330 cmd=1074041865 arg=0\n      filp: {f_flags=0x9c9c9c9c f_pos=0x9c9c9c9c9c9c9c9c f_op=NULL f_inode=NULL }\n      filp.f_op: {unlocked_ioctl=NULL fasync=NULL lock=NULL }\n      filp.f_i",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 20,
+     "left": 20,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "arch/x86/include/asm/archrandom.h::rdseed_long",
+   "rust": "b9ef71b17ec57db5b47d11ddde4f24c3616ef1d486f39952704b28ea0c0ea163",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "asked": [],
+   "unstable": 1509
+  },
+  {
+   "key": "arch/x86/include/asm/irqflags.h::native_save_fl",
+   "rust": "71eba969e5343151ea437ac77ef0dbe35473201db00211a2bb6a011abff0dba0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1500 of 1500 test inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      call 1: native_save_fl()\n      returned 0 calls=1:72f3303fe3273be4 mem=0000000000000007\n",
+   "asked": [
+    {
+     "row": "tune.bin",
+     "differ": 1500,
+     "left": 1500,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  },
+  {
+   "key": "include/linux/bio.h::bio_iov_vecs_to_alloc",
+   "rust": "edf5e9730a51a44417f1a9ed6ecda560f16e65a4a7409b0ac7252cfeee4ed238",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 1,
+     "left": 0,
+     "moved_ok": true
+    },
+    {
+     "row": "extra.bin",
+     "differ": 9,
+     "left": 0,
+     "moved_ok": true
+    }
+   ],
+   "unstable": 10
+  },
+  {
+   "key": "include/linux/uio.h::iov_iter_npages_cap",
+   "rust": "5c2e8d19c7eea02f35bcd31246519f827c6f0c398230fe873baf2cb9357b62fc",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "asked": [
+    {
+     "row": "extra.bin",
+     "differ": 1,
+     "left": 0,
+     "moved_ok": true
+    }
+   ],
+   "unstable": 1
+  },
+  {
+   "key": "mm/vma.c::do_vmi_align_munmap",
+   "rust": "698054dcb0c3d6db92ab99973bfa77801d459daf098d4cacc3b4a0bf908f2bd1",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "7 of 1026 test inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: start=52 end=1 unlock=1\n      vmi: {mas.index=0x8 }\n      vmi.mas.tree: {ma_flags=0x3d83 }\n      vmi.mas.tree.ma_root: {bytes=\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\",
+   "asked": [
+    {
+     "row": "tune.bin",
+     "differ": 7,
+     "left": 7,
+     "moved_ok": true
+    }
+   ],
+   "unstable": null
+  }
+ ]
+}

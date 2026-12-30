@@ -1,0 +1,26 @@
+## kernel/sched/fair.c::sched_use_asym_prio | a wrong first answer of Haiku, 28 Dec 2026 trial
+    extra.bin differ 1 {'answer': 1} | after asking again 1 C took back 0 | with the moved C 0 C took back 1
+      exp   1 calls=0:14650fb0739d0383 mem=0000000000000007
+      moved 0 calls=1:38ebd61022b2fc2e mem=0000000000000007
+      rust  0 calls=1:38ebd61022b2fc2e mem=0000000000000007
+   => pass done {'tune': 1464, 'held': 680, 'extra': 1459, 'fuzzed': 66, 'across': 61, 'strong': True, 'unstable': 1}
+## kernel/sched/fair.c::sched_use_asym_prio | a wrong first answer of Haiku, 28 Dec 2026 trial
+    extra.bin differ 1 {'answer': 1} | after asking again 1 C took back 0 | with the moved C 0 C took back 1
+      exp   1 calls=0:14650fb0739d0383 mem=0000000000000007
+      moved 0 calls=1:38ebd61022b2fc2e mem=0000000000000007
+      rust  0 calls=1:38ebd61022b2fc2e mem=0000000000000007
+   => pass done {'tune': 1464, 'held': 680, 'extra': 1459, 'fuzzed': 66, 'across': 61, 'strong': True, 'unstable': 1}
+## kernel/sched/fair.c::sched_use_asym_prio | a wrong first answer of Haiku, 28 Dec 2026 trial
+    tune.bin differ 1 {'answer': 1} | after asking again 1 C took back 0 | with the moved C 0 C took back 1
+      exp   1 calls=0:14650fb0739d0383 mem=0000000000000007
+      moved 1 calls=1:38ebd61022b2fc2e mem=0000000000000007
+      rust  1 calls=1:38ebd61022b2fc2e mem=0000000000000007
+    held.bin differ 1 {'answer': 1} | after asking again 1 C took back 0 | with the moved C 1 C took back 0
+   => fail held-out {}
+## kernel/sched/fair.c::sched_use_asym_prio | a wrong first answer of Haiku, 28 Dec 2026 trial
+    tune.bin differ 1 {'answer': 1} | after asking again 1 C took back 0 | with the moved C 0 C took back 1
+      exp   1 calls=0:14650fb0739d0383 mem=0000000000000007
+      moved 1 calls=1:38ebd61022b2fc2e mem=0000000000000007
+      rust  1 calls=1:38ebd61022b2fc2e mem=0000000000000007
+    held.bin differ 1 {'answer': 1} | after asking again 1 C took back 0 | with the moved C 1 C took back 0
+   => fail held-out {}

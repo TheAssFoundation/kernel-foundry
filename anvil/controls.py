@@ -107,6 +107,8 @@ def jobs(store, planted=0, seed=1229, real=REAL, frozen=PLANTED):
         for i, line in enumerate(Path(real).read_text().splitlines()):
             if line.strip():
                 c = json.loads(line)
+                if c.get('outcome', 'wrong') != 'wrong':      # looked at again and not wrong after all (0.6.4): kept in the file, no control
+                    continue
                 out.append((f'real {i + 1}', c['key'], c['origin'], c['rust'], None))
     shown = store.root / 'shown-wrong.jsonl'       # stored results a later checker refused (pipeline._failed), by content address
     have = {(j[1], j[3]) for j in out}

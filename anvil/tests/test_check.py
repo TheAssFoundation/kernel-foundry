@@ -218,6 +218,48 @@ class AskedAgain(unittest.TestCase):
                 exp, bad, back = check.confirm(w / 'rs', w / 'v.bin', ['1', '2'], ['1', '!sig 14'], [1], w)
         self.assertEqual((bad, back), ([], 0))
 
+    def test_an_answer_that_depends_on_the_address_of_the_program_is_no_evidence(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as t:
+            w = Path(t)
+            def ran(exe, *a, **k):
+                return ['1', '5', '!sig 14'] if exe == 'other' else ['1', '2', '3']
+            with mock.patch.object(check, 'run_driver', ran), mock.patch.object(check, 'run', lambda *a, **k: mock.Mock(ok=False, out='')):
+                exp, bad, back = check.confirm(w / 'rs', w / 'v.bin', ['1', '2', '3'], ['7', '7', '7'], [0, 1, 2], w, moved=lambda: 'other')
+                self.assertEqual((exp, bad, back), (['1', '~', '3'], [0, 2], 1), 'only the input on which the moved C changed its answer goes')
+                self.assertEqual(check.confirm(w / 'rs', w / 'v.bin', ['1', '2', '3'], ['7', '7', '7'], [0, 1, 2], w, moved=lambda: None)[1], [0, 1, 2])
+
+    def test_a_row_cut_off_by_the_clock_is_asked_again_whole(self):
+        from unittest import mock
+        n = 100
+        want = [str(i) for i in range(n)]
+        got = want[:10] + ['!lost'] * 90                      # cut off after ten
+        with tempfile.TemporaryDirectory() as t:
+            w = Path(t)
+            def ran(exe, *a, **k):
+                return [*want[:99], 'wrong'] if exe == 'rs' else want
+            with mock.patch.object(check, 'run_driver', ran), mock.patch.object(check, 'run', lambda *a, **k: mock.Mock(ok=False, out='')):
+                exp, bad, back = check.confirm('rs', w / 'v.bin', want, got, list(range(10, n)), w)
+        self.assertEqual((bad, back), ([99], 0), 'answers that were only late are forgiven, a wrong one is not')
+
+    def test_every_late_input_is_asked_alone_and_a_real_failure_ends_it(self):
+        from unittest import mock
+        n = 100
+        want, late = [str(i) for i in range(n)], ['!sig 14'] * n
+        for stuck in (None, 70):
+            asked = []
+            def alone(cmd, **k):
+                asked.append(int(cmd[3])); rust = cmd[0] == 'rs'
+                return mock.Mock(ok=not (rust and asked[-1] == stuck), out='same words')
+            with tempfile.TemporaryDirectory() as t:
+                w = Path(t)
+                with mock.patch.object(check, 'run_driver', lambda exe, *a, **k: late if exe == 'rs' else want), mock.patch.object(check, 'run', alone):
+                    exp, bad, back = check.confirm('rs', w / 'v.bin', want, late, list(range(n)), w)
+            if stuck is None:
+                self.assertEqual((bad, max(asked)), ([], n - 1), 'slow is not wrong')
+            else:
+                self.assertIn(stuck, bad); self.assertEqual(max(asked), stuck, 'the first that fails alone settles it')
+
     def test_telling_inputs_are_kept_per_function_and_shape(self):
         with tempfile.TemporaryDirectory() as t:
             units = type('U', (), dict(cache=str(Path(t) / 'objcache')))()

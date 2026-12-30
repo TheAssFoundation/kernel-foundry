@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>Anvil 0.6.4: queue empty, next phase</title>
+<style>body{background:#14161a;color:#d8dbe0;font:16px/1.5 system-ui,sans-serif;max-width:980px;margin:2em auto;padding:0 1em}
+h1,h2{color:#fff}.now{border:1px solid #4a7;background:#16221b;padding:1em 1.2em;border-radius:8px}
+table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #333;padding:.3em .7em;text-align:left}th{background:#1d2026}
+code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}small{color:#9aa}</style>
+<h1>Anvil 0.6.4: the queue is empty, and what comes next</h1>
+<div class="now"><b>Now (30 December 2026, 00:35)</b><ul>
+<li><b>Installed:</b> nothing to install; Anvil 0.6.4 is in the repository (branch <code>research</code>).</li>
+<li><b>Actually running:</b> nothing. The engine is idle with 0 waiting.</li>
+<li><b>You must do:</b> nothing.</li>
+<li><b>Fixed but not yet seen working:</b> none. <b>Suspected, not shown:</b> 5 verified and 38 weak results may lack one step (below).</li>
+<li><b>Check:</b> <code>anvil/bin/anvil status</code></li></ul></div>
+<h2>Where the functions stand</h2>
+<table><tr><th>Pile</th><th>Functions</th><th>Meaning</th></tr>
+<tr><td>verified</td><td class="n">27,628</td><td>matches the C, and the tests catch damaged copies</td></tr>
+<tr><td>weak</td><td class="n">4,176</td><td>matches the C, but 3,591 have tests too soft to prove it and for 585 the C itself gives changing answers</td></tr>
+<tr><td>set aside</td><td class="n">2,666</td><td>the C cannot be run on its own yet (2,001: no input it runs cleanly on)</td></tr>
+<tr><td>exhausted / parked</td><td class="n">2 / 2</td><td><code>native_save_fl</code>, <code>rdseed_long</code> have no steady C to compare with / the C program loses inputs</td></tr></table>
+<h2>What the check found and fixed</h2>
+<ul><li><b>Two one-line functions no model could solve were right all along.</b> The test had invented a pointer that lands inside the test program, so the C's answer depended on where the linker put things. The checker now asks the same C at a second address; if the C changes its answer, that input does not count.</li>
+<li><b>Slow was counted as wrong.</b> Of many inputs that ran out of time only 40 were asked again. Now all are.</li></ul>
+<table><tr><th>Known-wrong set</th><th>0.6.3 (two runs)</th><th>0.6.4 (two runs)</th></tr>
+<tr><td>planted defects refused, of 182</td><td class="n">145, 147</td><td class="n">147, 148</td></tr>
+<tr><td>planted defects accepted</td><td class="n">30, 29</td><td class="n">28, 27</td></tr>
+<tr><td>refusals of the last run that were false</td><td class="n">7 of 68</td><td class="n">0 of those 7</td></tr></table>
+<small>0.6.4 accepts 10 translations that were on the known-wrong list. Each was looked at: 5 differ only on address-dependent inputs, 5 differ in no answer, only in time. They are marked "not wrong" and kept in the file.</small>
+<h2>One mistake explains a third of the real errors</h2>
+<p>In 21 of the 61 real errors the written account (Sonnet's opinion) names the same omission: the Rust lowers the kernel's preempt counter but leaves out "reschedule if it is now zero". A scan finds 43 more stored results with that shape: 5 verified, 38 weak. They are suspects until an input shows it.</p>
+<h2>Next phase: better inputs (A-GEN1)</h2>
+<p>For the 3,591 weak results the tests are too soft. Records are filled with zeros or one repeated byte, and the argument itself is never NULL, so reading the wrong field often looks right. New inputs get varied bytes, NULL, and the preempt counter at 1. It is measured on the planted set, 200 weak results and the 43 suspects before it is adopted. No model calls.</p>
+<p>After it: a model writes whole inputs for what is left (A-WKIN2), real inputs recorded in a booted kernel for the set-aside pile (A-REAL1), then the release (A-REL6).</p>
+<h2>Not done</h2><ul><li>The better inputs are not started.</li><li>The memory-error hits are not looked at one by one.</li><li>The other stored results were not judged again with 0.6.4: the change acts only where an answer differs, and theirs did not.</li></ul>

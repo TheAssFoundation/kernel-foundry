@@ -1,0 +1,463 @@
+## lib/zstd/decompress/zstd_decompress.c::ZSTD_findFrameCompressedSize_advanced (shown wrong)
+FAULT: Two constructs are wrong: `let min_input: u64 = if format == 1 { 1 } else { 5 };` and the skippable-frame return `return (0, 0, 0, fcs, 0);`, whose header size is 0.
+C DOES: The prefix length is 5 only for `format == 0` (zstd1) and 1 for every other value; for a skippable header it sets `headerSize` to 8 and returns 0.
+RUST DOES (prefix): Out-of-range formats get 5. On input 2 it reads the descriptor from `src[4]` (0x5A), needs 10 bytes and returns -72; C reads `src[0]` (0x28), sees the reserved bit and returns -14.
+RUST DOES (skippable): With a nonzero format and a skippable magic (inputs 1 and 3), it starts block parsing at offset 0 instead of 8. It reads an oversized block from the magic bytes and returns -72; C reads the block at offset 8 and returns 15 (`f`).
+FIX: Use `let min_input: u64 = if format == 0 { 5 } else { 1 };` and `return (0, 8, 0, fcs, 0);`.
+SURE: Yes; the C helpers aren't shown, so their behaviour comes from upstream zstd knowledge, and it matches all three C results.
+
+## kernel/sched/core.c::migrate_enable (shown wrong)
+FAULT: `class_preempt_destructor` ends at `__preempt_count_add(-1);`, a bare decrement that never tests for zero or reschedules.
+C DOES: The guard's exit is `preempt_enable()`, which decrements the count and, if the result is zero, calls `__preempt_schedule()` (`preempt_schedule_thunk`). On x86 zero means preemption is enabled again and a reschedule is pending.
+RUST DOES: It only decrements, so call 3 is missing. This shows when the slow path runs (`md <= 1`) and the final decrement leaves the 32-bit count at 0, as in input 1.
+FIX: In the destructor, do a 32-bit decrement and test, and call the thunk on zero: `if dec_and_test() { preempt_schedule_thunk(); }`, with the thunk declared in the `extern "C"` block.
+ALSO: `__preempt_count` is a 32-bit int, but the Rust declares it `u64`, so each access is 8 bytes wide and can carry into or overwrite neighbouring data. Declare it `i32`.
+ALSO: The kernel reaches `__preempt_count`, `current_task` and `runqueues` as per-CPU data (`%gs`-relative), but the Rust uses plain addresses. Use `gs:` inline asm, for example `decl gs:[rip + __preempt_count]` followed by `sete` for the decrement and test.
+SURE: Yes for the missing call. The other two points come from kernel x86 definitions, and this checker output does not show a difference caused by them.
+
+## kernel/sched/stop_task.c::enqueue_task_stop (shown wrong)
+FAULT: `_pad: [u8; 2500],` in `struct rq` is too short, so `pub rd: *mut u8` is declared at the wrong offset.
+C DOES: when `nr_running` goes from 1 to 2, `add_nr_running` loads `rq->rd` from byte 2568 and marks that root domain overloaded.
+RUST DOES: it loads `rd` from byte 2504, so when `nr_running == 1` on entry it treats unrelated bytes as a pointer, then reads and possibly writes at that address plus 40 (wrong memory or a crash, while the real flag is not set by this call).
+FIX: use `_pad: [u8; 2564]` (4 + 2564 = 2568), and add `_tail: [u8; 560]` after `rd` to match the C size of 3136 bytes.
+SURE: yes about the `rd` offset; the checker's report does not confirm the offset 40 or the one-byte width used for `rd->overloaded`, so check those against the listed layout.
+
+## kernel/sched/syscalls.c::__x64_sys_sched_setattr (shown wrong)
+FAULT: `rcu_read_unlock` only does `write_volatile(c, read_volatile(c).wrapping_sub(1));`, so it never reschedules when the preempt count reaches zero.
+C DOES: its `rcu_read_unlock()` ends in `preempt_enable()`, which decrements `__preempt_count` and calls `preempt_schedule_thunk` if the result is zero.
+RUST DOES: it only decrements, so that call is missing. This shows when a task is looked up and the count returns to zero, as in input 1 (`pid` 0, `__preempt_count` starting at 0, C records `call 1: preempt_schedule_thunk()`).
+FIX: declare `__preempt_count` as `u32`, not `u64`, and after the 32-bit decrement, if the result is 0, `core::arch::asm!("call preempt_schedule_thunk", clobber_abi("C"));`.
+SURE: no. The missing call follows from the source and the C trace, but your Rust's output is cut off, so I couldn't confirm it is the only difference behind all 277 mismatches.
+
+## fs/namespace.c::__x64_sys_statmount (shown wrong)
+FAULT: `let ns = ns_tree_lookup_rcu(id, 0x00020000);` in `lookup_mnt_ns` runs without the RCU read-side lock.
+C DOES: it enters an RCU read section (`guard(rcu)()`, here a preempt-count increment) before the lookup and leaves it on return, so `__preempt_count` is `0x3800000081005dde` during call 1, not `...5ddd`.
+RUST DOES: it never touches `__preempt_count`, so the lookup sees `...5ddd`, and the lookup and `refcount_inc` are unprotected. It shows whenever `mnt_ns_id != 0` reaches the lookup (with flags bit 0 clear), even though the return value (-2) matches.
+FIX: before the call, do `asm!("incl %gs:__preempt_count(%rip)", options(att_syntax))`. Release it on both the null return and the success return (after `refcount_inc`) with the matching `decl`. If the C build is preemptible, also call the preempt-schedule thunk when the `decl` reaches zero, as `preempt_enable()` does.
+SURE: yes about the missing increment. The body of `lookup_mnt_ns` and the preemption config weren't shown, so `guard(rcu)` is inferred from the trace and the reschedule step needs checking against the C build.
+
+## drivers/tty/vt/keyboard.c::k_deadunicode (shown wrong)
+FAULT: In `put_queue`, the final `__preempt_count_add(-1);` only decrements the count and omits the reschedule check that `preempt_enable()` performs.
+C DOES: After restoring interrupts, it decrements `__preempt_count` and, if the result is zero, calls `preempt_schedule_thunk()` (calls 5, 10, 15 and 20 in the trace).
+RUST DOES: It never calls `preempt_schedule_thunk()`, so every queued byte whose unlock brings the count to zero is missing that call. In input 1, `diacr=0xdffff` is emitted as four UTF-8 bytes, and the C makes four such calls.
+FIX: Declare `fn preempt_schedule_thunk();`, make `__preempt_count` a `u32` (it is a 32-bit `int` in C), and replace the decrement with `let p = core::ptr::addr_of_mut!(__preempt_count); let n = p.read_volatile().wrapping_sub(1); p.write_volatile(n); if n == 0 { preempt_schedule_thunk(); }`.
+SURE: Yes for the missing call shown in the trace. The other failing inputs aren't shown, and in a real kernel this per-CPU counter would also need `%gs`-relative access.
+
+## fs/dcache.c::finish_dput (shown wrong)
+FAULT: `d_lru_add` never calls `list_lru_add_obj`; the call is replaced by the comment `// list_lru_add_obj() is not provided in this environment.`
+C DOES: after setting `D_LRU_LIST` and updating the counters, `d_lru_add` calls `list_lru_add_obj(&dentry->d_sb->s_dentry_lru, &dentry->d_lru)`, seen as call 3 with `(d_sb+1032, dentry+136)`.
+RUST DOES: it sets the flag and counters but never puts the dentry on the LRU list. This shows when `dentry_kill` returns a parent that `retain_dentry` keeps and that lacks `D_LRU_LIST`, as in input 1 (parent flags `0x49ff00 -> 0x4dff00`).
+FIX: declare `fn list_lru_add_obj(a0: *mut u8, a1: *mut u8) -> bool;` in the `extern "C"` block, and end `d_lru_add` with `list_lru_add_obj(rd_ptr(d, 104).wrapping_add(1032), d.add(136));`. The checker's call 3 shows that the function is available.
+SURE: yes about the missing call. The C body of `d_lru_add` wasn't shown; from memory it wraps the call in `WARN_ON_ONCE(!...)`, so check whether a false return needs that warning reproduced.
+
+## lib/xarray.c::xas_get_mark (shown wrong)
+FAULT: `xa_marked` is wrong in both `(xa as *const u32).read()` (wrong field) and `1u32 << 25` (wrong bit for this build).
+C DOES: `xa_marked` tests `xa->xa_flags & XA_FLAGS_MARK(mark)`, where the mask is `(1U << __GFP_BITS_SHIFT) << mark`; here it returns true for mark 0.
+RUST DOES: It reads offset 0, which in the usual `struct xarray` layout is `xa_lock`, with `xa_flags` following at offset 4; the lock is 0 here, so the result is false.
+RUST DOES: Even reading `0x81060000` correctly, bit 25 is clear, so it would still return false. This path runs when the state is valid and `xa_node` is NULL.
+FIX: Read `(xa.add(4) as *const u32).read()` and test `(1u32 << 24).wrapping_shl(mark)`, taking both numbers from the build's `offsetof(struct xarray, xa_flags)` and `__GFP_BITS_SHIFT`.
+SURE: No. I couldn't see the headers or config: offset 4 assumes a 4-byte `spinlock_t`, and shift 24 is inferred as the plausible set bit in `0x81060000` from this single input.
+
+## lib/kasprintf.c::kvasprintf_const (shown wrong)
+FAULT: The difference comes from the test's impossible `va_list` (`gp_offset` 45 and 47), which exposes `if gp_offset >= 48`; on every valid `va_list`, that line picks the same path as C.
+C DOES: `va_arg` for an 8-byte integer-class value uses a register slot only if `gp_offset <= 40`; otherwise it reads `overflow_arg_area` and advances it by 8, leaving `gp_offset` unchanged.
+RUST DOES: For `gp_offset` 41 through 47, it reads `reg_save_area + gp_offset` and adds 8 to `gp_offset` (45→53, 47→55 here), while C advances `overflow_arg_area`. The ABI only produces 0, 8, ..., 48 for `gp_offset`, where `>= 48` and `> 40` agree.
+FIX: Write `if gp_offset > 40` to match the compiled C on these inputs too, or have the checker generate only multiples of 8 from 0 to 48.
+SURE: Yes.
+
+## drivers/tty/vt/keyboard.c::k_unicode (shown wrong)
+FAULT: `__preempt_count_add(-1);` at the end of `put_queue` only decrements the count, so it leaves out the reschedule check in C's `preempt_enable()`.
+C DOES: after restoring interrupts, it decrements `__preempt_count` and, if the result is zero, calls `preempt_schedule_thunk()` (C call 6 and call 12).
+RUST DOES: it decrements and carries on, so that call never happens (10 calls instead of 12 on input 1). This shows whenever a byte is queued and the count drops back to zero, as when it starts at 0.
+FIX: declare `fn preempt_schedule_thunk();` in the `extern "C"` block and replace that line with the next one.
+`let p = addr_of_mut!(__preempt_count) as *mut u32; let n = p.read_volatile().wrapping_sub(1); p.write_volatile(n); if n == 0 { preempt_schedule_thunk(); }`
+Also declare `__preempt_count` as `u32`, not `u64`: the kernel's x86 counter is 32 bits, so the 64-bit accesses in `__preempt_count_add` reach past it.
+SURE: yes for input 1. The report cuts off during input 2, so I could not check that the other differing inputs have no second cause.
+
+## fs/dcache.c::d_make_discardable (shown wrong)
+FAULT: In `retain_dentry`, `panic!();` stands where `d_lru_add` must call `list_lru_add_obj`.
+C DOES: After setting `DCACHE_LRU_LIST` and updating the counters, it calls `list_lru_add_obj(&dentry->d_sb->s_dentry_lru, &dentry->d_lru)`, then releases the dentry's lock in `finish_dput` and returns.
+RUST DOES: It panics instead of making that call and never reaches the unlock. This happens when the killed dentry's parent drops to count 0, is retainable and is not yet on the LRU, as with input 1's parent (call 4, at `d_sb+1032` and `parent+136`).
+FIX: Declare `fn list_lru_add_obj(a0: *mut u8, a1: *mut u8) -> bool;` and replace `panic!()` with `list_lru_add_obj(rp(dentry.add(104)).wrapping_add(1032), dentry.add(136));`, letting control fall through to `true`.
+ALSO: The Rust omits the C's `WARN_ON`s (on missing `DCACHE_PERSISTENT`, which input 1 triggers, and on a failed LRU add or delete). Restore them, although the excerpt shows no difference caused by this.
+SURE: Yes for input 1's missing call. The report is cut off, so I couldn't check the other differing input or see the Rust's side of the output.
+
+## lib/radix-tree.c::calculate_count (shown wrong)
+FAULT: `struct xarray` is declared with a leading `xa_lock: u32,`, which puts `xa_flags` at byte 4, but the C has it at byte 0.
+C DOES: `is_idr(root)` and, when `node` is NULL, `root_tag_get` read `root->xa_flags` from bytes 0..4 (the lock takes no space in this build).
+RUST DOES: Both read bytes 4..8, which is padding in the C layout. It shows when those bytes differ from the flags in the IDR bit (4), e.g. an IDR with zero padding skips the IDR branch and returns `!!item - !!old`. With `node` NULL, a difference in the root tag bit can also change the result.
+FIX: Declare `#[repr(C)] pub struct xarray { xa_flags: u32, _pad: u32, xa_head: *mut u8 }`, keeping the size at 16 and `xa_head` at byte 8.
+SURE: Yes for the layout fault. I could not verify `GFP_LAST_BIT = 24` against this build's `__GFP_BITS_SHIFT`; check it, since it affects the NULL-`node` IDR case.
+
+## arch/x86/include/asm/bitops.h::arch_test_bit (shown wrong)
+FAULT: `if idx != 0 { return false; }` in `constant_test_bit`, which `variable_test_bit` forwards to, rejects every bit outside the first word.
+C DOES: For a non-constant `nr`, `variable_test_bit` uses x86 `bt` with a memory operand, which treats the bit offset as signed and reads the word at `addr + (nr >> 6)`.
+RUST DOES: It returns false without reading memory whenever `nr >> 6 != 0`. Here `nr` is -5632 as i64, so C tests bit 0 of `addr[-88]` (704 bytes before `addr`) and got 1, while Rust gives 0.
+FIX: Delete the `if` and use `let word = core::ptr::read_volatile(addr.wrapping_offset(idx as isize));`. The existing `(nr & 63)` mask is already right. To mirror the C's access outside the Rust object model, use inline `asm!` with `bt` in `variable_test_bit`.
+SURE: Yes about the fault. The 1 comes from memory outside the 9 bytes shown, so I can't tell whether that word is controlled by the test or the same in both runs. The corrected code could still differ on this input if it isn't.
+
+## arch/x86/include/asm/bitops.h::arch_test_bit_acquire (shown wrong)
+FAULT: In `variable_test_bit`, the guard `if (nr >> 6) != 0 { return false; }` (based on the comment that only one word is valid) rejects every bit outside the first 64-bit word.
+C DOES: `variable_test_bit` runs x86 `bt` with a memory operand and register bit number, which treats `nr` as signed and reads beyond `*addr` in either direction.
+RUST DOES: For `nr=18446744073709551360` (-256 as `i64`), `nr >> 6` is -4, so it returns `false` without reading memory, while C tests bit 0 of the word at `addr - 4` (32 bytes before `addr`) and got 1. Any `nr` outside 0..=63 takes this early return.
+FIX: Delete the guard and its comment, and use `let v = core::ptr::read_volatile(addr.offset((nr >> 6) as isize));`, keeping the `(v >> (nr & 63)) & 1` test.
+SURE: Yes about the fault. The input shows only the 8 bytes at `addr`, so I can't tell what the harness put at `addr - 32` or whether that 1 is stable.
+
+## kernel/time/clocksource.c::watchdog_check_cpu_skew (shown wrong)
+FAULT: `preempt_count_add(1u64.wrapping_neg());` (both uses) only decrements, and `find_next_bit_wrap(src, 1, …)` also wrongly treats the CPU mask as 1 bit wide.
+C DOES: `preempt_enable()` decrements the 32-bit `__preempt_count` and calls `preempt_schedule_thunk()` if it reaches zero; `cpumask_next_wrap()` searches the whole mask (apparently 64 bits, as C picks CPU 34).
+RUST DOES: It never calls the thunk, so input 1 lacks C's calls 7 and 11 (the count starts at 0 and returns to 0).
+RUST DOES: It also accesses the counter as `u64`, and its 1-bit search can pick the wrong CPU, e.g. it returns 1 with only bit 34 set and `curr_cpu` = 0.
+FIX: Make the counter 32-bit, and after each decrement, if it is zero, call `preempt_schedule_thunk` (via `asm!`), in both `watchdog_set_result` and the unlock path.
+FIX: Search 64 bits: mask the word with `!0u64 << offset`, take `trailing_zeros()` (64 if empty), and pass size 64 rather than 1.
+SURE: No: I couldn't verify that `if cpu == 0` matches `smp_processor_id()`, which C reads per CPU, and the checker output is cut off, so there may be further differences.
+
+## drivers/tty/n_tty.c::n_tty_receive_buf_raw (shown wrong)
+FAULT: The `spin_unlock_irqrestore` translation in `n_tty_packet_mode_flush` ends at `pc.write_volatile(pc.read_volatile().wrapping_sub(1));`, so it drops the reschedule half of `preempt_enable()`.
+C DOES: After `sti`, it decrements the preempt count and, if the result is zero, calls `preempt_schedule_thunk()` (call 19), before `__wake_up` (call 20).
+RUST DOES: It only decrements and goes straight to `__wake_up`. This shows on a break (flag 1) with IGNBRK clear, BRKINT set, NOFLSH clear, a linked tty in packet mode, and a count that returns to zero.
+FIX: Declare `fn preempt_schedule_thunk();` in the `extern "C"` block, then use `let n = pc.read_volatile().wrapping_sub(1); pc.write_volatile(n); if n == 0 { preempt_schedule_thunk(); }`.
+FIX (width): Also declare `__preempt_count` as `u32`, not `u64`, so the update and zero test are 32-bit like the C's.
+SURE: No. The missing call is certain, but the Rust trace isn't shown and the report is cut off, so I can't confirm it explains all 46 differing inputs.
+
+## drivers/tty/vt/keyboard.c::k_brlcommit (shown wrong)
+FAULT: `spin_unlock_irqrestore` ends with `preempt_count_add(-1);`, a bare decrement that never tests for zero or reschedules.
+C DOES: `spin_unlock_irqrestore` restores interrupts, then runs `preempt_enable()`, which decrements `__preempt_count` and calls `preempt_schedule_thunk` if the result is zero.
+RUST DOES: it restores and decrements but omits that call. In inputs 1 and 2, the count goes 0 → 1 → 0, so C makes 6 calls (the last is `preempt_schedule_thunk`) and Rust makes 5. It shows whenever a character is queued and the unlock brings the count to zero.
+FIX: declare `fn preempt_schedule_thunk();` in the `extern "C"` block, and after the decrement add `if addr_of_mut!(__preempt_count).read_volatile() == 0 { asm!("call {}", sym preempt_schedule_thunk); }`.
+SURE: yes for the inputs shown; the output is cut off, so I could not check whether the other mismatches among the 18 have the same cause.
+
+## kernel/events/core.c::perf_read (shown wrong)
+FAULT: In `perf_event_read`, the `state == 0` branch replaces the `ctx_time_update_event()` call with only the comment `// ctx_time_update_event(): the clock it would read is not part of this world`.
+C DOES: Before `perf_event_update_time(event)`, with `ctx->lock` held, it calls `ctx_time_update_event(ctx, event)`, which reads `local_clock()` and advances `ctx->time`. In input 1 the clock returns 0, so `time` (offset 120) goes `0x8001fffffffb -> 0xff808000ffffffe3`, `stamp` (128) becomes 0 and `offset` (136) becomes the new time.
+RUST DOES: It never calls `local_clock()` or writes those context fields, so `perf_event_update_time` uses the stale `ctx->time`. This gives wrong `total_time_enabled`, `total_time_running` (when state permits) and `tstamp`. It shows on inactive events (`state == 0`, as in input 1) whenever the C updates the context clock, including child and sibling reads.
+FIX: Declare `local_clock` and port `ctx_time_update_event(rdp(event, 608), event)` from the kernel source, with all its guards and its guest-time and cgroup handling. Call it after the state recheck and before `perf_event_update_time(event)`.
+SURE: No. The missing update is certain, but the helper's source isn't shown, so I couldn't verify its exact guards (such as `ctx->is_active`) or its guest-time and cgroup steps. The Rust trace is also cut off, so its behaviour here comes from reading the code.
+
+## drivers/tty/n_tty.c::n_tty_receive_char_flagged (shown wrong)
+FAULT: In `n_tty_packet_mode_flush`, `pc.write_volatile(pc.read_volatile().wrapping_sub(1));` drops the preempt count without testing for zero or calling the scheduler.
+C DOES: `spin_unlock_irqrestore` restores interrupts, then `preempt_enable()` decrements `__preempt_count` and calls `preempt_schedule_thunk()` if the result is zero.
+RUST DOES: It only decrements, so that call is missing before `__wake_up`. This shows when the flush runs (here a break with `BRKINT`, `L_NOFLSH` clear and `link->ctrl.packet` set) and the count returns to 0, as in your input (0 → 1 → 0).
+FIX: Declare `fn preempt_schedule_thunk();` and write `let v = pc.read_volatile().wrapping_sub(1); pc.write_volatile(v); if v == 0 { preempt_schedule_thunk(); }`.
+ALSO: `__preempt_count` is a 32-bit per-CPU `int`, not `u64`. In a real x86 kernel, declare it `u32` and access it `gs:`-relative for both increment and decrement; this trace does not show that defect.
+SURE: yes
+
+## mm/memblock.c::memblock_remove (shown wrong)
+FAULT: In `next_range_rev`, `let skip = (flags & 2 != 0 && mf & 2 == 0) || ...` applies the flag filters unconditionally, without the C's `memblock_memory` pointer check.
+C DOES: `should_skip_region()` returns false when `type != memblock_memory` (a pointer variable, normally `&memblock.memory`). Here it points to a different object, so no region of `memblock.memory` is skipped.
+RUST DOES: With mirror flags (2), it skips the zeroed, non-mirror regions 7..1 and reaches region 0. C instead visits region 7 first, which uses up the only reserved gap (`idx_b` goes to -1), so it finds nothing.
+RUST DOES: So in the second `double_array` (size 0, `use_slab` 0), Rust's search returns 0x1000 where C's returns 0. Rust then installs regions=0x1021, calls `kfree` and segfaults, while C returns -12.
+FIX: Declare `static mut memblock_memory: *mut u8;` and use `let skip = type_a == core::ptr::read(addr_of_mut!(memblock_memory)) && (/* existing flag tests */);`.
+SURE: yes. This matches the call trace, though I relied on my knowledge of `should_skip_region()`, whose source was not shown.
+
+## kernel/sched/fair.c::__update_idle_core (shown wrong)
+FAULT: I find no faulty Rust construct; the difference appears to come from the test, which passes impossible CPU numbers (`rq->cpu` = 0x40102 and 0x2800) although the loop's size of 1 implies only CPU 0 is valid.
+C DOES: `cpu_smt_mask(core)` computes `cpu_bit_bitmap[1 + core % 64] - core / 64`, which for these values lands about 32 KB (input 1) or 1.3 KB (input 2) before the table. That is an out-of-bounds read; here C evidently saw bit 0 clear, skipped the loop and set `has_idle_cores = 1`.
+RUST DOES: it computes the same address, but evidently saw bit 0 set there, checked CPU 0, found `runqueues` not idle (input 1: `nr_running` = 0x85cd; input 2: `curr != idle`) and skipped the write.
+WHY THEY CAN DIFFER: the checker supplies the contents of `cpu_bit_bitmap`, not of the memory before it, which may differ between the C and Rust builds.
+FIX: change the test so that `rq->cpu` is valid (0 here), or make the memory read through the mask identical in both runs. Don't change the Rust to match these outputs.
+SURE: no. I couldn't see the memory at those addresses or the harness layout; the bit values are inferred from which path each version took.
+
+## kernel/events/core.c::_free_event (shown wrong)
+FAULT: `unsafe fn __detach_global_ctx_data() {}` is an empty stub standing in for a real C function.
+C DOES: `detach_global_ctx_data()` drops the last `global_ctx_data_ref` (1 → 0) and calls `__detach_global_ctx_data()`, which walks all threads under an RCU read lock and detaches their global context data; leaving that lock reaches `preempt_schedule_thunk()` (call 5, between `percpu_down_write` and `percpu_up_write`).
+RUST DOES: nothing there, so it goes straight to `percpu_up_write`, missing that call and any per-task cleanup; this shows when `hw.target` is NULL, `attach_state` has `TASK_DATA` and `GLOBAL_DATA` (0x8, 0x10, as in 0x11e39), and the global refcount is 1.
+FIX: translate the real body from `kernel/events/core.c`, including its thread walk, `cd->global` handling, per-task detach and RCU lock/unlock with the preempt-count effects, in place of the stub.
+SURE: yes for this divergence; the body wasn't supplied (my description is from memory of the kernel source), and the trace is cut off, so I can't rule out further differences.
+ALSO: the Rust drops `mediated_pmu_unaccount_event(event)` (matters if that config is enabled and the event counts guests), and passes CPU `1` to `queue_delayed_work_on` where `schedule_delayed_work` uses `WORK_CPU_UNBOUND` (`NR_CPUS`); the latter isn't reached by this input.
+
+## mm/page_alloc.c::___free_pages (shown wrong)
+FAULT: `free_frozen_pages` is a stub that only runs `let _ = free_pages_prepare(page, order, fpi_flags);`, and its comment "no visible effect here" is false.
+C DOES: `__free_frozen_pages` goes on to free the page. On input 1 it defers it to the zone: `page->private = order`, then `llist_add(&page->pcp_llist, &zone->trylock_free_pages)`.
+RUST DOES: With `fpi_flags=255`, bit 3 makes `free_pages_prepare` return `true` at once, and the result is discarded. So `private` stays 0 (C: `0x80000001`) and `trylock_free_pages.first` stays NULL (C: `page+8`).
+FIX: Translate the whole of `__free_frozen_pages` and what it calls (including the large-order path, `free_one_page` and the trylock llist fallback), or call the real C function if it can be linked (it is normally `static`). Act on `free_pages_prepare`'s result: free only when it is `true`. Adding just the two writes would cover this input, not the other free paths.
+SURE: No. The missing free is certain, but the callee source wasn't given, so the C branch is inferred from its writes. The second differing input wasn't shown.
+
+## kernel/dma/direct.c::dma_direct_alloc_no_mapping (shown wrong)
+FAULT: `let dma = phys_to_dma(dev, page_to_phys(page));` uses the plain address translation where the C calls `phys_to_dma_encrypted`.
+C DOES: it stores the encrypted form of the DMA address, which I infer is the translated address with the memory-encryption mask ORed in (`__sme_set`, using `sme_me_mask` on x86).
+RUST DOES: it stores the translated address (or `paddr` when `dma_range_map` is NULL) with no encryption step. The differing `dma_handle` in all three inputs, with and without a range map, fits this.
+FIX: add `static mut sme_me_mask: u64;` to the extern block and write `let dma = phys_to_dma(dev, page_to_phys(page)) | core::ptr::addr_of!(sme_me_mask).read();`.
+SURE: no. The definition of `phys_to_dma_encrypted` isn't shown, the checker prints `dma_handle` only as a digest and lists no mask value. Check the mask and `phys_to_dma` against `include/linux/dma-direct.h` for this build.
+
+## kernel/sched/deadline.c::enqueue_pushable_dl_task (shown wrong)
+FAULT: `_p0: [u8; 504],` in `task_struct` puts `dl_deadline: u64` at byte 504, but `p->dl.deadline` is at byte 464.
+C DOES: It reads the 8 bytes at offset 464, both to order tasks in `__pushable_less` and to set `rq->dl.earliest_dl.next`.
+RUST DOES: It reads offset 504 for both. When the values there differ from the deadlines, it can store the wrong `earliest_dl_next` (if `p` lands leftmost). It can also place `p` differently in the tree, changing links, colors, `rb_leftmost` and whether `earliest_dl_next` is written at all.
+FIX: Use `_p0: [u8; 464], dl_deadline: u64, /* 464 */ _p1: [u8; 416], /* 472..888 */`. This keeps `pushable_dl_tasks` at 888 and the struct at 2048 bytes.
+SURE: yes
+
+## drivers/tty/serial/serial_core.c::uart_port_activate (shown wrong)
+FAULT: `nbcon_acquire(up);` inside `lock_irqsave`, as reached from `alloc_xmit_buf` through `flags = lock_irqsave(uport);`, makes a console acquire that the C run did not make.
+C DOES: in the traced buffer-allocation section it goes `cli()` → `sti()` → `free_pages(...)`, with no `nbcon_device_try_acquire` call.
+RUST DOES: after `cli()` it calls `nbcon_device_try_acquire(uport->cons)` over and over while that returns false. This path needs `cons` non-null, `cons->index == line` and `cons->flags & 0x100`.
+FIX: in `alloc_xmit_buf`, if the C source confirms a plain `spin_lock_irqsave(&uport->lock)`, use `irq_save()` + `preempt_inc()`, and unlock with the matching restore and `preempt_dec()`, without `nbcon_release`. If the C does use `uart_port_lock_irqsave`, correct `using_nbcon` to match the header's condition instead.
+SURE: no. The trace proves the extra call, but I don't have the C lock helpers, so I can't tell whether the wrong part is the lock choice here or the `using_nbcon` condition.
+
+## drivers/input/input.c::inhibited_store (shown wrong)
+FAULT: `spin_unlock_irq()` ends with a bare `write_volatile(p, read_volatile(p).wrapping_sub(1));`, so it never checks whether it must reschedule.
+C DOES: after `sti`, `preempt_enable()` decrements `__preempt_count` and, if the result is zero, calls `preempt_schedule_thunk()` (call 5 in the C trace).
+RUST DOES: it only decrements, so it goes straight to `mutex_unlock`. This shows whenever the unlock brings the count to zero, as in input 1, where it goes 0 → 1 → 0.
+FIX: in `spin_unlock_irq`, after `sti`, replace the decrement with `asm!("dec dword ptr gs:[rip + {pc}]", "jnz 2f", "call preempt_schedule_thunk", "2:", pc = sym __preempt_count);`.
+FIX (same construct): the count is a 32-bit per-CPU variable, so declare it `u32`, increment it with `inc dword ptr gs:[rip + {pc}]`, and don't mark either `asm!` as `nostack`.
+SURE: yes for the missing call. Input 2 is cut off and the other failing inputs aren't shown, so I can't rule out a second difference. Also check that this build needs no real `event_lock` acquire and release: the Rust does neither.
+
+## kernel/dma/direct.c::dma_direct_free_pages (shown wrong)
+FAULT: `swiotlb_find_pool` decides membership solely by `paddr >= (mem as *const u64).read() && paddr < (mem.add(8) as *const u64).read()`, a direct `defpool` range test that the C evidently does not apply to these inputs.
+C DOES: it finds no pool and calls `__free_pages(page, 0)`; my inference is a `CONFIG_SWIOTLB_DYNAMIC` build, where a zero `dev->dma_uses_io_tlb` (`dev: {}`) returns NULL before any range test.
+RUST DOES: it ignores that gate, returns `mem` when `phys` falls in `[defpool.start, defpool.end)`, then runs the empty `swiotlb_free_from_pool`, so nothing is freed (`calls=0`), as in the three inputs shown.
+FIX: translate the configured `swiotlb_find_pool` exactly: `smp_rmb()`, return NULL if `READ_ONCE(dev->dma_uses_io_tlb)` is false, otherwise do the real `__swiotlb_find_pool` lookup. Also replace the empty `swiotlb_free_from_pool` stub with the real release, or genuine pool pages will never be freed.
+SURE: no. The C body of `swiotlb_find_pool`, the kernel config and the offset of `dma_uses_io_tlb` were not provided, so check them against the preprocessed source.
+
+## kernel/sched/fair.c::update_se (shown wrong)
+FAULT: `curr: *mut task_struct,` after `_p0: [u8; 16]` puts `rq.curr` at byte 16, which is not where the C `struct rq` has it.
+C DOES: `rq->curr` loads the running task's pointer from its real offset, then updates that task's `se.exec_start` and `se.sum_exec_runtime`.
+RUST DOES: whenever `delta_exec > 0`, it loads whatever is at byte 16 as a task pointer and writes through it, so the real task is not updated and unrelated memory can be corrupted or fault.
+FIX: put `curr` at the exact `rq.curr` offset given in the task's layout and resize the padding, keeping `clock_task` at 2496 and the size at 3136.
+ALSO: the `if entity_is_task(se)` branch is gone, so a group entity charges `rq->curr` instead of doing `se->sum_exec_runtime += delta_exec`; restore both branches.
+ALSO: the `exec_max` schedstat update and the trace, group, mm and cgroup accounting calls are missing; restore those active in this kernel config.
+SURE: no; the layout mismatch is certain, but I can't tell which of 208, 2008, 2072 or 2096 is `rq->curr` (the others may be other members named `curr`), nor the config behind the omitted code.
+
+## drivers/tty/serial/serial_core.c::uart_set_info_user (shown wrong)
+FAULT: Unconfirmed, but my leading suspect is `f.unwrap()(port);` in `uart_start_`, under `// uart_port_start_tx: runtime PM is stubbed out`, which calls `start_tx` with no runtime PM handling.
+C DOES: As I recall upstream `__uart_start` (its source isn't in what you sent), it calls `pm_runtime_get(&port_dev->dev)` and returns on errors other than `-EINPROGRESS`. It calls `start_tx` only if runtime PM is disabled or the device is active, then does `mark_last_busy` and `put_autosuspend`.
+RUST DOES: It calls `start_tx` whenever the port exists, isn't `UPF_DEAD` and TX isn't stopped. This path is reached only when `hw_stopped` changes from true to false in `uart_change_line_settings`.
+FIX: Translate the runtime PM get, error return, enabled/active test and put exactly as this build's preprocessed C has them.
+SURE: No. The report cuts off during the C trace and shows no Rust result or first differing call or write, so I can't tie the 19 failures to this line. This build may also compile runtime PM away.
+NEXT: Please send the first point where the two traces or return values differ, plus the C for `__uart_start` and `uart_set_info`. Those would also settle the `test_bit(2, ...)` early `-EIO` and the bare `tty_name` call standing in for the deprecation notice.
+
+## mm/util.c::__account_locked_vm (shown wrong)
+FAULT: `_pad0: [u8; 1432],` in `task_struct` puts `signal` at byte 1432, but the C has it at byte 1424.
+C DOES: `task_rlimit(task, RLIMIT_MEMLOCK)` loads `task->signal` from byte 1424, then reads `rlim[8].rlim_cur` through that pointer.
+RUST DOES: It loads the 8 bytes at 1432 as the `signal` pointer and dereferences them, giving a wrong limit (so possibly a wrong return value and `locked_vm`) or a fault. This path runs only when `inc && !bypass_rlim`.
+FIX: Use `_pad0: [u8; 1424]` and `_pad1: [u8; 616]`, which keeps `task_struct` at 2048 bytes.
+ALSO: The Rust drops `WARN_ON_ONCE(pages > locked_vm)` in the `!inc` branch, so add an equivalent once-only warning. This is separate from the layout error the checker reported.
+SURE: Yes about the offset error. The checker's text reports only the layout mismatch, not which inputs or outputs differed.
+
+## drivers/input/keyboard/atkbd.c::atkbd_set_scroll (shown wrong)
+FAULT: I can't identify it from what was sent, because the checker's report is cut off before showing any differing value and the C helpers aren't included.
+C DOES: in `atkbd_set_scroll` itself, the Rust matches the C's parsing, range check, device swap, rollback and return values.
+RUST DOES: one unconfirmed suspect is that `atkbd_get_keymap_from_fwnode` never frees `ptr` from `__kmalloc_noprof`. If the C calls `kfree` or uses `__free(kfree)`, this shows when "linux,keymap" yields 1 to 512 entries.
+That would not explain input 1 as shown: its trace goes from the property count call straight to the fixup, with no allocation.
+FIX: none I can vouch for yet. If the C frees `ptr`, add `kfree(ptr)` on every path after the successful allocation.
+SURE: no. Please send the first differing line of the report (call, field or return value) and the C for `atkbd_get_keymap_from_fwnode`, `atkbd_set_keycode_table` and `atkbd_set_device_attrs`.
+
+## kernel/printk/printk.c::match_devname_and_update_preferred_console (shown wrong)
+FAULT: The `pr_info()` call is missing; it was replaced by the comment `// pr_info("associate the preferred console ...") omitted per rule 6.`
+C DOES: On a `devname` match, before `strscpy`, it logs once, recorded as `vprintk("\x016printk: associate the preferred console \"%s\" with \"%s%d\"\n", ...)` with `devname`, `name`, `idx`.
+RUST DOES: It goes straight to `sized_strscpy` and makes no print call, so the call list differs on every input that reaches a match (input 1 does).
+FIX: Allow and declare `fn _printk(fmt: *const u8, ...) -> i32;` inside `extern "C"`.
+Then, just before `sized_strscpy`, call `_printk(b"\x016printk: associate the preferred console \"%s\" with \"%s%d\"\n\0".as_ptr(), devname, name, idx as i32);`
+If rule 6 forbids this call, no permitted change to the Rust will make the call lists match, so the rule or the checker's comparison has to change.
+SURE: No. Your Rust's results are cut off in the checker output, so I couldn't confirm that return value and memory match. I see no other fault in the code.
+
+## fs/namespace.c::open_new_namespace (shown wrong)
+FAULT: The placeholder `unsafe fn clone_mnt(_old: *mut u8, _root: *mut u8, _flag: i32) -> *mut u8 { panic!() }` is reached from `lock_mount_exact_copy`; `spin_lock()`, which is only `compiler_fence(Ordering::SeqCst);`, is a second, earlier mismatch.
+C DOES: `clone_mnt` really runs, starting with `kmem_cache_alloc_noprof(NULL, 3520)` (call 11); before that, taking the spinlock raises `__preempt_count` (0xb8 -> 0xb9, visible at `lockref_get`, call 10).
+RUST DOES: it panics where call 11 should happen, and it leaves `__preempt_count` unchanged at call 10. Input 1 shows both (`flags=2`, a directory dentry, and `get_mountpoint` gets as far as succeeding).
+FIX: Translate `clone_mnt` from its real body, along with the other placeholders that later paths reach; make the lock and unlock helpers update `__preempt_count` and call `preempt_schedule_thunk` as the C does. Both need source or symbols that the task did not supply or allow.
+SURE: No. The report is cut off and I see only the C side and only input 1, so I can't confirm the cause for the other two inputs or rule out further differences after `clone_mnt`, including in the reconstructed `free_mnt_ns`.
+
+## fs/namei.c::step_into (shown wrong)
+FAULT: the most likely fault is `"dec dword ptr [rip + {c}]"` in `rcu_read_unlock`, which decrements `__preempt_count` without the `gs:` per-CPU prefix.
+C DOES: on this path (NO_XDEV, then `try_to_unlazy_next`, a failed `__legitimize_mnt` and `leave_rcu`), `preempt_enable()` does `decl %gs:__preempt_count(%rip)` on the current CPU's counter, assuming the usual x86-64 kernel build.
+RUST DOES: it decrements the unrelated address of the bare symbol, so the per-CPU count is left unchanged and the zero test reads the wrong word. This affects every path that reaches `leave_rcu`, wherever the GS base is nonzero.
+FIX: use `"dec dword ptr gs:[rip + {c}]"`, keeping the `sete` and the conditional `preempt_schedule_thunk` call.
+SURE: no. The report is cut off before the Rust result, so I can't confirm which value differed or that this explains all 4 inputs. The rest of input 1's path appears to match, as far as I can check without the C for the helpers.
+
+## drivers/tty/vt/vt.c::handle_esc (shown wrong)
+FAULT: In `respond_string`, `pc.write_volatile(pc.read_volatile().wrapping_sub(1));` lowers the preempt count but never checks whether it reached zero.
+C DOES: After restoring interrupts, its `preempt_enable()` (part of the unlock) decrements the count and, if the result is zero, calls `preempt_schedule_thunk()`.
+RUST DOES: It only decrements and returns. This shows on `c = 'Z'` (90) when the count goes back to zero, here 0 → 1 → 0: C makes 5 calls, Rust 4. Memory ends the same.
+FIX: Declare `fn preempt_schedule_thunk();` and replace the line with `let n = (pc.read_volatile() as u32).wrapping_sub(1); (pc as *mut u32).write_volatile(n); if n == 0 { preempt_schedule_thunk(); }`, keeping it after the `sti`. Also make the increment and the declaration 32-bit, as the kernel's `__preempt_count` is an `int`, not a `u64`.
+SURE: yes
+
+## drivers/input/keyboard/atkbd.c::atkbd_set_extra (shown wrong)
+FAULT: `atkbd_keymap_fill` repeats the property read with `if device_property_read_u32_array(dev, name, ptr, n as u64) != 0`, although `atkbd_get_keymap_from_fwnode` has just made that call.
+C DOES: in upstream `atkbd_get_keymap_from_fwnode`, it gets the count, allocates, reads `linux,keymap` into `ptr` **once**, then clears `keycode` and fills it from that buffer.
+RUST DOES: it reads three times in total (count, data, data again). This shows whenever `0 < n <= 512`, the allocation succeeds and the first data read returns 0. The extra call changes the call trace, and if it fails or returns different data, the result or `keycode` changes too.
+FIX: delete the `device_property_read_u32_array` check inside `atkbd_keymap_fill`, keeping the caller's read and its `-22` return.
+ALSO: when allocation fails, Rust calls `kfree(NULL)`, but C's `__free(kfree)` cleanup skips it. Call `kfree` only if `ptr` is non-null.
+SURE: no. The C helper isn't shown (I'm relying on my knowledge of upstream `atkbd.c`), and the checker output is cut off before any visible divergence, so I can't confirm this explains all 22 inputs.
+
+## kernel/dma/direct.c::dma_direct_alloc_pages (shown wrong)
+FAULT: `page_to_phys` hard-codes a 56-byte `struct page`: `((diff >> 3) as u64).wrapping_mul(0x6DB6_DB6D_B6DB_6DB7)`.
+C DOES: `page_to_pfn(page) << 12` divides `page - vmemmap` by the real `sizeof(struct page)`, which I infer is 64 here (the usual x86-64 layout).
+RUST DOES: it divides by 7×8, giving a wrong physical address whenever `page != vmemmap_base`. This gives a different `*dma_handle` (input 1), and `dma_coherent_ok` rejecting pages the C accepts, so they are freed and NULL is returned (inputs 2, 3). The `memset` address also uses this value.
+FIX: use `let index = (diff >> 6) as u64;`, keeping `diff` as `i64` so the shift is arithmetic, then `index.wrapping_shl(12)`.
+SURE: no. The `struct page` definition and build config aren't shown, and the printed `dma_handle` values don't let me recompute the address. Check that `sizeof(struct page)` is 64 in this build.
+
+## kernel/printk/printk.c::kmsg_dump_get_buffer (shown wrong)
+FAULT: none found in the Rust; the difference appears to come from the test's `sprintf` stub leading to an out-of-bounds stack write (an inference, since its return value isn't shown).
+EVIDENCE: call 6 passes seq `536870913` (0x20000001) instead of 1, so `info.seq` became 0x20000000; byte 3 is 0x20, the space written by `buf.wrapping_add(len as usize).write(b' ')`.
+C DOES: `buf[len++] = ' '; buf[len] = '\0';` with `len` taken from `sprintf`, also unchecked; if `len` is outside the 32-byte `prefix`, this is undefined behaviour.
+RUST DOES: the same write, but its stack layout differs, so the stray space can land in `info` and change the next `r.info->seq + 1`. In C it evidently hit something that didn't affect the trace.
+FIX: make the stub behave like `sprintf`: write a NUL-terminated string and return its length, within the 32-byte buffer including the added space and NUL. Don't change the Rust to imitate C's stack layout.
+SURE: no; I can't see the stub or the value it returned. If it returned 30 or less on this input, this explanation is wrong.
+
+## drivers/input/serio/libps2.c::ps2_adjust_timeout (shown wrong)
+FAULT: In `spin_unlock_irq`, the line `__preempt_count_add(-1);` only decrements, where the C uses `preempt_enable()`.
+C DOES: After `sti`, it decrements the preempt count, tests for zero, and if zero calls `preempt_schedule_thunk()` to reschedule.
+RUST DOES: It decrements and never tests or calls. This shows whenever an unlock brings the count to zero: on `command=0x02f2` with a guarded branch taken, one call is missing per guard (inputs 1 and 2 miss one, input 3 misses two). Return value and final `ps2dev` memory match in the inputs shown.
+FIX: Replace that line with `core::arch::asm!("decl %gs:{c}(%rip)", "jnz 2f", "call preempt_schedule_thunk", "2:", c = sym __preempt_count, options(att_syntax));`, and declare `__preempt_count` as `i32`, its C type, rather than `u64` (adjusting `__preempt_count_add` to match, also with a `%gs` access since it is per-CPU).
+SURE: yes, about the missing call; the replacement code has not been compiled or run.
+
+## drivers/char/random.c::urandom_read_iter (shown wrong)
+FAULT: The rate limiter and message are stubbed out: under `if !(read_volatile(disable) == 0 && read_volatile(maxwarn) <= 0) {`, Rust only runs `write_volatile(maxwarn, ...wrapping_sub(1))`.
+C DOES: If `!ratelimit_disable && maxwarn <= 0`, it increments `urandom_warning`'s missed count. Otherwise, if `ratelimit_disable || __ratelimit(&urandom_warning)`, it decrements `maxwarn` and calls `pr_notice`.
+RUST DOES: It never calls `___ratelimit` or `_printk`, decrements even when the limiter would refuse, and never counts a miss. This shows when the CRNG is still not ready after `try_to_generate_entropy()`, as input 1 appears to be.
+FIX: Restore both branches: atomically increment `urandom_warning.missed`; otherwise call `___ratelimit(&urandom_warning, "urandom_read_iter")` only if `ratelimit_disable == 0`, and when allowed, decrement and call `_printk("\x015random: %s: uninitialized urandom read (%zu bytes read)\n", comm, count)`.
+SURE: No. The report is cut off before the differing result, so I can't confirm this explains all 9. Also check the CPU selection, which hard-codes CPU 0 (`possible & online & 1`) and is wrong if `nr_cpu_ids > 1`, and the `0x00800000` test in `signal_pending`, which I couldn't verify against your headers.
+
+## drivers/tty/serial/serial_core.c::uart_do_autoconfig (shown wrong)
+FAULT: `lock_irqsave`, `unlock_irqrestore` and the open-coded `core::arch::asm!("cli"); preempt_add();` … `sti` in `change_line_settings` lock the port without the nbcon console handover.
+C DOES: its `uart_port_lock*` helpers call `nbcon_device_try_acquire(uport->cons)` after locking and `nbcon_device_release(uport->cons)` before unlocking when the port is an nbcon console (input 1, calls 5-6 and 12).
+RUST DOES: it never calls either function (neither is even declared). This shows when `uart_console(uport)` is true and `cons->flags` has `CON_NBCON` (0x100), as with input 1's flags of 0x0500.
+FIX: declare both functions; after every port lock, call try_acquire if `uart_console(uport)` and `cons->flags & 0x100` (16 bits at offset 72); call release under the same test before every unlock.
+FIX (where): apply this in `update_mctrl`, `ref_lock`/`unlock_deref` and `change_line_settings`, passing `uport` to the lock helpers.
+SURE: yes for input 1's missing calls; the trace is cut off and inputs 2 and 3 aren't shown, so I can't confirm this is their only cause.
+
+## kernel/events/core.c::__free_event (shown wrong)
+FAULT: `detach_global_ctx_data` calls `percpu_down_write(core::ptr::addr_of_mut!(global_ctx_data_rwsem) as *mut u8);` but never calls `percpu_up_write`.
+C DOES: its `guard(percpu_write)(&global_ctx_data_rwsem)` releases the lock automatically on every exit from the scope, including the early return.
+RUST DOES: it leaves the rwsem write-locked whenever `refcount_dec_not_one` returns false. Input 1 shows this: `attach_state` has 0x10 set, the task pointer used by `detach_perf_ctx_data` is null and the ref is 1, so C's call 3 `percpu_up_write` is missing.
+FIX: declare `fn percpu_up_write(a0: *mut u8);` and call it on the same semaphore both before the early `return` and after `detach_global_ctx_data_inner()`.
+ALSO WRONG: the `if !pmu.is_null()` block omits `module_put(pmu->module)`, so a non-null module's refcount is never dropped. Add its equivalent before the list removal.
+SURE: yes for both omissions; the text I received cuts off before input 2, so I can't confirm which one causes that difference.
+
+## kernel/irq/spurious.c::poll_spurious_irqs (shown wrong)
+FAULT: `preempt_add(1u64.wrapping_neg());` in `try_one_irq` is a bare decrement standing in for `preempt_enable()`, with no zero test and no reschedule call.
+C DOES: `try_one_irq` releases `desc->lock` through its guard, and in this build that runs `preempt_enable()`: decrement `__preempt_count` and, if the result is zero, call `preempt_schedule_thunk`.
+RUST DOES: it writes the count back and returns, so it never calls `preempt_schedule_thunk`.
+This shows when a descriptor with `i != 0` has `IRQS_SPURIOUS_DISABLED` set and the decrement reaches zero, as in input 1 (the count starts at 0, and C calls the thunk between `cli` and `sti`).
+On x86, zero means both that preemption is enabled again and that a reschedule is pending, because the need-resched bit is stored inverted.
+FIX: replace the final decrement with `core::arch::asm!("dec dword ptr [rip + {c}]", "jnz 2f", "call {f}", "2:", c = sym __preempt_count, f = sym preempt_schedule_thunk);`
+Also declare `fn preempt_schedule_thunk();`, and make the count and its increment 32-bit (`i32`), since the current `u64` access also touches 4 neighbouring bytes. Keep the compiler barrier before the decrement, and don't mark the new asm `nostack` or `preserves_flags`.
+SURE: yes, the missing call is a definite difference; the Rust run's trace isn't shown, so I can't rule out that the checker also saw others.
+
+## drivers/tty/vt/keyboard.c::k_pad (shown wrong)
+FAULT: In `unlock_irqrestore`, `p.write_volatile(p.read_volatile().wrapping_sub(1));` only decrements `__preempt_count` and drops the reschedule check that goes with it.
+C DOES: `spin_unlock_irqrestore` restores interrupts, then runs `preempt_enable()`, which decrements the count and calls `preempt_schedule_thunk` if the result is zero.
+RUST DOES: It restores interrupts and decrements but never calls the thunk. This shows when an outermost unlock brings the count to zero, as in input 1 (`value=8`, via `k_cur`) and input 2 (`value=9`, via `k_fn`).
+FIX: Replace that line (and `let p`) with `let z: u8; asm!("dec dword ptr [rip + {c}]", "sete {z}", c = sym __preempt_count, z = out(reg_byte) z); if z != 0 { asm!("call preempt_schedule_thunk"); }`
+SURE: No. This explains inputs 1 and 2, but input 3 is cut off and the other failing inputs aren't shown. A real SMP x86-64 kernel also needs `gs:` per-CPU addressing for the count, on lock and unlock; I can't tell how your checker's build models it.
+
+## kernel/irq/manage.c::request_percpu_nmi (shown wrong)
+FAULT: `setup_irq` goes from `mutex_unlock(desc.add(280));` straight to `wrp(new, 88, core::ptr::null_mut()); 0`, so it never wakes the IRQ threads it created (inferred, see SURE).
+C DOES: after unlocking, `__setup_irq` calls `wake_up_and_wait_for_irq_thread_ready()` for `new` and `new->secondary`; if a thread exists, it calls `wake_up_process()` and waits for `IRQTF_READY`.
+RUST DOES: it returns success with each new thread never woken. This shows only when `thread_fn` is non-NULL and setup succeeds, as input 1's `kthread_create_on_node` call indicates.
+FIX: before clearing `dir`, for each of `new` and its non-null `secondary` with a non-null `thread` (offset 40), call `wake_up_process(thread)`, then `wait_event` on `desc->wait_for_threads` until bit `IRQTF_READY` of `thread_flags` (offset 64) is set.
+NOTE: `request_percpu_nmi` never sets `thread_fn`, and flags `3520` include `__GFP_ZERO`. The thread path appears reachable here only because the test's allocator returns non-zeroed memory, so a real kernel would not normally reach it.
+SURE: no. The checker's trace is cut off after call 5 and `__setup_irq`'s source was not given, so I could not confirm the first differing call or check this against your kernel's exact code.
+
+## kernel/sched/syscalls.c::__se_sys_sched_setattr (shown wrong)
+FAULT: `rcu_read_unlock` only does `count.write_volatile(count.read_volatile().wrapping_sub(1));` and never reschedules when the count reaches zero.
+C DOES: its `rcu_read_unlock()` acts as `preempt_enable()`, which decrements `__preempt_count` and calls `preempt_schedule_thunk()` if the result is 0; input 1 shows that call.
+RUST DOES: it decrements and returns without the call. This shows whenever the lookup's unlock brings the count to 0, as in input 1 (count starts at 0, `pid=0`, and `flags` truncates to 0, so execution gets that far).
+FIX: declare `fn preempt_schedule_thunk();`, and after the decrement add `if count.read_volatile() == 0 { preempt_schedule_thunk(); }`, keeping the compiler fence before the decrement.
+SURE: no. The missing call is clear from the source and the C trace, but the Rust result is cut off, so I can't confirm it explains all 245 differences. In particular, I couldn't check how the harness resolves your `extern` `sched_setattr`, which the C defines in the same file.
+
+## kernel/sched/debug.c::sched_server_write_common (shown wrong)
+FAULT: In `class_rq_lock_irqsave_destructor`, `pc.write_unaligned(pc.read_unaligned().wrapping_sub(1));` discards the result, so the reschedule half of `preempt_enable()` is missing.
+C DOES: On leaving the guard it decrements `__preempt_count`, calls `preempt_schedule_thunk` if the result is zero, and then restores interrupts (`sti`).
+RUST DOES: It decrements and goes straight to `sti`. This shows when the decrement reaches zero, as with `__preempt_count` = 1 here (on the `-EINVAL` return); the return value and final memory still match.
+FIX: Declare `fn preempt_schedule_thunk();`, treat the counter as 32-bit (`let pc = core::ptr::addr_of_mut!(__preempt_count) as *mut u32;`), and between the decrement and the `sti` test add:
+`if pc.read_unaligned() == 0 { core::arch::asm!("call {f}", f = sym preempt_schedule_thunk); }`
+SURE: yes
+
+## fs/pipe.c::fifo_open (shown wrong)
+FAULT: Most likely the extra test in `signal_pending`: `&& (p.add(44) as *const u32).read_volatile() & 0x00800000 == 0`.
+C DOES: `signal_pending(current)`, as I know it upstream, returns true if TIF_NOTIFY_SIGNAL (bit 2) is set, whatever the task's flags, and otherwise tests TIF_SIGPENDING (bit 1). Here the C leaves the loop after one `schedule()` and returns -512.
+RUST DOES: With bit 2 set, bit 1 clear and `0x00800000` set at offset 44, it reports no signal. `wait_for_partner` then sleeps again instead of returning -ERESTARTSYS, if `r_counter` is unchanged. This affects blocking FIFO opens, both read and write; this input looks like a write open.
+FIX: Replace the first test with `if (ti.read_volatile() >> 2) & 1 != 0 { return true; }`.
+SURE: No. The report cuts off before the Rust's calls and return value, and omits the task's flag words. I also don't have this tree's `signal_pending` definition, so check that it has no such task-flag condition.
+
+## kernel/sched/rt.c::pick_next_pushable_task (shown wrong)
+FAULT: `curr: *mut u8, // union curr / donor at 16` puts `rq.curr` at byte 16, which is not where the C has it; separately, `task_cpu` is stubbed as `0`.
+C DOES: `task_current` and `task_current_donor` compare `p` with the real `rq->curr` and `rq->donor`, and `task_cpu(p)` reads the task's actual CPU.
+RUST DOES: it compares `p` with whatever is at byte 16, so it can return `p` where C hits `BUG_ON` because `p` is current or donor (or panic if byte 16 happens to equal `p`).
+RUST ALSO: whenever an eligible `p` is found and `rq->cpu != 0`, it panics, even if `p` is on that CPU and C would return it; with `rq->cpu == 0`, it misses a real mismatch.
+FIX: declare `curr` (and `donor`, if separate in this config) at the offsets listed for `struct rq` itself, and make `task_cpu` read the task's CPU field at its listed offset.
+SURE: no. The checker gives four candidates for `curr` (208, 2008, 2072, 2096), and I don't have the offset of `donor` or of the task's CPU field, or a way to verify the other hard-coded offsets.
+
+## fs/namei.c::filename_renameat2 (shown wrong)
+FAULT: `rcu_read_unlock()` is just `preempt_count_add(-1);`, so it omits the reschedule check that the C's `preempt_enable` performs.
+C DOES: It decrements the 32-bit `__preempt_count` and, if the result is zero, calls `preempt_schedule_thunk()`. On x86 zero means preemption is enabled and a reschedule is pending, because the need-resched bit is stored inverted.
+RUST DOES: It only decrements. In input 1 the count goes 0 → 1 → 0 around the RCU walk that fails with `-EBADF` from `fdget_raw`. The C then calls `preempt_schedule_thunk()` and the Rust doesn't, so the return value matches but the call trace differs.
+FIX: Declare `fn preempt_schedule_thunk();`, and in `rcu_read_unlock` call it when the decremented value is 0. Declare `__preempt_count` as `u32`, not `u64`, and do the add and zero test on 32 bits, so a borrow can't spill into adjacent memory.
+SURE: No. Input 1 is explained by this, but input 2's output is cut off before its calls and result, so I couldn't confirm it has the same cause.
+
+## fs/nsfs.c::nsfs_fh_to_dentry (shown wrong)
+FAULT: `rcu_read_unlock()` ends in a bare `__preempt_count_add(-1);`, which discards whether the count reached zero.
+C DOES: leaving `scoped_guard(rcu)` runs `preempt_enable()`, which decrements `__preempt_count` and calls `preempt_schedule_thunk()` if the result is zero.
+RUST DOES: it decrements and never reschedules. This shows whenever the unlock brings the count to 0, as in input 1 (0 → 1 → 0, lookup returns NULL): C makes 3 calls, Rust makes 2.
+FIX: declare `fn preempt_schedule_thunk();`. In `rcu_read_unlock`, keep the compiler barrier, decrement, and call the thunk if the new 32-bit count is 0.
+Also declare `__preempt_count` as `i32`, matching the kernel's `int`, rather than `u64`. On real x86 the decrement should be a single per-CPU `decl %gs:...` whose zero flag drives the call.
+SURE: yes for this mismatch. Separately, the Rust handles only `CLONE_NEWNS` in the namespace switch; I can't tell from here which `CONFIG_*_NS`/`CONFIG_CGROUPS` cases your build enables, and any enabled one would wrongly return `-EOPNOTSUPP`.
+
+## kernel/dma/direct.c::__dma_direct_alloc_pages (shown wrong)
+FAULT: `page_to_phys` hard-codes a 56-byte `struct page` in `let pfn = ((diff >> 3) as u64).wrapping_mul(0x6DB6_DB6D_B6DB_6DB7);`.
+C DOES: `page_to_phys(page)` computes `(page - vmemmap) << PAGE_SHIFT`, dividing the byte difference by this build's real `sizeof(struct page)`, which appears to be 64.
+RUST DOES: it divides by 56. When the difference isn't a multiple of 56, the multiply-by-inverse gives a meaningless PFN, so `dma_coherent_ok` gets the wrong physical address. It rejects pages C accepts (inputs 2 and 3) and accepts a page C rejects (input 1).
+FIX: use `let pfn = (diff >> 6) as u64;`, keeping the shift on the signed `diff`, and confirm the size with `sizeof(struct page)` or `pahole` for this config.
+SURE: no. The size of 64 is inferred from the usual layout and the accept/reject mismatches; neither the material nor the logs show it or the address passed to `dma_coherent_ok`.
+
+## kernel/kthread.c::kthread_affine_preferred (shown wrong)
+FAULT: `preempt_count_add(1u64.wrapping_neg());`, used both as `rcu_read_unlock` and as the end of the `pi_lock` guard, is a bare decrement and not `preempt_enable()`.
+C DOES: both unlocks end in `preempt_enable()`, which decrements the count and, if it reaches zero, calls `preempt_schedule_thunk()` (calls 4 and 8 in the trace).
+RUST DOES: it only subtracts 1 and never calls the thunk. This shows on inputs where an unlock brings `__preempt_count` to zero, as in input 1, where it starts at 0.
+FIX: at both sites, use a `preempt_enable` helper that decrements the 32-bit per-CPU `__preempt_count` (`decl` with `%gs` addressing in the real kernel) and calls `preempt_schedule_thunk` when the result is zero. Keep the second call after `arch_local_irq_restore`.
+SURE: yes for this difference; the other failing inputs are not shown. The Rust also drops all the C's warnings, and its `& 1` masks are right only if this build has one possible CPU bit (`NR_CPUS == 1`), which I could not check.
+
+## kernel/fork.c::ksys_unshare (shown wrong)
+FAULT: the unlock `pc.write_volatile(pc.read_volatile().wrapping_sub(1));` only decrements, so it is missing the reschedule check that `preempt_enable()` makes inside `task_unlock()`.
+C DOES: when `guard(task_lock)` goes out of scope, it decrements `__preempt_count` and, if the result is zero, calls `preempt_schedule_thunk()`.
+RUST DOES: it decrements and carries on. This shows when `new_fd` is non-null and the count drops to zero, as with `unshare_flags=1024` (`CLONE_FILES`), `files->count > 1` and a starting count of 0. C makes 5 calls and Rust makes 4, though the return value and final memory match.
+FIX: declare `fn preempt_schedule_thunk();` and `static mut __preempt_count: i32`. After swapping the files, do `let n = pc.read_volatile().wrapping_sub(1); pc.write_volatile(n); if n == 0 { preempt_schedule_thunk(); }`. The kernel's counter is 32 bits, so the current `u64` access is also too wide, although this run does not show it.
+SURE: yes
+
+## fs/namespace.c::create_new_namespace (shown wrong)
+FAULT: `lock_mount_exact` ends in a bare `unavailable()` (a `panic!()`) where `mp->parent = clone_mnt(...)` belongs.
+C DOES: after `get_mountpoint()` succeeds, it clones the mount into `mp->parent`, then either unwinds on error or goes on to clone or loopback the caller's path, attach it, add the mounts to `new_ns` and return it.
+RUST DOES: it panics on every input where `get_mountpoint()` returns 0. Input 1 gets there: `d_set_mounted`, then `lockref_get` on the dentry, show the success path. The second `unavailable()` in `create_new_namespace` stands in for the rest of the C in the same way.
+FIX: translate `clone_mnt` and everything after it (`__has_children`, `__do_loopback`, `umount_tree`, `attach_mnt`, `lock_mnt_tree`, `mnt_add_to_ns`, `next_mnt`, the unlock) in place of both panics. If the allowed functions really cannot express them, this function cannot be translated faithfully under that restriction.
+ALSO WRONG: `let user_ns = addr_of_mut!(init_user_ns)` should read `current->cred->user_ns` (`rp(cred, …)`). `alloc_mnt_ns` must also store that `user_ns`, with its `get_user_ns()` reference, instead of always `init_user_ns`. This shows when the caller is in another user namespace.
+SURE: yes about the panic; the checker's list is cut off, so I can't see the C's later calls or whether another difference appears earlier in the part not shown.
+
+## kernel/dma/direct.c::dma_direct_alloc (shown wrong)
+FAULT: `let pfn = ((diff >> 3) as u64).wrapping_mul(0x6DB6_DB6D_B6DB_6DB7);` in `page_to_phys` assumes `sizeof(struct page) == 56`, but the checker's addresses show it is 64 in this build.
+C DOES: `page_to_phys(page)` takes `page - vmemmap` in units of 64-byte `struct page` (arithmetic shift right by 6), then shifts left by 12.
+RUST DOES: it divides by 56, giving a wrong physical address. This corrupts `dma_handle` (input 2) and the `set_memory_decrypted` and `memset` address (input 3: C's `0xC005…` fits divide-by-64). It also makes `dma_coherent_ok` reject a page C accepts, causing an extra free and `GFP_DMA32` retry (input 1).
+FIX: `let pfn = (diff >> 6) as u64;` (keep `diff` as `i64`), and correct the comment.
+SURE: yes
+
+## drivers/tty/vt/keyboard.c::vt_do_kdgkb_ioctl (shown wrong)
+FAULT: `pc.write_volatile(pc.read_volatile().wrapping_sub(1));` in `spin_unlock_irqrestore` ends the function without testing for zero or calling `preempt_schedule_thunk`.
+C DOES: Both unlocks (`scoped_guard` in KDGKBSENT, `guard` in KDSKBSENT) end in `preempt_enable()`, which decrements the 32-bit per-CPU `__preempt_count` and calls `preempt_schedule_thunk` if the result is zero.
+RUST DOES: It only decrements, so the reschedule is lost whenever the count reaches zero, as in input 1 (0 → 1 → 0): C makes call 4 to the thunk, while Rust goes straight to `kfree`.
+FIX: In unlock, use `asm!("dec dword ptr gs:[rip + {pc}]", "jnz 2f", "call {resched}", "2:", pc = sym __preempt_count, resched = sym preempt_schedule_thunk);` without `nostack` or `nomem`.
+FIX (also): Declare `fn preempt_schedule_thunk();`, make `__preempt_count` a `u32`, and increment it in lock with `inc dword ptr gs:[rip + {pc}]` (the current `u64`, non-`gs` access is also wrong for the kernel).
+SURE: Yes for input 1; input 2's C trace has the same extra call, but its Rust trace is cut off, as are any results for the other failing inputs.
+
+## fs/namespace.c::build_mount_kattr (shown wrong)
+FAULT: `let f = class_fd_constructor(userns_fd as i32);` takes the fd reference, but nothing ever releases it (there is no destructor call on any exit path).
+C DOES: `CLASS(fd, f)` runs `fdput(f)` automatically when `f` goes out of scope, which calls `fput(file)` if `f.word & 1` (FDPUT_FPUT) is set.
+RUST DOES: returns without calling `fput`, leaking a file reference. It shows when `fdget` returns a word with bit 0 set, as in inputs 1–3: the C makes a third call, `fput`, and the Rust stops after `proc_ns_file`.
+FIX: declare `fn fput(f: *mut u8);` and run `if f & 1 != 0 { fput((f & !3) as usize as *mut u8) }` on every exit after `fdget`, including success (after the `mnt_userns` store) and all error returns.
+ALSO WRONG (not in the shown inputs): `get_user_ns` returns `&init_user_ns` instead of its argument. The kernel's version takes a reference on `ns` and returns `ns`, so the success path stores the wrong pointer and takes no reference.
+SURE: yes for the missing `fput`; the `get_user_ns` point rests on standard kernel behaviour, since its C source was not shown.
+
+## drivers/tty/serial/serial_core.c::uart_set_info (shown wrong)
+FAULT: Not established; the only type mismatch I can point to is `static mut __preempt_count: u64;`, and I can't show that it causes either mismatch.
+C DOES: It treats `__preempt_count` as a 32-bit int, so only those 4 bytes are changed and tested for zero. On input 1 it returns 0 after 12 calls, the last being `ops->startup` and then `capable(21)`.
+RUST DOES: It reads, writes and tests 8 bytes, so `v == 0` can be false when the low 32 bits are zero but the adjacent bytes aren't. Input 1's count (0xe00d6) does not trigger this.
+FIX: Declare it `u32`. This corrects the type, but don't expect it to clear the reported difference without a rerun.
+SURE: No. The report is cut off before the Rust's calls, return value and memory changes, so I can't see where the two runs diverge. Please send that part for input 1 (the first differing call or field), and input 2.
+
+## fs/ioctl.c::do_vfs_ioctl (shown wrong)
+FAULT: `ioctl_file_clone` takes a reference with `let word = fdget(srcfd as u32);` and never releases it; `fput` is not even declared.
+C DOES: `CLASS(fd, src_file)(srcfd)` releases the file automatically when it goes out of scope, calling `fput(file)` if the `FDPUT_FPUT` bit (bit 0) of the `fdget` result is set. This is implicit in the C helper `ioctl_file_clone`.
+RUST DOES: it masks off the flag bits with `word & !3`, calls `vfs_clone_file_range`, and returns without `fput`, leaking the reference. It shows on `FICLONE` (0x40049409) when `fdget` returns bit 0 set, whether the clone succeeds or fails (inputs 1 and 2: the C makes a third call, `fput`). `FICLONERANGE` uses the same helper, so it has the same leak.
+FIX: declare `fn fput(f: *mut u8);` and, right after `vfs_clone_file_range` returns and before examining `cloned`, add `if word & 1 != 0 { fput((word & !3u64) as *mut u8); }`.
+SURE: no. This fault is certain for the inputs shown, but the report cuts off during input 3, so I could not check that it explains all 41 differences.
+

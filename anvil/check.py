@@ -6,7 +6,7 @@ reproduces every in-contract output on the visible inputs and on the held-out
 inputs it could never have been repaired against, and if the same test set
 demonstrably rejects damaged copies of it (a check that cannot fail proves
 nothing). Every failure comes back as text a translator can act on."""
-import hashlib, json, os, random, re
+import hashlib, json, os, random, re, time
 from pathlib import Path
 from . import contract as contracts, vectors
 from .oracle import ENTRY, link, linkflags, run_driver, read_lines, LIBC
@@ -303,7 +303,40 @@ def settle(oracle, work):
     return out, unstable
 
 
-def confirm(exe, vectors_file, exp, got, bad, work, timeout=120):
+# Filler for the second program of the C (elsewhere): patterned bytes in every kind of section, before and after the driver.
+FILLER = '''#define KEEP(s) __attribute__((used, retain, section(s), aligned(64)))
+KEEP(".rodata.anvil_%(n)s") static const unsigned char r_%(n)s[%(size)d] = {[0 ... %(size)d - 1] = 0x%(byte)x};
+KEEP(".data.anvil_%(n)s") static unsigned char d_%(n)s[%(size)d] = {[0 ... %(size)d - 1] = 0x%(byte)x};
+KEEP(".bss.anvil_%(n)s") static unsigned char b_%(n)s[%(size)d];
+__attribute__((used, retain)) static void t_%(n)s(void) { __asm__(".fill %(size)d, 1, 0x%(byte)x"); }
+'''
+
+
+def elsewhere(oracle, units, rec, work):
+    """The C original once more, the same code and the same driver, linked at another address with filler around it (0.6.4).
+    None if it does not link.
+
+    An input can hold a number that happens to be an address inside the test program (a fuzzer finds such numbers: bytes of
+    a union nobody told it is a pointer), or lead the C past the end of its object. The C then reads the program itself, its
+    answer depends on what the linker put there, and the program with the Rust in it is another program: the same
+    translation "differs" and nothing it could say would match. Found 30 December 2026: `bio_iov_vecs_to_alloc` and
+    `iov_iter_npages_cap` were refused 16 times each, by every model, over the pointer 0x2023d4."""
+    work, exe = Path(work), Path(work) / 'drv_c_elsewhere'
+    if exe.exists():
+        return exe
+    for n, size, byte in (('before', 4672, 0xA7), ('after', 9024, 0xC3)):
+        (work / f'filler_{n}.c').write_text(FILLER % dict(n=n, size=size, byte=byte))
+    world = oracle['contract'].get('world')
+    ok, _, _ = link(units, _closure(oracle, units, rec, work).objects('plain'),
+                    [f"-Wl,--image-base={'0x6b6b0000' if world else '0x3a7b0000'}", work / 'filler_before.c', work / 'drv.c', work / 'filler_after.c', work / 'shim.c'],
+                    exe, work, 'plain')
+    return exe if ok else None
+
+
+ALONE = 600      # seconds for asking late inputs one by one, all together
+
+
+def confirm(exe, vectors_file, exp, got, bad, work, timeout=120, moved=None):
     """Before an input counts against a translation, both sides are asked again (0.6.2). Returns (exp, bad, how many
     inputs the C took back).
 
@@ -311,7 +344,10 @@ def confirm(exe, vectors_file, exp, got, bad, work, timeout=120):
     next. The C answered an input differently from run to run (it prints a value it never set, such as the processor's
     flags), or one side hit the one-second limit once while eight checks ran side by side. Neither says anything about
     the translation. An input the C answers differently in any of two more runs is taken out; an input on which the
-    translation only ran out of time is asked twice more and forgiven if it then gives the C's answer."""
+    translation only ran out of time is asked twice more and forgiven if it then gives the C's answer.
+
+    `moved()` gives the same C at another address (elsewhere): an input on which that one answers differently is judged by
+    where the linker put things, not by the function, and is taken out as well."""
     exp, n, took_back = list(exp), len(exp), 0
     for again in range(2):
         now = run_driver(work / 'drv_c', vectors_file, work / f'again.c{again}.out', n, timeout=timeout)
@@ -319,18 +355,48 @@ def confirm(exe, vectors_file, exp, got, bad, work, timeout=120):
             if exp[i] != '~' and (now[i] != '!bug' if exp[i] == '!trap' else now[i] != exp[i]):
                 exp[i] = '~'; took_back += 1
     bad = [i for i in bad if exp[i] != '~']
+    # Many inputs without an answer: the row was cut off (a busy machine), or many inputs loop for long. The whole row is asked
+    # again, up to twice, and only a missing answer is replaced by what comes now; a different answer stays a difference.
+    # Until 0.6.4 forty of them were asked alone and the rest counted against the translation (`string_escape_mem`: 331 of 599
+    # "differ", with the same words on both sides; `get_nth_bh`, a loop of up to four billion rounds: 173 of 1,709).
+    late = lambda: [i for i in bad if got[i].startswith(('!sig 14', '!lost'))]
+    for again in range(2):
+        if len(late()) <= 40:
+            break
+        now, got = run_driver(exe, vectors_file, work / 'again.rs.out', n, timeout=2 * timeout), list(got)
+        for i in late():
+            got[i] = now[i]
+        still = set(compare(exp, got)[1])
+        bad = [i for i in bad if i in still]
     # Out of time in the row of all inputs (60 ms of processor time each with a world, a second without): asked alone, with
     # two seconds, and compared with the C asked the same way, word for word.
     # The same for any input that differs, when they are few: the row of inputs runs in one process, and a function that reads
     # what an earlier input left behind answers by the order it was asked in (`__vma_atomic_valid_flag`: its one differing
     # input matched as soon as it was asked first). One call on the given state is the contract, so asked alone decides.
-    for i in ([i for i in bad if got[i].startswith(('!sig 14', '!lost'))] if len(bad) > 40 else list(bad))[:40]:
+    # Every late input is asked, not only the first forty (0.6.4): a translation with a long loop is slower than the C by a
+    # little and was refused for the forty-first (`_perf_event_enable`: 70 late, no answer that differs). One that fails alone
+    # as well settles it, so a real endless loop costs two tries, not hundreds.
+    only_late, began = set(late()), time.monotonic()
+    ask = sorted(only_late) if len(only_late) == len(bad) else [i for i in bad if len(bad) <= 40 or i in only_late][:40]
+    for i in ask:
+        if time.monotonic() - began > ALONE:
+            raise Transient('too many inputs run to the time limit to ask each one alone')
         for again in range(2):
             c = run([work / 'drv_c', vectors_file, work / 'x', str(i)], timeout=20)
             r = run([exe, vectors_file, work / 'x', str(i)], timeout=20)
             if c.ok and r.ok and c.out == r.out:
                 bad = [b for b in bad if b != i]
                 break
+        else:
+            if len(ask) > 40:
+                break      # not merely late: refused, whatever the others say
+    other = moved() if bad and moved else None
+    if other:
+        now = run_driver(other, vectors_file, work / 'again.moved.out', n, timeout=timeout)
+        for i in bad:
+            if now[i] != ('!bug' if exp[i] == '!trap' else exp[i]) and not now[i].startswith(('!sig 14', '!lost')):      # a clock that ran out says nothing
+                exp[i] = '~'; took_back += 1
+        bad = [i for i in bad if exp[i] != '~']
     return exp, bad, took_back
 
 
@@ -418,6 +484,7 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
         return fail('abi', problem + f"\nRequired signature:\n{contracts.rust_signature(c)}")
     prepare(oracle, units, rec, work)
     before = oracle
+    moved = lambda: elsewhere(before, units, rec, work)
     oracle, unstable = settle(oracle, work)
     seen = {}
     exe, verdict, facts = build_candidate(oracle, units, rec, src, work, 'rs', seen=seen, role='translation')
@@ -437,7 +504,7 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
     got = run_driver(exe, work / 'tune.bin', work / 'tune.rs.out', n, timeout=180)
     counted, bad = compare(oracle['tune_expected'], got)
     if bad:
-        exp, bad, back = confirm(exe, work / 'tune.bin', oracle['tune_expected'], got, bad, work, 180)
+        exp, bad, back = confirm(exe, work / 'tune.bin', oracle['tune_expected'], got, bad, work, 180, moved=moved)
         oracle = dict(oracle, tune_expected=exp); unstable += back; counted -= back
     if bad:
         return fail('behaviour', f'{len(bad)} of {counted} test inputs give a different result than the C original.\n' + explain(oracle, work, bad, got),
@@ -446,7 +513,7 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
     hgot = run_driver(exe, work / 'held.bin', work / 'held.rs.out', hn, timeout=180)
     hcount, hbad = compare(oracle['held_expected'], hgot)
     if hbad:
-        exp, hbad, back = confirm(exe, work / 'held.bin', oracle['held_expected'], hgot, hbad, work, 180)
+        exp, hbad, back = confirm(exe, work / 'held.bin', oracle['held_expected'], hgot, hbad, work, 180, moved=moved)
         oracle = dict(oracle, held_expected=exp); unstable += back; hcount -= back
     if hbad:
         return fail('held-out', f'The translation matches the visible tests but differs from the C original on {len(hbad)} of {hcount} hidden inputs. '
@@ -460,7 +527,7 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
         got = run_driver(exe, work / 'shapes.bin', work / 'shapes.rs.out', len(shaped[0]), timeout=300)
         scount, sbad = compare(shaped[1], got)
         if sbad:
-            exp, sbad, back = confirm(exe, work / 'shapes.bin', shaped[1], got, sbad, work)
+            exp, sbad, back = confirm(exe, work / 'shapes.bin', shaped[1], got, sbad, work, moved=moved)
             shaped = (shaped[0], exp); unstable += back; scount -= back
         if sbad:
             (work / 'tune.bin').write_bytes((work / 'shapes.bin').read_bytes())
@@ -496,7 +563,7 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
         got = run_driver(exe, work / 'extra.bin', work / 'extra.rs.out', len(vecs), timeout=300)
         extra[tier.__name__], bad2 = compare(exp, got)
         if bad2:
-            exp, bad2, back = confirm(exe, work / 'extra.bin', exp, got, bad2, work)
+            exp, bad2, back = confirm(exe, work / 'extra.bin', exp, got, bad2, work, moved=moved)
             unstable += back; extra[tier.__name__] -= back
         if bad2:
             keep(units, rec, oracle, [vecs[i] for i in bad2[:20]])

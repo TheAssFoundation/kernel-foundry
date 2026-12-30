@@ -1,0 +1,65 @@
+scope anvil-explain-1359054 · scratch /tmp/opencode/anvil.WpsdEk
+code: a copy of 6fcdbbf with uncommitted changes in /tmp/opencode/anvil.WpsdEk/code
+processors 2-15,18-31 (the owner's cores stay free)
+lib/zstd/decompress/zstd_decompress.c::ZSTD_findFrameCompressedSize_advanced | FAULT: Two constructs are wrong: `let min_input: u64 = if format == 1 { 1 } else { 5 };` and the skippable-frame return `return (0, 0, 0, fcs, 0);`, whose heade
+kernel/sched/core.c::migrate_enable | FAULT: `class_preempt_destructor` ends at `__preempt_count_add(-1);`, a bare decrement that never tests for zero or reschedules.
+kernel/sched/stop_task.c::enqueue_task_stop | FAULT: `_pad: [u8; 2500],` in `struct rq` is too short, so `pub rd: *mut u8` is declared at the wrong offset.
+kernel/sched/syscalls.c::__x64_sys_sched_setattr | FAULT: `rcu_read_unlock` only does `write_volatile(c, read_volatile(c).wrapping_sub(1));`, so it never reschedules when the preempt count reaches zero.
+fs/namespace.c::__x64_sys_statmount | FAULT: `let ns = ns_tree_lookup_rcu(id, 0x00020000);` in `lookup_mnt_ns` runs without the RCU read-side lock.
+drivers/tty/vt/keyboard.c::k_deadunicode | FAULT: In `put_queue`, the final `__preempt_count_add(-1);` only decrements the count and omits the reschedule check that `preempt_enable()` performs.
+fs/dcache.c::finish_dput | FAULT: `d_lru_add` never calls `list_lru_add_obj`; the call is replaced by the comment `// list_lru_add_obj() is not provided in this environment.`
+lib/xarray.c::xas_get_mark | FAULT: `xa_marked` is wrong in both `(xa as *const u32).read()` (wrong field) and `1u32 << 25` (wrong bit for this build).
+lib/kasprintf.c::kvasprintf_const | FAULT: The difference comes from the test's impossible `va_list` (`gp_offset` 45 and 47), which exposes `if gp_offset >= 48`; on every valid `va_list`, that lin
+drivers/tty/vt/keyboard.c::k_unicode | FAULT: `__preempt_count_add(-1);` at the end of `put_queue` only decrements the count, so it leaves out the reschedule check in C's `preempt_enable()`.
+fs/dcache.c::d_make_discardable | FAULT: In `retain_dentry`, `panic!();` stands where `d_lru_add` must call `list_lru_add_obj`.
+lib/radix-tree.c::calculate_count | FAULT: `struct xarray` is declared with a leading `xa_lock: u32,`, which puts `xa_flags` at byte 4, but the C has it at byte 0.
+arch/x86/include/asm/bitops.h::arch_test_bit | FAULT: `if idx != 0 { return false; }` in `constant_test_bit`, which `variable_test_bit` forwards to, rejects every bit outside the first word.
+arch/x86/include/asm/bitops.h::arch_test_bit_acquire | FAULT: In `variable_test_bit`, the guard `if (nr >> 6) != 0 { return false; }` (based on the comment that only one word is valid) rejects every bit outside the 
+kernel/time/clocksource.c::watchdog_check_cpu_skew | FAULT: `preempt_count_add(1u64.wrapping_neg());` (both uses) only decrements, and `find_next_bit_wrap(src, 1, …)` also wrongly treats the CPU mask as 1 bit wide
+drivers/tty/n_tty.c::n_tty_receive_buf_raw | FAULT: The `spin_unlock_irqrestore` translation in `n_tty_packet_mode_flush` ends at `pc.write_volatile(pc.read_volatile().wrapping_sub(1));`, so it drops the r
+drivers/tty/vt/keyboard.c::k_brlcommit | FAULT: `spin_unlock_irqrestore` ends with `preempt_count_add(-1);`, a bare decrement that never tests for zero or reschedules.
+kernel/events/core.c::perf_read | FAULT: In `perf_event_read`, the `state == 0` branch replaces the `ctx_time_update_event()` call with only the comment `// ctx_time_update_event(): the clock it
+drivers/tty/n_tty.c::n_tty_receive_char_flagged | FAULT: In `n_tty_packet_mode_flush`, `pc.write_volatile(pc.read_volatile().wrapping_sub(1));` drops the preempt count without testing for zero or calling the sc
+mm/memblock.c::memblock_remove | FAULT: In `next_range_rev`, `let skip = (flags & 2 != 0 && mf & 2 == 0) || ...` applies the flag filters unconditionally, without the C's `memblock_memory` poin
+kernel/sched/fair.c::__update_idle_core | FAULT: I find no faulty Rust construct; the difference appears to come from the test, which passes impossible CPU numbers (`rq->cpu` = 0x40102 and 0x2800) altho
+kernel/events/core.c::_free_event | FAULT: `unsafe fn __detach_global_ctx_data() {}` is an empty stub standing in for a real C function.
+mm/page_alloc.c::___free_pages | FAULT: `free_frozen_pages` is a stub that only runs `let _ = free_pages_prepare(page, order, fpi_flags);`, and its comment "no visible effect here" is false.
+kernel/dma/direct.c::dma_direct_alloc_no_mapping | FAULT: `let dma = phys_to_dma(dev, page_to_phys(page));` uses the plain address translation where the C calls `phys_to_dma_encrypted`.
+kernel/sched/deadline.c::enqueue_pushable_dl_task | FAULT: `_p0: [u8; 504],` in `task_struct` puts `dl_deadline: u64` at byte 504, but `p->dl.deadline` is at byte 464.
+drivers/tty/serial/serial_core.c::uart_port_activate | FAULT: `nbcon_acquire(up);` inside `lock_irqsave`, as reached from `alloc_xmit_buf` through `flags = lock_irqsave(uport);`, makes a console acquire that the C r
+drivers/input/input.c::inhibited_store | FAULT: `spin_unlock_irq()` ends with a bare `write_volatile(p, read_volatile(p).wrapping_sub(1));`, so it never checks whether it must reschedule.
+kernel/dma/direct.c::dma_direct_free_pages | FAULT: `swiotlb_find_pool` decides membership solely by `paddr >= (mem as *const u64).read() && paddr < (mem.add(8) as *const u64).read()`, a direct `defpool` r
+kernel/sched/fair.c::update_se | FAULT: `curr: *mut task_struct,` after `_p0: [u8; 16]` puts `rq.curr` at byte 16, which is not where the C `struct rq` has it.
+drivers/tty/serial/serial_core.c::uart_set_info_user | FAULT: Unconfirmed, but my leading suspect is `f.unwrap()(port);` in `uart_start_`, under `// uart_port_start_tx: runtime PM is stubbed out`, which calls `start
+mm/util.c::__account_locked_vm | FAULT: `_pad0: [u8; 1432],` in `task_struct` puts `signal` at byte 1432, but the C has it at byte 1424.
+drivers/input/keyboard/atkbd.c::atkbd_set_scroll | FAULT: I can't identify it from what was sent, because the checker's report is cut off before showing any differing value and the C helpers aren't included.
+kernel/printk/printk.c::match_devname_and_update_preferred_console | FAULT: The `pr_info()` call is missing; it was replaced by the comment `// pr_info("associate the preferred console ...") omitted per rule 6.`
+fs/namespace.c::open_new_namespace | FAULT: The placeholder `unsafe fn clone_mnt(_old: *mut u8, _root: *mut u8, _flag: i32) -> *mut u8 { panic!() }` is reached from `lock_mount_exact_copy`; `spin_l
+fs/namei.c::step_into | FAULT: the most likely fault is `"dec dword ptr [rip + {c}]"` in `rcu_read_unlock`, which decrements `__preempt_count` without the `gs:` per-CPU prefix.
+drivers/tty/vt/vt.c::handle_esc | FAULT: In `respond_string`, `pc.write_volatile(pc.read_volatile().wrapping_sub(1));` lowers the preempt count but never checks whether it reached zero.
+drivers/input/keyboard/atkbd.c::atkbd_set_extra | FAULT: `atkbd_keymap_fill` repeats the property read with `if device_property_read_u32_array(dev, name, ptr, n as u64) != 0`, although `atkbd_get_keymap_from_fw
+kernel/dma/direct.c::dma_direct_alloc_pages | FAULT: `page_to_phys` hard-codes a 56-byte `struct page`: `((diff >> 3) as u64).wrapping_mul(0x6DB6_DB6D_B6DB_6DB7)`.
+kernel/printk/printk.c::kmsg_dump_get_buffer | FAULT: none found in the Rust; the difference appears to come from the test's `sprintf` stub leading to an out-of-bounds stack write (an inference, since its re
+drivers/input/serio/libps2.c::ps2_adjust_timeout | FAULT: In `spin_unlock_irq`, the line `__preempt_count_add(-1);` only decrements, where the C uses `preempt_enable()`.
+drivers/char/random.c::urandom_read_iter | FAULT: The rate limiter and message are stubbed out: under `if !(read_volatile(disable) == 0 && read_volatile(maxwarn) <= 0) {`, Rust only runs `write_volatile(
+drivers/tty/serial/serial_core.c::uart_do_autoconfig | FAULT: `lock_irqsave`, `unlock_irqrestore` and the open-coded `core::arch::asm!("cli"); preempt_add();` … `sti` in `change_line_settings` lock the port without 
+kernel/events/core.c::__free_event | FAULT: `detach_global_ctx_data` calls `percpu_down_write(core::ptr::addr_of_mut!(global_ctx_data_rwsem) as *mut u8);` but never calls `percpu_up_write`.
+kernel/irq/spurious.c::poll_spurious_irqs | FAULT: `preempt_add(1u64.wrapping_neg());` in `try_one_irq` is a bare decrement standing in for `preempt_enable()`, with no zero test and no reschedule call.
+drivers/tty/vt/keyboard.c::k_pad | FAULT: In `unlock_irqrestore`, `p.write_volatile(p.read_volatile().wrapping_sub(1));` only decrements `__preempt_count` and drops the reschedule check that goes
+kernel/irq/manage.c::request_percpu_nmi | FAULT: `setup_irq` goes from `mutex_unlock(desc.add(280));` straight to `wrp(new, 88, core::ptr::null_mut()); 0`, so it never wakes the IRQ threads it created (
+kernel/sched/syscalls.c::__se_sys_sched_setattr | FAULT: `rcu_read_unlock` only does `count.write_volatile(count.read_volatile().wrapping_sub(1));` and never reschedules when the count reaches zero.
+kernel/sched/debug.c::sched_server_write_common | FAULT: In `class_rq_lock_irqsave_destructor`, `pc.write_unaligned(pc.read_unaligned().wrapping_sub(1));` discards the result, so the reschedule half of `preempt
+fs/pipe.c::fifo_open | FAULT: Most likely the extra test in `signal_pending`: `&& (p.add(44) as *const u32).read_volatile() & 0x00800000 == 0`.
+kernel/sched/rt.c::pick_next_pushable_task | FAULT: `curr: *mut u8, // union curr / donor at 16` puts `rq.curr` at byte 16, which is not where the C has it; separately, `task_cpu` is stubbed as `0`.
+fs/namei.c::filename_renameat2 | FAULT: `rcu_read_unlock()` is just `preempt_count_add(-1);`, so it omits the reschedule check that the C's `preempt_enable` performs.
+fs/nsfs.c::nsfs_fh_to_dentry | FAULT: `rcu_read_unlock()` ends in a bare `__preempt_count_add(-1);`, which discards whether the count reached zero.
+kernel/dma/direct.c::__dma_direct_alloc_pages | FAULT: `page_to_phys` hard-codes a 56-byte `struct page` in `let pfn = ((diff >> 3) as u64).wrapping_mul(0x6DB6_DB6D_B6DB_6DB7);`.
+kernel/kthread.c::kthread_affine_preferred | FAULT: `preempt_count_add(1u64.wrapping_neg());`, used both as `rcu_read_unlock` and as the end of the `pi_lock` guard, is a bare decrement and not `preempt_ena
+kernel/fork.c::ksys_unshare | FAULT: the unlock `pc.write_volatile(pc.read_volatile().wrapping_sub(1));` only decrements, so it is missing the reschedule check that `preempt_enable()` makes 
+fs/namespace.c::create_new_namespace | FAULT: `lock_mount_exact` ends in a bare `unavailable()` (a `panic!()`) where `mp->parent = clone_mnt(...)` belongs.
+kernel/dma/direct.c::dma_direct_alloc | FAULT: `let pfn = ((diff >> 3) as u64).wrapping_mul(0x6DB6_DB6D_B6DB_6DB7);` in `page_to_phys` assumes `sizeof(struct page) == 56`, but the checker's addresses 
+drivers/tty/vt/keyboard.c::vt_do_kdgkb_ioctl | FAULT: `pc.write_volatile(pc.read_volatile().wrapping_sub(1));` in `spin_unlock_irqrestore` ends the function without testing for zero or calling `preempt_sched
+fs/namespace.c::build_mount_kattr | FAULT: `let f = class_fd_constructor(userns_fd as i32);` takes the fd reference, but nothing ever releases it (there is no destructor call on any exit path).
+drivers/tty/serial/serial_core.c::uart_set_info | FAULT: Not established; the only type mismatch I can point to is `static mut __preempt_count: u64;`, and I can't show that it causes either mismatch.
+fs/ioctl.c::do_vfs_ioctl | FAULT: `ioctl_file_clone` takes a reference with `let word = fdget(srcfd as u32);` and never releases it; `fput` is not even declared.
+{"explained": 61, "still_waiting": 0}

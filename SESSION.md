@@ -2,6 +2,14 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-30 00:35 · Anvil 0.6.4: false refusals fixed; the queue is empty; next is better inputs
+
+Stage: engine idle, queue empty. verified 27,628, weak 4,176, set aside 2,666, exhausted 2, parked 2.
+
+Done (A-ADDR1): two faults that refused right translations (an input that points into the test program; late inputs beyond the fortieth). 7 of the 68 refusals of the 0.6.3 run were false. Controls no weaker. Accounts written for the 61 real ones. Page: `evidence/anvil-address/review.html`. Store before: `out/anvil/state-before-0.6.4.sqlite`.
+
+Next phase, in order: A-GEN1 (inputs with varied bytes, NULL, the preempt counter at 1; new contract version, stored C answers of the functions concerned are made anew), measured on the planted controls, 200 weak and the 43 suspects of A-PRE1; then A-WKIN2, A-REAL1 + A-WORLD2, A-REL6. Still owed: the memory-error hits of A-MEM1 one by one; the two parked functions.
+
 ## 2026-12-29 23:58 · The re-judging run with 0.6.3 ended; what it moved (A-RUN62)
 - The run ended by itself at 22:45 with an empty queue (28 workers since 18:41). Counts: verified 27,625, weak 4,176, set aside 2,666, exhausted 5, parked 2, build-machine programs 300.
 - What moved per function: `evidence/anvil-controls/moved-0.6.3.txt` (`python3 evidence/anvil-controls/moved.py`): verified to weak 157, weak to verified 68, verified or weak to set aside 15, verified to exhausted 2, set aside to verified 4.
