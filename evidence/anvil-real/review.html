@@ -4,11 +4,11 @@ h1,h2{color:#fff}.now{border:1px solid #4a7;background:#16221b;padding:1em 1.2em
 table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #333;padding:.3em .7em;text-align:left}th{background:#1d2026}
 code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}small{color:#9aa}.g{color:#7d9}.w{color:#db8}</style>
 <h1>Anvil 0.6.6: inputs for the functions that had none</h1>
-<div class="now"><b>Now (30 December 2026, 13:57)</b><ul>
+<div class="now"><b>Now (30 December 2026, 15:18)</b><ul>
 <li><b>Installed:</b> nothing to install. Anvil 0.6.6 is in the repository (branch <code>research</code>, pushed).</li>
-<li><b>Actually running:</b> the re-judging of all stored results with 0.6.5 that you ordered this morning ("All of them"), about 3,300 checks left at 13:56. It runs on a copy of the 0.6.5 code, so 0.6.6 does not touch it.</li>
+<li><b>Actually running:</b> an Anvil run with 0.6.6 since 15:17 (systemd scope <code>anvil-run-1254253</code>, log <code>evidence/anvil-real/run-0.6.6.log</code>). It takes the 2,679 set-aside functions through the two new ways to an input; those that get one are translated by the models (Haiku first) and judged. After a restart of the computer: <code>anvil/bin/anvil run --until-idle</code>.</li>
 <li><b>You must do:</b> nothing.</li>
-<li><b>Built and measured on samples, not yet applied to the store:</b> the two new ways to an input. The set-aside pile (2,666 functions) goes through them at the next run, which I start when the running one has finished.</li>
+<li><b>Built and measured on samples, not yet counted on the real pile:</b> the numbers below are samples; what the pile really becomes is known when the run's queue is empty.</li>
 <li><b>Check:</b> <code>anvil/bin/anvil status</code></li></ul></div>
 
 <h2>The question</h2>
@@ -43,9 +43,19 @@ code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}
 <tr><td>Translated and judged, first 30 with spare bytes</td><td class="n g">30 pass: 17 strong, 13 weak</td></tr>
 <tr><td>Wrong answers of the models refused on the way</td><td class="n">11 of 61 calls, 4 of 34 calls</td></tr>
 <tr><td>300 stored verified results judged again with the changed test driver</td><td class="n">0 refused, 300 strong</td></tr>
-<tr><td>Test suite</td><td class="n">147 pass (9 new)</td></tr>
+<tr><td>Test suite</td><td class="n">148 pass (10 new)</td></tr>
 <tr><td>Tokens for the 80 translations</td><td class="n">1.64 million in, 0.82 million out</td></tr></table>
 <small>"Strong" = the inputs also tell damaged copies of the translation apart; "weak" = the translation matches the C on every input, but damaged copies survive, so it is kept and not counted as verified.</small>
+
+<h2>Also tried: real states for functions that already have tests</h2>
+<p>The workload calls about 2,500 functions that already have a stored result. Their real states were recorded too (2,060 functions, 6,765 calls, one boot of 12 seconds) and offered to the checker as one more step.</p>
+<table><tr><th>Stored results</th><th>Without</th><th>With recorded states</th></tr>
+<tr><td>200 verified: refused</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>200 verified: damaged copies told, of 1,333</td><td class="n">1,210</td><td class="n">1,211</td></tr>
+<tr><td>150 weak: refused</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>150 weak: damaged copies told, of 1,070</td><td class="n">316</td><td class="n">318</td></tr></table>
+<p class="w">No gain beyond what two runs of the same check differ by. The step stays in the code, switched off. Recordings earn their keep only where they are a function's sole inputs.</p>
+<p>The workload itself was widened on the way (event files, timers, proc, sysfs, terminals, scheduler classes, mounts): 2,987 functions are called instead of 2,638; recordings exist for 465 set-aside functions.</p>
 
 <h2>What it is worth, plainly</h2>
 <ul><li>Spare bytes are the bigger gain and the cheaper one: about a quarter of the set-aside pile gets a full test with thousands of generated inputs.</li>
