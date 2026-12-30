@@ -1,0 +1,8008 @@
+{
+"note": {
+"hw": "OK",
+"at_start": "T05thread:01;",
+"wanted": 2661,
+"with_a_place": 1532,
+"not_set": [],
+"not_set_count": 0,
+"ended": "exit W00",
+"seconds": 1.2,
+"functions_called": 570,
+"calls_recorded": 570,
+"qemu": "",
+"guest_said": [
+"Command line: console=ttyS0,115200 reboot=t panic=-1 rdinit=/init",
+"Kernel command line: console=ttyS0,115200 reboot=t panic=-1 rdinit=/init",
+"Run /init as init process",
+"anvil-real: start",
+"anvil-real: done",
+"reboot: Restarting system",
+"reboot: machine restart"
+]
+},
+"called": [
+"___slab_alloc",
+"___task_rq_lock",
+"__alloc_empty_sheaf",
+"__anon_rmap_tree_augment_rotate",
+"__build_all_zonelists",
+"__bus_probe_device",
+"__change_page_attr_set_clr",
+"__d_add",
+"__d_lookup",
+"__d_lookup_rcu",
+"__d_move",
+"__d_rehash",
+"__default_send_IPI_dest_field",
+"__default_send_IPI_shortcut",
+"__dequeue_task",
+"__do_once_start",
+"__enqueue_entity",
+"__filemap_get_folio_mpol",
+"__folio_batch_release",
+"__free_frozen_pages",
+"__free_one_page",
+"__free_pages_core",
+"__free_pages_ok",
+"__get_user_pages",
+"__hid_bus_driver_added",
+"__hid_register_driver",
+"__ioapic_write_entry",
+"__irq_domain_alloc_irqs",
+"__iterate_supers",
+"__kmalloc_cache_node_noprof",
+"__kmalloc_cache_noprof",
+"__kmem_cache_alloc_bulk",
+"__lookup_mnt",
+"__mapping_rmap_tree_augment_rotate",
+"__mm_populate",
+"__mmdrop",
+"__nbcon_atomic_flush_pending",
+"__next_mem_range_rev",
+"__put_anon_vma",
+"__put_task_struct",
+"__put_task_struct_rcu_cb",
+"__radix_tree_delete",
+"__rb_erase_color",
+"__request_region",
+"__schedule",
+"__send_signal_locked",
+"__set_pfnblock_flags_mask",
+"__set_pte_vaddr",
+"__simple_unlink",
+"__start_renaming",
+"__switch_to",
+"__synchronize_irq",
+"__task_pid_nr_ns",
+"__text_poke",
+"__tlb_remove_folio_pages",
+"__tlb_remove_folio_pages_size",
+"__vmalloc_node_noprof",
+"__vmalloc_node_range_noprof",
+"__x64_sys_mkdir",
+"__x64_sys_mount",
+"__x64_sys_poll",
+"__x64_sys_write",
+"__zap_vma_range",
+"_dev_info",
+"_prb_read_valid",
+"_printk",
+"_task_rq_lock",
+"add_probe_files",
+"add_softcursor",
+"add_uevent_var",
+"alloc_new_pud",
+"alloc_pwq",
+"alloc_taint_buf",
+"alloc_workqueue_noprof",
+"alloc_workqueue_va",
+"anon_rmap_tree_insert",
+"apic_mem_wait_icr_idle",
+"apply_workqueue_attrs_locked",
+"apply_wqattrs_commit",
+"apply_wqattrs_prepare",
+"arch_cpu_finalize_init",
+"arch_zone_limits_init",
+"asym_cpu_capacity_scan",
+"async_synchronize_cookie_domain",
+"async_synchronize_full",
+"atkbd_cleanup",
+"atkbd_connect",
+"attach_recursive_mnt",
+"blake2s_compress",
+"bootstrap",
+"bucket_table_free_rcu",
+"build_all_zonelists",
+"build_all_zonelists_init",
+"build_zonelists",
+"bulk_make_private",
+"bus_add_device",
+"bus_add_driver",
+"bus_for_each_dev",
+"bus_for_each_drv",
+"bus_get_dev_root",
+"bus_is_registered",
+"bus_notify",
+"bus_probe_device",
+"bus_register_notifier",
+"bus_to_subsys",
+"calc_nr_kernel_pages",
+"calculate_min_free_kbytes",
+"calculate_node_totalpages",
+"calculate_totalreserve_pages",
+"calibrate_APIC_clock",
+"cap_bprm_creds_from_file",
+"change_page_attr_set_clr",
+"check_hw_exists",
+"check_timer",
+"check_xstate_against_struct",
+"class_dev_iter_init",
+"class_dev_iter_next",
+"class_find_device",
+"class_for_each_device",
+"class_interface_register",
+"class_to_subsys",
+"clear_IO_APIC_pin",
+"compare_xstate_offsets",
+"con_init",
+"con_unify_unimap",
+"console_device",
+"console_map_init",
+"copy_fpstate_to_sigframe",
+"copy_mm",
+"copy_page_range",
+"copy_process",
+"copy_sighand",
+"copy_signal",
+"copy_thread",
+"cp_data_write",
+"cpcompare",
+"cpu_attach_domain",
+"cpu_detect",
+"cpu_device_create",
+"cpu_init",
+"cpu_init_exception_handling",
+"cpu_khz_from_msr",
+"cpu_startup_entry",
+"cpudl_clear",
+"cpupri_set",
+"cr4_update_irqsoff",
+"create_kmalloc_caches",
+"create_worker",
+"current_time",
+"d_lookup",
+"d_move",
+"d_set_mounted",
+"d_walk",
+"dcache_init",
+"dcache_init_early",
+"dec_rlimit_put_ucounts",
+"dec_rlimit_ucounts",
+"decay_va_pool_node",
+"default_send_IPI_self",
+"default_send_IPI_single_phys",
+"delayed_fput",
+"delayed_put_pid",
+"dentry_free",
+"desc_update_last_finalized",
+"destroy_sched_domain",
+"determine_cpu_tsc_frequencies",
+"dev_printk_emit",
+"dev_set_name",
+"device_add",
+"device_block_probing",
+"device_create",
+"device_create_sys_dev_entry",
+"device_create_with_groups",
+"device_register",
+"disable_irq",
+"dl_server_init",
+"do_add_mount",
+"do_dec_rlimit_put_ucounts",
+"do_idle",
+"do_kmem_cache_create",
+"do_lock_mount",
+"do_nanosleep",
+"do_read_cache_folio",
+"do_syscall_64",
+"do_task_dead",
+"do_update_region",
+"down_read",
+"down_read_killable",
+"down_write",
+"down_write_killable",
+"driver_find",
+"dup_fd",
+"dup_task_struct",
+"e820_add_kernel_range",
+"early_cpu_init",
+"early_identify_cpu",
+"early_ioremap_init",
+"early_ioremap_pmd",
+"early_irq_init",
+"early_reserve_memory",
+"end_dirop",
+"exit_mmap",
+"exit_task_stack_account",
+"exit_to_user_mode_loop",
+"filemap_get_pages",
+"filename_init",
+"files_init",
+"find_filesystem",
+"find_get_entries",
+"find_get_pid",
+"find_task_by_vpid",
+"find_vpid",
+"fixup_exception",
+"flush_delayed_fput",
+"flush_tlb_func",
+"folio_batch_move_lru",
+"folio_wait_writeback",
+"follow_page_pte",
+"follow_pmd_mask",
+"format_decode",
+"fpregs_mark_activate",
+"fpu__alloc_mathframe",
+"fpu__clear_user_states",
+"fpu__init_system",
+"fpu__init_system_early_generic",
+"fpu__init_system_generic",
+"fpu__init_system_xstate",
+"fpu__restore_sig",
+"fpu_clone",
+"fpu_flush_thread",
+"free_area_init",
+"free_area_init_core",
+"free_frozen_pages",
+"free_one_page",
+"free_percpu",
+"free_pgtables",
+"free_pid",
+"free_pids",
+"free_reserved_pages",
+"free_resource",
+"free_sched_groups",
+"free_unref_folios",
+"fserror_unmount",
+"generic_perform_write",
+"generic_shutdown_super",
+"get_fs_type",
+"get_locked_pte",
+"get_old_pud",
+"get_pfnblock_migratetype",
+"get_tree_nodev",
+"get_tree_single",
+"get_tree_super",
+"get_user_pages_remote",
+"get_zeroed_page_noprof",
+"graft_tree",
+"handle_mm_fault",
+"hid_init",
+"hide_cursor",
+"hrtimer_cancel",
+"hrtimer_nanosleep",
+"i8042_create_aux_port",
+"i8042_kbd_bind_notifier",
+"identify_boot_cpu",
+"identify_cpu",
+"idt_invalidate",
+"idt_setup_apic_and_irq_gates",
+"idt_setup_early_pf",
+"idt_setup_early_traps",
+"idt_setup_traps",
+"inc_rlimit_get_ucounts",
+"inc_rlimit_ucounts",
+"init_amd",
+"init_dl_entity",
+"init_mem_mapping",
+"init_pageblock_migratetype",
+"init_per_zone_wmark_min",
+"init_real_mode",
+"init_reserve_notifier",
+"init_xstate_size",
+"inode_set_ctime_current",
+"inode_set_ctime_to_ts",
+"inode_wait_for_writeback",
+"input_allocate_device",
+"input_attach_handler",
+"insert_vmap_area_augment",
+"io_apic_modify_irq",
+"ioapic_configure_entry",
+"ioapic_mask_entry",
+"ioapic_write_entry",
+"irq_chip_ack_parent",
+"irqentry_exit",
+"is_rlimit_overlimit",
+"iterate_supers",
+"kasprintf",
+"kern_mount",
+"kernel_clone",
+"kernel_fpu_begin_mask",
+"kernel_thread",
+"kfree",
+"kmem_cache_alloc_lru_noprof",
+"kmem_cache_alloc_node_noprof",
+"kmem_cache_alloc_noprof",
+"kmem_cache_free",
+"kmem_cache_init",
+"kmem_cache_prefill_sheaf",
+"kmem_cache_return_sheaf",
+"knullfs_file_mount",
+"kobj_map_init",
+"kobject_add",
+"kobject_add_internal",
+"kobject_add_varg",
+"kobject_init_and_add",
+"kobject_set_name",
+"kswapd",
+"kthread_create_on_node",
+"kthread_create_worker_on_node",
+"kthread_worker_fn",
+"kthreadd",
+"kvasprintf",
+"kvfree",
+"kvfree_rcu_cb",
+"load_current_idt",
+"lock_mount_exact",
+"lock_task_sighand",
+"lru_add",
+"lru_add_drain",
+"lru_add_drain_cpu",
+"make_visible",
+"mapping_rmap_tree_insert_after",
+"mark_rodata_ro",
+"mas_next_slot",
+"mas_prev_slot",
+"mas_state_walk",
+"mas_store_prealloc",
+"mas_wmb_replace",
+"mas_wr_store_type",
+"mask_ioapic_irq",
+"mem_init",
+"memblock_end_of_DRAM",
+"memblock_free_all",
+"memblock_remove_region",
+"memblock_x86_reserve_range_setup_data",
+"memory_map_top_down",
+"microcode_init",
+"min_vruntime_cb_rotate",
+"mlock_drain_local",
+"mlock_pte_range",
+"mm_alloc",
+"mm_core_init",
+"mm_core_init_early",
+"mm_exit_exec_release",
+"mm_init",
+"mmput",
+"mnt_add_to_ns",
+"mnt_drop_write_file",
+"mnt_get_write_access_file",
+"mnt_put_write_access_file",
+"mnt_want_write_file",
+"mount_rootfs_on_nullfs",
+"mp_irqdomain_activate",
+"mp_irqdomain_deactivate",
+"mpparse_find_mptable",
+"n_tty_init",
+"n_tty_open",
+"native_apic_mem_eoi",
+"native_apic_mem_read",
+"native_apic_mem_write",
+"native_io_apic_read",
+"native_machine_emergency_restart",
+"native_restore_boot_irq_mode",
+"native_write_cr4",
+"nbcon_atomic_flush_pending",
+"nbcon_kthread_func",
+"new_kmalloc_cache",
+"node_copy",
+"notify_change",
+"nr_free_zone_pages",
+"ns_to_kernel_old_timeval",
+"ns_to_timespec64",
+"ns_tree_node_add",
+"ntp_clear",
+"number",
+"obsolete_checksetup",
+"oom_reaper",
+"page_alloc_init_late",
+"page_get_link",
+"page_symlink",
+"paranoid_xstate_size_valid",
+"parse_args",
+"parse_early_param",
+"path_lookupat",
+"path_mount",
+"path_openat",
+"path_parentat",
+"path_umount",
+"pcpu_alloc_first_chunk",
+"pcpu_block_refresh_hint",
+"pcpu_dump_alloc_info",
+"pcpu_setup_first_chunk",
+"perf_event_init_task",
+"perf_lock_task_context",
+"pgd_alloc",
+"pgd_free",
+"pick_next_entity",
+"pid_vnr",
+"platform_device_alloc",
+"platform_probe",
+"poking_init",
+"poll_freewait",
+"poll_select_set_timeout",
+"populate_vma_page_range",
+"prb_final_commit",
+"prb_first_seq",
+"prb_first_valid_seq",
+"prb_next_reserve_seq",
+"prb_read_valid",
+"preallocate_vmalloc_pages",
+"preempt_schedule_common",
+"printk_kthreads_check_locked",
+"printk_late_init",
+"printk_set_kthreads_ready",
+"propagate_mount_busy",
+"propagate_mount_unlock",
+"psmouse_cleanup",
+"psmouse_init",
+"push_data_sib",
+"read_cache_folio",
+"reclaim_list_global",
+"redraw_screen",
+"register_console",
+"release_dentry_name_snapshot",
+"release_task",
+"requeue_delayed_entity",
+"reserve_bios_regions",
+"reweight_eevdf",
+"rhashtable_jhash2",
+"rhashtable_rehash_alloc",
+"rq_offline_dl",
+"rq_online_dl",
+"save_builtin_microcode",
+"save_microcode_in_initrd",
+"sched_clock",
+"sched_exec",
+"sched_init_debug",
+"sched_init_dl_servers",
+"sched_init_domains",
+"schedule",
+"schedule_idle",
+"schedule_preempt_disabled",
+"scnprintf",
+"search_exception_tables",
+"search_extable",
+"send_signal_locked",
+"serial8250_interrupt",
+"serial_core_register_port",
+"serio_driver_probe",
+"set_cpus_allowed_force",
+"set_inverse_trans_unicode",
+"set_inverse_transl",
+"set_load_weight",
+"set_memory_nx",
+"set_memory_ro",
+"set_memory_rw",
+"set_memory_x",
+"set_pte_range",
+"set_pte_vaddr",
+"setattr_copy",
+"setup_arch",
+"setup_kernel_resources",
+"setup_pcp_cacheinfo",
+"setup_per_cpu_pageset",
+"setup_per_zone_lowmem_reserve",
+"setup_per_zone_wmarks",
+"setup_real_mode",
+"sget_fc",
+"shrinker_alloc",
+"simple_empty",
+"simple_inode_init_ts",
+"simple_link",
+"simple_rename",
+"simple_unlink",
+"simple_write_begin",
+"slab_alloc_node",
+"slab_post_alloc_hook",
+"smp_scan_config",
+"snprintf",
+"sparse_init",
+"split_large_buddy",
+"sprintf",
+"start_kernel",
+"start_thread",
+"startup_ioapic_irq",
+"static_call_init",
+"static_protections",
+"super_lock",
+"switch_fpu_return",
+"switch_mm_irqs_off",
+"sync_inodes_sb",
+"sync_regs",
+"take_dentry_name_snapshot",
+"tear_down_vmas",
+"timekeeping_init_ops",
+"timespec64_add_safe",
+"timestamp_truncate",
+"tlb_remove_table",
+"topology_init_possible_cpus",
+"truncate_pagecache",
+"truncate_setsize",
+"try_grab_folio",
+"tsc_early_init",
+"tty_cdev_add",
+"tty_default_fops",
+"tty_init",
+"tty_lookup_driver",
+"tty_open",
+"tty_register_device_attr",
+"tty_register_driver",
+"tty_standard_install",
+"uart_ioctl",
+"uart_register_driver",
+"uart_rs485_config",
+"umount_mnt",
+"umount_tree",
+"unbound_wq_update_pwq",
+"univ8250_console_device_lock",
+"unmap_mapping_pages",
+"unmap_mapping_range",
+"unmap_vmas",
+"unmask_ioapic_irq",
+"unshare_sighand",
+"unuse_temporary_mm",
+"update_load_avg",
+"update_regset_xstate_info",
+"use_temporary_mm",
+"user_namespace_sysctl_init",
+"user_path_at",
+"vdso_setup_data_pages",
+"vfs_caches_init",
+"vfs_caches_init_early",
+"vfs_mkdir",
+"vfs_parse_monolithic_sep",
+"vfs_statx_path",
+"vgacon_register_screen",
+"vgacon_save_screen",
+"vm_normal_folio",
+"vm_normal_page",
+"vma_complete",
+"vma_prepare",
+"vmalloc_init",
+"vmap_init_free_space",
+"vmemmap_pud_populate",
+"vmemmap_set_pmd",
+"vprintk_store",
+"vzalloc_noprof",
+"wait_for_device_probe",
+"wait_task_inactive",
+"wake_up_and_wait_for_irq_thread_ready",
+"wake_up_bit",
+"wake_up_new_task",
+"wake_up_process",
+"wake_up_var",
+"walk_to_pmd",
+"worker_thread",
+"workqueue_init",
+"workqueue_init_early",
+"workqueue_init_topology",
+"writeback_inodes_sb",
+"x64_sys_call",
+"x86_64_probe_apic",
+"zone_spanned_pages_in_node"
+],
+"hits": [
+{
+"name": "start_kernel",
+"n": 0,
+"args": [
+81568,
+18446744071581368445,
+126614527,
+4294967293,
+18446744071583055360,
+2
+],
+"sp": 18446744071583055664
+},
+{
+"name": "_printk",
+"n": 1,
+"args": [
+18446744071581424139,
+18446744071581124096,
+126614527,
+4294967293,
+18446744071583055360,
+2
+],
+"sp": 18446744071583055624
+},
+{
+"name": "vprintk_store",
+"n": 2,
+"args": [
+0,
+4294967295,
+0,
+18446744071581424139,
+18446744071583055536,
+2
+],
+"sp": 18446744071583055464
+},
+{
+"name": "format_decode",
+"n": 3,
+"args": [
+18446744071581424139,
+0,
+18446744071583055160,
+8,
+18446744071583728401,
+2
+],
+"sp": 18446744071583055152
+},
+{
+"name": "prb_final_commit",
+"n": 4,
+"args": [
+18446744071583055328,
+0,
+162,
+0,
+3472339291342910002,
+2333820375183750484
+],
+"sp": 18446744071583055240
+},
+{
+"name": "desc_update_last_finalized",
+"n": 5,
+"args": [
+18446744071583367856,
+13835058055282159616,
+18446744071583269552,
+0,
+0,
+2333820375183750484
+],
+"sp": 18446744071583055240
+},
+{
+"name": "_prb_read_valid",
+"n": 6,
+"args": [
+18446744071583367856,
+18446744071583055200,
+0,
+0,
+0,
+2333820375183750484
+],
+"sp": 18446744071583055192
+},
+{
+"name": "prb_first_seq",
+"n": 7,
+"args": [
+18446744071583367856,
+0,
+18446744071583055120,
+4294967295,
+0,
+18446744071583055032
+],
+"sp": 18446744071583055056
+},
+{
+"name": "setup_arch",
+"n": 8,
+"args": [
+18446744071583055632,
+4611686018427383807,
+18446744071583055008,
+3,
+0,
+18446744071583055000
+],
+"sp": 18446744071583055624
+},
+{
+"name": "idt_setup_early_traps",
+"n": 9,
+"args": [
+18446744071584288784,
+18446744071583991824,
+7629166,
+48,
+9259542123273814144,
+18374403900871474943
+],
+"sp": 18446744071583055608
+},
+{
+"name": "early_cpu_init",
+"n": 10,
+"args": [
+18446744071584357648,
+1,
+1,
+2164263520,
+16,
+60928
+],
+"sp": 18446744071583055608
+},
+{
+"name": "early_identify_cpu",
+"n": 11,
+"args": [
+18446744071584421712,
+18446744071584369712,
+8,
+4,
+18446744071580976344,
+18446744071580976344
+],
+"sp": 18446744071583055608
+},
+{
+"name": "cpu_detect",
+"n": 12,
+"args": [
+18446744071583791856,
+18446744071583055536,
+126614527,
+4160238083,
+18446744071583792172,
+1
+],
+"sp": 18446744071583055600
+},
+{
+"name": "static_call_init",
+"n": 13,
+"args": [
+18446744071583055536,
+24,
+0,
+0,
+18446744071583791856,
+51
+],
+"sp": 18446744071583055608
+},
+{
+"name": "early_ioremap_init",
+"n": 14,
+"args": [
+18446744071584588688,
+18446744071584421588,
+5,
+0,
+4294963489,
+18446744071583055552
+],
+"sp": 18446744071583055608
+},
+{
+"name": "early_ioremap_pmd",
+"n": 15,
+"args": [
+18446744073696968704,
+18446744071584421588,
+5,
+18446744073699065856,
+4294963489,
+18446744071583055552
+],
+"sp": 18446744071583055576
+},
+{
+"name": "early_reserve_memory",
+"n": 16,
+"args": [
+18446744071584413248,
+18446744071584413312,
+4294967295,
+0,
+0,
+0
+],
+"sp": 18446744071583055608
+},
+{
+"name": "memblock_x86_reserve_range_setup_data",
+"n": 17,
+"args": [
+3,
+18446744071584315680,
+5779456,
+2,
+22556672,
+536727552
+],
+"sp": 18446744071583055600
+},
+{
+"name": "reserve_bios_regions",
+"n": 18,
+"args": [
+3,
+18446744071584315680,
+5779456,
+2,
+22556672,
+536727552
+],
+"sp": 18446744071583055608
+},
+{
+"name": "cpcompare",
+"n": 19,
+"args": [
+18446744071584303240,
+18446744071584303304,
+128,
+0,
+0,
+18446744071583055496
+],
+"sp": 18446744071583055368
+},
+{
+"name": "number",
+"n": 20,
+"args": [
+18446744071583055258,
+18446744071583055248,
+0,
+81604317296,
+1,
+16
+],
+"sp": 18446744071583055072
+},
+{
+"name": "parse_early_param",
+"n": 21,
+"args": [
+18446744071578845184,
+18446744071580701440,
+9223372036854775807,
+18446744073709551615,
+0,
+18446744071583054920
+],
+"sp": 18446744071583055608
+},
+{
+"name": "parse_args",
+"n": 22,
+"args": [
+18446744071581387946,
+18446744071583989776,
+0,
+0,
+0,
+0
+],
+"sp": 18446744071583055584
+},
+{
+"name": "tsc_early_init",
+"n": 23,
+"args": [
+1,
+4611686018427383807,
+18446744071583054992,
+3,
+0,
+18446744071583054984
+],
+"sp": 18446744071583055608
+},
+{
+"name": "determine_cpu_tsc_frequencies",
+"n": 24,
+"args": [
+1,
+4611686018427383807,
+18446744071583054992,
+3,
+0,
+18446744071583054984
+],
+"sp": 18446744071583055600
+},
+{
+"name": "cpu_khz_from_msr",
+"n": 25,
+"args": [
+1,
+4611686018427383807,
+18446744071583054992,
+3,
+0,
+18446744071583054984
+],
+"sp": 18446744071583055560
+},
+{
+"name": "setup_kernel_resources",
+"n": 26,
+"args": [
+18446612682071013376,
+2,
+18446612682071011328,
+0,
+18446744071583232320,
+18446744071583054936
+],
+"sp": 18446744071583055608
+},
+{
+"name": "e820_add_kernel_range",
+"n": 27,
+"args": [
+18446744071583251400,
+18446744071583229232,
+22556671,
+0,
+18446744071583229216,
+18446744071583054936
+],
+"sp": 18446744071583055608
+},
+{
+"name": "mpparse_find_mptable",
+"n": 28,
+"args": [
+1,
+4611686018427383807,
+0,
+1,
+0,
+18446744071583054888
+],
+"sp": 18446744071583055608
+},
+{
+"name": "smp_scan_config",
+"n": 29,
+"args": [
+0,
+1024,
+0,
+1,
+0,
+18446744071583054888
+],
+"sp": 18446744071583055600
+},
+{
+"name": "__next_mem_range_rev",
+"n": 30,
+"args": [
+18446744071583055384,
+1048576,
+0,
+18446744071584318768,
+18446744071584318808,
+18446744071583055376
+],
+"sp": 18446744071583055344
+},
+{
+"name": "init_mem_mapping",
+"n": 31,
+"args": [
+0,
+18446744071584312608,
+647168,
+1,
+651264,
+1048576
+],
+"sp": 18446744071583055608
+},
+{
+"name": "cr4_update_irqsoff",
+"n": 32,
+"args": [
+16,
+0,
+647168,
+0,
+651264,
+1048576
+],
+"sp": 18446744071583055568
+},
+{
+"name": "memory_map_top_down",
+"n": 33,
+"args": [
+536739840,
+1,
+16,
+295,
+3,
+18446744071583055360
+],
+"sp": 18446744071583055584
+},
+{
+"name": "memblock_remove_region",
+"n": 34,
+"args": [
+18446744071584318808,
+4,
+18446744071584315800,
+6,
+2097152,
+534773760
+],
+"sp": 18446744071583055448
+},
+{
+"name": "idt_setup_early_pf",
+"n": 35,
+"args": [
+18446744071583055508,
+1,
+18446744071583055528,
+0,
+0,
+18446744071583055264
+],
+"sp": 18446744071583055608
+},
+{
+"name": "set_pte_vaddr",
+"n": 36,
+"args": [
+18446744073701150720,
+9223372041130869115,
+9223372036854776187,
+18446744073701150720,
+9223372036854776187,
+18446744071583054792
+],
+"sp": 18446744071583055424
+},
+{
+"name": "__set_pte_vaddr",
+"n": 37,
+"args": [
+18446612682091175928,
+18446744073701150720,
+9223372041130869115,
+18446612682091171840,
+9223372036854776187,
+18446744071583054792
+],
+"sp": 18446744071583055424
+},
+{
+"name": "native_apic_mem_read",
+"n": 38,
+"args": [
+32,
+18446744073701150720,
+9223372041130869115,
+9223372041130869115,
+9223372036854776187,
+18446744071583054792
+],
+"sp": 18446744071583055440
+},
+{
+"name": "native_io_apic_read",
+"n": 39,
+"args": [
+0,
+0,
+9223372041128771963,
+9223372041128771963,
+9223372036854776187,
+18446744071583054808
+],
+"sp": 18446744071583055272
+},
+{
+"name": "topology_init_possible_cpus",
+"n": 40,
+"args": [
+1,
+4611686018427383807,
+18446744071583054976,
+3,
+0,
+18446744071583054968
+],
+"sp": 18446744071583055608
+},
+{
+"name": "snprintf",
+"n": 41,
+"args": [
+18446612682606759872,
+11,
+18446744071581393288,
+0,
+536727499,
+0
+],
+"sp": 18446744071583055496
+},
+{
+"name": "vgacon_register_screen",
+"n": 42,
+"args": [
+18446744071584413184,
+4611686018427383807,
+18446744071583054992,
+3,
+0,
+18446744071583054984
+],
+"sp": 18446744071583055608
+},
+{
+"name": "mm_core_init_early",
+"n": 43,
+"args": [
+18446744071584588000,
+18446744071584588184,
+18446744071583736008,
+0,
+1,
+18446744071583054849
+],
+"sp": 18446744071583055624
+},
+{
+"name": "free_area_init",
+"n": 44,
+"args": [
+18446744071584588000,
+18446744071584588184,
+18446744071583736008,
+0,
+1,
+18446744071583054849
+],
+"sp": 18446744071583055616
+},
+{
+"name": "arch_zone_limits_init",
+"n": 45,
+"args": [
+18446744071583055536,
+18446744071584588184,
+18446744071583736008,
+0,
+1,
+18446744071583054849
+],
+"sp": 18446744071583055496
+},
+{
+"name": "calculate_node_totalpages",
+"n": 46,
+"args": [
+1,
+131040,
+18446744071583054832,
+3,
+0,
+18446744071583054824
+],
+"sp": 18446744071583055448
+},
+{
+"name": "zone_spanned_pages_in_node",
+"n": 47,
+"args": [
+0,
+0,
+1,
+131040,
+18446744071583055392,
+18446744071583055384
+],
+"sp": 18446744071583055368
+},
+{
+"name": "free_area_init_core",
+"n": 48,
+"args": [
+0,
+2,
+0,
+0,
+18446744071583055384,
+18446744071583055384
+],
+"sp": 18446744071583055496
+},
+{
+"name": "calc_nr_kernel_pages",
+"n": 49,
+"args": [
+18446744071583778128,
+18446744071583776920,
+64,
+11,
+18446744071583055384,
+0
+],
+"sp": 18446744071583055496
+},
+{
+"name": "memblock_end_of_DRAM",
+"n": 50,
+"args": [
+18446744071583055440,
+18446744073709551615,
+18446744071584315680,
+18446744073709551615,
+536739840,
+18446744071584315824
+],
+"sp": 18446744071583055496
+},
+{
+"name": "sparse_init",
+"n": 51,
+"args": [
+18446744071583055440,
+18446744073709551615,
+3,
+18446744071584312608,
+536739840,
+18446744071584315824
+],
+"sp": 18446744071583055616
+},
+{
+"name": "vmemmap_pud_populate",
+"n": 52,
+"args": [
+18446744071583202976,
+18446719884453740544,
+0,
+39,
+536702976,
+0
+],
+"sp": 18446744071583055416
+},
+{
+"name": "vmemmap_set_pmd",
+"n": 53,
+"args": [
+18446612682606727168,
+18446612682602708992,
+0,
+18446719884453740544,
+18446719884455837696,
+536694784
+],
+"sp": 18446744071583055416
+},
+{
+"name": "init_pageblock_migratetype",
+"n": 54,
+"args": [
+18446719884453806080,
+1,
+0,
+131039,
+18446744071583055544,
+0
+],
+"sp": 18446744071583055408
+},
+{
+"name": "__set_pfnblock_flags_mask",
+"n": 55,
+"args": [
+1024,
+1,
+0,
+131039,
+18446744071583055544,
+0
+],
+"sp": 18446744071583055408
+},
+{
+"name": "pcpu_setup_first_chunk",
+"n": 56,
+"args": [
+18446612682606723072,
+18446612682606690304,
+0,
+18446612682606723160,
+32,
+0
+],
+"sp": 18446744071583055608
+},
+{
+"name": "pcpu_dump_alloc_info",
+"n": 57,
+"args": [
+18446744071581424583,
+18446612682606723072,
+18446612682606723136,
+1,
+1,
+18446612682606723136
+],
+"sp": 18446744071583055528
+},
+{
+"name": "pcpu_alloc_first_chunk",
+"n": 58,
+"args": [
+18446612682606690304,
+32768,
+18446612682606737856,
+272,
+536705744,
+0
+],
+"sp": 18446744071583055528
+},
+{
+"name": "obsolete_checksetup",
+"n": 59,
+"args": [
+18446612682606738432,
+18446744071581439684,
+4,
+0,
+99,
+21
+],
+"sp": 18446744071583055416
+},
+{
+"name": "blake2s_compress",
+"n": 60,
+"args": [
+18446744071583765424,
+18446744071583765472,
+1,
+64,
+16544633190191805844,
+16544633190191805844
+],
+"sp": 18446744071583055464
+},
+{
+"name": "vfs_caches_init_early",
+"n": 61,
+"args": [
+1,
+4611686018427383807,
+18446744071583055008,
+1,
+0,
+18446744071583055000
+],
+"sp": 18446744071583055624
+},
+{
+"name": "dcache_init_early",
+"n": 62,
+"args": [
+18446744071584610336,
+0,
+0,
+0,
+0,
+0
+],
+"sp": 18446744071583055616
+},
+{
+"name": "cpu_init_exception_handling",
+"n": 63,
+"args": [
+1,
+18446741874686373888,
+9223372036875845987,
+9223372036875845987,
+32,
+0
+],
+"sp": 18446744071583055616
+},
+{
+"name": "native_write_cr4",
+"n": 64,
+"args": [
+65712,
+0,
+35072,
+12288,
+32,
+0
+],
+"sp": 18446744071583055568
+},
+{
+"name": "load_current_idt",
+"n": 65,
+"args": [
+65712,
+0,
+35072,
+12288,
+32,
+0
+],
+"sp": 18446744071583055568
+},
+{
+"name": "idt_setup_traps",
+"n": 66,
+"args": [
+65712,
+0,
+35072,
+12288,
+32,
+0
+],
+"sp": 18446744071583055616
+},
+{
+"name": "cpu_init",
+"n": 67,
+"args": [
+18446744071584358056,
+1,
+1,
+2164263024,
+16,
+60928
+],
+"sp": 18446744071583055624
+},
+{
+"name": "mm_core_init",
+"n": 68,
+"args": [
+0,
+1,
+0,
+0,
+16,
+60928
+],
+"sp": 18446744071583055624
+},
+{
+"name": "build_all_zonelists",
+"n": 69,
+"args": [
+0,
+0,
+18446744071580995584,
+0,
+16,
+60928
+],
+"sp": 18446744071583055616
+},
+{
+"name": "build_all_zonelists_init",
+"n": 70,
+"args": [
+0,
+0,
+18446744071580995584,
+0,
+16,
+60928
+],
+"sp": 18446744071583055608
+},
+{
+"name": "__build_all_zonelists",
+"n": 71,
+"args": [
+0,
+0,
+18446744071580995584,
+0,
+16,
+60928
+],
+"sp": 18446744071583055592
+},
+{
+"name": "build_zonelists",
+"n": 72,
+"args": [
+18446744071583775984,
+0,
+18446744071580995584,
+0,
+16,
+60928
+],
+"sp": 18446744071583055568
+},
+{
+"name": "nr_free_zone_pages",
+"n": 73,
+"args": [
+2,
+0,
+0,
+0,
+18446744073709550544,
+0
+],
+"sp": 18446744071583055608
+},
+{
+"name": "memblock_free_all",
+"n": 74,
+"args": [
+1,
+4611686018427383807,
+18446744071583054992,
+1,
+0,
+18446744071583054984
+],
+"sp": 18446744071583055616
+},
+{
+"name": "__free_pages_core",
+"n": 75,
+"args": [
+18446719884453756928,
+8,
+0,
+8,
+1048576,
+18446744071584315752
+],
+"sp": 18446744071583055496
+},
+{
+"name": "__free_pages_ok",
+"n": 76,
+"args": [
+18446719884453756928,
+8,
+2,
+0,
+1048576,
+18446744071584315752
+],
+"sp": 18446744071583055496
+},
+{
+"name": "free_one_page",
+"n": 77,
+"args": [
+18446744071583775984,
+18446719884453756928,
+256,
+8,
+2,
+18446744071584315752
+],
+"sp": 18446744071583055496
+},
+{
+"name": "split_large_buddy",
+"n": 78,
+"args": [
+18446744071583775984,
+18446719884453756928,
+256,
+8,
+2,
+18446744071584315752
+],
+"sp": 18446744071583055432
+},
+{
+"name": "get_pfnblock_migratetype",
+"n": 79,
+"args": [
+18446744071583775984,
+256,
+256,
+8,
+2,
+18446744071584315752
+],
+"sp": 18446744071583055344
+},
+{
+"name": "__free_one_page",
+"n": 80,
+"args": [
+18446719884453756928,
+256,
+18446744071583775984,
+8,
+0,
+2
+],
+"sp": 18446744071583055344
+},
+{
+"name": "mem_init",
+"n": 81,
+"args": [
+18446744071583055536,
+18446744073709551615,
+18446744071584315680,
+18446744073709551615,
+536739840,
+18446744071584316064
+],
+"sp": 18446744071583055616
+},
+{
+"name": "preallocate_vmalloc_pages",
+"n": 82,
+"args": [
+18446744071583055536,
+18446744073709551615,
+18446744071584315680,
+18446744073709551615,
+536739840,
+18446744071584316064
+],
+"sp": 18446744071583055616
+},
+{
+"name": "kmem_cache_init",
+"n": 83,
+"args": [
+18446612682071343104,
+1,
+0,
+35184372088832,
+16045481047390945570,
+18446744071583776152
+],
+"sp": 18446744071583055616
+},
+{
+"name": "do_kmem_cache_create",
+"n": 84,
+"args": [
+18446744071584319000,
+18446744071581404913,
+24,
+18446744071583055536,
+65552,
+0
+],
+"sp": 18446744071583055528
+},
+{
+"name": "pcpu_block_refresh_hint",
+"n": 85,
+"args": [
+18446612682606737728,
+0,
+0,
+0,
+288230376151711728,
+1025
+],
+"sp": 18446744071583055104
+},
+{
+"name": "slab_alloc_node",
+"n": 86,
+"args": [
+18446744071584319000,
+3264,
+0,
+18446744071583055448,
+8,
+0
+],
+"sp": 18446744071583055424
+},
+{
+"name": "___slab_alloc",
+"n": 87,
+"args": [
+18446744071584319000,
+3264,
+0,
+18446744071583055448,
+8,
+0
+],
+"sp": 18446744071583055368
+},
+{
+"name": "slab_post_alloc_hook",
+"n": 88,
+"args": [
+18446744071584319000,
+3264,
+1,
+18446744071583055376,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055368
+},
+{
+"name": "bootstrap",
+"n": 89,
+"args": [
+18446744071584318872,
+3264,
+1,
+18446612682071343144,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055600
+},
+{
+"name": "create_kmalloc_caches",
+"n": 90,
+"args": [
+18446612682071347456,
+18446744071584319128,
+4294967295,
+18446612682071347296,
+0,
+0
+],
+"sp": 18446744071583055600
+},
+{
+"name": "kmem_cache_alloc_noprof",
+"n": 91,
+"args": [
+18446612682071347200,
+10496,
+4294967295,
+18446612682071347296,
+0,
+0
+],
+"sp": 18446744071583055552
+},
+{
+"name": "new_kmalloc_cache",
+"n": 92,
+"args": [
+3,
+3264,
+1,
+18446612682071347552,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055584
+},
+{
+"name": "vmalloc_init",
+"n": 93,
+"args": [
+1,
+4611686018427383807,
+18446744071583054976,
+1,
+0,
+18446744071583054968
+],
+"sp": 18446744071583055616
+},
+{
+"name": "vmap_init_free_space",
+"n": 94,
+"args": [
+18446744071584590936,
+3264,
+1,
+0,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055560
+},
+{
+"name": "insert_vmap_area_augment",
+"n": 95,
+"args": [
+18446612682071351296,
+0,
+0,
+0,
+16045481047390945536,
+0
+],
+"sp": 18446744071583055560
+},
+{
+"name": "shrinker_alloc",
+"n": 96,
+"args": [
+0,
+18446744071581377083,
+0,
+18446744073709551614,
+16045481047390945536,
+0
+],
+"sp": 18446744071583055560
+},
+{
+"name": "__kmalloc_cache_noprof",
+"n": 97,
+"args": [
+18446612682071348224,
+3520,
+112,
+18446744073709551614,
+16045481047390945536,
+0
+],
+"sp": 18446744071583055536
+},
+{
+"name": "poking_init",
+"n": 98,
+"args": [
+18446744071584590936,
+3264,
+1,
+0,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055624
+},
+{
+"name": "mm_alloc",
+"n": 99,
+"args": [
+18446744071584590936,
+3264,
+1,
+0,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055608
+},
+{
+"name": "mm_init",
+"n": 100,
+"args": [
+18446612682071367680,
+0,
+0,
+0,
+16045481047390945536,
+0
+],
+"sp": 18446744071583055608
+},
+{
+"name": "pgd_alloc",
+"n": 101,
+"args": [
+18446612682071367680,
+18446744071581435027,
+18446744071584442736,
+0,
+16045481047390945536,
+0
+],
+"sp": 18446744071583055584
+},
+{
+"name": "get_locked_pte",
+"n": 102,
+"args": [
+18446612682071367680,
+46912496119808,
+18446744071583055616,
+0,
+0,
+0
+],
+"sp": 18446744071583055608
+},
+{
+"name": "walk_to_pmd",
+"n": 103,
+"args": [
+18446612682071367680,
+46912496119808,
+18446744071583055616,
+0,
+0,
+0
+],
+"sp": 18446744071583055568
+},
+{
+"name": "rq_online_dl",
+"n": 104,
+"args": [
+18446744071583265472,
+0,
+0,
+18446744071584446968,
+16045481047390945536,
+0
+],
+"sp": 18446744071583055520
+},
+{
+"name": "cpudl_clear",
+"n": 105,
+"args": [
+18446744071584447048,
+0,
+1,
+18446744071584446968,
+16045481047390945536,
+0
+],
+"sp": 18446744071583055520
+},
+{
+"name": "cpupri_set",
+"n": 106,
+"args": [
+18446744071584447088,
+0,
+99,
+18446612682071388160,
+16045481047390945536,
+0
+],
+"sp": 18446744071583055520
+},
+{
+"name": "init_dl_entity",
+"n": 107,
+"args": [
+18446744071583267632,
+18446744071579210304,
+1,
+1,
+18446744073709551615,
+0
+],
+"sp": 18446744071583055576
+},
+{
+"name": "dl_server_init",
+"n": 108,
+"args": [
+18446744071583267632,
+18446744071583265472,
+18446744071579213600,
+0,
+18446744073709551615,
+0
+],
+"sp": 18446744071583055600
+},
+{
+"name": "sched_clock",
+"n": 109,
+"args": [
+18446744071583151616,
+0,
+1,
+0,
+16045481047390945536,
+0
+],
+"sp": 18446744071583055528
+},
+{
+"name": "sprintf",
+"n": 110,
+"args": [
+18446744071583152984,
+18446744071581376495,
+18446744071581414432,
+0,
+16045481047390945536,
+0
+],
+"sp": 18446744071583055600
+},
+{
+"name": "workqueue_init_early",
+"n": 111,
+"args": [
+18446744071584443880,
+18446744071581381195,
+0,
+0,
+0,
+145
+],
+"sp": 18446744071583055624
+},
+{
+"name": "alloc_workqueue_noprof",
+"n": 112,
+"args": [
+18446744071581424222,
+524544,
+0,
+1,
+16045481047390945536,
+0
+],
+"sp": 18446744071583055536
+},
+{
+"name": "alloc_workqueue_va",
+"n": 113,
+"args": [
+18446744071581424222,
+524544,
+0,
+18446744071583055440,
+18446744071583055544,
+0
+],
+"sp": 18446744071583055432
+},
+{
+"name": "kmem_cache_alloc_node_noprof",
+"n": 114,
+"args": [
+18446612682071348480,
+3264,
+0,
+18446744071583254000,
+152,
+0
+],
+"sp": 18446744071583055376
+},
+{
+"name": "__kmalloc_cache_node_noprof",
+"n": 115,
+"args": [
+18446612682071347968,
+3520,
+0,
+24,
+8457605569130624613,
+7236850772484191583
+],
+"sp": 18446744071583055376
+},
+{
+"name": "apply_workqueue_attrs_locked",
+"n": 116,
+"args": [
+18446612682071408640,
+18446612682071392576,
+0,
+0,
+160,
+0
+],
+"sp": 18446744071583055376
+},
+{
+"name": "apply_wqattrs_prepare",
+"n": 117,
+"args": [
+18446612682071408640,
+18446612682071392576,
+18446744071584445464,
+0,
+160,
+0
+],
+"sp": 18446744071583055360
+},
+{
+"name": "alloc_pwq",
+"n": 118,
+"args": [
+18446612682071408640,
+18446612682071393216,
+1,
+1,
+16045481047390945536,
+0
+],
+"sp": 18446744071583055312
+},
+{
+"name": "apply_wqattrs_commit",
+"n": 119,
+"args": [
+18446612682071393152,
+0,
+0,
+0,
+16045481047390945536,
+0
+],
+"sp": 18446744071583055360
+},
+{
+"name": "kfree",
+"n": 120,
+"args": [
+18446612682071393216,
+18446612682071409288,
+18446612682071393280,
+0,
+2048,
+8
+],
+"sp": 18446744071583055344
+},
+{
+"name": "early_irq_init",
+"n": 121,
+"args": [
+9,
+18446744071579347968,
+18446612682071393664,
+0,
+32,
+18446612682071343328
+],
+"sp": 18446744071583055624
+},
+{
+"name": "mas_wr_store_type",
+"n": 122,
+"args": [
+18446744071583055352,
+18446612682071430656,
+18446744073709551360,
+0,
+176,
+0
+],
+"sp": 18446744071583055312
+},
+{
+"name": "kmem_cache_prefill_sheaf",
+"n": 123,
+"args": [
+18446612682071349376,
+10240,
+3,
+3,
+4,
+1
+],
+"sp": 18446744071583055304
+},
+{
+"name": "__alloc_empty_sheaf",
+"n": 124,
+"args": [
+18446612682071349376,
+10240,
+3,
+3,
+4,
+1
+],
+"sp": 18446744071583055264
+},
+{
+"name": "__kmem_cache_alloc_bulk",
+"n": 125,
+"args": [
+18446612682071349376,
+10240,
+3,
+18446612682071393696,
+16045481047390945536,
+0
+],
+"sp": 18446744071583055264
+},
+{
+"name": "push_data_sib",
+"n": 126,
+"args": [
+18446744071583054776,
+18446744071583055496,
+18446744071583054592,
+18446744071583054680,
+18446612682071436556,
+0
+],
+"sp": 18446744071583054544
+},
+{
+"name": "cp_data_write",
+"n": 127,
+"args": [
+18446744071583054776,
+0,
+0,
+0,
+18446744073709551362,
+0
+],
+"sp": 18446744071583054544
+},
+{
+"name": "node_copy",
+"n": 128,
+"args": [
+18446612682071436544,
+0,
+9,
+14,
+1,
+18446612682071445504
+],
+"sp": 18446744071583054368
+},
+{
+"name": "mas_wmb_replace",
+"n": 129,
+"args": [
+18446744071583055496,
+18446744071583054776,
+241,
+18446744071583728505,
+1404418,
+10
+],
+"sp": 18446744071583054544
+},
+{
+"name": "kmem_cache_return_sheaf",
+"n": 130,
+"args": [
+18446612682071349376,
+10240,
+18446612682071393664,
+18446744073709551615,
+18446612682071437056,
+7
+],
+"sp": 18446744071583055328
+},
+{
+"name": "kasprintf",
+"n": 131,
+"args": [
+3264,
+18446744071581384791,
+18446744071581372476,
+0,
+16045481047390945536,
+0
+],
+"sp": 18446744071583055312
+},
+{
+"name": "kvasprintf",
+"n": 132,
+"args": [
+3264,
+18446744071581384791,
+18446744071583055216,
+18446744071583055320,
+16045481047390945536,
+0
+],
+"sp": 18446744071583055208
+},
+{
+"name": "idt_setup_apic_and_irq_gates",
+"n": 133,
+"args": [
+18446612682071442432,
+70,
+0,
+0,
+18446612682071442432,
+18446612682071436800
+],
+"sp": 18446744071583055616
+},
+{
+"name": "set_memory_ro",
+"n": 134,
+"args": [
+18446744071584399360,
+1,
+9223372036877107489,
+9223372036877107489,
+0,
+36352
+],
+"sp": 18446744071583055592
+},
+{
+"name": "change_page_attr_set_clr",
+"n": 135,
+"args": [
+18446744071583055584,
+1,
+0,
+66,
+0,
+0
+],
+"sp": 18446744071583055568
+},
+{
+"name": "decay_va_pool_node",
+"n": 136,
+"args": [
+18446744071584591096,
+0,
+0,
+1,
+0,
+0
+],
+"sp": 18446744071583055296
+},
+{
+"name": "reclaim_list_global",
+"n": 137,
+"args": [
+18446744071583055192,
+18446744071583055152,
+18446744071583055192,
+18446744071584597216,
+0,
+0
+],
+"sp": 18446744071583055144
+},
+{
+"name": "down_read",
+"n": 138,
+"args": [
+18446744071583743104,
+18446744071583055152,
+18446744071583055192,
+0,
+0,
+0
+],
+"sp": 18446744071583055408
+},
+{
+"name": "__change_page_attr_set_clr",
+"n": 139,
+"args": [
+18446744071583055440,
+1,
+18446744071583055192,
+18446744071583151617,
+0,
+0
+],
+"sp": 18446744071583055408
+},
+{
+"name": "static_protections",
+"n": 140,
+"args": [
+483,
+18446744071583039488,
+5120,
+512,
+2097152,
+0
+],
+"sp": 18446744071583055128
+},
+{
+"name": "wake_up_and_wait_for_irq_thread_ready",
+"n": 141,
+"args": [
+18446612682071431680,
+18446612682071355776,
+0,
+0,
+16045481047390945536,
+18446612682071431776
+],
+"sp": 18446744071583055488
+},
+{
+"name": "vdso_setup_data_pages",
+"n": 142,
+"args": [
+8,
+18446744071579371152,
+0,
+512,
+16045481047390945536,
+18446612682071431776
+],
+"sp": 18446744071583055624
+},
+{
+"name": "ns_to_timespec64",
+"n": 143,
+"args": [
+0,
+0,
+59,
+63963360300,
+5,
+59
+],
+"sp": 18446744071583055520
+},
+{
+"name": "ntp_clear",
+"n": 144,
+"args": [
+0,
+0,
+9223372035,
+1798646759000000000,
+1,
+18446744071583054849
+],
+"sp": 18446744071583055520
+},
+{
+"name": "n_tty_init",
+"n": 145,
+"args": [
+18446744071584445424,
+0,
+18446612682071442944,
+0,
+16045481047390945536,
+0
+],
+"sp": 18446744071583055600
+},
+{
+"name": "con_init",
+"n": 146,
+"args": [
+18446744071583747472,
+0,
+18446612682071442944,
+0,
+16045481047390945536,
+0
+],
+"sp": 18446744071583055600
+},
+{
+"name": "vgacon_save_screen",
+"n": 147,
+"args": [
+18446612682071418880,
+25,
+0,
+18446612682070786048,
+0,
+18446612682071490560
+],
+"sp": 18446744071583055576
+},
+{
+"name": "do_update_region",
+"n": 148,
+"args": [
+18446612682071418880,
+18446612682070786048,
+2000,
+0,
+0,
+18446612682070786048
+],
+"sp": 18446744071583055544
+},
+{
+"name": "redraw_screen",
+"n": 149,
+"args": [
+18446612682071418880,
+0,
+80,
+24,
+0,
+18446612682070789888
+],
+"sp": 18446744071583055576
+},
+{
+"name": "hide_cursor",
+"n": 150,
+"args": [
+18446612682071418880,
+0,
+80,
+24,
+0,
+18446612682070789888
+],
+"sp": 18446744071583055520
+},
+{
+"name": "add_softcursor",
+"n": 151,
+"args": [
+18446612682071418880,
+18446744071581040048,
+4294967295,
+80,
+513418191660123936,
+513418191660123936
+],
+"sp": 18446744071583055504
+},
+{
+"name": "register_console",
+"n": 152,
+"args": [
+18446744071583748344,
+4611686018427383807,
+18446744071583728500,
+18446744071583728500,
+0,
+18446744071583054952
+],
+"sp": 18446744071583055576
+},
+{
+"name": "__do_once_start",
+"n": 153,
+"args": [
+18446744071583780556,
+18446744071583055584,
+18446744071583728500,
+0,
+0,
+18446744071583054952
+],
+"sp": 18446744071583055576
+},
+{
+"name": "prb_first_valid_seq",
+"n": 154,
+"args": [
+18446744071583367856,
+0,
+255,
+279,
+117504,
+115200
+],
+"sp": 18446744071583055528
+},
+{
+"name": "univ8250_console_device_lock",
+"n": 155,
+"args": [
+18446744071583764720,
+18446744071583055560,
+18446744071583055432,
+279,
+0,
+18446744071583055344
+],
+"sp": 18446744071583055552
+},
+{
+"name": "nbcon_atomic_flush_pending",
+"n": 156,
+"args": [
+18446744073709547519,
+4611686018427383807,
+18446744071583054928,
+3,
+0,
+18446744071583054920
+],
+"sp": 18446744071583055384
+},
+{
+"name": "prb_next_reserve_seq",
+"n": 157,
+"args": [
+18446744071583367856,
+4611686018427383807,
+18446744071583054928,
+3,
+0,
+18446744071583054920
+],
+"sp": 18446744071583055376
+},
+{
+"name": "__nbcon_atomic_flush_pending",
+"n": 158,
+"args": [
+74,
+4611686018427383881,
+18446744071583055304,
+2,
+0,
+18446744071583055272
+],
+"sp": 18446744071583055384
+},
+{
+"name": "prb_read_valid",
+"n": 159,
+"args": [
+18446744071583367856,
+0,
+18446744071583054920,
+0,
+18446612682071494656,
+2048
+],
+"sp": 18446744071583054888
+},
+{
+"name": "printk_kthreads_check_locked",
+"n": 160,
+"args": [
+1,
+0,
+18446744071583055136,
+1,
+0,
+18446744071583055128
+],
+"sp": 18446744071583055552
+},
+{
+"name": "setup_per_cpu_pageset",
+"n": 161,
+"args": [
+18446744071584448816,
+131037,
+0,
+0,
+0,
+18446744071583055128
+],
+"sp": 18446744071583055624
+},
+{
+"name": "irqentry_exit",
+"n": 162,
+"args": [
+18446744071583055320,
+0,
+42991616,
+0,
+18446744071583729976,
+0
+],
+"sp": 18446744071583055312
+},
+{
+"name": "x86_64_probe_apic",
+"n": 163,
+"args": [
+1,
+0,
+18446744071583055200,
+1,
+0,
+18446744071583055192
+],
+"sp": 18446744071583055608
+},
+{
+"name": "native_apic_mem_write",
+"n": 164,
+"args": [
+240,
+255,
+0,
+0,
+0,
+0
+],
+"sp": 18446744071583055544
+},
+{
+"name": "clear_IO_APIC_pin",
+"n": 165,
+"args": [
+0,
+0,
+0,
+0,
+0,
+0
+],
+"sp": 18446744071583055568
+},
+{
+"name": "ioapic_mask_entry",
+"n": 166,
+"args": [
+0,
+0,
+0,
+65536,
+0,
+0
+],
+"sp": 18446744071583055528
+},
+{
+"name": "__irq_domain_alloc_irqs",
+"n": 167,
+"args": [
+18446612682071443968,
+1,
+1,
+4294967295,
+18446744071583055408,
+1
+],
+"sp": 18446744071583055312
+},
+{
+"name": "mas_state_walk",
+"n": 168,
+"args": [
+18446744071583055440,
+18446744071583055560,
+48,
+0,
+15,
+18446612682071436800
+],
+"sp": 18446744071583055432
+},
+{
+"name": "check_timer",
+"n": 169,
+"args": [
+18446744071583055440,
+9,
+18446744073709551615,
+18446744071583797996,
+18446744073709551360,
+1
+],
+"sp": 18446744071583055576
+},
+{
+"name": "mp_irqdomain_deactivate",
+"n": 170,
+"args": [
+18446612682071443968,
+18446612682071430680,
+1,
+0,
+2,
+18446744071583055080
+],
+"sp": 18446744071583055480
+},
+{
+"name": "mp_irqdomain_activate",
+"n": 171,
+"args": [
+18446612682071443968,
+18446612682071430680,
+0,
+0,
+18446744073701146624,
+4095
+],
+"sp": 18446744071583055456
+},
+{
+"name": "ioapic_configure_entry",
+"n": 172,
+"args": [
+18446612682071430680,
+18446612682071430680,
+0,
+0,
+18446744073701146624,
+4095
+],
+"sp": 18446744071583055440
+},
+{
+"name": "__ioapic_write_entry",
+"n": 173,
+"args": [
+0,
+2,
+48,
+48,
+4276092928,
+4095
+],
+"sp": 18446744071583055400
+},
+{
+"name": "irq_chip_ack_parent",
+"n": 174,
+"args": [
+18446612682071430680,
+48,
+0,
+0,
+0,
+0
+],
+"sp": 18446744071583080376
+},
+{
+"name": "native_apic_mem_eoi",
+"n": 175,
+"args": [
+18446612682071393920,
+48,
+0,
+0,
+0,
+0
+],
+"sp": 18446744071583080376
+},
+{
+"name": "arch_cpu_finalize_init",
+"n": 176,
+"args": [
+1,
+0,
+18446744071583055024,
+1,
+0,
+18446744071583055016
+],
+"sp": 18446744071583055624
+},
+{
+"name": "identify_boot_cpu",
+"n": 177,
+"args": [
+1,
+0,
+18446744071583055024,
+1,
+0,
+18446744071583055016
+],
+"sp": 18446744071583055616
+},
+{
+"name": "identify_cpu",
+"n": 178,
+"args": [
+18446744071583791856,
+0,
+18446744071583055024,
+1,
+0,
+18446744071583055016
+],
+"sp": 18446744071583055608
+},
+{
+"name": "init_amd",
+"n": 179,
+"args": [
+18446744071583791856,
+18446744071583791856,
+0,
+561,
+0,
+0
+],
+"sp": 18446744071583055584
+},
+{
+"name": "fpu__init_system",
+"n": 180,
+"args": [
+18446744071584422040,
+24,
+0,
+0,
+0,
+18446744071583055192
+],
+"sp": 18446744071583055616
+},
+{
+"name": "fpu__init_system_early_generic",
+"n": 181,
+"args": [
+18446744071584422040,
+24,
+0,
+0,
+0,
+18446744071583055192
+],
+"sp": 18446744071583055608
+},
+{
+"name": "fpu__init_system_generic",
+"n": 182,
+"args": [
+2147811379,
+3212976,
+0,
+65536,
+0,
+18446744071583055192
+],
+"sp": 18446744071583055608
+},
+{
+"name": "fpu__init_system_xstate",
+"n": 183,
+"args": [
+512,
+3212976,
+0,
+196607,
+0,
+18446744071583055192
+],
+"sp": 18446744071583055608
+},
+{
+"name": "compare_xstate_offsets",
+"n": 184,
+"args": [
+18446744071581467540,
+18446744071581467548,
+16,
+0,
+1,
+18446744071583055568
+],
+"sp": 18446744071583055440
+},
+{
+"name": "init_xstate_size",
+"n": 185,
+"args": [
+18446744071581467536,
+18446744071581467540,
+0,
+5,
+2,
+18446744071583055568
+],
+"sp": 18446744071583055584
+},
+{
+"name": "paranoid_xstate_size_valid",
+"n": 186,
+"args": [
+2472,
+11,
+2432,
+11,
+11,
+11
+],
+"sp": 18446744071583055536
+},
+{
+"name": "check_xstate_against_struct",
+"n": 187,
+"args": [
+2,
+11,
+2432,
+2,
+11,
+11
+],
+"sp": 18446744071583055496
+},
+{
+"name": "update_regset_xstate_info",
+"n": 188,
+"args": [
+2432,
+231,
+2448,
+12,
+12,
+12
+],
+"sp": 18446744071583055584
+},
+{
+"name": "vfs_caches_init",
+"n": 189,
+"args": [
+18446744071584590936,
+4294967288,
+18446612682071349216,
+0,
+79,
+2
+],
+"sp": 18446744071583055624
+},
+{
+"name": "filename_init",
+"n": 190,
+"args": [
+18446744071584590936,
+4294967288,
+18446612682071349216,
+0,
+79,
+2
+],
+"sp": 18446744071583055616
+},
+{
+"name": "dcache_init",
+"n": 191,
+"args": [
+18446744071584590936,
+4294967232,
+18446744073704955368,
+18446744071584395324,
+199,
+3
+],
+"sp": 18446744071583055616
+},
+{
+"name": "files_init",
+"n": 192,
+"args": [
+18446744071584590936,
+3264,
+1,
+0,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055616
+},
+{
+"name": "kobject_add",
+"n": 193,
+"args": [
+18446612682071395328,
+0,
+18446744071581384791,
+18446744071581346161,
+16045481047390945536,
+18446612682071395328
+],
+"sp": 18446744071583055528
+},
+{
+"name": "kobject_add_varg",
+"n": 194,
+"args": [
+18446612682071395328,
+0,
+18446744071581384791,
+18446744071583055472,
+16045481047390945536,
+18446612682071395328
+],
+"sp": 18446744071583055416
+},
+{
+"name": "kobject_add_internal",
+"n": 195,
+"args": [
+18446612682071395328,
+47,
+18446744071583055472,
+1,
+16045481047390945536,
+18446612682071395328
+],
+"sp": 18446744071583055416
+},
+{
+"name": "find_filesystem",
+"n": 196,
+"args": [
+18446744071581397354,
+5,
+18446744071583055472,
+18446744071581346048,
+16045481047390945536,
+18446612682071395328
+],
+"sp": 18446744071583055528
+},
+{
+"name": "kern_mount",
+"n": 197,
+"args": [
+18446744071583741544,
+0,
+0,
+18446744071583741592,
+16045481047390945536,
+18446612682071395328
+],
+"sp": 18446744071583055552
+},
+{
+"name": "vfs_parse_monolithic_sep",
+"n": 198,
+"args": [
+18446612682071454080,
+0,
+18446744071579969760,
+18446744071579969744,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055488
+},
+{
+"name": "get_tree_nodev",
+"n": 199,
+"args": [
+18446612682071454080,
+18446744071579998240,
+18446744071579969760,
+18446744071579969744,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055456
+},
+{
+"name": "get_tree_super",
+"n": 200,
+"args": [
+18446612682071454080,
+0,
+18446744071579998240,
+18446744071579969744,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055456
+},
+{
+"name": "sget_fc",
+"n": 201,
+"args": [
+18446612682071454080,
+0,
+18446744071579772688,
+18446744071579969744,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055408
+},
+{
+"name": "down_write",
+"n": 202,
+"args": [
+18446612682071515288,
+18446744071581419398,
+18446744071584597992,
+0,
+16045481047390945536,
+18446612682071515136
+],
+"sp": 18446744071583055240
+},
+{
+"name": "kmem_cache_alloc_lru_noprof",
+"n": 203,
+"args": [
+18446612682071350528,
+18446612682071516176,
+3264,
+0,
+9259542123273814144,
+18374403900871474943
+],
+"sp": 18446744071583055304
+},
+{
+"name": "simple_inode_init_ts",
+"n": 204,
+"args": [
+18446612682071470080,
+18446744071583251624,
+0,
+16877,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055344
+},
+{
+"name": "inode_set_ctime_current",
+"n": 205,
+"args": [
+18446612682071470080,
+18446744071583251624,
+0,
+16877,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055328
+},
+{
+"name": "timestamp_truncate",
+"n": 206,
+"args": [
+1798646759,
+120000000,
+18446612682071470080,
+1798646759120000000,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055264
+},
+{
+"name": "wake_up_var",
+"n": 207,
+"args": [
+18446612682071515256,
+0,
+18446612682071470328,
+18446612682071454272,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055456
+},
+{
+"name": "mount_rootfs_on_nullfs",
+"n": 208,
+"args": [
+18446612682071524128,
+18446612682071523744,
+18446612682071454080,
+18446612682071523712,
+96,
+18446612682071343200
+],
+"sp": 18446744071583055520
+},
+{
+"name": "lock_mount_exact",
+"n": 209,
+"args": [
+18446744071583055488,
+18446744071583055456,
+0,
+0,
+96,
+18446612682071343200
+],
+"sp": 18446744071583055448
+},
+{
+"name": "__lookup_mnt",
+"n": 210,
+"args": [
+18446612682071523744,
+18446612682071454464,
+0,
+1,
+96,
+18446612682071343200
+],
+"sp": 18446744071583055400
+},
+{
+"name": "d_set_mounted",
+"n": 211,
+"args": [
+18446612682071454464,
+3264,
+1,
+18446744071583055272,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055360
+},
+{
+"name": "make_visible",
+"n": 212,
+"args": [
+18446612682071524096,
+3264,
+18446744071583055456,
+18446612682071524344,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055448
+},
+{
+"name": "mnt_add_to_ns",
+"n": 213,
+"args": [
+18446744071583745232,
+18446612682071523712,
+18446744071583055104,
+1,
+0,
+18446744071583055096
+],
+"sp": 18446744071583055520
+},
+{
+"name": "knullfs_file_mount",
+"n": 214,
+"args": [
+18446612682071347584,
+18446719884453762752,
+18446612682071454080,
+18446612682071454080,
+96,
+18446612682071343200
+],
+"sp": 18446744071583055520
+},
+{
+"name": "ns_tree_node_add",
+"n": 215,
+"args": [
+18446744071583745320,
+18446744071583256304,
+18446744071579181264,
+18446612682071454848,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055496
+},
+{
+"name": "get_tree_single",
+"n": 216,
+"args": [
+18446612682071455040,
+18446744071579988720,
+18446744071579969760,
+18446744071579969744,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055456
+},
+{
+"name": "kobj_map_init",
+"n": 217,
+"args": [
+18446744071579778144,
+18446744071584600048,
+18446612682071455040,
+18446612682071455040,
+96,
+18446612682071343200
+],
+"sp": 18446744071583055616
+},
+{
+"name": "kernel_clone",
+"n": 218,
+"args": [
+18446744071583055480,
+18446744071580942512,
+136,
+0,
+96,
+18446612682071343200
+],
+"sp": 18446744071583055472
+},
+{
+"name": "copy_process",
+"n": 219,
+"args": [
+0,
+0,
+4294967295,
+18446744071583055480,
+96,
+18446612682071343200
+],
+"sp": 18446744071583055384
+},
+{
+"name": "dup_task_struct",
+"n": 220,
+"args": [
+18446744071583151616,
+4294967295,
+4294967295,
+18446744071583153664,
+0,
+18446612682071343200
+],
+"sp": 18446744071583055248
+},
+{
+"name": "inc_rlimit_ucounts",
+"n": 221,
+"args": [
+18446744071583257120,
+0,
+1,
+3,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055216
+},
+{
+"name": "is_rlimit_overlimit",
+"n": 222,
+"args": [
+18446744071583257120,
+0,
+1988,
+9223372036854775807,
+0,
+9223372036854775807
+],
+"sp": 18446744071583055248
+},
+{
+"name": "perf_event_init_task",
+"n": 223,
+"args": [
+18446612682071539712,
+8388864,
+1024,
+1024,
+18446612682071539712,
+9223372036854775807
+],
+"sp": 18446744071583055248
+},
+{
+"name": "dup_fd",
+"n": 224,
+"args": [
+18446744071583744584,
+0,
+0,
+18446744071583151616,
+18446612682071539712,
+9223372036854775807
+],
+"sp": 18446744071583055224
+},
+{
+"name": "copy_sighand",
+"n": 225,
+"args": [
+8388864,
+18446612682071539712,
+1,
+0,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055248
+},
+{
+"name": "copy_signal",
+"n": 226,
+"args": [
+8388864,
+18446612682071539712,
+2048,
+0,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055248
+},
+{
+"name": "copy_mm",
+"n": 227,
+"args": [
+8388864,
+18446612682071539712,
+18446744071584442738,
+0,
+16045481047390945536,
+18446612682071580672
+],
+"sp": 18446744071583055248
+},
+{
+"name": "copy_thread",
+"n": 228,
+"args": [
+18446612682071539712,
+18446744071583055480,
+18446744071584442738,
+3,
+16045481047390945536,
+18446612682071580672
+],
+"sp": 18446744071583055248
+},
+{
+"name": "fpu_clone",
+"n": 229,
+"args": [
+18446612682071539712,
+8388864,
+1,
+0,
+16045481047390945536,
+18446612682071580672
+],
+"sp": 18446744071583055168
+},
+{
+"name": "pid_vnr",
+"n": 230,
+"args": [
+18446612682071356928,
+1,
+0,
+3,
+0,
+0
+],
+"sp": 18446744071583055384
+},
+{
+"name": "wake_up_new_task",
+"n": 231,
+"args": [
+18446612682071539712,
+1,
+18446744071583255808,
+0,
+0,
+0
+],
+"sp": 18446744071583055384
+},
+{
+"name": "___task_rq_lock",
+"n": 232,
+"args": [
+18446612682071539712,
+18446744071583055336,
+18446744071583255808,
+0,
+0,
+0
+],
+"sp": 18446744071583055328
+},
+{
+"name": "__enqueue_entity",
+"n": 233,
+"args": [
+18446744071583265600,
+18446612682071539840,
+18446744073708503040,
+1,
+1048576,
+48179200
+],
+"sp": 18446744071583055208
+},
+{
+"name": "_task_rq_lock",
+"n": 234,
+"args": [
+18446612682071539712,
+18446744071583055392,
+0,
+0,
+0,
+18446612682071356928
+],
+"sp": 18446744071583055384
+},
+{
+"name": "kernel_thread",
+"n": 235,
+"args": [
+18446744071579171648,
+0,
+0,
+1536,
+0,
+18446612682071356928
+],
+"sp": 18446744071583055472
+},
+{
+"name": "schedule_preempt_disabled",
+"n": 236,
+"args": [
+18446744071583993896,
+0,
+0,
+18446612682071598200,
+0,
+18446612682071357184
+],
+"sp": 18446744071583055472
+},
+{
+"name": "schedule",
+"n": 237,
+"args": [
+18446744071583993896,
+0,
+0,
+18446612682071598200,
+0,
+18446612682071357184
+],
+"sp": 18446744071583055456
+},
+{
+"name": "__schedule",
+"n": 238,
+"args": [
+0,
+0,
+0,
+18446612682071598200,
+0,
+18446612682071357184
+],
+"sp": 18446744071583055432
+},
+{
+"name": "pick_next_entity",
+"n": 239,
+"args": [
+18446744071583265472,
+1,
+524304,
+18446744071583151616,
+0,
+18446612682071357184
+],
+"sp": 18446744071583055216
+},
+{
+"name": "reweight_eevdf",
+"n": 240,
+"args": [
+18446744071583265600,
+18446612682071539840,
+1048576,
+1,
+2097152,
+0
+],
+"sp": 18446744071583055256
+},
+{
+"name": "__switch_to",
+"n": 241,
+"args": [
+18446744071583151616,
+18446612682071539712,
+18446612682071597272,
+18446744071583268144,
+2097152,
+0
+],
+"sp": 18446612682071572304
+},
+{
+"name": "workqueue_init",
+"n": 242,
+"args": [
+18446744071583993888,
+1,
+0,
+3,
+2097152,
+0
+],
+"sp": 18446612682071572248
+},
+{
+"name": "kthread_create_worker_on_node",
+"n": 243,
+"args": [
+0,
+4294967295,
+18446744071581355821,
+3,
+2097152,
+0
+],
+"sp": 18446612682071572208
+},
+{
+"name": "wake_up_process",
+"n": 244,
+"args": [
+18446612682071597056,
+18446744071581355843,
+22,
+18446744071583256200,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071571992
+},
+{
+"name": "__dequeue_task",
+"n": 245,
+"args": [
+18446744071583265472,
+18446612682071539712,
+9,
+0,
+0,
+2
+],
+"sp": 18446612682071571688
+},
+{
+"name": "kthreadd",
+"n": 246,
+"args": [
+0,
+18446612682071621464,
+18446744071579171648,
+18446612682071581376,
+2097152,
+0
+],
+"sp": 18446612682071621424
+},
+{
+"name": "kvfree_rcu_cb",
+"n": 247,
+"args": [
+18446612682071433224,
+1,
+0,
+18446612682071436552,
+12551996264103517119,
+0
+],
+"sp": 18446744071583080296
+},
+{
+"name": "update_load_avg",
+"n": 248,
+"args": [
+18446744071583265600,
+18446612682071597184,
+17,
+0,
+18446742203851079680,
+1048576
+],
+"sp": 18446612682071621160
+},
+{
+"name": "set_load_weight",
+"n": 249,
+"args": [
+18446612682071621632,
+1,
+120,
+0,
+2097152,
+1
+],
+"sp": 18446612682071653968
+},
+{
+"name": "requeue_delayed_entity",
+"n": 250,
+"args": [
+18446744071583265600,
+18446612682071539840,
+18446612682071621632,
+5,
+48,
+2
+],
+"sp": 18446612682071654016
+},
+{
+"name": "scnprintf",
+"n": 251,
+"args": [
+18446612682071572128,
+42,
+18446744071581369090,
+18446612682071443112,
+16045481047390945536,
+18446612682071456192
+],
+"sp": 18446612682071572120
+},
+{
+"name": "kthread_create_on_node",
+"n": 252,
+"args": [
+18446744071579160352,
+18446612682071456192,
+4294967295,
+18446744071581384791,
+18446612682071572128,
+4294967295
+],
+"sp": 18446612682071572120
+},
+{
+"name": "wait_task_inactive",
+"n": 253,
+"args": [
+18446612682071629824,
+2,
+2,
+1,
+32,
+18446612682071343328
+],
+"sp": 18446612682071572088
+},
+{
+"name": "set_cpus_allowed_force",
+"n": 254,
+"args": [
+18446612682071629824,
+18446744071584445464,
+0,
+0,
+32,
+18446612682071343328
+],
+"sp": 18446612682071572088
+},
+{
+"name": "create_worker",
+"n": 255,
+"args": [
+18446744071583252400,
+5422481,
+18446744073707454465,
+0,
+3145728,
+1048576
+],
+"sp": 18446612682071572224
+},
+{
+"name": "__rb_erase_color",
+"n": 256,
+"args": [
+18446612682071621792,
+18446744071583265664,
+18446744071579225520,
+700000,
+3831912,
+4733783
+],
+"sp": 18446612682071571504
+},
+{
+"name": "min_vruntime_cb_rotate",
+"n": 257,
+"args": [
+18446612682071621792,
+18446612682071629984,
+18446744071579225520,
+0,
+3831912,
+4733783
+],
+"sp": 18446612682071571504
+},
+{
+"name": "kthread_worker_fn",
+"n": 258,
+"args": [
+18446612682071396096,
+18446612682071654104,
+0,
+582,
+4194304,
+0
+],
+"sp": 18446612682071654136
+},
+{
+"name": "worker_thread",
+"n": 259,
+"args": [
+18446612682071456960,
+18446612682071678976,
+18446612682071703768,
+582,
+3145728,
+0
+],
+"sp": 18446612682071703288
+},
+{
+"name": "__text_poke",
+"n": 260,
+"args": [
+18446744071578972240,
+18446744071580701232,
+18446612682071571791,
+1,
+15,
+18446612682071570945
+],
+"sp": 18446612682071571776
+},
+{
+"name": "use_temporary_mm",
+"n": 261,
+"args": [
+18446612682071367680,
+18446612682071384064,
+4503599627366400,
+9223372036873408611,
+15,
+18446612682071570945
+],
+"sp": 18446612682071571648
+},
+{
+"name": "switch_mm_irqs_off",
+"n": 262,
+"args": [
+18446612682071367680,
+18446612682071367680,
+18446612682071539712,
+9223372036873408611,
+15,
+18446612682071570945
+],
+"sp": 18446612682071571616
+},
+{
+"name": "unuse_temporary_mm",
+"n": 263,
+"args": [
+18446744071583743016,
+18446612682071571792,
+1,
+0,
+18446612682071539712,
+18446612682071570945
+],
+"sp": 18446612682071571648
+},
+{
+"name": "check_hw_exists",
+"n": 264,
+"args": [
+18446744071583780840,
+18446744071583780848,
+336,
+0,
+0,
+18446612682071571192
+],
+"sp": 18446612682071572064
+},
+{
+"name": "init_real_mode",
+"n": 265,
+"args": [
+18446744071583846864,
+0,
+0,
+0,
+0,
+0
+],
+"sp": 18446612682071572096
+},
+{
+"name": "setup_real_mode",
+"n": 266,
+"args": [
+18446744071583846864,
+0,
+0,
+0,
+0,
+0
+],
+"sp": 18446612682071572088
+},
+{
+"name": "set_memory_nx",
+"n": 267,
+"args": [
+18446612682070659072,
+6,
+21139559,
+18446612682070671360,
+0,
+0
+],
+"sp": 18446612682071572056
+},
+{
+"name": "set_memory_x",
+"n": 268,
+"args": [
+18446612682070663168,
+1,
+1,
+18446612682070659072,
+18446744071583797856,
+154
+],
+"sp": 18446612682071572096
+},
+{
+"name": "save_builtin_microcode",
+"n": 269,
+"args": [
+18446744071583882016,
+0,
+0,
+0,
+983533546,
+1046739137
+],
+"sp": 18446612682071572104
+},
+{
+"name": "save_microcode_in_initrd",
+"n": 270,
+"args": [
+18446744071583883312,
+0,
+0,
+0,
+983533546,
+1046739137
+],
+"sp": 18446612682071572104
+},
+{
+"name": "calibrate_APIC_clock",
+"n": 271,
+"args": [
+18446744071583765424,
+0,
+0,
+0,
+2197536812,
+1309277843
+],
+"sp": 18446612682071572240
+},
+{
+"name": "sched_init_domains",
+"n": 272,
+"args": [
+18446744071583797880,
+32,
+18446612682071539712,
+18446612682071539712,
+48,
+1048576
+],
+"sp": 18446612682071572200
+},
+{
+"name": "asym_cpu_capacity_scan",
+"n": 273,
+"args": [
+18446744071583797880,
+32,
+18446612682071539712,
+18446612682071539712,
+48,
+1048576
+],
+"sp": 18446612682071572160
+},
+{
+"name": "cpu_attach_domain",
+"n": 274,
+"args": [
+18446612682071528768,
+18446612682071851008,
+1024,
+1024,
+0,
+2
+],
+"sp": 18446612682071572032
+},
+{
+"name": "destroy_sched_domain",
+"n": 275,
+"args": [
+18446612682071528768,
+18446612682071851008,
+1,
+18446612682071528768,
+0,
+2
+],
+"sp": 18446612682071571976
+},
+{
+"name": "free_sched_groups",
+"n": 276,
+"args": [
+18446612682071396288,
+1,
+1,
+18446612682071528768,
+0,
+2
+],
+"sp": 18446612682071571960
+},
+{
+"name": "free_frozen_pages",
+"n": 277,
+"args": [
+18446719884453768832,
+0,
+0,
+0,
+32,
+18446612682071343328
+],
+"sp": 18446612682071571920
+},
+{
+"name": "__free_frozen_pages",
+"n": 278,
+"args": [
+18446719884453768832,
+0,
+0,
+0,
+32,
+18446612682071343328
+],
+"sp": 18446612682071571920
+},
+{
+"name": "rq_offline_dl",
+"n": 279,
+"args": [
+18446744071583265472,
+18446612682071539712,
+118334326,
+10606,
+18446744073709551526,
+2
+],
+"sp": 18446612682071571896
+},
+{
+"name": "preempt_schedule_common",
+"n": 280,
+"args": [
+0,
+0,
+0,
+0,
+18446744073709551615,
+0
+],
+"sp": 18446612682071571944
+},
+{
+"name": "free_percpu",
+"n": 281,
+"args": [
+18446612682606692040,
+0,
+0,
+0,
+18446744073709551615,
+0
+],
+"sp": 18446612682071572032
+},
+{
+"name": "sched_init_dl_servers",
+"n": 282,
+"args": [
+0,
+18446744071581497720,
+0,
+1,
+432,
+18446612682071343264
+],
+"sp": 18446612682071572200
+},
+{
+"name": "workqueue_init_topology",
+"n": 283,
+"args": [
+1000000000,
+1122328163,
+50000000,
+64,
+1,
+18446612682071851008
+],
+"sp": 18446612682071572248
+},
+{
+"name": "unbound_wq_update_pwq",
+"n": 284,
+"args": [
+18446612682071396352,
+0,
+8,
+18446612682071539712,
+16045481047390945536,
+18446612682071359808
+],
+"sp": 18446612682071572216
+},
+{
+"name": "page_alloc_init_late",
+"n": 285,
+"args": [
+18446612682071842848,
+1,
+0,
+0,
+1024,
+1024
+],
+"sp": 18446612682071572248
+},
+{
+"name": "kobject_set_name",
+"n": 286,
+"args": [
+18446612682071449808,
+18446744071581384791,
+18446744071581433178,
+0,
+16045481047390945536,
+18446612682071449792
+],
+"sp": 18446612682071572176
+},
+{
+"name": "dev_set_name",
+"n": 287,
+"args": [
+18446612682071845376,
+18446744071581384791,
+18446744071581433296,
+0,
+16045481047390945536,
+18446612682071845376
+],
+"sp": 18446612682071572176
+},
+{
+"name": "device_add",
+"n": 288,
+"args": [
+18446612682071845376,
+18446744071581057184,
+18446612682071572080,
+18446612682071845544,
+16045481047390945536,
+18446612682071845376
+],
+"sp": 18446612682071572176
+},
+{
+"name": "class_to_subsys",
+"n": 289,
+"args": [
+0,
+0,
+0,
+18446612682071467424,
+16045481047390945536,
+18446612682071467264
+],
+"sp": 18446612682071572072
+},
+{
+"name": "bus_add_device",
+"n": 290,
+"args": [
+18446612682071845376,
+1,
+18446612682071449792,
+18446612682071449792,
+16045481047390945536,
+18446612682071467264
+],
+"sp": 18446612682071572120
+},
+{
+"name": "bus_notify",
+"n": 291,
+"args": [
+18446612682071845376,
+0,
+18446612682071449792,
+18446612682071449792,
+16045481047390945536,
+18446612682071467264
+],
+"sp": 18446612682071572120
+},
+{
+"name": "bus_to_subsys",
+"n": 292,
+"args": [
+0,
+0,
+18446612682071449792,
+18446612682071449792,
+16045481047390945536,
+18446612682071467264
+],
+"sp": 18446612682071572088
+},
+{
+"name": "bus_probe_device",
+"n": 293,
+"args": [
+18446612682071845376,
+0,
+0,
+0,
+16045481047390945536,
+18446612682071467264
+],
+"sp": 18446612682071572120
+},
+{
+"name": "__bus_probe_device",
+"n": 294,
+"args": [
+18446612682071845376,
+0,
+0,
+0,
+16045481047390945536,
+18446612682071467264
+],
+"sp": 18446612682071572120
+},
+{
+"name": "add_uevent_var",
+"n": 295,
+"args": [
+18446612682071859200,
+18446744071581353751,
+18446744071581367290,
+0,
+16045481047390945536,
+18446612682071388304
+],
+"sp": 18446612682071572056
+},
+{
+"name": "add_probe_files",
+"n": 296,
+"args": [
+18446744071581059176,
+0,
+0,
+18446744071581057688,
+16045481047390945536,
+18446612682071450272
+],
+"sp": 18446612682071572160
+},
+{
+"name": "bus_is_registered",
+"n": 297,
+"args": [
+18446744071581059176,
+1,
+0,
+7,
+16045481047390945536,
+18446612682071450272
+],
+"sp": 18446612682071572184
+},
+{
+"name": "driver_find",
+"n": 298,
+"args": [
+18446744071581420000,
+18446744071581059176,
+0,
+7,
+16045481047390945536,
+18446612682071450272
+],
+"sp": 18446612682071572184
+},
+{
+"name": "bus_add_driver",
+"n": 299,
+"args": [
+18446744071583769064,
+18446744071581420000,
+0,
+7,
+16045481047390945536,
+18446612682071450272
+],
+"sp": 18446612682071572184
+},
+{
+"name": "kobject_init_and_add",
+"n": 300,
+"args": [
+18446612682071528768,
+18446744071581057592,
+0,
+18446744071581384791,
+18446744071581420000,
+18446612682071528768
+],
+"sp": 18446612682071572136
+},
+{
+"name": "bus_for_each_dev",
+"n": 301,
+"args": [
+18446744071581059176,
+0,
+18446744071583769064,
+18446744071580413088,
+18446744071581420000,
+18446612682071528768
+],
+"sp": 18446612682071572136
+},
+{
+"name": "device_register",
+"n": 302,
+"args": [
+18446744071583766992,
+0,
+0,
+3,
+16045481047390945536,
+18446612682071450368
+],
+"sp": 18446612682071572216
+},
+{
+"name": "bus_get_dev_root",
+"n": 303,
+"args": [
+18446744071581058208,
+0,
+48,
+4294967041,
+1,
+10
+],
+"sp": 18446612682071572072
+},
+{
+"name": "bus_for_each_drv",
+"n": 304,
+"args": [
+18446744071581058208,
+0,
+18446612682071572000,
+18446744071580414112,
+18446744071583776584,
+18446719884453769224
+],
+"sp": 18446612682071571992
+},
+{
+"name": "alloc_taint_buf",
+"n": 305,
+"args": [
+18446744071583909792,
+18446612682071847214,
+18446744071581371302,
+0,
+110,
+12
+],
+"sp": 18446612682071572056
+},
+{
+"name": "init_per_zone_wmark_min",
+"n": 306,
+"args": [
+18446744071583936320,
+0,
+0,
+0,
+16045481047390945536,
+18446612682071847232
+],
+"sp": 18446612682071572056
+},
+{
+"name": "calculate_min_free_kbytes",
+"n": 307,
+"args": [
+18446744071583936320,
+0,
+0,
+0,
+16045481047390945536,
+18446612682071847232
+],
+"sp": 18446612682071572048
+},
+{
+"name": "setup_per_zone_wmarks",
+"n": 308,
+"args": [
+688,
+0,
+0,
+262144,
+0,
+18446612682071847232
+],
+"sp": 18446612682071572048
+},
+{
+"name": "calculate_totalreserve_pages",
+"n": 309,
+"args": [
+0,
+0,
+18446744071583779200,
+18446744071583778128,
+646,
+32
+],
+"sp": 18446612682071571992
+},
+{
+"name": "setup_per_zone_lowmem_reserve",
+"n": 310,
+"args": [
+18446744071583778128,
+1,
+18446744071583779200,
+18446744071583778128,
+18446744071583778128,
+1
+],
+"sp": 18446612682071572048
+},
+{
+"name": "device_create_with_groups",
+"n": 311,
+"args": [
+18446744071581040576,
+0,
+0,
+18446744071584615280,
+18446744071583748672,
+18446744071581432987
+],
+"sp": 18446612682071572024
+},
+{
+"name": "class_interface_register",
+"n": 312,
+"args": [
+18446744071583766536,
+18446744071583776584,
+18446744071583775984,
+6,
+18446744071583776584,
+18446719884453769224
+],
+"sp": 18446612682071572040
+},
+{
+"name": "class_dev_iter_init",
+"n": 313,
+"args": [
+18446612682071571968,
+18446744071581057088,
+0,
+0,
+18446744071583776584,
+18446719884453769224
+],
+"sp": 18446612682071571960
+},
+{
+"name": "class_dev_iter_next",
+"n": 314,
+"args": [
+18446612682071571968,
+18446612682071571968,
+0,
+3,
+18446744071583776584,
+18446719884453769224
+],
+"sp": 18446612682071571960
+},
+{
+"name": "user_namespace_sysctl_init",
+"n": 315,
+"args": [
+18446744071583915024,
+0,
+0,
+0,
+1064354185,
+1330903980
+],
+"sp": 18446612682071572056
+},
+{
+"name": "printk_set_kthreads_ready",
+"n": 316,
+"args": [
+18446744071583918784,
+0,
+0,
+0,
+1064354185,
+1330903980
+],
+"sp": 18446612682071572056
+},
+{
+"name": "nbcon_kthread_func",
+"n": 317,
+"args": [
+18446744071583764720,
+18446612682071899864,
+0,
+582,
+92988416,
+0
+],
+"sp": 18446612682071899896
+},
+{
+"name": "oom_reaper",
+"n": 318,
+"args": [
+0,
+18446612682071932632,
+0,
+582,
+2097152,
+0
+],
+"sp": 18446612682071932664
+},
+{
+"name": "init_reserve_notifier",
+"n": 319,
+"args": [
+18446744071583934688,
+0,
+0,
+0,
+48,
+1048576
+],
+"sp": 18446612682071572056
+},
+{
+"name": "kernel_fpu_begin_mask",
+"n": 320,
+"args": [
+2,
+18446744071583765472,
+1,
+64,
+18446744071583797856,
+189
+],
+"sp": 18446612682071571704
+},
+{
+"name": "device_create",
+"n": 321,
+"args": [
+18446744071581054672,
+0,
+1048579,
+0,
+18446744071581369341,
+18446719884453771016
+],
+"sp": 18446612682071572024
+},
+{
+"name": "device_create_sys_dev_entry",
+"n": 322,
+"args": [
+18446612682071880704,
+1,
+18446612682071863304,
+3,
+16045481047390945536,
+18446612682071971040
+],
+"sp": 18446612682071571800
+},
+{
+"name": "tty_init",
+"n": 323,
+"args": [
+18446612682071883264,
+1,
+18446744071583775984,
+0,
+18446744071583776296,
+18446719884453771016
+],
+"sp": 18446612682071572056
+},
+{
+"name": "tty_register_driver",
+"n": 324,
+"args": [
+18446612682071980800,
+18446744071583747292,
+18446612682071980800,
+0,
+16045481047390945536,
+18446612682071988736
+],
+"sp": 18446612682071572016
+},
+{
+"name": "tty_register_device_attr",
+"n": 325,
+"args": [
+18446612682071980800,
+0,
+0,
+0,
+0,
+18374403900871474943
+],
+"sp": 18446612682071571968
+},
+{
+"name": "tty_cdev_add",
+"n": 326,
+"args": [
+18446612682071980800,
+4194305,
+0,
+1,
+1,
+10
+],
+"sp": 18446612682071571816
+},
+{
+"name": "console_map_init",
+"n": 327,
+"args": [
+18446744071583265472,
+32,
+18446612682071539712,
+5,
+48,
+1048576
+],
+"sp": 18446612682071572016
+},
+{
+"name": "con_unify_unimap",
+"n": 328,
+"args": [
+18446612682071418880,
+18446612682072050176,
+18446612682072045440,
+0,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071571928
+},
+{
+"name": "set_inverse_transl",
+"n": 329,
+"args": [
+18446612682071418880,
+18446612682072050176,
+0,
+310,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071571928
+},
+{
+"name": "set_inverse_trans_unicode",
+"n": 330,
+"args": [
+18446612682072050176,
+255,
+512,
+0,
+16045481047390945536,
+18446612682072056320
+],
+"sp": 18446612682071571928
+},
+{
+"name": "_dev_info",
+"n": 331,
+"args": [
+18446744071583233264,
+18446744071581354411,
+0,
+7,
+18446744071583776440,
+18446719884453772296
+],
+"sp": 18446612682071572048
+},
+{
+"name": "wake_up_bit",
+"n": 332,
+"args": [
+18446744071583748128,
+0,
+18446744071583252432,
+6,
+4194304,
+1
+],
+"sp": 18446744071583080288
+},
+{
+"name": "path_lookupat",
+"n": 333,
+"args": [
+18446612682071784288,
+256,
+18446612682071784616,
+0,
+0,
+18446612682071784304
+],
+"sp": 18446612682071784280
+},
+{
+"name": "__d_lookup_rcu",
+"n": 334,
+"args": [
+18446612682071454656,
+18446612682071784304,
+18446612682071784356,
+3,
+2147483520,
+18446612682071784304
+],
+"sp": 18446612682071784176
+},
+{
+"name": "__d_add",
+"n": 335,
+"args": [
+18446612682071531264,
+0,
+0,
+18446744071584608576,
+14456514936,
+18446612682071531096
+],
+"sp": 18446612682071784072
+},
+{
+"name": "__d_rehash",
+"n": 336,
+"args": [
+18446612682071531264,
+0,
+0,
+18446744071584608576,
+14456514936,
+18446612682071531096
+],
+"sp": 18446612682071784024
+},
+{
+"name": "dentry_free",
+"n": 337,
+"args": [
+18446612682071531264,
+128,
+18446612682071531264,
+0,
+0,
+18446612682071531096
+],
+"sp": 18446612682071784104
+},
+{
+"name": "kmem_cache_free",
+"n": 338,
+"args": [
+18446612682071347584,
+18446612682071531072,
+18446612682071760896,
+0,
+0,
+18446612682071531096
+],
+"sp": 18446612682071784576
+},
+{
+"name": "path_parentat",
+"n": 339,
+"args": [
+18446612682071784432,
+256,
+18446612682071784800,
+0,
+18446612682071784744,
+18446612682071784448
+],
+"sp": 18446612682071784416
+},
+{
+"name": "d_lookup",
+"n": 340,
+"args": [
+18446612682071454656,
+18446612682071784744,
+393216,
+1,
+2147483520,
+18446612682071784448
+],
+"sp": 18446612682071784600
+},
+{
+"name": "__d_lookup",
+"n": 341,
+"args": [
+18446612682071454656,
+18446612682071784744,
+393216,
+1,
+2147483520,
+18446612682071784448
+],
+"sp": 18446612682071784568
+},
+{
+"name": "dev_printk_emit",
+"n": 342,
+"args": [
+6,
+18446744071583233264,
+18446744071581416156,
+18446744071581363501,
+18446744071581346711,
+18446612682071571936
+],
+"sp": 18446612682071571928
+},
+{
+"name": "timekeeping_init_ops",
+"n": 343,
+"args": [
+18446744071583922304,
+0,
+0,
+0,
+0,
+18446612682071571192
+],
+"sp": 18446612682071572056
+},
+{
+"name": "tty_default_fops",
+"n": 344,
+"args": [
+18446744071581498408,
+18446612682071534656,
+18446612682071395840,
+0,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071572040
+},
+{
+"name": "kswapd",
+"n": 345,
+"args": [
+18446744071583775984,
+18446612682072129240,
+0,
+582,
+94036992,
+0
+],
+"sp": 18446612682072129272
+},
+{
+"name": "vfs_mkdir",
+"n": 346,
+"args": [
+18446744071583745912,
+18446612682071471056,
+18446612682072129728,
+16877,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071784792
+},
+{
+"name": "end_dirop",
+"n": 347,
+"args": [
+18446612682072129728,
+18446612682072129728,
+284000000,
+0,
+1,
+65535
+],
+"sp": 18446612682071784776
+},
+{
+"name": "down_write_killable",
+"n": 348,
+"args": [
+18446612682071968264,
+18446612682071784704,
+0,
+18446744071583745912,
+96,
+18446612682071343200
+],
+"sp": 18446612682071784672
+},
+{
+"name": "uart_register_driver",
+"n": 349,
+"args": [
+18446744071583764656,
+0,
+39,
+1,
+0,
+18446612682071571400
+],
+"sp": 18446612682071572032
+},
+{
+"name": "platform_device_alloc",
+"n": 350,
+"args": [
+18446744071581356978,
+4294967295,
+3,
+0,
+32,
+18446612682071343328
+],
+"sp": 18446612682071572032
+},
+{
+"name": "serial_core_register_port",
+"n": 351,
+"args": [
+18446744071583764656,
+18446744071584616320,
+0,
+0,
+18446744071583776368,
+18446719884453779976
+],
+"sp": 18446612682071571992
+},
+{
+"name": "__request_region",
+"n": 352,
+"args": [
+18446744071583251336,
+1016,
+8,
+18446744071581433098,
+0,
+18446612682071414848
+],
+"sp": 18446612682071571704
+},
+{
+"name": "uart_rs485_config",
+"n": 353,
+"args": [
+18446744071584616320,
+0,
+18446744071583728384,
+0,
+0,
+18446612682071571160
+],
+"sp": 18446612682071571800
+},
+{
+"name": "free_resource",
+"n": 354,
+"args": [
+18446612682072032768,
+760,
+760,
+56,
+767,
+18446612682072032768
+],
+"sp": 18446612682071571728
+},
+{
+"name": "platform_probe",
+"n": 355,
+"args": [
+18446612682071421968,
+3,
+18446612682071421968,
+9,
+18446744071581356978,
+18446612682072129920
+],
+"sp": 18446612682071571792
+},
+{
+"name": "cpu_device_create",
+"n": 356,
+"args": [
+18446744071583767568,
+0,
+0,
+18446744071581347662,
+16,
+67108864
+],
+"sp": 18446612682071571920
+},
+{
+"name": "setup_pcp_cacheinfo",
+"n": 357,
+"args": [
+0,
+0,
+0,
+1,
+16,
+18446612682072557816
+],
+"sp": 18446612682071571920
+},
+{
+"name": "notify_change",
+"n": 358,
+"args": [
+18446744071583745912,
+18446612682072129728,
+18446612682071784704,
+18446612682071784683,
+96,
+18446612682071343200
+],
+"sp": 18446612682071784672
+},
+{
+"name": "current_time",
+"n": 359,
+"args": [
+18446612682071968136,
+18446612682071968136,
+70,
+18446612682071784683,
+96,
+18446612682071343200
+],
+"sp": 18446612682071784592
+},
+{
+"name": "setattr_copy",
+"n": 360,
+"args": [
+18446744071583745912,
+18446612682071968136,
+18446612682071784704,
+18446612682071528000,
+1,
+18446612682071343200
+],
+"sp": 18446612682071784632
+},
+{
+"name": "inode_set_ctime_to_ts",
+"n": 361,
+"args": [
+18446612682071968136,
+1798646759,
+296000000,
+18446612682071528000,
+1,
+18446612682071343200
+],
+"sp": 18446612682071784632
+},
+{
+"name": "path_openat",
+"n": 362,
+"args": [
+18446612682071784512,
+18446612682071784824,
+257,
+0,
+1,
+18446612682071784528
+],
+"sp": 18446612682071784504
+},
+{
+"name": "mnt_want_write_file",
+"n": 363,
+"args": [
+18446612682072567808,
+0,
+0,
+18446612682072130112,
+96,
+18446612682071343200
+],
+"sp": 18446612682071784856
+},
+{
+"name": "mnt_get_write_access_file",
+"n": 364,
+"args": [
+18446612682072567808,
+0,
+0,
+18446612682072130112,
+96,
+18446612682071343200
+],
+"sp": 18446612682071784832
+},
+{
+"name": "mnt_drop_write_file",
+"n": 365,
+"args": [
+18446612682072567808,
+112,
+296000000,
+18446612682071528000,
+0,
+18446612682071343200
+],
+"sp": 18446612682071784856
+},
+{
+"name": "mnt_put_write_access_file",
+"n": 366,
+"args": [
+18446612682072567808,
+112,
+296000000,
+18446612682071528000,
+0,
+18446612682071343200
+],
+"sp": 18446612682071784840
+},
+{
+"name": "truncate_setsize",
+"n": 367,
+"args": [
+18446612682072571904,
+9568,
+18446612682071784728,
+0,
+1,
+0
+],
+"sp": 18446612682071784680
+},
+{
+"name": "truncate_pagecache",
+"n": 368,
+"args": [
+18446612682072571904,
+9568,
+9473,
+12,
+1,
+0
+],
+"sp": 18446612682071784680
+},
+{
+"name": "unmap_mapping_range",
+"n": 369,
+"args": [
+18446612682072572216,
+12288,
+0,
+1,
+1,
+0
+],
+"sp": 18446612682071784648
+},
+{
+"name": "unmap_mapping_pages",
+"n": 370,
+"args": [
+18446612682072572216,
+3,
+0,
+1,
+1,
+0
+],
+"sp": 18446612682071784648
+},
+{
+"name": "generic_perform_write",
+"n": 371,
+"args": [
+18446612682071784656,
+18446612682071784744,
+300000000,
+1610612736,
+1,
+0
+],
+"sp": 18446612682071784608
+},
+{
+"name": "simple_write_begin",
+"n": 372,
+"args": [
+18446612682071784656,
+18446612682072572216,
+0,
+4096,
+18446612682071784528,
+18446612682071784544
+],
+"sp": 18446612682071784496
+},
+{
+"name": "__filemap_get_folio_mpol",
+"n": 373,
+"args": [
+18446612682072572216,
+0,
+142,
+1051842,
+0,
+18446612682071784544
+],
+"sp": 18446612682071784448
+},
+{
+"name": "set_memory_rw",
+"n": 374,
+"args": [
+18446612682606759936,
+3,
+0,
+18446612682606759936,
+4503599627366400,
+131039
+],
+"sp": 18446612682071784992
+},
+{
+"name": "free_reserved_pages",
+"n": 375,
+"args": [
+18446719884462126912,
+0,
+4096,
+0,
+18446612682606738800,
+18446612682606759936
+],
+"sp": 18446612682071784952
+},
+{
+"name": "flush_delayed_fput",
+"n": 376,
+"args": [
+1,
+0,
+39,
+1,
+0,
+18446612682071784376
+],
+"sp": 18446612682071785032
+},
+{
+"name": "delayed_fput",
+"n": 377,
+"args": [
+18446744071583744168,
+18446612682071752328,
+18446612682071397901,
+0,
+18446744071583254032,
+18374403900871474943
+],
+"sp": 18446612682071752320
+},
+{
+"name": "startup_ioapic_irq",
+"n": 378,
+"args": [
+18446612682071440920,
+1,
+0,
+486736384,
+0,
+18446744073701146624
+],
+"sp": 18446612682071571400
+},
+{
+"name": "io_apic_modify_irq",
+"n": 379,
+"args": [
+18446612682071413440,
+0,
+0,
+12,
+0,
+18446744073701146624
+],
+"sp": 18446612682071571360
+},
+{
+"name": "mask_ioapic_irq",
+"n": 380,
+"args": [
+18446612682071440920,
+1,
+1,
+18446744071583796880,
+18446612682071440896,
+18446612682071436800
+],
+"sp": 18446612682071571464
+},
+{
+"name": "__synchronize_irq",
+"n": 381,
+"args": [
+18446612682071440896,
+12288,
+18446612682071413440,
+18446612682071413440,
+65568,
+18446744073709539328
+],
+"sp": 18446612682071571496
+},
+{
+"name": "i8042_create_aux_port",
+"n": 382,
+"args": [
+4294967295,
+4563,
+18446612682072053632,
+0,
+64,
+18446612682071343360
+],
+"sp": 18446612682071571560
+},
+{
+"name": "bus_register_notifier",
+"n": 383,
+"args": [
+18446744071581059384,
+18446744071583770032,
+0,
+7,
+0,
+18446719884453772808
+],
+"sp": 18446612682071572040
+},
+{
+"name": "psmouse_init",
+"n": 384,
+"args": [
+18446744071583966448,
+0,
+0,
+0,
+48,
+1048576
+],
+"sp": 18446612682071572056
+},
+{
+"name": "hid_init",
+"n": 385,
+"args": [
+18446744071583966560,
+0,
+0,
+0,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071572056
+},
+{
+"name": "__hid_register_driver",
+"n": 386,
+"args": [
+18446744071583774880,
+0,
+18446744071581378029,
+0,
+16045481047390945536,
+18446612682071973056
+],
+"sp": 18446612682071572056
+},
+{
+"name": "__hid_bus_driver_added",
+"n": 387,
+"args": [
+18446744071583775056,
+0,
+0,
+3,
+18446744071583776296,
+18446719884453772808
+],
+"sp": 18446612682071571976
+},
+{
+"name": "microcode_init",
+"n": 388,
+"args": [
+18446744071583881696,
+0,
+0,
+0,
+110,
+12
+],
+"sp": 18446612682071572056
+},
+{
+"name": "sched_init_debug",
+"n": 389,
+"args": [
+18446744071583916656,
+0,
+0,
+0,
+0,
+18446612682071571416
+],
+"sp": 18446612682071572056
+},
+{
+"name": "printk_late_init",
+"n": 390,
+"args": [
+18446744071583918944,
+0,
+0,
+0,
+1,
+10
+],
+"sp": 18446612682071572056
+},
+{
+"name": "i8042_kbd_bind_notifier",
+"n": 391,
+"args": [
+18446744071583770032,
+3,
+18446612682071424320,
+18446612682071711745,
+18446744071583254032,
+18374403900871474943
+],
+"sp": 18446612682071752032
+},
+{
+"name": "serio_driver_probe",
+"n": 392,
+"args": [
+18446612682071424320,
+3,
+18446612682071424320,
+18446612682071711745,
+18446744071583254032,
+18374403900871474943
+],
+"sp": 18446612682071752120
+},
+{
+"name": "atkbd_connect",
+"n": 393,
+"args": [
+18446612682071424000,
+18446744071583771328,
+18446612682071424320,
+18446612682071711744,
+18446744071583254032,
+18374403900871474943
+],
+"sp": 18446612682071752072
+},
+{
+"name": "input_allocate_device",
+"n": 394,
+"args": [
+18446612682072551424,
+0,
+2048,
+0,
+16045481047390945536,
+18446612682072549376
+],
+"sp": 18446612682071752016
+},
+{
+"name": "input_attach_handler",
+"n": 395,
+"args": [
+18446612682072551424,
+18446744071583747984,
+18446612682072033088,
+18446744071583770216,
+32,
+18446612682071343328
+],
+"sp": 18446612682071751960
+},
+{
+"name": "class_for_each_device",
+"n": 396,
+"args": [
+18446744071581057088,
+0,
+0,
+18446744071580394448,
+1048576,
+0
+],
+"sp": 18446612682071572032
+},
+{
+"name": "async_synchronize_cookie_domain",
+"n": 397,
+"args": [
+2,
+18446744071583151408,
+18446612682071343336,
+18446719884453768912,
+32,
+18446612682071343328
+],
+"sp": 18446612682071572248
+},
+{
+"name": "tty_open",
+"n": 398,
+"args": [
+18446612682071968624,
+18446612682072567808,
+18446744071584611088,
+18446744071584611088,
+30111965650,
+18446612682072131485
+],
+"sp": 18446612682071571672
+},
+{
+"name": "tty_lookup_driver",
+"n": 399,
+"args": [
+5242881,
+18446612682072567808,
+18446612682071571616,
+18446612682071539712,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071571608
+},
+{
+"name": "console_device",
+"n": 400,
+"args": [
+18446612682071571616,
+18446612682072567808,
+18446612682071571616,
+18446612682071539712,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071571576
+},
+{
+"name": "class_find_device",
+"n": 401,
+"args": [
+18446744071581032024,
+0,
+18446612682071571532,
+18446744071580401872,
+1,
+10
+],
+"sp": 18446612682071571520
+},
+{
+"name": "tty_standard_install",
+"n": 402,
+"args": [
+18446612682072541440,
+18446612682072096768,
+0,
+18446612682072547328,
+1,
+10
+],
+"sp": 18446612682071571568
+},
+{
+"name": "n_tty_open",
+"n": 403,
+"args": [
+18446612682072096768,
+0,
+0,
+18446744069414584321,
+0,
+10
+],
+"sp": 18446612682071571528
+},
+{
+"name": "vzalloc_noprof",
+"n": 404,
+"args": [
+8872,
+0,
+0,
+18446744069414584321,
+0,
+10
+],
+"sp": 18446612682071571496
+},
+{
+"name": "__vmalloc_node_noprof",
+"n": 405,
+"args": [
+8872,
+1,
+3520,
+4294967295,
+18446744071580243186,
+10
+],
+"sp": 18446612682071571496
+},
+{
+"name": "__vmalloc_node_range_noprof",
+"n": 406,
+"args": [
+8872,
+1,
+18446683600570023936,
+18446718784942112767,
+3520,
+9223372036854776163
+],
+"sp": 18446612682071571464
+},
+{
+"name": "get_zeroed_page_noprof",
+"n": 407,
+"args": [
+3264,
+18446612682072547328,
+0,
+18446744071584616320,
+1,
+1
+],
+"sp": 18446612682071571472
+},
+{
+"name": "disable_irq",
+"n": 408,
+"args": [
+4,
+0,
+34,
+0,
+0,
+18446744073701146624
+],
+"sp": 18446612682071571432
+},
+{
+"name": "unmask_ioapic_irq",
+"n": 409,
+"args": [
+18446612682071432728,
+1,
+1,
+18446744071583796880,
+18446612682071432704,
+18446612682071436800
+],
+"sp": 18446612682071571344
+},
+{
+"name": "default_send_IPI_single_phys",
+"n": 410,
+"args": [
+0,
+34,
+34,
+0,
+18446612682071432704,
+18446612682071436800
+],
+"sp": 18446612682071571320
+},
+{
+"name": "__default_send_IPI_dest_field",
+"n": 411,
+"args": [
+0,
+34,
+0,
+0,
+18446612682071432704,
+18446612682071436800
+],
+"sp": 18446612682071571304
+},
+{
+"name": "serial8250_interrupt",
+"n": 412,
+"args": [
+4,
+18446612682071415072,
+0,
+0,
+0,
+0
+],
+"sp": 18446744071583080280
+},
+{
+"name": "async_synchronize_full",
+"n": 413,
+"args": [
+18446612682071524096,
+18446612682072571904,
+16,
+18446612682072131456,
+96,
+18446612682071343200
+],
+"sp": 18446612682071572264
+},
+{
+"name": "mark_rodata_ro",
+"n": 414,
+"args": [
+1,
+0,
+39,
+1,
+0,
+18446612682071571608
+],
+"sp": 18446612682071572264
+},
+{
+"name": "mas_store_prealloc",
+"n": 415,
+"args": [
+18446612682071571912,
+18446612682072625152,
+1,
+140737488351231,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071571904
+},
+{
+"name": "get_user_pages_remote",
+"n": 416,
+"args": [
+18446612682071368640,
+140737488351218,
+1,
+1,
+18446612682071572104,
+0
+],
+"sp": 18446612682071572096
+},
+{
+"name": "__get_user_pages",
+"n": 417,
+"args": [
+18446612682071368640,
+140737488351218,
+1,
+327683,
+18446612682071572104,
+18446612682071572032
+],
+"sp": 18446612682071571992
+},
+{
+"name": "handle_mm_fault",
+"n": 418,
+"args": [
+18446612682072625152,
+140737488351218,
+129,
+0,
+18446744073709551360,
+1
+],
+"sp": 18446612682071571840
+},
+{
+"name": "mas_prev_slot",
+"n": 419,
+"args": [
+18446612682071571384,
+0,
+0,
+140737488351232,
+18446744073709551360,
+1
+],
+"sp": 18446612682071571376
+},
+{
+"name": "anon_rmap_tree_insert",
+"n": 420,
+"args": [
+18446612682072032960,
+18446612682072641536,
+18446612682072625200,
+18446612682072625200,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071571496
+},
+{
+"name": "follow_pmd_mask",
+"n": 421,
+"args": [
+18446612682072625152,
+140737488351218,
+18446612682072633336,
+2601063,
+327683,
+18446612682071539712
+],
+"sp": 18446612682071571840
+},
+{
+"name": "follow_page_pte",
+"n": 422,
+"args": [
+18446612682072625152,
+140737488351218,
+18446612682072637432,
+327683,
+327683,
+18442240474082185112
+],
+"sp": 18446612682071571840
+},
+{
+"name": "vm_normal_page",
+"n": 423,
+"args": [
+18446612682072625152,
+140737488351218,
+9223372037391503463,
+2605159,
+327683,
+18442240474082185112
+],
+"sp": 18446612682071571776
+},
+{
+"name": "try_grab_folio",
+"n": 424,
+"args": [
+18446719884462126912,
+1,
+327683,
+2251799813816285,
+327683,
+18442240474082185112
+],
+"sp": 18446612682071571776
+},
+{
+"name": "sched_exec",
+"n": 425,
+"args": [
+18446612682071580688,
+18446612682071539712,
+18446612682071539712,
+18446612682071395904,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071572144
+},
+{
+"name": "__task_pid_nr_ns",
+"n": 426,
+"args": [
+18446612682071539712,
+0,
+18446744071583255808,
+0,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071572144
+},
+{
+"name": "filemap_get_pages",
+"n": 427,
+"args": [
+18446612682071572024,
+256,
+18446612682071571696,
+0,
+256,
+18446612682071571696
+],
+"sp": 18446612682071571616
+},
+{
+"name": "cap_bprm_creds_from_file",
+"n": 428,
+"args": [
+18446612682072566272,
+18446612682072568000,
+0,
+18446744071583256232,
+1,
+18446612682071571456
+],
+"sp": 18446612682071571864
+},
+{
+"name": "mm_exit_exec_release",
+"n": 429,
+"args": [
+18446612682071539712,
+0,
+1,
+18446612682071571712,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071571808
+},
+{
+"name": "unshare_sighand",
+"n": 430,
+"args": [
+18446612682071539712,
+3475120,
+131389492035584,
+0,
+0,
+65535
+],
+"sp": 18446612682071571864
+},
+{
+"name": "fpu_flush_thread",
+"n": 431,
+"args": [
+0,
+3475120,
+131389492035584,
+0,
+0,
+65535
+],
+"sp": 18446612682071571864
+},
+{
+"name": "perf_lock_task_context",
+"n": 432,
+"args": [
+18446612682071539712,
+18446612682071571792,
+576,
+1,
+0,
+65535
+],
+"sp": 18446612682071571784
+},
+{
+"name": "mas_next_slot",
+"n": 433,
+"args": [
+18446612682071571336,
+18446744073709551615,
+0,
+0,
+18446744073709551360,
+1
+],
+"sp": 18446612682071571096
+},
+{
+"name": "vma_prepare",
+"n": 434,
+"args": [
+18446612682071570968,
+3264,
+1,
+0,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071570960
+},
+{
+"name": "vma_complete",
+"n": 435,
+"args": [
+18446612682071570968,
+18446612682071571336,
+18446612682071368640,
+18446612682071446016,
+18446612682071368649,
+18446612682071446016
+],
+"sp": 18446612682071570960
+},
+{
+"name": "get_old_pud",
+"n": 436,
+"args": [
+18446612682071368640,
+140737488347136,
+8192,
+9379840,
+2088960,
+8193
+],
+"sp": 18446612682071570984
+},
+{
+"name": "alloc_new_pud",
+"n": 437,
+"args": [
+18446612682071368640,
+140735331491840,
+18442240474082185112,
+18442240474082185112,
+2088960,
+8193
+],
+"sp": 18446612682071570984
+},
+{
+"name": "flush_tlb_func",
+"n": 438,
+"args": [
+18446612682071570816,
+140737488347136,
+140737488351232,
+12,
+1,
+1
+],
+"sp": 18446612682071570808
+},
+{
+"name": "tlb_remove_table",
+"n": 439,
+"args": [
+18446612682071571424,
+18446719884453781248,
+0,
+140737486258176,
+18446744073709551360,
+34359738368
+],
+"sp": 18446612682071570912
+},
+{
+"name": "__mapping_rmap_tree_augment_rotate",
+"n": 440,
+"args": [
+18446612682072625456,
+18446612682072625648,
+18446744071579567984,
+18446612682072625840,
+18446612682071368448,
+18446612682072625648
+],
+"sp": 18446612682071570720
+},
+{
+"name": "start_thread",
+"n": 441,
+"args": [
+18446612682071572312,
+4198438,
+140735331490784,
+8388608,
+4200237,
+17
+],
+"sp": 18446612682071571952
+},
+{
+"name": "switch_fpu_return",
+"n": 442,
+"args": [
+18446612682071347584,
+18446719884453773312,
+18446612682072132032,
+18446612682072132032,
+96,
+18446612682071343200
+],
+"sp": 18446612682071572272
+},
+{
+"name": "sync_regs",
+"n": 443,
+"args": [
+18446741874686308184,
+0,
+0,
+0,
+0,
+0
+],
+"sp": 18446741874686308176
+},
+{
+"name": "set_pte_range",
+"n": 444,
+"args": [
+18446612682071571992,
+18446719884453780352,
+18446719884453780352,
+1,
+4198400,
+18446612682071539712
+],
+"sp": 18446612682071571704
+},
+{
+"name": "do_syscall_64",
+"n": 445,
+"args": [
+18446612682071572312,
+2,
+0,
+0,
+0,
+0
+],
+"sp": 18446612682071572304
+},
+{
+"name": "x64_sys_call",
+"n": 446,
+"args": [
+18446612682071572312,
+2,
+0,
+0,
+0,
+0
+],
+"sp": 18446612682071572272
+},
+{
+"name": "__x64_sys_write",
+"n": 447,
+"args": [
+18446612682071572312,
+1,
+0,
+0,
+0,
+0
+],
+"sp": 18446612682071572272
+},
+{
+"name": "kvfree",
+"n": 448,
+"args": [
+0,
+19648,
+1,
+18446612682071571864,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071571992
+},
+{
+"name": "__x64_sys_mkdir",
+"n": 449,
+"args": [
+18446612682071572312,
+83,
+0,
+0,
+0,
+0
+],
+"sp": 18446612682071572272
+},
+{
+"name": "fixup_exception",
+"n": 450,
+"args": [
+18446612682071571576,
+14,
+0,
+4206592,
+0,
+0
+],
+"sp": 18446612682071571496
+},
+{
+"name": "search_exception_tables",
+"n": 451,
+"args": [
+18446744071580025006,
+14,
+0,
+4206592,
+0,
+0
+],
+"sp": 18446612682071571328
+},
+{
+"name": "search_extable",
+"n": 452,
+"args": [
+18446744071581504016,
+762,
+18446744071580025006,
+2286,
+0,
+0
+],
+"sp": 18446612682071571328
+},
+{
+"name": "folio_batch_move_lru",
+"n": 453,
+"args": [
+18446744071583740240,
+18446744071579524688,
+18446744071579524688,
+31,
+18446612682071571664,
+4294967294
+],
+"sp": 18446612682071571744
+},
+{
+"name": "lru_add",
+"n": 454,
+"args": [
+18446744071583779448,
+18446719884453780288,
+256,
+0,
+18446612682071571664,
+18446612682071571440
+],
+"sp": 18446612682071571424
+},
+{
+"name": "free_unref_folios",
+"n": 455,
+"args": [
+18446612682071571440,
+1,
+4,
+1,
+18446744071583779480,
+18446612682071571440
+],
+"sp": 18446612682071571424
+},
+{
+"name": "__folio_batch_release",
+"n": 456,
+"args": [
+18446612682071571408,
+32,
+0,
+0,
+18446612682071571248,
+4294967294
+],
+"sp": 18446612682071571352
+},
+{
+"name": "lru_add_drain",
+"n": 457,
+"args": [
+18446612682071571408,
+32,
+0,
+0,
+18446612682071571248,
+4294967294
+],
+"sp": 18446612682071571336
+},
+{
+"name": "lru_add_drain_cpu",
+"n": 458,
+"args": [
+18446612682071571408,
+32,
+0,
+0,
+18446612682071571248,
+4294967294
+],
+"sp": 18446612682071571328
+},
+{
+"name": "mlock_drain_local",
+"n": 459,
+"args": [
+18446744071583740240,
+0,
+18446744071583779448,
+18446719884454031816,
+18446744071583779448,
+18446612682071571008
+],
+"sp": 18446612682071571336
+},
+{
+"name": "folio_wait_writeback",
+"n": 460,
+"args": [
+18446719884453781504,
+3096,
+18446744073709551615,
+4096,
+0,
+18446719884453785608
+],
+"sp": 18446612682071571312
+},
+{
+"name": "find_get_entries",
+"n": 461,
+"args": [
+18446612682072573192,
+18446612682071571368,
+18446744073709551614,
+18446612682071571408,
+18446612682071571664,
+18446612682072654824
+],
+"sp": 18446612682071571352
+},
+{
+"name": "unmap_vmas",
+"n": 462,
+"args": [
+18446612682071571496,
+18446612682071571648,
+18446612682071539712,
+140737488351232,
+0,
+34359738368
+],
+"sp": 18446612682071571488
+},
+{
+"name": "__zap_vma_range",
+"n": 463,
+"args": [
+18446612682071571496,
+18446612682072626688,
+139927738445824,
+139927739494400,
+18446612682071571448,
+34359738368
+],
+"sp": 18446612682071571440
+},
+{
+"name": "free_pgtables",
+"n": 464,
+"args": [
+18446612682071571496,
+18446612682071571648,
+18446612682072623088,
+1,
+18446612682071571448,
+34359738368
+],
+"sp": 18446612682071571488
+},
+{
+"name": "__start_renaming",
+"n": 465,
+"args": [
+18446612682071572136,
+0,
+18446612682071572072,
+18446612682071572056,
+551911718784,
+18446612682072132825
+],
+"sp": 18446612682071572024
+},
+{
+"name": "take_dentry_name_snapshot",
+"n": 466,
+"args": [
+18446612682071571920,
+18446612682072132608,
+0,
+18446612682072132224,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071571848
+},
+{
+"name": "simple_rename",
+"n": 467,
+"args": [
+18446744071583745912,
+18446612682072572392,
+18446612682072132608,
+18446612682072572392,
+18446612682072132992,
+0
+],
+"sp": 18446612682071571848
+},
+{
+"name": "simple_empty",
+"n": 468,
+"args": [
+18446612682072132992,
+18446612682072572392,
+18446612682072132608,
+18446612682072572392,
+18446612682072132992,
+0
+],
+"sp": 18446612682071571800
+},
+{
+"name": "d_move",
+"n": 469,
+"args": [
+18446612682072132608,
+18446612682072132992,
+364000001,
+1798646529,
+1,
+0
+],
+"sp": 18446612682071571848
+},
+{
+"name": "__d_move",
+"n": 470,
+"args": [
+18446612682072132608,
+18446612682072132992,
+0,
+1798646529,
+1,
+0
+],
+"sp": 18446612682071571840
+},
+{
+"name": "release_dentry_name_snapshot",
+"n": 471,
+"args": [
+18446612682071571920,
+18446612682072133088,
+0,
+18446612682072132608,
+18446612682072133024,
+0
+],
+"sp": 18446612682071571848
+},
+{
+"name": "simple_link",
+"n": 472,
+"args": [
+18446612682072132608,
+18446612682072572392,
+18446612682072133184,
+4294967295,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071572064
+},
+{
+"name": "page_symlink",
+"n": 473,
+"args": [
+18446612682072573368,
+18446612682072132056,
+5,
+1798646759,
+1,
+65535
+],
+"sp": 18446612682071572096
+},
+{
+"name": "page_get_link",
+"n": 474,
+"args": [
+18446612682072133376,
+18446612682072573368,
+18446612682071572128,
+364000001,
+1,
+18446612682071531099
+],
+"sp": 18446612682071572120
+},
+{
+"name": "read_cache_folio",
+"n": 475,
+"args": [
+18446612682072573680,
+0,
+0,
+0,
+1,
+18446612682071531099
+],
+"sp": 18446612682071572072
+},
+{
+"name": "do_read_cache_folio",
+"n": 476,
+"args": [
+18446612682072573680,
+0,
+0,
+0,
+1051840,
+18446612682071531099
+],
+"sp": 18446612682071572072
+},
+{
+"name": "vfs_statx_path",
+"n": 477,
+"args": [
+18446612682071571944,
+2048,
+18446612682071572056,
+2047,
+5613767208,
+18446612682072132059
+],
+"sp": 18446612682071571920
+},
+{
+"name": "down_read_killable",
+"n": 478,
+"args": [
+18446612682072572520,
+18446612682071572200,
+0,
+18446612682071539712,
+0,
+0
+],
+"sp": 18446612682071572144
+},
+{
+"name": "simple_unlink",
+"n": 479,
+"args": [
+18446612682072572392,
+18446612682072133184,
+1,
+1,
+9259542123273813888,
+18446612682072132825
+],
+"sp": 18446612682071572104
+},
+{
+"name": "__simple_unlink",
+"n": 480,
+"args": [
+18446612682072572392,
+18446612682072133184,
+1,
+1,
+9259542123273813888,
+18446612682072132825
+],
+"sp": 18446612682071572088
+},
+{
+"name": "inode_wait_for_writeback",
+"n": 481,
+"args": [
+18446612682072573368,
+18446612682072573568,
+18446612682071520352,
+18446612682072573096,
+1,
+18446612682072132825
+],
+"sp": 18446612682071572032
+},
+{
+"name": "__anon_rmap_tree_augment_rotate",
+"n": 482,
+"args": [
+18446612682072033120,
+18446612682072033248,
+18446744071579568064,
+18446612682072033248,
+0,
+18446612682072033120
+],
+"sp": 18446612682071571320
+},
+{
+"name": "mlock_pte_range",
+"n": 483,
+"args": [
+18446612682072640952,
+139927735300096,
+139927735365632,
+18446612682071571784,
+18446612682072623088,
+139927735365632
+],
+"sp": 18446612682071571480
+},
+{
+"name": "vm_normal_folio",
+"n": 484,
+"args": [
+18446612682072626688,
+139927735300096,
+9511602413028220965,
+2601063,
+18446612682072623088,
+139927735365632
+],
+"sp": 18446612682071571400
+},
+{
+"name": "__mm_populate",
+"n": 485,
+"args": [
+139927735300096,
+65536,
+0,
+0,
+32,
+139927735365632
+],
+"sp": 18446612682071572096
+},
+{
+"name": "populate_vma_page_range",
+"n": 486,
+"args": [
+18446612682072626688,
+139927735300096,
+139927735365632,
+18446612682071572024,
+18446744073709551360,
+1
+],
+"sp": 18446612682071572016
+},
+{
+"name": "__tlb_remove_folio_pages",
+"n": 487,
+"args": [
+18446612682071571496,
+18446719884454084736,
+1,
+0,
+18446612682071571448,
+34359738368
+],
+"sp": 18446612682071571112
+},
+{
+"name": "__tlb_remove_folio_pages_size",
+"n": 488,
+"args": [
+18446612682071571496,
+18446719884454084736,
+1,
+0,
+18446612682071571448,
+34359738368
+],
+"sp": 18446612682071571112
+},
+{
+"name": "mapping_rmap_tree_insert_after",
+"n": 489,
+"args": [
+18446612682072627072,
+18446612682072625344,
+18446612682072572216,
+1,
+2,
+18446612682071445768
+],
+"sp": 18446612682071571584
+},
+{
+"name": "copy_page_range",
+"n": 490,
+"args": [
+18446612682072627072,
+18446612682072625344,
+18446744071579567984,
+18446612682072625649,
+18446612682072625464,
+18446612682071445768
+],
+"sp": 18446612682071571584
+},
+{
+"name": "find_vpid",
+"n": 491,
+"args": [
+1,
+0,
+1,
+0,
+0,
+0
+],
+"sp": 18446612682072719080
+},
+{
+"name": "lock_task_sighand",
+"n": 492,
+"args": [
+18446612682071539712,
+18446612682072718992,
+18446612682071539712,
+1,
+0,
+18446612682071356928
+],
+"sp": 18446612682072718984
+},
+{
+"name": "send_signal_locked",
+"n": 493,
+"args": [
+10,
+0,
+18446612682071539712,
+1,
+0,
+18446612682071356928
+],
+"sp": 18446612682072718984
+},
+{
+"name": "__send_signal_locked",
+"n": 494,
+"args": [
+10,
+0,
+18446612682071539712,
+1,
+0,
+18446612682071356928
+],
+"sp": 18446612682072718984
+},
+{
+"name": "inc_rlimit_get_ucounts",
+"n": 495,
+"args": [
+18446744071583257120,
+2,
+1,
+9,
+0,
+18446612682071356928
+],
+"sp": 18446612682072718896
+},
+{
+"name": "exit_to_user_mode_loop",
+"n": 496,
+"args": [
+18446612682072719192,
+32,
+1,
+0,
+16045481047390945536,
+65535
+],
+"sp": 18446612682072719152
+},
+{
+"name": "dec_rlimit_put_ucounts",
+"n": 497,
+"args": [
+18446744071583257120,
+2,
+18446612682071572160,
+0,
+18446612682072670208,
+18446612682071571968
+],
+"sp": 18446612682071571928
+},
+{
+"name": "do_dec_rlimit_put_ucounts",
+"n": 498,
+"args": [
+18446744071583257120,
+0,
+2,
+0,
+18446612682072670208,
+18446612682071571968
+],
+"sp": 18446612682071571928
+},
+{
+"name": "fpu__alloc_mathframe",
+"n": 499,
+"args": [
+140735331490608,
+0,
+18446612682071572000,
+18446612682071572008,
+18446744071583776152,
+18446719884453781768
+],
+"sp": 18446612682071571992
+},
+{
+"name": "copy_fpstate_to_sigframe",
+"n": 500,
+"args": [
+140735331488128,
+140735331488128,
+2436,
+0,
+2436,
+18446719884453781768
+],
+"sp": 18446612682071571992
+},
+{
+"name": "fpu__clear_user_states",
+"n": 501,
+"args": [
+18446612682071541760,
+0,
+43,
+140735331487984,
+0,
+18446719884453781768
+],
+"sp": 18446612682071572120
+},
+{
+"name": "fpu__restore_sig",
+"n": 502,
+"args": [
+140735331488128,
+0,
+512,
+0,
+18446612682071571968,
+18446612682071571968
+],
+"sp": 18446612682071571944
+},
+{
+"name": "fpregs_mark_activate",
+"n": 503,
+"args": [
+18446612682071571896,
+140735331488512,
+0,
+0,
+18446612682071541760,
+18446612682071571968
+],
+"sp": 18446612682071571824
+},
+{
+"name": "find_get_pid",
+"n": 504,
+"args": [
+16,
+140735331490676,
+0,
+0,
+0,
+18446612682071572088
+],
+"sp": 18446612682071571936
+},
+{
+"name": "mmput",
+"n": 505,
+"args": [
+18446612682071369600,
+256,
+0,
+18446612682072694785,
+0,
+0
+],
+"sp": 18446612682072719056
+},
+{
+"name": "exit_mmap",
+"n": 506,
+"args": [
+18446612682071369600,
+256,
+0,
+18446612682072694785,
+0,
+0
+],
+"sp": 18446612682072719040
+},
+{
+"name": "__put_anon_vma",
+"n": 507,
+"args": [
+18446612682072641800,
+18446719884453771776,
+18446612682072033280,
+18446612682072033280,
+32,
+18446612682071343328
+],
+"sp": 18446612682072718464
+},
+{
+"name": "tear_down_vmas",
+"n": 508,
+"args": [
+18446612682071369600,
+18446612682072718776,
+18446612682072627072,
+18446744073709551615,
+18446744071583776152,
+18446719884453781768
+],
+"sp": 18446612682072718688
+},
+{
+"name": "exit_task_stack_account",
+"n": 509,
+"args": [
+18446612682072694784,
+32,
+18446612682072694784,
+5,
+48,
+1048576
+],
+"sp": 18446612682072719056
+},
+{
+"name": "do_task_dead",
+"n": 510,
+"args": [
+18446612682072694784,
+32,
+131389492035584,
+18446719884453740544,
+48,
+1048576
+],
+"sp": 18446612682072719056
+},
+{
+"name": "__mmdrop",
+"n": 511,
+"args": [
+18446612682071369600,
+18446612682071539712,
+131389492035584,
+0,
+18446612682071539712,
+0
+],
+"sp": 18446612682071571696
+},
+{
+"name": "pgd_free",
+"n": 512,
+"args": [
+18446612682071369600,
+18446612682072682496,
+131389492035584,
+0,
+18446612682071539712,
+0
+],
+"sp": 18446612682071571656
+},
+{
+"name": "release_task",
+"n": 513,
+"args": [
+18446612682072694784,
+18446612682071911408,
+18446612682072695724,
+18446612682071911256,
+18446612682071571768,
+642
+],
+"sp": 18446612682071571744
+},
+{
+"name": "dec_rlimit_ucounts",
+"n": 514,
+"args": [
+18446744071583257120,
+0,
+1,
+18446612682071911256,
+18446612682071571768,
+642
+],
+"sp": 18446612682071571632
+},
+{
+"name": "free_pids",
+"n": 515,
+"args": [
+18446612682071571664,
+18446612682072695040,
+8,
+0,
+2072,
+18446612682071343808
+],
+"sp": 18446612682071571632
+},
+{
+"name": "free_pid",
+"n": 516,
+"args": [
+18446612682072054144,
+18446612682072695040,
+8,
+0,
+2072,
+18446612682071343808
+],
+"sp": 18446612682071571608
+},
+{
+"name": "__radix_tree_delete",
+"n": 517,
+"args": [
+18446744071583255808,
+18446612682071589448,
+18446612682071589616,
+18446612682071589488,
+18446612682071571512,
+18446612682072054144
+],
+"sp": 18446612682071571496
+},
+{
+"name": "default_send_IPI_self",
+"n": 518,
+"args": [
+246,
+18446744071583737048,
+35,
+0,
+18446612682071571512,
+18446612682072054144
+],
+"sp": 18446612682071571512
+},
+{
+"name": "__default_send_IPI_shortcut",
+"n": 519,
+"args": [
+262144,
+246,
+35,
+0,
+18446612682071571512,
+18446612682072054144
+],
+"sp": 18446612682071571512
+},
+{
+"name": "apic_mem_wait_icr_idle",
+"n": 520,
+"args": [
+262144,
+262390,
+35,
+0,
+18446612682071571512,
+18446612682072054144
+],
+"sp": 18446612682071571520
+},
+{
+"name": "delayed_put_pid",
+"n": 521,
+"args": [
+18446612682072054240,
+18446744071583776440,
+18446744071583775984,
+4,
+18446744071583776440,
+18446719884453782536
+],
+"sp": 18446612682071834192
+},
+{
+"name": "__put_task_struct_rcu_cb",
+"n": 522,
+"args": [
+18446612682072696536,
+18446744071579072432,
+0,
+18446612682072696536,
+64,
+9223372036854776064
+],
+"sp": 18446612682071834192
+},
+{
+"name": "__put_task_struct",
+"n": 523,
+"args": [
+18446612682072694784,
+18446744071579072432,
+0,
+18446612682072696536,
+64,
+9223372036854776064
+],
+"sp": 18446612682071834192
+},
+{
+"name": "rhashtable_rehash_alloc",
+"n": 524,
+"args": [
+18446612682071419904,
+32,
+32,
+5,
+19,
+18374403900871474943
+],
+"sp": 18446612682071752216
+},
+{
+"name": "rhashtable_jhash2",
+"n": 525,
+"args": [
+18446612682071358472,
+2,
+762404369,
+16,
+16045481047390945536,
+18446612682072566272
+],
+"sp": 18446612682071752216
+},
+{
+"name": "bucket_table_free_rcu",
+"n": 526,
+"args": [
+18446612682071419936,
+18446612682071793664,
+0,
+18446612682071419936,
+4194304,
+0
+],
+"sp": 18446612682071834192
+},
+{
+"name": "hrtimer_nanosleep",
+"n": 527,
+"args": [
+20000000,
+1,
+1,
+20000000,
+18446612682071572216,
+0
+],
+"sp": 18446612682071572240
+},
+{
+"name": "do_nanosleep",
+"n": 528,
+"args": [
+18446612682071572120,
+1,
+9223372036854775807,
+20050000,
+18446612682071572216,
+0
+],
+"sp": 18446612682071572112
+},
+{
+"name": "cpu_startup_entry",
+"n": 529,
+"args": [
+235,
+18446744071583151616,
+0,
+0,
+1048576,
+0
+],
+"sp": 18446744071583055472
+},
+{
+"name": "do_idle",
+"n": 530,
+"args": [
+235,
+18446744071583151616,
+0,
+0,
+1048576,
+0
+],
+"sp": 18446744071583055464
+},
+{
+"name": "schedule_idle",
+"n": 531,
+"args": [
+0,
+18446744071583151616,
+0,
+0,
+1048576,
+0
+],
+"sp": 18446744071583055464
+},
+{
+"name": "hrtimer_cancel",
+"n": 532,
+"args": [
+18446612682071572120,
+18446612682071539712,
+0,
+0,
+18446612682071539712,
+1
+],
+"sp": 18446612682071572064
+},
+{
+"name": "__x64_sys_poll",
+"n": 533,
+"args": [
+18446612682071572312,
+7,
+0,
+0,
+0,
+0
+],
+"sp": 18446612682071572272
+},
+{
+"name": "poll_select_set_timeout",
+"n": 534,
+"args": [
+18446612682071572224,
+0,
+10000000,
+10,
+0,
+0
+],
+"sp": 18446612682071572216
+},
+{
+"name": "timespec64_add_safe",
+"n": 535,
+"args": [
+0,
+409362427,
+0,
+10000000,
+0,
+0
+],
+"sp": 18446612682071572184
+},
+{
+"name": "poll_freewait",
+"n": 536,
+"args": [
+18446612682071571528,
+204079105,
+18446612682071572224,
+524288,
+18446612682071539712,
+0
+],
+"sp": 18446612682071571176
+},
+{
+"name": "ns_to_kernel_old_timeval",
+"n": 537,
+"args": [
+0,
+18446612682071580912,
+1030,
+1030,
+18446612682071572048,
+646
+],
+"sp": 18446612682071571984
+},
+{
+"name": "find_task_by_vpid",
+"n": 538,
+"args": [
+1,
+0,
+18446744071583255808,
+18446612682071356928,
+0,
+0
+],
+"sp": 18446612682071572168
+},
+{
+"name": "uart_ioctl",
+"n": 539,
+"args": [
+18446612682072096768,
+21505,
+4206592,
+21505,
+4206592,
+0
+],
+"sp": 18446612682071571984
+},
+{
+"name": "__x64_sys_mount",
+"n": 540,
+"args": [
+18446612682071572312,
+165,
+0,
+0,
+0,
+0
+],
+"sp": 18446612682071572272
+},
+{
+"name": "user_path_at",
+"n": 541,
+"args": [
+4294967196,
+4202528,
+1,
+18446612682071572160,
+0,
+65535
+],
+"sp": 18446612682071572152
+},
+{
+"name": "path_mount",
+"n": 542,
+"args": [
+18446612682072450128,
+18446612682071572160,
+18446612682072450120,
+0,
+0,
+18446612682071343200
+],
+"sp": 18446612682071572152
+},
+{
+"name": "get_fs_type",
+"n": 543,
+"args": [
+18446612682072450120,
+18446612682072450120,
+0,
+32,
+18446612682072450128,
+0
+],
+"sp": 18446612682071572048
+},
+{
+"name": "do_lock_mount",
+"n": 544,
+"args": [
+18446612682071572160,
+18446612682071572072,
+0,
+18446612682071974336,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071572048
+},
+{
+"name": "do_add_mount",
+"n": 545,
+"args": [
+18446612682071974272,
+18446612682071572072,
+32,
+0,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071572048
+},
+{
+"name": "graft_tree",
+"n": 546,
+"args": [
+18446612682071974272,
+18446612682071572072,
+32,
+1048576,
+18446744071583745232,
+65535
+],
+"sp": 18446612682071572048
+},
+{
+"name": "attach_recursive_mnt",
+"n": 547,
+"args": [
+18446612682071974272,
+18446612682071572072,
+1048576,
+1048576,
+18446612682072133376,
+65535
+],
+"sp": 18446612682071572048
+},
+{
+"name": "path_umount",
+"n": 548,
+"args": [
+18446612682071572240,
+0,
+18446612682072132608,
+18446612682072132608,
+96,
+18446612682071343200
+],
+"sp": 18446612682071572232
+},
+{
+"name": "propagate_mount_busy",
+"n": 549,
+"args": [
+18446612682071974272,
+2,
+21,
+18446744071583256232,
+96,
+18446612682071343200
+],
+"sp": 18446612682071572168
+},
+{
+"name": "umount_tree",
+"n": 550,
+"args": [
+18446612682071974272,
+3,
+0,
+18446612682071524096,
+96,
+18446612682071343200
+],
+"sp": 18446612682071572168
+},
+{
+"name": "propagate_mount_unlock",
+"n": 551,
+"args": [
+18446612682071974272,
+3,
+0,
+18446612682071524096,
+96,
+18446612682071343200
+],
+"sp": 18446612682071572096
+},
+{
+"name": "bulk_make_private",
+"n": 552,
+"args": [
+18446612682071572104,
+18446612682071524192,
+0,
+18446612682071524096,
+0,
+18446612682071343200
+],
+"sp": 18446612682071572096
+},
+{
+"name": "umount_mnt",
+"n": 553,
+"args": [
+18446612682071974272,
+1,
+1,
+0,
+0,
+18446612682071343200
+],
+"sp": 18446612682071572096
+},
+{
+"name": "generic_shutdown_super",
+"n": 554,
+"args": [
+18446612682072686592,
+18446719884453778304,
+18446612682072450136,
+18446612682072450136,
+0,
+18446612682071343232
+],
+"sp": 18446612682071572144
+},
+{
+"name": "d_walk",
+"n": 555,
+"args": [
+18446612682072133376,
+18446612682071571920,
+18446744071579854816,
+18446612682072450136,
+0,
+18446612682071343232
+],
+"sp": 18446612682071571904
+},
+{
+"name": "writeback_inodes_sb",
+"n": 556,
+"args": [
+18446612682072686592,
+2,
+18446612682072573080,
+18446612682072573128,
+0,
+18446612682071343232
+],
+"sp": 18446612682071572096
+},
+{
+"name": "sync_inodes_sb",
+"n": 557,
+"args": [
+18446612682072686592,
+1,
+1,
+0,
+18446612682071572064,
+0
+],
+"sp": 18446612682071572096
+},
+{
+"name": "fserror_unmount",
+"n": 558,
+"args": [
+18446612682072686592,
+1,
+9223372036854775807,
+0,
+18446612682071572064,
+0
+],
+"sp": 18446612682071572120
+},
+{
+"name": "iterate_supers",
+"n": 559,
+"args": [
+18446744071579957584,
+0,
+0,
+0,
+0,
+0
+],
+"sp": 18446612682071572232
+},
+{
+"name": "__iterate_supers",
+"n": 560,
+"args": [
+18446744071579957584,
+0,
+0,
+0,
+0,
+0
+],
+"sp": 18446612682071572232
+},
+{
+"name": "super_lock",
+"n": 561,
+"args": [
+18446612682071515136,
+0,
+0,
+3,
+0,
+0
+],
+"sp": 18446612682071572160
+},
+{
+"name": "wait_for_device_probe",
+"n": 562,
+"args": [
+18446744071584445352,
+1,
+0,
+1,
+0,
+18446612682071571952
+],
+"sp": 18446612682071571888
+},
+{
+"name": "device_block_probing",
+"n": 563,
+"args": [
+0,
+0,
+436255567,
+514,
+0,
+18446612682071416832
+],
+"sp": 18446612682071571888
+},
+{
+"name": "psmouse_cleanup",
+"n": 564,
+"args": [
+18446612682071422976,
+1,
+436875957,
+18446612682071539712,
+0,
+18446612682071416832
+],
+"sp": 18446612682071571864
+},
+{
+"name": "atkbd_cleanup",
+"n": 565,
+"args": [
+18446612682071424000,
+1,
+0,
+18446612682071539712,
+0,
+18446612682071416832
+],
+"sp": 18446612682071571864
+},
+{
+"name": "ioapic_write_entry",
+"n": 566,
+"args": [
+0,
+1,
+65569,
+33,
+18446744073701146624,
+4095
+],
+"sp": 18446612682071571848
+},
+{
+"name": "native_restore_boot_irq_mode",
+"n": 567,
+"args": [
+240,
+255,
+0,
+1,
+18446744073701146624,
+4095
+],
+"sp": 18446612682071571920
+},
+{
+"name": "native_machine_emergency_restart",
+"n": 568,
+"args": [
+18446744071584446440,
+0,
+0,
+0,
+18446744073701146624,
+4095
+],
+"sp": 18446612682071571944
+},
+{
+"name": "idt_invalidate",
+"n": 569,
+"args": [
+18446744071584446440,
+0,
+0,
+9,
+18446744073701146624,
+4095
+],
+"sp": 18446612682071571896
+}
+]
+}

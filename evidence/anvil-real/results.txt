@@ -1,0 +1,22 @@
+A-REAL1 (real inputs recorded in the booted lab kernel, replayed in Anvil's test driver)
+30 Dec 2026, Anvil 0.6.5, lab kernel built in RAM from the corpus (kernel.sha256), QEMU/KVM, one processor.
+
+Recording (record.py): breakpoints through QEMU's debugger port; a boot with the workload (init.c: files, pipes, fork,
+mmap, signals, mount, then reboot) takes about 1 to 2 seconds.
+  functions with a place of their own in the kernel that are called after start-up   2,638 of 10,965 (boot-all-3.json)
+  of the 2,666 set aside: 1,532 have a place of their own; called 452 (571 with early boot)
+  three functions cannot carry a breakpoint (_x86_pmu_read, x86_pmu_read, x86_pmu_sched_task): the guest dies
+
+Replay of the C (replay.py; plans.json, recorded-1.json.gz, replay-50.json, replay-348.json):
+  called set-aside functions with one name in the kernel                 451
+  Anvil can describe their objects (a plan)                              348   (33 signature, 18 do not link, 15 zero_page_pfn, ...)
+  recorded at their first call, with the bytes of their objects          348   (338 with objects, 3,475 objects, 1.5 MB)
+  test driver built                                                      336
+  the C runs cleanly on its recorded input (plain = sanitized)           154   (105 with all 16 sets of call returns)
+  of those, none of the 16 generated inputs ran cleanly                   27
+  first 50: built 48, clean 15
+  the other 182: 87 segmentation fault, 75 sanitizer stop, 6 plain and sanitized differ, 5 never return, 9 mixed
+  (the faults: a pointer the plan does not name keeps its kernel address, which is no memory in the test)
+
+Not done: the Rust side. These functions were set aside before any translation, so there is no Rust to replay; the
+recorded inputs must first become inputs the engine itself stores (next step).

@@ -1,0 +1,381 @@
+1 316 fs/fs_pin.c::mnt_pin_kill | reaches before the start of an object m.mnt_pins.first (size 16) in ? | 7.4
+2 316 arch/x86/kernel/step.c::enable_step | reaches before the start of an object current_task.value.stack (size 1024) in enable_step | 7.6
+3 316 arch/x86/kernel/apic/io_apic.c::init_IO_APIC_traps | C never returns in time on any input  | 10.4
+4 316 drivers/tty/vt/vt.c::csi_X | reads through a pointer that is NULL address near 0 in csi_X | 11.3
+5 316 kernel/events/callchain.c::release_callchain_buffers_rcu | reaches past the end of an object head (size 16) in ? | 5.8
+6 316 arch/x86/include/asm/kgdb.h::arch_kgdb_breakpoint | no report in ? | 5.1
+7 316 drivers/base/swnode.c::software_node_graph_get_port_parent | reads through a pointer that is NULL struct swnode in ? | 14.9
+8 316 arch/x86/kernel/cpu/common.c::identify_boot_cpu | reads through a pointer that is NULL const struct leaf_N_N in ? | 25.4
+9 316 lib/zstd/common/entropy_common.c::FSE_readNCount_body | reaches past the end of an object normalizedCounter (size 128) in ? | 32.4
+10 316 mm/slub.c::kvrealloc_node_align_noprof | fault on an address / far from every object in krealloc_node_align_noprof | 37.7
+11 316 lib/crypto/x86/sha256.h::sha256_blocks_avx2 | reaches past the end of an object data (size 31) in ? | 6.1
+12 316 arch/x86/kernel/apic/ipi.c::default_send_IPI_all | fault on an address / far from every object in default_send_IPI_all | 4.9
+13 316 mm/memory.c::free_p4d_range | reads through a pointer that is NULL address near 0 in free_p4d_range | 19.0
+14 316 arch/x86/events/intel/core.c::intel_fixup_er | reaches past the end of an object event.pmu (size 312) in ? | 29.4
+15 316 mm/folio.c::lru_add_and_bh_lrus_drain | reads through a pointer that is NULL struct folio in ? | 37.1
+16 316 include/crypto/hash.h::shash_desc_zero | reaches before the start of an object desc.tfm.base.__crt_alg (size 392) in ? | 6.6
+17 316 kernel/umh.c::usermodehelper_read_trylock | C never returns in time on any input  | 9.8
+18 316 lib/list_sort.c::merge | C never returns in time on any input  | 8.8
+19 316 drivers/input/mouse/psmouse-base.c::psmouse_reconnect | reaches past the end of an object serio.dev.driver_data (size 80) in ? | 10.8
+20 316 fs/dcache.c::dentry_free | reaches before the start of an object dentry.d_name.name (size 64) in ? | 10.3
+21 316 kernel/pid.c::free_pids | reaches past the end of an object pids.value (size 112) in ? | 6.7
+22 316 drivers/base/bus.c::subsys_dev_iter_next | reaches past the end of an object klist_next()#2 (size 32) in ? | 5.4
+23 316 drivers/tty/serial/serial_core.c::uartclk_show | reaches past the end of an object dev.driver_data (size 312) in ? | 6.8
+24 316 arch/x86/mm/pat/set_memory.c::set_pages_array_wc | fault on an address in ? | 30.7
+25 316 include/linux/sched/signal.h::task_rlimit | index or access outside an array or object undefined: index N out of bounds for type 'struct rlimit[N]' in ? | 77.6
+26 316 mm/sparse-vmemmap.c::compound_section_tail_page | reads through a pointer that is NULL address near 0 in compound_section_tail_page | 7.2
+27 316 kernel/ucount.c::inc_rlimit_get_ucounts | reads through a pointer that is NULL struct user_namespace in ? | 90.6
+28 316 kernel/sched/rt.c::__dequeue_rt_entity | reaches before the start of an object rt_se (size 192) in ? | 10.1
+29 316 kernel/nstree.c::__free_ns_put | follows bytes that are no pointer in __free_ns_put | 17.4
+30 316 mm/memory.c::apply_to_pud_range | reads through a pointer that is NULL address near 0 in apply_to_pud_range | 37.1
+31 316 kernel/params.c::param_get_bool | undefined: load of value N, which is not a valid v in ? | 18.8
+32 316 arch/x86/kernel/fpu/core.c::fpu_reset_fpstate_regs | reaches past the end of an object current_task.value (size 2048) in fpu_reset_fpstate_regs | 7.4
+33 316 mm/filemap.c::mapping_read_folio_gfp | reads through a pointer that is NULL address near 0 in filemap_get_entry | 66.4
+34 316 drivers/base/dd.c::wait_for_device_probe | C never returns in time on any input  | 16.5
+35 316 arch/x86/mm/ident_map.c::kernel_ident_mapping_free | reaches past the end of an object pgd (size 32) in ? | 7.3
+36 316 arch/x86/include/asm/special_insns.h::serialize | instruction a process may not run in serialize | 4.9
+37 316 mm/page_alloc.c::free_frozen_pages_nolock | reads through a pointer that is NULL struct mem_section in ? | 129.2
+38 316 kernel/time/clocksource.c::clocksource_watchdog_lock | no failing input looked at {"answer": 1500} | 4.2
+39 316 fs/fcntl.c::fcntl_get_rw_hint | reads through a pointer that is NULL address near 0 in _copy_to_user | 10.2
+40 316 lib/vsprintf.c::ip6_compressed_string | reaches past the end of an object addr (size 4) in ? | 24.6
+41 316 fs/namespace.c::__lookup_mnt | reaches past the end of an object any struct hlist_node (size 16) in ? | 7.4
+42 316 kernel/sched/fair.c::put_prev_entity | reaches past the end of an object cfs_rq (size 1024) in ? | 24.1
+43 316 lib/crypto/x86/sha256.h::sha256_blocks | reaches past the end of an object data (size 17) in ? | 6.9
+44 316 include/net/dst.h::skb_dst_dev_net | reads through a pointer that is NULL const struct dst_entry in ? | 13.3
+45 316 drivers/input/keyboard/atkbd.c::atkbd_disconnect | reaches past the end of an object serio.dev.driver_data (size 80) in ? | 6.0
+46 316 fs/namespace.c::open_detached_copy | reaches past the end of an object path.mnt (size 32) in ? | 67.9
+47 316 arch/x86/kernel/process_64.c::start_thread | no report in ? | 8.4
+48 316 lib/maple_tree.c::mas_parent_type | reaches before the start of an object enode (size 64) in ? | 8.0
+49 316 mm/truncate.c::clear_shadow_entries | reads through a pointer that is NULL struct inode in ? | 43.9
+50 316 arch/x86/kernel/fpu/core.c::fpregs_mark_activate | reaches past the end of an object current_task.value (size 2048) in fpregs_mark_activate | 6.3
+51 316 init/calibrate.c::calibrate_delay_direct | C never returns in time on any input  | 11.9
+52 316 lib/zstd/decompress/huf_decompress.c::HUF_decompress1X2_usingDTable_internal_body | follows bytes that are no pointer in HUF_decompress1X2_usingDTable_internal_body | 159.9
+53 316 kernel/params.c::param_array | reaches past the end of an object val (size 64) in ? | 30.8
+54 316 drivers/base/swnode.c::software_node_fwnode | reaches past the end of an object swnode_kset.value.list[0] (size 64) in ? | 5.2
+55 316 mm/backing-dev.c::bdi_alloc | reaches past the end of an object __kmalloc_cache_node_noprof()#2 (size 512) in ? | 6.2
+56 316 kernel/events/core.c::perf_lock_task_context | no failing input looked at {"answer": 1500} | 8.2
+57 316 arch/x86/mm/pat/set_memory.c::split_set_pte | fault on an address in ? | 8.4
+58 316 include/linux/perf_event.h::__perf_sw_event_sched | no failing input looked at {"answer": 1500} | 18.5
+59 316 include/linux/serial_core.h::__uart_port_lock_irqsave | no failing input looked at {"answer": 1500} | 4.3
+60 316 mm/folio.c::folio_batch_move_lru | reads through a pointer that is NULL struct folio in ? | 39.0
+61 316 mm/vmscan.c::shrink_list | reaches before the start of an object lruvec (size 640) in ? | 109.1
+62 316 drivers/base/bus.c::bus_unregister_notifier | reaches past the end of an object bus_kset.value.list[0] (size 64) in ? | 5.5
+63 316 lib/maple_tree.c::mas_ascend | reaches before the start of an object mas.node (size 64) in ? | 8.0
+64 316 mm/slub.c::sheaf_flush_main | reaches past the end of an object s.cpu_sheaves.main (size 32) in ? | 40.5
+65 316 arch/x86/events/intel/ds.c::__intel_pmu_handle_last_pebs_record | reads through a pointer that is NULL struct perf_event in ? | 13.0
+66 316 kernel/ucount.c::dec_rlimit_ucounts | reads through a pointer that is NULL struct user_namespace in ? | 80.8
+67 316 mm/backing-dev.c::bdi_get_by_id | reaches before the start of an object bdi_tree.rb_node (size 24) in ? | 5.6
+68 316 drivers/hid/hid-core.c::hid_apply_multiplier_to_field | reaches past the end of an object hid.collection (size 16) in ? | 118.7
+69 316 drivers/tty/vt/consolemap.c::update_user_maps | reads through a pointer that is NULL struct vc_data in ? | 18.6
+70 316 kernel/events/core.c::task_clock_event_add | reads through a pointer that is NULL struct perf_event in ? | 65.7
+71 316 kernel/params.c::parse_args | reaches past the end of an object args (size 63) in ? | 8.7
+72 316 mm/folio.c::lru_add_drain_cpu | reads through a pointer that is NULL struct folio in ? | 37.2
+73 316 drivers/tty/n_tty.c::n_tty_open | reaches past the end of an object vzalloc_noprof()#2 (size 512) in ? | 11.5
+74 316 arch/x86/include/asm/invpcid.h::__invpcid | follows bytes that are no pointer in __invpcid | 6.7
+75 316 drivers/hid/hid-input.c::hidinput_cleanup_hidinput | reads through a pointer that is NULL struct hid_field in ? | 14.1
+76 316 fs/namespace.c::mnt_want_write_file | reaches past the end of an object file.f_path.mnt (size 32) in ? | 8.9
+77 316 kernel/printk/nbcon.c::nbcon_atomic_flush_pending | reaches before the start of an object console_list.first (size 16) in ? | 8.7
+78 316 drivers/tty/pty.c::pty_remove | reaches past the end of an object driver.ttys (size 8) in ? | 38.8
+79 316 fs/libfs.c::simple_remove_by_name | reaches before the start of an object any struct hlist_node (size 16) in ? | 33.4
+80 316 include/linux/hashtable.h::__hash_init | reaches past the end of an object ht (size 32) in ? | 7.5
+81 316 arch/x86/mm/tlb.c::switch_mm | reaches past the end of an object next (size 896) in ? | 42.9
+82 316 fs/super.c::freeze_super | C never returns in time on any input  | 30.4
+83 316 include/linux/kvm_host.h::kvm_get_vcpu_by_id | C never returns in time on any input  | 51.9
+84 316 drivers/hid/hid-core.c::hid_bus_match | reaches past the end of an object drv.id_table (size 24) in ? | 15.8
+85 316 arch/x86/mm/pat/set_memory.c::_set_memory_wt | fault on an address in ? | 30.7
+86 316 arch/x86/mm/pat/set_memory.c::kernel_page_present | reaches past the end of an object init_mm.pgd (size 8) in ? | 7.4
+87 316 include/asm-generic/io.h::writesq | use-after-poison / inside an object in ? | 7.1
+88 316 mm/slub.c::__kmem_cache_release | fault on an address / far from every object in kfree | 35.5
+89 316 arch/x86/kernel/idt.c::idt_setup_early_pf | no failing input looked at {"answer": 1500} | 3.8
+90 316 fs/fs-writeback.c::writeback_inodes_sb_nr | reads through a pointer that is NULL struct backing_dev_info in ? | 51.4
+91 316 arch/x86/mm/pat/set_memory.c::_set_memory_wc | fault on an address in ? | 32.4
+92 316 drivers/tty/vt/keyboard.c::kbd_keycode | reads through a pointer that is NULL struct vc_data in ? | 20.3
+93 316 kernel/panic.c::oops_enter | C never returns in time on any input  | 8.5
+94 316 lib/crypto/sha256.c::sha256_blocks_generic | reaches past the end of an object data (size 63) in ? | 7.1
+95 316 drivers/tty/serial/8250/8250_port.c::do_serial8250_get_rxtrig | reaches past the end of an object port.uart_port (size 544) in ? | 6.1
+96 316 mm/memblock.c::memblock_remove_region | reaches past the end of an object type.regions (size 24) in ? | 6.9
+97 316 arch/x86/include/asm/mwait.h::__monitor | instruction a process may not run / far from every object in __monitor | 5.6
+98 316 lib/zstd/common/fse.h::FSE_initDState | undefined: shift exponent N is too large for N-bit in ? | 19.4
+99 316 include/net/netmem.h::netmem_get_pp | reads through a pointer that is NULL address near 0 in netmem_get_pp | 8.5
+100 316 arch/x86/kernel/mpparse.c::smp_scan_config | reads through a pointer that is NULL unsigned int in ? | 29.1
+101 316 mm/mremap.c::alloc_new_pmd | reaches past the end of an object mm.pgd (size 8) in ? | 7.3
+102 316 drivers/tty/vt/vt.c::screen_glyph | reads through a pointer that is NULL address near 0 in screen_glyph | 57.4
+103 316 lib/crypto/sha256.c::__hmac_sha256_final | index or access outside an array or object undefined: index N out of bounds for type 'uN[N]' (aka 'unsigned int[N in ? | 14.2
+104 316 arch/x86/include/asm/setup.h::kaslr_offset | no failing input looked at {"answer": 1500} | 4.0
+105 316 mm/slub.c::slab_free_freelist_hook | follows bytes that are no pointer in slab_free_freelist_hook | 7.0
+106 316 arch/x86/include/asm/tlb.h::invlpgb_flush_all | instruction a process may not run / far from every object in invlpgb_flush_all | 6.2
+107 316 mm/rmap.c::mapping_wrprotect_range | C never returns in time on any input  | 34.0
+108 316 lib/maple_tree.c::mas_replace_node | reaches before the start of an object mas.node (size 64) in ? | 5.9
+109 316 include/linux/pgtable.h::clear_nonpresent_ptes | reaches past the end of an object ptep (size 32) in ? | 95.2
+110 316 lib/zstd/common/fse.h::FSE_decodeSymbol | reaches past the end of an object DStatePtr.table (size 4) in ? | 13.4
+111 316 kernel/pid.c::get_pid_task | reaches before the start of an object pid.tasks[1].first (size 16) in ? | 6.7
+112 316 drivers/base/swnode.c::software_node_free | reaches past the end of an object node.properties (size 32) in ? | 6.3
+113 316 drivers/base/swnode.c::software_node_get_name | reads through a pointer that is NULL const struct swnode in ? | 15.0
+114 316 mm/interval_tree.c::anon_rmap_tree_iter_next | reaches past the end of an object avc.rb.rb_right (size 24) in ? | 76.8
+115 316 mm/mremap.c::get_old_pud | reaches past the end of an object mm.pgd (size 8) in ? | 7.4
+116 316 kernel/sched/topology.c::init_sched_groups_capacity | reaches past the end of an object sd.groups (size 40) in ? | 8.2
+117 316 kernel/locking/rwsem.c::down_write | C never returns in time on any input  | 35.3
+118 316 mm/memory.c::get_locked_pte | reaches past the end of an object mm.pgd (size 8) in ? | 35.0
+119 316 lib/maple_tree.c::mas_wr_extend_null | reaches past the end of an object wr_mas.slots (size 8) in ? | 13.7
+120 316 mm/vmalloc.c::merge_or_add_vmap_area_augment | reaches before the start of an object root.rb_node (size 24) in merge_or_add_vmap_area_augment | 8.8
+121 316 drivers/tty/vt/vt.c::delete_char | reaches past the end of an object vc.vc_uni_lines (size 8) in ? | 37.9
+122 316 drivers/base/class.c::class_dev_iter_next | reaches past the end of an object klist_next()#2 (size 32) in ? | 5.6
+123 316 lib/percpu-refcount.c::percpu_ref_resurrect | reads through a pointer that is NULL address near 0 in percpu_ref_resurrect | 9.9
+124 316 mm/slub.c::__alloc_empty_sheaf | index or access outside an array or object undefined: index N out of bounds for type 'kmem_buckets' (aka 'struct  in ? | 47.3
+125 316 mm/slub.c::kvfree_sensitive | fault on an address / far from every object in kfree | 31.7
+126 316 mm/page-writeback.c::__wb_calc_thresh | undefined: division by zero in ? | 14.7
+127 316 kernel/events/core.c::perf_event_exit_event | reads through a pointer that is NULL struct perf_event in ? | 98.1
+128 316 mm/truncate.c::truncate_pagecache | unknown-crash / far from every object in ? | 150.4
+129 316 kernel/events/core.c::__perf_read_group_add | reaches past the end of an object values (size 8) in ? | 58.1
+130 316 mm/slub.c::kmem_cache_prefill_sheaf | reads through a pointer that is NULL struct kmem_cache in ? | 50.3
+131 316 mm/page_alloc.c::is_free_buddy_page | reaches before the start of an object page (size 256) in ? | 8.0
+132 316 kernel/ucount.c::is_rlimit_overlimit | reads through a pointer that is NULL struct user_namespace in ? | 63.6
+133 316 arch/x86/mm/init_64.c::populate_extra_pte | reaches past the end of an object init_mm.pgd (size 8) in ? | 9.7
+134 316 kernel/sched/topology.c::free_sched_groups | reads through a pointer that is NULL struct sched_group in ? | 15.9
+135 316 drivers/base/dd.c::__device_attach_async_helper | reads through a pointer that is NULL struct device_private in ? | 28.0
+136 316 mm/slub.c::kmem_cache_alloc_bulk_noprof | reads through a pointer that is NULL freeptr_t in ? | 46.1
+137 316 arch/x86/include/asm/processor.h::l1tf_pfn_limit | undefined: shift exponent -N is negative in ? | 13.5
+138 316 kernel/time/timer_list.c::print_cpu | reads through a pointer that is NULL struct hrtimer_cpu_base in ? | 50.9
+139 316 drivers/base/swnode.c::software_node_unregister | reaches past the end of an object swnode_kset.value.list[0] (size 64) in ? | 11.3
+140 316 mm/page_alloc.c::setup_pcp_cacheinfo | reads through a pointer that is NULL struct cpu_cacheinfo in ? | 30.4
+141 316 kernel/resource.c::devm_resource_release | follows bytes that are no pointer in __release_resource | 7.7
+142 316 lib/maple_tree.c::mas_update_gap_known | reaches before the start of an object mas.node (size 64) in ? | 11.0
+143 316 drivers/base/bus.c::drivers_probe_store | reaches past the end of an object bus_kset.value.list[0] (size 64) in ? | 7.2
+144 316 kernel/signal.c::__send_signal_locked | undefined: shift exponent N is too large for N-bit in ? | 55.3
+145 316 fs/fs_pin.c::group_pin_kill | reaches before the start of an object p.first (size 16) in ? | 7.4
+146 316 include/linux/highmem.h::clear_user_page | no failing input looked at {"answer": 1500} | 5.2
+147 316 kernel/time/timekeeping.c::timekeeping_syscore_suspend | index or access outside an array or object global-buffer-overflow in prepare_nodes | 52.0
+148 316 arch/x86/mm/pat/set_memory.c::set_memory_wc | fault on an address in ? | 31.5
+149 316 include/linux/serial_core.h::uart_port_lock_irqsave | no failing input looked at {"answer": 1500} | 7.7
+150 316 kernel/locking/rwsem.c::__down_write_common | C never returns in time on any input  | 54.6
+151 316 fs/namespace.c::mnt_get_write_access_file | reaches past the end of an object file.f_path.mnt (size 32) in ? | 9.4
+152 316 mm/page_alloc.c::build_all_zonelists_init | reads through a pointer that is NULL struct pglist_data in ? | 29.6
+153 316 arch/x86/include/asm/gsseg.h::native_lkgs | instruction a process may not run in native_lkgs | 9.8
+154 316 arch/x86/include/asm/invpcid.h::invpcid_flush_all | follows bytes that are no pointer in invpcid_flush_all | 7.3
+155 316 arch/x86/kernel/fpu/core.c::switch_fpu_return | reaches past the end of an object current_task.value (size 2048) in ? | 12.0
+156 316 lib/vsprintf.c::convert_num_spec | undefined: shift exponent N is too large for N-bit in ? | 14.1
+157 316 drivers/hid/hid-input.c::hidinput_find_key | reads through a pointer that is NULL struct hid_field in ? | 20.6
+158 316 drivers/input/input-poller.c::input_poller_attrs_visible | reaches before the start of an object kobj (size 432) in ? | 13.9
+159 316 drivers/base/bus.c::drivers_autoprobe_show | reaches past the end of an object bus_kset.value.list[0] (size 64) in bus_to_subsys | 7.3
+160 316 lib/zstd/decompress/zstd_decompress.c::ZSTD_DDictHashSet_getDDict | follows bytes that are no pointer in ZSTD_DDictHashSet_getDDict | 7.3
+161 316 arch/x86/kernel/apic/io_apic.c::check_timer | reads through a pointer that is NULL address near 0 in ? | 18.4
+162 316 include/asm-generic/io.h::outsw_p | follows bytes that are no pointer in outsw_p | 6.6
+163 316 mm/memory.c::apply_to_pte_range | reaches past the end of an object pte_offset_map_lock()#2 (size 8) in ? | 39.2
+164 316 fs/dcache.c::is_subdir | reads through a pointer that is NULL struct dentry in ? | 14.0
+165 316 arch/x86/events/zhaoxin/core.c::zhaoxin_get_event_constraints | reaches past the end of an object x86_pmu.event_constraints (size 40) in ? | 18.5
+166 316 arch/x86/mm/init_64.c::__vmemmap_use_sub_pmd | reads through a pointer that is NULL address near 0 in etext | 5.1
+167 316 kernel/pid.c::free_pid | follows bytes that are no pointer in free_pid | 6.6
+168 316 arch/x86/kernel/fpu/xstate.c::__xstate_dump_leaves | index or access outside an array or object global-buffer-overflow in prepare_nodes | 6.2
+169 316 arch/x86/mm/pat/set_memory.c::cpa_clear_pages_array | fault on an address in ? | 32.4
+170 316 drivers/base/bus.c::bus_notify | reaches past the end of an object bus_kset.value.list[0] (size 64) in bus_to_subsys | 10.5
+171 316 arch/x86/mm/pat/set_memory.c::split_large_page | fault on an address in ? | 30.7
+172 316 fs/namei.c::__do_sys_symlinkat | reads through a pointer that is NULL address near 0 in path_init | 100.7
+173 316 lib/xz/xz_dec_bcj.c::xz_dec_bcj_run | reaches past the end of an object lzma2 (size 64) in xz_dec_lzma2_run | 15.2
+174 316 init/do_mounts_initrd.c::early_initrdmem | reads through a pointer that is NULL char in ? | 13.6
+175 316 arch/x86/mm/pat/set_memory.c::collapse_pmd_page | reads through a pointer that is NULL pte_t in ? | 9.7
+176 316 drivers/tty/vt/keyboard.c::vt_set_leds_compute_shiftstate | reads through a pointer that is NULL address near 0 in do_compute_shiftstate | 29.4
+177 316 arch/x86/kernel/head64.c::copy_bootdata | reaches past the end of an object real_mode_data (size 1030) in ? | 10.2
+178 316 kernel/irq/autoprobe.c::probe_irq_on | C never returns in time on any input  | 20.3
+179 316 lib/zstd/common/entropy_common.c::FSE_readNCount_bmi2 | reaches past the end of an object normalizedCounter (size 32) in ? | 34.9
+180 316 kernel/printk/printk.c::legacy_kthread_should_wakeup | reaches before the start of an object console_list.first (size 16) in ? | 8.3
+181 316 mm/page-writeback.c::wb_dirty_limits | undefined: division by zero in ? | 23.1
+182 316 lib/sort.c::swap_words_32 | reaches before the start of an object a (size 1) in ? | 11.2
+183 316 mm/slub.c::krealloc_node_align_noprof | fault on an address / far from every object in krealloc_node_align_noprof | 34.5
+184 316 drivers/tty/tty_ldisc.c::tty_ldiscs_seq_show | index or access outside an array or object undefined: index N out of bounds for type 'const struct tty_ldisc_ops  in ? | 18.8
+185 316 drivers/tty/serial/serial_core.c::uart_wait_modem_status | reads through a pointer that is NULL struct task_struct in ? | 80.6
+186 316 include/net/ipv6.h::ipv6_addr_cpu_to_be32 | reaches past the end of an object src (size 4) in ? | 5.4
+187 316 kernel/events/core.c::perf_event_pause | reads through a pointer that is NULL struct perf_event in ? | 68.2
+188 316 lib/math/div64.c::iter_div_u64_rem | C never returns in time on any input  | 118.1
+189 316 drivers/tty/serial/8250/8250_port.c::rx_trig_bytes_show | reaches past the end of an object dev.driver_data (size 312) in ? | 5.6
+190 316 lib/klist.c::klist_remove | follows bytes that are no pointer in klist_put | 13.8
+191 316 drivers/base/swnode.c::software_node_to_swnode | reaches past the end of an object swnode_kset.value.list[0] (size 64) in ? | 5.1
+192 316 arch/x86/kernel/idt.c::load_current_idt | follows bytes that are no pointer in ? | 4.8
+193 316 lib/maple_tree.c::rebalance_data | reaches before the start of an object wr_mas.mas.node (size 64) in ? | 27.9
+194 316 kernel/locking/rwsem.c::__down_write_killable | C never returns in time on any input  | 33.9
+195 316 arch/x86/mm/pat/set_memory.c::highmap_start_pfn | no failing input looked at {"answer": 1500} | 3.9
+196 316 arch/x86/mm/pgtable.c::pgd_list_del | fault on an address / far from every object in pgd_list_del | 5.2
+197 316 arch/x86/include/asm/io.h::outsb | follows bytes that are no pointer in outsb | 6.5
+198 316 fs/dcache.c::d_obtain_alias | reaches before the start of an object any struct hlist_node (size 16) in ? | 36.2
+199 316 drivers/base/bus.c::bus_remove_device | reaches past the end of an object bus_kset.value.list[0] (size 64) in ? | 16.3
+200 316 arch/x86/events/intel/ds.c::load_latency_data | reaches past the end of an object event.pmu (size 312) in ? | 20.0
+201 316 drivers/base/bus.c::bus_uevent_store | reaches past the end of an object bus_kset.value.list[0] (size 64) in ? | 9.9
+202 316 arch/x86/events/intel/core.c::intel_pmu_check_hybrid_pmus | reaches past the end of an object x86_pmu.event_constraints (size 40) in ? | 17.7
+203 316 drivers/base/class.c::class_remove_file_ns | reaches past the end of an object class_kset.value.list[0] (size 64) in class_to_subsys | 10.6
+204 316 arch/x86/mm/pat/set_memory.c::set_memory_ro | fault on an address in ? | 29.9
+205 316 mm/memory.c::remap_pmd_range | follows bytes that are no pointer in remap_pmd_range | 34.9
+206 316 arch/x86/events/core.c::acr_match_prev_indices | reads through a pointer that is NULL struct perf_event in ? | 37.0
+207 316 fs/fs-writeback.c::sync_inodes_sb | reads through a pointer that is NULL struct backing_dev_info in ? | 44.1
+208 316 mm/page_alloc.c::__free_frozen_pages | follows bytes that are no pointer in __clear_pages_unrolled | 132.5
+209 316 arch/x86/entry/vdso/common/vclock_gettime.c::__vdso_clock_gettime | C never returns in time on any input  | 161.9
+210 316 include/linux/irqdesc.h::irq_set_chip_handler_name_locked | reaches past the end of an object data.common (size 24) in ? | 8.1
+211 316 drivers/input/mouse/synaptics.c::set_abs_position_params | reaches past the end of an object dev.absinfo (size 24) in ? | 6.5
+212 316 init/main.c::obsolete_checksetup | reads through a pointer that is NULL const char in ? | 13.1
+213 316 drivers/tty/serial/serial_core.c::port_show | reaches past the end of an object dev.driver_data (size 312) in ? | 7.0
+214 316 arch/x86/kernel/apic/io_apic.c::ioapic_ir_ack_level | fault on an address / far from every object in __ioapic_write_entry | 9.7
+215 316 mm/page_alloc.c::drain_all_pages | reads through a pointer that is NULL struct per_cpu_pages in ? | 132.6
+216 316 fs/namespace.c::do_lock_mount | reaches past the end of an object any struct hlist_node (size 16) in ? | 68.5
+217 316 fs/dcache.c::dget_parent | reads through a pointer that is NULL struct dentry in ? | 72.7
+218 316 lib/maple_tree.c::rebalance_ascend | reads through a pointer that is NULL address near 0 in wr_mas_setup | 24.4
+219 316 fs/dcache.c::d_lookup | follows bytes that are no pointer in __d_lookup | 7.9
+220 316 lib/maple_tree.c::mas_wmb_replace | reaches before the start of an object cp.slot[0] (size 1024) in ? | 17.2
+221 316 fs/filesystems.c::list_bdev_fs_names | reaches before the start of an object file_systems.first (size 16) in ? | 6.0
+222 316 arch/x86/kernel/cpu/common.c::cpu_detect | reads through a pointer that is NULL const struct leaf_N_N in ? | 19.1
+223 316 include/linux/rculist_nulls.h::hlist_nulls_add_tail_rcu | reads through a pointer that is NULL struct hlist_nulls_node in ? | 19.1
+224 316 drivers/base/core.c::device_change_owner | reaches past the end of an object kobject_get()#2 (size 64) in ? | 11.5
+225 316 arch/x86/mm/pat/set_memory.c::set_memory_nonglobal | fault on an address in ? | 30.8
+226 316 include/net/dst.h::dst_metric_rtt | follows bytes that are no pointer in dst_metric_rtt | 17.5
+227 316 kernel/time/alarmtimer.c::alarm_forward_now | undefined: division by zero in ? | 22.5
+228 316 drivers/hid/hid-core.c::hid_add_field | reaches past the end of an object __kmalloc_cache_noprof()#2 (size 512) in ? | 10.9
+229 316 mm/mm_init.c::mm_core_init | no failing input looked at {"answer": 1500} | 6.8
+230 316 lib/vdso/gettimeofday.c::__cvdso_clock_gettime_data | C never returns in time on any input  | 169.0
+231 316 kernel/events/core.c::__free_pmu_unregister | follows bytes that are no pointer in perf_pmu_free | 20.6
+232 316 fs/xattr.c::generic_listxattr | reaches past the end of an object dentry.d_sb.s_xattr (size 8) in generic_listxattr | 8.7
+233 316 mm/interval_tree.c::__mapping_rmap_tree_iter_next | reaches past the end of an object node.shared.rb.rb_right (size 24) in ? | 68.3
+234 316 fs/fs_context.c::vfs_parse_monolithic_sep | reads through a pointer that is NULL const struct fs_context_operations in ? | 30.9
+235 316 kernel/time/hrtimer.c::hrtimer_cancel | C never returns in time on any input  | 124.8
+236 316 mm/rmap.c::mm_find_pmd | reaches past the end of an object mm.pgd (size 8) in ? | 8.7
+237 316 kernel/async.c::async_synchronize_full_domain | C never returns in time on any input  | 12.5
+238 316 mm/slub.c::kmem_cache_init | follows bytes that are no pointer in build_slab_freelist | 42.6
+239 316 drivers/tty/vt/selection.c::paste_selection | follows bytes that are no pointer in paste_selection | 57.7
+240 316 drivers/base/bus.c::bus_find_device_reverse | reaches past the end of an object bus_kset.value.list[0] (size 64) in ? | 8.2
+241 316 mm/mm_init.c::init_zero_page_pfn | no failing input looked at {"answer": 1500} | 6.3
+242 316 arch/x86/kernel/apic/ipi.c::default_send_IPI_self | fault on an address / far from every object in default_send_IPI_self | 6.2
+243 316 drivers/base/bus.c::bus_remove_file | reaches past the end of an object bus_kset.value.list[0] (size 64) in ? | 7.2
+244 316 mm/mremap.c::alloc_new_pud | reaches past the end of an object mm.pgd (size 8) in alloc_new_pud | 9.5
+245 316 drivers/base/attribute_container.c::attribute_container_find_class_device | reaches past the end of an object klist_next()#2 (size 32) in ? | 8.4
+246 316 arch/x86/include/asm/fsgsbase.h::rdfsbase | no failing input looked at {"answer": 1500} | 4.9
+247 316 arch/x86/mm/pgtable.c::pud_free_pmd_page | reads through a pointer that is NULL address near 0 in pud_free_pmd_page | 25.9
+248 316 kernel/events/core.c::perf_event_disable | reads through a pointer that is NULL struct perf_event in ? | 73.1
+249 316 scripts/dtc/libfdt/libfdt.h::fdt_setprop_u64 | reaches past the end of an object name (size 63) in ? | 21.9
+250 316 lib/zstd/common/fse_decompress.c::FSE_decompress_usingDTable_generic | undefined: shift exponent N is too large for N-bit in ? | 50.4
+251 316 arch/x86/lib/delay.c::delay_halt_tpause | instruction a process may not run in delay_halt_tpause | 34.5
+252 316 mm/mseal.c::__mseal_range | reads through a pointer that is NULL struct vm_area_struct in ? | 16.9
+253 316 include/linux/interrupt_rc.h::local_interrupt_disable | no failing input looked at {"answer": 1500} | 4.1
+254 316 mm/memory.c::__apply_to_page_range | reads through a pointer that is NULL address near 0 in __apply_to_page_range | 41.1
+255 316 fs/namespace.c::delayed_mntput | reaches past the end of an object delayed_mntput_list.first (size 8) in ? | 5.9
+256 316 fs/namei.c::__x64_sys_mkdir | reads through a pointer that is NULL struct dentry in ? | 99.2
+257 316 include/net/fib_rules.h::frh_get_table | reaches past the end of an object nla (size 32) in ? | 7.1
+258 316 lib/maple_tree.c::spanning_ascend | reaches before the start of an object l_wr_mas.mas.node (size 64) in ? | 30.1
+259 316 include/linux/io_uring.h::io_uring_get_opcode | no failing input looked at {"answer": 1500} | 4.3
+260 316 mm/vma.c::vms_abort_munmap_vmas | reads through a pointer that is NULL struct vma_iterator in ? | 132.4
+261 316 mm/interval_tree.c::__mapping_rmap_tree_augment_propagate | follows bytes that are no pointer in __mapping_rmap_tree_augment_compute_max | 9.6
+262 316 drivers/input/input.c::input_handle_events_default | reaches past the end of an object vals (size 32) in input_handle_events_default | 12.0
+263 316 arch/x86/mm/init_64.c::set_pte_vaddr | reads through a pointer that is NULL address near 0 in set_pte_vaddr | 8.0
+264 316 lib/vdso/gettimeofday.c::do_coarse_timens | reaches past the end of an object vdns (size 2368) in ? | 47.6
+265 316 kernel/printk/printk.c::get_record_print_text_size | fault on an address / far from every object in info_print_prefix | 12.6
+266 316 mm/sparse-vmemmap.c::vmemmap_pud_populate | reads through a pointer that is NULL address near 0 in vmemmap_pud_populate | 6.7
+267 316 kernel/printk/printk.c::__console_rewind_all | reaches before the start of an object console_list.first (size 16) in ? | 5.7
+268 316 include/linux/memcontrol.h::mod_lruvec_kmem_state | fault on an address / far from every object in mod_lruvec_kmem_state | 22.6
+269 316 kernel/events/core.c::__heap_add | reaches past the end of an object heap.data (size 8) in ? | 42.2
+270 316 drivers/tty/vt/consolemap.c::con_set_trans_new | reads through a pointer that is NULL struct vc_data in ? | 20.0
+271 316 mm/page_frag_cache.c::page_frag_free | fault on an address / far from every object in page_frag_free | 4.9
+272 316 mm/memory.c::print_bad_page_map | reaches past the end of an object vma.vm_mm.pgd (size 8) in ? | 16.4
+273 316 mm/vmalloc.c::vmalloc_32_noprof | use-after-poison in setp | 62.4
+274 316 fs/inode.c::iget5_locked | reaches before the start of an object any struct hlist_node (size 16) in ? | 92.2
+275 316 kernel/fork.c::account_kernel_stack | fault on an address / far from every object in account_kernel_stack | 24.9
+276 316 mm/memory.c::set_pte_range | reaches past the end of an object vmf.pte (size 8) in ? | 10.9
+277 316 include/linux/cred.h::__free_put_cred | follows bytes that are no pointer in __free_put_cred | 12.2
+278 316 fs/select.c::poll_freewait | reaches before the start of an object pwq.table.entry (size 64) in poll_freewait | 6.3
+279 316 lib/kfifo.c::__kfifo_from_user_r | undefined: shift exponent N is too large for N-bit in ? | 15.5
+280 316 kernel/pid.c::exchange_tids | reaches past the end of an object right.thread_pid (size 112) in ? | 45.5
+281 316 arch/x86/events/intel/core.c::icl_update_topdown_event | reaches past the end of an object val (size 8) in ? | 12.5
+282 316 mm/page_alloc.c::calculate_min_free_kbytes | reaches past the end of an object __next_zones_zonelist()#2 (size 16) in ? | 49.9
+283 316 drivers/base/core.c::device_add | reaches past the end of an object kobject_get()#2 (size 64) in device_add | 43.4
+284 316 include/linux/bpfptr.h::copy_to_bpfptr_offset | reads through a pointer that is NULL address near 0 in etext | 5.4
+285 316 lib/iomap.c::ioread32_rep | use-after-poison / inside an object in ? | 5.9
+286 316 mm/vmalloc.c::__vmalloc_area_node | use-after-poison in setp | 64.5
+287 316 arch/x86/events/intel/pt.c::topa_insert_pages | reaches past the end of an object buf.data_pages (size 8) in ? | 10.3
+288 316 drivers/input/serio/serio.c::serio_driver_probe | reaches before the start of an object dev.dev.driver (size 152) in ? | 5.1
+289 316 fs/super.c::iterate_supers_type | reaches before the start of an object type.fs_supers.first (size 16) in ? | 5.9
+290 316 lib/maple_tree.c::cp_data_write | reads through a pointer that is NULL address near 0 in etext | 22.1
+291 316 mm/vmalloc.c::vunmap_pte_range | reads through a pointer that is NULL pte_t in ? | 9.5
+292 316 mm/slub.c::build_detached_freelist | reaches past the end of an object p (size 32) in ? | 26.4
+293 316 arch/x86/include/asm/invpcid.h::invpcid_flush_one | follows bytes that are no pointer in invpcid_flush_one | 28.7
+294 316 arch/x86/events/intel/pt.c::pt_buffer_init_topa | follows bytes that are no pointer in topa_alloc | 11.1
+295 316 arch/x86/include/asm/syscall.h::syscall_set_arguments | reaches past the end of an object args (size 8) in ? | 37.1
+296 316 include/net/dst.h::dst_metric_raw | follows bytes that are no pointer in dst_metric_raw | 19.9
+297 316 kernel/events/core.c::__perf_pmu_install_event | reads through a pointer that is NULL struct perf_event in ? | 147.3
+298 316 arch/x86/events/intel/core.c::intel_pmu_disable_fixed | undefined: shift exponent -N is negative in ? | 14.2
+299 316 kernel/fork.c::mm_exit_exec_release | no report in ? | 12.6
+300 316 kernel/sched/topology.c::__sdt_free | reaches past the end of an object sched_domain_topology.value (size 56) in ? | 12.6
+301 316 fs/namei.c::do_tmpfile | reads through a pointer that is NULL address near 0 in path_init | 88.3
+302 316 include/net/dst.h::dst_metric_locked | reads through a pointer that is NULL uN in ? | 25.0
+303 316 mm/show_mem.c::si_mem_available | reads through a pointer that is NULL struct pglist_data in ? | 121.5
+304 316 kernel/static_call_inline.c::__static_call_text_reserved | reaches past the end of an object iter_start (size 32) in ? | 6.9
+305 316 kernel/kthread.c::kthread_cancel_work_sync | no failing input looked at {"answer": 1500} | 6.9
+306 316 mm/mlock.c::mlock_drain_local | reads through a pointer that is NULL const struct folio in ? | 43.0
+307 316 drivers/input/serio/serio.c::drvctl_store | reaches before the start of an object driver_find() (size 152) in ? | 11.0
+308 316 drivers/hid/hid-core.c::hid_scan_report | fault on an address in ? | 6.0
+309 316 fs/namei.c::__do_sys_renameat | follows bytes that are no pointer in do_getname | 81.4
+310 316 arch/x86/kernel/cpu/common.c::identify_secondary_cpu | reads through a pointer that is NULL const struct leaf_N_N in ? | 29.6
+311 316 fs/namespace.c::statmount_mnt_basic | reaches past the end of an object s.mnt (size 32) in ? | 8.3
+312 316 fs/inode.c::iget5_locked_rcu | reaches before the start of an object any struct hlist_node (size 16) in ? | 88.2
+313 316 kernel/sched/core.c::io_schedule | reaches past the end of an object any struct sched_class (size 224) in ? | 172.9
+314 316 kernel/irq/chip.c::irq_chip_ack_parent | reads through a pointer that is NULL struct irq_data in ? | 27.0
+315 316 include/linux/pgtable.h::clear_ptes | reaches past the end of an object ptep (size 32) in ? | 94.6
+316 316 mm/page_alloc.c::get_zeroed_page_noprof | reaches past the end of an object __next_zones_zonelist()#2 (size 16) in ? | 280.6
+  100  reaches past the end of an object
+            6  bus_kset.value.list[0] (size 64) in ?
+            4  mm.pgd (size 8) in ?
+            3  klist_next()#2 (size 32) in ?
+            3  dev.driver_data (size 312) in ?
+            3  swnode_kset.value.list[0] (size 64) in ?
+   74  reads through a pointer that is NULL
+            7  struct perf_event in ?
+            3  const struct leaf_N_N in ?
+            3  struct folio in ?
+            3  struct user_namespace in ?
+            3  struct vc_data in ?
+   32  reaches before the start of an object
+            4  any struct hlist_node (size 16) in ?
+            3  mas.node (size 64) in ?
+            3  console_list.first (size 16) in ?
+            1  m.mnt_pins.first (size 16) in ?
+            1  current_task.value.stack (size 1024) in enable_step
+   25  follows bytes that are no pointer
+            1  in __free_ns_put
+            1  in HUF_decompress1X2_usingDTable_internal_body
+            1  in __invpcid
+            1  in slab_free_freelist_hook
+            1  in __release_resource
+   18  C never returns in time on any input
+           18  
+   15  no failing input looked at
+           15  {"answer": 1500}
+   12  fault on an address / far from every object
+            2  in krealloc_node_align_noprof
+            2  in kfree
+            1  in default_send_IPI_all
+            1  in pgd_list_del
+            1  in __ioapic_write_entry
+   10  fault on an address
+           10  in ?
+    6  index or access outside an array or object
+            2  global-buffer-overflow in prepare_nodes
+            1  undefined: index N out of bounds for type 'struct rlimit[N]' in ?
+            1  undefined: index N out of bounds for type 'uN[N]' (aka 'unsigned int[N in ?
+            1  undefined: index N out of bounds for type 'kmem_buckets' (aka 'struct  in ?
+            1  undefined: index N out of bounds for type 'const struct tty_ldisc_ops  in ?
+    5  undefined: shift exponent N is too large for N-bit
+            5  in ?
+    3  no report
+            3  in ?
+    3  instruction a process may not run
+            1  in serialize
+            1  in native_lkgs
+            1  in delay_halt_tpause
+    3  undefined: division by zero
+            3  in ?
+    2  use-after-poison / inside an object
+            2  in ?
+    2  instruction a process may not run / far from every object
+            1  in __monitor
+            1  in invlpgb_flush_all
+    2  undefined: shift exponent -N is negative
+            2  in ?
+    2  use-after-poison
+            2  in setp
+    1  undefined: load of value N, which is not a valid v
+            1  in ?
+    1  unknown-crash / far from every object
+            1  in ?

@@ -1,0 +1,470 @@
+1 400 fs/fs_pin.c::mnt_pin_kill | use-after-poison in ? | 8.2
+2 400 arch/x86/kernel/step.c::enable_step | use-after-poison in ? | 8.7
+3 400 arch/x86/kernel/apic/io_apic.c::init_IO_APIC_traps | C never returns in time on any input  | 11.3
+4 400 drivers/tty/vt/vt.c::csi_X | no report in ? | 12.2
+5 400 kernel/printk/printk.c::devkmsg_emit | signature variadic | 1.4
+6 400 fs/namespace.c::copy_tree | state it does not name delayed_mntput_list, delayed_mntput_work | 2.2
+7 400 kernel/events/callchain.c::release_callchain_buffers_rcu | use-after-poison in ? | 5.6
+8 400 arch/x86/include/asm/kgdb.h::arch_kgdb_breakpoint | no report in ? | 4.7
+9 400 mm/slab.h::_kmalloc_flags_noprof | signature parameter token: kmalloc_token_t by value | 0.5
+10 400 fs/xattr.c::simple_xattr_set | needs simple_xattrs_lazy_alloc.__key.8 (not declared in its unit) | 2.0
+11 400 drivers/tty/tty_io.c::tty_kopen | needs console_driver (not declared in its unit) | 1.5
+12 400 drivers/base/swnode.c::software_node_graph_get_port_parent | reads through a pointer that is NULL struct swnode in ? | 15.9
+13 400 mm/rmap.c::__folio_add_anon_rmap | does not compile for user space mm/rmap.o | 1.2
+14 400 mm/gup.c::unpin_user_page | needs zero_page_pfn (not declared in its unit) | 0.8
+15 400 arch/x86/kernel/cpu/common.c::identify_boot_cpu | reads through a pointer that is NULL const struct leaf_N_N in ? | 25.4
+16 400 lib/zstd/common/entropy_common.c::FSE_readNCount_body | use-after-poison in ? | 32.5
+17 400 include/linux/bitfield.h::le16_encode_bits | does not compile for user space arch/x86/mm/extable.o | 0.9
+18 400 kernel/workqueue.c::wq_affn_dfl_set | needs create_worker.__already_done.76 (not declared in its unit) | 3.5
+19 400 mm/slub.c::kvrealloc_node_align_noprof | no report in ? | 39.2
+20 400 lib/crypto/x86/sha256.h::sha256_blocks_avx2 | use-after-poison in ? | 5.9
+21 400 include/linux/rhashtable.h::rhltable_lookup | signature parameter params: const struct rhashtable_params by value | 0.9
+22 400 arch/x86/kernel/apic/ipi.c::default_send_IPI_all | no report in ? | 5.0
+23 400 arch/x86/events/intel/core.c::intel_fixup_er | use-after-poison in ? | 29.3
+24 400 mm/memory.c::free_p4d_range | no report in ? | 19.6
+25 400 kernel/umh.c::usermodehelper_read_trylock | C never returns in time on any input  | 9.7
+26 400 mm/folio.c::lru_add_and_bh_lrus_drain | reads through a pointer that is NULL struct folio in ? | 37.3
+27 400 lib/earlycpio.c::find_cpio_data | signature returns struct cpio_data | 0.4
+28 400 include/crypto/hash.h::shash_desc_zero | use-after-poison in ? | 6.7
+29 400 lib/list_sort.c::merge | C never returns in time on any input  | 9.1
+30 400 drivers/input/mouse/psmouse-base.c::psmouse_reconnect | use-after-poison in ? | 12.5
+31 400 fs/dcache.c::dentry_free | use-after-poison in ? | 13.5
+32 400 kernel/pid.c::free_pids | use-after-poison in ? | 8.0
+33 400 drivers/base/bus.c::subsys_dev_iter_next | use-after-poison in ? | 5.4
+34 400 mm/mm_init.h::mminit_dprintk | signature variadic | 0.5
+35 400 drivers/tty/serial/serial_core.c::uartclk_show | use-after-poison in ? | 6.3
+36 400 arch/x86/mm/pat/set_memory.c::set_pages_array_wc | no report in ? | 34.0
+37 400 include/linux/sched/signal.h::task_rlimit | index or access outside an array or object undefined: index N out of bounds for type 'struct rlimit[N]' in ? | 81.0
+38 400 kernel/ucount.c::inc_rlimit_get_ucounts | reads through a pointer that is NULL struct user_namespace in ? | 91.6
+39 400 mm/sparse-vmemmap.c::compound_section_tail_page | no report in ? | 7.1
+40 400 fs/file_table.c::files_init | needs __start_runtime_ptr___bfilp_cache (not declared in its unit) | 0.6
+41 400 kernel/sched/rt.c::__dequeue_rt_entity | use-after-poison in ? | 10.6
+42 400 kernel/nstree.c::__free_ns_put | no report in ? | 17.0
+43 400 mm/memory.c::apply_to_pud_range | no report in ? | 37.1
+44 400 kernel/params.c::param_get_bool | undefined: load of value N, which is not a valid v in ? | 18.8
+45 400 drivers/base/dd.c::wait_for_device_probe | C never returns in time on any input  | 16.8
+46 400 fs/select.c::__se_sys_poll | calls timespec64_add_safe  | 1.2
+47 400 arch/x86/kernel/fpu/core.c::fpu_reset_fpstate_regs | use-after-poison in ? | 8.3
+48 400 mm/filemap.c::mapping_read_folio_gfp | no report in ? | 77.4
+49 400 arch/x86/mm/ident_map.c::kernel_ident_mapping_free | use-after-poison in ? | 7.4
+50 400 arch/x86/include/asm/special_insns.h::serialize | no report in ? | 4.8
+51 400 fs/inode.c::inode_set_ctime_current | signature returns struct timespec64 | 0.7
+52 400 kernel/time/clocksource.c::clocksource_watchdog_lock | no failing input looked at {"answer": 1500} | 4.1
+53 400 fs/select.c::__se_sys_select | calls timespec64_add_safe  | 1.2
+54 400 mm/page_alloc.c::free_frozen_pages_nolock | reads through a pointer that is NULL struct mem_section in ? | 144.6
+55 400 lib/vsprintf.c::ip6_compressed_string | use-after-poison in ? | 26.2
+56 400 fs/fcntl.c::fcntl_get_rw_hint | no report in ? | 10.3
+57 400 include/linux/serial_core.h::class_uart_port_lock_irqsave_try_constructor | signature returns class_uart_port_lock_irqsave_t | 0.6
+58 400 kernel/sched/fair.c::put_prev_entity | use-after-poison in ? | 24.3
+59 400 fs/namespace.c::__lookup_mnt | use-after-poison in ? | 7.3
+60 400 lib/crypto/x86/sha256.h::sha256_blocks | use-after-poison in ? | 7.1
+61 400 include/net/dst.h::skb_dst_dev_net | reads through a pointer that is NULL const struct dst_entry in ? | 13.2
+62 400 fs/namespace.c::open_detached_copy | use-after-poison in ? | 71.0
+63 400 drivers/input/keyboard/atkbd.c::atkbd_disconnect | use-after-poison in ? | 5.7
+64 400 fs/select.c::__do_sys_ppoll | calls timespec64_add_safe  | 1.3
+65 400 arch/x86/kernel/process_64.c::start_thread | no report in ? | 8.1
+66 400 lib/maple_tree.c::mas_parent_type | use-after-poison in ? | 8.0
+67 400 arch/x86/kernel/fpu/core.c::fpregs_mark_activate | use-after-poison in ? | 6.4
+68 400 mm/truncate.c::clear_shadow_entries | reads through a pointer that is NULL struct inode in ? | 43.7
+69 400 lib/zstd/decompress/huf_decompress.c::HUF_decompress1X2_usingDTable_internal_body | no report in ? | 160.9
+70 400 kernel/fork.c::__se_sys_clone | world does not link kc_switch_mm | 2.0
+71 400 drivers/base/swnode.c::software_node_fwnode | use-after-poison in ? | 5.0
+72 400 init/calibrate.c::calibrate_delay_direct | C never returns in time on any input  | 12.0
+73 400 kernel/params.c::param_array | use-after-poison in ? | 30.6
+74 400 mm/backing-dev.c::bdi_alloc | use-after-poison in ? | 6.0
+75 400 kernel/events/core.c::perf_lock_task_context | no failing input looked at {"answer": 1500} | 8.1
+76 400 include/linux/rmap.h::folio_sub_return_large_mapcount | does not compile for user space fs/exec.o | 1.2
+77 400 include/linux/bitfield.h::le32p_replace_bits | does not compile for user space arch/x86/mm/extable.o | 0.9
+78 400 include/linux/bitfield.h::u64p_replace_bits | does not compile for user space arch/x86/mm/extable.o | 0.7
+79 400 include/linux/perf_event.h::__perf_sw_event_sched | no failing input looked at {"answer": 1500} | 17.8
+80 400 mm/memory.c::do_zap_pte_range | needs zero_page_pfn (not declared in its unit) | 1.1
+81 400 arch/x86/mm/pat/set_memory.c::split_set_pte | no report in ? | 8.6
+82 400 mm/folio.c::folio_batch_move_lru | reads through a pointer that is NULL struct folio in ? | 38.9
+83 400 include/linux/security.h::security_socket_getpeersec_stream | signature parameter optlen: sockptr_t by value | 0.6
+84 400 include/linux/serial_core.h::__uart_port_lock_irqsave | no failing input looked at {"answer": 1500} | 4.2
+85 400 drivers/tty/serial/serial_core.c::uart_sanitize_serial_rs485 | sanitized build does not link kc_uart_sanitize_serial_rs485._rs.71, kc_uart_sanitize_serial_rs485_delays._rs.6 | 1.3
+86 400 mm/vmscan.c::shrink_list | use-after-poison in ? | 115.9
+87 400 include/linux/fs.h::inode_set_mtime | signature returns struct timespec64 | 0.6
+88 400 drivers/base/bus.c::bus_unregister_notifier | use-after-poison in ? | 5.7
+89 400 mm/slub.c::sheaf_flush_main | use-after-poison in ? | 39.9
+90 400 lib/vsprintf.c::scnprintf | signature variadic | 1.8
+91 400 lib/maple_tree.c::mas_ascend | use-after-poison in ? | 8.4
+92 400 fs/libfs.c::simple_rmdir | calls inode_set_ctime_to_ts  | 0.8
+93 400 kernel/ucount.c::dec_rlimit_ucounts | reads through a pointer that is NULL struct user_namespace in ? | 80.3
+94 400 drivers/hid/hid-core.c::hid_apply_multiplier_to_field | use-after-poison in ? | 119.7
+95 400 arch/x86/events/intel/ds.c::__intel_pmu_handle_last_pebs_record | reads through a pointer that is NULL struct perf_event in ? | 13.6
+96 400 mm/backing-dev.c::bdi_get_by_id | use-after-poison in ? | 5.1
+97 400 include/linux/slab.h::_kvmalloc_array_node_noprof | signature parameter token: kmalloc_token_t by value | 0.5
+98 400 arch/x86/kernel/cpu/microcode/intel.c::get_microcode_blob | find_microcode_in_initrd returns struct cpio_data  | 0.9
+99 400 kernel/events/core.c::task_clock_event_add | reads through a pointer that is NULL struct perf_event in ? | 65.3
+100 400 drivers/tty/vt/consolemap.c::update_user_maps | reads through a pointer that is NULL struct vc_data in ? | 18.6
+101 400 kernel/params.c::parse_args | use-after-poison in ? | 8.2
+102 400 mm/folio.c::lru_add_drain_cpu | reads through a pointer that is NULL struct folio in ? | 36.7
+103 400 arch/x86/include/asm/invpcid.h::__invpcid | no report in ? | 6.3
+104 400 drivers/hid/hid-input.c::hidinput_cleanup_hidinput | reads through a pointer that is NULL struct hid_field in ? | 13.5
+105 400 drivers/tty/n_tty.c::n_tty_open | use-after-poison in ? | 11.1
+106 400 fs/namespace.c::mnt_want_write_file | use-after-poison in ? | 8.4
+107 400 kernel/printk/nbcon.c::nbcon_atomic_flush_pending | use-after-poison in ? | 10.4
+108 400 kernel/sched/sched.h::class_raw_spin_rq_lock_irqsave_constructor | signature returns class_raw_spin_rq_lock_irqsave_t | 1.1
+109 400 drivers/tty/pty.c::pty_remove | use-after-poison in ? | 40.2
+110 400 fs/libfs.c::simple_remove_by_name | use-after-poison in ? | 35.5
+111 400 arch/x86/mm/tlb.c::switch_mm | use-after-poison in ? | 42.0
+112 400 include/linux/hashtable.h::__hash_init | use-after-poison in ? | 10.1
+113 400 fs/super.c::freeze_super | C never returns in time on any input  | 30.4
+114 400 include/linux/kvm_host.h::kvm_get_vcpu_by_id | C never returns in time on any input  | 53.3
+115 400 arch/x86/mm/pat/set_memory.c::_set_memory_wt | no report in ? | 32.9
+116 400 arch/x86/mm/pat/set_memory.c::kernel_page_present | use-after-poison in ? | 8.2
+117 400 drivers/hid/hid-core.c::hid_bus_match | use-after-poison in ? | 18.3
+118 400 arch/x86/entry/syscall_64.c::x64_sys_call | calls 370 functions of other files  | 2.2
+119 400 include/asm-generic/io.h::writesq | use-after-poison in ? | 10.4
+120 400 drivers/hid/hid-core.c::hid_parser_main | sanitized build does not link kc_hid_parser_main._rs.99 | 1.5
+121 400 mm/slub.c::__kmem_cache_release | no report in ? | 37.4
+122 400 kernel/workqueue.c::worker_thread | sanitized build does not link kc_create_worker.__already_done.83, kc_create_worker.__already_done.86 | 2.3
+123 400 arch/x86/kernel/idt.c::idt_setup_early_pf | no failing input looked at {"answer": 1500} | 4.1
+124 400 fs/fs-writeback.c::writeback_inodes_sb_nr | reads through a pointer that is NULL struct backing_dev_info in ? | 55.9
+125 400 arch/x86/mm/pat/set_memory.c::_set_memory_wc | no report in ? | 31.7
+126 400 lib/crypto/sha256.c::sha256_blocks_generic | use-after-poison in ? | 7.2
+127 400 kernel/panic.c::oops_enter | C never returns in time on any input  | 9.1
+128 400 arch/x86/include/asm/cmpxchg_64.h::arch_cmpxchg128 | signature parameter old: u128 by value | 0.3
+129 400 drivers/tty/vt/keyboard.c::kbd_keycode | reads through a pointer that is NULL struct vc_data in ? | 21.3
+130 400 drivers/tty/serial/8250/8250_port.c::do_serial8250_get_rxtrig | use-after-poison in ? | 5.7
+131 400 mm/memblock.c::memblock_remove_region | use-after-poison in ? | 6.7
+132 400 lib/zstd/common/fse.h::FSE_initDState | undefined: shift exponent N is too large for N-bit in ? | 18.0
+133 400 arch/x86/include/asm/mwait.h::__monitor | no report in ? | 5.2
+134 400 include/net/netmem.h::netmem_get_pp | no report in ? | 8.5
+135 400 mm/memory.c::zap_pte_range | needs zero_page_pfn (not declared in its unit) | 1.3
+136 400 arch/x86/kernel/mpparse.c::smp_scan_config | reads through a pointer that is NULL unsigned int in ? | 28.0
+137 400 drivers/tty/vt/vt.c::screen_glyph | no report in ? | 58.0
+138 400 mm/mremap.c::alloc_new_pmd | use-after-poison in ? | 7.2
+139 400 lib/crypto/sha256.c::__hmac_sha256_final | index or access outside an array or object undefined: index N out of bounds for type 'uN[N]' (aka 'unsigned int[N in ? | 14.6
+140 400 arch/x86/include/asm/setup.h::kaslr_offset | no failing input looked at {"answer": 1500} | 4.1
+141 400 arch/x86/include/asm/tlb.h::invlpgb_flush_all | no report in ? | 6.4
+142 400 mm/slub.c::slab_free_freelist_hook | no report in ? | 7.2
+143 400 mm/rmap.c::mapping_wrprotect_range | C never returns in time on any input  | 35.1
+144 400 include/linux/pgtable.h::clear_nonpresent_ptes | use-after-poison in ? | 95.3
+145 400 fs/inode.c::inode_set_ctime_deleg | signature returns struct timespec64 | 0.7
+146 400 lib/zstd/common/fse.h::FSE_decodeSymbol | use-after-poison in ? | 13.6
+147 400 lib/maple_tree.c::mas_replace_node | use-after-poison in ? | 6.1
+148 400 kernel/pid.c::get_pid_task | use-after-poison in ? | 6.2
+149 400 drivers/base/swnode.c::software_node_free | use-after-poison in ? | 6.2
+150 400 drivers/base/swnode.c::software_node_get_name | reads through a pointer that is NULL const struct swnode in ? | 14.4
+151 400 mm/interval_tree.c::anon_rmap_tree_iter_next | use-after-poison in ? | 76.7
+152 400 include/linux/bvec.h::__bvec_iter_bvec | signature parameter iter: const struct bvec_iter by value | 0.7
+153 400 fs/dcache.c::vfs_caches_init | needs __start_runtime_ptr___dentry_cache (not declared in its unit) | 0.7
+154 400 mm/mremap.c::get_old_pud | use-after-poison in ? | 7.2
+155 400 kernel/sched/topology.c::init_sched_groups_capacity | use-after-poison in ? | 7.5
+156 400 kernel/locking/rwsem.c::down_write | C never returns in time on any input  | 34.8
+157 400 include/linux/bpfptr.h::USER_BPFPTR | signature returns bpfptr_t | 0.7
+158 400 mm/memory.c::get_locked_pte | use-after-poison in ? | 36.5
+159 400 lib/maple_tree.c::mas_wr_extend_null | use-after-poison in ? | 11.7
+160 400 mm/vmalloc.c::merge_or_add_vmap_area_augment | use-after-poison in ? | 8.2
+161 400 drivers/tty/vt/vt.c::delete_char | use-after-poison in ? | 36.6
+162 400 drivers/base/class.c::class_dev_iter_next | use-after-poison in ? | 5.5
+163 400 lib/percpu-refcount.c::percpu_ref_resurrect | no report in ? | 10.4
+164 400 mm/slub.c::__alloc_empty_sheaf | index or access outside an array or object undefined: index N out of bounds for type 'kmem_buckets' (aka 'struct  in ? | 46.3
+165 400 mm/slub.c::kvfree_sensitive | no report in ? | 30.5
+166 400 mm/page-writeback.c::__wb_calc_thresh | undefined: division by zero in ? | 14.5
+167 400 mm/slub.c::kmem_cache_prefill_sheaf | reads through a pointer that is NULL struct kmem_cache in ? | 50.0
+168 400 mm/truncate.c::truncate_pagecache | unknown-crash in ? | 154.7
+169 400 kernel/events/core.c::__perf_read_group_add | use-after-poison in ? | 60.0
+170 400 mm/gup.c::pin_user_pages | needs zero_page_pfn (not declared in its unit) | 1.1
+171 400 kernel/events/core.c::perf_event_exit_event | reads through a pointer that is NULL struct perf_event in ? | 100.6
+172 400 include/linux/kmod.h::request_module | signature variadic | 0.3
+173 400 arch/x86/mm/init_64.c::populate_extra_pte | use-after-poison in ? | 7.6
+174 400 kernel/ucount.c::is_rlimit_overlimit | reads through a pointer that is NULL struct user_namespace in ? | 63.6
+175 400 mm/page_alloc.c::is_free_buddy_page | use-after-poison in ? | 5.8
+176 400 include/linux/quota.h::dquot_state_types | does not compile for user space arch/x86/entry/common.o | 0.7
+177 400 kernel/sched/topology.c::free_sched_groups | reads through a pointer that is NULL struct sched_group in ? | 13.6
+178 400 drivers/base/dd.c::__device_attach_async_helper | reads through a pointer that is NULL struct device_private in ? | 23.4
+179 400 mm/slub.c::kmem_cache_alloc_bulk_noprof | reads through a pointer that is NULL freeptr_t in ? | 42.3
+180 400 arch/x86/include/asm/processor.h::l1tf_pfn_limit | undefined: shift exponent -N is negative in ? | 12.4
+181 400 kernel/time/timer_list.c::print_cpu | reads through a pointer that is NULL struct hrtimer_cpu_base in ? | 45.4
+182 400 drivers/base/swnode.c::software_node_unregister | use-after-poison in ? | 10.5
+183 400 mm/page_alloc.c::setup_pcp_cacheinfo | reads through a pointer that is NULL struct cpu_cacheinfo in ? | 27.6
+184 400 drivers/base/core.c::_dev_crit | signature variadic | 1.0
+185 400 lib/maple_tree.c::mas_update_gap_known | use-after-poison in ? | 10.5
+186 400 kernel/resource.c::devm_resource_release | no report in ? | 7.5
+187 400 drivers/tty/serial/serial_core.c::uart_rs485_config | sanitized build does not link kc_uart_sanitize_serial_rs485._rs.19, kc_uart_sanitize_serial_rs485_delays._rs.6 | 1.3
+188 400 kernel/signal.c::__send_signal_locked | undefined: shift exponent N is too large for N-bit in ? | 49.3
+189 400 drivers/base/bus.c::drivers_probe_store | use-after-poison in ? | 7.2
+190 400 kernel/time/timekeeping.c::timekeeping_syscore_suspend | index or access outside an array or object global-buffer-overflow in prepare_nodes | 49.1
+191 400 fs/fs_pin.c::group_pin_kill | use-after-poison in ? | 7.7
+192 400 include/linux/fs.h::inode_set_mtime_to_ts | signature returns struct timespec64 | 0.7
+193 400 include/linux/highmem.h::clear_user_page | no failing input looked at {"answer": 1500} | 4.6
+194 400 kernel/panic.c::nmi_panic | signature variadic | 1.4
+195 400 include/linux/serial_core.h::uart_port_lock_irqsave | no failing input looked at {"answer": 1500} | 6.5
+196 400 arch/x86/mm/pat/set_memory.c::set_memory_wc | no report in ? | 32.4
+197 400 mm/page_alloc.c::build_all_zonelists_init | reads through a pointer that is NULL struct pglist_data in ? | 28.8
+198 400 mm/memory.c::validate_page_before_insert | needs zero_page_pfn (not declared in its unit) | 0.9
+199 400 kernel/locking/rwsem.c::__down_write_common | C never returns in time on any input  | 51.2
+200 400 fs/namespace.c::mnt_get_write_access_file | use-after-poison in ? | 6.7
+201 400 arch/x86/include/asm/gsseg.h::native_lkgs | no report in ? | 7.4
+202 400 arch/x86/include/asm/invpcid.h::invpcid_flush_all | no report in ? | 5.1
+203 400 arch/x86/kernel/fpu/core.c::switch_fpu_return | use-after-poison in ? | 10.5
+204 400 lib/vsprintf.c::convert_num_spec | undefined: shift exponent N is too large for N-bit in ? | 13.2
+205 400 fs/inode.c::timestamp_truncate | signature returns struct timespec64 | 0.8
+206 400 drivers/input/input-poller.c::input_poller_attrs_visible | use-after-poison in ? | 10.9
+207 400 drivers/hid/hid-input.c::hidinput_find_key | reads through a pointer that is NULL struct hid_field in ? | 18.1
+208 400 drivers/base/bus.c::drivers_autoprobe_show | use-after-poison in ? | 5.7
+209 400 arch/x86/kernel/apic/io_apic.c::check_timer | no report in ? | 16.9
+210 400 lib/zstd/decompress/zstd_decompress.c::ZSTD_DDictHashSet_getDDict | no report in ? | 6.2
+211 400 include/linux/bitfield.h::be32_get_bits | does not compile for user space arch/x86/mm/extable.o | 0.9
+212 400 include/asm-generic/io.h::outsw_p | no report in ? | 6.6
+213 400 fs/dcache.c::is_subdir | reads through a pointer that is NULL struct dentry in ? | 13.7
+214 400 lib/seq_buf.c::seq_buf_printf | signature variadic | 0.6
+215 400 mm/memory.c::apply_to_pte_range | use-after-poison in ? | 38.6
+216 400 arch/x86/events/zhaoxin/core.c::zhaoxin_get_event_constraints | use-after-poison in ? | 19.8
+217 400 kernel/pid.c::free_pid | no report in ? | 6.8
+218 400 arch/x86/mm/init_64.c::__vmemmap_use_sub_pmd | no report in ? | 5.1
+219 400 kernel/printk/printk.c::unregister_console | world does not link kc_finish_wait, kc_init_wait_entry, kc_kthread_should_stop, kc_prepare_to_wait_e | 1.7
+220 400 arch/x86/kernel/fpu/xstate.c::__xstate_dump_leaves | index or access outside an array or object global-buffer-overflow in prepare_nodes | 5.8
+221 400 include/linux/acpi.h::acpi_handle_printk | signature variadic | 0.6
+222 400 drivers/base/bus.c::bus_notify | use-after-poison in ? | 10.4
+223 400 arch/x86/mm/pat/set_memory.c::cpa_clear_pages_array | no report in ? | 32.8
+224 400 arch/x86/mm/pat/set_memory.c::split_large_page | no report in ? | 31.6
+225 400 fs/namei.c::__do_sys_symlinkat | no report in ? | 96.5
+226 400 lib/xz/xz_dec_bcj.c::xz_dec_bcj_run | use-after-poison in ? | 15.0
+227 400 init/do_mounts_initrd.c::early_initrdmem | reads through a pointer that is NULL char in ? | 13.7
+228 400 arch/x86/mm/pat/set_memory.c::collapse_pmd_page | reads through a pointer that is NULL pte_t in ? | 9.5
+229 400 drivers/tty/vt/keyboard.c::vt_set_leds_compute_shiftstate | no report in ? | 28.7
+230 400 arch/x86/kernel/head64.c::copy_bootdata | use-after-poison in ? | 10.6
+231 400 kernel/irq/autoprobe.c::probe_irq_on | C never returns in time on any input  | 21.5
+232 400 lib/zstd/common/entropy_common.c::FSE_readNCount_bmi2 | use-after-poison in ? | 36.0
+233 400 kernel/printk/printk.c::legacy_kthread_should_wakeup | use-after-poison in ? | 8.4
+234 400 mm/page-writeback.c::wb_dirty_limits | undefined: division by zero in ? | 23.0
+235 400 lib/sort.c::swap_words_32 | use-after-poison in ? | 11.9
+236 400 mm/slub.c::krealloc_node_align_noprof | no report in ? | 34.8
+237 400 drivers/tty/tty_ldisc.c::tty_ldiscs_seq_show | index or access outside an array or object undefined: index N out of bounds for type 'const struct tty_ldisc_ops  in ? | 20.0
+238 400 drivers/tty/serial/serial_core.c::uart_wait_modem_status | reads through a pointer that is NULL struct task_struct in ? | 82.3
+239 400 include/net/ipv6.h::ipv6_addr_cpu_to_be32 | use-after-poison in ? | 5.8
+240 400 kernel/events/core.c::perf_event_pause | reads through a pointer that is NULL struct perf_event in ? | 68.2
+241 400 mm/gup.c::follow_pud_mask | needs zero_page_pfn (not declared in its unit) | 0.9
+242 400 mm/page_alloc.c::__free_unaccepted | does not compile for user space mm/page_alloc.o | 1.8
+243 400 lib/math/div64.c::iter_div_u64_rem | C never returns in time on any input  | 119.6
+244 400 drivers/tty/serial/8250/8250_port.c::rx_trig_bytes_show | use-after-poison in ? | 6.0
+245 400 lib/klist.c::klist_remove | no report in ? | 14.2
+246 400 drivers/base/swnode.c::software_node_to_swnode | use-after-poison in ? | 5.0
+247 400 lib/maple_tree.c::rebalance_data | use-after-poison in ? | 27.5
+248 400 arch/x86/kernel/idt.c::load_current_idt | follows bytes that are no pointer undefined: load of misaligned address N intN_t in ? | 4.7
+249 400 kernel/locking/rwsem.c::__down_write_killable | C never returns in time on any input  | 36.0
+250 400 arch/x86/mm/pat/set_memory.c::highmap_start_pfn | no failing input looked at {"answer": 1500} | 4.2
+251 400 arch/x86/mm/pgtable.c::pgd_list_del | no report in ? | 5.3
+252 400 arch/x86/include/asm/io.h::outsb | no report in ? | 6.8
+253 400 drivers/base/bus.c::bus_remove_device | use-after-poison in ? | 16.8
+254 400 fs/dcache.c::d_obtain_alias | use-after-poison in ? | 36.6
+255 400 include/acpi/acpixf.h::acpi_debug_print_raw | signature variadic | 0.7
+256 400 arch/x86/events/intel/ds.c::load_latency_data | use-after-poison in ? | 21.1
+257 400 drivers/base/bus.c::bus_uevent_store | use-after-poison in ? | 10.4
+258 400 arch/x86/events/intel/core.c::intel_pmu_check_hybrid_pmus | use-after-poison in ? | 18.3
+259 400 kernel/printk/printk.c::_printk_deferred | signature variadic | 0.9
+260 400 drivers/base/class.c::class_remove_file_ns | use-after-poison in ? | 11.1
+261 400 mm/memory.c::remap_pmd_range | no report in ? | 34.6
+262 400 arch/x86/mm/pat/set_memory.c::set_memory_ro | no report in ? | 32.5
+263 400 arch/x86/events/core.c::acr_match_prev_indices | reads through a pointer that is NULL struct perf_event in ? | 37.6
+264 400 mm/page_alloc.c::__free_frozen_pages | no report in ? | 135.0
+265 400 arch/x86/entry/vdso/common/vclock_gettime.c::__vdso_clock_gettime | C never returns in time on any input  | 162.4
+266 400 fs/fs-writeback.c::sync_inodes_sb | reads through a pointer that is NULL struct backing_dev_info in ? | 44.8
+267 400 include/linux/irqdesc.h::irq_set_chip_handler_name_locked | use-after-poison in ? | 7.8
+268 400 drivers/input/mouse/synaptics.c::set_abs_position_params | use-after-poison in ? | 6.8
+269 400 init/main.c::obsolete_checksetup | reads through a pointer that is NULL const char in ? | 13.2
+270 400 arch/x86/kernel/apic/io_apic.c::ioapic_ir_ack_level | no report in ? | 9.4
+271 400 drivers/tty/serial/serial_core.c::port_show | use-after-poison in ? | 6.6
+272 400 mm/page_alloc.c::drain_all_pages | reads through a pointer that is NULL struct per_cpu_pages in ? | 133.3
+273 400 fs/dcache.c::dget_parent | reads through a pointer that is NULL struct dentry in ? | 73.0
+274 400 mm/memory.c::vm_insert_pages | needs zero_page_pfn (not declared in its unit) | 1.1
+275 400 arch/x86/kernel/cpu/amd.c::init_amd | sanitized build does not link kc_init_amd_zen1.__already_done.32 | 1.5
+276 400 fs/namespace.c::do_lock_mount | use-after-poison in ? | 70.3
+277 400 lib/maple_tree.c::rebalance_ascend | no report in ? | 24.0
+278 400 lib/maple_tree.c::mas_wmb_replace | use-after-poison in ? | 16.9
+279 400 fs/filesystems.c::list_bdev_fs_names | use-after-poison in ? | 6.3
+280 400 fs/dcache.c::d_lookup | no report in ? | 8.1
+281 400 arch/x86/kernel/cpu/common.c::cpu_detect | reads through a pointer that is NULL const struct leaf_N_N in ? | 19.3
+282 400 drivers/base/core.c::device_change_owner | use-after-poison in ? | 14.0
+283 400 include/linux/rculist_nulls.h::hlist_nulls_add_tail_rcu | reads through a pointer that is NULL struct hlist_nulls_node in ? | 20.7
+284 400 drivers/tty/tty_io.c::tty_default_fops | needs console_driver (not declared in its unit) | 2.5
+285 400 include/linux/bitfield.h::u16_replace_bits | does not compile for user space arch/x86/mm/extable.o | 1.1
+286 400 include/net/dst.h::dst_metric_rtt | no report in ? | 19.1
+287 400 arch/x86/mm/pat/set_memory.c::set_memory_nonglobal | no report in ? | 32.6
+288 400 include/linux/trace_printk.h::trace_printk | signature variadic | 0.5
+289 400 kernel/time/alarmtimer.c::alarm_forward_now | no report in ? | 24.8
+290 400 lib/vdso/gettimeofday.c::__cvdso_clock_gettime_data | C never returns in time on any input  | 167.6
+291 400 mm/mm_init.c::mm_core_init | no failing input looked at {"answer": 1500} | 7.0
+292 400 kernel/irq/internals.h::class_irqdesc_lock_constructor | signature returns class_irqdesc_lock_t | 0.4
+293 400 drivers/hid/hid-core.c::hid_add_field | use-after-poison in ? | 10.5
+294 400 kernel/events/core.c::__free_pmu_unregister | no report in ? | 22.2
+295 400 fs/xattr.c::generic_listxattr | use-after-poison in ? | 9.2
+296 400 mm/interval_tree.c::__mapping_rmap_tree_iter_next | use-after-poison in ? | 70.6
+297 400 fs/fs_context.c::vfs_parse_monolithic_sep | reads through a pointer that is NULL const struct fs_context_operations in ? | 33.4
+298 400 kernel/time/hrtimer.c::hrtimer_cancel | C never returns in time on any input  | 127.4
+299 400 mm/slub.c::kmem_cache_init | no report in ? | 41.7
+300 400 mm/rmap.c::mm_find_pmd | use-after-poison in ? | 7.2
+301 400 kernel/async.c::async_synchronize_full_domain | C never returns in time on any input  | 12.0
+302 400 drivers/base/bus.c::bus_find_device_reverse | use-after-poison in ? | 7.3
+303 400 drivers/tty/vt/selection.c::paste_selection | no report in ? | 59.7
+304 400 mm/mm_init.c::init_zero_page_pfn | no failing input looked at {"answer": 1500} | 5.0
+305 400 arch/x86/kernel/apic/ipi.c::default_send_IPI_self | no report in ? | 5.1
+306 400 drivers/base/bus.c::bus_remove_file | use-after-poison in ? | 6.3
+307 400 mm/mremap.c::alloc_new_pud | use-after-poison in ? | 7.8
+308 400 arch/x86/include/asm/fsgsbase.h::rdfsbase | no failing input looked at {"answer": 1500} | 4.0
+309 400 drivers/base/attribute_container.c::attribute_container_find_class_device | use-after-poison in ? | 6.7
+310 400 lib/zstd/decompress/zstd_decompress_block.c::ZSTD_prefetchMatch | signature parameter sequence: const seq_t by value | 0.2
+311 400 arch/x86/mm/pgtable.c::pud_free_pmd_page | no report in ? | 21.7
+312 400 scripts/dtc/libfdt/libfdt.h::fdt_setprop_u64 | use-after-poison in ? | 18.2
+313 400 lib/zstd/common/fse_decompress.c::FSE_decompress_usingDTable_generic | undefined: shift exponent N is too large for N-bit in ? | 41.1
+314 400 kernel/events/core.c::perf_event_disable | reads through a pointer that is NULL struct perf_event in ? | 71.7
+315 400 arch/x86/lib/delay.c::delay_halt_tpause | no report in ? | 30.5
+316 400 drivers/base/core.c::dev_set_name | signature variadic | 0.9
+317 400 fs/select.c::poll_select_set_timeout | calls timespec64_add_safe  | 1.0
+318 400 mm/mseal.c::__mseal_range | reads through a pointer that is NULL struct vm_area_struct in ? | 15.4
+319 400 fs/namei.c::__x64_sys_mkdir | reads through a pointer that is NULL struct dentry in ? | 84.1
+320 400 mm/memory.c::__apply_to_page_range | no report in ? | 36.9
+321 400 include/linux/interrupt_rc.h::local_interrupt_disable | no failing input looked at {"answer": 1500} | 4.0
+322 400 fs/namespace.c::delayed_mntput | use-after-poison in ? | 6.3
+323 400 include/net/fib_rules.h::frh_get_table | use-after-poison in ? | 7.1
+324 400 drivers/tty/n_tty.c::n_tty_flush_buffer | sanitized build does not link kc_n_tty_kick_worker._rs.5 | 1.2
+325 400 mm/interval_tree.c::__mapping_rmap_tree_augment_propagate | no report in ? | 9.0
+326 400 lib/maple_tree.c::spanning_ascend | use-after-poison in ? | 29.7
+327 400 include/linux/io_uring.h::io_uring_get_opcode | no failing input looked at {"answer": 1500} | 3.7
+328 400 drivers/input/input.c::input_handle_events_default | use-after-poison in ? | 11.3
+329 400 arch/x86/kernel/cpu/microcode/intel.c::stage_microcode | sanitized build does not link kc_fetch_next_offset.__already_done.26 | 1.0
+330 400 arch/x86/include/asm/apic.h::apic_get_reg64 | does not compile for user space arch/x86/events/amd/core.o | 1.0
+331 400 mm/vma.c::vms_abort_munmap_vmas | reads through a pointer that is NULL struct vma_iterator in ? | 130.4
+332 400 arch/x86/mm/init_64.c::set_pte_vaddr | no report in ? | 7.9
+333 400 kernel/printk/printk.c::get_record_print_text_size | no report in ? | 12.0
+334 400 lib/vdso/gettimeofday.c::do_coarse_timens | use-after-poison in ? | 47.1
+335 400 kernel/printk/printk.c::__console_rewind_all | use-after-poison in ? | 5.6
+336 400 mm/sparse-vmemmap.c::vmemmap_pud_populate | no report in ? | 6.2
+337 400 include/linux/rhashtable.h::rhltable_insert_key | signature parameter params: const struct rhashtable_params by value | 1.1
+338 400 kernel/events/core.c::__heap_add | use-after-poison in ? | 41.3
+339 400 drivers/tty/vt/consolemap.c::con_set_trans_new | reads through a pointer that is NULL struct vc_data in ? | 19.8
+340 400 include/linux/memcontrol.h::mod_lruvec_kmem_state | no report in ? | 21.7
+341 400 kernel/workqueue.c::workqueue_init_early | needs create_worker.__already_done.83 (not declared in its unit) | 4.0
+342 400 mm/page_frag_cache.c::page_frag_free | no report in ? | 5.3
+343 400 mm/memory.c::print_bad_page_map | use-after-poison in ? | 16.9
+344 400 mm/memory.c::vmf_insert_mixed | needs zero_page_pfn (not declared in its unit) | 0.9
+345 400 mm/vmalloc.c::vmalloc_32_noprof | use-after-poison in setp | 65.3
+346 400 fs/inode.c::iget5_locked | use-after-poison in ? | 92.0
+347 400 kernel/fork.c::account_kernel_stack | no report in ? | 24.3
+348 400 mm/gup.c::follow_p4d_mask | needs zero_page_pfn (not declared in its unit) | 1.0
+349 400 include/linux/bvec.h::mp_bvec_iter_len | signature parameter iter: const struct bvec_iter by value | 0.7
+350 400 mm/memory.c::set_pte_range | use-after-poison in ? | 11.7
+351 400 include/linux/cred.h::__free_put_cred | no report in ? | 14.9
+352 400 fs/select.c::poll_freewait | use-after-poison in ? | 6.6
+353 400 lib/kfifo.c::__kfifo_from_user_r | undefined: shift exponent N is too large for N-bit in ? | 15.7
+354 400 include/linux/io_uring_types.h::io_kiocb_cmd_sz_check | does not compile for user space kernel/fork.o | 1.4
+355 400 lib/zstd/decompress/zstd_decompress.c::ZSTD_createDCtx_advanced | signature parameter customMem: ZSTD_customMem by value | 0.2
+356 400 mm/filemap.c::filemap_read_folio | signature parameter filler: filler_t by value | 0.8
+357 400 kernel/pid.c::exchange_tids | use-after-poison in ? | 46.2
+358 400 arch/x86/events/intel/core.c::icl_update_topdown_event | use-after-poison in ? | 13.2
+359 400 mm/page_alloc.c::calculate_min_free_kbytes | use-after-poison in ? | 52.8
+360 400 include/linux/bpfptr.h::copy_to_bpfptr_offset | no report in ? | 5.2
+361 400 drivers/base/core.c::device_add | use-after-poison in ? | 46.0
+362 400 lib/iomap.c::ioread32_rep | use-after-poison in ? | 5.5
+363 400 mm/gup.c::gup_fast_fallback | needs zero_page_pfn (not declared in its unit) | 1.4
+364 400 mm/vmalloc.c::__vmalloc_area_node | use-after-poison in setp | 65.9
+365 400 arch/x86/events/intel/pt.c::topa_insert_pages | use-after-poison in ? | 10.2
+366 400 drivers/input/serio/serio.c::serio_driver_probe | use-after-poison in ? | 5.3
+367 400 fs/super.c::iterate_supers_type | use-after-poison in ? | 6.1
+368 400 lib/maple_tree.c::cp_data_write | no report in ? | 21.8
+369 400 mm/vmalloc.c::vunmap_pte_range | reads through a pointer that is NULL pte_t in ? | 9.4
+370 400 include/linux/bitfield.h::u32_encode_bits | does not compile for user space arch/x86/mm/extable.o | 0.9
+371 400 kernel/fork.c::mmdrop_async_fn | world does not link kc_switch_mm | 1.1
+372 400 mm/slub.c::build_detached_freelist | use-after-poison in ? | 25.1
+373 400 arch/x86/include/asm/invpcid.h::invpcid_flush_one | no report in ? | 31.4
+374 400 arch/x86/include/asm/syscall.h::syscall_set_arguments | use-after-poison in ? | 37.2
+375 400 arch/x86/events/intel/pt.c::pt_buffer_init_topa | no report in ? | 11.0
+376 400 include/net/dst.h::dst_metric_raw | no report in ? | 19.1
+377 400 lib/zstd/common/error_private.h::_force_has_format_string | signature variadic | 0.2
+378 400 kernel/events/core.c::__perf_pmu_install_event | reads through a pointer that is NULL struct perf_event in ? | 150.4
+379 400 arch/x86/events/intel/core.c::intel_pmu_disable_fixed | undefined: shift exponent -N is negative in ? | 14.7
+380 400 kernel/fork.c::mm_exit_exec_release | no report in ? | 12.9
+381 400 kernel/sched/topology.c::__sdt_free | use-after-poison in ? | 13.0
+382 400 fs/namei.c::do_tmpfile | no report in ? | 88.5
+383 400 include/net/dst.h::dst_metric_locked | reads through a pointer that is NULL uN in ? | 26.0
+384 400 mm/show_mem.c::si_mem_available | reads through a pointer that is NULL struct pglist_data in ? | 122.9
+385 400 kernel/static_call_inline.c::__static_call_text_reserved | use-after-poison in ? | 6.7
+386 400 kernel/kthread.c::kthread_cancel_work_sync | no failing input looked at {"answer": 1500} | 7.4
+387 400 kernel/workqueue.c::manage_workers | sanitized build does not link kc_create_worker.__already_done.83, kc_create_worker.__already_done.86 | 1.5
+388 400 mm/mlock.c::mlock_drain_local | reads through a pointer that is NULL const struct folio in ? | 43.1
+389 400 drivers/input/serio/serio.c::drvctl_store | use-after-poison in ? | 11.4
+390 400 drivers/hid/hid-core.c::hid_scan_report | no report in ? | 6.2
+391 400 mm/memory.c::unmap_mapping_range_tree | needs zero_page_pfn (not declared in its unit) | 1.2
+392 400 arch/x86/kernel/cpu/common.c::identify_secondary_cpu | reads through a pointer that is NULL const struct leaf_N_N in ? | 29.3
+393 400 fs/namei.c::__do_sys_renameat | no report in ? | 85.0
+394 400 fs/super.c::get_tree_keyed | needs alloc_super.__key.12 (not declared in its unit) | 9.3
+395 400 fs/inode.c::iget5_locked_rcu | use-after-poison in ? | 86.9
+396 400 fs/namespace.c::statmount_mnt_basic | use-after-poison in ? | 7.7
+397 400 kernel/sched/core.c::io_schedule | use-after-poison in ? | 172.2
+398 400 kernel/irq/chip.c::irq_chip_ack_parent | reads through a pointer that is NULL struct irq_data in ? | 25.0
+399 400 include/linux/pgtable.h::clear_ptes | use-after-poison in ? | 92.9
+400 400 mm/page_alloc.c::get_zeroed_page_noprof | use-after-poison in ? | 286.8
+  136  use-after-poison
+          134  in ?
+            2  in setp
+   76  no report
+           76  in ?
+   53  reads through a pointer that is NULL
+            7  struct perf_event in ?
+            3  const struct leaf_N_N in ?
+            3  struct folio in ?
+            3  struct user_namespace in ?
+            3  struct vc_data in ?
+   34  signature
+           13  variadic
+            5  returns struct timespec64
+            2  parameter token: kmalloc_token_t by value
+            2  parameter params: const struct rhashtable_params by value
+            2  parameter iter: const struct bvec_iter by value
+   19  needs
+           11  zero_page_pfn (not declared in its unit)
+            2  console_driver (not declared in its unit)
+            1  simple_xattrs_lazy_alloc.__key.8 (not declared in its unit)
+            1  create_worker.__already_done.76 (not declared in its unit)
+            1  __start_runtime_ptr___bfilp_cache (not declared in its unit)
+   18  C never returns in time on any input
+           18  
+   15  no failing input looked at
+           15  {"answer": 1500}
+   12  does not compile for user space
+            6  arch/x86/mm/extable.o
+            1  mm/rmap.o
+            1  fs/exec.o
+            1  arch/x86/entry/common.o
+            1  mm/page_alloc.o
+    8  sanitized build does not link
+            2  kc_create_worker.__already_done.83, kc_create_worker.__already_done.86
+            1  kc_uart_sanitize_serial_rs485._rs.71, kc_uart_sanitize_serial_rs485_delays._rs.6
+            1  kc_hid_parser_main._rs.99
+            1  kc_uart_sanitize_serial_rs485._rs.19, kc_uart_sanitize_serial_rs485_delays._rs.6
+            1  kc_init_amd_zen1.__already_done.32
+    6  index or access outside an array or object
+            2  global-buffer-overflow in prepare_nodes
+            1  undefined: index N out of bounds for type 'struct rlimit[N]' in ?
+            1  undefined: index N out of bounds for type 'uN[N]' (aka 'unsigned int[N in ?
+            1  undefined: index N out of bounds for type 'kmem_buckets' (aka 'struct  in ?
+            1  undefined: index N out of bounds for type 'const struct tty_ldisc_ops  in ?
+    5  undefined: shift exponent N is too large for N-bit
+            5  in ?
+    4  calls timespec64_add_safe
+            4  
+    3  world does not link
+            2  kc_switch_mm
+            1  kc_finish_wait, kc_init_wait_entry, kc_kthread_should_stop, kc_prepare_to_wait_e
+    2  undefined: division by zero
+            2  in ?
+    2  undefined: shift exponent -N is negative
+            2  in ?
+    1  state it does not name
+            1  delayed_mntput_list, delayed_mntput_work
+    1  undefined: load of value N, which is not a valid v
+            1  in ?
+    1  calls inode_set_ctime_to_ts
+            1  
+    1  find_microcode_in_initrd returns struct cpio_data
+            1  
+    1  calls 370 functions of other files
+            1  
+    1  unknown-crash
+            1  in ?
+    1  follows bytes that are no pointer
+            1  undefined: load of misaligned address N intN_t in ?

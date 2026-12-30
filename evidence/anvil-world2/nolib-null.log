@@ -1,0 +1,151 @@
+1 131 fs/fs_pin.c::mnt_pin_kill | reaches before the start of an object m.mnt_pins.first (size 16) in ? | 7.2
+2 131 arch/x86/kernel/step.c::enable_step | reaches before the start of an object current_task.value.stack (size 1024) in ? | 7.4
+3 131 drivers/tty/vt/vt.c::csi_X | reads through a pointer that is NULL address near 0 in csi_X | 10.1
+4 131 drivers/base/swnode.c::software_node_graph_get_port_parent | reads through a pointer that is NULL struct swnode in ? | 14.0
+5 131 arch/x86/kernel/cpu/common.c::identify_boot_cpu | reads through a pointer that is NULL const struct leaf_N_N in ? | 19.7
+6 131 kernel/pid.c::free_pids | reaches past the end of an object pids.value (size 112) in ? | 6.0
+7 131 drivers/input/mouse/psmouse-base.c::psmouse_reconnect | reaches past the end of an object serio.dev.driver_data (size 80) in ? | 10.8
+8 131 mm/memory.c::free_p4d_range | reads through a pointer that is NULL address near 0 in free_p4d_range | 17.3
+9 131 drivers/base/bus.c::subsys_dev_iter_next | reaches past the end of an object klist_next()#2 (size 32) in ? | 5.0
+10 131 drivers/tty/serial/serial_core.c::uartclk_show | reaches past the end of an object dev.driver_data (size 312) in ? | 6.0
+11 131 mm/sparse-vmemmap.c::compound_section_tail_page | reads through a pointer that is NULL address near 0 in compound_section_tail_page | 6.4
+12 131 kernel/sched/rt.c::__dequeue_rt_entity | reaches before the start of an object rt_se (size 192) in ? | 9.4
+13 131 mm/folio.c::lru_add_and_bh_lrus_drain | reads through a pointer that is NULL struct folio in ? | 35.6
+14 131 arch/x86/kernel/fpu/core.c::fpu_reset_fpstate_regs | reaches past the end of an object current_task.value (size 2048) in fpu_reset_fpstate_regs | 7.4
+15 131 fs/fcntl.c::fcntl_get_rw_hint | ok now  | 6.9
+16 131 fs/namespace.c::__lookup_mnt | reaches past the end of an object any struct hlist_node (size 16) in ? | 7.0
+17 131 include/net/dst.h::skb_dst_dev_net | reads through a pointer that is NULL const struct dst_entry in ? | 12.8
+18 131 mm/memory.c::apply_to_pud_range | reads through a pointer that is NULL address near 0 in apply_to_pud_range | 36.4
+19 131 drivers/input/keyboard/atkbd.c::atkbd_disconnect | reaches past the end of an object serio.dev.driver_data (size 80) in ? | 5.3
+20 131 arch/x86/kernel/fpu/core.c::fpregs_mark_activate | reaches past the end of an object current_task.value (size 2048) in ? | 6.2
+21 131 mm/truncate.c::clear_shadow_entries | reads through a pointer that is NULL struct inode in ? | 40.2
+22 131 mm/filemap.c::mapping_read_folio_gfp | reads through a pointer that is NULL address near 0 in filemap_get_entry | 71.4
+23 131 kernel/ucount.c::inc_rlimit_get_ucounts | reads through a pointer that is NULL struct user_namespace in ? | 87.2
+24 131 fs/namespace.c::open_detached_copy | reaches past the end of an object path.mnt (size 32) in ? | 67.6
+25 131 lib/maple_tree.c::mas_ascend | reaches before the start of an object mas.node (size 64) in ? | 7.6
+26 131 mm/folio.c::folio_batch_move_lru | reads through a pointer that is NULL struct folio in ? | 37.4
+27 131 arch/x86/events/intel/ds.c::__intel_pmu_handle_last_pebs_record | reads through a pointer that is NULL struct perf_event in ? | 12.9
+28 131 drivers/tty/vt/consolemap.c::update_user_maps | reads through a pointer that is NULL struct vc_data in ? | 18.6
+29 131 mm/folio.c::lru_add_drain_cpu | reads through a pointer that is NULL struct folio in ? | 35.6
+30 131 mm/slub.c::sheaf_flush_main | reaches past the end of an object s.cpu_sheaves.main (size 32) in ? | 39.9
+31 131 kernel/events/core.c::task_clock_event_add | reads through a pointer that is NULL struct perf_event in ? | 62.6
+32 131 fs/namespace.c::mnt_want_write_file | reaches past the end of an object file.f_path.mnt (size 32) in ? | 9.8
+33 131 kernel/ucount.c::dec_rlimit_ucounts | reads through a pointer that is NULL struct user_namespace in ? | 80.4
+34 131 drivers/hid/hid-input.c::hidinput_cleanup_hidinput | reads through a pointer that is NULL struct hid_field in ? | 15.1
+35 131 arch/x86/mm/pat/set_memory.c::kernel_page_present | reaches past the end of an object init_mm.pgd (size 8) in ? | 9.2
+36 131 mm/page_alloc.c::free_frozen_pages_nolock | reads through a pointer that is NULL struct mem_section in ? | 134.0
+37 131 drivers/tty/pty.c::pty_remove | reaches past the end of an object driver.ttys (size 8) in ? | 41.8
+38 131 fs/libfs.c::simple_remove_by_name | reads through a pointer that is NULL struct dentry in ? | 37.7
+39 131 include/net/netmem.h::netmem_get_pp | reads through a pointer that is NULL address near 0 in netmem_get_pp | 8.1
+40 131 drivers/tty/vt/keyboard.c::kbd_keycode | reads through a pointer that is NULL struct vc_data in ? | 21.2
+41 131 kernel/params.c::parse_args | reads through a pointer that is NULL const char in ? | 38.0
+42 131 mm/mremap.c::alloc_new_pmd | reaches past the end of an object mm.pgd (size 8) in ? | 6.7
+43 131 lib/maple_tree.c::mas_replace_node | reaches before the start of an object mas.node (size 64) in ? | 5.5
+44 131 arch/x86/kernel/mpparse.c::smp_scan_config | reads through a pointer that is NULL unsigned int in ? | 28.2
+45 131 lib/zstd/common/fse.h::FSE_decodeSymbol | reaches past the end of an object DStatePtr.table (size 4) in ? | 13.8
+46 131 mm/mremap.c::get_old_pud | reaches past the end of an object mm.pgd (size 8) in ? | 8.1
+47 131 drivers/base/swnode.c::software_node_get_name | reads through a pointer that is NULL const struct swnode in ? | 14.3
+48 131 kernel/sched/topology.c::init_sched_groups_capacity | reaches past the end of an object sd.groups (size 40) in ? | 8.7
+49 131 fs/fs-writeback.c::writeback_inodes_sb_nr | reads through a pointer that is NULL struct backing_dev_info in ? | 52.5
+50 131 drivers/base/class.c::class_dev_iter_next | reaches past the end of an object klist_next()#2 (size 32) in ? | 6.3
+51 131 drivers/tty/vt/vt.c::screen_glyph | reads through a pointer that is NULL address near 0 in screen_glyph | 62.3
+52 131 lib/percpu-refcount.c::percpu_ref_resurrect | reads through a pointer that is NULL address near 0 in percpu_ref_resurrect | 12.2
+53 131 mm/interval_tree.c::anon_rmap_tree_iter_next | reaches past the end of an object avc.rb.rb_right (size 24) in ? | 82.4
+54 131 drivers/base/dd.c::__device_attach_async_helper | reaches past the end of an object _dev (size 15) in ? | 28.7
+55 131 mm/slub.c::kmem_cache_prefill_sheaf | reads through a pointer that is NULL struct kmem_cache in ? | 59.0
+56 131 arch/x86/mm/init_64.c::populate_extra_pte | reaches past the end of an object init_mm.pgd (size 8) in ? | 10.6
+57 131 mm/slub.c::kmem_cache_alloc_bulk_noprof | reads through a pointer that is NULL freeptr_t in ? | 51.1
+58 131 kernel/events/core.c::__perf_read_group_add | reaches past the end of an object values (size 8) in ? | 67.1
+59 131 kernel/sched/topology.c::free_sched_groups | reads through a pointer that is NULL struct sched_group in ? | 16.7
+60 131 kernel/ucount.c::is_rlimit_overlimit | reads through a pointer that is NULL struct user_namespace in ? | 74.8
+61 131 fs/fs_pin.c::group_pin_kill | reaches before the start of an object p.first (size 16) in ? | 8.1
+62 131 lib/maple_tree.c::mas_update_gap_known | reaches before the start of an object mas.node (size 64) in ? | 11.6
+63 131 kernel/time/timer_list.c::print_cpu | reads through a pointer that is NULL struct hrtimer_cpu_base in ? | 58.0
+64 131 fs/namespace.c::mnt_get_write_access_file | reaches past the end of an object file.f_path.mnt (size 32) in ? | 7.1
+65 131 arch/x86/kernel/fpu/core.c::switch_fpu_return | reaches past the end of an object current_task.value (size 2048) in ? | 11.4
+66 131 mm/page_alloc.c::setup_pcp_cacheinfo | reads through a pointer that is NULL struct cpu_cacheinfo in ? | 29.9
+67 131 mm/page_alloc.c::build_all_zonelists_init | reads through a pointer that is NULL struct pglist_data in ? | 29.6
+68 131 kernel/events/core.c::perf_event_exit_event | reads through a pointer that is NULL struct perf_event in ? | 109.4
+69 131 arch/x86/mm/init_64.c::__vmemmap_use_sub_pmd | reads through a pointer that is NULL address near 0 in etext | 4.4
+70 131 drivers/hid/hid-input.c::hidinput_find_key | reads through a pointer that is NULL struct hid_field in ? | 19.4
+71 131 fs/dcache.c::is_subdir | reads through a pointer that is NULL struct dentry in ? | 14.6
+72 131 arch/x86/kernel/apic/io_apic.c::check_timer | reads through a pointer that is NULL address near 0 in ? | 16.8
+73 131 fs/namei.c::__do_sys_symlinkat | ok now  | 38.5
+74 131 drivers/tty/serial/8250/8250_port.c::rx_trig_bytes_show | reaches past the end of an object dev.driver_data (size 312) in ? | 5.4
+75 131 arch/x86/mm/pat/set_memory.c::collapse_pmd_page | reads through a pointer that is NULL pte_t in ? | 9.8
+76 131 init/do_mounts_initrd.c::early_initrdmem | reads through a pointer that is NULL char in ? | 13.3
+77 131 lib/maple_tree.c::rebalance_data | reaches before the start of an object wr_mas.mas.node (size 64) in ? | 28.6
+78 131 drivers/tty/vt/keyboard.c::vt_set_leds_compute_shiftstate | reads through a pointer that is NULL unsigned short in ? | 37.9
+79 131 fs/dcache.c::d_obtain_alias | reaches before the start of an object any struct hlist_node (size 16) in ? | 41.9
+80 131 arch/x86/events/core.c::acr_match_prev_indices | reads through a pointer that is NULL struct perf_event in ? | 41.7
+81 131 init/main.c::obsolete_checksetup | ok now  | 1.7
+82 131 include/linux/irqdesc.h::irq_set_chip_handler_name_locked | reaches past the end of an object data.common (size 24) in ? | 9.8
+83 131 drivers/tty/serial/serial_core.c::port_show | reaches past the end of an object dev.driver_data (size 312) in ? | 8.2
+84 131 kernel/events/core.c::perf_event_pause | reads through a pointer that is NULL struct perf_event in ? | 76.6
+85 131 lib/maple_tree.c::rebalance_ascend | reads through a pointer that is NULL address near 0 in wr_mas_setup | 25.2
+86 131 lib/maple_tree.c::mas_wmb_replace | reaches before the start of an object cp.slot[0] (size 1024) in ? | 19.0
+87 131 fs/fs-writeback.c::sync_inodes_sb | reads through a pointer that is NULL struct backing_dev_info in ? | 52.3
+88 131 drivers/tty/serial/serial_core.c::uart_wait_modem_status | reads through a pointer that is NULL struct task_struct in ? | 89.7
+89 131 fs/xattr.c::generic_listxattr | reaches past the end of an object dentry.d_sb.s_xattr (size 8) in ? | 8.0
+90 131 fs/dcache.c::dget_parent | reads through a pointer that is NULL struct dentry in ? | 81.5
+91 131 arch/x86/kernel/cpu/common.c::cpu_detect | reads through a pointer that is NULL const struct leaf_N_N in ? | 18.8
+92 131 include/linux/rculist_nulls.h::hlist_nulls_add_tail_rcu | reads through a pointer that is NULL struct hlist_nulls_node in ? | 18.4
+93 131 mm/rmap.c::mm_find_pmd | reaches past the end of an object mm.pgd (size 8) in ? | 7.0
+94 131 mm/mremap.c::alloc_new_pud | reaches past the end of an object mm.pgd (size 8) in ? | 6.9
+95 131 fs/fs_context.c::vfs_parse_monolithic_sep | reads through a pointer that is NULL const struct fs_context_operations in ? | 32.2
+96 131 fs/namespace.c::do_lock_mount | reaches past the end of an object any struct hlist_node (size 16) in ? | 81.3
+97 131 arch/x86/mm/pgtable.c::pud_free_pmd_page | reads through a pointer that is NULL address near 0 in pud_free_pmd_page | 20.7
+98 131 fs/namei.c::__x64_sys_mkdir | ok now  | 41.2
+99 131 mm/mseal.c::__mseal_range | reads through a pointer that is NULL struct vm_area_struct in ? | 28.5
+100 131 drivers/input/input.c::input_handle_events_default | reaches past the end of an object vals (size 32) in ? | 12.9
+101 131 mm/memory.c::__apply_to_page_range | reads through a pointer that is NULL address near 0 in __apply_to_page_range | 40.6
+102 131 lib/maple_tree.c::spanning_ascend | reaches before the start of an object l_wr_mas.mas.node (size 64) in ? | 33.4
+103 131 arch/x86/mm/init_64.c::set_pte_vaddr | reads through a pointer that is NULL address near 0 in set_pte_vaddr | 9.0
+104 131 mm/page_alloc.c::drain_all_pages | reads through a pointer that is NULL struct per_cpu_pages in ? | 146.5
+105 131 mm/sparse-vmemmap.c::vmemmap_pud_populate | reads through a pointer that is NULL address near 0 in vmemmap_pud_populate | 7.8
+106 131 kernel/events/core.c::__heap_add | reaches past the end of an object heap.data (size 8) in ? | 46.2
+107 131 drivers/tty/vt/consolemap.c::con_set_trans_new | ok now  | 17.8
+108 131 kernel/events/core.c::perf_event_disable | reads through a pointer that is NULL struct perf_event in ? | 75.6
+109 131 mm/memory.c::print_bad_page_map | reaches past the end of an object vma.vm_mm.pgd (size 8) in ? | 18.1
+110 131 mm/memory.c::set_pte_range | reaches past the end of an object vmf.pte (size 8) in ? | 12.4
+111 131 arch/x86/events/intel/core.c::icl_update_topdown_event | reaches past the end of an object val (size 8) in ? | 13.9
+112 131 include/linux/bpfptr.h::copy_to_bpfptr_offset | ok now  | 15.2
+113 131 mm/vma.c::vms_abort_munmap_vmas | reads through a pointer that is NULL struct vma_iterator in ? | 127.4
+114 131 kernel/pid.c::exchange_tids | reaches past the end of an object right.thread_pid (size 112) in ? | 51.3
+115 131 mm/page_alloc.c::calculate_min_free_kbytes | reaches past the end of an object __next_zones_zonelist()#2 (size 16) in ? | 54.8
+116 131 drivers/base/core.c::device_add | reaches past the end of an object kobject_get()#2 (size 64) in ? | 47.4
+117 131 drivers/input/serio/serio.c::serio_driver_probe | reaches before the start of an object dev.dev.driver (size 152) in ? | 6.0
+118 131 mm/vmalloc.c::vunmap_pte_range | reads through a pointer that is NULL pte_t in ? | 10.4
+119 131 lib/maple_tree.c::cp_data_write | reads through a pointer that is NULL address near 0 in etext | 24.1
+120 131 kernel/sched/topology.c::__sdt_free | reaches past the end of an object sched_domain_topology.value (size 56) in ? | 14.8
+121 131 mm/slub.c::build_detached_freelist | reaches past the end of an object p (size 32) in ? | 28.8
+122 131 include/net/dst.h::dst_metric_locked | reads through a pointer that is NULL uN in ? | 27.7
+123 131 drivers/input/serio/serio.c::drvctl_store | ok now  | 10.2
+124 131 arch/x86/kernel/cpu/common.c::identify_secondary_cpu | reads through a pointer that is NULL const struct leaf_N_N in ? | 29.5
+125 131 fs/namespace.c::statmount_mnt_basic | reaches past the end of an object s.mnt (size 32) in ? | 9.3
+126 131 mm/mlock.c::mlock_drain_local | reads through a pointer that is NULL const struct folio in ? | 47.8
+127 131 kernel/irq/chip.c::irq_chip_ack_parent | reads through a pointer that is NULL struct irq_data in ? | 31.5
+128 131 fs/namei.c::do_tmpfile | reads through a pointer that is NULL address near 0 in path_init | 96.0
+129 131 kernel/events/core.c::__perf_pmu_install_event | reads through a pointer that is NULL struct perf_event in ? | 162.3
+130 131 mm/show_mem.c::si_mem_available | reads through a pointer that is NULL struct pglist_data in ? | 134.4
+131 131 mm/page_alloc.c::get_zeroed_page_noprof | reaches past the end of an object __next_zones_zonelist()#2 (size 16) in ? | 290.5
+   69  reads through a pointer that is NULL
+            7  struct perf_event in ?
+            3  const struct leaf_N_N in ?
+            3  struct folio in ?
+            3  struct user_namespace in ?
+            3  struct dentry in ?
+   43  reaches past the end of an object
+            4  mm.pgd (size 8) in ?
+            3  dev.driver_data (size 312) in ?
+            2  serio.dev.driver_data (size 80) in ?
+            2  klist_next()#2 (size 32) in ?
+            2  any struct hlist_node (size 16) in ?
+   12  reaches before the start of an object
+            3  mas.node (size 64) in ?
+            1  m.mnt_pins.first (size 16) in ?
+            1  current_task.value.stack (size 1024) in ?
+            1  rt_se (size 192) in ?
+            1  p.first (size 16) in ?
+    7  ok now
+            7  

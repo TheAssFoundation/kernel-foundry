@@ -1,0 +1,25 @@
+A-WORLD2 (richer kernel objects, only where one cause covers many): why the set-aside functions have no input
+30 Dec 2026, Anvil 0.6.5. Tool: causes.py (rebuilds the oracle of a set-aside function, stores nothing, and where no
+input runs cleanly runs up to four failing inputs alone in the sanitized C with its report on).
+
+Sample: 400 of the 2,666 set aside (causes-400.json)
+  316  no input under which the C runs cleanly        34 signature (13 variadic)      19 needs a symbol (11 zero_page_pfn)
+   12  does not compile       8  sanitized build does not link       11 others
+
+The 316, looked at closer (no-input-316.json):
+  132  reaches outside an object the test made (100 past its end, 32 before its start)
+   74  reads through a pointer that is NULL
+   25  follows bytes that are no pointer        18 never returns        12 fault far from every object
+   10  fault on an address        15 no failing input looked at        30 others
+  The 132: 45 a little past the end (an array or a bigger variant behind the structure), 37 a link (list, tree, callback
+  head) whose containing structure is not there, 19 an 8-byte object where a table or a page is expected, 31 other.
+
+Trials (only the sanitized build changed, so these say "the C would run", not "an oracle exists"):
+  spare zero bytes behind every object (4096), 153 functions that reach outside   22 run now, 14 partly, 53 stop at NULL next
+  spare bytes behind (4096) and before (2048), the same 153                       27 run now, 18 partly, 69 stop at NULL next
+  calls into lib/ helpers recorded instead of linked in, 131 NULL functions        7 run now (not the cause)
+  The NULL group is mixed: page-table walkers (pgd, p4d, pud arithmetic on addresses), pointers that called functions
+  of other files return, fields the function's own file never names.
+
+Reading: one cause does cover many (38 % of the sample reaches outside an object), but room alone carries only
+27 of 400 (6.8 %, about 180 of 2,666) all the way, because the next obstacle follows in the new bytes.

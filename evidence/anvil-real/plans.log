@@ -1,0 +1,452 @@
+1 451 arch/x86/include/asm/apic.h::native_apic_mem_eoi | 0 objects
+2 451 arch/x86/include/asm/apic.h::native_apic_mem_write | 0 objects
+3 451 arch/x86/include/asm/apic.h::native_apic_mem_read | 0 objects
+4 451 arch/x86/kernel/alternative.c::__text_poke | signature: parameter func: text_poke_f by value
+5 451 arch/x86/events/core.c::check_hw_exists | 2 objects
+6 451 arch/x86/kernel/apic/apic.c::calibrate_APIC_clock | 18 objects
+7 451 arch/x86/entry/syscall_64.c::do_syscall_64 | calls 377 functions of other files
+8 451 arch/x86/entry/syscall_64.c::x64_sys_call | calls 370 functions of other files
+9 451 arch/x86/kernel/apic/io_apic.c::__ioapic_write_entry | arguments are not one register each: e
+10 451 arch/x86/kernel/apic/io_apic.c::clear_IO_APIC_pin | 3 objects
+11 451 arch/x86/kernel/apic/io_apic.c::io_apic_modify_irq | 4 objects
+12 451 arch/x86/kernel/apic/io_apic.c::ioapic_configure_entry | 5 objects
+13 451 arch/x86/kernel/apic/io_apic.c::ioapic_mask_entry | 2 objects
+14 451 arch/x86/kernel/apic/io_apic.c::ioapic_write_entry | arguments are not one register each: e
+15 451 arch/x86/kernel/apic/io_apic.c::mask_ioapic_irq | 6 objects
+16 451 arch/x86/kernel/apic/io_apic.c::native_io_apic_read | 1 objects
+17 451 arch/x86/kernel/apic/io_apic.c::mp_irqdomain_deactivate | 5 objects
+18 451 arch/x86/kernel/apic/io_apic.c::mp_irqdomain_activate | 7 objects
+19 451 arch/x86/kernel/apic/io_apic.c::native_restore_boot_irq_mode | 8 objects
+20 451 arch/x86/kernel/apic/io_apic.c::startup_ioapic_irq | 8 objects
+21 451 arch/x86/kernel/apic/ipi.c::__default_send_IPI_dest_field | 0 objects
+22 451 arch/x86/kernel/apic/io_apic.c::unmask_ioapic_irq | 6 objects
+23 451 arch/x86/kernel/apic/ipi.c::__default_send_IPI_shortcut | 0 objects
+24 451 arch/x86/kernel/apic/ipi.c::apic_mem_wait_icr_idle | 0 objects
+25 451 arch/x86/kernel/apic/ipi.c::default_send_IPI_self | 0 objects
+26 451 arch/x86/kernel/apic/ipi.c::default_send_IPI_single_phys | 1 objects
+27 451 arch/x86/kernel/cpu/common.c::cr4_update_irqsoff | 3 objects
+28 451 arch/x86/kernel/cpu/microcode/amd.c::save_microcode_in_initrd | find_microcode_in_initrd returns struct cpio_data
+29 451 arch/x86/kernel/cpu/microcode/intel.c::save_builtin_microcode | find_microcode_in_initrd returns struct cpio_data
+30 451 arch/x86/kernel/cpu/microcode/core.c::microcode_init | 34 objects
+31 451 arch/x86/kernel/fpu/core.c::fpregs_mark_activate | 4 objects
+32 451 arch/x86/kernel/fpu/core.c::fpu__clear_user_states | 13 objects
+33 451 arch/x86/kernel/fpu/core.c::fpu_flush_thread | 8 objects
+34 451 arch/x86/kernel/fpu/core.c::fpu_clone | 21 objects
+35 451 arch/x86/kernel/fpu/signal.c::fpu__alloc_mathframe | 3 objects
+36 451 arch/x86/kernel/fpu/core.c::kernel_fpu_begin_mask | 9 objects
+37 451 arch/x86/kernel/fpu/signal.c::copy_fpstate_to_sigframe | 10 objects
+38 451 arch/x86/kernel/fpu/core.c::switch_fpu_return | 9 objects
+39 451 arch/x86/kernel/fpu/core.c::save_fpregs_to_fpstate | 4 objects
+40 451 arch/x86/kernel/fpu/signal.c::fpu__restore_sig | 12 objects
+41 451 arch/x86/kernel/idt.c::idt_invalidate | 0 objects
+42 451 arch/x86/kernel/reboot.c::native_machine_emergency_restart | 8 objects
+43 451 arch/x86/kernel/process_64.c::start_thread | 5 objects
+44 451 arch/x86/kernel/process_64.c::__switch_to | 10 objects
+45 451 arch/x86/mm/init_64.c::mark_rodata_ro | 8 objects
+46 451 arch/x86/kernel/process.c::copy_thread | 19 objects
+47 451 arch/x86/kernel/traps.c::sync_regs | 2 objects
+48 451 arch/x86/mm/pat/set_memory.c::__change_page_attr_set_clr | 33 objects
+49 451 arch/x86/mm/extable.c::fixup_exception | 7 objects
+50 451 arch/x86/mm/pat/set_memory.c::change_page_attr_set_clr | arguments are not one register each: mask_set, mask_clr
+51 451 arch/x86/mm/pat/set_memory.c::static_protections | arguments are not one register each: prot
+52 451 arch/x86/mm/pat/set_memory.c::set_memory_nx | 32 objects
+53 451 arch/x86/mm/pat/set_memory.c::set_memory_rw | 32 objects
+54 451 arch/x86/mm/pat/set_memory.c::set_memory_x | 32 objects
+55 451 arch/x86/mm/pat/set_memory.c::set_memory_ro | 32 objects
+56 451 arch/x86/mm/pgtable.c::pgd_free | 9 objects
+57 451 arch/x86/mm/pgtable.c::pgd_alloc | 15 objects
+58 451 arch/x86/realmode/init.c::init_real_mode | 16 objects
+59 451 arch/x86/realmode/init.c::setup_real_mode | 16 objects
+60 451 arch/x86/mm/tlb.c::flush_tlb_func | 21 objects
+61 451 arch/x86/mm/tlb.c::use_temporary_mm | 24 objects
+62 451 arch/x86/mm/tlb.c::unuse_temporary_mm | 24 objects
+63 451 arch/x86/mm/tlb.c::switch_mm_irqs_off | 24 objects
+64 451 drivers/base/bus.c::__bus_probe_device | 7 objects
+65 451 drivers/base/bus.c::bus_add_device | 24 objects
+66 451 drivers/base/bus.c::add_probe_files | 37 objects
+67 451 drivers/base/bus.c::bus_notify | 7 objects
+68 451 drivers/base/bus.c::bus_get_dev_root | 9 objects
+69 451 drivers/base/bus.c::bus_probe_device | 7 objects
+70 451 drivers/base/bus.c::bus_is_registered | 6 objects
+71 451 drivers/base/bus.c::bus_for_each_dev | 14 objects
+72 451 drivers/base/bus.c::bus_for_each_drv | 14 objects
+73 451 drivers/base/bus.c::bus_register_notifier | 8 objects
+74 451 drivers/base/bus.c::bus_to_subsys | 6 objects
+75 451 drivers/base/bus.c::driver_find | 6 objects
+76 451 drivers/base/class.c::class_dev_iter_next | 5 objects
+77 451 drivers/base/bus.c::bus_add_driver | 53 objects
+78 451 drivers/base/class.c::class_dev_iter_init | 19 objects
+79 451 drivers/base/class.c::class_to_subsys | 6 objects
+80 451 drivers/base/class.c::class_for_each_device | 24 objects
+81 451 drivers/base/class.c::class_find_device | 33 objects
+82 451 drivers/base/class.c::class_interface_register | 11 objects
+83 451 drivers/base/core.c::_dev_info | signature: variadic
+84 451 drivers/base/core.c::dev_set_name | signature: variadic
+85 451 drivers/base/core.c::dev_printk_emit | signature: variadic
+86 451 drivers/base/core.c::device_create_sys_dev_entry | 5 objects
+87 451 drivers/base/cpu.c::cpu_device_create | signature: variadic
+88 451 drivers/base/dd.c::device_block_probing | 16 objects
+89 451 drivers/base/dd.c::wait_for_device_probe | 15 objects
+90 451 drivers/base/platform.c::platform_probe | 5 objects
+91 451 drivers/base/platform.c::platform_device_alloc | 11 objects
+92 451 drivers/hid/hid-core.c::__hid_bus_driver_added | 69 objects
+93 451 drivers/hid/hid-core.c::__hid_register_driver | 70 objects
+94 451 drivers/base/core.c::device_create | signature: variadic
+95 451 drivers/base/core.c::device_create_with_groups | signature: variadic
+96 451 drivers/input/input.c::input_allocate_device | 58 objects
+97 451 drivers/hid/hid-core.c::hid_init | 67 objects
+98 451 drivers/base/core.c::device_add | 84 objects
+99 451 drivers/input/keyboard/atkbd.c::atkbd_cleanup | 3 objects
+100 451 drivers/input/input.c::input_attach_handler | 7 objects
+101 451 drivers/base/core.c::device_register | 84 objects
+102 451 drivers/input/mouse/psmouse-base.c::psmouse_cleanup | 27 objects
+103 451 drivers/input/serio/serio.c::serio_driver_probe | 2 objects
+104 451 drivers/input/keyboard/atkbd.c::atkbd_connect | 71 objects
+105 451 drivers/input/serio/i8042.c::i8042_kbd_bind_notifier | 15 objects
+106 451 drivers/input/serio/i8042.c::i8042_create_aux_port | 56 objects
+107 451 drivers/tty/serial/8250/8250_core.c::serial8250_interrupt | 5 objects
+108 451 drivers/tty/n_tty.c::n_tty_open | 10 objects
+109 451 drivers/tty/serial/8250/8250_core.c::univ8250_console_device_lock | 48 objects
+110 451 drivers/input/mouse/psmouse-base.c::psmouse_init | state it does not name: __mod_device_table__kmod_psmouse__serio__psmouse_serio_ids
+111 451 drivers/tty/serial/serial_core.c::uart_rs485_config | 17 objects
+112 451 drivers/tty/serial/serial_core.c::uart_ioctl | 50 objects
+113 451 drivers/tty/serial/serial_core.c::serial_core_register_port | 82 objects
+114 451 drivers/tty/serial/serial_core.c::uart_register_driver | 60 objects
+115 451 drivers/tty/tty_io.c::tty_lookup_driver | needs console_driver (not declared in its unit)
+116 451 drivers/tty/tty_io.c::tty_cdev_add | needs console_driver (not declared in its unit)
+117 451 drivers/tty/tty_io.c::tty_default_fops | needs console_driver (not declared in its unit)
+118 451 drivers/tty/tty_io.c::tty_standard_install | 10 objects
+119 451 drivers/tty/tty_io.c::tty_init | needs console_driver (not declared in its unit)
+120 451 drivers/tty/vt/consolemap.c::con_unify_unimap | 22 objects
+121 451 drivers/tty/tty_io.c::tty_register_device_attr | needs console_driver (not declared in its unit)
+122 451 drivers/tty/vt/consolemap.c::set_inverse_trans_unicode | 5 objects
+123 451 drivers/tty/tty_io.c::tty_open | needs console_driver (not declared in its unit)
+124 451 drivers/tty/tty_io.c::tty_register_driver | needs console_driver (not declared in its unit)
+125 451 drivers/tty/vt/consolemap.c::console_map_init | 14 objects
+126 451 fs/attr.c::notify_change | calls timestamp_truncate: argument struct timespec64
+127 451 drivers/tty/vt/consolemap.c::set_inverse_transl | 16 objects
+128 451 fs/attr.c::setattr_copy | calls inode_set_ctime_deleg: argument struct timespec64
+129 451 fs/dcache.c::__d_add | 65 objects
+130 451 fs/dcache.c::__d_lookup | 51 objects
+131 451 fs/dcache.c::__d_lookup_rcu | 50 objects
+132 451 fs/dcache.c::__d_rehash | 32 objects
+133 451 fs/dcache.c::__d_move | 52 objects
+134 451 fs/dcache.c::d_move | 53 objects
+135 451 fs/dcache.c::d_lookup | 52 objects
+136 451 fs/dcache.c::d_set_mounted | 17 objects
+137 451 fs/dcache.c::release_dentry_name_snapshot | 2 objects
+138 451 fs/dcache.c::d_walk | 21 objects
+139 451 fs/dcache.c::take_dentry_name_snapshot | 5 objects
+140 451 fs/dcache.c::dentry_free | 5 objects
+141 451 fs/file_table.c::delayed_fput | 9 objects
+142 451 fs/file_table.c::flush_delayed_fput | 11 objects
+143 451 fs/filesystems.c::find_filesystem | 3 objects
+144 451 fs/exec.c::unshare_sighand | 8 objects
+145 451 fs/fs-writeback.c::sync_inodes_sb | 27 objects
+146 451 fs/filesystems.c::get_fs_type | 4 objects
+147 451 fs/fs-writeback.c::inode_wait_for_writeback | 4 objects
+148 451 fs/file.c::dup_fd | 24 objects
+149 451 fs/fs-writeback.c::writeback_inodes_sb | 28 objects
+150 451 fs/inode.c::current_time | signature: returns struct timespec64
+151 451 fs/fs_context.c::vfs_parse_monolithic_sep | 22 objects
+152 451 fs/inode.c::inode_set_ctime_current | signature: returns struct timespec64
+153 451 fs/fserror.c::fserror_unmount | 3 objects
+154 451 fs/inode.c::timestamp_truncate | signature: returns struct timespec64
+155 451 fs/inode.c::inode_set_ctime_to_ts | signature: returns struct timespec64
+156 451 fs/libfs.c::__simple_unlink | calls inode_set_ctime_to_ts: argument struct timespec64
+157 451 fs/libfs.c::simple_empty | 35 objects
+158 451 fs/libfs.c::simple_inode_init_ts | signature: returns struct timespec64
+159 451 fs/libfs.c::simple_rename | calls inode_set_ctime_to_ts: argument struct timespec64
+160 451 fs/libfs.c::simple_unlink | calls inode_set_ctime_to_ts: argument struct timespec64
+161 451 fs/libfs.c::simple_link | calls inode_set_ctime_to_ts: argument struct timespec64
+162 451 fs/libfs.c::simple_write_begin | 10 objects
+163 451 fs/namei.c::end_dirop | 4 objects
+164 451 fs/namei.c::__start_renaming | 66 objects
+165 451 fs/namei.c::page_get_link | 11 objects
+166 451 fs/namei.c::page_symlink | 9 objects
+167 451 fs/namei.c::__x64_sys_mkdir | 80 objects
+168 451 fs/namei.c::path_lookupat | 78 objects
+169 451 fs/namei.c::vfs_mkdir | 64 objects
+170 451 fs/namespace.c::__lookup_mnt | 54 objects
+171 451 fs/namei.c::path_openat | 87 objects
+172 451 fs/namei.c::path_parentat | 78 objects
+173 451 fs/namei.c::user_path_at | 80 objects
+174 451 fs/namespace.c::make_visible | 51 objects
+175 451 fs/namespace.c::do_lock_mount | 75 objects
+176 451 fs/namespace.c::kern_mount | 55 objects
+177 451 fs/namespace.c::mnt_add_to_ns | 48 objects
+178 451 fs/namespace.c::__x64_sys_mount | 97 objects
+179 451 fs/namespace.c::mnt_drop_write_file | 8 objects
+180 451 fs/namespace.c::attach_recursive_mnt | state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa
+181 451 fs/namespace.c::mnt_get_write_access_file | 5 objects
+182 451 fs/namespace.c::mnt_put_write_access_file | 3 objects
+183 451 fs/namespace.c::do_add_mount | state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa
+184 451 fs/namespace.c::mnt_want_write_file | 13 objects
+185 451 fs/namespace.c::graft_tree | state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa
+186 451 fs/namespace.c::umount_mnt | 50 objects
+187 451 fs/pnode.c::propagate_mount_busy | 50 objects
+188 451 fs/pnode.c::bulk_make_private | 48 objects
+189 451 fs/pnode.c::propagate_mount_unlock | 50 objects
+190 451 fs/namespace.c::path_mount | 98 objects
+191 451 fs/namespace.c::umount_tree | 52 objects
+192 451 fs/read_write.c::__x64_sys_write | 3 objects
+193 451 fs/namespace.c::path_umount | 66 objects
+194 451 fs/select.c::poll_freewait | 43 objects
+195 451 fs/select.c::poll_select_set_timeout | calls timespec64_add_safe: argument struct timespec64
+196 451 fs/stat.c::vfs_statx_path | 10 objects
+197 451 fs/select.c::__x64_sys_poll | calls timespec64_add_safe: argument struct timespec64
+198 451 fs/super.c::__iterate_supers | 51 objects
+199 451 fs/super.c::generic_shutdown_super | world does not link: kc_kfree, kc_percpu_free_rwsem, kc_queue_work_on, kc_system_percpu_wq
+200 451 fs/super.c::get_tree_nodev | 61 objects
+201 451 kernel/async.c::async_synchronize_cookie_domain | 8 objects
+202 451 fs/super.c::get_tree_super | 61 objects
+203 451 kernel/async.c::async_synchronize_full | 5 objects
+204 451 fs/super.c::iterate_supers | 51 objects
+205 451 fs/super.c::super_lock | 3 objects
+206 451 fs/super.c::sget_fc | 53 objects
+207 451 kernel/entry/common.c::exit_to_user_mode_loop | 4 objects
+208 451 kernel/entry/common.c::irqentry_exit | arguments are not one register each: state
+209 451 kernel/events/core.c::perf_lock_task_context | 3 objects
+210 451 kernel/extable.c::search_exception_tables | 2 objects
+211 451 kernel/fork.c::__mmdrop | world does not link: kc_switch_mm
+212 451 kernel/exit.c::release_task | 51 objects
+213 451 kernel/fork.c::__put_task_struct | world does not link: kc_switch_mm
+214 451 kernel/fork.c::__put_task_struct_rcu_cb | world does not link: kc_switch_mm
+215 451 kernel/fork.c::copy_mm | world does not link: kc_switch_mm
+216 451 kernel/fork.c::copy_signal | 53 objects
+217 451 kernel/fork.c::copy_sighand | 10 objects
+218 451 kernel/fork.c::exit_task_stack_account | 7 objects
+219 451 kernel/fork.c::dup_task_struct | world does not link: kc___free_pages
+220 451 kernel/events/core.c::perf_event_init_task | 112 objects
+221 451 kernel/fork.c::mm_alloc | 48 objects
+222 451 kernel/fork.c::copy_process | world does not link: kc_switch_mm
+223 451 kernel/fork.c::mm_exit_exec_release | 6 objects
+224 451 kernel/irq/chip.c::irq_chip_ack_parent | 4 objects
+225 451 kernel/fork.c::mm_init | 53 objects
+226 451 kernel/fork.c::mmput | world does not link: kc_switch_mm
+227 451 kernel/fork.c::kernel_clone | world does not link: kc_switch_mm
+228 451 kernel/irq/manage.c::__synchronize_irq | 10 objects
+229 451 kernel/irq/manage.c::disable_irq | 21 objects
+230 451 kernel/irq/manage.c::wake_up_and_wait_for_irq_thread_ready | 3 objects
+231 451 kernel/kthread.c::kthread_create_on_node | signature: variadic
+232 451 kernel/fork.c::kernel_thread | world does not link: kc_switch_mm
+233 451 kernel/kthread.c::kthread_worker_fn | 48 objects
+234 451 kernel/kthread.c::kthread_create_worker_on_node | signature: variadic
+235 451 kernel/locking/rwsem.c::down_read | 49 objects
+236 451 kernel/locking/rwsem.c::down_read_killable | 49 objects
+237 451 kernel/kthread.c::kthreadd | 45 objects
+238 451 kernel/locking/rwsem.c::down_write_killable | 49 objects
+239 451 kernel/locking/rwsem.c::down_write | 49 objects
+240 451 kernel/pid.c::delayed_put_pid | 1 objects
+241 451 kernel/params.c::parse_args | arguments are not one register each: count
+242 451 kernel/panic.c::alloc_taint_buf | 27 objects
+243 451 kernel/pid.c::__task_pid_nr_ns | 17 objects
+244 451 kernel/pid.c::find_task_by_vpid | 8 objects
+245 451 kernel/pid.c::find_get_pid | 4 objects
+246 451 kernel/pid.c::find_vpid | 3 objects
+247 451 kernel/printk/nbcon.c::__nbcon_atomic_flush_pending | 15 objects
+248 451 kernel/pid.c::free_pid | 4 objects
+249 451 kernel/printk/printk.c::_printk | signature: variadic
+250 451 kernel/printk/nbcon.c::nbcon_atomic_flush_pending | 15 objects
+251 451 kernel/printk/nbcon.c::nbcon_kthread_func | 22 objects
+252 451 kernel/pid.c::pid_vnr | 4 objects
+253 451 kernel/pid.c::free_pids | 5 objects
+254 451 kernel/printk/printk.c::console_device | 58 objects
+255 451 kernel/printk/printk.c::printk_kthreads_check_locked | world does not link: kc_finish_wait, kc_init_wait_entry, kc_kthread_should_stop, kc_prepare_to_wait_event
+256 451 kernel/printk/printk_ringbuffer.c::prb_final_commit | 7 objects
+257 451 kernel/printk/printk_ringbuffer.c::_prb_read_valid | 9 objects
+258 451 kernel/printk/printk.c::printk_set_kthreads_ready | world does not link: kc_finish_wait, kc_init_wait_entry, kc_kthread_should_stop, kc_prepare_to_wait_event
+259 451 kernel/printk/printk_ringbuffer.c::desc_update_last_finalized | 6 objects
+260 451 kernel/printk/printk_ringbuffer.c::prb_first_seq | 3 objects
+261 451 kernel/printk/printk.c::vprintk_store | signature: variadic
+262 451 kernel/printk/printk_ringbuffer.c::prb_next_reserve_seq | 3 objects
+263 451 kernel/printk/printk_ringbuffer.c::prb_read_valid | 9 objects
+264 451 kernel/printk/printk.c::printk_late_init | world does not link: kc_finish_wait, kc_init_wait_entry, kc_kthread_should_stop, kc_prepare_to_wait_event
+265 451 kernel/resource.c::__request_region | 27 objects
+266 451 kernel/resource.c::free_resource | 4 objects
+267 451 kernel/sched/core.c::___task_rq_lock | 6 objects
+268 451 kernel/sched/core.c::_task_rq_lock | 6 objects
+269 451 kernel/sched/core.c::sched_exec | world does not link: kc_complete_all, kc_kthread_is_per_cpu, kc_sched_clock_cpu
+270 451 kernel/sched/core.c::__schedule | 68 objects
+271 451 kernel/sched/core.c::set_load_weight | 3 objects
+272 451 kernel/sched/core.c::preempt_schedule_common | 68 objects
+273 451 kernel/sched/core.c::do_task_dead | 68 objects
+274 451 kernel/sched/core.c::schedule | 68 objects
+275 451 kernel/sched/core.c::schedule_preempt_disabled | 68 objects
+276 451 kernel/sched/core.c::set_cpus_allowed_force | 27 objects
+277 451 kernel/sched/core.c::schedule_idle | 68 objects
+278 451 kernel/sched/core.c::wait_task_inactive | 14 objects
+279 451 kernel/sched/cpudeadline.c::cpudl_clear | 3 objects
+280 451 kernel/sched/deadline.c::rq_offline_dl | 4 objects
+281 451 kernel/sched/deadline.c::rq_online_dl | 7 objects
+282 451 kernel/sched/cpupri.c::cpupri_set | 2 objects
+283 451 kernel/sched/deadline.c::sched_init_dl_servers | 11 objects
+284 451 kernel/sched/fair.c::min_vruntime_cb_rotate | 14 objects
+285 451 kernel/sched/core.c::wake_up_process | 51 objects
+286 451 kernel/sched/fair.c::__enqueue_entity | 49 objects
+287 451 kernel/sched/fair.c::__dequeue_task | 54 objects
+288 451 kernel/sched/debug.c::sched_init_debug | 61 objects
+289 451 kernel/sched/fair.c::pick_next_entity | 53 objects
+290 451 kernel/sched/core.c::wake_up_new_task | 38 objects
+291 451 kernel/sched/deadline.c::init_dl_entity | reaches too much kernel state
+292 451 kernel/sched/fair.c::requeue_delayed_entity | 50 objects
+293 451 kernel/sched/idle.c::do_idle | 5 objects
+294 451 kernel/sched/fair.c::update_load_avg | 4 objects
+295 451 kernel/sched/idle.c::cpu_startup_entry | 5 objects
+296 451 kernel/sched/fair.c::reweight_eevdf | 22 objects
+297 451 kernel/sched/topology.c::asym_cpu_capacity_scan | 11 objects
+298 451 kernel/sched/topology.c::free_sched_groups | 4 objects
+299 451 kernel/sched/wait_bit.c::wake_up_bit | 2 objects
+300 451 kernel/sched/wait_bit.c::wake_up_var | 3 objects
+301 451 kernel/sched/topology.c::cpu_attach_domain | 60 objects
+302 451 kernel/sched/topology.c::destroy_sched_domain | 8 objects
+303 451 kernel/signal.c::__send_signal_locked | 58 objects
+304 451 kernel/static_call_inline.c::static_call_init | 6 objects
+305 451 kernel/sched/topology.c::sched_init_domains | 81 objects
+306 451 kernel/signal.c::lock_task_sighand | 3 objects
+307 451 kernel/signal.c::send_signal_locked | 58 objects
+308 451 kernel/time/ntp.c::ntp_clear | 1 objects
+309 451 kernel/time/hrtimer.c::do_nanosleep | 51 objects
+310 451 kernel/time/time.c::ns_to_timespec64 | signature: returns struct timespec64
+311 451 kernel/time/time.c::ns_to_kernel_old_timeval | signature: returns struct __kernel_old_timeval
+312 451 kernel/time/hrtimer.c::hrtimer_cancel | 48 objects
+313 451 kernel/time/time.c::timespec64_add_safe | signature: parameter rhs: const struct timespec64 by value
+314 451 kernel/time/hrtimer.c::hrtimer_nanosleep | 48 objects
+315 451 kernel/ucount.c::inc_rlimit_ucounts | 2 objects
+316 451 kernel/ucount.c::dec_rlimit_put_ucounts | 14 objects
+317 451 kernel/ucount.c::dec_rlimit_ucounts | 2 objects
+318 451 kernel/ucount.c::user_namespace_sysctl_init | 26 objects
+319 451 kernel/time/timekeeping.c::timekeeping_init_ops | 35 objects
+320 451 kernel/ucount.c::is_rlimit_overlimit | 2 objects
+321 451 kernel/ucount.c::do_dec_rlimit_put_ucounts | 27 objects
+322 451 kernel/ucount.c::inc_rlimit_get_ucounts | 14 objects
+323 451 kernel/workqueue.c::create_worker | 62 objects
+324 451 kernel/workqueue.c::apply_wqattrs_commit | 27 objects
+325 451 kernel/workqueue.c::worker_thread | 62 objects
+326 451 kernel/workqueue.c::workqueue_init | 71 objects
+327 451 kernel/workqueue.c::alloc_workqueue_noprof | signature: variadic
+328 451 kernel/workqueue.c::alloc_pwq | needs create_worker.__already_done.83 (not declared in its unit)
+329 451 lib/crypto/x86/blake2s.h::blake2s_compress | 3 objects
+330 451 kernel/workqueue.c::unbound_wq_update_pwq | needs create_worker.__already_done.83 (not declared in its unit)
+331 451 kernel/workqueue.c::apply_wqattrs_prepare | needs create_worker.__already_done.83 (not declared in its unit)
+332 451 lib/extable.c::search_extable | 1 objects
+333 451 lib/kasprintf.c::kasprintf | signature: variadic
+334 451 kernel/workqueue.c::apply_workqueue_attrs_locked | needs create_worker.__already_done.83 (not declared in its unit)
+335 451 lib/kasprintf.c::kvasprintf | signature: variadic
+336 451 lib/kobject.c::kobject_set_name | signature: variadic
+337 451 lib/kobject.c::kobject_add | signature: variadic
+338 451 lib/kobject.c::kobject_add_internal | world does not link: kc_kfree_const, kc_kobject_uevent
+339 451 lib/kobject.c::kobject_add_varg | world does not link: kc_kobject_uevent
+340 451 kernel/workqueue.c::alloc_workqueue_va | needs create_worker.__already_done.83 (not declared in its unit)
+341 451 lib/kobject_uevent.c::add_uevent_var | signature: variadic
+342 451 lib/kobject.c::kobject_init_and_add | signature: variadic
+343 451 lib/maple_tree.c::mas_next_slot | 4 objects
+344 451 lib/maple_tree.c::mas_prev_slot | 4 objects
+345 451 lib/maple_tree.c::mas_state_walk | 4 objects
+346 451 lib/maple_tree.c::mas_wr_store_type | 11 objects
+347 451 lib/once.c::__do_once_start | 1 objects
+348 451 lib/rbtree.c::__rb_erase_color | 7 objects
+349 451 lib/maple_tree.c::mas_store_prealloc | 12 objects
+350 451 lib/rhashtable.c::bucket_table_free_rcu | 1 objects
+351 451 lib/radix-tree.c::__radix_tree_delete | 8 objects
+352 451 lib/rhashtable.c::rhashtable_jhash2 | 0 objects
+353 451 kernel/workqueue.c::workqueue_init_topology | world does not link: kc_cpu_bit_bitmap, kc_cpus_share_cache
+354 451 lib/rhashtable.c::rhashtable_rehash_alloc | 14 objects
+355 451 lib/vsprintf.c::format_decode | signature: returns struct fmt
+356 451 lib/vsprintf.c::number | arguments are not one register each: spec
+357 451 mm/filemap.c::do_read_cache_folio | signature: parameter filler: filler_t by value
+358 451 lib/vsprintf.c::sprintf | signature: variadic
+359 451 mm/filemap.c::__filemap_get_folio_mpol | 62 objects
+360 451 lib/vsprintf.c::scnprintf | signature: variadic
+361 451 lib/vsprintf.c::snprintf | signature: variadic
+362 451 mm/filemap.c::find_get_entries | 4 objects
+363 451 mm/filemap.c::generic_perform_write | 12 objects
+364 451 mm/filemap.c::filemap_get_pages | 66 objects
+365 451 mm/filemap.c::read_cache_folio | signature: parameter filler: filler_t by value
+366 451 mm/folio.c::lru_add_drain | 7 objects
+367 451 mm/folio.c::folio_batch_move_lru | 7 objects
+368 451 mm/folio.c::lru_add_drain_cpu | 7 objects
+369 451 mm/folio.c::lru_add | 7 objects
+370 451 mm/folio.c::__folio_batch_release | 8 objects
+371 451 mm/gup.c::__get_user_pages | needs zero_page_pfn (not declared in its unit)
+372 451 mm/gup.c::__mm_populate | needs zero_page_pfn (not declared in its unit)
+373 451 mm/gup.c::follow_page_pte | needs zero_page_pfn (not declared in its unit)
+374 451 mm/gup.c::follow_pmd_mask | needs zero_page_pfn (not declared in its unit)
+375 451 mm/interval_tree.c::__anon_rmap_tree_augment_rotate | 28 objects
+376 451 mm/gup.c::get_user_pages_remote | needs zero_page_pfn (not declared in its unit)
+377 451 mm/gup.c::try_grab_folio | needs zero_page_pfn (not declared in its unit)
+378 451 mm/gup.c::populate_vma_page_range | needs zero_page_pfn (not declared in its unit)
+379 451 mm/interval_tree.c::__mapping_rmap_tree_augment_rotate | 14 objects
+380 451 mm/interval_tree.c::anon_rmap_tree_insert | 21 objects
+381 451 mm/interval_tree.c::mapping_rmap_tree_insert_after | 15 objects
+382 451 mm/memory.c::get_locked_pte | 21 objects
+383 451 mm/memory.c::__zap_vma_range | needs zero_page_pfn (not declared in its unit)
+384 451 mm/memory.c::free_pgtables | 15 objects
+385 451 mm/memory.c::set_pte_range | 10 objects
+386 451 mm/memory.c::unmap_mapping_pages | needs zero_page_pfn (not declared in its unit)
+387 451 mm/memory.c::copy_page_range | needs zero_page_pfn (not declared in its unit)
+388 451 mm/memory.c::vm_normal_folio | needs zero_page_pfn (not declared in its unit)
+389 451 mm/memory.c::handle_mm_fault | needs zero_page_pfn (not declared in its unit)
+390 451 mm/memory.c::vm_normal_page | needs zero_page_pfn (not declared in its unit)
+391 451 mm/memory.c::unmap_mapping_range | needs zero_page_pfn (not declared in its unit)
+392 451 mm/memory.c::walk_to_pmd | 15 objects
+393 451 mm/memory.c::unmap_vmas | needs zero_page_pfn (not declared in its unit)
+394 451 mm/mlock.c::mlock_drain_local | 7 objects
+395 451 mm/mmap.c::init_reserve_notifier | world does not link: kc__printk, kc_sysctl_admin_reserve_kbytes, kc_sysctl_user_reserve_kbytes, kc_vm_zone_stat
+396 451 mm/mm_init.c::page_alloc_init_late | 23 objects
+397 451 mm/mlock.c::mlock_pte_range | 20 objects
+398 451 mm/mmap.c::tear_down_vmas | 4 objects
+399 451 mm/mmu_gather.c::tlb_remove_table | 10 objects
+400 451 mm/mmu_gather.c::__tlb_remove_folio_pages_size | 6 objects
+401 451 mm/mmu_gather.c::__tlb_remove_folio_pages | 6 objects
+402 451 mm/mmap.c::exit_mmap | 5 objects
+403 451 mm/mremap.c::get_old_pud | 6 objects
+404 451 mm/mremap.c::alloc_new_pud | 6 objects
+405 451 mm/oom_kill.c::oom_reaper | 9 objects
+406 451 mm/page-writeback.c::folio_wait_writeback | 3 objects
+407 451 mm/page_alloc.c::__free_one_page | 4 objects
+408 451 mm/page_alloc.c::calculate_min_free_kbytes | 11 objects
+409 451 mm/page_alloc.c::calculate_totalreserve_pages | 5 objects
+410 451 mm/page_alloc.c::__free_frozen_pages | 55 objects
+411 451 mm/page_alloc.c::free_one_page | 13 objects
+412 451 mm/page_alloc.c::get_pfnblock_migratetype | 6 objects
+413 451 mm/page_alloc.c::free_frozen_pages | 55 objects
+414 451 mm/page_alloc.c::nr_free_zone_pages | 8 objects
+415 451 mm/page_alloc.c::free_reserved_pages | 61 objects
+416 451 mm/page_alloc.c::free_unref_folios | 55 objects
+417 451 mm/page_alloc.c::setup_pcp_cacheinfo | 11 objects
+418 451 mm/page_alloc.c::setup_per_zone_lowmem_reserve | 6 objects
+419 451 mm/page_alloc.c::get_zeroed_page_noprof | 72 objects
+420 451 mm/page_alloc.c::init_per_zone_wmark_min | 63 objects
+421 451 mm/page_alloc.c::setup_per_zone_wmarks | 49 objects
+422 451 mm/page_alloc.c::split_large_buddy | 10 objects
+423 451 mm/shrinker.c::shrinker_alloc | signature: variadic
+424 451 mm/rmap.c::__put_anon_vma | 4 objects
+425 451 mm/percpu.c::pcpu_block_refresh_hint | 3 objects
+426 451 mm/percpu.c::free_percpu | 67 objects
+427 451 mm/slub.c::___slab_alloc | 26 objects
+428 451 mm/slub.c::__kmalloc_cache_node_noprof | 62 objects
+429 451 mm/slub.c::__kmalloc_cache_noprof | 62 objects
+430 451 mm/slub.c::kfree | 55 objects
+431 451 mm/slub.c::kmem_cache_alloc_lru_noprof | 62 objects
+432 451 mm/slub.c::do_kmem_cache_create | 73 objects
+433 451 mm/slub.c::kmem_cache_alloc_noprof | 62 objects
+434 451 mm/slub.c::kmem_cache_alloc_node_noprof | 62 objects
+435 451 mm/slub.c::slab_post_alloc_hook | 5 objects
+436 451 mm/slub.c::kvfree_rcu_cb | 56 objects
+437 451 mm/slub.c::kvfree | 55 objects
+438 451 mm/slub.c::kmem_cache_free | 56 objects
+439 451 mm/slub.c::slab_alloc_node | 62 objects
+440 451 mm/truncate.c::truncate_pagecache | 53 objects
+441 451 mm/vma.c::vma_prepare | 38 objects
+442 451 mm/truncate.c::truncate_setsize | 53 objects
+443 451 mm/vmalloc.c::insert_vmap_area_augment | 15 objects
+444 451 mm/vmalloc.c::decay_va_pool_node | 43 objects
+445 451 mm/vma.c::vma_complete | 44 objects
+446 451 mm/vmalloc.c::reclaim_list_global | 23 objects
+447 451 mm/vmalloc.c::__vmalloc_node_noprof | 94 objects
+448 451 mm/vmalloc.c::__vmalloc_node_range_noprof | arguments are not one register each: prot
+449 451 security/commoncap.c::cap_bprm_creds_from_file | 23 objects
+450 451 mm/vmalloc.c::vzalloc_noprof | 94 objects
+451 451 mm/vmscan.c::kswapd | 59 objects
+348 of 451 have a plan

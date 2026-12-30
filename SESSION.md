@@ -589,3 +589,11 @@ Integrated CLI selection evidence and interrupted batch recovery on the 1.11.5 r
 **Verification.** Quick suite 8/8 on the final files (sandbox). Offline suite on the desktop: 25 of 26 pass on the final snapshot. The one failure is `evidence`, and it fails identically on untouched `HEAD` 094dc72. Its fixture needs at least 16 serial records from a finished sweep bound to its synthetic series and selection. None exists, so `reviews()` correctly returns 0 and the `>=16` precondition fails. This is the evidence-starvation pattern in the test's own setup. It is reported, not weakened. Not verified: the new controller running live (the installed service is untouched and still paused), the dashboard in a live browser session, and the physical display. Render evidence uses the real `workHtml` in headless Brave.
 
 **Owner decisions pending.** (1) Authorise one bounded serial sweep of `bfa017…`. (2) Choose a frontier expansion phase for the 24,558 unenumerated functions. (3) Decide whether to deploy the change to the paused installed service. Evidence: `evidence/review.html`.
+
+## 30 Dec 2026 12:15 EST: Anvil, the set-aside pile looked into (A-WORLD2 richer objects, A-REAL1 real inputs)
+
+**Stage.** Anvil 0.6.5; the re-judging of all stored results (A-RUN65) runs detached (scope `anvil-run-3681421`, log `evidence/anvil-gen/run-0.6.5.log`). Nothing in `anvil/` changed in this step: tools and numbers only.
+
+**Done.** `evidence/anvil-world2/causes.py` sorts why a set-aside function has no input (sample 400: 316 no clean input; of those 132 reach outside an object, 74 NULL). Trials with spare bytes around objects: 27 of 153 run. `evidence/anvil-real/`: lab kernel booted under QEMU with breakpoints (`record.py`), 452 set-aside functions are called; `replay.py` lays the recorded bytes over the test driver's objects: the C runs cleanly for 154 of 336. Numbers in the two `results.txt`.
+
+**Next.** (1) Recorded inputs as an end piece of an input and an oracle made from recordings, then translation and C-against-Rust for the first 50. (2) Spare room as a fallback contract. (3) When the run's queue is empty: what moved (A-RUN65 report). Develop in a dev copy (`AgentScratch/anvil-dev/`), not in the checkout while a run is on.

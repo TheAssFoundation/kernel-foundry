@@ -1,0 +1,7809 @@
+{
+"note": {
+"hw": "OK",
+"at_start": "T05thread:01;",
+"wanted": 34598,
+"with_a_place": 10968,
+"not_set": [],
+"not_set_count": 0,
+"after": "rest_init",
+"ended": "exit W00",
+"seconds": 1.6,
+"functions_called": 556,
+"calls_recorded": 556,
+"qemu": "",
+"guest_said": [
+"Command line: console=ttyS0,115200 reboot=t panic=-1 rdinit=/init",
+"Kernel command line: console=ttyS0,115200 reboot=t panic=-1 rdinit=/init",
+"Kernel panic - not syncing: Attempted to kill init! exitcode=0x0000000b"
+]
+},
+"called": [
+"___slab_alloc",
+"___task_rq_lock",
+"__accumulate_pelt_segments",
+"__alloc_frozen_pages_noprof",
+"__bitmap_clear",
+"__bitmap_set",
+"__common_interrupt",
+"__dequeue_entity",
+"__dequeue_task",
+"__die",
+"__die_body",
+"__die_header",
+"__enqueue_entity",
+"__get_immv32",
+"__handle_irq_event_percpu",
+"__hrtimer_run_queues",
+"__hrtimer_setup",
+"__init_rwsem",
+"__init_swait_queue_head",
+"__init_waitqueue_head",
+"__irq_exit_rcu",
+"__kernel_text_address",
+"__kmalloc_cache_node_noprof",
+"__kmalloc_cache_noprof",
+"__kmalloc_node_track_caller_noprof",
+"__kmalloc_noprof",
+"__kthread_bind_mask",
+"__kthread_create_on_node",
+"__kthread_parkme",
+"__mod_timer",
+"__nbcon_atomic_flush_pending",
+"__nbcon_atomic_flush_pending_con",
+"__nbcon_context_update_unsafe",
+"__ns_ref_active_get",
+"__prep_compound_page",
+"__pte_offset_map",
+"__radix_tree_lookup",
+"__radix_tree_preload",
+"__radix_tree_replace",
+"__raise_softirq_irqoff",
+"__rb_insert_augmented",
+"__rdgsbase_inactive",
+"__register_nmi_handler",
+"__resched_curr",
+"__sched_fork",
+"__sched_setscheduler",
+"__schedule",
+"__serial8250_console_byte_write",
+"__set_cpus_allowed_ptr",
+"__set_cpus_allowed_ptr_locked",
+"__set_task_comm",
+"__setparam_fair",
+"__setscheduler_class",
+"__show_regs",
+"__show_trace_log_lvl",
+"__sprint_symbol",
+"__srcu_read_unlock",
+"__static_call_transform",
+"__static_call_update",
+"__static_call_validate",
+"__switch_to",
+"__text_poke",
+"__timekeeping_advance",
+"__timer_delete_sync",
+"__try_to_del_timer_sync",
+"__unwind_start",
+"__update_load_avg_cfs_rq",
+"__update_load_avg_se",
+"__wake_up_klogd",
+"__wrgsbase_inactive",
+"__zone_watermark_ok",
+"_find_last_bit",
+"_find_next_bit",
+"_find_next_zero_bit",
+"_prb_commit",
+"_prb_read_valid",
+"_print_tainted",
+"_printk",
+"_sched_setscheduler",
+"_task_rq_lock",
+"account_process_tick",
+"account_system_time",
+"activate_task",
+"add_device_randomness",
+"add_interrupt_randomness",
+"add_taint",
+"alloc_from_pcs",
+"alloc_pages_node_noprof",
+"alloc_pid",
+"alloc_worker",
+"alloc_workqueue_noprof",
+"alloc_workqueue_va",
+"amd_core_pmu_init",
+"amd_pmu_addr_offset",
+"amd_pmu_init",
+"amd_pmu_lbr_init",
+"apic_ack_edge",
+"arch_dup_task_struct",
+"arch_scale_freq_tick",
+"arch_static_call_transform",
+"assign_work",
+"atomic_notifier_call_chain",
+"attach_entity_load_avg",
+"attach_pid",
+"avg_vruntime",
+"balance_callbacks",
+"balance_push",
+"bcmp",
+"blake2s_compress",
+"blake2s_update",
+"bsearch",
+"bust_spinlocks",
+"calc_global_load",
+"calc_global_load_tick",
+"calc_wheel_index",
+"calculate_sigpending",
+"check_hw_exists",
+"check_pointer",
+"choose_new_asid",
+"cmp_ex_search",
+"common_interrupt",
+"complete",
+"complete_with_flags",
+"console_flush_all",
+"console_flush_on_panic",
+"console_srcu_read_lock",
+"console_srcu_read_unlock",
+"console_unblank",
+"console_verbose",
+"copy_creds",
+"copy_exec_state",
+"copy_files",
+"copy_from_kernel_nofault",
+"copy_from_kernel_nofault_allowed",
+"copy_fs",
+"copy_fs_struct",
+"copy_mm",
+"copy_namespaces",
+"copy_oom_score_adj",
+"copy_process",
+"copy_sighand",
+"copy_signal",
+"copy_thread",
+"core_kernel_text",
+"cr4_update_irqsoff",
+"create_worker",
+"current_save_fsgs",
+"data_alloc",
+"data_push_tail",
+"debug_locks_off",
+"delete_node",
+"dequeue_task_fair",
+"desc_make_final",
+"desc_read",
+"desc_read_finalized_seq",
+"desc_update_last_finalized",
+"detach_if_pending",
+"die",
+"dl_server_start",
+"dl_server_update",
+"do_error_trap",
+"do_exit",
+"do_one_initcall",
+"do_oops_enter_exit",
+"do_pre_smp_initcalls",
+"do_sync_core",
+"do_timer",
+"do_trap",
+"dput",
+"dump_stack_print_info",
+"dup_fd",
+"dup_task_struct",
+"dup_user_cpus_ptr",
+"emergency_restart",
+"enqueue_task_fair",
+"enqueue_timer",
+"entity_lag",
+"exc_invalid_op",
+"exit_signals",
+"fast_dput",
+"fast_mix",
+"find_task_by_pid_ns",
+"finish_task_switch",
+"fixup_exception",
+"flush_signals",
+"flush_sigqueue_list",
+"flush_tlb_mm_range",
+"format_decode",
+"format_worker_id",
+"fpstate_reset",
+"fpu_clone",
+"free_to_partial_list",
+"free_to_pcs",
+"get_cred_namespaces",
+"get_data",
+"get_locked_pte",
+"get_page_from_freelist",
+"get_stack_info",
+"get_stack_info_noinstr",
+"get_symbol_offset",
+"get_symbol_pos",
+"get_taint",
+"get_task_pid",
+"handle_bug",
+"handle_edge_irq",
+"handle_invalid_op",
+"handle_irq_event",
+"handle_irq_event_percpu",
+"handle_softirqs",
+"hex_string",
+"hrtimer_run_queues",
+"hrtimer_setup",
+"hw_breakpoint_exceptions_notify",
+"ida_alloc_range",
+"idle_cpu",
+"idr_alloc_cyclic",
+"idr_alloc_u32",
+"idr_find",
+"idr_get_free",
+"idr_preload",
+"idr_replace",
+"idt_invalidate",
+"ignore_signals",
+"in_task_stack",
+"inat_get_escape_attribute",
+"inat_get_opcode_attribute",
+"inc_rlimit_ucounts",
+"info_print_prefix",
+"init_dl_entity",
+"init_entity_runnable_average",
+"init_hw_perf_events",
+"init_mm_internals",
+"init_pwq",
+"init_rescuer",
+"init_sched_mm",
+"init_userspace_fs",
+"initcall_blacklisted",
+"insn_decode",
+"insn_get_displacement",
+"insn_get_immediate",
+"insn_get_modrm",
+"insn_get_opcode",
+"insn_get_prefixes",
+"insn_get_sib",
+"internal_add_timer",
+"io_serial_in",
+"io_serial_out",
+"irq_chip_ack_parent",
+"irq_enter_rcu",
+"irq_exit_rcu",
+"irq_work_run_list",
+"irq_work_tick",
+"irqentry_enter",
+"irqentry_exit",
+"irqentry_exit_to_kernel_mode_preempt",
+"is_printk_force_console",
+"is_rlimit_overlimit",
+"is_vmalloc_addr",
+"jiffies_read",
+"kallsyms_expand_symbol",
+"kallsyms_lookup_buildid",
+"kernel_clone",
+"kernel_init",
+"kernel_init_freeable",
+"kernel_text_address",
+"kernel_thread",
+"kfree",
+"kick_pool_pick",
+"kmem_cache_alloc_node_noprof",
+"kmem_cache_alloc_noprof",
+"kmsg_dump_desc",
+"kthread",
+"kthread_affine_node",
+"kthread_bind_mask",
+"kthread_create_on_node",
+"kthread_create_worker_on_node",
+"kthread_data",
+"kthread_fetch_affinity",
+"kthread_is_per_cpu",
+"kthread_set_per_cpu",
+"kthread_should_stop",
+"kthread_worker_fn",
+"kthreadd",
+"ktime_get",
+"ktime_get_update_offsets_now",
+"ktime_get_with_offset",
+"kvasprintf",
+"kvfree_rcu_cb",
+"local_clock",
+"local_clock_noinstr",
+"lock_timer_base",
+"lockref_get",
+"lockref_put_return",
+"machine_emergency_restart",
+"make_task_dead",
+"memchr",
+"memcmp",
+"memcpy_and_pad",
+"mntget",
+"mntput",
+"mntput_no_expire",
+"mod_timer",
+"move_linked_works",
+"mutex_init_generic",
+"mutex_lock",
+"mutex_lock_killable",
+"mutex_unlock",
+"native_apic_mem_eoi",
+"native_apic_mem_write",
+"native_machine_emergency_restart",
+"native_sched_clock",
+"nbcon_atomic_flush_pending",
+"nbcon_context_can_proceed",
+"nbcon_context_release",
+"nbcon_context_try_acquire",
+"nbcon_cpu_emergency_enter",
+"nbcon_cpu_emergency_exit",
+"nbcon_emit_next_record",
+"nbcon_enter_unsafe",
+"nbcon_exit_unsafe",
+"nbcon_get_cpu_emergency_nesting",
+"nbcon_get_default_prio",
+"new_slab",
+"node_tag_clear",
+"note_interrupt",
+"notify_die",
+"ntp_get_next_leap",
+"ntp_get_skew_delta",
+"ntp_tick_length",
+"number",
+"on_each_cpu_cond_mask",
+"once_deferred",
+"oops_begin",
+"oops_end",
+"oops_enter",
+"oops_exit",
+"panic",
+"panic_on_other_cpu",
+"panic_on_this_cpu",
+"panic_other_cpus_shutdown",
+"path_get",
+"path_put",
+"pcpu_alloc_area",
+"pcpu_alloc_noprof",
+"pcpu_block_refresh_hint",
+"pcpu_block_update",
+"pcpu_block_update_hint_alloc",
+"pcpu_chunk_refresh_hint",
+"pcpu_chunk_relocate",
+"pcpu_chunk_slot",
+"pcpu_find_block_fit",
+"pcpu_next_fit_region",
+"pcpu_next_md_free_region",
+"perf_adjust_freq_unthr_context",
+"perf_event_comm",
+"perf_event_fork",
+"perf_event_init_task",
+"perf_event_namespaces",
+"perf_event_task",
+"perf_event_task_tick",
+"perf_event_text_poke",
+"pick_next_entity",
+"pick_task_fair",
+"pid_vnr",
+"pidfs_add_pid",
+"pidfs_prepare_pid",
+"place_entity",
+"pmu_check_apic",
+"pointer",
+"post_init_entity_util_avg",
+"prb_commit",
+"prb_final_commit",
+"prb_first_seq",
+"prb_next_reserve_seq",
+"prb_read_valid",
+"prb_reserve",
+"prb_reserve_in_last",
+"preempt_model_str",
+"preempt_schedule_irq",
+"prepare_creds",
+"print_tainted",
+"print_worker_info",
+"printk_get_next_message",
+"printk_legacy_allow_panic_sync",
+"printk_percpu_data_ready",
+"printk_sprint",
+"printk_trigger_flush",
+"prio_changed_fair",
+"process_scheduled_works",
+"pte_offset_map_lock",
+"ptrace_init_task",
+"put_dec",
+"put_dec_trunc8",
+"put_pid",
+"put_prev_task_fair",
+"put_prev_task_idle",
+"pwq_activate_first_inactive",
+"pwq_dec_nr_in_flight",
+"radix_tree_extend",
+"radix_tree_iter_replace",
+"radix_tree_iter_tag_clear",
+"radix_tree_lookup",
+"radix_tree_node_alloc",
+"radix_tree_node_ctor",
+"radix_tree_tag_get",
+"raise_softirq_irqoff",
+"raw_irqentry_exit_cond_resched",
+"raw_notifier_call_chain",
+"rb_next",
+"rcu_process_callbacks",
+"rcu_qs",
+"rcu_read_unlock",
+"rcu_sched_clock_irq",
+"rcu_scheduler_starting",
+"rcuwait_wake_up",
+"recalc_sigpending",
+"recalc_sigpending_tsk",
+"record_print_text",
+"resched_curr",
+"resched_curr_lazy",
+"rescuer_thread",
+"rest_init",
+"ret_from_fork",
+"reweight_eevdf",
+"reweight_task_fair",
+"run_timer_softirq",
+"sane_fdtable_size",
+"sched_balance_trigger",
+"sched_cgroup_fork",
+"sched_change_begin",
+"sched_change_end",
+"sched_clock",
+"sched_clock_cpu",
+"sched_clock_tick",
+"sched_fork",
+"sched_post_fork",
+"sched_setscheduler_nocheck",
+"sched_tick",
+"schedule",
+"schedule_preempt_disabled",
+"schedule_tail",
+"schedule_timeout",
+"scnprintf",
+"search_exception_tables",
+"search_extable",
+"seq_buf_printf",
+"seq_buf_puts",
+"seq_buf_vprintf",
+"serial8250_console_wait_putchar",
+"serial8250_console_write",
+"serial8250_wait_for_xmitr",
+"set_cpus_allowed_common",
+"set_cpus_allowed_fair",
+"set_cpus_allowed_force",
+"set_cpus_allowed_ptr",
+"set_fs_pwd",
+"set_fs_root",
+"set_kthread_struct",
+"set_load_weight",
+"set_next_task_fair",
+"set_task_max_allowed_capacity",
+"set_user_nice",
+"show_ip",
+"show_iret_regs",
+"show_opcodes",
+"show_regs",
+"show_regs_print_info",
+"sighand_ctor",
+"sized_strscpy",
+"slab_alloc_node",
+"slab_free",
+"slab_post_alloc_hook",
+"smp_text_poke_batch_add",
+"smp_text_poke_batch_finish",
+"smp_text_poke_single",
+"space_used",
+"splice_balance_callbacks",
+"sprint_backtrace_build_id",
+"sprint_symbol",
+"sprintf",
+"stack_type_name",
+"strcspn",
+"string",
+"string_nocheck",
+"strlen",
+"strnlen",
+"swake_up_locked",
+"switch_mm_irqs_off",
+"symbol_string",
+"sys_info",
+"task_fork_fair",
+"task_tick_fair",
+"task_tick_idle",
+"text_poke_memcpy",
+"tick_check_oneshot_change",
+"tick_handle_periodic",
+"tick_periodic",
+"timekeeping_update_from_shadow",
+"timer_delete_sync",
+"timer_interrupt",
+"try_to_wake_up",
+"tsk_fork_get_node",
+"ttwu_do_activate",
+"tty_kref_get",
+"uart_console_write",
+"univ8250_console_write_atomic",
+"unuse_temporary_mm",
+"unwind_get_return_address_ptr",
+"unwind_task_init",
+"update_cfs_rq_load_avg",
+"update_curr",
+"update_deadline",
+"update_load_avg",
+"update_process_times",
+"update_protect_slice",
+"update_rq_avg_idle",
+"update_rq_clock",
+"update_vsyscall",
+"update_wall_time",
+"use_temporary_mm",
+"user_disable_single_step",
+"vpanic",
+"vprintk",
+"vprintk_default",
+"vprintk_emit",
+"vprintk_store",
+"vruntime_eligible",
+"vscnprintf",
+"vsnprintf",
+"wait_for_common",
+"wait_for_completion",
+"wait_for_completion_killable",
+"wait_for_lsr",
+"wait_task_inactive",
+"wake_up_klogd",
+"wake_up_new_task",
+"wake_up_process",
+"wakeup_preempt",
+"wakeup_preempt_fair",
+"wakeup_preempt_idle",
+"walk_to_pmd",
+"widen_string",
+"worker_attach_to_pool",
+"worker_enter_idle",
+"worker_thread",
+"workqueue_init",
+"wq_adjust_max_active",
+"wq_cpu_intensive_thresh_init",
+"wq_worker_running",
+"wq_worker_sleeping",
+"x86_get_pmu",
+"x86_pmu_show_pmu_cap",
+"xas_create",
+"xas_find_marked",
+"xas_nomem",
+"xas_store"
+],
+"hits": [
+{
+"name": "common_interrupt",
+"n": 0,
+"args": [
+18446744071583055448,
+48,
+0,
+18446744071578848409,
+0,
+0
+],
+"sp": 18446744071583055440
+},
+{
+"name": "irqentry_enter",
+"n": 1,
+"args": [
+18446744071583055448,
+48,
+0,
+18446744071578848409,
+0,
+0
+],
+"sp": 18446744071583055408
+},
+{
+"name": "irq_enter_rcu",
+"n": 2,
+"args": [
+18446744071583055448,
+48,
+0,
+18446744071578848409,
+0,
+0
+],
+"sp": 18446744071583080432
+},
+{
+"name": "__common_interrupt",
+"n": 3,
+"args": [
+18446744071583055448,
+48,
+0,
+18446744071578848409,
+0,
+0
+],
+"sp": 18446744071583080432
+},
+{
+"name": "handle_edge_irq",
+"n": 4,
+"args": [
+18446612682071430656,
+48,
+0,
+18446744071578848409,
+0,
+0
+],
+"sp": 18446744071583080408
+},
+{
+"name": "irq_chip_ack_parent",
+"n": 5,
+"args": [
+18446612682071430680,
+48,
+0,
+0,
+0,
+0
+],
+"sp": 18446744071583080376
+},
+{
+"name": "apic_ack_edge",
+"n": 6,
+"args": [
+18446612682071393920,
+48,
+0,
+0,
+0,
+0
+],
+"sp": 18446744071583080376
+},
+{
+"name": "native_apic_mem_eoi",
+"n": 7,
+"args": [
+18446612682071393920,
+48,
+0,
+0,
+0,
+0
+],
+"sp": 18446744071583080376
+},
+{
+"name": "handle_irq_event",
+"n": 8,
+"args": [
+18446612682071430656,
+48,
+0,
+0,
+0,
+0
+],
+"sp": 18446744071583080376
+},
+{
+"name": "handle_irq_event_percpu",
+"n": 9,
+"args": [
+18446612682071430656,
+48,
+0,
+0,
+0,
+0
+],
+"sp": 18446744071583080360
+},
+{
+"name": "__handle_irq_event_percpu",
+"n": 10,
+"args": [
+18446612682071430656,
+48,
+0,
+0,
+0,
+0
+],
+"sp": 18446744071583080336
+},
+{
+"name": "timer_interrupt",
+"n": 11,
+"args": [
+0,
+0,
+0,
+0,
+0,
+0
+],
+"sp": 18446744071583080280
+},
+{
+"name": "tick_handle_periodic",
+"n": 12,
+"args": [
+18446744071583774080,
+0,
+0,
+0,
+0,
+0
+],
+"sp": 18446744071583080272
+},
+{
+"name": "tick_periodic",
+"n": 13,
+"args": [
+18446744071583774080,
+0,
+0,
+0,
+0,
+0
+],
+"sp": 18446744071583080248
+},
+{
+"name": "do_timer",
+"n": 14,
+"args": [
+1,
+0,
+0,
+0,
+0,
+0
+],
+"sp": 18446744071583080240
+},
+{
+"name": "calc_global_load",
+"n": 15,
+"args": [
+1,
+0,
+0,
+0,
+0,
+0
+],
+"sp": 18446744071583080240
+},
+{
+"name": "update_wall_time",
+"n": 16,
+"args": [
+1,
+0,
+0,
+18446744073709550377,
+0,
+0
+],
+"sp": 18446744071583080240
+},
+{
+"name": "__timekeeping_advance",
+"n": 17,
+"args": [
+0,
+0,
+0,
+18446744073709550377,
+0,
+0
+],
+"sp": 18446744071583080224
+},
+{
+"name": "jiffies_read",
+"n": 18,
+"args": [
+18446744071583736088,
+0,
+0,
+18446744073709550377,
+0,
+0
+],
+"sp": 18446744071583080144
+},
+{
+"name": "ntp_tick_length",
+"n": 19,
+"args": [
+0,
+0,
+1,
+18446744073709550377,
+0,
+0
+],
+"sp": 18446744071583080144
+},
+{
+"name": "ntp_get_skew_delta",
+"n": 20,
+"args": [
+0,
+0,
+0,
+0,
+0,
+0
+],
+"sp": 18446744071583080144
+},
+{
+"name": "timekeeping_update_from_shadow",
+"n": 21,
+"args": [
+0,
+18446744071583736088,
+1024000000,
+1024000008,
+0,
+0
+],
+"sp": 18446744071583080144
+},
+{
+"name": "ntp_get_next_leap",
+"n": 22,
+"args": [
+0,
+18446744071583736088,
+1024000000,
+1024000008,
+0,
+0
+],
+"sp": 18446744071583080128
+},
+{
+"name": "update_vsyscall",
+"n": 23,
+"args": [
+18446744071584587400,
+18446744071583736088,
+1798647607000000000,
+8,
+88000000,
+0
+],
+"sp": 18446744071583080128
+},
+{
+"name": "raw_notifier_call_chain",
+"n": 24,
+"args": [
+18446744071584587776,
+0,
+18446744071584587400,
+0,
+0,
+0
+],
+"sp": 18446744071583080128
+},
+{
+"name": "update_process_times",
+"n": 25,
+"args": [
+0,
+18446744071584587720,
+320,
+0,
+0,
+0
+],
+"sp": 18446744071583080248
+},
+{
+"name": "account_process_tick",
+"n": 26,
+"args": [
+18446744071583151616,
+0,
+320,
+0,
+0,
+0
+],
+"sp": 18446744071583080232
+},
+{
+"name": "hrtimer_run_queues",
+"n": 27,
+"args": [
+18446744071583151616,
+0,
+320,
+0,
+0,
+0
+],
+"sp": 18446744071583080232
+},
+{
+"name": "tick_check_oneshot_change",
+"n": 28,
+"args": [
+0,
+0,
+320,
+0,
+0,
+0
+],
+"sp": 18446744071583080208
+},
+{
+"name": "ktime_get_update_offsets_now",
+"n": 29,
+"args": [
+18446744071583734536,
+18446744071583734776,
+18446744071583734840,
+18446744071583734904,
+0,
+0
+],
+"sp": 18446744071583080208
+},
+{
+"name": "__hrtimer_run_queues",
+"n": 30,
+"args": [
+88000000,
+70,
+15,
+18446744071583736072,
+18446744071583734904,
+0
+],
+"sp": 18446744071583080208
+},
+{
+"name": "rcu_sched_clock_irq",
+"n": 31,
+"args": [
+0,
+70,
+15,
+4294967295,
+18446744071583734904,
+0
+],
+"sp": 18446744071583080232
+},
+{
+"name": "irq_work_tick",
+"n": 32,
+"args": [
+0,
+70,
+15,
+4294967295,
+18446744071583734904,
+0
+],
+"sp": 18446744071583080232
+},
+{
+"name": "irq_work_run_list",
+"n": 33,
+"args": [
+18446744071583737056,
+70,
+15,
+4294967295,
+18446744071583734904,
+0
+],
+"sp": 18446744071583080232
+},
+{
+"name": "sched_tick",
+"n": 34,
+"args": [
+18446744071583737056,
+70,
+15,
+70,
+18446744071583734904,
+0
+],
+"sp": 18446744071583080248
+},
+{
+"name": "arch_scale_freq_tick",
+"n": 35,
+"args": [
+18446744071583737056,
+70,
+15,
+70,
+18446744071583734904,
+0
+],
+"sp": 18446744071583080208
+},
+{
+"name": "sched_clock_tick",
+"n": 36,
+"args": [
+18446744071583737056,
+70,
+15,
+70,
+18446744071583734904,
+0
+],
+"sp": 18446744071583080208
+},
+{
+"name": "ktime_get",
+"n": 37,
+"args": [
+18446744071583737056,
+70,
+15,
+70,
+18446744071583734904,
+0
+],
+"sp": 18446744071583080200
+},
+{
+"name": "sched_clock",
+"n": 38,
+"args": [
+18446744071583736088,
+70,
+88000000,
+18446744071583736072,
+18446744071583734904,
+0
+],
+"sp": 18446744071583080200
+},
+{
+"name": "native_sched_clock",
+"n": 39,
+"args": [
+18446744071583736088,
+70,
+88000000,
+18446744071583736072,
+18446744071583734904,
+0
+],
+"sp": 18446744071583080192
+},
+{
+"name": "update_rq_clock",
+"n": 40,
+"args": [
+18446744071583265472,
+208,
+42303251,
+37250245,
+1053006,
+2
+],
+"sp": 18446744071583080208
+},
+{
+"name": "sched_clock_cpu",
+"n": 41,
+"args": [
+0,
+208,
+42303251,
+37250245,
+1053006,
+2
+],
+"sp": 18446744071583080184
+},
+{
+"name": "task_tick_idle",
+"n": 42,
+"args": [
+18446744071583265472,
+18446744071583151616,
+0,
+18446744073700433991,
+18446744073709551408,
+2
+],
+"sp": 18446744071583080208
+},
+{
+"name": "calc_global_load_tick",
+"n": 43,
+"args": [
+18446744071583265472,
+0,
+0,
+48000000,
+18446744073709551408,
+2
+],
+"sp": 18446744071583080208
+},
+{
+"name": "perf_event_task_tick",
+"n": 44,
+"args": [
+18446744071583265472,
+0,
+0,
+4294892318,
+18446744073709551408,
+2
+],
+"sp": 18446744071583080208
+},
+{
+"name": "perf_adjust_freq_unthr_context",
+"n": 45,
+"args": [
+18446744071583737072,
+0,
+0,
+4294892318,
+18446744073709551408,
+2
+],
+"sp": 18446744071583080192
+},
+{
+"name": "idle_cpu",
+"n": 46,
+"args": [
+0,
+0,
+0,
+4294892318,
+18446744073709551408,
+2
+],
+"sp": 18446744071583080208
+},
+{
+"name": "sched_balance_trigger",
+"n": 47,
+"args": [
+18446744071583265472,
+0,
+0,
+4294892289,
+18446744073709551408,
+2
+],
+"sp": 18446744071583080248
+},
+{
+"name": "add_interrupt_randomness",
+"n": 48,
+"args": [
+0,
+0,
+0,
+4294892289,
+18446744073709551408,
+2
+],
+"sp": 18446744071583080336
+},
+{
+"name": "fast_mix",
+"n": 49,
+"args": [
+4247030579,
+18446744071580684288,
+0,
+4294892289,
+18446744073709551408,
+2
+],
+"sp": 18446744071583080320
+},
+{
+"name": "note_interrupt",
+"n": 50,
+"args": [
+18446612682071430656,
+1,
+1777742632054902898,
+230,
+14752972968282355760,
+2
+],
+"sp": 18446744071583080336
+},
+{
+"name": "irq_exit_rcu",
+"n": 51,
+"args": [
+18446612682071430656,
+1,
+1777742632054902898,
+18446612682071430656,
+14752972968282355760,
+2
+],
+"sp": 18446744071583080432
+},
+{
+"name": "__irq_exit_rcu",
+"n": 52,
+"args": [
+18446612682071430656,
+1,
+1777742632054902898,
+18446612682071430656,
+14752972968282355760,
+2
+],
+"sp": 18446744071583080432
+},
+{
+"name": "irqentry_exit",
+"n": 53,
+"args": [
+18446744071583055448,
+0,
+1777742632054902898,
+0,
+14752972968282355760,
+2
+],
+"sp": 18446744071583055440
+},
+{
+"name": "irqentry_exit_to_kernel_mode_preempt",
+"n": 54,
+"args": [
+18446744071583055448,
+0,
+1777742632054902898,
+0,
+14752972968282355760,
+2
+],
+"sp": 18446744071583055408
+},
+{
+"name": "raw_irqentry_exit_cond_resched",
+"n": 55,
+"args": [
+18446744071583055448,
+0,
+1777742632054902898,
+0,
+14752972968282355760,
+2
+],
+"sp": 18446744071583055408
+},
+{
+"name": "rest_init",
+"n": 56,
+"args": [
+18446612682071347584,
+18446719884453762752,
+18446612682071455040,
+18446612682071455040,
+96,
+18446612682071343200
+],
+"sp": 18446744071583055624
+},
+{
+"name": "rcu_scheduler_starting",
+"n": 57,
+"args": [
+18446744071583055616,
+18446744071580942512,
+136,
+0,
+96,
+18446612682071343200
+],
+"sp": 18446744071583055472
+},
+{
+"name": "kernel_clone",
+"n": 58,
+"args": [
+18446744071583055480,
+18446744071580942512,
+136,
+0,
+96,
+18446612682071343200
+],
+"sp": 18446744071583055472
+},
+{
+"name": "copy_process",
+"n": 59,
+"args": [
+0,
+0,
+4294967295,
+18446744071583055480,
+96,
+18446612682071343200
+],
+"sp": 18446744071583055384
+},
+{
+"name": "recalc_sigpending",
+"n": 60,
+"args": [
+0,
+18446744073709551594,
+4294967295,
+0,
+0,
+18446612682071343200
+],
+"sp": 18446744071583055248
+},
+{
+"name": "recalc_sigpending_tsk",
+"n": 61,
+"args": [
+18446744071583151616,
+18446744073709551594,
+4294967295,
+0,
+0,
+18446612682071343200
+],
+"sp": 18446744071583055232
+},
+{
+"name": "dup_task_struct",
+"n": 62,
+"args": [
+18446744071583151616,
+4294967295,
+4294967295,
+18446744071583153664,
+0,
+18446612682071343200
+],
+"sp": 18446744071583055248
+},
+{
+"name": "tsk_fork_get_node",
+"n": 63,
+"args": [
+18446744071583151616,
+4294967295,
+4294967295,
+18446744071583153664,
+0,
+18446612682071343200
+],
+"sp": 18446744071583055216
+},
+{
+"name": "kmem_cache_alloc_node_noprof",
+"n": 64,
+"args": [
+18446612682071349888,
+3264,
+4294967295,
+18446744071583153664,
+0,
+18446612682071343200
+],
+"sp": 18446744071583055216
+},
+{
+"name": "slab_alloc_node",
+"n": 65,
+"args": [
+18446612682071349888,
+3264,
+4294967295,
+18446744071583055184,
+0,
+18446612682071343200
+],
+"sp": 18446744071583055176
+},
+{
+"name": "alloc_from_pcs",
+"n": 66,
+"args": [
+18446612682071349888,
+3264,
+4294967295,
+18446744071583055184,
+0,
+18446612682071343200
+],
+"sp": 18446744071583055120
+},
+{
+"name": "___slab_alloc",
+"n": 67,
+"args": [
+18446612682071349888,
+3264,
+4294967295,
+18446744071583055184,
+0,
+18446612682071343200
+],
+"sp": 18446744071583055120
+},
+{
+"name": "new_slab",
+"n": 68,
+"args": [
+18446612682071349888,
+3264,
+0,
+4294967295,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055008
+},
+{
+"name": "__alloc_frozen_pages_noprof",
+"n": 69,
+"args": [
+335872,
+1,
+0,
+0,
+0,
+65535
+],
+"sp": 18446744071583054952
+},
+{
+"name": "get_page_from_freelist",
+"n": 70,
+"args": [
+335872,
+1,
+1,
+18446744071583054864,
+0,
+65535
+],
+"sp": 18446744071583054856
+},
+{
+"name": "__zone_watermark_ok",
+"n": 71,
+"args": [
+18446744071583775984,
+1,
+0,
+1,
+1,
+126992
+],
+"sp": 18446744071583054584
+},
+{
+"name": "__prep_compound_page",
+"n": 72,
+"args": [
+18446719884453764096,
+1,
+4294967294,
+18446744071583779200,
+4278190080,
+18446744071583776224
+],
+"sp": 18446744071583054584
+},
+{
+"name": "slab_post_alloc_hook",
+"n": 73,
+"args": [
+18446612682071349888,
+3264,
+1,
+18446744071583055128,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055120
+},
+{
+"name": "arch_dup_task_struct",
+"n": 74,
+"args": [
+18446612682071539712,
+18446744071583151616,
+1,
+18446744071583055128,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055216
+},
+{
+"name": "memcpy_and_pad",
+"n": 75,
+"args": [
+18446612682071539712,
+4624,
+18446744071583151616,
+2048,
+0,
+65535
+],
+"sp": 18446744071583055208
+},
+{
+"name": "alloc_pages_node_noprof",
+"n": 76,
+"args": [
+4294967295,
+4197824,
+2,
+0,
+0,
+18446612682071541760
+],
+"sp": 18446744071583055216
+},
+{
+"name": "dup_user_cpus_ptr",
+"n": 77,
+"args": [
+18446612682071539712,
+18446744071583151616,
+4294967295,
+18446719884453740544,
+16045481047390945570,
+18446744071583776296
+],
+"sp": 18446744071583055216
+},
+{
+"name": "copy_exec_state",
+"n": 78,
+"args": [
+8388864,
+18446612682071539712,
+4294967295,
+18446719884453740544,
+16045481047390945570,
+18446744071583776296
+],
+"sp": 18446744071583055248
+},
+{
+"name": "copy_creds",
+"n": 79,
+"args": [
+18446612682071539712,
+8388864,
+69206016,
+0,
+16045481047390945570,
+18446744071583776296
+],
+"sp": 18446744071583055248
+},
+{
+"name": "prepare_creds",
+"n": 80,
+"args": [
+18446612682071539712,
+8388864,
+69206016,
+0,
+16045481047390945570,
+18446744071583776296
+],
+"sp": 18446744071583055216
+},
+{
+"name": "kmem_cache_alloc_noprof",
+"n": 81,
+"args": [
+18446612682071347584,
+3264,
+69206016,
+0,
+16045481047390945570,
+18446744071583776296
+],
+"sp": 18446744071583055192
+},
+{
+"name": "inc_rlimit_ucounts",
+"n": 82,
+"args": [
+18446744071583257120,
+0,
+1,
+3,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055216
+},
+{
+"name": "get_cred_namespaces",
+"n": 83,
+"args": [
+18446612682071539712,
+0,
+1,
+9223372036854775807,
+0,
+9223372036854775807
+],
+"sp": 18446744071583055216
+},
+{
+"name": "__ns_ref_active_get",
+"n": 84,
+"args": [
+18446744071583251840,
+0,
+1,
+9223372036854775807,
+0,
+9223372036854775807
+],
+"sp": 18446744071583055216
+},
+{
+"name": "is_rlimit_overlimit",
+"n": 85,
+"args": [
+18446744071583257120,
+0,
+1988,
+9223372036854775807,
+0,
+9223372036854775807
+],
+"sp": 18446744071583055248
+},
+{
+"name": "unwind_task_init",
+"n": 86,
+"args": [
+18446612682071539712,
+0,
+18446744071583251624,
+50000,
+18446612682071539712,
+9223372036854775807
+],
+"sp": 18446744071583055248
+},
+{
+"name": "sched_fork",
+"n": 87,
+"args": [
+8388864,
+18446612682071539712,
+18446744071583251624,
+50000,
+18446612682071539712,
+9223372036854775807
+],
+"sp": 18446744071583055248
+},
+{
+"name": "__sched_fork",
+"n": 88,
+"args": [
+18446612682071539712,
+18446612682071539712,
+18446744071583251624,
+50000,
+18446612682071539712,
+9223372036854775807
+],
+"sp": 18446744071583055224
+},
+{
+"name": "init_dl_entity",
+"n": 89,
+"args": [
+18446612682071540144,
+18446612682071539712,
+18446744071583251624,
+50000,
+18446612682071539712,
+9223372036854775807
+],
+"sp": 18446744071583055192
+},
+{
+"name": "hrtimer_setup",
+"n": 90,
+"args": [
+18446612682071540232,
+18446744071579265616,
+1,
+9,
+18446612682071539712,
+9223372036854775807
+],
+"sp": 18446744071583055176
+},
+{
+"name": "__hrtimer_setup",
+"n": 91,
+"args": [
+18446612682071540232,
+18446744071579265616,
+1,
+9,
+18446612682071539712,
+9223372036854775807
+],
+"sp": 18446744071583055176
+},
+{
+"name": "init_sched_mm",
+"n": 92,
+"args": [
+18446612682071539712,
+18446744071579266784,
+1,
+0,
+18446612682071539712,
+9223372036854775807
+],
+"sp": 18446744071583055224
+},
+{
+"name": "init_entity_runnable_average",
+"n": 93,
+"args": [
+18446612682071539840,
+18446744071579266784,
+1,
+18446744071581452832,
+18446612682071539712,
+9223372036854775807
+],
+"sp": 18446744071583055224
+},
+{
+"name": "perf_event_init_task",
+"n": 94,
+"args": [
+18446612682071539712,
+8388864,
+1024,
+1024,
+18446612682071539712,
+9223372036854775807
+],
+"sp": 18446744071583055248
+},
+{
+"name": "mutex_init_generic",
+"n": 95,
+"args": [
+18446612682071541344,
+8388864,
+1024,
+1024,
+18446612682071539712,
+9223372036854775807
+],
+"sp": 18446744071583055184
+},
+{
+"name": "copy_files",
+"n": 96,
+"args": [
+8388864,
+18446612682071539712,
+0,
+1024,
+18446612682071539712,
+9223372036854775807
+],
+"sp": 18446744071583055248
+},
+{
+"name": "dup_fd",
+"n": 97,
+"args": [
+18446744071583744584,
+0,
+0,
+18446744071583151616,
+18446612682071539712,
+9223372036854775807
+],
+"sp": 18446744071583055224
+},
+{
+"name": "__init_waitqueue_head",
+"n": 98,
+"args": [
+18446612682071547912,
+18446744071581429586,
+18446744071584610349,
+18446744071583055056,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055144
+},
+{
+"name": "sane_fdtable_size",
+"n": 99,
+"args": [
+18446744071583744616,
+0,
+18446744071584610349,
+18446744071583055056,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055144
+},
+{
+"name": "_find_last_bit",
+"n": 100,
+"args": [
+18446744071583744688,
+64,
+18446744071584610349,
+18446744071583055056,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055112
+},
+{
+"name": "copy_fs",
+"n": 101,
+"args": [
+8388864,
+18446612682071539712,
+0,
+0,
+0,
+18446612682071548536
+],
+"sp": 18446744071583055248
+},
+{
+"name": "copy_fs_struct",
+"n": 102,
+"args": [
+18446744071583745792,
+18446612682071539712,
+0,
+0,
+0,
+18446612682071548536
+],
+"sp": 18446744071583055232
+},
+{
+"name": "path_get",
+"n": 103,
+"args": [
+18446612682071395920,
+3264,
+1,
+18446612682071454848,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055208
+},
+{
+"name": "mntget",
+"n": 104,
+"args": [
+18446612682071524512,
+3264,
+1,
+18446612682071454848,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055192
+},
+{
+"name": "lockref_get",
+"n": 105,
+"args": [
+18446612682071454976,
+3264,
+1,
+18446612682071454848,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055208
+},
+{
+"name": "copy_sighand",
+"n": 106,
+"args": [
+8388864,
+18446612682071539712,
+1,
+0,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055248
+},
+{
+"name": "sighand_ctor",
+"n": 107,
+"args": [
+18446612682071572480,
+4110417920,
+2,
+18446744071579081840,
+16045481047390946304,
+18446744071583776224
+],
+"sp": 18446744071583055008
+},
+{
+"name": "copy_signal",
+"n": 108,
+"args": [
+8388864,
+18446612682071539712,
+2048,
+0,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583055248
+},
+{
+"name": "__init_rwsem",
+"n": 109,
+"args": [
+18446612682071581336,
+18446744071581372660,
+18446744071584442738,
+0,
+16045481047390945536,
+18446612682071580672
+],
+"sp": 18446744071583055216
+},
+{
+"name": "copy_mm",
+"n": 110,
+"args": [
+8388864,
+18446612682071539712,
+18446744071584442738,
+0,
+16045481047390945536,
+18446612682071580672
+],
+"sp": 18446744071583055248
+},
+{
+"name": "copy_namespaces",
+"n": 111,
+"args": [
+8388864,
+18446612682071539712,
+18446744071584442738,
+0,
+16045481047390945536,
+18446612682071580672
+],
+"sp": 18446744071583055248
+},
+{
+"name": "copy_thread",
+"n": 112,
+"args": [
+18446612682071539712,
+18446744071583055480,
+18446744071584442738,
+3,
+16045481047390945536,
+18446612682071580672
+],
+"sp": 18446744071583055248
+},
+{
+"name": "current_save_fsgs",
+"n": 113,
+"args": [
+18446612682071539712,
+18446744071583055480,
+18446744071584442738,
+0,
+16045481047390945536,
+18446612682071580672
+],
+"sp": 18446744071583055168
+},
+{
+"name": "__rdgsbase_inactive",
+"n": 114,
+"args": [
+18446612682071539712,
+18446744071583055480,
+18446744071584442738,
+0,
+16045481047390945536,
+18446612682071580672
+],
+"sp": 18446744071583055144
+},
+{
+"name": "fpu_clone",
+"n": 115,
+"args": [
+18446612682071539712,
+8388864,
+1,
+0,
+16045481047390945536,
+18446612682071580672
+],
+"sp": 18446744071583055168
+},
+{
+"name": "fpstate_reset",
+"n": 116,
+"args": [
+18446612682071541760,
+8388864,
+1,
+0,
+16045481047390945536,
+18446612682071580672
+],
+"sp": 18446744071583055112
+},
+{
+"name": "alloc_pid",
+"n": 117,
+"args": [
+18446744071583255808,
+0,
+0,
+0,
+16045481047390945536,
+18446612682071580672
+],
+"sp": 18446744071583055248
+},
+{
+"name": "pidfs_prepare_pid",
+"n": 118,
+"args": [
+18446612682071356928,
+18446744071581389846,
+18446744071584446288,
+18446744071583054784,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583054872
+},
+{
+"name": "idr_preload",
+"n": 119,
+"args": [
+3264,
+18446744071581389846,
+18446744071584446288,
+0,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583054872
+},
+{
+"name": "__radix_tree_preload",
+"n": 120,
+"args": [
+3264,
+11,
+18446744071584446288,
+0,
+16045481047390945536,
+65535
+],
+"sp": 18446744071583054864
+},
+{
+"name": "radix_tree_node_ctor",
+"n": 121,
+"args": [
+18446612682071588864,
+4110417920,
+2,
+18446744071580628512,
+16045481047390946304,
+18446744071583776224
+],
+"sp": 18446744071583054624
+},
+{
+"name": "idr_alloc_cyclic",
+"n": 122,
+"args": [
+18446744071583255808,
+0,
+1,
+32768,
+2080,
+65535
+],
+"sp": 18446744071583054872
+},
+{
+"name": "idr_alloc_u32",
+"n": 123,
+"args": [
+18446744071583255808,
+0,
+18446744071583054828,
+32767,
+2080,
+65535
+],
+"sp": 18446744071583054816
+},
+{
+"name": "idr_get_free",
+"n": 124,
+"args": [
+18446744071583255808,
+18446744071583054736,
+2080,
+32767,
+2080,
+65535
+],
+"sp": 18446744071583054728
+},
+{
+"name": "radix_tree_extend",
+"n": 125,
+"args": [
+18446744071583255808,
+2080,
+1,
+0,
+2080,
+65535
+],
+"sp": 18446744071583054632
+},
+{
+"name": "radix_tree_node_alloc",
+"n": 126,
+"args": [
+2080,
+0,
+18446744071583255808,
+0,
+0,
+0
+],
+"sp": 18446744071583054632
+},
+{
+"name": "radix_tree_iter_replace",
+"n": 127,
+"args": [
+18446744071583255808,
+18446744071583054736,
+18446612682071589496,
+0,
+1,
+65535
+],
+"sp": 18446744071583054728
+},
+{
+"name": "__radix_tree_replace",
+"n": 128,
+"args": [
+18446744071583255808,
+18446612682071589448,
+18446612682071589496,
+0,
+1,
+65535
+],
+"sp": 18446744071583054728
+},
+{
+"name": "delete_node",
+"n": 129,
+"args": [
+18446744071583255808,
+18446612682071589448,
+18446612682071589496,
+0,
+1,
+0
+],
+"sp": 18446744071583054728
+},
+{
+"name": "radix_tree_iter_tag_clear",
+"n": 130,
+"args": [
+18446744071583255808,
+18446744071583054736,
+0,
+0,
+1,
+0
+],
+"sp": 18446744071583054728
+},
+{
+"name": "node_tag_clear",
+"n": 131,
+"args": [
+18446744071583255808,
+18446612682071589448,
+0,
+1,
+1,
+0
+],
+"sp": 18446744071583054728
+},
+{
+"name": "idr_replace",
+"n": 132,
+"args": [
+18446744071583255808,
+18446612682071356928,
+1,
+18446744071583255808,
+1,
+0
+],
+"sp": 18446744071583054872
+},
+{
+"name": "__radix_tree_lookup",
+"n": 133,
+"args": [
+18446744071583255808,
+1,
+18446744071583054816,
+18446744071583054808,
+1,
+0
+],
+"sp": 18446744071583054792
+},
+{
+"name": "radix_tree_tag_get",
+"n": 134,
+"args": [
+18446744071583255808,
+1,
+0,
+18446612682071589488,
+18446744071583054808,
+0
+],
+"sp": 18446744071583054792
+},
+{
+"name": "pidfs_add_pid",
+"n": 135,
+"args": [
+18446612682071356928,
+18446612682071589448,
+0,
+18446612682071356928,
+0,
+0
+],
+"sp": 18446744071583054872
+},
+{
+"name": "user_disable_single_step",
+"n": 136,
+"args": [
+18446612682071539712,
+48,
+1,
+18446612682071539712,
+0,
+0
+],
+"sp": 18446744071583055248
+},
+{
+"name": "sched_cgroup_fork",
+"n": 137,
+"args": [
+18446612682071539712,
+18446744071583055480,
+1,
+18446612682071539712,
+0,
+0
+],
+"sp": 18446744071583055248
+},
+{
+"name": "task_fork_fair",
+"n": 138,
+"args": [
+18446612682071539712,
+18446744071583055480,
+1,
+18446612682071539712,
+0,
+0
+],
+"sp": 18446744071583055224
+},
+{
+"name": "set_task_max_allowed_capacity",
+"n": 139,
+"args": [
+18446612682071539712,
+18446744071583055480,
+1,
+18446612682071539712,
+0,
+0
+],
+"sp": 18446744071583055224
+},
+{
+"name": "ktime_get_with_offset",
+"n": 140,
+"args": [
+1,
+18446744071583055480,
+88000000,
+18446744071583736072,
+0,
+0
+],
+"sp": 18446744071583055248
+},
+{
+"name": "ptrace_init_task",
+"n": 141,
+"args": [
+18446612682071539712,
+0,
+88000000,
+18446612682071539712,
+0,
+0
+],
+"sp": 18446744071583055248
+},
+{
+"name": "tty_kref_get",
+"n": 142,
+"args": [
+0,
+18446612682071539712,
+88000000,
+0,
+0,
+0
+],
+"sp": 18446744071583055248
+},
+{
+"name": "attach_pid",
+"n": 143,
+"args": [
+18446612682071539712,
+1,
+18446744071583152680,
+18446744071583152448,
+0,
+0
+],
+"sp": 18446744071583055248
+},
+{
+"name": "sched_post_fork",
+"n": 144,
+"args": [
+18446612682071539712,
+0,
+18446612682071356968,
+0,
+0,
+0
+],
+"sp": 18446744071583055248
+},
+{
+"name": "perf_event_fork",
+"n": 145,
+"args": [
+18446612682071539712,
+0,
+18446612682071356968,
+0,
+0,
+0
+],
+"sp": 18446744071583055248
+},
+{
+"name": "perf_event_task",
+"n": 146,
+"args": [
+18446612682071539712,
+0,
+1,
+0,
+0,
+0
+],
+"sp": 18446744071583055224
+},
+{
+"name": "perf_event_namespaces",
+"n": 147,
+"args": [
+18446612682071539712,
+0,
+1,
+0,
+0,
+0
+],
+"sp": 18446744071583055224
+},
+{
+"name": "copy_oom_score_adj",
+"n": 148,
+"args": [
+8388864,
+18446612682071539712,
+1,
+0,
+0,
+0
+],
+"sp": 18446744071583055248
+},
+{
+"name": "add_device_randomness",
+"n": 149,
+"args": [
+0,
+0,
+1,
+0,
+0,
+0
+],
+"sp": 18446744071583055384
+},
+{
+"name": "blake2s_update",
+"n": 150,
+"args": [
+18446744071583765424,
+18446744071583055352,
+8,
+0,
+0,
+0
+],
+"sp": 18446744071583055344
+},
+{
+"name": "get_task_pid",
+"n": 151,
+"args": [
+18446612682071539712,
+0,
+0,
+0,
+0,
+0
+],
+"sp": 18446744071583055384
+},
+{
+"name": "pid_vnr",
+"n": 152,
+"args": [
+18446612682071356928,
+1,
+0,
+3,
+0,
+0
+],
+"sp": 18446744071583055384
+},
+{
+"name": "wake_up_new_task",
+"n": 153,
+"args": [
+18446612682071539712,
+1,
+18446744071583255808,
+0,
+0,
+0
+],
+"sp": 18446744071583055384
+},
+{
+"name": "___task_rq_lock",
+"n": 154,
+"args": [
+18446612682071539712,
+18446744071583055336,
+18446744071583255808,
+0,
+0,
+0
+],
+"sp": 18446744071583055328
+},
+{
+"name": "post_init_entity_util_avg",
+"n": 155,
+"args": [
+18446612682071539712,
+42303251,
+38882375,
+18446744073703854867,
+18446744073708972492,
+2
+],
+"sp": 18446744071583055328
+},
+{
+"name": "activate_task",
+"n": 156,
+"args": [
+18446744071583265472,
+18446612682071539712,
+524296,
+512,
+18446744073708972492,
+2
+],
+"sp": 18446744071583055328
+},
+{
+"name": "enqueue_task_fair",
+"n": 157,
+"args": [
+18446744071583265472,
+18446612682071539712,
+524296,
+512,
+18446744073708972492,
+2
+],
+"sp": 18446744071583055288
+},
+{
+"name": "update_curr",
+"n": 158,
+"args": [
+18446744071583265472,
+18446612682071539712,
+524296,
+0,
+18446744073708972492,
+2
+],
+"sp": 18446744071583055208
+},
+{
+"name": "update_cfs_rq_load_avg",
+"n": 159,
+"args": [
+48000000,
+18446744071583265600,
+524296,
+0,
+18446744073708972492,
+2
+],
+"sp": 18446744071583055208
+},
+{
+"name": "__update_load_avg_cfs_rq",
+"n": 160,
+"args": [
+48000000,
+18446744071583265600,
+524296,
+0,
+18446744073708972492,
+2
+],
+"sp": 18446744071583055208
+},
+{
+"name": "attach_entity_load_avg",
+"n": 161,
+"args": [
+18446744071583265600,
+18446612682071539840,
+0,
+0,
+0,
+1
+],
+"sp": 18446744071583055208
+},
+{
+"name": "place_entity",
+"n": 162,
+"args": [
+18446744071583265600,
+18446612682071539840,
+2621448,
+0,
+48653312,
+48653312
+],
+"sp": 18446744071583055208
+},
+{
+"name": "avg_vruntime",
+"n": 163,
+"args": [
+18446744071583265600,
+18446612682071539840,
+2621448,
+0,
+48653312,
+48653312
+],
+"sp": 18446744071583055176
+},
+{
+"name": "__enqueue_entity",
+"n": 164,
+"args": [
+18446744071583265600,
+18446612682071539840,
+18446744073708503040,
+1,
+1048576,
+48653312
+],
+"sp": 18446744071583055208
+},
+{
+"name": "__rb_insert_augmented",
+"n": 165,
+"args": [
+18446612682071539872,
+18446744071583265664,
+18446744071579225520,
+700000,
+0,
+48653312
+],
+"sp": 18446744071583055208
+},
+{
+"name": "dl_server_start",
+"n": 166,
+"args": [
+18446744071583267632,
+0,
+18446744071579225520,
+700000,
+0,
+48653312
+],
+"sp": 18446744071583055208
+},
+{
+"name": "wakeup_preempt",
+"n": 167,
+"args": [
+18446744071583265472,
+18446612682071539712,
+4,
+1,
+0,
+48653312
+],
+"sp": 18446744071583055328
+},
+{
+"name": "wakeup_preempt_idle",
+"n": 168,
+"args": [
+18446744071583265472,
+18446612682071539712,
+4,
+1,
+0,
+48653312
+],
+"sp": 18446744071583055288
+},
+{
+"name": "resched_curr",
+"n": 169,
+"args": [
+18446744071583265472,
+18446612682071539712,
+4,
+1,
+0,
+48653312
+],
+"sp": 18446744071583055288
+},
+{
+"name": "__resched_curr",
+"n": 170,
+"args": [
+18446744071583265472,
+4,
+4,
+1,
+0,
+48653312
+],
+"sp": 18446744071583055288
+},
+{
+"name": "put_pid",
+"n": 171,
+"args": [
+18446612682071356928,
+16,
+18446744071583151616,
+4,
+16,
+48653312
+],
+"sp": 18446744071583055384
+},
+{
+"name": "find_task_by_pid_ns",
+"n": 172,
+"args": [
+1,
+18446744071583255808,
+18446744071583151616,
+4,
+16,
+48653312
+],
+"sp": 18446744071583055472
+},
+{
+"name": "idr_find",
+"n": 173,
+"args": [
+18446744071583255808,
+1,
+18446744071583151616,
+4,
+16,
+48653312
+],
+"sp": 18446744071583055464
+},
+{
+"name": "radix_tree_lookup",
+"n": 174,
+"args": [
+18446744071583255808,
+1,
+18446744071583151616,
+4,
+16,
+48653312
+],
+"sp": 18446744071583055464
+},
+{
+"name": "set_cpus_allowed_ptr",
+"n": 175,
+"args": [
+18446612682071539712,
+18446744071580987032,
+0,
+18446612682071540856,
+0,
+18446612682071356928
+],
+"sp": 18446744071583055472
+},
+{
+"name": "__set_cpus_allowed_ptr",
+"n": 176,
+"args": [
+18446612682071539712,
+18446744071583055440,
+0,
+0,
+0,
+18446612682071356928
+],
+"sp": 18446744071583055432
+},
+{
+"name": "_task_rq_lock",
+"n": 177,
+"args": [
+18446612682071539712,
+18446744071583055392,
+0,
+0,
+0,
+18446612682071356928
+],
+"sp": 18446744071583055384
+},
+{
+"name": "__set_cpus_allowed_ptr_locked",
+"n": 178,
+"args": [
+18446612682071539712,
+18446744071583055440,
+18446744071583055392,
+0,
+0,
+18446612682071356928
+],
+"sp": 18446744071583055384
+},
+{
+"name": "rcu_read_unlock",
+"n": 179,
+"args": [
+0,
+18446744071580987032,
+0,
+1,
+0,
+18446612682071356928
+],
+"sp": 18446744071583055472
+},
+{
+"name": "kernel_thread",
+"n": 180,
+"args": [
+18446744071579171648,
+0,
+0,
+1536,
+0,
+18446612682071356928
+],
+"sp": 18446744071583055472
+},
+{
+"name": "set_kthread_struct",
+"n": 181,
+"args": [
+18446612682071597056,
+0,
+18446744071583251624,
+50000,
+18446612682071597056,
+9223372036854775807
+],
+"sp": 18446744071583055104
+},
+{
+"name": "__kmalloc_cache_noprof",
+"n": 182,
+"args": [
+18446612682071348224,
+3520,
+128,
+50000,
+18446612682071597056,
+9223372036854775807
+],
+"sp": 18446744071583055064
+},
+{
+"name": "__init_swait_queue_head",
+"n": 183,
+"args": [
+18446612682071357128,
+18446744071581365493,
+18446744071584446352,
+0,
+16045481047390945536,
+18446612682071357056
+],
+"sp": 18446744071583055064
+},
+{
+"name": "kthread_is_per_cpu",
+"n": 184,
+"args": [
+18446612682071597056,
+1,
+18446744071583255808,
+0,
+0,
+0
+],
+"sp": 18446744071583055184
+},
+{
+"name": "wakeup_preempt_fair",
+"n": 185,
+"args": [
+18446744071583265472,
+18446612682071597056,
+4,
+2,
+700000,
+18446744073708503040
+],
+"sp": 18446744071583055144
+},
+{
+"name": "complete",
+"n": 186,
+"args": [
+18446744071583993888,
+2,
+0,
+18446612682071598200,
+0,
+18446612682071357184
+],
+"sp": 18446744071583055472
+},
+{
+"name": "complete_with_flags",
+"n": 187,
+"args": [
+18446744071583993888,
+0,
+0,
+18446612682071598200,
+0,
+18446612682071357184
+],
+"sp": 18446744071583055472
+},
+{
+"name": "swake_up_locked",
+"n": 188,
+"args": [
+18446744071583993896,
+0,
+0,
+18446612682071598200,
+0,
+18446612682071357184
+],
+"sp": 18446744071583055456
+},
+{
+"name": "schedule_preempt_disabled",
+"n": 189,
+"args": [
+18446744071583993896,
+0,
+0,
+18446612682071598200,
+0,
+18446612682071357184
+],
+"sp": 18446744071583055472
+},
+{
+"name": "schedule",
+"n": 190,
+"args": [
+18446744071583993896,
+0,
+0,
+18446612682071598200,
+0,
+18446612682071357184
+],
+"sp": 18446744071583055456
+},
+{
+"name": "__schedule",
+"n": 191,
+"args": [
+0,
+0,
+0,
+18446612682071598200,
+0,
+18446612682071357184
+],
+"sp": 18446744071583055432
+},
+{
+"name": "rcu_qs",
+"n": 192,
+"args": [
+0,
+0,
+0,
+18446612682071598200,
+0,
+18446612682071357184
+],
+"sp": 18446744071583055312
+},
+{
+"name": "raise_softirq_irqoff",
+"n": 193,
+"args": [
+9,
+0,
+0,
+18446612682071598200,
+0,
+18446612682071357184
+],
+"sp": 18446744071583055296
+},
+{
+"name": "pick_task_fair",
+"n": 194,
+"args": [
+18446744071583265472,
+18446744071583055376,
+524304,
+18446744071583151616,
+0,
+18446612682071357184
+],
+"sp": 18446744071583055312
+},
+{
+"name": "pick_next_entity",
+"n": 195,
+"args": [
+18446744071583265472,
+1,
+524304,
+18446744071583151616,
+0,
+18446612682071357184
+],
+"sp": 18446744071583055216
+},
+{
+"name": "vruntime_eligible",
+"n": 196,
+"args": [
+18446744071583265600,
+18446744073708503040,
+524304,
+18446744071583151616,
+0,
+18446612682071357184
+],
+"sp": 18446744071583055144
+},
+{
+"name": "put_prev_task_idle",
+"n": 197,
+"args": [
+18446744071583265472,
+18446744071583151616,
+18446612682071539712,
+0,
+0,
+18446612682071357184
+],
+"sp": 18446744071583055312
+},
+{
+"name": "update_rq_avg_idle",
+"n": 198,
+"args": [
+18446744071583265472,
+0,
+18446612682071539712,
+48000000,
+0,
+18446612682071357184
+],
+"sp": 18446744071583055312
+},
+{
+"name": "set_next_task_fair",
+"n": 199,
+"args": [
+18446744071583265472,
+18446612682071539712,
+1,
+48000000,
+0,
+18446612682071357184
+],
+"sp": 18446744071583055312
+},
+{
+"name": "__dequeue_entity",
+"n": 200,
+"args": [
+18446744071583265600,
+18446612682071539840,
+1,
+48000000,
+0,
+18446612682071357184
+],
+"sp": 18446744071583055256
+},
+{
+"name": "rb_next",
+"n": 201,
+"args": [
+18446612682071539872,
+18446612682071539840,
+1,
+48000000,
+0,
+18446612682071357184
+],
+"sp": 18446744071583055192
+},
+{
+"name": "__update_load_avg_se",
+"n": 202,
+"args": [
+48000000,
+18446744071583265600,
+18446612682071539840,
+0,
+18446612682071597216,
+18446612682071357184
+],
+"sp": 18446744071583055256
+},
+{
+"name": "reweight_eevdf",
+"n": 203,
+"args": [
+18446744071583265600,
+18446612682071539840,
+1048576,
+1,
+2097152,
+0
+],
+"sp": 18446744071583055256
+},
+{
+"name": "__switch_to",
+"n": 204,
+"args": [
+18446744071583151616,
+18446612682071539712,
+18446612682071597272,
+18446744071583268144,
+2097152,
+0
+],
+"sp": 18446612682071572304
+},
+{
+"name": "__wrgsbase_inactive",
+"n": 205,
+"args": [
+0,
+18446612682071539712,
+18446612682071597272,
+0,
+2097152,
+0
+],
+"sp": 18446612682071572256
+},
+{
+"name": "ret_from_fork",
+"n": 206,
+"args": [
+18446744071583151616,
+18446612682071572312,
+18446744071580684480,
+0,
+2097152,
+0
+],
+"sp": 18446612682071572304
+},
+{
+"name": "schedule_tail",
+"n": 207,
+"args": [
+18446744071583151616,
+18446612682071572312,
+18446744071580684480,
+0,
+2097152,
+0
+],
+"sp": 18446612682071572272
+},
+{
+"name": "finish_task_switch",
+"n": 208,
+"args": [
+18446744071583151616,
+18446612682071572312,
+18446744071580684480,
+0,
+2097152,
+0
+],
+"sp": 18446612682071572248
+},
+{
+"name": "balance_push",
+"n": 209,
+"args": [
+18446744071583265472,
+18446612682071572312,
+18446744071580684480,
+0,
+2097152,
+0
+],
+"sp": 18446612682071572200
+},
+{
+"name": "calculate_sigpending",
+"n": 210,
+"args": [
+18446744071583265472,
+18446612682071572312,
+18446744071580684480,
+0,
+2097152,
+0
+],
+"sp": 18446612682071572272
+},
+{
+"name": "kernel_init",
+"n": 211,
+"args": [
+0,
+18446612682071572312,
+18446744071580684480,
+18446612682071580672,
+2097152,
+0
+],
+"sp": 18446612682071572272
+},
+{
+"name": "init_userspace_fs",
+"n": 212,
+"args": [
+0,
+18446612682071572312,
+18446744071580684480,
+18446612682071580672,
+2097152,
+0
+],
+"sp": 18446612682071572264
+},
+{
+"name": "set_fs_root",
+"n": 213,
+"args": [
+18446612682071395904,
+18446612682071572232,
+18446744071580684480,
+18446612682071524128,
+2097152,
+0
+],
+"sp": 18446612682071572224
+},
+{
+"name": "path_put",
+"n": 214,
+"args": [
+18446612682071572192,
+18446612682071572232,
+18446744071580684480,
+18446612682071454656,
+2097152,
+0
+],
+"sp": 18446612682071572184
+},
+{
+"name": "dput",
+"n": 215,
+"args": [
+18446612682071454848,
+18446612682071572232,
+18446744071580684480,
+18446612682071454656,
+2097152,
+0
+],
+"sp": 18446612682071572168
+},
+{
+"name": "fast_dput",
+"n": 216,
+"args": [
+18446612682071454848,
+18446612682071572232,
+18446744071580684480,
+18446612682071454656,
+2097152,
+0
+],
+"sp": 18446612682071572152
+},
+{
+"name": "lockref_put_return",
+"n": 217,
+"args": [
+18446612682071454976,
+18446612682071572232,
+18446744071580684480,
+18446612682071454656,
+2097152,
+0
+],
+"sp": 18446612682071572120
+},
+{
+"name": "mntput",
+"n": 218,
+"args": [
+18446612682071524512,
+18446612682071572232,
+18446744071580684480,
+18446612682071454656,
+2097152,
+0
+],
+"sp": 18446612682071572184
+},
+{
+"name": "mntput_no_expire",
+"n": 219,
+"args": [
+18446612682071524480,
+18446612682071572232,
+18446744071580684480,
+18446612682071454656,
+2097152,
+0
+],
+"sp": 18446612682071572184
+},
+{
+"name": "set_fs_pwd",
+"n": 220,
+"args": [
+18446612682071395904,
+18446612682071572232,
+18446744071580684480,
+18446612682071454656,
+2097152,
+0
+],
+"sp": 18446612682071572224
+},
+{
+"name": "wait_for_completion",
+"n": 221,
+"args": [
+18446744071583993888,
+18446612682071572232,
+18446744071580684480,
+18446612682071454656,
+2097152,
+0
+],
+"sp": 18446612682071572264
+},
+{
+"name": "wait_for_common",
+"n": 222,
+"args": [
+18446744071583993888,
+9223372036854775807,
+2,
+18446612682071454656,
+2097152,
+0
+],
+"sp": 18446612682071572264
+},
+{
+"name": "kernel_init_freeable",
+"n": 223,
+"args": [
+18446744071583993888,
+9223372036854775807,
+0,
+9223372036854775807,
+2097152,
+0
+],
+"sp": 18446612682071572264
+},
+{
+"name": "workqueue_init",
+"n": 224,
+"args": [
+18446744071583993888,
+1,
+0,
+3,
+2097152,
+0
+],
+"sp": 18446612682071572248
+},
+{
+"name": "wq_cpu_intensive_thresh_init",
+"n": 225,
+"args": [
+18446744071583993888,
+1,
+0,
+3,
+2097152,
+0
+],
+"sp": 18446612682071572224
+},
+{
+"name": "kthread_create_worker_on_node",
+"n": 226,
+"args": [
+0,
+4294967295,
+18446744071581355821,
+3,
+2097152,
+0
+],
+"sp": 18446612682071572208
+},
+{
+"name": "__kthread_create_on_node",
+"n": 227,
+"args": [
+18446744071579172752,
+18446612682071396096,
+4294967295,
+18446744071581355821,
+18446612682071572080,
+18446612682071396096
+],
+"sp": 18446612682071572072
+},
+{
+"name": "kvasprintf",
+"n": 228,
+"args": [
+3264,
+18446744071581355821,
+18446612682071572080,
+18446612682071571904,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071571992
+},
+{
+"name": "vsnprintf",
+"n": 229,
+"args": [
+0,
+0,
+18446744071581355821,
+18446612682071571920,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071571912
+},
+{
+"name": "format_decode",
+"n": 230,
+"args": [
+18446744071581355821,
+0,
+18446612682071571832,
+0,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071571824
+},
+{
+"name": "__kmalloc_node_track_caller_noprof",
+"n": 231,
+"args": [
+23,
+3264,
+4294967295,
+18446744071579170720,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071571912
+},
+{
+"name": "wake_up_process",
+"n": 232,
+"args": [
+18446612682071597056,
+18446744071581355843,
+22,
+18446744071583256200,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071571992
+},
+{
+"name": "try_to_wake_up",
+"n": 233,
+"args": [
+18446612682071597056,
+3,
+0,
+18446744071583256200,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071571992
+},
+{
+"name": "wait_for_completion_killable",
+"n": 234,
+"args": [
+18446612682071572000,
+3,
+0,
+18446744071583256200,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071571992
+},
+{
+"name": "schedule_timeout",
+"n": 235,
+"args": [
+9223372036854775807,
+9223372036854775807,
+0,
+18446612682071572008,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071571912
+},
+{
+"name": "dequeue_task_fair",
+"n": 236,
+"args": [
+18446744071583265472,
+18446612682071539712,
+9,
+2,
+18446744073705551616,
+2
+],
+"sp": 18446612682071571688
+},
+{
+"name": "__dequeue_task",
+"n": 237,
+"args": [
+18446744071583265472,
+18446612682071539712,
+9,
+0,
+0,
+2
+],
+"sp": 18446612682071571688
+},
+{
+"name": "entity_lag",
+"n": 238,
+"args": [
+18446744071583265600,
+18446612682071539840,
+18446744073708503040,
+2097151,
+2097152,
+1048576
+],
+"sp": 18446612682071571616
+},
+{
+"name": "update_load_avg",
+"n": 239,
+"args": [
+18446744071583265600,
+18446612682071539840,
+17,
+0,
+0,
+1048576
+],
+"sp": 18446612682071571616
+},
+{
+"name": "put_prev_task_fair",
+"n": 240,
+"args": [
+18446744071583265472,
+18446612682071539712,
+18446612682071597056,
+0,
+2097152,
+0
+],
+"sp": 18446612682071571688
+},
+{
+"name": "kthreadd",
+"n": 241,
+"args": [
+0,
+18446612682071621464,
+18446744071579171648,
+18446612682071581376,
+1048576,
+0
+],
+"sp": 18446612682071621424
+},
+{
+"name": "__set_task_comm",
+"n": 242,
+"args": [
+18446612682071597056,
+18446744071580989760,
+0,
+18446612682071581376,
+1048576,
+0
+],
+"sp": 18446612682071621376
+},
+{
+"name": "strnlen",
+"n": 243,
+"args": [
+18446744071580989760,
+15,
+0,
+18446612682071581376,
+1048576,
+0
+],
+"sp": 18446612682071621336
+},
+{
+"name": "perf_event_comm",
+"n": 244,
+"args": [
+18446612682071597056,
+0,
+8,
+0,
+1048576,
+18446612682071598432
+],
+"sp": 18446612682071621376
+},
+{
+"name": "ignore_signals",
+"n": 245,
+"args": [
+18446612682071597056,
+0,
+8,
+0,
+1048576,
+18446612682071598432
+],
+"sp": 18446612682071621376
+},
+{
+"name": "flush_signals",
+"n": 246,
+"args": [
+18446612682071597056,
+0,
+8,
+18446612682071574592,
+1048576,
+18446612682071598432
+],
+"sp": 18446612682071621376
+},
+{
+"name": "flush_sigqueue_list",
+"n": 247,
+"args": [
+18446612682071598520,
+0,
+8,
+18446612682071574592,
+1048576,
+18446612682071598432
+],
+"sp": 18446612682071621344
+},
+{
+"name": "kthread_affine_node",
+"n": 248,
+"args": [
+18446612682071581432,
+0,
+8,
+18446612682071574592,
+1048576,
+18446612682071598432
+],
+"sp": 18446612682071621376
+},
+{
+"name": "mutex_lock",
+"n": 249,
+"args": [
+18446744071584446328,
+0,
+8,
+18446612682071574592,
+1048576,
+18446612682071598432
+],
+"sp": 18446612682071621336
+},
+{
+"name": "kthread_fetch_affinity",
+"n": 250,
+"args": [
+18446612682071357056,
+18446612682071621344,
+8,
+18446744071583256216,
+1048576,
+18446612682071598432
+],
+"sp": 18446612682071621336
+},
+{
+"name": "mutex_unlock",
+"n": 251,
+"args": [
+18446744071584446328,
+18446612682071621344,
+0,
+1,
+1048576,
+18446612682071598432
+],
+"sp": 18446612682071621336
+},
+{
+"name": "sized_strscpy",
+"n": 252,
+"args": [
+18446612682071623000,
+18446612682071414144,
+16,
+1,
+4278190080,
+18446744071583776296
+],
+"sp": 18446612682071621008
+},
+{
+"name": "update_protect_slice",
+"n": 253,
+"args": [
+18446744071583265600,
+18446612682071597184,
+18446612682071597184,
+700000,
+2,
+145959936
+],
+"sp": 18446612682071621048
+},
+{
+"name": "kthread",
+"n": 254,
+"args": [
+18446612682071396160,
+18446612682071654232,
+18446744071579174656,
+18446612682071582080,
+1048576,
+0
+],
+"sp": 18446612682071654192
+},
+{
+"name": "sched_setscheduler_nocheck",
+"n": 255,
+"args": [
+18446612682071621632,
+0,
+18446744071580989776,
+18446612682071582080,
+1048576,
+0
+],
+"sp": 18446612682071654136
+},
+{
+"name": "_sched_setscheduler",
+"n": 256,
+"args": [
+18446612682071621632,
+0,
+18446744071580989776,
+0,
+1048576,
+0
+],
+"sp": 18446612682071654136
+},
+{
+"name": "__sched_setscheduler",
+"n": 257,
+"args": [
+18446612682071621632,
+18446612682071654080,
+0,
+1,
+1048576,
+0
+],
+"sp": 18446612682071654072
+},
+{
+"name": "__setscheduler_class",
+"n": 258,
+"args": [
+0,
+120,
+42303251,
+0,
+18446744073705551616,
+2
+],
+"sp": 18446612682071653968
+},
+{
+"name": "sched_change_begin",
+"n": 259,
+"args": [
+18446612682071621632,
+10,
+42303251,
+18446744071581452832,
+18446744073705551616,
+2
+],
+"sp": 18446612682071653968
+},
+{
+"name": "__setparam_fair",
+"n": 260,
+"args": [
+18446612682071621632,
+18446612682071654080,
+0,
+18446744071583268144,
+1048576,
+0
+],
+"sp": 18446612682071653968
+},
+{
+"name": "set_load_weight",
+"n": 261,
+"args": [
+18446612682071621632,
+1,
+120,
+0,
+1048576,
+0
+],
+"sp": 18446612682071653968
+},
+{
+"name": "reweight_task_fair",
+"n": 262,
+"args": [
+18446744071583265472,
+18446612682071621632,
+18446612682071653944,
+18446744071579220672,
+1048576,
+0
+],
+"sp": 18446612682071653936
+},
+{
+"name": "sched_change_end",
+"n": 263,
+"args": [
+18446744071583268816,
+18446612682071621632,
+1048576,
+18446612682071621740,
+1048576,
+0
+],
+"sp": 18446612682071653968
+},
+{
+"name": "prio_changed_fair",
+"n": 264,
+"args": [
+18446744071583265472,
+18446612682071621632,
+120,
+18446744071583268144,
+1048576,
+0
+],
+"sp": 18446612682071653968
+},
+{
+"name": "splice_balance_callbacks",
+"n": 265,
+"args": [
+18446744071583265472,
+18446612682071621632,
+120,
+18446744071583268144,
+1048576,
+0
+],
+"sp": 18446612682071653968
+},
+{
+"name": "balance_callbacks",
+"n": 266,
+"args": [
+18446744071583265472,
+0,
+120,
+18446744071583268144,
+1048576,
+0
+],
+"sp": 18446612682071653968
+},
+{
+"name": "ttwu_do_activate",
+"n": 267,
+"args": [
+18446612682071539712,
+8,
+18446612682071654024,
+18446744073703854867,
+18446744073705551616,
+2
+],
+"sp": 18446612682071654016
+},
+{
+"name": "kfree",
+"n": 268,
+"args": [
+18446612682071396160,
+18446612682071539712,
+0,
+0,
+1048576,
+0
+],
+"sp": 18446612682071571992
+},
+{
+"name": "slab_free",
+"n": 269,
+"args": [
+18446612682071348096,
+18446719884453761792,
+18446612682071396160,
+21249,
+1048576,
+0
+],
+"sp": 18446612682071571992
+},
+{
+"name": "free_to_pcs",
+"n": 270,
+"args": [
+18446612682071348096,
+18446612682071396160,
+18446612682071396160,
+21249,
+1048576,
+0
+],
+"sp": 18446612682071571944
+},
+{
+"name": "free_to_partial_list",
+"n": 271,
+"args": [
+18446612682071348096,
+18446719884453761792,
+18446612682071396160,
+18446612682071396160,
+1,
+0
+],
+"sp": 18446612682071571992
+},
+{
+"name": "init_rescuer",
+"n": 272,
+"args": [
+18446612682071396352,
+7250,
+29,
+18446612682071539712,
+2097152,
+1048576
+],
+"sp": 18446612682071572224
+},
+{
+"name": "alloc_worker",
+"n": 273,
+"args": [
+4294967295,
+7250,
+29,
+18446612682071539712,
+2097152,
+1048576
+],
+"sp": 18446612682071572120
+},
+{
+"name": "__kmalloc_cache_node_noprof",
+"n": 274,
+"args": [
+18446612682071347584,
+3520,
+4294967295,
+176,
+2097152,
+1048576
+],
+"sp": 18446612682071572112
+},
+{
+"name": "format_worker_id",
+"n": 275,
+"args": [
+18446612682071572128,
+42,
+18446612682071456192,
+0,
+16045481047390945536,
+18446612682071456192
+],
+"sp": 18446612682071572120
+},
+{
+"name": "scnprintf",
+"n": 276,
+"args": [
+18446612682071572128,
+42,
+18446744071581369090,
+18446612682071443112,
+16045481047390945536,
+18446612682071456192
+],
+"sp": 18446612682071572120
+},
+{
+"name": "string",
+"n": 277,
+"args": [
+18446612682071572138,
+18446612682071572170,
+18446612682071443112,
+18446744073709488640,
+5,
+18446612682071456000
+],
+"sp": 18446612682071571904
+},
+{
+"name": "check_pointer",
+"n": 278,
+"args": [
+18446612682071571864,
+18446612682071572170,
+18446612682071443112,
+18446744073709488640,
+5,
+18446612682071456000
+],
+"sp": 18446612682071571856
+},
+{
+"name": "string_nocheck",
+"n": 279,
+"args": [
+18446612682071572138,
+18446612682071572170,
+18446612682071443112,
+18446744073709488640,
+0,
+18446612682071456000
+],
+"sp": 18446612682071571904
+},
+{
+"name": "widen_string",
+"n": 280,
+"args": [
+18446612682071572150,
+12,
+18446612682071572170,
+18446744073709488640,
+12,
+4294967295
+],
+"sp": 18446612682071571904
+},
+{
+"name": "kthread_create_on_node",
+"n": 281,
+"args": [
+18446744071579160352,
+18446612682071456192,
+4294967295,
+18446744071581384791,
+18446612682071572128,
+4294967295
+],
+"sp": 18446612682071572120
+},
+{
+"name": "__kthread_parkme",
+"n": 282,
+"args": [
+18446612682071357312,
+18446612682071654104,
+0,
+0,
+2097152,
+0
+],
+"sp": 18446612682071654136
+},
+{
+"name": "kthread_worker_fn",
+"n": 283,
+"args": [
+18446612682071396096,
+18446612682071654104,
+0,
+582,
+2097152,
+0
+],
+"sp": 18446612682071654136
+},
+{
+"name": "kthread_bind_mask",
+"n": 284,
+"args": [
+18446612682071629824,
+18446744071584445464,
+18446612682071396160,
+1,
+32,
+18446612682071343328
+],
+"sp": 18446612682071572120
+},
+{
+"name": "__kthread_bind_mask",
+"n": 285,
+"args": [
+18446612682071629824,
+18446744071584445464,
+2,
+1,
+32,
+18446612682071343328
+],
+"sp": 18446612682071572120
+},
+{
+"name": "wait_task_inactive",
+"n": 286,
+"args": [
+18446612682071629824,
+2,
+2,
+1,
+32,
+18446612682071343328
+],
+"sp": 18446612682071572088
+},
+{
+"name": "set_cpus_allowed_force",
+"n": 287,
+"args": [
+18446612682071629824,
+18446744071584445464,
+0,
+0,
+32,
+18446612682071343328
+],
+"sp": 18446612682071572088
+},
+{
+"name": "set_cpus_allowed_fair",
+"n": 288,
+"args": [
+18446612682071629824,
+18446612682071572032,
+18446612682071539712,
+120,
+18446744073705551616,
+2
+],
+"sp": 18446612682071571992
+},
+{
+"name": "set_cpus_allowed_common",
+"n": 289,
+"args": [
+18446612682071629824,
+18446612682071572032,
+18446612682071539712,
+120,
+18446744073705551616,
+2
+],
+"sp": 18446612682071571976
+},
+{
+"name": "create_worker",
+"n": 290,
+"args": [
+18446744071583252400,
+18446744073709203040,
+0,
+0,
+2097152,
+1048576
+],
+"sp": 18446612682071572224
+},
+{
+"name": "ida_alloc_range",
+"n": 291,
+"args": [
+18446744071583253128,
+0,
+4294967295,
+3264,
+2097152,
+1048576
+],
+"sp": 18446612682071572104
+},
+{
+"name": "xas_find_marked",
+"n": 292,
+"args": [
+18446612682071571992,
+2097151,
+0,
+3520,
+2097152,
+1048576
+],
+"sp": 18446612682071571952
+},
+{
+"name": "xas_store",
+"n": 293,
+"args": [
+18446612682071571992,
+3,
+0,
+0,
+16777221,
+1
+],
+"sp": 18446612682071571952
+},
+{
+"name": "xas_create",
+"n": 294,
+"args": [
+18446612682071571992,
+1,
+0,
+1,
+16777221,
+1
+],
+"sp": 18446612682071571832
+},
+{
+"name": "xas_nomem",
+"n": 295,
+"args": [
+18446612682071571992,
+3264,
+18446744071583253136,
+1,
+18446612682071571992,
+4294967295
+],
+"sp": 18446612682071571952
+},
+{
+"name": "worker_attach_to_pool",
+"n": 296,
+"args": [
+18446612682071456576,
+18446744071583252400,
+192,
+18446612682071456680,
+16045481047390945536,
+18446612682071456576
+],
+"sp": 18446612682071572104
+},
+{
+"name": "worker_enter_idle",
+"n": 297,
+"args": [
+18446612682071456576,
+18446744071583252400,
+18446744071583253112,
+0,
+16045481047390945536,
+18446612682071456576
+],
+"sp": 18446612682071572104
+},
+{
+"name": "number",
+"n": 298,
+"args": [
+18446612682071572120,
+18446612682071572154,
+0,
+18446744073709488641,
+1,
+18446744071581363978
+],
+"sp": 18446612682071571888
+},
+{
+"name": "rescuer_thread",
+"n": 299,
+"args": [
+18446612682071456192,
+18446612682071629824,
+18446612682071597272,
+582,
+2097152,
+0
+],
+"sp": 18446612682071670520
+},
+{
+"name": "set_user_nice",
+"n": 300,
+"args": [
+18446612682071629824,
+18446744073709551596,
+18446612682071597272,
+582,
+2097152,
+0
+],
+"sp": 18446612682071670424
+},
+{
+"name": "kthread_should_stop",
+"n": 301,
+"args": [
+18446744071584445440,
+18446612682071629824,
+120,
+0,
+91939840,
+0
+],
+"sp": 18446612682071670424
+},
+{
+"name": "wq_worker_sleeping",
+"n": 302,
+"args": [
+18446612682071629824,
+18446612682071629824,
+120,
+0,
+91939840,
+0
+],
+"sp": 18446612682071670400
+},
+{
+"name": "kthread_data",
+"n": 303,
+"args": [
+18446612682071629824,
+18446612682071629824,
+120,
+0,
+91939840,
+0
+],
+"sp": 18446612682071670384
+},
+{
+"name": "kthread_set_per_cpu",
+"n": 304,
+"args": [
+18446612682071678976,
+0,
+120,
+18446612682071539712,
+18446744073705551616,
+2
+],
+"sp": 18446612682071572080
+},
+{
+"name": "worker_thread",
+"n": 305,
+"args": [
+18446612682071456960,
+18446612682071678976,
+18446612682071597272,
+582,
+2097152,
+0
+],
+"sp": 18446612682071703288
+},
+{
+"name": "mod_timer",
+"n": 306,
+"args": [
+18446744071583254144,
+4294892320,
+18446612682071597272,
+18446744071583254056,
+2097152,
+0
+],
+"sp": 18446612682071703232
+},
+{
+"name": "__mod_timer",
+"n": 307,
+"args": [
+18446744071583254144,
+4294892320,
+0,
+18446744071583254056,
+2097152,
+0
+],
+"sp": 18446612682071703232
+},
+{
+"name": "lock_timer_base",
+"n": 308,
+"args": [
+18446744071583254144,
+18446612682071703168,
+0,
+18446744071583254056,
+2097152,
+0
+],
+"sp": 18446612682071703152
+},
+{
+"name": "detach_if_pending",
+"n": 309,
+"args": [
+18446744071583254144,
+18446744071583729792,
+0,
+4294892309,
+2097152,
+0
+],
+"sp": 18446612682071703152
+},
+{
+"name": "internal_add_timer",
+"n": 310,
+"args": [
+18446744071583729792,
+18446744071583254144,
+0,
+0,
+2097152,
+0
+],
+"sp": 18446612682071703152
+},
+{
+"name": "calc_wheel_index",
+"n": 311,
+"args": [
+4294892320,
+4294892318,
+18446612682071703120,
+0,
+2097152,
+0
+],
+"sp": 18446612682071703112
+},
+{
+"name": "enqueue_timer",
+"n": 312,
+"args": [
+18446744071583729792,
+18446744071583254144,
+33,
+4294892321,
+2097152,
+0
+],
+"sp": 18446612682071703152
+},
+{
+"name": "blake2s_compress",
+"n": 313,
+"args": [
+18446744071583765424,
+18446744071583765472,
+1,
+64,
+0,
+0
+],
+"sp": 18446612682071621056
+},
+{
+"name": "wq_worker_running",
+"n": 314,
+"args": [
+18446612682071678976,
+18446612682071678976,
+18446612682071597272,
+0,
+2097152,
+0
+],
+"sp": 18446612682071702776
+},
+{
+"name": "timer_delete_sync",
+"n": 315,
+"args": [
+18446744071583254144,
+18446744073709203040,
+0,
+18446744073708503040,
+3145728,
+1048576
+],
+"sp": 18446612682071703232
+},
+{
+"name": "__timer_delete_sync",
+"n": 316,
+"args": [
+18446744071583254144,
+0,
+0,
+18446744073708503040,
+3145728,
+1048576
+],
+"sp": 18446612682071703232
+},
+{
+"name": "__try_to_del_timer_sync",
+"n": 317,
+"args": [
+18446744071583254144,
+0,
+0,
+18446744073708503040,
+3145728,
+1048576
+],
+"sp": 18446612682071703208
+},
+{
+"name": "rcuwait_wake_up",
+"n": 318,
+"args": [
+18446744071584446280,
+18446744071583729792,
+1,
+33,
+0,
+1048576
+],
+"sp": 18446612682071703232
+},
+{
+"name": "assign_work",
+"n": 319,
+"args": [
+18446612682071393728,
+18446612682071456960,
+0,
+0,
+0,
+1048576
+],
+"sp": 18446612682071703232
+},
+{
+"name": "move_linked_works",
+"n": 320,
+"args": [
+18446612682071393728,
+18446612682071457032,
+0,
+18446744071580046992,
+26,
+1048576
+],
+"sp": 18446612682071703224
+},
+{
+"name": "process_scheduled_works",
+"n": 321,
+"args": [
+18446612682071456960,
+18446612682071457032,
+0,
+18446744071583254024,
+18446612682071393736,
+18446612682071457032
+],
+"sp": 18446612682071703232
+},
+{
+"name": "kick_pool_pick",
+"n": 322,
+"args": [
+18446744071583254000,
+18446612682071703176,
+126943905543781,
+18446612682071457032,
+9259542123273814144,
+18374403900871474943
+],
+"sp": 18446612682071703168
+},
+{
+"name": "once_deferred",
+"n": 323,
+"args": [
+18446612682071393728,
+18446612682071703176,
+18446612682071397893,
+0,
+18446744071583254032,
+18374403900871474943
+],
+"sp": 18446612682071703168
+},
+{
+"name": "pwq_dec_nr_in_flight",
+"n": 324,
+"args": [
+18446612682071397888,
+18446612682071397893,
+0,
+0,
+32,
+18446612682071343328
+],
+"sp": 18446612682071703168
+},
+{
+"name": "pwq_activate_first_inactive",
+"n": 325,
+"args": [
+18446612682071397888,
+0,
+0,
+0,
+18446744071583254000,
+18446612682071343328
+],
+"sp": 18446612682071703088
+},
+{
+"name": "init_mm_internals",
+"n": 326,
+"args": [
+1048576,
+18446744073709203040,
+0,
+18446744073708503040,
+2097152,
+1048576
+],
+"sp": 18446612682071572248
+},
+{
+"name": "alloc_workqueue_noprof",
+"n": 327,
+"args": [
+18446744071581415312,
+264,
+0,
+18446744073708503040,
+2097152,
+1048576
+],
+"sp": 18446612682071572240
+},
+{
+"name": "alloc_workqueue_va",
+"n": 328,
+"args": [
+18446744071581415312,
+264,
+0,
+18446612682071572144,
+18446612682071572248,
+1048576
+],
+"sp": 18446612682071572136
+},
+{
+"name": "__kmalloc_noprof",
+"n": 329,
+"args": [
+320,
+3520,
+0,
+18446612682071572144,
+18446612682071572248,
+1048576
+],
+"sp": 18446612682071572080
+},
+{
+"name": "pcpu_alloc_noprof",
+"n": 330,
+"args": [
+8,
+8,
+0,
+3264,
+16045481047390945536,
+18446612682071396160
+],
+"sp": 18446612682071572080
+},
+{
+"name": "mutex_lock_killable",
+"n": 331,
+"args": [
+18446744071584590904,
+8,
+0,
+15,
+16045481047390945536,
+18446612682071396160
+],
+"sp": 18446612682071571968
+},
+{
+"name": "pcpu_find_block_fit",
+"n": 332,
+"args": [
+18446612682606737728,
+2,
+2,
+0,
+16045481047390945536,
+18446612682071396160
+],
+"sp": 18446612682071571968
+},
+{
+"name": "pcpu_next_fit_region",
+"n": 333,
+"args": [
+18446612682606737728,
+2,
+2,
+18446612682071571912,
+18446612682071571916,
+18446612682071396160
+],
+"sp": 18446612682071571896
+},
+{
+"name": "pcpu_alloc_area",
+"n": 334,
+"args": [
+18446612682606737728,
+2,
+2,
+421,
+18446612682071571916,
+0
+],
+"sp": 18446612682071571968
+},
+{
+"name": "pcpu_chunk_slot",
+"n": 335,
+"args": [
+18446612682606737728,
+2,
+2,
+421,
+18446612682071571916,
+0
+],
+"sp": 18446612682071571864
+},
+{
+"name": "_find_next_zero_bit",
+"n": 336,
+"args": [
+18446612682606736704,
+1447,
+421,
+2,
+18446612682071571916,
+0
+],
+"sp": 18446612682071571864
+},
+{
+"name": "_find_next_bit",
+"n": 337,
+"args": [
+18446612682606736704,
+424,
+422,
+384,
+18446612682071571916,
+0
+],
+"sp": 18446612682071571864
+},
+{
+"name": "__bitmap_set",
+"n": 338,
+"args": [
+18446612682606736704,
+422,
+2,
+18446612682606736760,
+18446612682071571916,
+0
+],
+"sp": 18446612682071571864
+},
+{
+"name": "__bitmap_clear",
+"n": 339,
+"args": [
+18446612682606735616,
+423,
+1,
+422,
+4294967272,
+0
+],
+"sp": 18446612682071571864
+},
+{
+"name": "pcpu_block_update_hint_alloc",
+"n": 340,
+"args": [
+18446612682606737728,
+422,
+2,
+344,
+4294967272,
+0
+],
+"sp": 18446612682071571864
+},
+{
+"name": "pcpu_block_refresh_hint",
+"n": 341,
+"args": [
+18446612682606737728,
+0,
+0,
+18446612682606737728,
+288230376151711728,
+512
+],
+"sp": 18446612682071571760
+},
+{
+"name": "pcpu_block_update",
+"n": 342,
+"args": [
+18446612682606735360,
+421,
+422,
+384,
+288230376151711728,
+512
+],
+"sp": 18446612682071571720
+},
+{
+"name": "pcpu_chunk_refresh_hint",
+"n": 343,
+"args": [
+18446612682606737728,
+0,
+0,
+424,
+421,
+512
+],
+"sp": 18446612682071571864
+},
+{
+"name": "pcpu_next_md_free_region",
+"n": 344,
+"args": [
+18446612682606737728,
+18446612682071571808,
+18446612682071571812,
+424,
+421,
+512
+],
+"sp": 18446612682071571800
+},
+{
+"name": "pcpu_chunk_relocate",
+"n": 345,
+"args": [
+18446612682606737728,
+12,
+18446612682071571812,
+0,
+421,
+8193
+],
+"sp": 18446612682071571864
+},
+{
+"name": "init_pwq",
+"n": 346,
+"args": [
+18446612682071444992,
+18446612682071444480,
+18446744071583254000,
+18446612682071571992,
+16045481047390945536,
+65535
+],
+"sp": 18446612682071572080
+},
+{
+"name": "wq_adjust_max_active",
+"n": 347,
+"args": [
+18446612682071444480,
+0,
+18446612682071444480,
+18446612682071539712,
+16045481047390945536,
+18446612682071444992
+],
+"sp": 18446612682071572080
+},
+{
+"name": "do_pre_smp_initcalls",
+"n": 348,
+"args": [
+18446744071584445424,
+18446744073709203040,
+0,
+0,
+2097152,
+1048576
+],
+"sp": 18446612682071572248
+},
+{
+"name": "account_system_time",
+"n": 349,
+"args": [
+18446612682071539712,
+16777216,
+4000000,
+0,
+0,
+0
+],
+"sp": 18446744071583080232
+},
+{
+"name": "task_tick_fair",
+"n": 350,
+"args": [
+18446744071583265472,
+18446612682071539712,
+0,
+18446744073703855178,
+18446744073709551582,
+2
+],
+"sp": 18446744071583080208
+},
+{
+"name": "handle_softirqs",
+"n": 351,
+"args": [
+0,
+1,
+4896262065037610034,
+524288,
+6659781600854796001,
+0
+],
+"sp": 18446744071583080424
+},
+{
+"name": "rcu_process_callbacks",
+"n": 352,
+"args": [
+0,
+1,
+10,
+9223372036854775807,
+6659781600854796001,
+0
+],
+"sp": 18446744071583080328
+},
+{
+"name": "kvfree_rcu_cb",
+"n": 353,
+"args": [
+18446612682071433224,
+1,
+0,
+18446612682071436552,
+6659781600854796001,
+0
+],
+"sp": 18446744071583080296
+},
+{
+"name": "is_vmalloc_addr",
+"n": 354,
+"args": [
+18446612682071433224,
+1,
+0,
+18446612682071436552,
+6659781600854796001,
+0
+],
+"sp": 18446744071583080272
+},
+{
+"name": "do_one_initcall",
+"n": 355,
+"args": [
+18446744071583814016,
+18446744073709203040,
+0,
+0,
+2097152,
+1048576
+],
+"sp": 18446612682071572224
+},
+{
+"name": "initcall_blacklisted",
+"n": 356,
+"args": [
+18446744071583814016,
+18446744073709203040,
+0,
+0,
+2097152,
+1048576
+],
+"sp": 18446612682071572104
+},
+{
+"name": "init_hw_perf_events",
+"n": 357,
+"args": [
+18446744071583814016,
+18446744073709203040,
+0,
+0,
+2097152,
+1048576
+],
+"sp": 18446612682071572104
+},
+{
+"name": "_printk",
+"n": 358,
+"args": [
+18446744071581409458,
+18446744073709203040,
+0,
+0,
+2097152,
+1048576
+],
+"sp": 18446612682071572064
+},
+{
+"name": "vprintk",
+"n": 359,
+"args": [
+18446744071581409458,
+18446612682071571968,
+0,
+18446612682071572072,
+2097152,
+1048576
+],
+"sp": 18446612682071571960
+},
+{
+"name": "vprintk_default",
+"n": 360,
+"args": [
+18446744071581409458,
+18446612682071571968,
+0,
+18446612682071572072,
+2097152,
+1048576
+],
+"sp": 18446612682071571960
+},
+{
+"name": "vprintk_emit",
+"n": 361,
+"args": [
+0,
+4294967295,
+0,
+18446744071581409458,
+18446612682071571968,
+1048576
+],
+"sp": 18446612682071571960
+},
+{
+"name": "panic_on_other_cpu",
+"n": 362,
+"args": [
+0,
+4294967295,
+0,
+18446744071581409458,
+18446612682071571968,
+1048576
+],
+"sp": 18446612682071571896
+},
+{
+"name": "__raise_softirq_irqoff",
+"n": 363,
+"args": [
+1,
+70,
+15,
+4294967295,
+18446744071583734904,
+0
+],
+"sp": 18446744071583080232
+},
+{
+"name": "update_deadline",
+"n": 364,
+"args": [
+18446744071583265600,
+18446612682071539840,
+0,
+1048576,
+18446744073709551581,
+2
+],
+"sp": 18446744071583080120
+},
+{
+"name": "dl_server_update",
+"n": 365,
+"args": [
+18446744071583267632,
+2303552,
+0,
+2097151,
+2097152,
+1048576
+],
+"sp": 18446744071583080120
+},
+{
+"name": "resched_curr_lazy",
+"n": 366,
+"args": [
+18446744071583265472,
+2303552,
+0,
+2097151,
+2097152,
+1048576
+],
+"sp": 18446744071583080120
+},
+{
+"name": "__accumulate_pelt_segments",
+"n": 367,
+"args": [
+2,
+229,
+996,
+18446612682071540056,
+1,
+795
+],
+"sp": 18446744071583080088
+},
+{
+"name": "run_timer_softirq",
+"n": 368,
+"args": [
+0,
+1,
+10,
+9223372036854775807,
+4485186203149601460,
+1
+],
+"sp": 18446744071583080328
+},
+{
+"name": "preempt_schedule_irq",
+"n": 369,
+"args": [
+18446612682071571720,
+0,
+67108928,
+18446612682071539712,
+0,
+256
+],
+"sp": 18446612682071571680
+},
+{
+"name": "nbcon_get_default_prio",
+"n": 370,
+"args": [
+18446612682071571908,
+4294967295,
+0,
+18446744071581409458,
+18446612682071571968,
+1048576
+],
+"sp": 18446612682071571864
+},
+{
+"name": "panic_on_this_cpu",
+"n": 371,
+"args": [
+18446612682071571908,
+4294967295,
+0,
+18446744071581409458,
+18446612682071571968,
+1048576
+],
+"sp": 18446612682071571848
+},
+{
+"name": "nbcon_get_cpu_emergency_nesting",
+"n": 372,
+"args": [
+18446612682071571908,
+4294967295,
+0,
+18446744071581409458,
+18446612682071571968,
+1048576
+],
+"sp": 18446612682071571848
+},
+{
+"name": "printk_percpu_data_ready",
+"n": 373,
+"args": [
+18446612682071571908,
+4294967295,
+0,
+18446744071581409458,
+18446612682071571968,
+1048576
+],
+"sp": 18446612682071571840
+},
+{
+"name": "vprintk_store",
+"n": 374,
+"args": [
+0,
+4294967295,
+0,
+18446744071581409458,
+18446612682071571968,
+1048576
+],
+"sp": 18446612682071571896
+},
+{
+"name": "local_clock",
+"n": 375,
+"args": [
+0,
+642,
+18446744071583728400,
+18446744071581409458,
+18446744071583728401,
+1048576
+],
+"sp": 18446612682071571672
+},
+{
+"name": "local_clock_noinstr",
+"n": 376,
+"args": [
+0,
+642,
+18446744071583728400,
+18446744071581409458,
+18446744071583728401,
+1048576
+],
+"sp": 18446612682071571664
+},
+{
+"name": "is_printk_force_console",
+"n": 377,
+"args": [
+18446612682071571760,
+18446744071581409466,
+54,
+6,
+18446744073709127936,
+2
+],
+"sp": 18446612682071571672
+},
+{
+"name": "prb_reserve",
+"n": 378,
+"args": [
+18446612682071571760,
+18446744071583367856,
+18446612682071571704,
+6,
+18446744073709127936,
+2
+],
+"sp": 18446612682071571672
+},
+{
+"name": "desc_make_final",
+"n": 379,
+"args": [
+18446744071583367856,
+4611686018427383914,
+107,
+12,
+18446612682071571760,
+4611686018427387903
+],
+"sp": 18446612682071571576
+},
+{
+"name": "data_alloc",
+"n": 380,
+"args": [
+18446744071583367856,
+23,
+18446744071583272128,
+4611686018427383915,
+18446612682071571760,
+4611686018427387903
+],
+"sp": 18446612682071571576
+},
+{
+"name": "data_push_tail",
+"n": 381,
+"args": [
+18446744071583367856,
+18446744073709296760,
+131072,
+4611686018427383825,
+1,
+4611686018427387903
+],
+"sp": 18446612682071571520
+},
+{
+"name": "space_used",
+"n": 382,
+"args": [
+18446744071583367904,
+18446744071583272128,
+7256,
+17,
+1,
+4611686018427387903
+],
+"sp": 18446612682071571576
+},
+{
+"name": "printk_sprint",
+"n": 383,
+"args": [
+18446744071584456104,
+23,
+0,
+18446612682071571692,
+18446744071581409458,
+18446612682071571968
+],
+"sp": 18446612682071571672
+},
+{
+"name": "vscnprintf",
+"n": 384,
+"args": [
+18446744071584456104,
+23,
+18446744071581409458,
+18446612682071571968,
+18446744071581409458,
+18446612682071571968
+],
+"sp": 18446612682071571632
+},
+{
+"name": "prb_commit",
+"n": 385,
+"args": [
+18446612682071571760,
+0,
+192,
+1,
+18446744071581409280,
+18446612682071571968
+],
+"sp": 18446612682071571672
+},
+{
+"name": "_prb_commit",
+"n": 386,
+"args": [
+18446612682071571760,
+1,
+192,
+1,
+18446744071581409280,
+18446612682071571968
+],
+"sp": 18446612682071571648
+},
+{
+"name": "nbcon_atomic_flush_pending",
+"n": 387,
+"args": [
+18446612682071571760,
+4611686018427383915,
+18446744071583269552,
+321,
+107,
+18446612682071571968
+],
+"sp": 18446612682071571896
+},
+{
+"name": "prb_next_reserve_seq",
+"n": 388,
+"args": [
+18446744071583367856,
+4611686018427383915,
+18446744071583269552,
+321,
+107,
+18446612682071571968
+],
+"sp": 18446612682071571888
+},
+{
+"name": "desc_read_finalized_seq",
+"n": 389,
+"args": [
+18446744071583367856,
+4611686018427383914,
+106,
+18446612682071571816,
+107,
+18446612682071571968
+],
+"sp": 18446612682071571808
+},
+{
+"name": "desc_read",
+"n": 390,
+"args": [
+18446744071583367856,
+4611686018427383914,
+18446612682071571816,
+18446612682071571784,
+0,
+18446612682071571968
+],
+"sp": 18446612682071571776
+},
+{
+"name": "__nbcon_atomic_flush_pending",
+"n": 391,
+"args": [
+108,
+4611686018427383914,
+18446612682071571816,
+2,
+0,
+18446612682071571784
+],
+"sp": 18446612682071571896
+},
+{
+"name": "console_srcu_read_lock",
+"n": 392,
+"args": [
+108,
+4611686018427383914,
+18446612682071571816,
+2,
+0,
+18446612682071571784
+],
+"sp": 18446612682071571848
+},
+{
+"name": "__nbcon_atomic_flush_pending_con",
+"n": 393,
+"args": [
+18446744071583764720,
+108,
+18446612682071571816,
+260,
+0,
+18446612682071571784
+],
+"sp": 18446612682071571848
+},
+{
+"name": "nbcon_context_try_acquire",
+"n": 394,
+"args": [
+18446612682071571744,
+0,
+18446744071583728500,
+18446744071583728500,
+0,
+18446612682071571784
+],
+"sp": 18446612682071571736
+},
+{
+"name": "nbcon_emit_next_record",
+"n": 395,
+"args": [
+18446612682071571744,
+1,
+1,
+1,
+0,
+18446612682071571784
+],
+"sp": 18446612682071571736
+},
+{
+"name": "__nbcon_context_update_unsafe",
+"n": 396,
+"args": [
+18446612682071571744,
+1,
+1,
+1,
+0,
+18446612682071571784
+],
+"sp": 18446612682071571640
+},
+{
+"name": "nbcon_context_can_proceed",
+"n": 397,
+"args": [
+18446612682071571744,
+18446612682071571588,
+1,
+1,
+0,
+18446612682071571784
+],
+"sp": 18446612682071571576
+},
+{
+"name": "printk_get_next_message",
+"n": 398,
+"args": [
+18446612682071571648,
+107,
+0,
+1,
+0,
+18446612682071571784
+],
+"sp": 18446612682071571640
+},
+{
+"name": "prb_read_valid",
+"n": 399,
+"args": [
+18446744071583367856,
+107,
+18446612682071571432,
+0,
+18446612682071494656,
+2048
+],
+"sp": 18446612682071571400
+},
+{
+"name": "_prb_read_valid",
+"n": 400,
+"args": [
+18446744071583367856,
+18446612682071571392,
+18446612682071571432,
+0,
+18446612682071494656,
+2048
+],
+"sp": 18446612682071571384
+},
+{
+"name": "prb_first_seq",
+"n": 401,
+"args": [
+18446744071583367856,
+4611686018427383915,
+18446612682071571312,
+1,
+0,
+18446612682071571224
+],
+"sp": 18446612682071571248
+},
+{
+"name": "nbcon_context_release",
+"n": 402,
+"args": [
+18446612682071571744,
+18446612682071571588,
+1,
+1,
+0,
+18446612682071571192
+],
+"sp": 18446612682071571736
+},
+{
+"name": "console_srcu_read_unlock",
+"n": 403,
+"args": [
+0,
+0,
+0,
+0,
+0,
+18446612682071571192
+],
+"sp": 18446612682071571896
+},
+{
+"name": "__srcu_read_unlock",
+"n": 404,
+"args": [
+18446744071583269424,
+0,
+0,
+0,
+0,
+18446612682071571192
+],
+"sp": 18446612682071571896
+},
+{
+"name": "__wake_up_klogd",
+"n": 405,
+"args": [
+1,
+0,
+0,
+0,
+0,
+18446612682071571192
+],
+"sp": 18446612682071571896
+},
+{
+"name": "amd_pmu_init",
+"n": 406,
+"args": [
+1,
+0,
+0,
+1,
+0,
+18446612682071571192
+],
+"sp": 18446612682071572064
+},
+{
+"name": "amd_core_pmu_init",
+"n": 407,
+"args": [
+18446744071583781384,
+18446744071584339592,
+760,
+0,
+0,
+18446612682071571192
+],
+"sp": 18446612682071572056
+},
+{
+"name": "x86_get_pmu",
+"n": 408,
+"args": [
+0,
+18446744071584339592,
+0,
+250,
+0,
+18446612682071571192
+],
+"sp": 18446612682071572040
+},
+{
+"name": "__static_call_update",
+"n": 409,
+"args": [
+18446744071583164880,
+18446744071580701232,
+18446744071578892304,
+18446744071583164440,
+0,
+18446612682071571192
+],
+"sp": 18446612682071572040
+},
+{
+"name": "arch_static_call_transform",
+"n": 410,
+"args": [
+0,
+18446744071580701232,
+18446744071578892304,
+0,
+0,
+18446612682071571192
+],
+"sp": 18446612682071571944
+},
+{
+"name": "__static_call_validate",
+"n": 411,
+"args": [
+18446744071580701232,
+1,
+1,
+18446612682071539712,
+0,
+18446612682071571192
+],
+"sp": 18446612682071571904
+},
+{
+"name": "__static_call_transform",
+"n": 412,
+"args": [
+18446744071580701232,
+2,
+18446744071578892304,
+18446744071580701232,
+0,
+18446612682071571192
+],
+"sp": 18446612682071571904
+},
+{
+"name": "bcmp",
+"n": 413,
+"args": [
+18446744071580701232,
+18446744071584421588,
+5,
+18446744071580701232,
+0,
+18446612682071571192
+],
+"sp": 18446612682071571856
+},
+{
+"name": "memcmp",
+"n": 414,
+"args": [
+18446744071580701232,
+18446744071584421588,
+5,
+18446744071580701232,
+0,
+18446612682071571192
+],
+"sp": 18446612682071571856
+},
+{
+"name": "smp_text_poke_single",
+"n": 415,
+"args": [
+18446744071580701232,
+18446744071584421588,
+5,
+0,
+219,
+18446612682071571192
+],
+"sp": 18446612682071571856
+},
+{
+"name": "smp_text_poke_batch_add",
+"n": 416,
+"args": [
+18446744071580701232,
+18446744071584421588,
+5,
+0,
+219,
+18446612682071571192
+],
+"sp": 18446612682071571848
+},
+{
+"name": "insn_decode",
+"n": 417,
+"args": [
+18446612682071571688,
+18446744071584421588,
+15,
+2,
+219,
+18446612682071571192
+],
+"sp": 18446612682071571672
+},
+{
+"name": "insn_get_immediate",
+"n": 418,
+"args": [
+18446612682071571688,
+18446744071584421588,
+15,
+18446744071584421603,
+15,
+18446612682071570945
+],
+"sp": 18446612682071571656
+},
+{
+"name": "insn_get_displacement",
+"n": 419,
+"args": [
+18446612682071571688,
+18446744071584421588,
+15,
+18446744071584421603,
+15,
+18446612682071570945
+],
+"sp": 18446612682071571632
+},
+{
+"name": "insn_get_sib",
+"n": 420,
+"args": [
+18446612682071571688,
+18446744071584421588,
+15,
+18446744071584421603,
+15,
+18446612682071570945
+],
+"sp": 18446612682071571616
+},
+{
+"name": "insn_get_modrm",
+"n": 421,
+"args": [
+18446612682071571688,
+18446744071584421588,
+15,
+18446744071584421603,
+15,
+18446612682071570945
+],
+"sp": 18446612682071571600
+},
+{
+"name": "insn_get_opcode",
+"n": 422,
+"args": [
+18446612682071571688,
+18446744071584421588,
+15,
+18446744071584421603,
+15,
+18446612682071570945
+],
+"sp": 18446612682071571576
+},
+{
+"name": "insn_get_prefixes",
+"n": 423,
+"args": [
+18446612682071571688,
+18446744071584421588,
+15,
+18446744071584421603,
+15,
+18446612682071570945
+],
+"sp": 18446612682071571544
+},
+{
+"name": "inat_get_opcode_attribute",
+"n": 424,
+"args": [
+233,
+18446744071584421609,
+18446744071584421589,
+18446744071584421603,
+15,
+18446612682071570945
+],
+"sp": 18446612682071571496
+},
+{
+"name": "__get_immv32",
+"n": 425,
+"args": [
+18446612682071571688,
+18446744071584421589,
+18446744071584421603,
+0,
+15,
+18446612682071570945
+],
+"sp": 18446612682071571632
+},
+{
+"name": "smp_text_poke_batch_finish",
+"n": 426,
+"args": [
+18446612682071571688,
+1374389534721,
+1511828488192,
+4293158363,
+15,
+18446612682071570945
+],
+"sp": 18446612682071571856
+},
+{
+"name": "__text_poke",
+"n": 427,
+"args": [
+18446744071578972240,
+18446744071580701232,
+18446612682071571791,
+1,
+15,
+18446612682071570945
+],
+"sp": 18446612682071571776
+},
+{
+"name": "core_kernel_text",
+"n": 428,
+"args": [
+18446744071580701232,
+18446744071580701232,
+18446612682071571791,
+1,
+15,
+18446612682071570945
+],
+"sp": 18446612682071571648
+},
+{
+"name": "get_locked_pte",
+"n": 429,
+"args": [
+18446612682071367680,
+46912496119808,
+18446612682071571720,
+0,
+15,
+18446612682071570945
+],
+"sp": 18446612682071571648
+},
+{
+"name": "walk_to_pmd",
+"n": 430,
+"args": [
+18446612682071367680,
+46912496119808,
+18446612682071571720,
+0,
+15,
+18446612682071570945
+],
+"sp": 18446612682071571608
+},
+{
+"name": "pte_offset_map_lock",
+"n": 431,
+"args": [
+18446612682071367680,
+18446612682071382696,
+46912496119808,
+18446612682071571720,
+15,
+18446612682071570945
+],
+"sp": 18446612682071571648
+},
+{
+"name": "__pte_offset_map",
+"n": 432,
+"args": [
+18446612682071382696,
+46912496119808,
+18446612682071571592,
+18446612682071571720,
+15,
+18446612682071570945
+],
+"sp": 18446612682071571584
+},
+{
+"name": "use_temporary_mm",
+"n": 433,
+"args": [
+18446612682071367680,
+18446612682071384064,
+4503599627366400,
+9223372036873408611,
+15,
+18446612682071570945
+],
+"sp": 18446612682071571648
+},
+{
+"name": "switch_mm_irqs_off",
+"n": 434,
+"args": [
+18446612682071367680,
+18446612682071367680,
+18446612682071539712,
+9223372036873408611,
+15,
+18446612682071570945
+],
+"sp": 18446612682071571616
+},
+{
+"name": "choose_new_asid",
+"n": 435,
+"args": [
+18446612682071367680,
+0,
+18446612682071539712,
+9223372036873408512,
+18446612682071539712,
+18446612682071570945
+],
+"sp": 18446612682071571584
+},
+{
+"name": "cr4_update_irqsoff",
+"n": 436,
+"args": [
+0,
+256,
+131389492035584,
+1331200,
+18446612682071539712,
+18446612682071570945
+],
+"sp": 18446612682071571584
+},
+{
+"name": "text_poke_memcpy",
+"n": 437,
+"args": [
+46912496120368,
+18446612682071571791,
+1,
+1331200,
+18446612682071539712,
+18446612682071570945
+],
+"sp": 18446612682071571648
+},
+{
+"name": "unuse_temporary_mm",
+"n": 438,
+"args": [
+18446744071583743016,
+18446612682071571792,
+1,
+0,
+18446612682071539712,
+18446612682071570945
+],
+"sp": 18446612682071571648
+},
+{
+"name": "flush_tlb_mm_range",
+"n": 439,
+"args": [
+18446612682071367680,
+46912496119808,
+46912496123904,
+12,
+0,
+18446612682071570945
+],
+"sp": 18446612682071571648
+},
+{
+"name": "on_each_cpu_cond_mask",
+"n": 440,
+"args": [
+0,
+18446744071578972704,
+0,
+1,
+18446744071583797856,
+1
+],
+"sp": 18446612682071571776
+},
+{
+"name": "do_sync_core",
+"n": 441,
+"args": [
+0,
+18446744071578972704,
+0,
+1,
+18446744071583797856,
+1
+],
+"sp": 18446612682071571744
+},
+{
+"name": "perf_event_text_poke",
+"n": 442,
+"args": [
+18446744071580701232,
+18446612682071571798,
+5,
+18446744071584417462,
+5,
+2
+],
+"sp": 18446612682071571776
+},
+{
+"name": "kernel_text_address",
+"n": 443,
+"args": [
+18446744071578890987,
+0,
+0,
+1665732,
+18446744071583797856,
+3
+],
+"sp": 18446612682071571944
+},
+{
+"name": "prb_reserve_in_last",
+"n": 444,
+"args": [
+18446612682071571744,
+18446744071583367856,
+18446612682071571688,
+1,
+1024,
+2
+],
+"sp": 18446612682071571656
+},
+{
+"name": "get_data",
+"n": 445,
+"args": [
+18446744071583367904,
+18446744071583272128,
+18446612682071571540,
+18446744071583269388,
+18446744071583377368,
+18446744071583272120
+],
+"sp": 18446612682071571520
+},
+{
+"name": "amd_pmu_lbr_init",
+"n": 446,
+"args": [
+1,
+5,
+0,
+3,
+0,
+18446612682071571176
+],
+"sp": 18446612682071572040
+},
+{
+"name": "inat_get_escape_attribute",
+"n": 447,
+"args": [
+133,
+0,
+32,
+2,
+15,
+1
+],
+"sp": 18446612682071571544
+},
+{
+"name": "pmu_check_apic",
+"n": 448,
+"args": [
+18446744071583781728,
+18446744071584338496,
+336,
+0,
+0,
+18446612682071571192
+],
+"sp": 18446612682071572064
+},
+{
+"name": "check_hw_exists",
+"n": 449,
+"args": [
+18446744071583780840,
+18446744071583780848,
+336,
+0,
+0,
+18446612682071571192
+],
+"sp": 18446612682071572064
+},
+{
+"name": "amd_pmu_addr_offset",
+"n": 450,
+"args": [
+0,
+1,
+336,
+0,
+0,
+18446612682071571192
+],
+"sp": 18446612682071571984
+},
+{
+"name": "prb_final_commit",
+"n": 451,
+"args": [
+18446612682071571760,
+18446744071584456163,
+15,
+10,
+0,
+4294967295
+],
+"sp": 18446612682071571672
+},
+{
+"name": "desc_update_last_finalized",
+"n": 452,
+"args": [
+18446744071583367856,
+13835058055282159723,
+18446744071583269552,
+321,
+107,
+4294967295
+],
+"sp": 18446612682071571672
+},
+{
+"name": "record_print_text",
+"n": 453,
+"args": [
+18446612682071571432,
+0,
+0,
+6,
+0,
+18446612682071571224
+],
+"sp": 18446612682071571400
+},
+{
+"name": "info_print_prefix",
+"n": 454,
+"args": [
+18446612682071571488,
+0,
+0,
+18446612682071571296,
+0,
+18446612682071571224
+],
+"sp": 18446612682071571256
+},
+{
+"name": "memchr",
+"n": 455,
+"args": [
+18446612682071494656,
+10,
+57,
+18446612682071571296,
+0,
+18446612682071571224
+],
+"sp": 18446612682071571256
+},
+{
+"name": "univ8250_console_write_atomic",
+"n": 456,
+"args": [
+18446744071583764720,
+18446612682071571744,
+18446744071583764720,
+18446612682071494656,
+0,
+18446612682071571224
+],
+"sp": 18446612682071571640
+},
+{
+"name": "serial8250_console_write",
+"n": 457,
+"args": [
+18446744071584616320,
+18446612682071571744,
+1,
+18446612682071494656,
+0,
+18446612682071571224
+],
+"sp": 18446612682071571640
+},
+{
+"name": "nbcon_enter_unsafe",
+"n": 458,
+"args": [
+18446612682071571744,
+18446612682071571744,
+1,
+18446612682071494656,
+0,
+18446612682071571224
+],
+"sp": 18446612682071571528
+},
+{
+"name": "io_serial_in",
+"n": 459,
+"args": [
+18446744071584616320,
+1,
+1,
+1,
+0,
+18446612682071571224
+],
+"sp": 18446612682071571528
+},
+{
+"name": "io_serial_out",
+"n": 460,
+"args": [
+18446744071584616320,
+1,
+0,
+0,
+0,
+18446612682071571224
+],
+"sp": 18446612682071571528
+},
+{
+"name": "nbcon_exit_unsafe",
+"n": 461,
+"args": [
+18446612682071571744,
+1017,
+1017,
+0,
+0,
+18446612682071571224
+],
+"sp": 18446612682071571528
+},
+{
+"name": "__serial8250_console_byte_write",
+"n": 462,
+"args": [
+18446744071584616320,
+18446612682071571744,
+18446612682071494656,
+58,
+0,
+18446612682071571224
+],
+"sp": 18446612682071571528
+},
+{
+"name": "uart_console_write",
+"n": 463,
+"args": [
+18446744071584616320,
+18446612682071494656,
+1,
+18446744071580377536,
+0,
+18446612682071571224
+],
+"sp": 18446612682071571480
+},
+{
+"name": "serial8250_console_wait_putchar",
+"n": 464,
+"args": [
+18446744071584616320,
+80,
+1,
+18446744071580377536,
+0,
+18446612682071571224
+],
+"sp": 18446612682071571432
+},
+{
+"name": "serial8250_wait_for_xmitr",
+"n": 465,
+"args": [
+18446744071584616320,
+32,
+1,
+18446744071580377536,
+0,
+18446612682071571224
+],
+"sp": 18446612682071571408
+},
+{
+"name": "wait_for_lsr",
+"n": 466,
+"args": [
+18446744071584616320,
+32,
+1,
+18446744071580377536,
+0,
+18446612682071571224
+],
+"sp": 18446612682071571368
+},
+{
+"name": "native_apic_mem_write",
+"n": 467,
+"args": [
+832,
+1024,
+18446612682071571648,
+1,
+0,
+18446612682071571640
+],
+"sp": 18446612682071572064
+},
+{
+"name": "__register_nmi_handler",
+"n": 468,
+"args": [
+0,
+18446744071583163760,
+18446612682071571648,
+1,
+0,
+18446612682071571640
+],
+"sp": 18446612682071572064
+},
+{
+"name": "x86_pmu_show_pmu_cap",
+"n": 469,
+"args": [
+0,
+18446744071583163760,
+18446744071583228072,
+18446744071583228064,
+0,
+18446612682071571640
+],
+"sp": 18446612682071572064
+},
+{
+"name": "put_dec",
+"n": 470,
+"args": [
+18446612682071571488,
+48,
+48,
+10,
+1,
+10
+],
+"sp": 18446612682071571464
+},
+{
+"name": "put_dec_trunc8",
+"n": 471,
+"args": [
+18446612682071571488,
+48,
+48,
+10,
+1,
+10
+],
+"sp": 18446612682071571464
+},
+{
+"name": "pointer",
+"n": 472,
+"args": [
+18446744071581406468,
+18446612682071571653,
+18446612682071571616,
+18446744071578886256,
+18446744073709488640,
+0
+],
+"sp": 18446612682071571440
+},
+{
+"name": "symbol_string",
+"n": 473,
+"args": [
+18446612682071571653,
+18446612682071571616,
+18446744071578886256,
+18446744073709488640,
+18446744071581406468,
+0
+],
+"sp": 18446612682071571352
+},
+{
+"name": "sprint_symbol",
+"n": 474,
+"args": [
+18446612682071570608,
+18446744071578886256,
+666,
+83,
+18446744071581406468,
+18446612682071570608
+],
+"sp": 18446612682071570600
+},
+{
+"name": "__sprint_symbol",
+"n": 475,
+"args": [
+18446612682071570608,
+18446744071578886256,
+0,
+1,
+18446744071581406468,
+18446612682071570608
+],
+"sp": 18446612682071570600
+},
+{
+"name": "kallsyms_lookup_buildid",
+"n": 476,
+"args": [
+18446744071578886256,
+18446612682071570528,
+18446612682071570536,
+18446612682071570544,
+18446612682071570552,
+18446612682071570608
+],
+"sp": 18446612682071570520
+},
+{
+"name": "get_symbol_pos",
+"n": 477,
+"args": [
+18446744071578886256,
+18446612682071570528,
+18446612682071570536,
+18446612682071570433,
+18446612682071570432,
+18446612682071570433
+],
+"sp": 18446612682071570504
+},
+{
+"name": "get_symbol_offset",
+"n": 478,
+"args": [
+251,
+18446612682071570528,
+18446612682071570536,
+11657,
+18446744071578886256,
+1082331758592
+],
+"sp": 18446612682071570504
+},
+{
+"name": "kallsyms_expand_symbol",
+"n": 479,
+"args": [
+2926,
+18446612682071570608,
+8,
+18446744071581124212,
+18446744071578886256,
+1082331758592
+],
+"sp": 18446612682071570504
+},
+{
+"name": "strlen",
+"n": 480,
+"args": [
+18446612682071570608,
+18446612682071570620,
+500,
+18446744071581127146,
+0,
+1
+],
+"sp": 18446612682071570504
+},
+{
+"name": "sprintf",
+"n": 481,
+"args": [
+18446612682071570620,
+18446744071581415233,
+0,
+16,
+0,
+1
+],
+"sp": 18446612682071570520
+},
+{
+"name": "exc_invalid_op",
+"n": 482,
+"args": [
+18446612682071571752,
+0,
+0,
+18446744071578848409,
+0,
+0
+],
+"sp": 18446612682071571744
+},
+{
+"name": "handle_bug",
+"n": 483,
+"args": [
+18446612682071571752,
+0,
+0,
+18446744071578848409,
+0,
+0
+],
+"sp": 18446612682071571720
+},
+{
+"name": "handle_invalid_op",
+"n": 484,
+"args": [
+18446612682071571752,
+0,
+11,
+18446744071578979582,
+0,
+0
+],
+"sp": 18446612682071571720
+},
+{
+"name": "do_error_trap",
+"n": 485,
+"args": [
+18446612682071571752,
+0,
+18446744071581420860,
+6,
+4,
+2
+],
+"sp": 18446612682071571704
+},
+{
+"name": "notify_die",
+"n": 486,
+"args": [
+8,
+18446744071581420860,
+18446612682071571752,
+0,
+6,
+4
+],
+"sp": 18446612682071571648
+},
+{
+"name": "atomic_notifier_call_chain",
+"n": 487,
+"args": [
+18446744071584446376,
+8,
+18446612682071571616,
+0,
+6,
+4
+],
+"sp": 18446612682071571608
+},
+{
+"name": "hw_breakpoint_exceptions_notify",
+"n": 488,
+"args": [
+18446744071583740032,
+8,
+18446612682071571616,
+0,
+6,
+4
+],
+"sp": 18446612682071571568
+},
+{
+"name": "do_trap",
+"n": 489,
+"args": [
+6,
+4,
+18446744071581420860,
+18446612682071571752,
+0,
+2
+],
+"sp": 18446612682071571640
+},
+{
+"name": "fixup_exception",
+"n": 490,
+"args": [
+18446612682071571752,
+6,
+0,
+0,
+0,
+2
+],
+"sp": 18446612682071571568
+},
+{
+"name": "search_exception_tables",
+"n": 491,
+"args": [
+18446744071578979582,
+6,
+0,
+0,
+0,
+2
+],
+"sp": 18446612682071571400
+},
+{
+"name": "search_extable",
+"n": 492,
+"args": [
+18446744071581504016,
+762,
+18446744071578979582,
+2286,
+0,
+2
+],
+"sp": 18446612682071571400
+},
+{
+"name": "bsearch",
+"n": 493,
+"args": [
+18446612682071571392,
+18446744071581504016,
+762,
+12,
+18446744071580572960,
+2
+],
+"sp": 18446612682071571384
+},
+{
+"name": "cmp_ex_search",
+"n": 494,
+"args": [
+18446612682071571392,
+18446744071581508588,
+762,
+12,
+18446744071580572960,
+2
+],
+"sp": 18446612682071571328
+},
+{
+"name": "die",
+"n": 495,
+"args": [
+18446744071581420860,
+18446612682071571752,
+0,
+18446744071578979582,
+18446744071580572960,
+2
+],
+"sp": 18446612682071571568
+},
+{
+"name": "oops_begin",
+"n": 496,
+"args": [
+18446744071581420860,
+18446612682071571752,
+0,
+18446744071578979582,
+18446744071580572960,
+2
+],
+"sp": 18446612682071571528
+},
+{
+"name": "oops_enter",
+"n": 497,
+"args": [
+18446744071581420860,
+18446612682071571752,
+0,
+18446744071578979582,
+18446744071580572960,
+2
+],
+"sp": 18446612682071571512
+},
+{
+"name": "nbcon_cpu_emergency_enter",
+"n": 498,
+"args": [
+18446744071581420860,
+18446612682071571752,
+0,
+18446744071578979582,
+18446744071580572960,
+2
+],
+"sp": 18446612682071571504
+},
+{
+"name": "debug_locks_off",
+"n": 499,
+"args": [
+18446744071581420860,
+18446612682071571752,
+18446744071583728500,
+18446744071583728500,
+18446744071580572960,
+2
+],
+"sp": 18446612682071571504
+},
+{
+"name": "console_verbose",
+"n": 500,
+"args": [
+18446744071581420860,
+18446612682071571752,
+18446744071583728500,
+1,
+18446744071580572960,
+2
+],
+"sp": 18446612682071571496
+},
+{
+"name": "do_oops_enter_exit",
+"n": 501,
+"args": [
+18446744071581420860,
+18446612682071571752,
+18446744071583728500,
+1,
+18446744071580572960,
+2
+],
+"sp": 18446612682071571512
+},
+{
+"name": "bust_spinlocks",
+"n": 502,
+"args": [
+1,
+18446612682071571752,
+18446744071583728500,
+1,
+18446744071580572960,
+2
+],
+"sp": 18446612682071571512
+},
+{
+"name": "__die",
+"n": 503,
+"args": [
+18446744071581420860,
+18446612682071571752,
+0,
+1,
+18446744071580572960,
+2
+],
+"sp": 18446612682071571528
+},
+{
+"name": "__die_header",
+"n": 504,
+"args": [
+18446744071581420860,
+18446612682071571752,
+0,
+1,
+18446744071580572960,
+2
+],
+"sp": 18446612682071571496
+},
+{
+"name": "__die_body",
+"n": 505,
+"args": [
+18446744071581420860,
+18446612682071571752,
+0,
+1,
+0,
+18446612682071571032
+],
+"sp": 18446612682071571528
+},
+{
+"name": "show_regs",
+"n": 506,
+"args": [
+18446612682071571752,
+18446612682071571752,
+0,
+1,
+0,
+18446612682071571032
+],
+"sp": 18446612682071571496
+},
+{
+"name": "show_regs_print_info",
+"n": 507,
+"args": [
+18446744071581364056,
+18446612682071571752,
+0,
+1,
+0,
+18446612682071571032
+],
+"sp": 18446612682071571480
+},
+{
+"name": "dump_stack_print_info",
+"n": 508,
+"args": [
+18446744071581364056,
+18446612682071571752,
+0,
+1,
+0,
+18446612682071571032
+],
+"sp": 18446612682071571480
+},
+{
+"name": "print_tainted",
+"n": 509,
+"args": [
+18446744071581364056,
+18446612682071571752,
+0,
+1,
+0,
+18446612682071571032
+],
+"sp": 18446612682071571424
+},
+{
+"name": "_print_tainted",
+"n": 510,
+"args": [
+0,
+18446612682071571752,
+0,
+1,
+0,
+18446612682071571032
+],
+"sp": 18446612682071571424
+},
+{
+"name": "seq_buf_puts",
+"n": 511,
+"args": [
+18446612682071571360,
+18446744071581368926,
+0,
+350,
+0,
+18446612682071571032
+],
+"sp": 18446612682071571352
+},
+{
+"name": "strcspn",
+"n": 512,
+"args": [
+18446744071583775515,
+18446744071581347805,
+11,
+18446744071584311040,
+0,
+18446612682071571032
+],
+"sp": 18446612682071571424
+},
+{
+"name": "preempt_model_str",
+"n": 513,
+"args": [
+18446744071583775515,
+18446744071581347805,
+32,
+18446744071584311072,
+18446744071581347805,
+0
+],
+"sp": 18446612682071571424
+},
+{
+"name": "seq_buf_printf",
+"n": 514,
+"args": [
+18446612682071571376,
+18446744071581386228,
+18446744071581364056,
+7,
+18446744071581347805,
+0
+],
+"sp": 18446612682071571368
+},
+{
+"name": "seq_buf_vprintf",
+"n": 515,
+"args": [
+18446612682071571376,
+18446744071581386228,
+18446612682071571280,
+18446612682071571376,
+18446744071581347805,
+0
+],
+"sp": 18446612682071571272
+},
+{
+"name": "get_taint",
+"n": 516,
+"args": [
+1,
+0,
+18446612682071570960,
+1,
+0,
+18446612682071570952
+],
+"sp": 18446612682071571424
+},
+{
+"name": "print_worker_info",
+"n": 517,
+"args": [
+18446744071581364056,
+18446612682071539712,
+18446612682071570960,
+1,
+0,
+18446612682071570952
+],
+"sp": 18446612682071571480
+},
+{
+"name": "__show_regs",
+"n": 518,
+"args": [
+18446612682071571752,
+2,
+18446744071581364056,
+1,
+0,
+18446612682071570952
+],
+"sp": 18446612682071571480
+},
+{
+"name": "show_iret_regs",
+"n": 519,
+"args": [
+18446612682071571752,
+18446744071581364056,
+18446744071581364056,
+1,
+0,
+18446612682071570952
+],
+"sp": 18446612682071571400
+},
+{
+"name": "show_ip",
+"n": 520,
+"args": [
+18446612682071571752,
+18446744071581364056,
+18446744071581364056,
+1,
+0,
+18446612682071570952
+],
+"sp": 18446612682071571376
+},
+{
+"name": "show_opcodes",
+"n": 521,
+"args": [
+18446612682071571752,
+18446744071581364056,
+18446612682071570944,
+1,
+0,
+18446612682071570936
+],
+"sp": 18446612682071571376
+},
+{
+"name": "copy_from_kernel_nofault",
+"n": 522,
+"args": [
+18446612682071571280,
+18446744071578979540,
+64,
+1,
+0,
+18446612682071570936
+],
+"sp": 18446612682071571272
+},
+{
+"name": "copy_from_kernel_nofault_allowed",
+"n": 523,
+"args": [
+18446744071578979540,
+64,
+64,
+1,
+0,
+18446612682071570936
+],
+"sp": 18446612682071571240
+},
+{
+"name": "hex_string",
+"n": 524,
+"args": [
+18446612682071570974,
+18446612682071570976,
+18446612682071571280,
+184683530752,
+18446744071581424488,
+4294967040
+],
+"sp": 18446612682071570712
+},
+{
+"name": "__show_trace_log_lvl",
+"n": 525,
+"args": [
+18446612682071539712,
+18446612682071571752,
+0,
+18446744071581364056,
+0,
+18446612682071570984
+],
+"sp": 18446612682071571496
+},
+{
+"name": "__unwind_start",
+"n": 526,
+"args": [
+18446612682071571328,
+18446612682071539712,
+18446612682071571752,
+18446612682071571928,
+0,
+18446612682071570904
+],
+"sp": 18446612682071571320
+},
+{
+"name": "get_stack_info",
+"n": 527,
+"args": [
+18446612682071571928,
+18446612682071539712,
+18446612682071571328,
+18446612682071571360,
+0,
+18446612682071570904
+],
+"sp": 18446612682071571296
+},
+{
+"name": "get_stack_info_noinstr",
+"n": 528,
+"args": [
+18446612682071571928,
+18446612682071539712,
+18446612682071571328,
+18446612682071571360,
+0,
+18446612682071570904
+],
+"sp": 18446612682071571264
+},
+{
+"name": "in_task_stack",
+"n": 529,
+"args": [
+18446612682071571928,
+18446612682071539712,
+18446612682071571328,
+18446612682071571360,
+0,
+18446612682071570904
+],
+"sp": 18446612682071571232
+},
+{
+"name": "__kernel_text_address",
+"n": 530,
+"args": [
+18446744071578979331,
+1,
+18446612682071571936,
+18446612682071572481,
+1,
+18446612682071570904
+],
+"sp": 18446612682071571296
+},
+{
+"name": "stack_type_name",
+"n": 531,
+"args": [
+1,
+2,
+0,
+1,
+1,
+18446612682071570904
+],
+"sp": 18446612682071571320
+},
+{
+"name": "unwind_get_return_address_ptr",
+"n": 532,
+"args": [
+18446612682071571328,
+0,
+18446612682071570912,
+1,
+0,
+18446612682071570904
+],
+"sp": 18446612682071571320
+},
+{
+"name": "sprint_backtrace_build_id",
+"n": 533,
+"args": [
+18446612682071570016,
+18446744071578979331,
+666,
+66,
+18446744071581388417,
+18446612682071570016
+],
+"sp": 18446612682071570008
+},
+{
+"name": "oops_end",
+"n": 534,
+"args": [
+582,
+18446612682071571752,
+11,
+0,
+6,
+11
+],
+"sp": 18446612682071571568
+},
+{
+"name": "console_unblank",
+"n": 535,
+"args": [
+0,
+18446612682071571752,
+11,
+0,
+6,
+11
+],
+"sp": 18446612682071571536
+},
+{
+"name": "wake_up_klogd",
+"n": 536,
+"args": [
+18446744071583269424,
+0,
+11,
+0,
+6,
+11
+],
+"sp": 18446612682071571544
+},
+{
+"name": "add_taint",
+"n": 537,
+"args": [
+7,
+1,
+11,
+1,
+6,
+11
+],
+"sp": 18446612682071571544
+},
+{
+"name": "oops_exit",
+"n": 538,
+"args": [
+7,
+1,
+11,
+1,
+6,
+11
+],
+"sp": 18446612682071571544
+},
+{
+"name": "nbcon_cpu_emergency_exit",
+"n": 539,
+"args": [
+1,
+0,
+18446612682071571120,
+1,
+0,
+18446612682071571112
+],
+"sp": 18446612682071571536
+},
+{
+"name": "kmsg_dump_desc",
+"n": 540,
+"args": [
+2,
+0,
+18446744071583728384,
+18446744071583728384,
+0,
+18446612682071571112
+],
+"sp": 18446612682071571544
+},
+{
+"name": "make_task_dead",
+"n": 541,
+"args": [
+11,
+0,
+0,
+0,
+0,
+18446612682071571048
+],
+"sp": 18446612682071572304
+},
+{
+"name": "do_exit",
+"n": 542,
+"args": [
+11,
+10000,
+0,
+9999,
+0,
+18446612682071571048
+],
+"sp": 18446612682071572272
+},
+{
+"name": "exit_signals",
+"n": 543,
+"args": [
+18446612682071539712,
+0,
+0,
+17179869184,
+0,
+18446612682071571048
+],
+"sp": 18446612682071572192
+},
+{
+"name": "panic",
+"n": 544,
+"args": [
+18446744071581396957,
+11,
+18446612682071541176,
+18446612682071541176,
+0,
+18446612682071571048
+],
+"sp": 18446612682071572192
+},
+{
+"name": "vpanic",
+"n": 545,
+"args": [
+18446744071581396957,
+18446612682071572096,
+18446612682071541176,
+18446612682071572200,
+0,
+18446612682071571048
+],
+"sp": 18446612682071572088
+},
+{
+"name": "panic_other_cpus_shutdown",
+"n": 546,
+"args": [
+0,
+0,
+18446612682071571608,
+1,
+0,
+18446612682071571576
+],
+"sp": 18446612682071572040
+},
+{
+"name": "printk_legacy_allow_panic_sync",
+"n": 547,
+"args": [
+0,
+0,
+18446612682071571608,
+1,
+0,
+18446612682071571576
+],
+"sp": 18446612682071572040
+},
+{
+"name": "sys_info",
+"n": 548,
+"args": [
+0,
+0,
+18446744071584442800,
+254,
+0,
+18446612682071571576
+],
+"sp": 18446612682071572040
+},
+{
+"name": "console_flush_on_panic",
+"n": 549,
+"args": [
+0,
+0,
+18446744071584442800,
+0,
+0,
+18446612682071571576
+],
+"sp": 18446612682071572040
+},
+{
+"name": "console_flush_all",
+"n": 550,
+"args": [
+0,
+18446612682071572024,
+18446612682071572019,
+0,
+0,
+18446612682071571896
+],
+"sp": 18446612682071572008
+},
+{
+"name": "emergency_restart",
+"n": 551,
+"args": [
+18446612682071571904,
+4294967295,
+18446612682071572019,
+0,
+0,
+18446612682071571896
+],
+"sp": 18446612682071572040
+},
+{
+"name": "printk_trigger_flush",
+"n": 552,
+"args": [
+3,
+0,
+18446744071583728500,
+18446744071583728500,
+0,
+18446612682071571896
+],
+"sp": 18446612682071572032
+},
+{
+"name": "machine_emergency_restart",
+"n": 553,
+"args": [
+18446744071583269424,
+0,
+18446612682071571928,
+0,
+0,
+18446612682071571896
+],
+"sp": 18446612682071572040
+},
+{
+"name": "native_machine_emergency_restart",
+"n": 554,
+"args": [
+18446744071583269424,
+0,
+18446612682071571928,
+0,
+0,
+18446612682071571896
+],
+"sp": 18446612682071572040
+},
+{
+"name": "idt_invalidate",
+"n": 555,
+"args": [
+18446744071583269424,
+0,
+18446612682071571928,
+9,
+0,
+18446612682071571896
+],
+"sp": 18446612682071571992
+}
+]
+}

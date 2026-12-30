@@ -1,0 +1,5043 @@
+{
+ "functions": 153,
+ "causes": [
+  {
+   "cause": "reads through a pointer that is NULL",
+   "functions": 69,
+   "most": [
+    [
+     "address near 0 in ?",
+     4
+    ],
+    [
+     "struct maple_node in ?",
+     4
+    ],
+    [
+     "struct mount in ?",
+     3
+    ],
+    [
+     "struct perf_event in ?",
+     3
+    ],
+    [
+     "struct device in ?",
+     2
+    ],
+    [
+     "struct tty_port in ?",
+     2
+    ],
+    [
+     "struct fpstate in ?",
+     2
+    ],
+    [
+     "address near 0 in alloc_new_pud",
+     2
+    ]
+   ]
+  },
+  {
+   "cause": "ok now",
+   "functions": 27,
+   "most": [
+    [
+     "",
+     27
+    ]
+   ]
+  },
+  {
+   "cause": "no failing input looked at",
+   "functions": 18,
+   "most": [
+    [
+     "{\"answer\": 1500}",
+     17
+    ],
+    [
+     "{\"answer\": 400}",
+     1
+    ]
+   ]
+  },
+  {
+   "cause": "use-after-poison / far from every object",
+   "functions": 13,
+   "most": [
+    [
+     "in ?",
+     13
+    ]
+   ]
+  },
+  {
+   "cause": "follows bytes that are no pointer",
+   "functions": 12,
+   "most": [
+    [
+     "in inode_init_always_gfp",
+     2
+    ],
+    [
+     "in dentry_free",
+     1
+    ],
+    [
+     "in shash_desc_zero",
+     1
+    ],
+    [
+     "in kernel_ident_mapping_free",
+     1
+    ],
+    [
+     "in walk_to_pmd",
+     1
+    ],
+    [
+     "in merge_or_add_vmap_area_augment",
+     1
+    ],
+    [
+     "in ZSTD_DDictHashSet_getDDict",
+     1
+    ],
+    [
+     "in build_slab_freelist",
+     1
+    ]
+   ]
+  },
+  {
+   "cause": "index or access outside an array or object",
+   "functions": 4,
+   "most": [
+    [
+     "undefined: index N out of bounds for type 'struct list_head[N]' in ?",
+     1
+    ],
+    [
+     "undefined: index N out of bounds for type 'uN[N]' (aka 'unsigned int[N in ?",
+     1
+    ],
+    [
+     "undefined: index N out of bounds for type 'struct hlist_head[N]' in ?",
+     1
+    ],
+    [
+     "undefined: index N out of bounds for type 'const struct timens_offset[ in ?",
+     1
+    ]
+   ]
+  },
+  {
+   "cause": "fault on an address / far from every object",
+   "functions": 3,
+   "most": [
+    [
+     "in set_abs_position_params",
+     1
+    ],
+    [
+     "in hid_lookup_collection",
+     1
+    ],
+    [
+     "in topa_insert_pages",
+     1
+    ]
+   ]
+  },
+  {
+   "cause": "C never returns in time on any input",
+   "functions": 2,
+   "most": [
+    [
+     "",
+     2
+    ]
+   ]
+  },
+  {
+   "cause": "unknown-crash / far from every object",
+   "functions": 2,
+   "most": [
+    [
+     "in ?",
+     2
+    ]
+   ]
+  },
+  {
+   "cause": "reaches before the start of an object",
+   "functions": 2,
+   "most": [
+    [
+     "a (size 1) in swap_words_32",
+     1
+    ],
+    [
+     "pwq.table.entry (size 64) in ?",
+     1
+    ]
+   ]
+  },
+  {
+   "cause": "negative-size-param",
+   "functions": 1,
+   "most": [
+    [
+     "in ?",
+     1
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "key": "kernel/events/callchain.c::release_callchain_buffers_rcu",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "answer": 1500
+   },
+   "faults": [],
+   "secs": 4.0
+  },
+  {
+   "key": "arch/x86/events/intel/core.c::intel_fixup_er",
+   "reason": "ok now",
+   "valid": 1445,
+   "secs": 4.5
+  },
+  {
+   "key": "fs/fs_pin.c::mnt_pin_kill",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 11": 45,
+    "answer": 3
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "?"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "?"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "?"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "?"
+     ]
+    }
+   ],
+   "secs": 6.5
+  },
+  {
+   "key": "arch/x86/kernel/step.c::enable_step",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "answer": 1480,
+    "!sig 11": 20
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "small offset from NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "enable_step"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "small offset from NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "enable_step"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "small offset from NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "enable_step"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "small offset from NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "enable_step"
+     ]
+    }
+   ],
+   "secs": 9.4
+  },
+  {
+   "key": "drivers/tty/vt/vt.c::csi_X",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 11": 37,
+    "answer": 10,
+    "!sig 6": 1
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "csi_X"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "csi_X"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "csi_X"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "csi_X"
+     ]
+    }
+   ],
+   "secs": 9.8
+  },
+  {
+   "key": "fs/dcache.c::dentry_free",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "answer": 1472,
+    "!sig 11": 28
+   },
+   "faults": [
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "dentry_free"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "dentry_free"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "dentry_free"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "dentry_free"
+     ]
+    }
+   ],
+   "secs": 10.7
+  },
+  {
+   "key": "drivers/base/bus.c::subsys_dev_iter_next",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 43,
+    "answer": 5
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct device'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct device'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct device'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct device'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 12.7
+  },
+  {
+   "key": "kernel/pid.c::free_pids",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 47,
+    "answer": 1
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct pid_namespace'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct pid_namespace'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct pid_namespace'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct pid_namespace'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 14.1
+  },
+  {
+   "key": "mm/sparse-vmemmap.c::compound_section_tail_page",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 11": 48
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "compound_section_tail_page"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "compound_section_tail_page"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "compound_section_tail_page"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "compound_section_tail_page"
+     ]
+    }
+   ],
+   "secs": 6.7
+  },
+  {
+   "key": "lib/zstd/common/entropy_common.c::FSE_readNCount_body",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 42,
+    "answer": 6
+   },
+   "faults": [
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": []
+    }
+   ],
+   "secs": 31.1
+  },
+  {
+   "key": "include/crypto/hash.h::shash_desc_zero",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "answer": 1443,
+    "!sig 6": 29,
+    "!sig 11": 28
+   },
+   "faults": [
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "shash_desc_zero"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "shash_desc_zero"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "shash_desc_zero"
+     ]
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct crypto_shash'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 27.4
+  },
+  {
+   "key": "lib/crypto/x86/sha256.h::sha256_blocks_avx2",
+   "reason": "no input contract under which the C runs cleanly (best 31% of inputs valid)",
+   "lines": {
+    "answer": 1061,
+    "!sig 6": 439
+   },
+   "faults": [
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    }
+   ],
+   "secs": 35.6
+  },
+  {
+   "key": "drivers/tty/serial/serial_core.c::uartclk_show",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "answer": 1468,
+    "!sig 6": 32
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct tty_port'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct tty_port'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct tty_port'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct tty_port'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 21.1
+  },
+  {
+   "key": "drivers/input/mouse/psmouse-base.c::psmouse_reconnect",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "answer": 1054,
+    "!sig 6": 415,
+    "!sig 11": 31
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'const struct psmouse_protocol'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct serio'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'const struct psmouse_protocol'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'const struct psmouse_protocol'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 37.0
+  },
+  {
+   "key": "lib/vsprintf.c::ip6_compressed_string",
+   "reason": "no input contract under which the C runs cleanly (best 42% of inputs valid)",
+   "lines": {
+    "answer": 1500
+   },
+   "faults": [],
+   "secs": 4.7
+  },
+  {
+   "key": "arch/x86/kernel/fpu/core.c::fpu_reset_fpstate_regs",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 47,
+    "!sig 11": 1
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct fpstate'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct fpstate'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct fpstate'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct fpstate'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 14.7
+  },
+  {
+   "key": "kernel/sched/rt.c::__dequeue_rt_entity",
+   "reason": "no input contract under which the C runs cleanly (best 12% of inputs valid)",
+   "lines": {
+    "answer": 1491,
+    "!sig 6": 9
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct root_domain'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct root_domain'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct root_domain'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct root_domain'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 25.2
+  },
+  {
+   "key": "kernel/sched/fair.c::put_prev_entity",
+   "reason": "ok now",
+   "valid": 1467,
+   "secs": 8.1
+  },
+  {
+   "key": "arch/x86/mm/ident_map.c::kernel_ident_mapping_free",
+   "reason": "no input contract under which the C runs cleanly (best 38% of inputs valid)",
+   "lines": {
+    "answer": 1102,
+    "!sig 11": 395,
+    "!sig 6": 3
+   },
+   "faults": [
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "kernel_ident_mapping_free"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "kernel_ident_mapping_free"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "kernel_ident_mapping_free"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "kernel_ident_mapping_free"
+     ]
+    }
+   ],
+   "secs": 19.0
+  },
+  {
+   "key": "fs/namespace.c::__lookup_mnt",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 36,
+    "answer": 12
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct mount'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct mount'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct mount'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct mount'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 15.0
+  },
+  {
+   "key": "kernel/params.c::param_array",
+   "reason": "ok now",
+   "valid": 1223,
+   "secs": 2.6
+  },
+  {
+   "key": "lib/maple_tree.c::mas_parent_type",
+   "reason": "ok now",
+   "valid": 1500,
+   "secs": 3.4
+  },
+  {
+   "key": "drivers/base/swnode.c::software_node_fwnode",
+   "reason": "ok now",
+   "valid": 1380,
+   "secs": 1.7
+  },
+  {
+   "key": "drivers/input/keyboard/atkbd.c::atkbd_disconnect",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "answer": 1428,
+    "!sig 6": 72
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct atkbd'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct atkbd'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct atkbd'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct serio'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 15.8
+  },
+  {
+   "key": "arch/x86/kernel/fpu/core.c::fpregs_mark_activate",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "answer": 1471,
+    "!sig 11": 29
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "fpregs_mark_activate"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "fpregs_mark_activate"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "fpregs_mark_activate"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "fpregs_mark_activate"
+     ]
+    }
+   ],
+   "secs": 6.9
+  },
+  {
+   "key": "drivers/base/bus.c::bus_unregister_notifier",
+   "reason": "ok now",
+   "valid": 1500,
+   "secs": 1.6
+  },
+  {
+   "key": "mm/backing-dev.c::bdi_alloc",
+   "reason": "no input contract under which the C runs cleanly (best 10% of inputs valid)",
+   "lines": {
+    "answer": 1500
+   },
+   "faults": [],
+   "secs": 5.0
+  },
+  {
+   "key": "lib/maple_tree.c::mas_ascend",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 48
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct maple_node'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct maple_node'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct maple_node'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct maple_node'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 15.4
+  },
+  {
+   "key": "lib/crypto/x86/sha256.h::sha256_blocks",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "answer": 914,
+    "!sig 6": 586
+   },
+   "faults": [
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    }
+   ],
+   "secs": 47.3
+  },
+  {
+   "key": "mm/backing-dev.c::bdi_get_by_id",
+   "reason": "ok now",
+   "valid": 1395,
+   "secs": 1.2
+  },
+  {
+   "key": "arch/x86/events/intel/ds.c::__intel_pmu_handle_last_pebs_record",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 852,
+    "answer": 648
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct perf_event'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct perf_event'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct perf_event'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct perf_event'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 27.7
+  },
+  {
+   "key": "mm/slub.c::sheaf_flush_main",
+   "reason": "no input contract under which the C runs cleanly (best 48% of inputs valid)",
+   "lines": {
+    "answer": 719,
+    "!sig 11": 553,
+    "!sig 6": 228
+   },
+   "faults": [
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "build_detached_freelist"
+     ]
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct slab_sheaf'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "build_detached_freelist"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "build_detached_freelist"
+     ]
+    }
+   ],
+   "secs": 38.6
+  },
+  {
+   "key": "fs/namespace.c::open_detached_copy",
+   "reason": "no input contract under which the C runs cleanly (best 28% of inputs valid)",
+   "lines": {
+    "answer": 945,
+    "!sig 11": 414,
+    "!sig 6": 141
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct nsproxy'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "free_mnt_ns"
+     ]
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'typeof (*(get_current()->cred))' (aka",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'typeof (*(get_current()->cred))' (aka",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 81.0
+  },
+  {
+   "key": "kernel/params.c::parse_args",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 43,
+    "answer": 5
+   },
+   "faults": [
+    {
+     "kind": "undefined: load of null pointer of type 'const char'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: load of null pointer of type 'const char'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: load of null pointer of type 'const char'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: load of null pointer of type 'const char'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 13.7
+  },
+  {
+   "key": "drivers/tty/n_tty.c::n_tty_open",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 35,
+    "!sig 11": 7,
+    "answer": 6
+   },
+   "faults": [
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": []
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "n_tty_open"
+     ]
+    }
+   ],
+   "secs": 10.6
+  },
+  {
+   "key": "drivers/hid/hid-core.c::hid_apply_multiplier_to_field",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 14": 1481,
+    "answer": 19
+   },
+   "faults": [],
+   "secs": 85.5
+  },
+  {
+   "key": "kernel/printk/nbcon.c::nbcon_atomic_flush_pending",
+   "reason": "ok now",
+   "valid": 1499,
+   "secs": 2.1
+  },
+  {
+   "key": "drivers/tty/pty.c::pty_remove",
+   "reason": "no input contract under which the C runs cleanly (best 35% of inputs valid)",
+   "lines": {
+    "answer": 1434,
+    "!sig 6": 35,
+    "!sig 11": 31
+   },
+   "faults": [
+    {
+     "kind": "undefined: store to null pointer of type 'struct tty_struct *'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "pty_remove"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "pty_remove"
+     ]
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct tty_driver'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 40.3
+  },
+  {
+   "key": "include/linux/hashtable.h::__hash_init",
+   "reason": "no input contract under which the C runs cleanly (best 16% of inputs valid)",
+   "lines": {
+    "answer": 1500
+   },
+   "faults": [],
+   "secs": 5.8
+  },
+  {
+   "key": "drivers/hid/hid-core.c::hid_bus_match",
+   "reason": "ok now",
+   "valid": 1353,
+   "secs": 3.0
+  },
+  {
+   "key": "fs/libfs.c::simple_remove_by_name",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 41,
+    "answer": 7
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct dentry'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct dentry'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct dentry'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct dentry'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 37.7
+  },
+  {
+   "key": "arch/x86/mm/pat/set_memory.c::kernel_page_present",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 11": 47,
+    "answer": 1
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "kernel_page_present"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "kernel_page_present"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "kernel_page_present"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "kernel_page_present"
+     ]
+    }
+   ],
+   "secs": 6.4
+  },
+  {
+   "key": "include/asm-generic/io.h::writesq",
+   "reason": "no input contract under which the C runs cleanly (best 7% of inputs valid)",
+   "lines": {
+    "answer": 1500
+   },
+   "faults": [],
+   "secs": 5.3
+  },
+  {
+   "key": "drivers/tty/serial/8250/8250_port.c::do_serial8250_get_rxtrig",
+   "reason": "ok now",
+   "valid": 1140,
+   "secs": 3.8
+  },
+  {
+   "key": "arch/x86/mm/tlb.c::switch_mm",
+   "reason": "no input contract under which the C runs cleanly (best 49% of inputs valid)",
+   "lines": {
+    "answer": 1500
+   },
+   "faults": [],
+   "secs": 42.0
+  },
+  {
+   "key": "mm/page_alloc.c::free_frozen_pages_nolock",
+   "reason": "no input contract under which the C runs cleanly (best 22% of inputs valid)",
+   "lines": {
+    "!sig 6": 794,
+    "answer": 536,
+    "!sig 11": 170
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct mem_section'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct mem_section'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "undefined: shift exponent N is too large for N-bit type 'int'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 146.6
+  },
+  {
+   "key": "mm/memblock.c::memblock_remove_region",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 46,
+    "answer": 2
+   },
+   "faults": [
+    {
+     "kind": "negative-size-param",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "negative-size-param",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "negative-size-param",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "negative-size-param",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 8.6
+  },
+  {
+   "key": "mm/mremap.c::alloc_new_pmd",
+   "reason": "no input contract under which the C runs cleanly (best 8% of inputs valid)",
+   "lines": {
+    "answer": 1031,
+    "!sig 11": 466,
+    "!sig 6": 3
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "alloc_new_pud"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "alloc_new_pud"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "alloc_new_pmd"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "alloc_new_pmd"
+     ]
+    }
+   ],
+   "secs": 16.3
+  },
+  {
+   "key": "mm/vmscan.c::shrink_list",
+   "reason": "no input contract under which the C runs cleanly (best 32% of inputs valid)",
+   "lines": {
+    "answer": 1449,
+    "!sig 6": 51
+   },
+   "faults": [
+    {
+     "kind": "undefined: index N out of bounds for type 'struct list_head[N]'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct task_struct'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: index N out of bounds for type 'struct list_head[N]'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct task_struct'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 132.4
+  },
+  {
+   "key": "lib/zstd/common/fse.h::FSE_decodeSymbol",
+   "reason": "no input contract under which the C runs cleanly (best 50% of inputs valid)",
+   "lines": {
+    "answer": 1471,
+    "!sig 11": 17,
+    "!sig 6": 12
+   },
+   "faults": [
+    {
+     "kind": "undefined: shift exponent N is too large for N-bit type 'UN' (aka 'unsigned long long')",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "FSE_decodeSymbol"
+     ]
+    },
+    {
+     "kind": "undefined: load of null pointer of type 'const FSE_decode_t'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "FSE_decodeSymbol"
+     ]
+    }
+   ],
+   "secs": 15.4
+  },
+  {
+   "key": "lib/crypto/sha256.c::__hmac_sha256_final",
+   "reason": "no input contract under which the C runs cleanly (best 18% of inputs valid)",
+   "lines": {
+    "answer": 762,
+    "!sig 6": 738
+   },
+   "faults": [
+    {
+     "kind": "undefined: index N out of bounds for type 'uN[N]' (aka 'unsigned int[N]')",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: index N out of bounds for type 'uN[N]' (aka 'unsigned int[N]')",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: index N out of bounds for type 'uN[N]' (aka 'unsigned int[N]')",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: index N out of bounds for type 'uN[N]' (aka 'unsigned int[N]')",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 27.6
+  },
+  {
+   "key": "drivers/base/swnode.c::software_node_free",
+   "reason": "no input contract under which the C runs cleanly (best 17% of inputs valid)",
+   "lines": {
+    "answer": 1500
+   },
+   "faults": [],
+   "secs": 5.6
+  },
+  {
+   "key": "lib/maple_tree.c::mas_replace_node",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 48
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct maple_node'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct maple_node'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct maple_node'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct maple_node'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 12.6
+  },
+  {
+   "key": "lib/crypto/sha256.c::sha256_blocks_generic",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "answer": 936,
+    "!sig 6": 564
+   },
+   "faults": [
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    }
+   ],
+   "secs": 43.6
+  },
+  {
+   "key": "fs/namespace.c::mnt_want_write_file",
+   "reason": "no input contract under which the C runs cleanly (best 2% of inputs valid)",
+   "lines": {
+    "answer": 1376,
+    "!sig 6": 89,
+    "!sig 11": 35
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct super_block'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct super_block'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "mnt_want_write_file"
+     ]
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct super_block'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 63.5
+  },
+  {
+   "key": "kernel/pid.c::get_pid_task",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "answer": 1475,
+    "!sig 6": 25
+   },
+   "faults": [
+    {
+     "kind": "undefined: index N out of bounds for type 'struct hlist_head[N]'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: index N out of bounds for type 'struct hlist_head[N]'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: index N out of bounds for type 'struct hlist_head[N]'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: index N out of bounds for type 'struct hlist_head[N]'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 19.1
+  },
+  {
+   "key": "lib/maple_tree.c::mas_wr_extend_null",
+   "reason": "ok now",
+   "valid": 773,
+   "secs": 6.5
+  },
+  {
+   "key": "mm/mremap.c::get_old_pud",
+   "reason": "no input contract under which the C runs cleanly (best 16% of inputs valid)",
+   "lines": {
+    "answer": 1432,
+    "!sig 11": 65,
+    "!sig 6": 3
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "get_old_pud"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "get_old_pud"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "get_old_pud"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "get_old_pud"
+     ]
+    }
+   ],
+   "secs": 12.4
+  },
+  {
+   "key": "kernel/sched/topology.c::init_sched_groups_capacity",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 48
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct sched_group'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct sched_group'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct sched_group'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct sched_group'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 14.5
+  },
+  {
+   "key": "mm/memory.c::get_locked_pte",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 11": 39,
+    "answer": 9
+   },
+   "faults": [
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "walk_to_pmd"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "walk_to_pmd"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "walk_to_pmd"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "walk_to_pmd"
+     ]
+    }
+   ],
+   "secs": 34.7
+  },
+  {
+   "key": "mm/vmalloc.c::merge_or_add_vmap_area_augment",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 11": 30,
+    "!sig 6": 17,
+    "answer": 1
+   },
+   "faults": [
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "merge_or_add_vmap_area_augment"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "merge_or_add_vmap_area_augment"
+     ]
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct list_head'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct rb_node'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 11.1
+  },
+  {
+   "key": "drivers/base/class.c::class_dev_iter_next",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 44,
+    "answer": 4
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct device'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct device'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct device'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct device'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 12.0
+  },
+  {
+   "key": "drivers/tty/vt/vt.c::delete_char",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 14": 24,
+    "!sig 6": 20,
+    "!sig 11": 4
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "delete_char"
+     ]
+    },
+    {
+     "kind": "unknown-crash",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "unknown-crash",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "unknown-crash",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    }
+   ],
+   "secs": 35.5
+  },
+  {
+   "key": "include/linux/pgtable.h::clear_nonpresent_ptes",
+   "reason": "no input contract under which the C runs cleanly (best 14% of inputs valid)",
+   "lines": {
+    "answer": 1452,
+    "!sig 6": 48
+   },
+   "faults": [
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": []
+    }
+   ],
+   "secs": 95.0
+  },
+  {
+   "key": "mm/page_alloc.c::is_free_buddy_page",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 48
+   },
+   "faults": [
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": [
+      "is_free_buddy_page",
+      "_start"
+     ]
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": [
+      "is_free_buddy_page",
+      "_start"
+     ]
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": [
+      "is_free_buddy_page",
+      "_start"
+     ]
+    }
+   ],
+   "secs": 5.7
+  },
+  {
+   "key": "mm/interval_tree.c::anon_rmap_tree_iter_next",
+   "reason": "no input contract under which the C runs cleanly (best 49% of inputs valid)",
+   "lines": {
+    "answer": 1066,
+    "!sig 6": 427,
+    "!sig 11": 7
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'const struct vm_area_struct'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'const struct vm_area_struct'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'const struct vm_area_struct'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'const struct vm_area_struct'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 90.0
+  },
+  {
+   "key": "drivers/base/swnode.c::software_node_unregister",
+   "reason": "ok now",
+   "valid": 1371,
+   "secs": 4.3
+  },
+  {
+   "key": "drivers/base/dd.c::__device_attach_async_helper",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 34,
+    "!sig 11": 14
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct device_private'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct device_private'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct device_private'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct device_private'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 28.2
+  },
+  {
+   "key": "drivers/base/bus.c::drivers_probe_store",
+   "reason": "ok now",
+   "valid": 1500,
+   "secs": 2.3
+  },
+  {
+   "key": "mm/slub.c::kmem_cache_alloc_bulk_noprof",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 11": 33,
+    "!sig 6": 12,
+    "answer": 3
+   },
+   "faults": [
+    {
+     "kind": "undefined: load of null pointer of type 'freeptr_t'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "alloc_slab_page"
+     ]
+    },
+    {
+     "kind": "undefined: load of null pointer of type 'freeptr_t'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "build_slab_freelist"
+     ]
+    }
+   ],
+   "secs": 40.8
+  },
+  {
+   "key": "fs/fs_pin.c::group_pin_kill",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 11": 46,
+    "answer": 2
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "?"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "?"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "?"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "?"
+     ]
+    }
+   ],
+   "secs": 5.9
+  },
+  {
+   "key": "arch/x86/mm/init_64.c::populate_extra_pte",
+   "reason": "no input contract under which the C runs cleanly (best 34% of inputs valid)",
+   "lines": {
+    "!bug": 899,
+    "!sig 11": 600,
+    "!sig 6": 1
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "populate_extra_pmd"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "populate_extra_pmd"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "populate_extra_pmd"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "populate_extra_pmd"
+     ]
+    }
+   ],
+   "secs": 31.5
+  },
+  {
+   "key": "mm/slub.c::kmem_cache_prefill_sheaf",
+   "reason": "no input contract under which the C runs cleanly (best 44% of inputs valid)",
+   "lines": {
+    "!sig 6": 804,
+    "answer": 661,
+    "!sig 11": 30,
+    "!sig 14": 5
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct kmem_cache'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct kmem_cache'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct kmem_cache'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 56.1
+  },
+  {
+   "key": "lib/maple_tree.c::mas_update_gap_known",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 48
+   },
+   "faults": [
+    {
+     "kind": "undefined: load of null pointer of type 'unsigned long'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: load of null pointer of type 'unsigned long'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: load of null pointer of type 'unsigned long'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: load of null pointer of type 'unsigned long'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 17.0
+  },
+  {
+   "key": "kernel/time/timer_list.c::print_cpu",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 48
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct hrtimer_cpu_base'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct hrtimer_cpu_base'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct hrtimer_cpu_base'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct hrtimer_cpu_base'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 47.2
+  },
+  {
+   "key": "drivers/base/bus.c::drivers_autoprobe_show",
+   "reason": "ok now",
+   "valid": 1500,
+   "secs": 1.1
+  },
+  {
+   "key": "kernel/events/core.c::__perf_read_group_add",
+   "reason": "no input contract under which the C runs cleanly (best 5% of inputs valid)",
+   "lines": {
+    "answer": 1138,
+    "!sig 6": 362
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct perf_event'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct perf_event'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct perf_event'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct perf_event'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 67.6
+  },
+  {
+   "key": "drivers/base/bus.c::bus_notify",
+   "reason": "ok now",
+   "valid": 1500,
+   "secs": 1.3
+  },
+  {
+   "key": "fs/namei.c::__do_sys_symlinkat",
+   "reason": "ok now",
+   "valid": 823,
+   "secs": 31.2
+  },
+  {
+   "key": "arch/x86/events/zhaoxin/core.c::zhaoxin_get_event_constraints",
+   "reason": "no input contract under which the C runs cleanly (best 46% of inputs valid)",
+   "lines": {
+    "answer": 1500
+   },
+   "faults": [],
+   "secs": 6.4
+  },
+  {
+   "key": "drivers/input/input-poller.c::input_poller_attrs_visible",
+   "reason": "no input contract under which the C runs cleanly (best 48% of inputs valid)",
+   "lines": {
+    "answer": 1500
+   },
+   "faults": [],
+   "secs": 10.6
+  },
+  {
+   "key": "kernel/printk/printk.c::legacy_kthread_should_wakeup",
+   "reason": "ok now",
+   "valid": 400,
+   "secs": 1.5
+  },
+  {
+   "key": "arch/x86/kernel/fpu/core.c::switch_fpu_return",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 37,
+    "!sig 11": 11
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "restore_fpregs_from_fpstate"
+     ]
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct fpstate'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct fpstate'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct fpstate'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 15.3
+  },
+  {
+   "key": "arch/x86/kernel/head64.c::copy_bootdata",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 48
+   },
+   "faults": [
+    {
+     "kind": "unknown-crash",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "unknown-crash",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "unknown-crash",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "unknown-crash",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    }
+   ],
+   "secs": 10.1
+  },
+  {
+   "key": "include/net/ipv6.h::ipv6_addr_cpu_to_be32",
+   "reason": "ok now",
+   "valid": 1500,
+   "secs": 1.9
+  },
+  {
+   "key": "lib/sort.c::swap_words_32",
+   "reason": "no input contract under which the C runs cleanly (best 33% of inputs valid)",
+   "lines": {
+    "!sig 6": 1009,
+    "answer": 491
+   },
+   "faults": [
+    {
+     "kind": "use-after-poison",
+     "where": "before the start of an object",
+     "what": "a (size 1) at offset -2051",
+     "access": "read",
+     "frames": [
+      "swap_words_32",
+      "_start"
+     ]
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "before the start of an object",
+     "what": "a (size 121) at offset -2051",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "before the start of an object",
+     "what": "a (size 65) at offset -2051",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "before the start of an object",
+     "what": "b (size 127) at offset -2049",
+     "access": "read",
+     "frames": []
+    }
+   ],
+   "secs": 11.7
+  },
+  {
+   "key": "lib/zstd/decompress/zstd_decompress.c::ZSTD_DDictHashSet_getDDict",
+   "reason": "no input contract under which the C runs cleanly (best 31% of inputs valid)",
+   "lines": {
+    "answer": 958,
+    "!sig 11": 540,
+    "!sig 6": 2
+   },
+   "faults": [
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "ZSTD_DDictHashSet_getDDict"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "ZSTD_DDictHashSet_getDDict"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "ZSTD_DDictHashSet_getDDict"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "ZSTD_DDictHashSet_getDDict"
+     ]
+    }
+   ],
+   "secs": 23.1
+  },
+  {
+   "key": "drivers/base/swnode.c::software_node_to_swnode",
+   "reason": "ok now",
+   "valid": 1387,
+   "secs": 1.8
+  },
+  {
+   "key": "drivers/base/bus.c::bus_remove_device",
+   "reason": "ok now",
+   "valid": 1500,
+   "secs": 2.4
+  },
+  {
+   "key": "mm/memory.c::apply_to_pte_range",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 39,
+    "answer": 9
+   },
+   "faults": [
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'spinlock_t' (aka 'struct spinlock')",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 35.7
+  },
+  {
+   "key": "lib/xz/xz_dec_bcj.c::xz_dec_bcj_run",
+   "reason": "ok now",
+   "valid": 793,
+   "secs": 30.3
+  },
+  {
+   "key": "drivers/tty/serial/8250/8250_port.c::rx_trig_bytes_show",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 48
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct uart_port'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct uart_port'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct uart_port'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct uart_port'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 13.5
+  },
+  {
+   "key": "fs/namespace.c::mnt_get_write_access_file",
+   "reason": "no input contract under which the C runs cleanly (best 2% of inputs valid)",
+   "lines": {
+    "answer": 1427,
+    "!sig 11": 43,
+    "!sig 6": 30
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "mnt_get_write_access"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "mnt_get_write_access"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "mnt_get_write_access"
+     ]
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct super_block'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 43.4
+  },
+  {
+   "key": "drivers/base/bus.c::bus_uevent_store",
+   "reason": "ok now",
+   "valid": 1500,
+   "secs": 1.3
+  },
+  {
+   "key": "drivers/base/class.c::class_remove_file_ns",
+   "reason": "ok now",
+   "valid": 1500,
+   "secs": 1.7
+  },
+  {
+   "key": "arch/x86/events/intel/ds.c::load_latency_data",
+   "reason": "no input contract under which the C runs cleanly (best 48% of inputs valid)",
+   "lines": {
+    "answer": 1500
+   },
+   "faults": [],
+   "secs": 11.8
+  },
+  {
+   "key": "lib/maple_tree.c::rebalance_data",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 29,
+    "!sig 11": 13,
+    "answer": 6
+   },
+   "faults": [
+    {
+     "kind": "undefined: index N out of bounds for type 'const unsigned char[N]'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: load of null pointer of type 'unsigned long'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: load of null pointer of type 'unsigned long'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "mas_descend"
+     ]
+    }
+   ],
+   "secs": 30.8
+  },
+  {
+   "key": "lib/zstd/common/entropy_common.c::FSE_readNCount_bmi2",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 43,
+    "answer": 5
+   },
+   "faults": [
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": []
+    }
+   ],
+   "secs": 36.1
+  },
+  {
+   "key": "drivers/input/mouse/synaptics.c::set_abs_position_params",
+   "reason": "no input contract under which the C runs cleanly (best 32% of inputs valid)",
+   "lines": {
+    "answer": 1478,
+    "!sig 11": 22
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "far from every object",
+     "what": "",
+     "access": "",
+     "frames": [
+      "set_abs_position_params"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "far from every object",
+     "what": "",
+     "access": "",
+     "frames": [
+      "set_abs_position_params"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "far from every object",
+     "what": "",
+     "access": "",
+     "frames": [
+      "set_abs_position_params"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "far from every object",
+     "what": "",
+     "access": "",
+     "frames": [
+      "set_abs_position_params"
+     ]
+    }
+   ],
+   "secs": 10.0
+  },
+  {
+   "key": "arch/x86/events/intel/core.c::intel_pmu_check_hybrid_pmus",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 47,
+    "answer": 1
+   },
+   "faults": [
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    }
+   ],
+   "secs": 17.2
+  },
+  {
+   "key": "include/linux/irqdesc.h::irq_set_chip_handler_name_locked",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "answer": 1471,
+    "!sig 6": 29
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct irq_desc'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct irq_desc'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct irq_desc'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct irq_desc'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 15.0
+  },
+  {
+   "key": "fs/dcache.c::d_obtain_alias",
+   "reason": "no input contract under which the C runs cleanly (best 6% of inputs valid)",
+   "lines": {
+    "answer": 1497,
+    "!sig 11": 2,
+    "!sig 6": 1
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "__d_alloc"
+     ]
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'const struct inode_operations'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "__d_alloc"
+     ]
+    }
+   ],
+   "secs": 40.2
+  },
+  {
+   "key": "fs/filesystems.c::list_bdev_fs_names",
+   "reason": "no input contract under which the C runs cleanly (best 7% of inputs valid)",
+   "lines": {
+    "answer": 1500
+   },
+   "faults": [],
+   "secs": 11.4
+  },
+  {
+   "key": "drivers/tty/serial/serial_core.c::port_show",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "answer": 1463,
+    "!sig 6": 37
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct tty_port'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct tty_port'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct tty_port'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct tty_port'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 23.2
+  },
+  {
+   "key": "lib/maple_tree.c::mas_wmb_replace",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 48
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct maple_node'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct maple_node'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct maple_node'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct maple_node'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 24.3
+  },
+  {
+   "key": "drivers/base/core.c::device_change_owner",
+   "reason": "no input contract under which the C runs cleanly (best 10% of inputs valid)",
+   "lines": {
+    "answer": 1500
+   },
+   "faults": [],
+   "secs": 21.0
+  },
+  {
+   "key": "drivers/hid/hid-core.c::hid_add_field",
+   "reason": "no input contract under which the C runs cleanly (best 7% of inputs valid)",
+   "lines": {
+    "answer": 488,
+    "!sig 11": 214,
+    "!sig 6": 44
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "far from every object",
+     "what": "",
+     "access": "",
+     "frames": [
+      "hid_lookup_collection"
+     ]
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct hid_device'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "fault on an address",
+     "where": "far from every object",
+     "what": "",
+     "access": "",
+     "frames": [
+      "hid_lookup_collection"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "far from every object",
+     "what": "",
+     "access": "",
+     "frames": [
+      "hid_lookup_collection"
+     ]
+    }
+   ],
+   "secs": 14.5
+  },
+  {
+   "key": "drivers/base/bus.c::bus_find_device_reverse",
+   "reason": "ok now",
+   "valid": 1500,
+   "secs": 1.6
+  },
+  {
+   "key": "mm/mremap.c::alloc_new_pud",
+   "reason": "no input contract under which the C runs cleanly (best 17% of inputs valid)",
+   "lines": {
+    "answer": 1380,
+    "!sig 11": 117,
+    "!sig 6": 3
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "alloc_new_pud"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "alloc_new_pud"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "alloc_new_pud"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "alloc_new_pud"
+     ]
+    }
+   ],
+   "secs": 12.0
+  },
+  {
+   "key": "drivers/base/bus.c::bus_remove_file",
+   "reason": "ok now",
+   "valid": 1500,
+   "secs": 1.3
+  },
+  {
+   "key": "mm/rmap.c::mm_find_pmd",
+   "reason": "no input contract under which the C runs cleanly (best 12% of inputs valid)",
+   "lines": {
+    "answer": 1425,
+    "!sig 11": 73,
+    "!sig 6": 2
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "mm_find_pmd"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "mm_find_pmd"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "mm_find_pmd"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "mm_find_pmd"
+     ]
+    }
+   ],
+   "secs": 16.4
+  },
+  {
+   "key": "fs/xattr.c::generic_listxattr",
+   "reason": "no input contract under which the C runs cleanly (best 21% of inputs valid)",
+   "lines": {
+    "answer": 1468,
+    "!sig 6": 32
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct super_block'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct super_block'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct super_block'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct super_block'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 26.8
+  },
+  {
+   "key": "scripts/dtc/libfdt/libfdt.h::fdt_setprop_u64",
+   "reason": "no input contract under which the C runs cleanly (best 41% of inputs valid)",
+   "lines": {
+    "answer": 1500
+   },
+   "faults": [],
+   "secs": 5.2
+  },
+  {
+   "key": "drivers/base/attribute_container.c::attribute_container_find_class_device",
+   "reason": "no input contract under which the C runs cleanly (best 5% of inputs valid)",
+   "lines": {
+    "!sig 14": 1428,
+    "answer": 72
+   },
+   "faults": [],
+   "secs": 9.7
+  },
+  {
+   "key": "mm/slub.c::kmem_cache_init",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 11": 46,
+    "!sig 6": 2
+   },
+   "faults": [
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "build_slab_freelist"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "___slab_alloc"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "___slab_alloc"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "build_slab_freelist"
+     ]
+    }
+   ],
+   "secs": 41.3
+  },
+  {
+   "key": "mm/interval_tree.c::__mapping_rmap_tree_iter_next",
+   "reason": "ok now",
+   "valid": 940,
+   "secs": 61.4
+  },
+  {
+   "key": "fs/namespace.c::delayed_mntput",
+   "reason": "no input contract under which the C runs cleanly (best 8% of inputs valid)",
+   "lines": {
+    "answer": 1500
+   },
+   "faults": [],
+   "secs": 4.8
+  },
+  {
+   "key": "drivers/tty/vt/selection.c::paste_selection",
+   "reason": "no input contract under which the C runs cleanly (best 37% of inputs valid)",
+   "lines": {
+    "!sig 14": 861,
+    "answer": 418,
+    "!sig 11": 154,
+    "!sig 6": 67
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct vc_data'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "global-buffer-overflow",
+     "where": "past the end of an object",
+     "what": "paste_selection.bracketed_paste_start (size 7) at offset 16",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "paste_selection"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "paste_selection"
+     ]
+    }
+   ],
+   "secs": 56.5
+  },
+  {
+   "key": "fs/namespace.c::do_lock_mount",
+   "reason": "no input contract under which the C runs cleanly (best 46% of inputs valid)",
+   "lines": {
+    "answer": 965,
+    "!sig 6": 531,
+    "!sig 11": 4
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct mount'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct mount'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct mount'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct mount'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 80.9
+  },
+  {
+   "key": "mm/interval_tree.c::__mapping_rmap_tree_augment_propagate",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 11": 43,
+    "answer": 5
+   },
+   "faults": [
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "__mapping_rmap_tree_augment_compute_max"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "__mapping_rmap_tree_augment_compute_max"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "__mapping_rmap_tree_augment_compute_max"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "__mapping_rmap_tree_augment_compute_max"
+     ]
+    }
+   ],
+   "secs": 8.2
+  },
+  {
+   "key": "lib/maple_tree.c::rebalance_ascend",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "answer": 636,
+    "!sig 11": 454,
+    "!sig 6": 332,
+    "!sig 14": 78
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "wr_mas_setup"
+     ]
+    },
+    {
+     "kind": "undefined: load of null pointer of type 'unsigned long'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: load of null pointer of type 'unsigned long'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "wr_mas_setup"
+     ]
+    }
+   ],
+   "secs": 89.2
+  },
+  {
+   "key": "include/net/fib_rules.h::frh_get_table",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "answer": 1500
+   },
+   "faults": [],
+   "secs": 13.0
+  },
+  {
+   "key": "kernel/printk/printk.c::__console_rewind_all",
+   "reason": "no input contract under which the C runs cleanly (best 9% of inputs valid)",
+   "lines": {
+    "answer": 400
+   },
+   "faults": [],
+   "secs": 5.6
+  },
+  {
+   "key": "drivers/input/input.c::input_handle_events_default",
+   "reason": "no input contract under which the C runs cleanly (best 15% of inputs valid)",
+   "lines": {
+    "answer": 1431,
+    "!sig 11": 39,
+    "!sig 6": 30
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "?"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "?"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "?"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "?"
+     ]
+    }
+   ],
+   "secs": 15.3
+  },
+  {
+   "key": "mm/memory.c::__apply_to_page_range",
+   "reason": "no input contract under which the C runs cleanly (best 48% of inputs valid)",
+   "lines": {
+    "!sig 11": 761,
+    "answer": 736,
+    "!sig 6": 3
+   },
+   "faults": [
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "__apply_to_page_range"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "__apply_to_page_range"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "__apply_to_page_range"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "__apply_to_page_range"
+     ]
+    }
+   ],
+   "secs": 46.4
+  },
+  {
+   "key": "lib/maple_tree.c::spanning_ascend",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 46,
+    "!sig 14": 2
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct maple_node'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct maple_node'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct maple_node'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct maple_node'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 38.9
+  },
+  {
+   "key": "kernel/events/core.c::__heap_add",
+   "reason": "no input contract under which the C runs cleanly (best 48% of inputs valid)",
+   "lines": {
+    "answer": 1469,
+    "!sig 11": 16,
+    "!sig 6": 15
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "__heap_add"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "__heap_add"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "__heap_add"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "__heap_add"
+     ]
+    }
+   ],
+   "secs": 40.9
+  },
+  {
+   "key": "mm/memory.c::print_bad_page_map",
+   "reason": "no input contract under which the C runs cleanly (best 38% of inputs valid)",
+   "lines": {
+    "answer": 976,
+    "!sig 11": 423,
+    "!sig 6": 101
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "print_bad_page_map"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "print_bad_page_map"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "print_bad_page_map"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "print_bad_page_map"
+     ]
+    }
+   ],
+   "secs": 23.9
+  },
+  {
+   "key": "arch/x86/mm/init_64.c::set_pte_vaddr",
+   "reason": "no input contract under which the C runs cleanly (best 34% of inputs valid)",
+   "lines": {
+    "!bug": 681,
+    "!sig 11": 602,
+    "answer": 216,
+    "!sig 6": 1
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "set_pte_vaddr"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "__set_pte_vaddr"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "__set_pte_vaddr"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "__set_pte_vaddr"
+     ]
+    }
+   ],
+   "secs": 32.6
+  },
+  {
+   "key": "fs/select.c::poll_freewait",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 44,
+    "!sig 11": 2,
+    "answer": 2
+   },
+   "faults": [
+    {
+     "kind": "use-after-poison",
+     "where": "before the start of an object",
+     "what": "pwq.table.entry (size 64) at offset -2056",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "before the start of an object",
+     "what": "pwq.table.entry (size 64) at offset -2056",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "before the start of an object",
+     "what": "pwq.table.entry (size 64) at offset -2056",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "before the start of an object",
+     "what": "pwq.table.entry (size 64) at offset -2056",
+     "access": "read",
+     "frames": []
+    }
+   ],
+   "secs": 6.6
+  },
+  {
+   "key": "mm/memory.c::set_pte_range",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "answer": 1391,
+    "!sig 6": 73,
+    "!sig 11": 36
+   },
+   "faults": [
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": []
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "set_pte_range"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "set_pte_range"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "set_pte_range"
+     ]
+    }
+   ],
+   "secs": 16.1
+  },
+  {
+   "key": "lib/vdso/gettimeofday.c::do_coarse_timens",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "answer": 1483,
+    "!sig 6": 17
+   },
+   "faults": [
+    {
+     "kind": "undefined: index N out of bounds for type 'const struct timens_offset[N]'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: index N out of bounds for type 'const struct timens_offset[N]'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: index N out of bounds for type 'const struct timens_offset[N]'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: index N out of bounds for type 'const struct timens_offset[N]'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 80.6
+  },
+  {
+   "key": "arch/x86/events/intel/core.c::icl_update_topdown_event",
+   "reason": "no input contract under which the C runs cleanly (best 18% of inputs valid)",
+   "lines": {
+    "answer": 1398,
+    "!sig 6": 102
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct perf_event'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct perf_event'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct perf_event'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct perf_event'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 23.7
+  },
+  {
+   "key": "fs/inode.c::iget5_locked",
+   "reason": "no input contract under which the C runs cleanly (best 49% of inputs valid)",
+   "lines": {
+    "answer": 1271,
+    "!sig 11": 155,
+    "!sig 6": 67,
+    "!bug": 7
+   },
+   "faults": [
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "inode_init_always_gfp"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "inode_init_always_gfp"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "inode_init_always_gfp"
+     ]
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'const struct super_operations'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 99.5
+  },
+  {
+   "key": "lib/iomap.c::ioread32_rep",
+   "reason": "no input contract under which the C runs cleanly (best 6% of inputs valid)",
+   "lines": {
+    "answer": 1500
+   },
+   "faults": [],
+   "secs": 4.1
+  },
+  {
+   "key": "lib/maple_tree.c::cp_data_write",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 11": 33,
+    "answer": 10,
+    "!sig 6": 5
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "etext"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "etext"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "etext"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "etext"
+     ]
+    }
+   ],
+   "secs": 21.1
+  },
+  {
+   "key": "kernel/pid.c::exchange_tids",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "answer": 1384,
+    "!sig 6": 116
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct hlist_node'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct hlist_node'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct hlist_node'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct pid'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 61.5
+  },
+  {
+   "key": "fs/super.c::iterate_supers_type",
+   "reason": "ok now",
+   "valid": 1500,
+   "secs": 1.7
+  },
+  {
+   "key": "drivers/input/serio/serio.c::serio_driver_probe",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 11": 48
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "?"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "?"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "?"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "?"
+     ]
+    }
+   ],
+   "secs": 4.5
+  },
+  {
+   "key": "arch/x86/events/intel/pt.c::topa_insert_pages",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 11": 39,
+    "!sig 6": 9
+   },
+   "faults": [
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "topa_insert_pages"
+     ]
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'const struct page'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "fault on an address",
+     "where": "far from every object",
+     "what": "",
+     "access": "",
+     "frames": [
+      "topa_insert_pages"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "far from every object",
+     "what": "",
+     "access": "",
+     "frames": [
+      "topa_insert_pages"
+     ]
+    }
+   ],
+   "secs": 11.2
+  },
+  {
+   "key": "mm/page_alloc.c::calculate_min_free_kbytes",
+   "reason": "no input contract under which the C runs cleanly (best 12% of inputs valid)",
+   "lines": {
+    "answer": 1381,
+    "!sig 6": 119
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct zoneref'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct zoneref'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct zoneref'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct zoneref'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 79.4
+  },
+  {
+   "key": "drivers/base/core.c::device_add",
+   "reason": "no input contract under which the C runs cleanly (best 10% of inputs valid)",
+   "lines": {
+    "answer": 1019,
+    "!sig 11": 469,
+    "!sig 6": 12
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "get_device_parent"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "device_add"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "device_add"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "device_add"
+     ]
+    }
+   ],
+   "secs": 66.7
+  },
+  {
+   "key": "mm/slub.c::build_detached_freelist",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 11": 38,
+    "!sig 6": 10
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'const struct page'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'const struct page'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'const struct page'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "build_detached_freelist"
+     ]
+    }
+   ],
+   "secs": 28.6
+  },
+  {
+   "key": "kernel/static_call_inline.c::__static_call_text_reserved",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 48
+   },
+   "faults": [
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    }
+   ],
+   "secs": 6.2
+  },
+  {
+   "key": "arch/x86/include/asm/syscall.h::syscall_set_arguments",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "answer": 1500
+   },
+   "faults": [],
+   "secs": 35.1
+  },
+  {
+   "key": "kernel/sched/topology.c::__sdt_free",
+   "reason": "no input contract under which the C runs cleanly (best 8% of inputs valid)",
+   "lines": {
+    "answer": 1472,
+    "!sig 6": 28
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct sched_domain_topology_level'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct sched_domain_topology_level'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct sched_domain_topology_level'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct sched_domain_topology_level'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 30.2
+  },
+  {
+   "key": "drivers/input/serio/serio.c::drvctl_store",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 32,
+    "answer": 11,
+    "!sig 11": 5
+   },
+   "faults": [
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "drvctl_store"
+     ]
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'const struct serio_device_id'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'const struct serio_device_id'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'const struct serio_device_id'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 16.3
+  },
+  {
+   "key": "fs/namespace.c::statmount_mnt_basic",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 46,
+    "!sig 11": 2
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct mount'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct mount'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct mount'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct mount'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 14.7
+  },
+  {
+   "key": "fs/namei.c::do_tmpfile",
+   "reason": "no input contract under which the C runs cleanly (best 46% of inputs valid)",
+   "lines": {
+    "answer": 920,
+    "!sig 11": 459,
+    "!sig 6": 121
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "path_init"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "path_init"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "path_init"
+     ]
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "path_init"
+     ]
+    }
+   ],
+   "secs": 92.0
+  },
+  {
+   "key": "fs/inode.c::iget5_locked_rcu",
+   "reason": "no input contract under which the C runs cleanly (best 48% of inputs valid)",
+   "lines": {
+    "answer": 1249,
+    "!sig 11": 173,
+    "!sig 6": 71,
+    "!bug": 7
+   },
+   "faults": [
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "find_inode"
+     ]
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct file_system_type'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "inode_init_always_gfp"
+     ]
+    },
+    {
+     "kind": "fault on bytes that are no address",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": [
+      "inode_init_always_gfp"
+     ]
+    }
+   ],
+   "secs": 96.2
+  },
+  {
+   "key": "include/linux/pgtable.h::clear_ptes",
+   "reason": "no input contract under which the C runs cleanly (best 15% of inputs valid)",
+   "lines": {
+    "answer": 1448,
+    "!sig 6": 52
+   },
+   "faults": [
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": [
+      "clear_ptes",
+      "_start"
+     ]
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "write",
+     "frames": []
+    }
+   ],
+   "secs": 92.2
+  },
+  {
+   "key": "kernel/sched/core.c::io_schedule",
+   "reason": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "lines": {
+    "!sig 6": 21,
+    "!sig 11": 17,
+    "answer": 10
+   },
+   "faults": [
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "fault on an address",
+     "where": "NULL",
+     "what": "",
+     "access": "",
+     "frames": [
+      "put_prev_set_next_task"
+     ]
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    },
+    {
+     "kind": "use-after-poison",
+     "where": "far from every object",
+     "what": "",
+     "access": "read",
+     "frames": []
+    }
+   ],
+   "secs": 168.0
+  },
+  {
+   "key": "mm/page_alloc.c::get_zeroed_page_noprof",
+   "reason": "no input contract under which the C runs cleanly (best 9% of inputs valid)",
+   "lines": {
+    "answer": 1104,
+    "!sig 6": 394,
+    "!sig 11": 2
+   },
+   "faults": [
+    {
+     "kind": "undefined: member access within null pointer of type 'struct pglist_data'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct zoneref'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct zoneref'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    },
+    {
+     "kind": "undefined: member access within null pointer of type 'struct zoneref'",
+     "where": "",
+     "what": "",
+     "access": "",
+     "frames": []
+    }
+   ],
+   "secs": 326.6
+  }
+ ]
+}

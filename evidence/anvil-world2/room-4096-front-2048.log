@@ -1,0 +1,190 @@
+1 153 kernel/events/callchain.c::release_callchain_buffers_rcu | no failing input looked at {"answer": 1500} | 4.0
+2 153 arch/x86/events/intel/core.c::intel_fixup_er | ok now  | 4.5
+3 153 fs/fs_pin.c::mnt_pin_kill | reads through a pointer that is NULL address near 0 in ? | 6.5
+4 153 arch/x86/kernel/step.c::enable_step | reads through a pointer that is NULL address near 0 in enable_step | 9.4
+5 153 drivers/tty/vt/vt.c::csi_X | reads through a pointer that is NULL address near 0 in csi_X | 9.8
+6 153 fs/dcache.c::dentry_free | follows bytes that are no pointer in dentry_free | 10.7
+7 153 drivers/base/bus.c::subsys_dev_iter_next | reads through a pointer that is NULL struct device in ? | 12.7
+8 153 kernel/pid.c::free_pids | reads through a pointer that is NULL struct pid_namespace in ? | 14.1
+9 153 mm/sparse-vmemmap.c::compound_section_tail_page | reads through a pointer that is NULL address near 0 in compound_section_tail_page | 6.7
+10 153 lib/zstd/common/entropy_common.c::FSE_readNCount_body | use-after-poison / far from every object in ? | 31.1
+11 153 include/crypto/hash.h::shash_desc_zero | follows bytes that are no pointer in shash_desc_zero | 27.4
+12 153 lib/crypto/x86/sha256.h::sha256_blocks_avx2 | use-after-poison / far from every object in ? | 35.6
+13 153 drivers/tty/serial/serial_core.c::uartclk_show | reads through a pointer that is NULL struct tty_port in ? | 21.1
+14 153 drivers/input/mouse/psmouse-base.c::psmouse_reconnect | reads through a pointer that is NULL const struct psmouse_protocol in ? | 37.0
+15 153 lib/vsprintf.c::ip6_compressed_string | no failing input looked at {"answer": 1500} | 4.7
+16 153 arch/x86/kernel/fpu/core.c::fpu_reset_fpstate_regs | reads through a pointer that is NULL struct fpstate in ? | 14.7
+17 153 kernel/sched/rt.c::__dequeue_rt_entity | reads through a pointer that is NULL struct root_domain in ? | 25.2
+18 153 kernel/sched/fair.c::put_prev_entity | ok now  | 8.1
+19 153 arch/x86/mm/ident_map.c::kernel_ident_mapping_free | follows bytes that are no pointer in kernel_ident_mapping_free | 19.0
+20 153 fs/namespace.c::__lookup_mnt | reads through a pointer that is NULL struct mount in ? | 15.0
+21 153 kernel/params.c::param_array | ok now  | 2.6
+22 153 lib/maple_tree.c::mas_parent_type | ok now  | 3.4
+23 153 drivers/base/swnode.c::software_node_fwnode | ok now  | 1.7
+24 153 drivers/input/keyboard/atkbd.c::atkbd_disconnect | reads through a pointer that is NULL struct atkbd in ? | 15.8
+25 153 arch/x86/kernel/fpu/core.c::fpregs_mark_activate | reads through a pointer that is NULL address near 0 in fpregs_mark_activate | 6.9
+26 153 drivers/base/bus.c::bus_unregister_notifier | ok now  | 1.6
+27 153 mm/backing-dev.c::bdi_alloc | no failing input looked at {"answer": 1500} | 5.0
+28 153 lib/maple_tree.c::mas_ascend | reads through a pointer that is NULL struct maple_node in ? | 15.4
+29 153 lib/crypto/x86/sha256.h::sha256_blocks | use-after-poison / far from every object in ? | 47.3
+30 153 mm/backing-dev.c::bdi_get_by_id | ok now  | 1.2
+31 153 arch/x86/events/intel/ds.c::__intel_pmu_handle_last_pebs_record | reads through a pointer that is NULL struct perf_event in ? | 27.7
+32 153 mm/slub.c::sheaf_flush_main | reads through a pointer that is NULL address near 0 in build_detached_freelist | 38.6
+33 153 fs/namespace.c::open_detached_copy | reads through a pointer that is NULL typeof (*(get_current()->cred)) in ? | 81.0
+34 153 kernel/params.c::parse_args | reads through a pointer that is NULL const char in ? | 13.7
+35 153 drivers/tty/n_tty.c::n_tty_open | use-after-poison / far from every object in ? | 10.6
+36 153 drivers/hid/hid-core.c::hid_apply_multiplier_to_field | C never returns in time on any input  | 85.5
+37 153 kernel/printk/nbcon.c::nbcon_atomic_flush_pending | ok now  | 2.1
+38 153 drivers/tty/pty.c::pty_remove | reads through a pointer that is NULL address near 0 in pty_remove | 40.3
+39 153 include/linux/hashtable.h::__hash_init | no failing input looked at {"answer": 1500} | 5.8
+40 153 drivers/hid/hid-core.c::hid_bus_match | ok now  | 3.0
+41 153 fs/libfs.c::simple_remove_by_name | reads through a pointer that is NULL struct dentry in ? | 37.7
+42 153 arch/x86/mm/pat/set_memory.c::kernel_page_present | reads through a pointer that is NULL address near 0 in kernel_page_present | 6.4
+43 153 include/asm-generic/io.h::writesq | no failing input looked at {"answer": 1500} | 5.3
+44 153 drivers/tty/serial/8250/8250_port.c::do_serial8250_get_rxtrig | ok now  | 3.8
+45 153 arch/x86/mm/tlb.c::switch_mm | no failing input looked at {"answer": 1500} | 42.0
+46 153 mm/page_alloc.c::free_frozen_pages_nolock | reads through a pointer that is NULL struct mem_section in ? | 146.6
+47 153 mm/memblock.c::memblock_remove_region | negative-size-param in ? | 8.6
+48 153 mm/mremap.c::alloc_new_pmd | reads through a pointer that is NULL address near 0 in alloc_new_pud | 16.3
+49 153 mm/vmscan.c::shrink_list | index or access outside an array or object undefined: index N out of bounds for type 'struct list_head[N]' in ? | 132.4
+50 153 lib/zstd/common/fse.h::FSE_decodeSymbol | reads through a pointer that is NULL address near 0 in FSE_decodeSymbol | 15.4
+51 153 lib/crypto/sha256.c::__hmac_sha256_final | index or access outside an array or object undefined: index N out of bounds for type 'uN[N]' (aka 'unsigned int[N in ? | 27.6
+52 153 drivers/base/swnode.c::software_node_free | no failing input looked at {"answer": 1500} | 5.6
+53 153 lib/maple_tree.c::mas_replace_node | reads through a pointer that is NULL struct maple_node in ? | 12.6
+54 153 lib/crypto/sha256.c::sha256_blocks_generic | use-after-poison / far from every object in ? | 43.6
+55 153 fs/namespace.c::mnt_want_write_file | reads through a pointer that is NULL struct super_block in ? | 63.5
+56 153 kernel/pid.c::get_pid_task | index or access outside an array or object undefined: index N out of bounds for type 'struct hlist_head[N]' in ? | 19.1
+57 153 lib/maple_tree.c::mas_wr_extend_null | ok now  | 6.5
+58 153 mm/mremap.c::get_old_pud | reads through a pointer that is NULL address near 0 in get_old_pud | 12.4
+59 153 kernel/sched/topology.c::init_sched_groups_capacity | reads through a pointer that is NULL struct sched_group in ? | 14.5
+60 153 mm/memory.c::get_locked_pte | follows bytes that are no pointer in walk_to_pmd | 34.7
+61 153 mm/vmalloc.c::merge_or_add_vmap_area_augment | follows bytes that are no pointer in merge_or_add_vmap_area_augment | 11.1
+62 153 drivers/base/class.c::class_dev_iter_next | reads through a pointer that is NULL struct device in ? | 12.0
+63 153 drivers/tty/vt/vt.c::delete_char | unknown-crash / far from every object in ? | 35.5
+64 153 include/linux/pgtable.h::clear_nonpresent_ptes | use-after-poison / far from every object in ? | 95.0
+65 153 mm/page_alloc.c::is_free_buddy_page | use-after-poison / far from every object in ? | 5.7
+66 153 mm/interval_tree.c::anon_rmap_tree_iter_next | reads through a pointer that is NULL const struct vm_area_struct in ? | 90.0
+67 153 drivers/base/swnode.c::software_node_unregister | ok now  | 4.3
+68 153 drivers/base/dd.c::__device_attach_async_helper | reads through a pointer that is NULL struct device_private in ? | 28.2
+69 153 drivers/base/bus.c::drivers_probe_store | ok now  | 2.3
+70 153 mm/slub.c::kmem_cache_alloc_bulk_noprof | reads through a pointer that is NULL freeptr_t in ? | 40.8
+71 153 fs/fs_pin.c::group_pin_kill | reads through a pointer that is NULL address near 0 in ? | 5.9
+72 153 arch/x86/mm/init_64.c::populate_extra_pte | reads through a pointer that is NULL address near 0 in populate_extra_pmd | 31.5
+73 153 mm/slub.c::kmem_cache_prefill_sheaf | reads through a pointer that is NULL struct kmem_cache in ? | 56.1
+74 153 lib/maple_tree.c::mas_update_gap_known | reads through a pointer that is NULL unsigned long in ? | 17.0
+75 153 kernel/time/timer_list.c::print_cpu | reads through a pointer that is NULL struct hrtimer_cpu_base in ? | 47.2
+76 153 drivers/base/bus.c::drivers_autoprobe_show | ok now  | 1.1
+77 153 kernel/events/core.c::__perf_read_group_add | reads through a pointer that is NULL struct perf_event in ? | 67.6
+78 153 drivers/base/bus.c::bus_notify | ok now  | 1.3
+79 153 fs/namei.c::__do_sys_symlinkat | ok now  | 31.2
+80 153 arch/x86/events/zhaoxin/core.c::zhaoxin_get_event_constraints | no failing input looked at {"answer": 1500} | 6.4
+81 153 drivers/input/input-poller.c::input_poller_attrs_visible | no failing input looked at {"answer": 1500} | 10.6
+82 153 kernel/printk/printk.c::legacy_kthread_should_wakeup | ok now  | 1.5
+83 153 arch/x86/kernel/fpu/core.c::switch_fpu_return | reads through a pointer that is NULL struct fpstate in ? | 15.3
+84 153 arch/x86/kernel/head64.c::copy_bootdata | unknown-crash / far from every object in ? | 10.1
+85 153 include/net/ipv6.h::ipv6_addr_cpu_to_be32 | ok now  | 1.9
+86 153 lib/sort.c::swap_words_32 | reaches before the start of an object a (size 1) in swap_words_32 | 11.7
+87 153 lib/zstd/decompress/zstd_decompress.c::ZSTD_DDictHashSet_getDDict | follows bytes that are no pointer in ZSTD_DDictHashSet_getDDict | 23.1
+88 153 drivers/base/swnode.c::software_node_to_swnode | ok now  | 1.8
+89 153 drivers/base/bus.c::bus_remove_device | ok now  | 2.4
+90 153 mm/memory.c::apply_to_pte_range | use-after-poison / far from every object in ? | 35.7
+91 153 lib/xz/xz_dec_bcj.c::xz_dec_bcj_run | ok now  | 30.3
+92 153 drivers/tty/serial/8250/8250_port.c::rx_trig_bytes_show | reads through a pointer that is NULL struct uart_port in ? | 13.5
+93 153 fs/namespace.c::mnt_get_write_access_file | reads through a pointer that is NULL address near 0 in mnt_get_write_access | 43.4
+94 153 drivers/base/bus.c::bus_uevent_store | ok now  | 1.3
+95 153 drivers/base/class.c::class_remove_file_ns | ok now  | 1.7
+96 153 arch/x86/events/intel/ds.c::load_latency_data | no failing input looked at {"answer": 1500} | 11.8
+97 153 lib/maple_tree.c::rebalance_data | reads through a pointer that is NULL unsigned long in ? | 30.8
+98 153 lib/zstd/common/entropy_common.c::FSE_readNCount_bmi2 | use-after-poison / far from every object in ? | 36.1
+99 153 drivers/input/mouse/synaptics.c::set_abs_position_params | fault on an address / far from every object in set_abs_position_params | 10.0
+100 153 arch/x86/events/intel/core.c::intel_pmu_check_hybrid_pmus | use-after-poison / far from every object in ? | 17.2
+101 153 include/linux/irqdesc.h::irq_set_chip_handler_name_locked | reads through a pointer that is NULL struct irq_desc in ? | 15.0
+102 153 fs/dcache.c::d_obtain_alias | reads through a pointer that is NULL address near 0 in __d_alloc | 40.2
+103 153 fs/filesystems.c::list_bdev_fs_names | no failing input looked at {"answer": 1500} | 11.4
+104 153 drivers/tty/serial/serial_core.c::port_show | reads through a pointer that is NULL struct tty_port in ? | 23.2
+105 153 lib/maple_tree.c::mas_wmb_replace | reads through a pointer that is NULL struct maple_node in ? | 24.3
+106 153 drivers/base/core.c::device_change_owner | no failing input looked at {"answer": 1500} | 21.0
+107 153 drivers/hid/hid-core.c::hid_add_field | fault on an address / far from every object in hid_lookup_collection | 14.5
+108 153 drivers/base/bus.c::bus_find_device_reverse | ok now  | 1.6
+109 153 mm/mremap.c::alloc_new_pud | reads through a pointer that is NULL address near 0 in alloc_new_pud | 12.0
+110 153 drivers/base/bus.c::bus_remove_file | ok now  | 1.3
+111 153 mm/rmap.c::mm_find_pmd | reads through a pointer that is NULL address near 0 in mm_find_pmd | 16.4
+112 153 fs/xattr.c::generic_listxattr | reads through a pointer that is NULL struct super_block in ? | 26.8
+113 153 scripts/dtc/libfdt/libfdt.h::fdt_setprop_u64 | no failing input looked at {"answer": 1500} | 5.2
+114 153 drivers/base/attribute_container.c::attribute_container_find_class_device | C never returns in time on any input  | 9.7
+115 153 mm/slub.c::kmem_cache_init | follows bytes that are no pointer in build_slab_freelist | 41.3
+116 153 mm/interval_tree.c::__mapping_rmap_tree_iter_next | ok now  | 61.4
+117 153 fs/namespace.c::delayed_mntput | no failing input looked at {"answer": 1500} | 4.8
+118 153 drivers/tty/vt/selection.c::paste_selection | follows bytes that are no pointer in paste_selection | 56.5
+119 153 fs/namespace.c::do_lock_mount | reads through a pointer that is NULL struct mount in ? | 80.9
+120 153 mm/interval_tree.c::__mapping_rmap_tree_augment_propagate | follows bytes that are no pointer in __mapping_rmap_tree_augment_compute_max | 8.2
+121 153 lib/maple_tree.c::rebalance_ascend | reads through a pointer that is NULL address near 0 in wr_mas_setup | 89.2
+122 153 include/net/fib_rules.h::frh_get_table | no failing input looked at {"answer": 1500} | 13.0
+123 153 kernel/printk/printk.c::__console_rewind_all | no failing input looked at {"answer": 400} | 5.6
+124 153 drivers/input/input.c::input_handle_events_default | reads through a pointer that is NULL address near 0 in ? | 15.3
+125 153 mm/memory.c::__apply_to_page_range | follows bytes that are no pointer in __apply_to_page_range | 46.4
+126 153 lib/maple_tree.c::spanning_ascend | reads through a pointer that is NULL struct maple_node in ? | 38.9
+127 153 kernel/events/core.c::__heap_add | reads through a pointer that is NULL address near 0 in __heap_add | 40.9
+128 153 mm/memory.c::print_bad_page_map | reads through a pointer that is NULL address near 0 in print_bad_page_map | 23.9
+129 153 arch/x86/mm/init_64.c::set_pte_vaddr | reads through a pointer that is NULL address near 0 in set_pte_vaddr | 32.6
+130 153 fs/select.c::poll_freewait | reaches before the start of an object pwq.table.entry (size 64) in ? | 6.6
+131 153 mm/memory.c::set_pte_range | reads through a pointer that is NULL address near 0 in set_pte_range | 16.1
+132 153 lib/vdso/gettimeofday.c::do_coarse_timens | index or access outside an array or object undefined: index N out of bounds for type 'const struct timens_offset[ in ? | 80.6
+133 153 arch/x86/events/intel/core.c::icl_update_topdown_event | reads through a pointer that is NULL struct perf_event in ? | 23.7
+134 153 fs/inode.c::iget5_locked | follows bytes that are no pointer in inode_init_always_gfp | 99.5
+135 153 lib/iomap.c::ioread32_rep | no failing input looked at {"answer": 1500} | 4.1
+136 153 lib/maple_tree.c::cp_data_write | reads through a pointer that is NULL address near 0 in etext | 21.1
+137 153 kernel/pid.c::exchange_tids | reads through a pointer that is NULL struct hlist_node in ? | 61.5
+138 153 fs/super.c::iterate_supers_type | ok now  | 1.7
+139 153 drivers/input/serio/serio.c::serio_driver_probe | reads through a pointer that is NULL address near 0 in ? | 4.5
+140 153 arch/x86/events/intel/pt.c::topa_insert_pages | fault on an address / far from every object in topa_insert_pages | 11.2
+141 153 mm/page_alloc.c::calculate_min_free_kbytes | reads through a pointer that is NULL struct zoneref in ? | 79.4
+142 153 drivers/base/core.c::device_add | reads through a pointer that is NULL address near 0 in get_device_parent | 66.7
+143 153 mm/slub.c::build_detached_freelist | reads through a pointer that is NULL const struct page in ? | 28.6
+144 153 kernel/static_call_inline.c::__static_call_text_reserved | use-after-poison / far from every object in ? | 6.2
+145 153 arch/x86/include/asm/syscall.h::syscall_set_arguments | no failing input looked at {"answer": 1500} | 35.1
+146 153 kernel/sched/topology.c::__sdt_free | reads through a pointer that is NULL struct sched_domain_topology_level in ? | 30.2
+147 153 drivers/input/serio/serio.c::drvctl_store | reads through a pointer that is NULL const struct serio_device_id in ? | 16.3
+148 153 fs/namespace.c::statmount_mnt_basic | reads through a pointer that is NULL struct mount in ? | 14.7
+149 153 fs/namei.c::do_tmpfile | reads through a pointer that is NULL address near 0 in path_init | 92.0
+150 153 fs/inode.c::iget5_locked_rcu | follows bytes that are no pointer in inode_init_always_gfp | 96.2
+151 153 include/linux/pgtable.h::clear_ptes | use-after-poison / far from every object in ? | 92.2
+152 153 kernel/sched/core.c::io_schedule | use-after-poison / far from every object in ? | 168.0
+153 153 mm/page_alloc.c::get_zeroed_page_noprof | reads through a pointer that is NULL struct zoneref in ? | 326.6
+   69  reads through a pointer that is NULL
+            4  address near 0 in ?
+            4  struct maple_node in ?
+            3  struct mount in ?
+            3  struct perf_event in ?
+            2  struct device in ?
+   27  ok now
+           27  
+   18  no failing input looked at
+           17  {"answer": 1500}
+            1  {"answer": 400}
+   13  use-after-poison / far from every object
+           13  in ?
+   12  follows bytes that are no pointer
+            2  in inode_init_always_gfp
+            1  in dentry_free
+            1  in shash_desc_zero
+            1  in kernel_ident_mapping_free
+            1  in walk_to_pmd
+    4  index or access outside an array or object
+            1  undefined: index N out of bounds for type 'struct list_head[N]' in ?
+            1  undefined: index N out of bounds for type 'uN[N]' (aka 'unsigned int[N in ?
+            1  undefined: index N out of bounds for type 'struct hlist_head[N]' in ?
+            1  undefined: index N out of bounds for type 'const struct timens_offset[ in ?
+    3  fault on an address / far from every object
+            1  in set_abs_position_params
+            1  in hid_lookup_collection
+            1  in topa_insert_pages
+    2  C never returns in time on any input
+            2  
+    2  unknown-crash / far from every object
+            2  in ?
+    2  reaches before the start of an object
+            1  a (size 1) in swap_words_32
+            1  pwq.table.entry (size 64) in ?
+    1  negative-size-param
+            1  in ?
