@@ -33,6 +33,13 @@ def summary(store):
             can_panic=sum(bool(r.get('can_panic')) for r in res),
             by_provider=dict(collections.Counter(f"{r['provider']}:{r['model']}" for r in res)),
             lines=sum(r['lines'] for r in res))
+    # Results whose inputs are not the generators' alone (0.6.6): spare bytes around objects, or a few states recorded in a
+    # booted kernel. The second kind rests on far fewer states of the function: it is counted apart, in both piles.
+    for state in ('verified', 'weak'):
+        kinds = collections.Counter(re.sub(r' \(\d+ calls\)', '', i['data'].get('stats', {}).get('inputs_from', '')) for i in store.select(state=state))
+        kinds.pop('', None)
+        if kinds:
+            out[state + '_inputs_from'] = dict(kinds)
     for state in ('weak', 'unsupported', 'exhausted', 'parked'):
         items = store.select(state=state)
         if items:

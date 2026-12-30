@@ -87,6 +87,14 @@ def world_notes(oracle, ctx):
             L.append(f"- `{p['name']}` is the C type `{p['byvalue']}` passed by value; here it is its {p['bits']} bits")
     if c.get('ret_byvalue'):
         L.append(f"- the result is the C type `{c['ret_byvalue']}`; return its {c['ret']['bits']} bits")
+    roomy = [n for n in w['nodes'] if n.get('room')]
+    if roomy:
+        L.append(f"Every object the test makes has {roomy[0]['lead']} more bytes before it and {roomy[0]['room']} behind it, because the C reaches outside the type shown "
+                 '(an array behind a structure, a structure that contains the one pointed at). They are zero in most inputs and hold arbitrary values in the others; '
+                 'they are compared after the call like the object itself. Read and write there exactly where the C does (`p.sub(n)`, `p.add(n)` with the byte offsets of the C layout).')
+    if c.get('real'):
+        L.append('The objects hold bytes recorded in a running kernel at real calls of this function. A pointer field not listed here may hold a kernel address that is no memory in the test: '
+                 'follow only the pointers the C follows.')
     L.append('Any pointer field may be NULL in some inputs. Reach a field at its byte offset (listed under "Where the fields used here sit", or from the C declaration), '
              'for example `(p.add(24) as *mut u32).read()` with `p: *mut u8`; there is no need to declare whole structs. Access `volatile` and `READ_ONCE`/`WRITE_ONCE` fields with '
              '`read_volatile`/`write_volatile`. Nothing guarantees alignment beyond C\'s, and no Rust reference may be formed to memory that a call can change.')

@@ -624,6 +624,25 @@ def candidates(rec, reach, undefined, present, deep=False):
     return [dict(c, variant='world', mood='wild'), dict(c, variant='world+calm', mood='calm'), dict(c, variant='world+linked', mood='linked'), dict(c, variant='world+small', mood='small')]
 
 
+LEAD, ROOM, SPARE = 2048, 4096, 240_000
+
+
+def roomy(c):
+    """The contract with spare bytes before and behind every object the test makes itself (A-WORLD2, 0.6.6): zero in
+    six of ten inputs, every byte its own value in the others (with the object's fill byte, worlddrv.py).
+    For functions that reach outside what the contract thinks an object is: a structure followed by its array, a link
+    whose containing structure lies before it, one entry where a table is expected. The spare bytes belong to the
+    object's buffer: what is written there is compared like any other byte. All of it together stays under SPARE bytes
+    for one input, so with many objects each gets less."""
+    nodes = c['world']['nodes']
+    mine = [n for n in nodes if not n.get('sym') and n['kind'] != 'str']
+    if not mine:
+        return None
+    lead = max(64, min(LEAD, SPARE // (3 * len(mine)) // 8 * 8))
+    return dict(c, variant=c['variant'].replace('world', 'world+room', 1),
+                world=dict(c['world'], nodes=[dict(n, lead=lead, room=2 * lead) if not n.get('sym') and n['kind'] != 'str' else n for n in nodes]))
+
+
 def exposed(reach):
     """C text that keeps every variable and address-taken function of the unit from being folded away, and the names of
     those that are private to the file."""

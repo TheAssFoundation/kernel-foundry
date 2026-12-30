@@ -20,3 +20,25 @@ Replay of the C (replay.py; plans.json, recorded-1.json.gz, replay-50.json, repl
 
 Not done: the Rust side. These functions were set aside before any translation, so there is no Rust to replay; the
 recorded inputs must first become inputs the engine itself stores (next step).
+
+---------------------------------------------------------------------------------------------------------------------
+30 Dec 2026 13:55 EST: recordings as the engine's own inputs, Anvil 0.6.6 (`world+real`, anvil/real.py; tests/test_real.py)
+The recorded bytes ride inside an input (mark ANVILIM1) and the driver lays them over the objects it made. The oracle
+takes this road last: plain contract, deep, spare bytes (A-WORLD2), then recordings. Each recorded call gives 48 inputs
+(32 shown to the checker's first stage, 16 held back) with different answers of the functions it calls. A recording on
+which the C stops is left out; 8 inputs that run are the minimum.
+
+  recorded with up to 8 calls a function (recorded-8.json.gz)       1,504 calls of 348 functions, 1,338 different, 6.6 MB of objects
+  oracle from recordings alone, share rule as for generated inputs    99 of 451   (oracle-8.json; 36 from one call, 25 from eight)
+  final order (spare bytes first), final rule (final-451.json)       196 of 451: 121 with spare bytes, 75 from recordings
+                                                                      (15 of the 75 only by leaving out recordings that stop)
+  C against Rust, the first 50 with an oracle from recordings (judge-50.json): a model translates (Haiku twice, then
+  Sonnet twice), Anvil's checker judges with all its stages
+      50 of 50 pass: 17 strong, 33 weak; 47 by Haiku, 3 by Sonnet; 61 calls; 11 answers refused on the way
+      (10 behaviour, 1 link); 151 of 358 damaged copies told; 981,563 tokens in, 503,116 out
+  How many of the set-aside can be judged this way: 75 more than spare bytes reach among the 451 called (99 if recordings
+  go first); of the whole pile of 2,666 that is what the workload reaches: 452 called at all.
+
+What limits it: the workload (init.c) calls 452 of the 2,666; and of those recorded, most stop on a kernel address the
+contract does not name. Both can grow: a richer workload, and bringing along the memory behind unnamed pointers.
+Weak is the usual verdict (33 of 50): one to eight real states tell few damaged copies apart.

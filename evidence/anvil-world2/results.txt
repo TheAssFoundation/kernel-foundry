@@ -23,3 +23,24 @@ Trials (only the sanitized build changed, so these say "the C would run", not "a
 
 Reading: one cause does cover many (38 % of the sample reaches outside an object), but room alone carries only
 27 of 400 (6.8 %, about 180 of 2,666) all the way, because the next obstacle follows in the new bytes.
+
+---------------------------------------------------------------------------------------------------------------------
+30 Dec 2026 13:55 EST: built as a contract of its own, Anvil 0.6.6 (`world+room`, world.roomy; anvil/tests/test_room.py)
+Every object the test makes gets spare bytes before and behind it in its own buffer (at most 2,048 and 4,096; less with
+many objects: 240,000 bytes for one input in all). Zero in six of ten inputs, every byte its own value in the others.
+Tried only after the plain and the deep contract found no input, so no stored oracle changes.
+
+  the 153 sampled functions that reach outside an object, first form (spare bytes always zero)    84 get an oracle  (room-153.json, in ../anvil-real/)
+  the 316 sampled functions without a clean input, final form (final-316.json)                   105 get an oracle: 92 with spare bytes, 13 from recordings (A-REAL1)
+     of the 153: 78 with spare bytes.  Of the 92: all inputs valid for 22, only one answer for 4.
+  projected on the whole pile: 105 of the 400 sampled = 26 %, about 700 of 2,666 (a projection, not a count)
+  a model translates, the checker judges, first 30 with spare bytes (judge-room-30.json)          30 pass: 17 strong, 13 weak;
+     29 by Haiku, 1 by Sonnet; 34 calls, 4 answers refused on the way (3 behaviour, 1 link); 120 of 189 damaged copies told;
+     661,438 tokens in, 315,031 out
+  test: a translation that reads the next word of the spare bytes, or leaves out one call, is refused (test_room.py)
+  the driver changed for every function with objects: 300 stored verified results judged again with 0.6.6
+     (verified-066.json): 0 refused, 300 strong, 1,392 of 1,487 damaged copies told
+  whole test suite in the checkout: 147 pass (9 new)
+
+Not looked at: the 211 of the 316 that still have no input (NULL pointers from page-table arithmetic and from calls
+into other files are the largest part).

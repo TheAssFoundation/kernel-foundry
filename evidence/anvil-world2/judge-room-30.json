@@ -1,0 +1,1267 @@
+{
+ "functions": 30,
+ "passed": 30,
+ "strong": 17,
+ "weak": 13,
+ "tokens": [
+  661438,
+  315031
+ ],
+ "calls": 34,
+ "rows": [
+  {
+   "key": "arch/x86/events/intel/core.c::intel_fixup_er",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 8,
+     "mutants": 8,
+     "strong": true
+    }
+   ],
+   "tokens": [
+    40022,
+    4538
+   ],
+   "passed": true,
+   "strong": true,
+   "by": "haiku",
+   "rust": "extern \"C\" {\n    static mut perf_is_hybrid: i32;    // C: struct static_key_false\n    static mut x86_pmu: [u8; 760];    // C: struct x86_pmu\n}\n\nunsafe fn static_key_count(key: *mut i32) -> i32 {\n    key.read_volatile()\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn intel_fixup_er(event: *mut u8, idx: i32) {\n    // extra_regs = *(hybrid ? &hybrid_pmu(event->pmu)->extra_regs : &x86_pmu.extra_regs)\n    let mut fp: *mut *mut u8 = core::ptr::addr_of_mut!(x86_pmu)\n        .cast::<u8>()\n        .add(688) as *mut *mut u8;\n    if static_key_count(core::ptr::addr_of_mut!(perf_is_hybrid)) > 0 {\n        let pmu = (event.add(152) as *const *mut u8).read_unaligned();\n        if !pmu.is_null() {\n            fp = pmu.add(1128) as *mut *mut u8;\n        }\n    }\n    let extra_regs: *mut u8 = fp.read_unaligned();\n\n    // event->hw.extra_reg.idx = idx;\n    (event.add(480) as *mut i32).write_unaligned(idx);\n\n    match idx {\n        0..=1 => {\n            let er_idx = idx;\n            let config_p = event.add(400) as *mut u64;\n            let cfg = config_p.read_unaligned();\n            config_p.write_unaligned(cfg & !(0x0000_FF00u64 | 0x0000_00FFu64));\n            let ev = (extra_regs.add(er_idx as usize * 32) as *const u32).read_unaligned() as u64;\n            let cfg = config_p.read_unaligned();\n            config_p.write_unaligned(cfg | ev);\n            (event.add(472) as *mut u32).write_unaligned(0x0000_01a6u32.wrapping_add(er_idx as u32));\n        }\n        7..=10 => {\n            let er_idx = idx - 7;\n            let config_p = event.add(400) as *mut u64;\n            let cfg = config_p.read_unaligned();\n            config_p.write_unaligned(cfg & !0x0000_FF00u64);\n            let cfg = config_p.read_unaligned();\n            config_p.write_unaligned(cfg | (1u64 << ((8 + er_idx) as u32)));\n            (event.add(472) as *mut u32).write_unaligned(0x0000_03e0u32.wrapping_add(er_idx as u32));\n        }\n        _ => {\n            // pr_warn: message omitted, no code produced\n        }\n    }\n}\n",
+   "stats": {
+    "tune": 1471,
+    "held": 679,
+    "extra": 1463,
+    "varied": 413,
+    "shaped": 0,
+    "fuzzed": 2,
+    "across": 7,
+    "mutants": 8,
+    "killed": 8,
+    "strong": true,
+    "equivalent": 0,
+    "duplicate": 0,
+    "unstable": 0,
+    "raw_pointer_uses": 17,
+    "lines": 52,
+    "can_panic": false
+   },
+   "secs": 38.8
+  },
+  {
+   "key": "arch/x86/events/intel/ds.c::load_latency_data",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 8,
+     "mutants": 8,
+     "strong": true
+    }
+   ],
+   "tokens": [
+    42138,
+    6521
+   ],
+   "passed": true,
+   "strong": true,
+   "by": "haiku",
+   "rust": "use core::ptr::{addr_of, addr_of_mut};\n\nextern \"C\" {\n    static mut pebs_data_source: [u8; 2048];\n    static mut perf_is_hybrid: i32;\n    static mut x86_pmu: [u8; 760];\n}\n\n#[inline(always)]\nunsafe fn arch_atomic_read(v: *const i32) -> i32 {\n    core::ptr::read_volatile(v)\n}\n\n#[inline(always)]\nunsafe fn raw_atomic_read(v: *const i32) -> i32 {\n    arch_atomic_read(v)\n}\n\n#[inline(always)]\nunsafe fn static_key_count(key: *const i32) -> i32 {\n    raw_atomic_read(key)\n}\n\n#[inline(always)]\nunsafe fn hybrid_pmu(pmu: *mut u8) -> *mut u8 {\n    pmu\n}\n\n#[inline(always)]\nfn pebs_set_tlb_lock(val: &mut u64, tlb: bool, lock: bool) {\n    if tlb {\n        *val |= (0x0004u64 << 26) | (0x0010u64 << 26);\n    } else {\n        *val |= (0x0002u64 << 26) | (0x0008u64 << 26) | (0x0010u64 << 26);\n    }\n    if lock {\n        *val |= 0x0002u64 << 24;\n    }\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn load_latency_data(event: *mut u8, status: u64) -> u64 {\n    let dse: u64 = status;\n    let ld_dse = (dse & 0xf) as usize;\n    let ld_stlb_miss = ((dse >> 4) & 1) != 0;\n    let ld_locked = ((dse >> 5) & 1) != 0;\n    let ld_data_blk = ((dse >> 6) & 1) != 0;\n    let ld_addr_blk = ((dse >> 7) & 1) != 0;\n\n    // hybrid_var(event->pmu, pebs_data_source)[dse.ld_dse]\n    let mut tbl: *mut u8 = addr_of_mut!(pebs_data_source) as *mut u8;\n    if static_key_count(addr_of!(perf_is_hybrid)) > 0 {\n        let pmu = (event.add(152) as *const *mut u8).read_unaligned();\n        if !pmu.is_null() {\n            let pmu2 = (event.add(152) as *const *mut u8).read_unaligned();\n            tbl = hybrid_pmu(pmu2).add(1168);\n        }\n    }\n    let mut val: u64 = (tbl.add(ld_dse * 8) as *const u64).read_unaligned();\n\n    let xp = addr_of_mut!(x86_pmu) as *const u8;\n\n    // if (x86_pmu.pebs_no_tlb)\n    let w_no_tlb = (xp.add(464) as *const u32).read_unaligned();\n    if ((w_no_tlb >> 6) & 1) != 0 {\n        val |= (0x0001u64 << 26) | (0x0001u64 << 24);\n        return val;\n    }\n\n    pebs_set_tlb_lock(&mut val, ld_stlb_miss, ld_locked);\n\n    // if (!x86_pmu.pebs_block)\n    let w_block = (xp.add(464) as *const u32).read_unaligned();\n    if ((w_block >> 8) & 1) == 0 {\n        val |= 0x0001u64 << 40;\n        return val;\n    }\n\n    if ld_data_blk {\n        val |= 0x0002u64 << 40;\n    }\n\n    if ld_addr_blk {\n        val |= 0x0004u64 << 40;\n    }\n\n    if !ld_data_blk && !ld_addr_blk {\n        val |= 0x0001u64 << 40;\n    }\n\n    val\n}\n",
+   "stats": {
+    "tune": 1500,
+    "held": 700,
+    "extra": 1500,
+    "varied": 484,
+    "shaped": 0,
+    "fuzzed": 3,
+    "across": 3,
+    "mutants": 8,
+    "killed": 8,
+    "strong": true,
+    "equivalent": 0,
+    "duplicate": 0,
+    "unstable": 0,
+    "raw_pointer_uses": 16,
+    "lines": 93,
+    "can_panic": false
+   },
+   "secs": 39.6
+  },
+  {
+   "key": "arch/x86/events/zhaoxin/core.c::zhaoxin_get_event_constraints",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 8,
+     "mutants": 8,
+     "strong": true
+    }
+   ],
+   "tokens": [
+    26819,
+    1885
+   ],
+   "passed": true,
+   "strong": true,
+   "by": "haiku",
+   "rust": "extern \"C\" {\n    static mut unconstrained: [u8; 40];    // C: struct event_constraint\n    static mut x86_pmu: [u8; 760];    // C: struct x86_pmu\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn zhaoxin_get_event_constraints(cpuc: *mut u8, idx: i32, event: *mut u8) -> *mut u8 {\n    let _ = (cpuc, idx);\n    let pmu = core::ptr::addr_of_mut!(x86_pmu) as *mut u8;\n    let mut c: *mut u8 = (pmu.add(328) as *mut *mut u8).read_unaligned();\n    if !c.is_null() {\n        while (c.add(24) as *const i32).read_unaligned() != -1 {\n            let config = (event.add(400) as *const u64).read_unaligned();\n            let cmask = (c.add(16) as *const u64).read_unaligned();\n            let code = (c.add(8) as *const u64).read_unaligned();\n            if (config & cmask) == code {\n                return c;\n            }\n            c = c.add(40);\n        }\n    }\n    core::ptr::addr_of_mut!(unconstrained) as *mut u8\n}\n",
+   "stats": {
+    "tune": 1093,
+    "held": 501,
+    "extra": 1098,
+    "varied": 387,
+    "shaped": 0,
+    "fuzzed": 88,
+    "across": 74,
+    "mutants": 8,
+    "killed": 8,
+    "strong": true,
+    "equivalent": 0,
+    "duplicate": 0,
+    "unstable": 0,
+    "raw_pointer_uses": 12,
+    "lines": 24,
+    "can_panic": false
+   },
+   "secs": 26.6
+  },
+  {
+   "key": "arch/x86/kernel/fpu/core.c::fpregs_mark_activate",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": false,
+     "stage": "behaviour",
+     "said": "1391 of 1391 test inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      current_task: {}\n      current_task.value: {flags=0x101 dl.flags=0x26 restart_block.futex.flags=0x3e9 oom_reaper_timer.flags=0x269 }\n      fpu_fpregs_owner_ctx: {}\n      fpu_fpregs_owner_ctx.value: {last_cpu=0x80 }\n      (integer fields not listed are 0; pointers not listed lead to the obje"
+    },
+    {
+     "model": "haiku",
+     "passed": false,
+     "stage": "behaviour",
+     "said": "1391 of 1391 test inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      current_task: {}\n      current_task.value: {flags=0x101 dl.flags=0x26 restart_block.futex.flags=0x3e9 oom_reaper_timer.flags=0x269 }\n      fpu_fpregs_owner_ctx: {}\n      fpu_fpregs_owner_ctx.value: {last_cpu=0x80 }\n      (integer fields not listed are 0; pointers not listed lead to the obje"
+    },
+    {
+     "model": "sonnet",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 8,
+     "mutants": 8,
+     "strong": true
+    }
+   ],
+   "tokens": [
+    69086,
+    36368
+   ],
+   "passed": true,
+   "strong": true,
+   "by": "sonnet",
+   "rust": "extern \"C\" {\n    static mut current_task: *mut u8;\n    static mut fpu_fpregs_owner_ctx: *mut u8;\n}\n\n// sizeof(struct task_struct): the struct fpu sits directly behind the task.\n// The last member, `thread`, ends at byte 2048, which is already 64-byte aligned.\nconst TASK_STRUCT_SIZE: usize = 2048;\nconst TIF_NEED_FPU_LOAD: usize = 19;\n\n#[inline(always)]\nunsafe fn get_current() -> *mut u8 {\n    core::ptr::addr_of!(current_task).read()\n}\n\n#[inline(always)]\nunsafe fn fpregs_activate(fpu: *mut u8) {\n    core::ptr::addr_of_mut!(fpu_fpregs_owner_ctx).write(fpu);\n}\n\n#[inline(always)]\nunsafe fn clear_ti_thread_flag(ti: *mut u8, flag: usize) {\n    let byte = ti.add(flag >> 3);\n    let mask: u8 = !(1u8 << (flag & 7));\n    byte.write(byte.read() & mask);\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn fpregs_mark_activate() {\n    let fpu: *mut u8 = get_current().wrapping_add(TASK_STRUCT_SIZE);\n\n    fpregs_activate(fpu);\n    (fpu as *mut u32).write(0);\n    clear_ti_thread_flag(get_current(), TIF_NEED_FPU_LOAD);\n}\n",
+   "stats": {
+    "tune": 1397,
+    "held": 639,
+    "extra": 1395,
+    "varied": 561,
+    "shaped": 0,
+    "fuzzed": 0,
+    "across": 0,
+    "mutants": 8,
+    "killed": 8,
+    "strong": true,
+    "equivalent": 0,
+    "duplicate": 1,
+    "unstable": 0,
+    "raw_pointer_uses": 7,
+    "lines": 36,
+    "can_panic": false
+   },
+   "secs": 183.5
+  },
+  {
+   "key": "arch/x86/kernel/step.c::enable_step",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 6,
+     "mutants": 8,
+     "strong": true
+    }
+   ],
+   "tokens": [
+    25347,
+    9641
+   ],
+   "passed": true,
+   "strong": true,
+   "by": "haiku",
+   "rust": "extern \"C\" {\n    fn access_process_vm(a0: *mut u8, a1: u64, a2: *mut u8, a3: i32, a4: u32) -> i32;\n    fn convert_ip_to_linear(a0: *mut u8, a1: *mut u8) -> u64;\n    fn set_task_blockstep(a0: *mut u8, a1: bool);\n}\n\nconst FOLL_FORCE: u32 = 1 << 3;\nconst SYSCALL_WORK_BIT_SYSCALL_EXIT_TRAP: u32 = 6;\n\n#[inline(always)]\nunsafe fn task_stack_page(task: *const u8) -> *mut u8 {\n    (task.add(32) as *const *mut u8).read_unaligned()\n}\n\n#[inline(always)]\nunsafe fn bit_set(base: *mut u8, nr: u32) {\n    let p = base.add((nr >> 3) as usize);\n    p.write(p.read() | (1u8 << (nr & 7)));\n}\n\n#[inline(always)]\nunsafe fn bit_clear(base: *mut u8, nr: u32) {\n    let p = base.add((nr >> 3) as usize);\n    p.write(p.read() & !(1u8 << (nr & 7)));\n}\n\n#[inline(always)]\nunsafe fn bit_test(base: *const u8, nr: u32) -> bool {\n    ((base.add((nr >> 3) as usize).read() >> (nr & 7)) & 1) != 0\n}\n\n#[inline(always)]\nunsafe fn user_64bit_mode(regs: *mut u8) -> bool {\n    (regs.add(136) as *const u16).read_unaligned() == (6 * 8 + 3) as u16\n}\n\nunsafe fn is_setting_trap_flag(child: *mut u8, regs: *mut u8) -> i32 {\n    let mut opcode = [0u8; 15];\n    let addr = convert_ip_to_linear(child, regs);\n    let copied = access_process_vm(child, addr, opcode.as_mut_ptr(), 15, FOLL_FORCE);\n    let mut i: i32 = 0;\n    while i < copied {\n        match opcode[i as usize] {\n            0x9d | 0xcf => return 1,\n            0x66 | 0x67 => {}\n            0x26 | 0x2e | 0x36 | 0x3e | 0x64 | 0x65 | 0xf0 | 0xf2 | 0xf3 => {}\n            0x40..=0x4f => {\n                if !user_64bit_mode(regs) {\n                    return 0;\n                }\n            }\n            _ => return 0,\n        }\n        i += 1;\n    }\n    0\n}\n\nunsafe fn enable_single_step(child: *mut u8) -> i32 {\n    let stack = task_stack_page(child) as usize;\n    let regs = (stack.wrapping_add(16384).wrapping_sub(168)) as *mut u8;\n\n    if bit_test(child, 25) {\n        let f = (regs.add(144) as *const u64).read_unaligned();\n        (regs.add(144) as *mut u64).write_unaligned(f | (1u64 << 8));\n    }\n    bit_set(child, 25);\n    bit_set(child.add(8), SYSCALL_WORK_BIT_SYSCALL_EXIT_TRAP);\n    let oflags = (regs.add(144) as *const u64).read_unaligned();\n    (regs.add(144) as *mut u64).write_unaligned(oflags | (1u64 << 8));\n\n    if is_setting_trap_flag(child, regs) != 0 {\n        bit_clear(child, 24);\n        return 0;\n    }\n    if (oflags & (1u64 << 8)) != 0 {\n        return bit_test(child, 24) as i32;\n    }\n    bit_set(child, 24);\n    1\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn enable_step(child: *mut u8, block: bool) {\n    if enable_single_step(child) != 0 && block {\n        set_task_blockstep(child, true);\n    } else if bit_test(child, 26) {\n        set_task_blockstep(child, false);\n    }\n}\n",
+   "stats": {
+    "tune": 1389,
+    "held": 642,
+    "extra": 1377,
+    "varied": 393,
+    "shaped": 0,
+    "fuzzed": 21,
+    "across": 21,
+    "mutants": 8,
+    "killed": 6,
+    "strong": true,
+    "equivalent": 0,
+    "duplicate": 0,
+    "unstable": 0,
+    "raw_pointer_uses": 23,
+    "lines": 91,
+    "can_panic": true
+   },
+   "secs": 69.2
+  },
+  {
+   "key": "arch/x86/mm/ident_map.c::kernel_ident_mapping_free",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 2,
+     "mutants": 8,
+     "strong": false
+    }
+   ],
+   "tokens": [
+    12269,
+    20216
+   ],
+   "passed": true,
+   "strong": false,
+   "by": "haiku",
+   "rust": "extern \"C\" {\n    static mut boot_cpu_data: [u8; 376];\n    static mut page_offset_base: u64;\n    static mut ptrs_per_p4d: u32;\n}\n\nconst PFN_MASK: u64 = 0x000F_FFFF_FFFF_F000;\nconst PUD_PFN_MASK_1G: u64 = 0x000F_FFFF_C000_0000;\nconst PMD_PFN_MASK_2M: u64 = 0x000F_FFFF_FFE0_0000;\n\nunsafe fn feat_5lvl() -> bool {\n    let p = core::ptr::addr_of!(boot_cpu_data) as *const u8;\n    (p.add(114).read() & 1) != 0\n}\n\nunsafe fn rd64(p: *const u8) -> u64 {\n    (p as *const u64).read_unaligned()\n}\n\nunsafe fn pob() -> u64 {\n    core::ptr::addr_of!(page_offset_base).read()\n}\n\nunsafe fn pud_pfn_mask(v: u64) -> u64 {\n    if (v & (1u64 << 7)) != 0 {\n        PUD_PFN_MASK_1G\n    } else {\n        PFN_MASK\n    }\n}\n\nunsafe fn pmd_pfn_mask(v: u64) -> u64 {\n    if (v & (1u64 << 7)) != 0 {\n        PMD_PFN_MASK_2M\n    } else {\n        PFN_MASK\n    }\n}\n\nunsafe fn pgd_present_v(v: u64) -> bool {\n    if !feat_5lvl() {\n        return true;\n    }\n    let flags = v & !PFN_MASK;\n    (flags & 1) != 0\n}\n\nunsafe fn free_pgt(info: *mut u8, p: *mut u8) {\n    let fp = (info.add(8) as *const usize).read_unaligned();\n    let ctx = (info.add(16) as *const *mut u8).read_unaligned();\n    let f = core::mem::transmute::<usize, unsafe extern \"C\" fn(*mut u8, *mut u8)>(fp);\n    f(p, ctx);\n}\n\nunsafe fn free_pte(info: *mut u8, pmd_e: *mut u8) {\n    let v = rd64(pmd_e);\n    let pte = (v & pmd_pfn_mask(v)).wrapping_add(pob()) as usize as *mut u8;\n    free_pgt(info, pte);\n}\n\nunsafe fn free_pmd(info: *mut u8, pud_e: *mut u8) {\n    let v = rd64(pud_e);\n    let pmd = (v & pud_pfn_mask(v)).wrapping_add(pob()) as usize as *mut u8;\n    let mut i: i32 = 0;\n    while i < 512 {\n        let e = pmd.add((i as usize).wrapping_mul(8));\n        let x = rd64(e);\n        let flags = x & !pmd_pfn_mask(x);\n        let present = (flags & (1u64 | (1u64 << 8) | (1u64 << 7))) != 0;\n        let leaf = (flags & (1u64 << 7)) != 0;\n        if present && !leaf {\n            free_pte(info, e);\n        }\n        i = i.wrapping_add(1);\n    }\n    free_pgt(info, pmd);\n}\n\nunsafe fn free_pud(info: *mut u8, p4d_e: *mut u8) {\n    let v = rd64(p4d_e);\n    let pud = (v & PFN_MASK).wrapping_add(pob()) as usize as *mut u8;\n    let mut i: i32 = 0;\n    while i < 512 {\n        let e = pud.add((i as usize).wrapping_mul(8));\n        let x = rd64(e);\n        let present = (x & !pud_pfn_mask(x) & 1) != 0;\n        let leaf = (x & (1u64 << 7)) != 0;\n        if present && !leaf {\n            free_pmd(info, e);\n        }\n        i = i.wrapping_add(1);\n    }\n    free_pgt(info, pud);\n}\n\nunsafe fn free_p4d(info: *mut u8, pgd: *mut u8) {\n    let pgd_v = rd64(pgd);\n    let p4d: *mut u8 = if !feat_5lvl() {\n        pgd\n    } else {\n        (pgd_v & PFN_MASK).wrapping_add(pob()) as usize as *mut u8\n    };\n    let mut i: i32 = 0;\n    while (i as u32) < core::ptr::addr_of!(ptrs_per_p4d).read() {\n        let e = p4d.add((i as usize).wrapping_mul(8));\n        let x = rd64(e);\n        if (x & 1) != 0 {\n            free_pud(info, e);\n        }\n        i = i.wrapping_add(1);\n    }\n    if feat_5lvl() {\n        free_pgt(info, p4d);\n    }\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn kernel_ident_mapping_free(info: *mut u8, pgd: *mut u8) {\n    let mut i: i32 = 0;\n    while i < 512 {\n        let e = pgd.add((i as usize) * 8);\n        if pgd_present_v(rd64(e)) {\n            free_p4d(info, e);\n        }\n        i += 1;\n    }\n    free_pgt(info, pgd);\n}\n",
+   "stats": {
+    "tune": 951,
+    "held": 444,
+    "extra": 954,
+    "varied": 192,
+    "shaped": 0,
+    "fuzzed": 1,
+    "across": 1,
+    "mutants": 8,
+    "killed": 2,
+    "strong": false,
+    "equivalent": 0,
+    "duplicate": 0,
+    "unstable": 0,
+    "raw_pointer_uses": 25,
+    "lines": 129,
+    "can_panic": false
+   },
+   "secs": 131.5
+  },
+  {
+   "key": "arch/x86/mm/init_64.c::set_pte_vaddr",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 3,
+     "mutants": 8,
+     "strong": false
+    }
+   ],
+   "tokens": [
+    13434,
+    14803
+   ],
+   "passed": true,
+   "strong": false,
+   "by": "haiku",
+   "rust": "use core::ptr::addr_of_mut;\n\nextern \"C\" {\n    static mut boot_cpu_data: [u8; 376];\n    static mut init_mm: [u8; 896];\n    static mut page_offset_base: u64;\n    static mut pgdir_shift: u32;\n    static mut ptrs_per_p4d: u32;\n    fn set_pte_vaddr_p4d(p4d_page: *mut u8, vaddr: u64, new_pte: u64);\n}\n\n#[allow(dead_code)]\n#[inline(always)]\nfn native_pte_val(pte: u64) -> u64 {\n    pte\n}\n\n#[allow(dead_code)]\n#[inline(always)]\nfn native_pgd_val(pgd: u64) -> u64 {\n    pgd & !0u64\n}\n\n#[allow(dead_code)]\n#[inline(always)]\nunsafe fn constant_test_bit(nr: i64, addr: *const u64) -> bool {\n    ((1u64 << ((nr & 63) as u32)) & addr.offset((nr >> 6) as isize).read_unaligned()) != 0\n}\n\n#[allow(dead_code)]\n#[inline(always)]\nunsafe fn variable_test_bit(nr: i64, addr: *const u64) -> bool {\n    let oldbit: u8;\n    core::arch::asm!(\n        \"bt qword ptr [{a}], {n}\",\n        \"setc {o}\",\n        a = in(reg) addr,\n        n = in(reg) nr,\n        o = out(reg_byte) oldbit,\n    );\n    oldbit != 0\n}\n\n#[allow(dead_code)]\n#[inline(always)]\nunsafe fn arch_test_bit(nr: u64, addr: *const u64) -> bool {\n    constant_test_bit(nr as i64, addr)\n}\n\n#[allow(dead_code)]\n#[inline(always)]\nunsafe fn static_cpu_has(bit: u16) -> bool {\n    let cap = (addr_of_mut!(boot_cpu_data) as *const u8).add(48);\n    let byte = cap.add((bit >> 3) as usize).read();\n    (byte & (1u8 << ((bit & 7) as u32))) != 0\n}\n\n#[inline(always)]\nunsafe fn la57_enabled() -> bool {\n    static_cpu_has(528)\n}\n\n#[inline(always)]\nunsafe fn pgd_offset_pgd(pgd: *mut u8, address: u64) -> *mut u8 {\n    let idx = address.wrapping_shr(pgdir_shift) & 511;\n    pgd.add((idx as usize).wrapping_mul(8))\n}\n\n#[inline(always)]\nunsafe fn pgd_page_vaddr(pgd: u64) -> u64 {\n    (native_pgd_val(pgd) & 0x000F_FFFF_FFFF_F000).wrapping_add(page_offset_base)\n}\n\n#[inline(always)]\nunsafe fn p4d_index(address: u64) -> u64 {\n    (address >> 39) & (ptrs_per_p4d.wrapping_sub(1) as u64)\n}\n\n#[inline(always)]\nunsafe fn p4d_offset(pgd: *mut u8, address: u64) -> *mut u8 {\n    if !la57_enabled() {\n        return pgd;\n    }\n    let v = pgd_page_vaddr((pgd as *const u64).read_unaligned());\n    v.wrapping_add(p4d_index(address).wrapping_mul(8)) as *mut u8\n}\n\n#[inline(always)]\nunsafe fn pgd_none(pgd: u64) -> bool {\n    if !la57_enabled() {\n        return false;\n    }\n    native_pgd_val(pgd) == 0\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn set_pte_vaddr(vaddr: u64, pteval: u64) {\n    let init_pgd = ((addr_of_mut!(init_mm) as *mut u8).add(48) as *mut *mut u8).read_unaligned();\n\n    let pgd = pgd_offset_pgd(init_pgd, vaddr);\n    if pgd_none((pgd as *const u64).read_unaligned()) {\n        return;\n    }\n\n    let p4d_page = p4d_offset(pgd, 0);\n    set_pte_vaddr_p4d(p4d_page, vaddr, native_pte_val(pteval));\n}\n",
+   "stats": {
+    "tune": 766,
+    "held": 365,
+    "extra": 708,
+    "varied": 179,
+    "shaped": 0,
+    "fuzzed": 44,
+    "across": 0,
+    "mutants": 8,
+    "killed": 3,
+    "strong": false,
+    "equivalent": 4,
+    "duplicate": 0,
+    "unstable": 0,
+    "raw_pointer_uses": 15,
+    "lines": 108,
+    "can_panic": false
+   },
+   "secs": 129.0
+  },
+  {
+   "key": "arch/x86/mm/tlb.c::switch_mm",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 4,
+     "mutants": 7,
+     "strong": false
+    }
+   ],
+   "tokens": [
+    22190,
+    1848
+   ],
+   "passed": true,
+   "strong": false,
+   "by": "haiku",
+   "rust": "use core::arch::asm;\n\nextern \"C\" {\n    fn switch_mm_irqs_off(prev: *mut u8, next: *mut u8, tsk: *mut u8);\n}\n\n#[inline(always)]\nunsafe fn native_save_fl() -> u64 {\n    let flags: u64;\n    asm!(\"pushf\", \"pop {}\", out(reg) flags);\n    flags\n}\n\n#[inline(always)]\nunsafe fn native_irq_disable() {\n    asm!(\"cli\");\n}\n\n#[inline(always)]\nunsafe fn native_irq_enable() {\n    asm!(\"sti\");\n}\n\n#[inline(always)]\nunsafe fn arch_local_save_flags() -> u64 {\n    native_save_fl()\n}\n\n#[inline(always)]\nunsafe fn arch_local_irq_disable() {\n    native_irq_disable();\n}\n\n#[inline(always)]\nunsafe fn arch_local_irq_enable() {\n    native_irq_enable();\n}\n\n#[inline(always)]\nunsafe fn arch_local_irq_save() -> u64 {\n    let flags = arch_local_save_flags();\n    arch_local_irq_disable();\n    flags\n}\n\n#[inline(always)]\nfn arch_irqs_disabled_flags(flags: u64) -> i32 {\n    (flags & (1u64 << 9) == 0) as i32\n}\n\n#[inline(always)]\nunsafe fn arch_local_irq_restore(flags: u64) {\n    if arch_irqs_disabled_flags(flags) == 0 {\n        arch_local_irq_enable();\n    }\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn switch_mm(prev: *mut u8, next: *mut u8, tsk: *mut u8) {\n    let _ = prev;\n    let flags: u64 = arch_local_irq_save();\n    switch_mm_irqs_off(core::ptr::null_mut(), next, tsk);\n    arch_local_irq_restore(flags);\n}\n",
+   "stats": {
+    "tune": 1305,
+    "held": 609,
+    "extra": 1304,
+    "varied": 1350,
+    "shaped": 0,
+    "fuzzed": 307,
+    "across": 0,
+    "mutants": 7,
+    "killed": 4,
+    "strong": false,
+    "equivalent": 0,
+    "duplicate": 15,
+    "unstable": 0,
+    "raw_pointer_uses": 6,
+    "lines": 65,
+    "can_panic": false
+   },
+   "secs": 56.4
+  },
+  {
+   "key": "drivers/base/bus.c::bus_find_device_reverse",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 0,
+     "mutants": 8,
+     "strong": false
+    }
+   ],
+   "tokens": [
+    11683,
+    3875
+   ],
+   "passed": true,
+   "strong": false,
+   "by": "haiku",
+   "rust": "use core::ptr;\n\nextern \"C\" {\n    fn bus_to_subsys(a0: *const u8) -> *mut u8;\n    fn get_device(a0: *mut u8) -> *mut u8;\n    fn klist_iter_exit(a0: *mut u8);\n    fn klist_iter_init_node(a0: *mut u8, a1: *mut u8, a2: *mut u8);\n    fn klist_prev(a0: *mut u8) -> *mut u8;\n    fn kobject_put(a0: *mut u8);\n}\n\nunsafe fn kset_put(k: *mut u8) {\n    kobject_put(k.wrapping_add(16));\n}\n\nunsafe fn subsys_put(sp: *mut u8) {\n    if !sp.is_null() {\n        kset_put(sp);\n    }\n}\n\nunsafe fn prev_device(i: *mut u8) -> *mut u8 {\n    let n = klist_prev(i);\n    let mut dev: *mut u8 = ptr::null_mut();\n    if !n.is_null() {\n        let dev_prv = n.wrapping_sub(96);\n        dev = (dev_prv.wrapping_add(192) as *mut *mut u8).read();\n    }\n    dev\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn bus_find_device_reverse(\n    bus: *const u8,\n    start: *mut u8,\n    data: *const u8,\n    match_: *const u8,\n) -> *mut u8 {\n    let sp = bus_to_subsys(bus);\n    let mut i: [u64; 2] = [0; 2];\n    let ip = i.as_mut_ptr() as *mut u8;\n    let mut dev: *mut u8 = ptr::null_mut();\n\n    if sp.is_null() {\n        return ptr::null_mut();\n    }\n\n    let node: *mut u8 = if !start.is_null() {\n        let p = (start.wrapping_add(72) as *mut *mut u8).read();\n        p.wrapping_add(96)\n    } else {\n        ptr::null_mut()\n    };\n\n    klist_iter_init_node(sp.wrapping_add(136), ip, node);\n\n    loop {\n        dev = prev_device(ip);\n        if dev.is_null() {\n            break;\n        }\n        let m: unsafe extern \"C\" fn(*mut u8, *mut u8) -> i32 = core::mem::transmute(match_);\n        if m(dev, data as *mut u8) != 0 {\n            get_device(dev);\n            break;\n        }\n    }\n\n    klist_iter_exit(ip);\n    subsys_put(sp);\n    dev\n}\n",
+   "stats": {
+    "tune": 882,
+    "held": 411,
+    "extra": 882,
+    "varied": 1400,
+    "shaped": 0,
+    "fuzzed": 0,
+    "across": 0,
+    "mutants": 8,
+    "killed": 0,
+    "strong": false,
+    "equivalent": 0,
+    "duplicate": 0,
+    "unstable": 0,
+    "raw_pointer_uses": 31,
+    "lines": 73,
+    "can_panic": false
+   },
+   "secs": 57.9
+  },
+  {
+   "key": "drivers/base/bus.c::bus_notify",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 0,
+     "mutants": 1,
+     "strong": false
+    }
+   ],
+   "tokens": [
+    10969,
+    1986
+   ],
+   "passed": true,
+   "strong": false,
+   "by": "haiku",
+   "rust": "extern \"C\" {\n    fn bus_to_subsys(a0: *const u8) -> *mut u8;\n    fn blocking_notifier_call_chain(a0: *mut u8, a1: u64, a2: *mut u8) -> i32;\n    fn kobject_put(a0: *mut u8);\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn bus_notify(dev: *mut u8, value: u32) {\n    let bus = (dev.add(96) as *const *const u8).read_unaligned();\n    let sp = bus_to_subsys(bus);\n\n    if sp.is_null() {\n        return;\n    }\n\n    let _ = blocking_notifier_call_chain(sp.add(200), value as u64, dev);\n    subsys_put(sp);\n}\n\nunsafe fn kset_put(k: *mut u8) {\n    kobject_put(k.add(16));\n}\n\nunsafe fn subsys_put(sp: *mut u8) {\n    if !sp.is_null() {\n        kset_put(sp);\n    }\n}\n",
+   "stats": {
+    "tune": 1500,
+    "held": 700,
+    "extra": 1500,
+    "varied": 1228,
+    "shaped": 0,
+    "fuzzed": 0,
+    "across": 0,
+    "mutants": 1,
+    "killed": 0,
+    "strong": false,
+    "equivalent": 0,
+    "duplicate": 3,
+    "unstable": 0,
+    "raw_pointer_uses": 10,
+    "lines": 29,
+    "can_panic": false
+   },
+   "secs": 23.3
+  },
+  {
+   "key": "drivers/base/bus.c::bus_remove_device",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 1,
+     "mutants": 8,
+     "strong": false
+    }
+   ],
+   "tokens": [
+    14912,
+    12424
+   ],
+   "passed": true,
+   "strong": false,
+   "by": "haiku",
+   "rust": "use core::ptr;\n\nextern \"C\" {\n    static mut dev_attr_driver_override: [u8; 32];\n    static mut driver_override_dev_attrs: [u8; 16];\n    static driver_override_dev_group: [u8; 48];\n    fn driver_override_show();\n    fn driver_override_store();\n    fn __device_set_driver_override(a0: *mut u8, a1: *mut u8, a2: u64) -> i32;\n    fn device_release_driver(a0: *mut u8);\n    fn device_remove_groups(a0: *mut u8, a1: *mut u8);\n    fn klist_del(a0: *mut u8);\n    fn klist_node_attached(a0: *mut u8) -> i32;\n    fn kobject_put(a0: *mut u8);\n    fn mutex_lock(a0: *mut u8);\n    fn mutex_unlock(a0: *mut u8);\n    fn bus_to_subsys(a0: *mut u8) -> *mut u8;\n}\n\n#[inline(always)]\nunsafe fn rd_ptr(p: *mut u8, off: usize) -> *mut u8 {\n    (p.wrapping_add(off) as *const *mut u8).read_unaligned()\n}\n\n#[inline(always)]\nunsafe fn rd_u8(p: *mut u8, off: usize) -> u8 {\n    p.wrapping_add(off).read()\n}\n\n#[allow(dead_code)]\nfn list_is_head(list: *const u8, head: *const u8) -> bool {\n    list == head\n}\n\n#[allow(dead_code)]\nunsafe fn kobject_name(kobj: *mut u8) -> *mut u8 {\n    rd_ptr(kobj, 0)\n}\n\n#[allow(dead_code)]\nunsafe fn dev_name(dev: *mut u8) -> *mut u8 {\n    let init = rd_ptr(dev, 80);\n    if !init.is_null() {\n        return init;\n    }\n    kobject_name(dev)\n}\n\n#[allow(dead_code)]\nfn sysfs_remove_link(_kobj: *mut u8, _name: *const u8) {}\n\n#[allow(dead_code)]\nfn sysfs_emit(_buf: *mut u8, _fmt: *const u8) -> i32 {\n    0\n}\n\n#[allow(dead_code)]\nfn spin_lock(_lock: *mut u8) {}\n\n#[allow(dead_code)]\n#[repr(C)]\nstruct ClassSpinlockT {\n    lock: *mut u8,\n}\n\n#[allow(dead_code)]\nunsafe fn class_spinlock_constructor(l: *mut u8) -> ClassSpinlockT {\n    spin_lock(l);\n    ClassSpinlockT { lock: l }\n}\n\n#[allow(dead_code)]\nunsafe fn kset_put(k: *mut u8) {\n    kobject_put(k.wrapping_add(16));\n}\n\n#[allow(dead_code)]\nunsafe fn subsys_put(sp: *mut u8) {\n    if !sp.is_null() {\n        kset_put(sp);\n    }\n}\n\n#[allow(dead_code)]\nunsafe fn device_remove_group(dev: *mut u8, grp: *const u8) {\n    let mut groups: [*const u8; 2] = [grp, ptr::null()];\n    device_remove_groups(dev, groups.as_mut_ptr() as *mut u8);\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn bus_remove_device(dev: *mut u8) {\n    let bus0 = rd_ptr(dev, 96);\n    let sp = bus_to_subsys(bus0);\n\n    if sp.is_null() {\n        return;\n    }\n\n    mutex_lock(sp.wrapping_add(112));\n    let head = sp.wrapping_add(96);\n    let mut sif = rd_ptr(head, 0).wrapping_sub(16);\n    while !list_is_head(sif.wrapping_add(16), head) {\n        let fp = rd_ptr(sif, 40) as usize;\n        if fp != 0 {\n            let f = core::mem::transmute::<usize, unsafe extern \"C\" fn(*mut u8, *mut u8)>(fp);\n            f(dev, sif);\n        }\n        sif = rd_ptr(sif.wrapping_add(16), 0).wrapping_sub(16);\n    }\n    mutex_unlock(sp.wrapping_add(112));\n\n    let bus1 = rd_ptr(dev, 96);\n    if rd_u8(bus1, 160) != 0 {\n        device_remove_group(\n            dev,\n            ptr::addr_of!(driver_override_dev_group) as *const u8,\n        );\n    }\n\n    let bus2 = rd_ptr(dev, 96);\n    device_remove_groups(dev, rd_ptr(bus2, 24));\n\n    let p1 = rd_ptr(dev, 72);\n    if klist_node_attached(p1.wrapping_add(96)) != 0 {\n        let p2 = rd_ptr(dev, 72);\n        klist_del(p2.wrapping_add(96));\n    }\n\n    device_release_driver(dev);\n\n    subsys_put(sp);\n    subsys_put(sp);\n}\n",
+   "stats": {
+    "tune": 1188,
+    "held": 554,
+    "extra": 1188,
+    "varied": 1234,
+    "shaped": 0,
+    "fuzzed": 0,
+    "across": 0,
+    "mutants": 8,
+    "killed": 1,
+    "strong": false,
+    "equivalent": 1,
+    "duplicate": 1,
+    "unstable": 0,
+    "raw_pointer_uses": 40,
+    "lines": 134,
+    "can_panic": false
+   },
+   "secs": 98.0
+  },
+  {
+   "key": "drivers/base/bus.c::bus_remove_file",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 0,
+     "mutants": 1,
+     "strong": false
+    }
+   ],
+   "tokens": [
+    10075,
+    1657
+   ],
+   "passed": true,
+   "strong": false,
+   "by": "haiku",
+   "rust": "extern \"C\" {\n    fn bus_to_subsys(bus: *const u8) -> *mut u8;\n    fn kobject_put(kobj: *mut u8);\n}\n\n#[allow(unused_variables)]\nfn sysfs_remove_file_ns(kobj: *mut u8, attr: *const u8, ns: *const u8) {\n}\n\n#[allow(unused_variables)]\nfn sysfs_remove_file(kobj: *mut u8, attr: *const u8) {\n    sysfs_remove_file_ns(kobj, attr, core::ptr::null());\n}\n\nfn kset_put(k: *mut u8) {\n    unsafe {\n        kobject_put(k.add(16));\n    }\n}\n\nfn subsys_put(sp: *mut u8) {\n    if !sp.is_null() {\n        kset_put(sp);\n    }\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn bus_remove_file(bus: *const u8, attr: *mut u8) {\n    let sp = bus_to_subsys(bus);\n\n    if sp.is_null() {\n        return;\n    }\n\n    sysfs_remove_file(sp.add(16), attr as *const u8);\n    subsys_put(sp);\n}\n",
+   "stats": {
+    "tune": 1500,
+    "held": 700,
+    "extra": 1500,
+    "varied": 1400,
+    "shaped": 0,
+    "fuzzed": 0,
+    "across": 0,
+    "mutants": 1,
+    "killed": 0,
+    "strong": false,
+    "equivalent": 2,
+    "duplicate": 3,
+    "unstable": 0,
+    "raw_pointer_uses": 13,
+    "lines": 38,
+    "can_panic": false
+   },
+   "secs": 21.4
+  },
+  {
+   "key": "drivers/base/bus.c::bus_uevent_store",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 1,
+     "mutants": 7,
+     "strong": false
+    }
+   ],
+   "tokens": [
+    10077,
+    1306
+   ],
+   "passed": true,
+   "strong": false,
+   "by": "haiku",
+   "rust": "extern \"C\" {\n    fn bus_to_subsys(bus: *const u8) -> *mut u8;\n    fn kobject_synth_uevent(a0: *mut u8, a1: *const u8, a2: u64) -> i32;\n    fn kobject_put(a0: *mut u8);\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn bus_uevent_store(bus: *const u8, buf: *const u8, count: u64) -> i64 {\n    let sp: *mut u8 = bus_to_subsys(bus);\n\n    if sp.is_null() {\n        return -22;\n    }\n\n    // &sp->subsys.kobj : subsys at offset 0, kobj at offset 16 within kset\n    let ret: i32 = kobject_synth_uevent(sp.add(16), buf, count);\n\n    // subsys_put(sp): sp is non-NULL here, so kset_put(&sp->subsys) -> kobject_put(&sp->subsys.kobj)\n    if !sp.is_null() {\n        kobject_put(sp.add(16));\n    }\n\n    if ret != 0 {\n        return ret as i64;\n    }\n    count as i64\n}\n",
+   "stats": {
+    "tune": 1500,
+    "held": 700,
+    "extra": 1500,
+    "varied": 1400,
+    "shaped": 0,
+    "fuzzed": 0,
+    "across": 0,
+    "mutants": 7,
+    "killed": 1,
+    "strong": false,
+    "equivalent": 0,
+    "duplicate": 1,
+    "unstable": 0,
+    "raw_pointer_uses": 8,
+    "lines": 28,
+    "can_panic": false
+   },
+   "secs": 25.3
+  },
+  {
+   "key": "drivers/base/bus.c::bus_unregister_notifier",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 1,
+     "mutants": 5,
+     "strong": false
+    }
+   ],
+   "tokens": [
+    10021,
+    1207
+   ],
+   "passed": true,
+   "strong": false,
+   "by": "haiku",
+   "rust": "extern \"C\" {\n    fn bus_to_subsys(bus: *const u8) -> *mut u8;\n    fn blocking_notifier_chain_unregister(a0: *mut u8, a1: *mut u8) -> i32;\n    fn kobject_put(kobj: *mut u8);\n}\n\nunsafe fn kset_put(k: *mut u8) {\n    kobject_put(k.add(16));\n}\n\nunsafe fn subsys_put(sp: *mut u8) {\n    if !sp.is_null() {\n        kset_put(sp.add(0));\n    }\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn bus_unregister_notifier(bus: *const u8, nb: *mut u8) -> i32 {\n    let sp = bus_to_subsys(bus);\n    if sp.is_null() {\n        return -22;\n    }\n    let retval = blocking_notifier_chain_unregister(sp.add(200), nb);\n    subsys_put(sp);\n    retval\n}\n",
+   "stats": {
+    "tune": 1500,
+    "held": 700,
+    "extra": 1500,
+    "varied": 1400,
+    "shaped": 0,
+    "fuzzed": 0,
+    "across": 0,
+    "mutants": 5,
+    "killed": 1,
+    "strong": false,
+    "equivalent": 0,
+    "duplicate": 3,
+    "unstable": 0,
+    "raw_pointer_uses": 9,
+    "lines": 27,
+    "can_panic": false
+   },
+   "secs": 26.5
+  },
+  {
+   "key": "drivers/base/bus.c::drivers_autoprobe_show",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 1,
+     "mutants": 4,
+     "strong": false
+    }
+   ],
+   "tokens": [
+    9959,
+    2236
+   ],
+   "passed": true,
+   "strong": false,
+   "by": "haiku",
+   "rust": "extern \"C\" {\n    fn bus_to_subsys(bus: *const u8) -> *mut u8;\n    fn kobject_put(kobj: *mut u8);\n}\n\n#[inline(always)]\nunsafe fn kset_put(k: *mut u8) {\n    kobject_put(k.add(16));\n}\n\n#[inline(always)]\nunsafe fn subsys_put(sp: *mut u8) {\n    if !sp.is_null() {\n        kset_put(sp);\n    }\n}\n\n#[inline(always)]\nfn sysfs_emit(_buf: *mut u8, _fmt: *const u8, _v: u32) -> i32 {\n    0\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn drivers_autoprobe_show(bus: *const u8, buf: *mut u8) -> i64 {\n    let sp = bus_to_subsys(bus);\n\n    if sp.is_null() {\n        return -22;\n    }\n\n    let v = (sp.add(232) as *const u32).read_unaligned();\n    let ret = sysfs_emit(buf, b\"%d\\n\\0\".as_ptr(), v) as i64;\n    subsys_put(sp);\n    ret\n}\n",
+   "stats": {
+    "tune": 1500,
+    "held": 700,
+    "extra": 1500,
+    "varied": 1400,
+    "shaped": 0,
+    "fuzzed": 0,
+    "across": 0,
+    "mutants": 4,
+    "killed": 1,
+    "strong": false,
+    "equivalent": 0,
+    "duplicate": 5,
+    "unstable": 0,
+    "raw_pointer_uses": 10,
+    "lines": 36,
+    "can_panic": false
+   },
+   "secs": 25.7
+  },
+  {
+   "key": "drivers/base/bus.c::drivers_probe_store",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 1,
+     "mutants": 8,
+     "strong": false
+    }
+   ],
+   "tokens": [
+    10103,
+    4850
+   ],
+   "passed": true,
+   "strong": false,
+   "by": "haiku",
+   "rust": "extern \"C\" {\n    fn device_attach(a0: *mut u8) -> i32;\n    fn device_match_name(a0: *mut u8, a1: *mut u8) -> i32;\n    fn mutex_lock(a0: *mut u8);\n    fn mutex_unlock(a0: *mut u8);\n    fn put_device(a0: *mut u8);\n    fn bus_find_device(a0: *const u8, a1: *mut u8, a2: *const u8, a3: usize) -> *mut u8;\n}\n\nunsafe fn bus_find_device_by_name(bus: *const u8, start: *mut u8, name: *const u8) -> *mut u8 {\n    bus_find_device(bus, start, name, device_match_name as usize)\n}\n\nunsafe fn device_lock(dev: *mut u8) {\n    mutex_lock(dev.wrapping_add(136));\n}\n\nunsafe fn device_unlock(dev: *mut u8) {\n    mutex_unlock(dev.wrapping_add(136));\n}\n\nunsafe fn dev_type_need_parent_lock(dev: *mut u8) -> bool {\n    let ty = (dev.wrapping_add(88) as *const *const u8).read_unaligned();\n    if ty.is_null() {\n        return false;\n    }\n    ty.wrapping_add(48).read() != 0\n}\n\nunsafe fn dev_parent(dev: *mut u8) -> *mut u8 {\n    (dev.wrapping_add(64) as *const *mut u8).read_unaligned()\n}\n\nunsafe fn bus_rescan_devices_helper(dev: *mut u8, _data: *mut u8) -> i32 {\n    let mut ret: i32 = 0;\n    let driver = (dev.wrapping_add(104) as *const *mut u8).read_unaligned();\n    if driver.is_null() {\n        if dev_type_need_parent_lock(dev) {\n            device_lock(dev_parent(dev));\n        }\n        ret = device_attach(dev);\n        if dev_type_need_parent_lock(dev) {\n            device_unlock(dev_parent(dev));\n        }\n    }\n    if ret < 0 { ret } else { 0 }\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn drivers_probe_store(bus: *const u8, buf: *const u8, count: u64) -> i64 {\n    let mut err: i32 = -22;\n\n    let dev = bus_find_device_by_name(bus, core::ptr::null_mut(), buf);\n    if dev.is_null() {\n        return -19;\n    }\n    if bus_rescan_devices_helper(dev, core::ptr::null_mut()) == 0 {\n        err = count as i32;\n    }\n    put_device(dev);\n    err as i64\n}\n",
+   "stats": {
+    "tune": 434,
+    "held": 202,
+    "extra": 434,
+    "varied": 1400,
+    "shaped": 0,
+    "fuzzed": 0,
+    "across": 0,
+    "mutants": 8,
+    "killed": 1,
+    "strong": false,
+    "equivalent": 3,
+    "duplicate": 1,
+    "unstable": 0,
+    "raw_pointer_uses": 29,
+    "lines": 63,
+    "can_panic": false
+   },
+   "secs": 96.2
+  },
+  {
+   "key": "drivers/base/class.c::class_remove_file_ns",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 0,
+     "mutants": 1,
+     "strong": false
+    }
+   ],
+   "tokens": [
+    10473,
+    1763
+   ],
+   "passed": true,
+   "strong": false,
+   "by": "haiku",
+   "rust": "extern \"C\" {\n    fn class_to_subsys(class: *const u8) -> *mut u8;\n    fn kobject_put(kobj: *mut u8);\n}\n\n#[inline(always)]\nfn sysfs_remove_file_ns(_kobj: *mut u8, _attr: *const u8, _ns: *const u8) {}\n\n#[inline(always)]\nfn subsys_put(sp: *mut u8) {\n    if !sp.is_null() {\n        // kset_put(&sp->subsys): &sp->subsys.kobj is sp + 0 + 16\n        unsafe { kobject_put(sp.add(16)) }\n    }\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn class_remove_file_ns(cls: *const u8, attr: *const u8, ns: *const u8) {\n    let sp = class_to_subsys(cls);\n\n    if sp.is_null() {\n        return;\n    }\n\n    // &sp->subsys.kobj is sp + 0 + 16\n    sysfs_remove_file_ns(sp.add(16), attr, ns);\n    subsys_put(sp);\n}\n",
+   "stats": {
+    "tune": 1500,
+    "held": 700,
+    "extra": 1500,
+    "varied": 1400,
+    "shaped": 0,
+    "fuzzed": 1,
+    "across": 0,
+    "mutants": 1,
+    "killed": 0,
+    "strong": false,
+    "equivalent": 1,
+    "duplicate": 1,
+    "unstable": 0,
+    "raw_pointer_uses": 10,
+    "lines": 29,
+    "can_panic": false
+   },
+   "secs": 23.5
+  },
+  {
+   "key": "drivers/base/core.c::device_add",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": false,
+     "stage": "link",
+     "said": "the translation calls `bus_remove_device`, which is not available. Use only `core` and the kernel functions listed in the task; write everything else inline."
+    },
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 0,
+     "mutants": 8,
+     "strong": false
+    }
+   ],
+   "tokens": [
+    131611,
+    124320
+   ],
+   "passed": true,
+   "strong": false,
+   "by": "haiku",
+   "rust": "use core::mem::transmute;\nuse core::ptr::{addr_of, addr_of_mut, null_mut};\n\nextern \"C\" {\n    static mut __preempt_count: u64;\n    static mut device_links_lock: [u8; 16];\n    static mut fw_devlink_drv_reg_done: u8;\n    static mut fw_devlink_flags: u32;\n    static mut fwnode_link_lock: [u8; 16];\n    static mut gdp_mutex: [u8; 16];\n    static mut kmalloc_caches: [u8; 112];\n    static mut sysfs_dev_char_kobj: [u8; 8];\n    static class_dir_ktype: [u8; 48];\n    static dev_attr_dev: [u8; 32];\n    static dev_attr_online: [u8; 32];\n    static dev_attr_physical_location_group: [u8; 48];\n    static dev_attr_removable: [u8; 32];\n    static dev_attr_uevent: [u8; 32];\n    static dev_attr_waiting_for_supplier: [u8; 32];\n    fn klist_children_get();\n    fn klist_children_put();\n    fn __kmalloc_cache_noprof(a0: *mut u8, a1: u32, a2: u64) -> *mut u8;\n    fn bus_add_device(a0: *mut u8) -> i32;\n    fn bus_get_dev_root(a0: *mut u8) -> *mut u8;\n    fn bus_notify(a0: *mut u8, a1: u32);\n    fn bus_probe_device(a0: *mut u8);\n    fn class_to_subsys(a0: *mut u8) -> *mut u8;\n    fn fwnode_get_next_available_child_node(a0: *mut u8, a1: *mut u8) -> *mut u8;\n    fn fwnode_get_next_parent(a0: *mut u8) -> *mut u8;\n    fn fwnode_get_parent(a0: *mut u8) -> *mut u8;\n    fn kfree(a0: *mut u8);\n    fn klist_add_tail(a0: *mut u8, a1: *mut u8);\n    fn klist_init(a0: *mut u8, a1: *mut u8, a2: *mut u8);\n    fn kobject_add(a0: *mut u8, a1: *mut u8, a2: *mut u8, ...) -> i32;\n    fn kobject_del(a0: *mut u8);\n    fn kobject_get(a0: *mut u8) -> *mut u8;\n    fn kobject_init(a0: *mut u8, a1: *mut u8);\n    fn kobject_put(a0: *mut u8);\n    fn kobject_uevent(a0: *mut u8, a1: u32) -> i32;\n    fn mutex_lock(a0: *mut u8);\n    fn mutex_unlock(a0: *mut u8);\n    fn software_node_notify(a0: *mut u8);\n    fn software_node_notify_remove(a0: *mut u8);\n    fn sprintf(a0: *mut u8, a1: *mut u8, ...) -> i32;\n}\n\nextern \"C\" {\n    fn get_device(dev: *mut u8) -> *mut u8;\n    fn put_device(dev: *mut u8);\n    fn dev_set_name(dev: *mut u8, name: *const u8, ...) -> i32;\n    fn device_create_file(dev: *mut u8, attr: *const u8) -> i32;\n    fn device_remove_file(dev: *mut u8, attr: *const u8);\n    fn device_add_groups(dev: *mut u8, groups: *const *const u8) -> i32;\n    fn device_remove_groups(dev: *mut u8, groups: *const *const u8);\n    fn virtual_device_parent() -> *mut u8;\n    fn get_dev_from_fwnode(fwnode: *mut u8) -> *mut u8;\n    fn device_link_add(consumer: *mut u8, supplier: *mut u8, flags: u32) -> *mut u8;\n    fn device_link_flag_is_sync_state_only(flags: u32) -> bool;\n    fn preempt_schedule_thunk();\n}\n\ntype AddDevFn = unsafe extern \"C\" fn(*mut u8) -> i32;\ntype PutFn = unsafe extern \"C\" fn(*mut u8);\ntype AddLinksFn = unsafe extern \"C\" fn(*mut u8) -> i32;\n\nconst GFP_KERNEL_ZERO: u32 = 3520; // GFP_KERNEL | __GFP_ZERO\nconst FW_FLAGS_OFF: usize = 56;\n\n#[inline(always)]\nunsafe fn rp(p: *const u8, off: usize) -> *mut u8 {\n    (p.add(off) as *const *mut u8).read_unaligned()\n}\n#[inline(always)]\nunsafe fn wp(p: *mut u8, off: usize, v: *mut u8) {\n    (p.add(off) as *mut *mut u8).write_unaligned(v)\n}\n#[inline(always)]\nunsafe fn ru32(p: *const u8, off: usize) -> u32 {\n    (p.add(off) as *const u32).read_unaligned()\n}\n#[inline(always)]\nunsafe fn wu32(p: *mut u8, off: usize, v: u32) {\n    (p.add(off) as *mut u32).write_unaligned(v)\n}\n#[inline(always)]\nunsafe fn ru64(p: *const u8, off: usize) -> u64 {\n    (p.add(off) as *const u64).read_unaligned()\n}\n#[inline(always)]\nunsafe fn ru8(p: *const u8, off: usize) -> u8 {\n    p.add(off).read()\n}\n#[inline(always)]\nunsafe fn wu8(p: *mut u8, off: usize, v: u8) {\n    p.add(off).write(v)\n}\n\n#[inline(always)]\nfn is_err(p: *mut u8) -> bool {\n    (p as usize) >= (usize::MAX - 4094)\n}\n#[inline(always)]\nfn is_err_or_null(p: *mut u8) -> bool {\n    p.is_null() || is_err(p)\n}\n\nunsafe fn fw_flags() -> u32 {\n    addr_of!(fw_devlink_flags).read_unaligned()\n}\nunsafe fn fw_devlink_is_permissive() -> bool {\n    fw_flags() == 384\n}\n\nunsafe fn fw_test_bit(base: *const u8, nr: usize) -> bool {\n    let word = (base.add((nr / 64) * 8) as *const u64).read_unaligned();\n    (word >> (nr % 64)) & 1 != 0\n}\nunsafe fn fw_set_bit(base: *mut u8, nr: usize) {\n    let p = base.add((nr / 64) * 8) as *mut u64;\n    p.write_unaligned(p.read_unaligned() | (1u64 << (nr % 64)));\n}\nunsafe fn fw_clear_bit(base: *mut u8, nr: usize) {\n    let p = base.add((nr / 64) * 8) as *mut u64;\n    p.write_unaligned(p.read_unaligned() & !(1u64 << (nr % 64)));\n}\nunsafe fn fwn_test(fw: *mut u8, nr: usize) -> bool {\n    fw_test_bit(fw.add(FW_FLAGS_OFF), nr)\n}\nunsafe fn fwn_set(fw: *mut u8, nr: usize) {\n    fw_set_bit(fw.add(FW_FLAGS_OFF), nr)\n}\nunsafe fn fwn_clear(fw: *mut u8, nr: usize) {\n    fw_clear_bit(fw.add(FW_FLAGS_OFF), nr)\n}\n\nunsafe fn device_links_write_lock() {\n    mutex_lock(addr_of_mut!(device_links_lock) as *mut u8);\n}\nunsafe fn device_links_write_unlock() {\n    mutex_unlock(addr_of_mut!(device_links_lock) as *mut u8);\n}\n\nunsafe fn spin_lock_rs() {\n    let pc = addr_of_mut!(__preempt_count);\n    pc.write_volatile(pc.read_volatile().wrapping_add(1));\n}\nunsafe fn spin_unlock_rs() {\n    let pc = addr_of_mut!(__preempt_count);\n    let v = pc.read_volatile().wrapping_sub(1);\n    pc.write_volatile(v);\n    if v == 0 {\n        preempt_schedule_thunk();\n    }\n}\n\nunsafe fn list_del_rs(entry: *mut u8) {\n    let next = rp(entry, 0);\n    let prev = rp(entry, 8);\n    wp(next, 8, prev);\n    wp(prev, 0, next);\n    wp(entry, 0, 0xdead_0000_0000_0100usize as *mut u8);\n    wp(entry, 8, 0xdead_0000_0000_0122usize as *mut u8);\n}\n\nfn kmalloc_index(size: usize) -> usize {\n    if size == 0 {\n        return 0;\n    }\n    if size <= 8 {\n        return 3;\n    }\n    if size > 64 && size <= 96 {\n        return 1;\n    }\n    if size > 128 && size <= 192 {\n        return 2;\n    }\n    if size <= 16 {\n        return 4;\n    }\n    if size <= 32 {\n        return 5;\n    }\n    if size <= 64 {\n        return 6;\n    }\n    if size <= 128 {\n        return 7;\n    }\n    if size <= 256 {\n        return 8;\n    }\n    if size <= 512 {\n        return 9;\n    }\n    if size <= 1024 {\n        return 10;\n    }\n    if size <= 2048 {\n        return 11;\n    }\n    if size <= 4096 {\n        return 12;\n    }\n    if size <= 8192 {\n        return 13;\n    }\n    if size <= 16384 {\n        return 14;\n    }\n    if size <= 32768 {\n        return 15;\n    }\n    if size <= 65536 {\n        return 16;\n    }\n    if size <= 131072 {\n        return 17;\n    }\n    if size <= 262144 {\n        return 18;\n    }\n    if size <= 524288 {\n        return 19;\n    }\n    if size <= 1048576 {\n        return 20;\n    }\n    if size <= 2097152 {\n        return 21;\n    }\n    0\n}\n\nunsafe fn kzalloc_rs(size: usize) -> *mut u8 {\n    let index = kmalloc_index(size);\n    let slot = (addr_of_mut!(kmalloc_caches) as *mut u8).add(index * 8) as *const *mut u8;\n    let cache = slot.read_unaligned();\n    __kmalloc_cache_noprof(cache, GFP_KERNEL_ZERO, size as u64)\n}\n\nunsafe fn device_private_init(dev: *mut u8) -> i32 {\n    let p = kzalloc_rs(208);\n    wp(dev, 72, p);\n    if p.is_null() {\n        return -12;\n    }\n    wp(p, 192, dev);\n    klist_init(\n        p,\n        klist_children_get as *const () as *mut u8,\n        klist_children_put as *const () as *mut u8,\n    );\n    let dp = p.add(160);\n    wp(p, 160, dp);\n    wp(p, 168, dp);\n    0\n}\n\nunsafe fn dev_name(dev: *mut u8) -> *mut u8 {\n    let init = rp(dev, 80);\n    if !init.is_null() {\n        return init;\n    }\n    rp(dev, 0)\n}\n\nunsafe fn subsys_put(sp: *mut u8) {\n    if !sp.is_null() {\n        kobject_put(sp.add(16));\n    }\n}\n\nunsafe fn class_dir_create_and_add(sp: *mut u8, parent_kobj: *mut u8) -> *mut u8 {\n    let dir = kzalloc_rs(72);\n    if dir.is_null() {\n        return (-12isize as usize) as *mut u8;\n    }\n    wp(dir, 64, rp(sp, 344));\n    kobject_init(dir, addr_of!(class_dir_ktype) as *const u8 as *mut u8);\n    wp(dir, 32, sp.add(256));\n    let retval = kobject_add(\n        dir,\n        parent_kobj,\n        c\"%s\".as_ptr() as *mut u8,\n        rp(rp(sp, 344), 0),\n    );\n    if retval < 0 {\n        kobject_put(dir);\n        return (retval as isize as usize) as *mut u8;\n    }\n    dir\n}\n\nunsafe fn gdp() -> *mut u8 {\n    addr_of_mut!(gdp_mutex) as *mut u8\n}\n\nunsafe fn get_device_parent(dev: *mut u8, parent: *mut u8) -> *mut u8 {\n    let sp = class_to_subsys(rp(dev, 368));\n    let mut kobj: *mut u8 = null_mut();\n    if !sp.is_null() {\n        let parent_kobj: *mut u8;\n        if parent.is_null() {\n            parent_kobj = virtual_device_parent();\n        } else if !rp(parent, 368).is_null() && rp(rp(dev, 368), 64).is_null() {\n            subsys_put(sp);\n            return parent;\n        } else {\n            parent_kobj = parent;\n        }\n        mutex_lock(gdp());\n        spin_lock_rs();\n        let head = sp.add(256);\n        let mut k = rp(head, 0).wrapping_sub(8);\n        loop {\n            if k.wrapping_add(8) == head {\n                break;\n            }\n            if rp(k, 24) == parent_kobj {\n                kobj = kobject_get(k);\n                break;\n            }\n            k = rp(k.wrapping_add(8), 0).wrapping_sub(8);\n        }\n        spin_unlock_rs();\n        if !kobj.is_null() {\n            mutex_unlock(gdp());\n            subsys_put(sp);\n            return kobj;\n        }\n        let k2 = class_dir_create_and_add(sp, parent_kobj);\n        mutex_unlock(gdp());\n        subsys_put(sp);\n        return k2;\n    }\n    if parent.is_null() && !rp(dev, 96).is_null() {\n        let dev_root = bus_get_dev_root(rp(dev, 96));\n        if !dev_root.is_null() {\n            put_device(dev_root);\n            return dev_root;\n        }\n    }\n    if !parent.is_null() {\n        return parent;\n    }\n    null_mut()\n}\n\nunsafe fn device_platform_notify(dev: *mut u8) {\n    software_node_notify(dev);\n}\n\nunsafe fn device_platform_notify_remove(dev: *mut u8) {\n    software_node_notify_remove(dev);\n}\n\nunsafe fn device_add_class_symlinks(dev: *mut u8) -> i32 {\n    let sp = class_to_subsys(rp(dev, 368));\n    if sp.is_null() {\n        return 0;\n    }\n    subsys_put(sp);\n    0\n}\n\nunsafe fn device_remove_class_symlinks(dev: *mut u8) {\n    let sp = class_to_subsys(rp(dev, 368));\n    if sp.is_null() {\n        return;\n    }\n    subsys_put(sp);\n}\n\nunsafe fn device_supports_offline(dev: *mut u8) -> bool {\n    let bus = rp(dev, 96);\n    !bus.is_null() && !rp(bus, 104).is_null() && !rp(bus, 96).is_null()\n}\n\nunsafe fn dev_offline_disabled(dev: *mut u8) -> bool {\n    (ru64(dev, 424) >> 8) & 1 != 0\n}\n\nunsafe fn dev_removable_is_valid(dev: *mut u8) -> bool {\n    ru32(dev, 416) != 0\n}\n\nunsafe fn attrs_unwind(dev: *mut u8, class: *mut u8, ty: *mut u8, start: u8, error: i32) -> i32 {\n    if start <= 0 {\n        device_remove_file(dev, addr_of!(dev_attr_removable) as *const u8);\n    }\n    if start <= 1 {\n        device_remove_file(dev, addr_of!(dev_attr_waiting_for_supplier) as *const u8);\n    }\n    if start <= 2 {\n        device_remove_file(dev, addr_of!(dev_attr_online) as *const u8);\n    }\n    if start <= 3 {\n        device_remove_groups(dev, rp(dev, 376) as *const *const u8);\n    }\n    if start <= 4 && !ty.is_null() {\n        device_remove_groups(dev, rp(ty, 8) as *const *const u8);\n    }\n    if start <= 5 && !class.is_null() {\n        device_remove_groups(dev, rp(class, 16) as *const *const u8);\n    }\n    error\n}\n\nunsafe fn device_add_attrs(dev: *mut u8) -> i32 {\n    let class = rp(dev, 368);\n    let ty = rp(dev, 88);\n    let mut error: i32;\n    if !class.is_null() {\n        error = device_add_groups(dev, rp(class, 16) as *const *const u8);\n        if error != 0 {\n            return error;\n        }\n    }\n    if !ty.is_null() {\n        error = device_add_groups(dev, rp(ty, 8) as *const *const u8);\n        if error != 0 {\n            return attrs_unwind(dev, class, ty, 5, error);\n        }\n    }\n    error = device_add_groups(dev, rp(dev, 376) as *const *const u8);\n    if error != 0 {\n        return attrs_unwind(dev, class, ty, 4, error);\n    }\n    if device_supports_offline(dev) && !dev_offline_disabled(dev) {\n        error = device_create_file(dev, addr_of!(dev_attr_online) as *const u8);\n        if error != 0 {\n            return attrs_unwind(dev, class, ty, 3, error);\n        }\n    }\n    if fw_flags() != 0 && !fw_devlink_is_permissive() && !rp(dev, 336).is_null() {\n        error = device_create_file(dev, addr_of!(dev_attr_waiting_for_supplier) as *const u8);\n        if error != 0 {\n            return attrs_unwind(dev, class, ty, 2, error);\n        }\n    }\n    if dev_removable_is_valid(dev) {\n        error = device_create_file(dev, addr_of!(dev_attr_removable) as *const u8);\n        if error != 0 {\n            return attrs_unwind(dev, class, ty, 1, error);\n        }\n    }\n    0\n}\n\nunsafe fn device_remove_attrs(dev: *mut u8) {\n    let class = rp(dev, 368);\n    let ty = rp(dev, 88);\n    let pl = rp(dev, 408);\n    if !pl.is_null() {\n        let groups: [*const u8; 2] = [\n            addr_of!(dev_attr_physical_location_group) as *const u8,\n            core::ptr::null(),\n        ];\n        device_remove_groups(dev, groups.as_ptr());\n        kfree(pl);\n    }\n    device_remove_file(dev, addr_of!(dev_attr_removable) as *const u8);\n    device_remove_file(dev, addr_of!(dev_attr_waiting_for_supplier) as *const u8);\n    device_remove_file(dev, addr_of!(dev_attr_online) as *const u8);\n    device_remove_groups(dev, rp(dev, 376) as *const *const u8);\n    if !ty.is_null() {\n        device_remove_groups(dev, rp(ty, 8) as *const *const u8);\n    }\n    if !class.is_null() {\n        device_remove_groups(dev, rp(class, 16) as *const *const u8);\n    }\n}\n\nunsafe fn device_to_dev_kobj(_dev: *mut u8) -> *mut u8 {\n    // is_blockdev() is always false here\n    (addr_of!(sysfs_dev_char_kobj) as *const u8 as *const *mut u8).read_unaligned()\n}\n\nunsafe fn device_create_sys_dev_entry(dev: *mut u8) -> i32 {\n    let kobj = device_to_dev_kobj(dev);\n    let mut error = 0;\n    let mut devt_str = [0u8; 15];\n    if !kobj.is_null() {\n        let devt = ru32(dev, 344);\n        sprintf(\n            devt_str.as_mut_ptr(),\n            c\"%u:%u\".as_ptr() as *mut u8,\n            devt >> 20,\n            devt & ((1u32 << 20) - 1),\n        );\n        error = 0;\n    }\n    error\n}\n\nunsafe fn kobject_has_children(kobj: *mut u8) -> bool {\n    let sd = rp(kobj, 48);\n    !sd.is_null() && ru64(sd, 64) != 0\n}\n\nunsafe fn live_in_glue_dir(kobj: *mut u8, dev: *mut u8) -> bool {\n    if kobj.is_null() || rp(dev, 368).is_null() {\n        return false;\n    }\n    let sp = class_to_subsys(rp(dev, 368));\n    if sp.is_null() {\n        return false;\n    }\n    let retval = rp(kobj, 32) == sp.add(256);\n    subsys_put(sp);\n    retval\n}\n\nunsafe fn cleanup_glue_dir(dev: *mut u8, glue_dir: *mut u8) {\n    if !live_in_glue_dir(glue_dir, dev) {\n        return;\n    }\n    mutex_lock(gdp());\n    let mut refc = ru32(glue_dir, 56);\n    if !kobject_has_children(glue_dir) {\n        refc = refc.wrapping_sub(1);\n        if refc == 0 {\n            kobject_del(glue_dir);\n        }\n    }\n    kobject_put(glue_dir);\n    mutex_unlock(gdp());\n}\n\n// ---------- firmware device links ----------\n\nunsafe fn fwnode_handle_put(fw: *mut u8) {\n    if !is_err_or_null(fw) {\n        let ops = rp(fw, 8);\n        if !ops.is_null() && !rp(ops, 8).is_null() {\n            let put: PutFn = transmute(rp(ops, 8));\n            put(fw);\n        }\n    }\n}\n\nunsafe fn fw_devlink_parse_fwnode(fw: *mut u8) {\n    if fwn_test(fw, 0) {\n        return;\n    }\n    let ops = rp(fw, 8);\n    if !is_err_or_null(fw) && !ops.is_null() && !rp(ops, 176).is_null() {\n        let f: AddLinksFn = transmute(rp(ops, 176));\n        let _ = f(fw);\n    }\n    fwn_set(fw, 0);\n}\n\nunsafe fn fw_devlink_parse_fwtree(fw: *mut u8) {\n    let mut child: *mut u8 = null_mut();\n    fw_devlink_parse_fwnode(fw);\n    loop {\n        child = fwnode_get_next_available_child_node(fw, child);\n        if child.is_null() {\n            break;\n        }\n        fw_devlink_parse_fwtree(child);\n    }\n}\n\nunsafe fn fw_devlink_get_flags(fwlink_flags: u8) -> u32 {\n    if fwlink_flags & 1 != 0 {\n        return (1 << 8) | (1 << 7) | (1 << 9);\n    }\n    fw_flags()\n}\n\nunsafe fn device_link_test(link: *mut u8, flags: u32) -> bool {\n    ru32(link, 484) & flags != 0\n}\n\nunsafe fn fw_devlink_relax_link(link: *mut u8) {\n    if !device_link_test(link, 1 << 8) {\n        return;\n    }\n    if device_link_flag_is_sync_state_only(ru32(link, 484)) {\n        return;\n    }\n    wu32(link, 484, (1 << 6) | (1 << 8) | (1 << 7));\n}\n\nunsafe fn fw_devlink_unblock_consumers(dev: *mut u8) {\n    if fw_flags() == 0 || fw_devlink_is_permissive() {\n        return;\n    }\n    device_links_write_lock();\n    let head = dev.add(168);\n    let mut link = rp(head, 0).wrapping_sub(8);\n    while link.wrapping_add(8) != head {\n        fw_devlink_relax_link(link);\n        link = rp(link.wrapping_add(8), 0).wrapping_sub(8);\n    }\n    device_links_write_unlock();\n}\n\nunsafe fn fwnode_init_without_drv(fw: *mut u8) -> bool {\n    if !fwn_test(fw, 2) {\n        return false;\n    }\n    let dev = get_dev_from_fwnode(fw);\n    let ret = dev.is_null() || ru32(dev, 200) == 0;\n    put_device(dev);\n    ret\n}\n\nunsafe fn fwnode_ancestor_init_without_drv(fw: *mut u8) -> bool {\n    let mut parent = fwnode_get_parent(fw);\n    while !parent.is_null() {\n        if fwnode_init_without_drv(parent) {\n            fwnode_handle_put(parent);\n            return true;\n        }\n        parent = fwnode_get_next_parent(parent);\n    }\n    false\n}\n\nunsafe fn fwnode_is_ancestor_of(ancestor: *mut u8, child: *mut u8) -> bool {\n    if is_err_or_null(ancestor) {\n        return false;\n    }\n    if child == ancestor {\n        return true;\n    }\n    let mut parent = fwnode_get_parent(child);\n    while !parent.is_null() {\n        if parent == ancestor {\n            fwnode_handle_put(parent);\n            return true;\n        }\n        parent = fwnode_get_next_parent(parent);\n    }\n    false\n}\n\nunsafe fn fwnode_get_next_parent_dev(fw: *mut u8) -> *mut u8 {\n    let mut parent = fwnode_get_parent(fw);\n    while !parent.is_null() {\n        let dev = get_dev_from_fwnode(parent);\n        if !dev.is_null() {\n            fwnode_handle_put(parent);\n            return dev;\n        }\n        parent = fwnode_get_next_parent(parent);\n    }\n    null_mut()\n}\n\nunsafe fn fwnode_link_cycle(link: *mut u8) {\n    if ru8(link, 48) & 1 != 0 {\n        return;\n    }\n    wu8(link, 48, ru8(link, 48) | 1);\n}\n\nunsafe fn fwnode_link_del(link: *mut u8) {\n    list_del_rs(link.add(8));\n    list_del_rs(link.add(32));\n    kfree(link);\n}\n\nunsafe fn fw_devlink_relax_cycles(con_handle: *mut u8, sup_handle: *mut u8) -> bool {\n    let mut sup_dev: *mut u8 = null_mut();\n    let mut par_dev: *mut u8 = null_mut();\n    let mut con_dev: *mut u8 = null_mut();\n    let mut ret = false;\n    if sup_handle.is_null() {\n        return false;\n    }\n    if fwn_test(sup_handle, 5) {\n        return false;\n    }\n    fwn_set(sup_handle, 5);\n    'out: {\n        if sup_handle == con_handle {\n            ret = true;\n            break 'out;\n        }\n        sup_dev = get_dev_from_fwnode(sup_handle);\n        con_dev = get_dev_from_fwnode(con_handle);\n        if !sup_dev.is_null()\n            && ru32(sup_dev, 200) == 2\n            && !con_dev.is_null()\n            && ru32(con_dev, 200) == 0\n        {\n            ret = false;\n            break 'out;\n        }\n        let head = sup_handle.add(24);\n        let mut link = rp(head, 0).wrapping_sub(32);\n        while link.wrapping_add(32) != head {\n            'lb: {\n                if ru8(link, 48) & 2 != 0 {\n                    break 'lb;\n                }\n                if fw_devlink_relax_cycles(con_handle, rp(link, 0)) {\n                    fwnode_link_cycle(link);\n                    ret = true;\n                }\n            }\n            link = rp(link.wrapping_add(32), 0).wrapping_sub(32);\n        }\n        if !sup_dev.is_null() {\n            par_dev = get_device(rp(sup_dev, 64));\n        } else {\n            par_dev = fwnode_get_next_parent_dev(sup_handle);\n        }\n        if !par_dev.is_null() && fw_devlink_relax_cycles(con_handle, rp(par_dev, 336)) {\n            ret = true;\n        }\n        if sup_dev.is_null() {\n            break 'out;\n        }\n        let dhead = sup_dev.add(152);\n        let mut dl = rp(dhead, 0).wrapping_sub(32);\n        while dl.wrapping_add(32) != dhead {\n            'lb2: {\n                if device_link_flag_is_sync_state_only(ru32(dl, 484))\n                    && !device_link_test(dl, 1 << 9)\n                {\n                    break 'lb2;\n                }\n                if fw_devlink_relax_cycles(con_handle, rp(rp(dl, 0), 336)) {\n                    fw_devlink_relax_link(dl);\n                    wu32(dl, 484, ru32(dl, 484) | (1 << 9));\n                    ret = true;\n                }\n            }\n            dl = rp(dl.wrapping_add(32), 0).wrapping_sub(32);\n        }\n    }\n    fwn_clear(sup_handle, 5);\n    put_device(sup_dev);\n    put_device(con_dev);\n    put_device(par_dev);\n    ret\n}\n\nunsafe fn fw_devlink_create_devlink(con: *mut u8, sup_handle: *mut u8, link: *mut u8) -> i32 {\n    let mut ret: i32 = 0;\n    if ru8(link, 48) & 2 != 0 {\n        return 0;\n    }\n    if fwn_test(sup_handle, 3) && fwnode_is_ancestor_of(sup_handle, rp(con, 336)) {\n        return -22;\n    }\n    device_links_write_lock();\n    if fw_devlink_relax_cycles(rp(link, 24), sup_handle) {\n        fwnode_link_cycle(link);\n    }\n    device_links_write_unlock();\n    let flags: u32 = if rp(con, 336) == rp(link, 24) {\n        fw_devlink_get_flags(ru8(link, 48))\n    } else {\n        (1 << 8) | (1 << 7)\n    };\n    let sup_dev = if fwn_test(sup_handle, 1) {\n        fwnode_get_next_parent_dev(sup_handle)\n    } else {\n        get_dev_from_fwnode(sup_handle)\n    };\n    if !sup_dev.is_null() {\n        if ru32(sup_dev, 200) == 0 && fwn_test(sup_handle, 2) {\n            ret = -22;\n        } else if con != sup_dev && device_link_add(con, sup_dev, flags).is_null() {\n            ret = -22;\n        }\n        put_device(sup_dev);\n        return ret;\n    }\n    if fwnode_init_without_drv(sup_handle) || fwnode_ancestor_init_without_drv(sup_handle) {\n        return -22;\n    }\n    ret = -11;\n    put_device(sup_dev);\n    ret\n}\n\nunsafe fn fw_devlink_link_to_consumers(dev: *mut u8) {\n    let fw = rp(dev, 336);\n    let head = fw.add(40);\n    let mut link = rp(head, 0).wrapping_sub(8);\n    let mut tmp = rp(link.wrapping_add(8), 0).wrapping_sub(8);\n    while link.wrapping_add(8) != head {\n        'body: {\n            let mut con_dev = get_dev_from_fwnode(rp(link, 24));\n            let mut own_link = true;\n            if con_dev.is_null() {\n                con_dev = fwnode_get_next_parent_dev(rp(link, 24));\n                if !con_dev.is_null() && fwnode_is_ancestor_of(rp(con_dev, 336), fw) {\n                    put_device(con_dev);\n                    con_dev = null_mut();\n                } else {\n                    own_link = false;\n                }\n            }\n            if con_dev.is_null() {\n                break 'body;\n            }\n            let ret = fw_devlink_create_devlink(con_dev, fw, link);\n            put_device(con_dev);\n            if !own_link || ret == -11 {\n                break 'body;\n            }\n            fwnode_link_del(link);\n        }\n        link = tmp;\n        tmp = rp(tmp.wrapping_add(8), 0).wrapping_sub(8);\n    }\n}\n\nunsafe fn fw_devlink_link_to_suppliers(dev: *mut u8, fw: *mut u8) {\n    let own_link = rp(dev, 336) == fw;\n    let head = fw.add(24);\n    let mut link = rp(head, 0).wrapping_sub(32);\n    let mut tmp = rp(link.wrapping_add(32), 0).wrapping_sub(32);\n    while link.wrapping_add(32) != head {\n        'body: {\n            let sup = rp(link, 0);\n            let ret = fw_devlink_create_devlink(dev, sup, link);\n            if !own_link || ret == -11 {\n                break 'body;\n            }\n            fwnode_link_del(link);\n        }\n        link = tmp;\n        tmp = rp(tmp.wrapping_add(32), 0).wrapping_sub(32);\n    }\n    let mut child: *mut u8 = null_mut();\n    loop {\n        child = fwnode_get_next_available_child_node(fw, child);\n        if child.is_null() {\n            break;\n        }\n        fw_devlink_link_to_suppliers(dev, child);\n    }\n}\n\nunsafe fn fw_devlink_link_device(dev: *mut u8) {\n    let fw = rp(dev, 336);\n    if fw_flags() == 0 {\n        return;\n    }\n    fw_devlink_parse_fwtree(fw);\n    mutex_lock(addr_of_mut!(fwnode_link_lock) as *mut u8);\n    fw_devlink_link_to_consumers(dev);\n    fw_devlink_link_to_suppliers(dev, fw);\n    mutex_unlock(addr_of_mut!(fwnode_link_lock) as *mut u8);\n}\n\n// ---------- main function ----------\n\n#[no_mangle]\npub unsafe extern \"C\" fn device_add(dev: *mut u8) -> i32 {\n    let mut error: i32 = -22;\n    let mut glue_dir: *mut u8 = null_mut();\n    let mut parent: *mut u8 = null_mut();\n    let mut stage: u8 = 10;\n    let dev = get_device(dev);\n\n    'main: {\n        if dev.is_null() {\n            break 'main;\n        }\n        if rp(dev, 72).is_null() {\n            error = device_private_init(dev);\n            if error != 0 {\n                break 'main;\n            }\n        }\n        if !rp(dev, 80).is_null() {\n            let init = rp(dev, 80);\n            error = dev_set_name(dev, c\"%s\".as_ptr() as *const u8, init);\n            wp(dev, 80, null_mut());\n        }\n        if !dev_name(dev).is_null() {\n            error = 0;\n        } else if !rp(dev, 96).is_null() && !rp(rp(dev, 96), 8).is_null() {\n            let bus = rp(dev, 96);\n            error = dev_set_name(\n                dev,\n                c\"%s%u\".as_ptr() as *const u8,\n                rp(bus, 8),\n                ru32(dev, 348),\n            );\n        } else {\n            error = -22;\n        }\n        if error != 0 {\n            stage = 9;\n            break 'main;\n        }\n\n        parent = get_device(rp(dev, 64));\n        let kobj = get_device_parent(dev, parent);\n        if is_err(kobj) {\n            error = (kobj as isize) as i32;\n            stage = 8;\n            break 'main;\n        }\n        if !kobj.is_null() {\n            wp(dev, 24, kobj);\n        }\n\n        error = kobject_add(dev, rp(dev, 24), null_mut());\n        if error != 0 {\n            glue_dir = kobj;\n            stage = 7;\n            break 'main;\n        }\n\n        device_platform_notify(dev);\n\n        error = device_create_file(dev, addr_of!(dev_attr_uevent) as *const u8);\n        if error != 0 {\n            stage = 6;\n            break 'main;\n        }\n\n        error = device_add_class_symlinks(dev);\n        if error != 0 {\n            stage = 5;\n            break 'main;\n        }\n\n        error = device_add_attrs(dev);\n        if error != 0 {\n            stage = 4;\n            break 'main;\n        }\n\n        error = bus_add_device(dev);\n        if error != 0 {\n            stage = 3;\n            break 'main;\n        }\n\n        // dpm_sysfs_add() always returns 0; device_pm_add() is empty.\n        error = 0;\n\n        if (ru32(dev, 344) >> 20) != 0 {\n            error = device_create_file(dev, addr_of!(dev_attr_dev) as *const u8);\n            if error != 0 {\n                stage = 1;\n                break 'main;\n            }\n            error = device_create_sys_dev_entry(dev);\n            if error != 0 {\n                stage = 0;\n                break 'main;\n            }\n            // devtmpfs_create_node() returns 0 and does nothing.\n        }\n\n        bus_notify(dev, 0);\n        kobject_uevent(dev, 0);\n\n        let fwn = rp(dev, 336);\n        if !fwn.is_null() && rp(fwn, 16).is_null() {\n            wp(fwn, 16, dev);\n            fw_devlink_link_device(dev);\n        }\n\n        mutex_lock(dev.add(136));\n        fw_set_bit(dev.add(424), 0);\n        mutex_unlock(dev.add(136));\n\n        bus_probe_device(dev);\n\n        if !rp(dev, 336).is_null()\n            && addr_of!(fw_devlink_drv_reg_done).read() != 0\n            && !(fw_test_bit(dev.add(424), 1))\n        {\n            fw_devlink_unblock_consumers(dev);\n        }\n\n        if !parent.is_null() {\n            klist_add_tail(rp(dev, 72).add(32), rp(parent, 72));\n        }\n\n        let sp = class_to_subsys(rp(dev, 368));\n        if !sp.is_null() {\n            mutex_lock(sp.add(112));\n            klist_add_tail(rp(dev, 72).add(128), sp.add(136));\n            let head = sp.add(96);\n            let mut ci = rp(head, 0);\n            while ci != head {\n                let add_dev = rp(ci, 24);\n                if !add_dev.is_null() {\n                    let f: AddDevFn = transmute(add_dev);\n                    let _ = f(dev);\n                }\n                ci = rp(ci, 0);\n            }\n            mutex_unlock(sp.add(112));\n            subsys_put(sp);\n        }\n    }\n\n    if stage <= 0 && (ru32(dev, 344) >> 20) != 0 {\n        device_remove_file(dev, addr_of!(dev_attr_dev) as *const u8);\n    }\n    if stage <= 2 {\n        // device_pm_remove() and dpm_sysfs_remove() are empty.\n        wp(dev, 104, null_mut());\n        // bus_remove_device(dev) is not available in this translation unit.\n    }\n    if stage <= 3 {\n        device_remove_attrs(dev);\n    }\n    if stage <= 4 {\n        device_remove_class_symlinks(dev);\n    }\n    if stage <= 5 {\n        device_remove_file(dev, addr_of!(dev_attr_uevent) as *const u8);\n    }\n    if stage <= 6 {\n        device_platform_notify_remove(dev);\n        kobject_uevent(dev, 1);\n        glue_dir = rp(dev, 24);\n        kobject_del(dev);\n    }\n    if stage <= 7 {\n        cleanup_glue_dir(dev, glue_dir);\n    }\n    if stage <= 8 {\n        put_device(parent);\n    }\n    if stage <= 9 {\n        kfree(rp(dev, 72));\n        wp(dev, 72, null_mut());\n    }\n    put_device(dev);\n    error\n}\n",
+   "stats": {
+    "tune": 212,
+    "held": 104,
+    "extra": 223,
+    "varied": 1206,
+    "shaped": 0,
+    "fuzzed": 0,
+    "across": 0,
+    "mutants": 8,
+    "killed": 0,
+    "strong": false,
+    "equivalent": 1,
+    "duplicate": 0,
+    "unstable": 0,
+    "raw_pointer_uses": 213,
+    "lines": 1042,
+    "can_panic": false
+   },
+   "secs": 496.8
+  },
+  {
+   "key": "drivers/base/core.c::device_change_owner",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 8,
+     "mutants": 8,
+     "strong": true
+    }
+   ],
+   "tokens": [
+    26999,
+    9801
+   ],
+   "passed": true,
+   "strong": true,
+   "by": "haiku",
+   "rust": "use core::ptr::addr_of;\n\nextern \"C\" {\n    static dev_attr_online: [u8; 32];\n    static dev_attr_uevent: [u8; 32];\n    fn get_device(a0: *mut u8) -> *mut u8;\n    fn put_device(a0: *mut u8);\n    fn class_to_subsys(a0: *mut u8) -> *mut u8;\n    fn kobject_put(a0: *mut u8);\n}\n\n#[inline(always)]\nunsafe fn rd_ptr(p: *const u8, off: usize) -> *mut u8 {\n    (p.add(off) as *const *mut u8).read_unaligned()\n}\n\n#[inline(always)]\nunsafe fn rd_u64(p: *const u8, off: usize) -> u64 {\n    (p.add(off) as *const u64).read_unaligned()\n}\n\n#[inline(always)]\nunsafe fn sysfs_change_owner(_kobj: *mut u8, _kuid: u32, _kgid: u32) -> i32 {\n    0\n}\n\n#[inline(always)]\nunsafe fn sysfs_file_change_owner(\n    _kobj: *mut u8,\n    _name: *const u8,\n    _kuid: u32,\n    _kgid: u32,\n) -> i32 {\n    0\n}\n\n#[inline(always)]\nunsafe fn sysfs_groups_change_owner(\n    _kobj: *mut u8,\n    _groups: *const u8,\n    _kuid: u32,\n    _kgid: u32,\n) -> i32 {\n    0\n}\n\n#[inline(always)]\nunsafe fn dpm_sysfs_change_owner(_dev: *mut u8, _kuid: u32, _kgid: u32) -> i32 {\n    0\n}\n\n#[inline(always)]\nunsafe fn sysfs_link_change_owner(\n    _kobj: *mut u8,\n    _targ: *mut u8,\n    _name: *const u8,\n    _kuid: u32,\n    _kgid: u32,\n) -> i32 {\n    0\n}\n\n#[inline(always)]\nunsafe fn device_supports_offline(dev: *mut u8) -> bool {\n    let bus = rd_ptr(dev, 96);\n    if bus.is_null() {\n        return false;\n    }\n    if rd_ptr(bus, 104).is_null() {\n        return false;\n    }\n    !rd_ptr(bus, 96).is_null()\n}\n\n#[inline(always)]\nunsafe fn dev_offline_disabled(dev: *const u8) -> bool {\n    // DEV_FLAG_OFFLINE_DISABLED == 8, word 0 of flags at offset 424\n    (rd_u64(dev, 424) >> 8) & 1 != 0\n}\n\n#[inline(always)]\nunsafe fn dev_name(dev: *mut u8) -> *mut u8 {\n    let init = rd_ptr(dev, 80);\n    if !init.is_null() {\n        return init;\n    }\n    rd_ptr(dev, 0)\n}\n\n#[inline(always)]\nunsafe fn subsys_put(sp: *mut u8) {\n    if !sp.is_null() {\n        kobject_put(sp.add(16));\n    }\n}\n\nunsafe fn device_attrs_change_owner(dev: *mut u8, kuid: u32, kgid: u32) -> i32 {\n    let kobj = dev;\n    let class = rd_ptr(dev, 368);\n    let ty = rd_ptr(dev, 88);\n    let mut error: i32;\n\n    if !class.is_null() {\n        error = sysfs_groups_change_owner(kobj, rd_ptr(class, 16), kuid, kgid);\n        if error != 0 {\n            return error;\n        }\n    }\n\n    if !ty.is_null() {\n        error = sysfs_groups_change_owner(kobj, rd_ptr(ty, 8), kuid, kgid);\n        if error != 0 {\n            return error;\n        }\n    }\n\n    error = sysfs_groups_change_owner(kobj, rd_ptr(dev, 376), kuid, kgid);\n    if error != 0 {\n        return error;\n    }\n\n    if device_supports_offline(dev) && !dev_offline_disabled(dev) {\n        let name = rd_ptr(addr_of!(dev_attr_online) as *const u8, 0);\n        error = sysfs_file_change_owner(kobj, name, kuid, kgid);\n        if error != 0 {\n            return error;\n        }\n    }\n\n    0\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn device_change_owner(dev: *mut u8, kuid: u32, kgid: u32) -> i32 {\n    let kobj = dev;\n    let dev = get_device(dev);\n    if dev.is_null() {\n        return -22;\n    }\n\n    let error: i32 = 'out: {\n        let mut e: i32;\n\n        e = sysfs_change_owner(kobj, kuid, kgid);\n        if e != 0 {\n            break 'out e;\n        }\n\n        let uevent_name = rd_ptr(addr_of!(dev_attr_uevent) as *const u8, 0);\n        e = sysfs_file_change_owner(kobj, uevent_name, kuid, kgid);\n        if e != 0 {\n            break 'out e;\n        }\n\n        e = device_attrs_change_owner(dev, kuid, kgid);\n        if e != 0 {\n            break 'out e;\n        }\n\n        e = dpm_sysfs_change_owner(dev, kuid, kgid);\n        if e != 0 {\n            break 'out e;\n        }\n\n        let sp = class_to_subsys(rd_ptr(dev, 368));\n        if sp.is_null() {\n            break 'out -22;\n        }\n        e = sysfs_link_change_owner(sp.add(16), dev.add(0), dev_name(dev), kuid, kgid);\n        subsys_put(sp);\n\n        e\n    };\n\n    put_device(dev);\n    error\n}\n",
+   "stats": {
+    "tune": 258,
+    "held": 117,
+    "extra": 259,
+    "varied": 285,
+    "shaped": 0,
+    "fuzzed": 0,
+    "across": 0,
+    "mutants": 8,
+    "killed": 8,
+    "strong": true,
+    "equivalent": 20,
+    "duplicate": 8,
+    "unstable": 0,
+    "raw_pointer_uses": 30,
+    "lines": 178,
+    "can_panic": false
+   },
+   "secs": 93.0
+  },
+  {
+   "key": "drivers/base/swnode.c::software_node_free",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 2,
+     "mutants": 2,
+     "strong": true
+    }
+   ],
+   "tokens": [
+    3013,
+    485
+   ],
+   "passed": true,
+   "strong": true,
+   "by": "haiku",
+   "rust": "extern \"C\" {\n    fn property_entries_free(a0: *const u8);\n    fn kfree(a0: *mut u8);\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn software_node_free(node: *const u8) {\n    let properties: *const u8 = (node.add(16) as *const *const u8).read();\n    property_entries_free(properties);\n    kfree(node as *mut u8);\n}\n",
+   "stats": {
+    "tune": 1009,
+    "held": 466,
+    "extra": 973,
+    "varied": 286,
+    "shaped": 0,
+    "fuzzed": 3,
+    "across": 0,
+    "mutants": 2,
+    "killed": 2,
+    "strong": true,
+    "equivalent": 0,
+    "duplicate": 0,
+    "unstable": 0,
+    "raw_pointer_uses": 7,
+    "lines": 12,
+    "can_panic": false
+   },
+   "secs": 62.1
+  },
+  {
+   "key": "drivers/base/swnode.c::software_node_fwnode",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 7,
+     "mutants": 8,
+     "strong": true
+    }
+   ],
+   "tokens": [
+    10479,
+    6092
+   ],
+   "passed": true,
+   "strong": true,
+   "by": "haiku",
+   "rust": "extern \"C\" {\n    static mut __preempt_count: u64;\n    static mut swnode_kset: *mut u8;\n    fn preempt_schedule_thunk();\n}\n\n#[inline(always)]\nunsafe fn __preempt_count_add(val: i32) {\n    let _ = val;\n    let p = core::ptr::addr_of_mut!(__preempt_count) as *mut u64;\n    core::arch::asm!(\"inc qword ptr [{0}]\", in(reg) p);\n}\n\n#[inline(always)]\nunsafe fn __preempt_count_dec_and_test() -> bool {\n    let p = core::ptr::addr_of_mut!(__preempt_count) as *mut u64;\n    let c: u8;\n    core::arch::asm!(\n        \"dec qword ptr [{0}]\",\n        \"sete {1}\",\n        in(reg) p,\n        out(reg_byte) c,\n    );\n    c != 0\n}\n\n#[inline(always)]\nfn list_is_head(list: *const u8, head: *const u8) -> bool {\n    list == head\n}\n\n#[inline(always)]\nunsafe fn spin_lock(_lock: *mut u8) {\n    __preempt_count_add(1);\n}\n\n#[inline(always)]\nunsafe fn spin_unlock(_lock: *mut u8) {\n    core::arch::asm!(\"\", options(nomem, nostack, preserves_flags));\n    if __preempt_count_dec_and_test() {\n        preempt_schedule_thunk();\n    }\n}\n\nunsafe fn software_node_to_swnode(node: *const u8) -> *mut u8 {\n    let mut swnode: *mut u8 = core::ptr::null_mut();\n    if node.is_null() {\n        return core::ptr::null_mut();\n    }\n    let kset: *mut u8 = swnode_kset;\n    spin_lock(kset.wrapping_add(16));\n\n    // k = container_of(swnode_kset->list.next, struct kobject, entry)\n    let first_next = (kset as *const *mut u8).read_unaligned();\n    let mut k: *mut u8 = first_next.wrapping_sub(8);\n\n    loop {\n        // !list_is_head(&k->entry, &swnode_kset->list)\n        let entry = k.wrapping_add(8);\n        if list_is_head(entry, kset) {\n            break;\n        }\n\n        // swnode = container_of(k, struct swnode, kobj)  (kobj at offset 0)\n        swnode = k;\n        let node_field = (swnode.wrapping_add(128) as *const *const u8).read_unaligned();\n        if node_field == node {\n            break;\n        }\n        swnode = core::ptr::null_mut();\n\n        // k = container_of(k->entry.next, struct kobject, entry)\n        let next = (k.wrapping_add(8) as *const *mut u8).read_unaligned();\n        k = next.wrapping_sub(8);\n    }\n\n    spin_unlock(kset.wrapping_add(16));\n    swnode\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn software_node_fwnode(node: *const u8) -> *mut u8 {\n    let swnode = software_node_to_swnode(node);\n    if swnode.is_null() {\n        core::ptr::null_mut()\n    } else {\n        swnode.wrapping_add(64)\n    }\n}\n",
+   "stats": {
+    "tune": 1379,
+    "held": 640,
+    "extra": 1384,
+    "varied": 1364,
+    "shaped": 0,
+    "fuzzed": 0,
+    "across": 0,
+    "mutants": 8,
+    "killed": 7,
+    "strong": true,
+    "equivalent": 1,
+    "duplicate": 1,
+    "unstable": 0,
+    "raw_pointer_uses": 20,
+    "lines": 90,
+    "can_panic": false
+   },
+   "secs": 66.5
+  },
+  {
+   "key": "drivers/base/swnode.c::software_node_to_swnode",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 6,
+     "mutants": 8,
+     "strong": true
+    }
+   ],
+   "tokens": [
+    9019,
+    4973
+   ],
+   "passed": true,
+   "strong": true,
+   "by": "haiku",
+   "rust": "use core::arch::asm;\nuse core::ptr::addr_of_mut;\n\nextern \"C\" {\n    static mut __preempt_count: u64;\n    static mut swnode_kset: *mut u8;\n    fn preempt_schedule_thunk();\n}\n\n#[inline(always)]\nunsafe fn __preempt_count_add(val: i32) {\n    if val == 1 {\n        asm!(\"inc qword ptr [{p}]\", p = in(reg) addr_of_mut!(__preempt_count), options(nostack));\n    } else if val == -1 {\n        asm!(\"dec qword ptr [{p}]\", p = in(reg) addr_of_mut!(__preempt_count), options(nostack));\n    } else {\n        let v = val as i64 as u64;\n        asm!(\"add qword ptr [{p}], {v}\", p = in(reg) addr_of_mut!(__preempt_count), v = in(reg) v, options(nostack));\n    }\n}\n\n#[inline(always)]\nunsafe fn __preempt_count_dec_and_test() -> bool {\n    let c: u8;\n    asm!(\n        \"dec qword ptr [{p}]\",\n        \"sete {c}\",\n        p = in(reg) addr_of_mut!(__preempt_count),\n        c = out(reg_byte) c,\n        options(nostack)\n    );\n    c != 0\n}\n\n#[inline(always)]\nunsafe fn spin_lock() {\n    __preempt_count_add(1);\n}\n\n#[inline(always)]\nunsafe fn spin_unlock() {\n    if __preempt_count_dec_and_test() {\n        preempt_schedule_thunk();\n    }\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn software_node_to_swnode(node: *const u8) -> *mut u8 {\n    let mut swnode: *mut u8 = core::ptr::null_mut();\n\n    if node.is_null() {\n        return core::ptr::null_mut();\n    }\n\n    spin_lock();\n\n    let head: *mut u8 = swnode_kset;\n    let mut k: *mut u8 = (*(head as *const *mut u8)).wrapping_sub(8);\n\n    while k.wrapping_add(8) != head {\n        swnode = k;\n        let n: *const u8 = (swnode.wrapping_add(128) as *const *const u8).read();\n        if n == node {\n            break;\n        }\n        swnode = core::ptr::null_mut();\n\n        let nxt: *mut u8 = (k.wrapping_add(8) as *const *mut u8).read();\n        k = nxt.wrapping_sub(8);\n    }\n\n    spin_unlock();\n\n    swnode\n}\n",
+   "stats": {
+    "tune": 1383,
+    "held": 649,
+    "extra": 1376,
+    "varied": 1368,
+    "shaped": 0,
+    "fuzzed": 0,
+    "across": 0,
+    "mutants": 8,
+    "killed": 6,
+    "strong": true,
+    "equivalent": 4,
+    "duplicate": 1,
+    "unstable": 0,
+    "raw_pointer_uses": 14,
+    "lines": 76,
+    "can_panic": false
+   },
+   "secs": 52.1
+  },
+  {
+   "key": "drivers/base/swnode.c::software_node_unregister",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 6,
+     "mutants": 8,
+     "strong": true
+    }
+   ],
+   "tokens": [
+    9101,
+    5474
+   ],
+   "passed": true,
+   "strong": true,
+   "by": "haiku",
+   "rust": "extern \"C\" {\n    static mut __preempt_count: u64;\n    static mut swnode_kset: *mut u8;\n    fn preempt_schedule_thunk();\n    fn fwnode_remove_software_node(fwnode: *mut u8);\n}\n\nunsafe fn __preempt_count_add(val: i32) {\n    __preempt_count = __preempt_count.wrapping_add(val as i64 as u64);\n}\n\nunsafe fn __preempt_count_dec_and_test() -> bool {\n    let v = __preempt_count.wrapping_sub(1);\n    __preempt_count = v;\n    v == 0\n}\n\nunsafe fn spin_lock(lock: *mut u8) {\n    let _ = lock;\n    __preempt_count_add(1);\n}\n\nunsafe fn spin_unlock(lock: *mut u8) {\n    let _ = lock;\n    if __preempt_count_dec_and_test() {\n        preempt_schedule_thunk();\n    }\n}\n\nunsafe fn list_is_head(list: *const u8, head: *const u8) -> bool {\n    list == head\n}\n\nunsafe fn software_node_to_swnode(node: *const u8) -> *mut u8 {\n    let mut swnode: *mut u8 = core::ptr::null_mut();\n    if node.is_null() {\n        return core::ptr::null_mut();\n    }\n    let kset: *mut u8 = swnode_kset;\n    spin_lock(kset.wrapping_add(16));\n    // k = list.next - offsetof(struct kobject, entry)\n    let mut k: *mut u8 = (kset as *const *mut u8).read().wrapping_sub(8);\n    loop {\n        // !list_is_head(&k->entry, &swnode_kset->list)\n        if list_is_head(k.wrapping_add(8), kset) {\n            break;\n        }\n        // swnode = container_of(k, struct swnode, kobj) == k\n        swnode = k;\n        if (k.wrapping_add(128) as *const *const u8).read() == node {\n            break;\n        }\n        swnode = core::ptr::null_mut();\n        // k = container_of(k->entry.next, struct kobject, entry)\n        k = (k.wrapping_add(8) as *const *mut u8).read().wrapping_sub(8);\n    }\n    spin_unlock(kset.wrapping_add(16));\n    swnode\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn software_node_unregister(node: *const u8) {\n    let swnode = software_node_to_swnode(node);\n    if !swnode.is_null() {\n        fwnode_remove_software_node(swnode.wrapping_add(64));\n    }\n}\n",
+   "stats": {
+    "tune": 579,
+    "held": 263,
+    "extra": 577,
+    "varied": 1356,
+    "shaped": 0,
+    "fuzzed": 0,
+    "across": 52,
+    "mutants": 8,
+    "killed": 6,
+    "strong": true,
+    "equivalent": 0,
+    "duplicate": 0,
+    "unstable": 0,
+    "raw_pointer_uses": 18,
+    "lines": 68,
+    "can_panic": false
+   },
+   "secs": 82.5
+  },
+  {
+   "key": "drivers/hid/hid-core.c::hid_add_field",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 8,
+     "mutants": 8,
+     "strong": true
+    }
+   ],
+   "tokens": [
+    17400,
+    16610
+   ],
+   "passed": true,
+   "strong": true,
+   "by": "haiku",
+   "rust": "extern \"C\" {\n    fn __kvmalloc_node_noprof(a0: u64, a1: u64, a2: u32, a3: i32) -> *mut u8;\n    fn hid_register_report(a0: *mut u8, a1: u32, a2: u32, a3: u32) -> *mut u8;\n}\n\n#[inline(always)]\nunsafe fn rd_u32(p: *const u8) -> u32 {\n    (p as *const u32).read_unaligned()\n}\n\n#[inline(always)]\nunsafe fn rd_i32(p: *const u8) -> i32 {\n    (p as *const i32).read_unaligned()\n}\n\n#[inline(always)]\nunsafe fn rd_ptr(p: *const u8) -> *mut u8 {\n    (p as *const *mut u8).read_unaligned()\n}\n\n#[inline(always)]\nunsafe fn wr_u32(p: *mut u8, v: u32) {\n    (p as *mut u32).write_unaligned(v)\n}\n\n#[inline(always)]\nunsafe fn wr_ptr(p: *mut u8, v: *mut u8) {\n    (p as *mut *mut u8).write_unaligned(v)\n}\n\n#[inline(always)]\nunsafe fn wr_i8(p: *mut u8, v: i8) {\n    (p as *mut i8).write_unaligned(v)\n}\n\nunsafe fn hid_lookup_collection(parser: *mut u8, ty: u32) -> u32 {\n    let device = rd_ptr(parser.wrapping_add(110832));\n    let collection = rd_ptr(device.wrapping_add(40));\n    let stack_ptr = rd_u32(parser.wrapping_add(110824));\n    let mut n: i32 = stack_ptr.wrapping_sub(1) as i32;\n    while n >= 0 {\n        let stack = rd_ptr(parser.wrapping_add(110816));\n        let index = rd_u32(stack.wrapping_add(n as usize * 4));\n        let coll = collection.wrapping_add(index as usize * 16);\n        if rd_u32(coll.wrapping_add(4)) == ty {\n            return rd_u32(coll.wrapping_add(8));\n        }\n        n = n.wrapping_sub(1);\n    }\n    0\n}\n\nunsafe fn hid_register_field(report: *mut u8, usages: u32) -> *mut u8 {\n    let maxfield = rd_u32(report.wrapping_add(2120));\n    if maxfield == 256 {\n        return core::ptr::null_mut();\n    }\n    let size: u64 = 136u64\n        .wrapping_add((usages as u64).wrapping_mul(28))\n        .wrapping_add((3u32.wrapping_mul(usages) as u64).wrapping_mul(4));\n    let gfp_flags: u32 = (1u32 << 10) | (1u32 << 11) | (1u32 << 6) | (1u32 << 7) | (1u32 << 8);\n    let field = __kvmalloc_node_noprof(size, 1, gfp_flags, -1);\n    if field.is_null() {\n        return core::ptr::null_mut();\n    }\n\n    let index = maxfield;\n    wr_u32(field.wrapping_add(112), index);\n    wr_u32(report.wrapping_add(2120), maxfield.wrapping_add(1));\n\n    let idx = rd_u32(field.wrapping_add(112));\n    wr_ptr(report.wrapping_add(64 + idx as usize * 8), field);\n\n    wr_ptr(field.wrapping_add(16), field.wrapping_add(136));\n\n    let usage_ptr = rd_ptr(field.wrapping_add(16));\n    let value = usage_ptr.wrapping_add(usages as usize * 28);\n    wr_ptr(field.wrapping_add(48), value);\n\n    let value_r = rd_ptr(field.wrapping_add(48));\n    let new_value = value_r.wrapping_add(usages as usize * 4);\n    wr_ptr(field.wrapping_add(56), new_value);\n\n    let new_value_r = rd_ptr(field.wrapping_add(56));\n    let prio = new_value_r.wrapping_add(usages as usize * 4);\n    wr_ptr(field.wrapping_add(64), prio);\n\n    wr_ptr(field.wrapping_add(104), report);\n    field\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn hid_add_field(parser: *mut u8, report_type: u32, flags: u32) -> i32 {\n    let mut max_buffer_size: u32 = 16384;\n\n    let application: u32 = hid_lookup_collection(parser, 1);\n\n    let device0 = rd_ptr(parser.wrapping_add(110832));\n    let report_id = rd_u32(parser.wrapping_add(28));\n    let report = hid_register_report(device0, report_type, report_id, application);\n    if report.is_null() {\n        return -1;\n    }\n\n    let lmin = rd_i32(parser.wrapping_add(4));\n    let lmax = rd_i32(parser.wrapping_add(8));\n    if (lmin < 0 && lmax < lmin) || (lmin >= 0 && (lmax as u32) < (lmin as u32)) {\n        return -1;\n    }\n\n    let offset = rd_u32(report.wrapping_add(2124));\n    let rs = rd_u32(parser.wrapping_add(32));\n    let rc = rd_u32(parser.wrapping_add(36));\n    let newsize = rd_u32(report.wrapping_add(2124)).wrapping_add(rs.wrapping_mul(rc));\n    wr_u32(report.wrapping_add(2124), newsize);\n\n    let dev1 = rd_ptr(parser.wrapping_add(110832));\n    let ll = rd_ptr(dev1.wrapping_add(6792));\n    let mbs = rd_u32(ll.wrapping_add(96));\n    if mbs != 0 {\n        let dev2 = rd_ptr(parser.wrapping_add(110832));\n        let ll2 = rd_ptr(dev2.wrapping_add(6792));\n        max_buffer_size = rd_u32(ll2.wrapping_add(96));\n    }\n\n    let limit = max_buffer_size.wrapping_sub(1).wrapping_shl(3);\n    if rd_u32(report.wrapping_add(2124)) > limit {\n        return -1;\n    }\n\n    if rd_u32(parser.wrapping_add(110796)) == 0 {\n        return 0;\n    }\n\n    let ui = rd_u32(parser.wrapping_add(110796));\n    let rcnt = rd_u32(parser.wrapping_add(36));\n    let usages: u32 = if ui > rcnt { ui } else { rcnt };\n\n    let field = hid_register_field(report, usages);\n    if field.is_null() {\n        return 0;\n    }\n\n    let phys = hid_lookup_collection(parser, 0);\n    wr_u32(field.wrapping_add(0), phys);\n    let logi = hid_lookup_collection(parser, 2);\n    wr_u32(field.wrapping_add(4), logi);\n    wr_u32(field.wrapping_add(8), application);\n\n    let mut i: u32 = 0;\n    while i < usages {\n        let mut j: u32 = i;\n        if i >= rd_u32(parser.wrapping_add(110796)) {\n            j = rd_u32(parser.wrapping_add(110796)).wrapping_sub(1);\n        }\n        let hid = rd_u32(parser.wrapping_add(204 + 4 * j as usize));\n        wr_u32(rd_ptr(field.wrapping_add(16)).wrapping_add(i as usize * 28), hid);\n\n        let cidx = rd_u32(parser.wrapping_add(204 + 61440 + 4 * j as usize));\n        wr_u32(\n            rd_ptr(field.wrapping_add(16)).wrapping_add(i as usize * 28 + 4),\n            cidx,\n        );\n\n        wr_u32(\n            rd_ptr(field.wrapping_add(16)).wrapping_add(i as usize * 28 + 8),\n            i,\n        );\n        wr_i8(\n            rd_ptr(field.wrapping_add(16)).wrapping_add(i as usize * 28 + 12),\n            1,\n        );\n\n        i = i.wrapping_add(1);\n    }\n\n    wr_u32(field.wrapping_add(24), usages);\n    wr_u32(field.wrapping_add(28), flags);\n    wr_u32(field.wrapping_add(32), offset);\n    wr_u32(field.wrapping_add(44), report_type);\n    wr_u32(field.wrapping_add(36), rd_u32(parser.wrapping_add(32)));\n    wr_u32(field.wrapping_add(40), rd_u32(parser.wrapping_add(36)));\n    wr_u32(field.wrapping_add(72), rd_u32(parser.wrapping_add(4)));\n    wr_u32(field.wrapping_add(76), rd_u32(parser.wrapping_add(8)));\n    wr_u32(field.wrapping_add(80), rd_u32(parser.wrapping_add(12)));\n    wr_u32(field.wrapping_add(84), rd_u32(parser.wrapping_add(16)));\n    wr_u32(field.wrapping_add(88), rd_u32(parser.wrapping_add(20)));\n    wr_u32(field.wrapping_add(92), rd_u32(parser.wrapping_add(24)));\n\n    0\n}\n",
+   "stats": {
+    "tune": 279,
+    "held": 137,
+    "extra": 294,
+    "varied": 102,
+    "shaped": 0,
+    "fuzzed": 194,
+    "across": 81,
+    "mutants": 8,
+    "killed": 8,
+    "strong": true,
+    "equivalent": 0,
+    "duplicate": 0,
+    "unstable": 0,
+    "raw_pointer_uses": 23,
+    "lines": 192,
+    "can_panic": false
+   },
+   "secs": 87.1
+  },
+  {
+   "key": "drivers/hid/hid-core.c::hid_bus_match",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 5,
+     "mutants": 5,
+     "strong": true
+    }
+   ],
+   "tokens": [
+    15448,
+    1092
+   ],
+   "passed": true,
+   "strong": true,
+   "by": "haiku",
+   "rust": "unsafe extern \"C\" {\n    fn hid_match_device(hdev: *mut u8, hdrv: *mut u8) -> *mut u8;\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn hid_bus_match(dev: *mut u8, drv: *const u8) -> i32 {\n    let hdrv = drv.wrapping_sub(176) as *mut u8;\n    let hdev = dev.wrapping_sub(6344);\n    let r = hid_match_device(hdev, hdrv);\n    (!r.is_null()) as i32\n}\n",
+   "stats": {
+    "tune": 685,
+    "held": 320,
+    "extra": 692,
+    "varied": 1101,
+    "shaped": 0,
+    "fuzzed": 206,
+    "across": 0,
+    "mutants": 5,
+    "killed": 5,
+    "strong": true,
+    "equivalent": 0,
+    "duplicate": 0,
+    "unstable": 0,
+    "raw_pointer_uses": 6,
+    "lines": 12,
+    "can_panic": false
+   },
+   "secs": 29.0
+  },
+  {
+   "key": "drivers/input/input-poller.c::input_poller_attrs_visible",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 5,
+     "mutants": 6,
+     "strong": true
+    }
+   ],
+   "tokens": [
+    17289,
+    1120
+   ],
+   "passed": true,
+   "strong": true,
+   "by": "haiku",
+   "rust": "#[no_mangle]\npub unsafe extern \"C\" fn input_poller_attrs_visible(kobj: *mut u8, attr: *mut u8, n: i32) -> u16 {\n    let _ = n;\n    // kobj_to_dev(kobj): container_of(kobj, struct device, kobj), kobj is at offset 0\n    let dev: *mut u8 = kobj.add(0);\n    // to_input_dev(dev): container_of(dev, struct input_dev, dev), dev is at offset 520\n    let input: *mut u8 = dev.sub(520);\n    // input->poller at offset 256\n    let poller = (input.add(256) as *const *mut u8).read_unaligned();\n    if !poller.is_null() {\n        // attr->mode at offset 8\n        (attr.add(8) as *const u16).read_unaligned()\n    } else {\n        0\n    }\n}\n",
+   "stats": {
+    "tune": 1500,
+    "held": 700,
+    "extra": 1500,
+    "varied": 477,
+    "shaped": 0,
+    "fuzzed": 0,
+    "across": 1,
+    "mutants": 6,
+    "killed": 5,
+    "strong": true,
+    "equivalent": 0,
+    "duplicate": 0,
+    "unstable": 0,
+    "raw_pointer_uses": 7,
+    "lines": 17,
+    "can_panic": false
+   },
+   "secs": 17.8
+  },
+  {
+   "key": "drivers/input/input.c::input_handle_events_default",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 5,
+     "mutants": 5,
+     "strong": true
+    }
+   ],
+   "tokens": [
+    9645,
+    2135
+   ],
+   "passed": true,
+   "strong": true,
+   "by": "haiku",
+   "rust": "#[no_mangle]\npub unsafe extern \"C\" fn input_handle_events_default(handle: *mut u8, vals: *mut u8, count: u32) -> u32 {\n    let handler: *mut u8 = (handle.add(32) as *const *mut u8).read_unaligned();\n\n    let end: *mut u8 = vals.add(count as usize * 8);\n    let mut v: *mut u8 = vals;\n\n    while v != end {\n        let event_addr: usize = (handler.add(8) as *const usize).read_unaligned();\n        let event: unsafe extern \"C\" fn(*mut u8, u32, u32, i32) =\n            core::mem::transmute::<usize, unsafe extern \"C\" fn(*mut u8, u32, u32, i32)>(event_addr);\n\n        let typ: u16 = (v as *const u16).read_unaligned();\n        let code: u16 = (v.add(2) as *const u16).read_unaligned();\n        let value: i32 = (v.add(4) as *const i32).read_unaligned();\n\n        event(handle, typ as u32, code as u32, value);\n\n        v = v.add(8);\n    }\n\n    count\n}\n",
+   "stats": {
+    "tune": 1416,
+    "held": 663,
+    "extra": 1411,
+    "varied": 405,
+    "shaped": 0,
+    "fuzzed": 0,
+    "across": 0,
+    "mutants": 5,
+    "killed": 5,
+    "strong": true,
+    "equivalent": 0,
+    "duplicate": 0,
+    "unstable": 0,
+    "raw_pointer_uses": 13,
+    "lines": 24,
+    "can_panic": false
+   },
+   "secs": 29.7
+  },
+  {
+   "key": "drivers/input/keyboard/atkbd.c::atkbd_disconnect",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": false,
+     "stage": "behaviour",
+     "said": "434 of 1498 test inputs give a different result than the C original.\ninput 1:\n  C original:\n    args:\n      serio: {}\n      serio.dev.driver_data: {}\n      __preempt_count: {}\n      (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\n      call 1: cli()\n      call 2: sti()\n          memory then: __preempt_count.value offset 0: NULL -> 0x1\n      call 3: "
+    },
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 7,
+     "mutants": 8,
+     "strong": true
+    }
+   ],
+   "tokens": [
+    29612,
+    10969
+   ],
+   "passed": true,
+   "strong": true,
+   "by": "haiku",
+   "rust": "use core::arch::asm;\nuse core::ptr::addr_of_mut;\n\nextern \"C\" {\n    static mut __preempt_count: u64;\n    fn cancel_delayed_work_sync(a0: *mut u8) -> bool;\n    fn input_unregister_device(a0: *mut u8);\n    fn kfree(a0: *mut u8);\n    fn serio_close(a0: *mut u8);\n    fn preempt_schedule_thunk();\n}\n\n#[inline(always)]\nunsafe fn native_irq_disable() {\n    asm!(\"cli\", options(nostack));\n}\n\n#[inline(always)]\nunsafe fn arch_local_irq_disable() {\n    native_irq_disable();\n}\n\n#[inline(always)]\nunsafe fn __preempt_count_add(val: i32) {\n    if val == 1 {\n        asm!(\"inc qword ptr [{}]\", in(reg) addr_of_mut!(__preempt_count));\n    } else if val == -1 {\n        asm!(\"dec qword ptr [{}]\", in(reg) addr_of_mut!(__preempt_count));\n    } else {\n        let v = val as i64 as u64;\n        asm!(\"add qword ptr [{}], {}\", in(reg) addr_of_mut!(__preempt_count), in(reg) v);\n    }\n    asm!(\"\", options(nostack));\n}\n\n#[inline(always)]\nunsafe fn spin_lock_irq(_lock: *mut u8) {\n    arch_local_irq_disable();\n    __preempt_count_add(1);\n    asm!(\"\", options(nostack));\n}\n\n#[inline(always)]\nunsafe fn dev_get_drvdata(dev: *mut u8) -> *mut u8 {\n    (dev.add(120) as *mut *mut u8).read_unaligned()\n}\n\n#[inline(always)]\nunsafe fn dev_set_drvdata(dev: *mut u8, data: *mut u8) {\n    (dev.add(120) as *mut *mut u8).write_unaligned(data);\n}\n\n#[inline(always)]\nunsafe fn serio_get_drvdata(serio: *mut u8) -> *mut u8 {\n    dev_get_drvdata(serio.add(320))\n}\n\n#[inline(always)]\nunsafe fn serio_set_drvdata(serio: *mut u8, data: *mut u8) {\n    dev_set_drvdata(serio.add(320), data);\n}\n\n#[inline(always)]\nunsafe fn atkbd_from_serio(serio: *mut u8) -> *mut u8 {\n    let ps2dev = serio_get_drvdata(serio);\n    ps2dev.sub(0)\n}\n\n#[inline(always)]\nunsafe fn serio_pause_rx(serio: *mut u8) {\n    spin_lock_irq(serio.add(205));\n}\n\n#[inline(always)]\nunsafe fn class_serio_pause_rx_constructor(serio: *mut u8) -> *mut u8 {\n    serio_pause_rx(serio);\n    serio\n}\n\n#[inline(always)]\nunsafe fn __preempt_count_dec_and_test() -> bool {\n    let zero: u8;\n    asm!(\n        \"dec qword ptr [{p}]\",\n        \"sete {z}\",\n        p = in(reg) addr_of_mut!(__preempt_count),\n        z = out(reg_byte) zero,\n    );\n    zero != 0\n}\n\n#[inline(always)]\nunsafe fn preempt_enable() {\n    if __preempt_count_dec_and_test() {\n        preempt_schedule_thunk();\n    }\n}\n\n#[inline(always)]\nunsafe fn serio_resume_rx_destructor() {\n    // spin_unlock_irq: unlock is empty, then local_irq_enable and preempt_enable\n    asm!(\"sti\", options(nostack));\n    preempt_enable();\n    asm!(\"\", options(nostack));\n}\n\n#[inline(always)]\nunsafe fn atkbd_disable(atkbd: *mut u8) {\n    let serio = (atkbd.add(0) as *mut *mut u8).read_unaligned();\n    let _guard = class_serio_pause_rx_constructor(serio);\n    atkbd.add(1287).write(0u8);\n    serio_resume_rx_destructor();\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn atkbd_disconnect(serio: *mut u8) {\n    let atkbd = atkbd_from_serio(serio);\n\n    atkbd_disable(atkbd);\n\n    let dev = (atkbd.add(80) as *mut *mut u8).read_unaligned();\n    input_unregister_device(dev);\n\n    let _ = cancel_delayed_work_sync(atkbd.add(1328));\n\n    serio_close(serio);\n    serio_set_drvdata(serio, core::ptr::null_mut());\n    kfree(atkbd);\n}\n",
+   "stats": {
+    "tune": 1500,
+    "held": 700,
+    "extra": 1500,
+    "varied": 1228,
+    "shaped": 0,
+    "fuzzed": 2,
+    "across": 2,
+    "mutants": 8,
+    "killed": 7,
+    "strong": true,
+    "equivalent": 5,
+    "duplicate": 0,
+    "unstable": 0,
+    "raw_pointer_uses": 28,
+    "lines": 130,
+    "can_panic": false
+   },
+   "secs": 68.3
+  },
+  {
+   "key": "drivers/input/mouse/synaptics.c::set_abs_position_params",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 8,
+     "mutants": 8,
+     "strong": true
+    }
+   ],
+   "tokens": [
+    15961,
+    2890
+   ],
+   "passed": true,
+   "strong": true,
+   "by": "haiku",
+   "rust": "extern \"C\" {\n    fn input_alloc_absinfo(a0: *mut u8);\n    fn input_set_abs_params(a0: *mut u8, a1: u32, a2: i32, a3: i32, a4: i32, a5: i32);\n}\n\nunsafe fn input_abs_set_res(dev: *mut u8, axis: u32, val: i32) {\n    input_alloc_absinfo(dev);\n    let absinfo = (dev.add(328) as *const *mut u8).read_unaligned();\n    if !absinfo.is_null() {\n        let off = (axis as usize).wrapping_mul(24).wrapping_add(20);\n        (absinfo.add(off) as *mut i32).write_unaligned(val);\n    }\n}\n\n#[no_mangle]\npub unsafe extern \"C\" fn set_abs_position_params(\n    dev: *mut u8,\n    info: *mut u8,\n    x_code: i32,\n    y_code: i32,\n) {\n    let xm = (info.add(48) as *const u32).read_unaligned();\n    let x_min: i32 = if xm != 0 { xm as i32 } else { 1472 };\n\n    let xx = (info.add(40) as *const u32).read_unaligned();\n    let x_max: i32 = if xx != 0 { xx as i32 } else { 5472 };\n\n    let ym = (info.add(52) as *const u32).read_unaligned();\n    let y_min: i32 = if ym != 0 { ym as i32 } else { 1408 };\n\n    let yx = (info.add(44) as *const u32).read_unaligned();\n    let y_max: i32 = if yx != 0 { yx as i32 } else { 4448 };\n\n    let ec = (info.add(20) as *const u32).read_unaligned();\n    let fuzz: i32 = if (ec & (1u32 << 10)) != 0 { 8 } else { 0 };\n\n    input_set_abs_params(dev, x_code as u32, x_min, x_max, fuzz, 0);\n    input_set_abs_params(dev, y_code as u32, y_min, y_max, fuzz, 0);\n\n    let x_res = (info.add(32) as *const u32).read_unaligned() as i32;\n    input_abs_set_res(dev, x_code as u32, x_res);\n\n    let y_res = (info.add(36) as *const u32).read_unaligned() as i32;\n    input_abs_set_res(dev, y_code as u32, y_res);\n}\n",
+   "stats": {
+    "tune": 1235,
+    "held": 566,
+    "extra": 1248,
+    "varied": 367,
+    "shaped": 0,
+    "fuzzed": 178,
+    "across": 182,
+    "mutants": 8,
+    "killed": 8,
+    "strong": true,
+    "equivalent": 0,
+    "duplicate": 0,
+    "unstable": 0,
+    "raw_pointer_uses": 15,
+    "lines": 46,
+    "can_panic": false
+   },
+   "secs": 34.7
+  },
+  {
+   "key": "drivers/tty/pty.c::pty_remove",
+   "tries": [
+    {
+     "model": "haiku",
+     "passed": true,
+     "stage": "done",
+     "said": "",
+     "killed": 1,
+     "mutants": 1,
+     "strong": true
+    }
+   ],
+   "tokens": [
+    16284,
+    1946
+   ],
+   "passed": true,
+   "strong": true,
+   "by": "haiku",
+   "rust": "#[no_mangle]\npub unsafe extern \"C\" fn pty_remove(driver: *mut u8, tty: *mut u8) {\n    let pair = (tty.add(400) as *mut *mut u8).read();\n\n    let idx = (tty.add(4) as *const i32).read();\n    let ttys = (driver.add(144) as *mut *mut *mut u8).read();\n    ttys.wrapping_offset(idx as isize)\n        .write(core::ptr::null_mut());\n\n    if !pair.is_null() {\n        let pdrv = (pair.add(16) as *mut *mut u8).read();\n        let pttys = (pdrv.add(144) as *mut *mut *mut u8).read();\n        let pidx = (pair.add(4) as *const i32).read();\n        pttys.wrapping_offset(pidx as isize)\n            .write(core::ptr::null_mut());\n    }\n}\n",
+   "stats": {
+    "tune": 1289,
+    "held": 592,
+    "extra": 1296,
+    "varied": 366,
+    "shaped": 0,
+    "fuzzed": 15,
+    "across": 13,
+    "mutants": 1,
+    "killed": 1,
+    "strong": true,
+    "equivalent": 0,
+    "duplicate": 0,
+    "unstable": 0,
+    "raw_pointer_uses": 14,
+    "lines": 18,
+    "can_panic": false
+   },
+   "secs": 26.6
+  }
+ ]
+}

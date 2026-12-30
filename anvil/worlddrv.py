@@ -21,13 +21,14 @@ RUNTIME = r'''
 typedef struct{uint32_t off;uint16_t n;uint8_t bit,width;const char*path;}hot_t;      /* width 0: n plain bytes */
 typedef struct{uint32_t off;uint8_t to,choice;int32_t ref;const char*path;}ptr_t;      /* to: 1 this object, 2 node, 3 function */
 typedef struct{uint32_t at,n;}run_t;
-typedef struct{const char*name;uint32_t size;uint8_t kind,quiet;const hot_t*hot;uint16_t nh;const ptr_t*ptr;uint16_t np;const run_t*fill;uint16_t nf;void*sym;}node_t;
+typedef struct{const char*name;uint32_t size;uint8_t kind,quiet;const hot_t*hot;uint16_t nh;const ptr_t*ptr;uint16_t np;const run_t*fill;uint16_t nf;void*sym;uint32_t lead,room;const char*before,*behind;}node_t;      /* lead, room: spare bytes before and behind the object, in its buffer (world.py, roomy) */
 typedef struct{int node;uint32_t off,at;int a,b;}list_t;
 extern const node_t N[];extern const int NN;extern const list_t LS[];extern const int NL;
 extern char __executable_start[],_end[],_start[],etext[];
 typedef struct{const uint8_t*b;size_t n;const char*nm;}zone_t;
 static zone_t Z[512];static int zc;static const uint8_t*zlo,*zhi;static const uint8_t*stk;
 static buf_t B[W_NODES];static uint8_t*was[W_NODES];
+#define OB(i) (B[i].base+N[i].lead)      /* where object i begins in its buffer */
 static void zone(const void*b,size_t n,const char*nm){if(zc>=512)_exit(97);Z[zc].b=b;Z[zc].n=n;Z[zc].nm=nm;zc++;if(!zlo||(const uint8_t*)b<zlo)zlo=b;if((const uint8_t*)b+n>zhi)zhi=(const uint8_t*)b+n;}
 static int in_stack(const uint8_t*p){return p>stk-(1<<20)&&p<stk+(1<<16);}
 static int in_image(const uint8_t*p){return p>=(uint8_t*)__executable_start&&p<=(uint8_t*)_end;}
@@ -58,6 +59,7 @@ static uint64_t canon(const uint8_t*b,size_t n,int strict){uint64_t h=1469598103
 static int changed(int i){return B[i].cap&&memcmp(B[i].base,was[i],B[i].cap)!=0;}
 static uint64_t memory(int strict){uint64_t h=7;for(int i=0;i<NN;i++)if(!N[i].quiet&&changed(i))h=mix(mix(h,i+1),canon(B[i].base,B[i].cap,strict));return h;}
 static const char*field(const node_t*n,size_t off,char*t,size_t m){const char*best=0;size_t at=0;
+  if(off<n->lead){snprintf(t,m,"%s",n->before);return t;}off-=n->lead;if(n->room&&off>=n->size){snprintf(t,m,"%s",n->behind);return t;}
   for(int k=0;k<n->nh;k++){size_t a=n->hot[k].off,e=a+(n->hot[k].width?(n->hot[k].bit+n->hot[k].width+7)/8:n->hot[k].n);if(off+8>a&&off<e&&(!best||a<=off)){best=n->hot[k].path;at=a;}}
   for(int k=0;k<n->np;k++)if(n->ptr[k].off==off){best=n->ptr[k].path;at=off;}
   if(best&&*best)snprintf(t,m,"%s.%s",n->name,best);else snprintf(t,m,"%s+%zu",n->name,off);(void)at;return t;}
@@ -65,7 +67,7 @@ static const char*field(const node_t*n,size_t off,char*t,size_t m){const char*be
 static void tell(FILE*o,const char*lead){int left=14;size_t s0=tn;uint64_t h0=th;int l0=lost;
   for(int i=0;i<NN&&left>0;i++)if(!N[i].quiet&&changed(i))for(size_t k=0;k<B[i].cap&&left>0;k+=8){size_t w=B[i].cap-k<8?B[i].cap-k:8;
     if(memcmp(B[i].base+k,was[i]+k,w)){uint64_t a=0,b=0;memcpy(&a,was[i]+k,w);memcpy(&b,B[i].base+k,w);char t[200];
-      size_t m0=tn;say("%s offset %zu: ",field(&N[i],k,t,sizeof t),k);say_word(a,0);say(" -> ");say_word(b,0);fprintf(o,"%s%.*s\n",lead,(int)(tn-m0),tr+m0);left--;}}
+      size_t m0=tn;say("%s offset %ld: ",field(&N[i],k,t,sizeof t),(long)k-(long)N[i].lead);say_word(a,0);say(" -> ");say_word(b,0);fprintf(o,"%s%.*s\n",lead,(int)(tn-m0),tr+m0);left--;}}
   if(!left)fprintf(o,"%s...\n",lead);tn=s0;th=h0;lost=l0;}
 static FILE*vo;
 static void ev_open(const char*nm){if(++events>20000)raise(W_HANG);say("%s(",nm);}
@@ -83,7 +85,7 @@ static void ev_raw(const void*p,uint64_t n){if(!local(p)||!n||n>64)return;say(" 
 static uint8_t tape[W_TAPE*8];static uint32_t tp;
 static uint64_t next(void){uint64_t v;memcpy(&v,tape+8*(tp++%W_TAPE),8);return v;}
 static uint64_t ans_int(int bits,int bl){uint64_t v=next();if(bl)return v&1;return bits<64?v&((1ull<<bits)-1):v;}
-static void*ans_ptr(int a,int b,int err){uint64_t v=next();unsigned k=v>>56;if(a<0||k==0x7E)return 0;if(err&&k==0x7D)return (void*)(int64_t)-(int64_t)(1+(v>>8)%133);return B[b>=0&&(tp&1)?b:a].base;}
+static void*ans_ptr(int a,int b,int err){uint64_t v=next();unsigned k=v>>56;if(a<0||k==0x7E)return 0;if(err&&k==0x7D)return (void*)(int64_t)-(int64_t)(1+(v>>8)%133);return OB(b>=0&&(tp&1)?b:a);}
 static uint64_t fixup(uint64_t ip);
 /* ---- instructions a process may not use: written down, answered from the input, stepped over ---- */
 static uint64_t*rg(ucontext_t*u,int r){static const int m[16]={REG_RAX,REG_RCX,REG_RDX,REG_RBX,REG_RSP,REG_RBP,REG_RSI,REG_RDI,REG_R8,REG_R9,REG_R10,REG_R11,REG_R12,REG_R13,REG_R14,REG_R15};return (uint64_t*)&u->uc_mcontext.gregs[m[r&15]];}
@@ -120,13 +122,17 @@ static int emulate(void*uc){ucontext_t*u=uc;uint8_t*s=(uint8_t*)u->uc_mcontext.g
    sanitizer reads the counter for itself. Without cpuid faulting in the processor its real answer stays. */
 static void tsc(int on){prctl(PR_SET_TSC,on?1:PR_TSC_SIGSEGV,0,0,0);syscall(SYS_arch_prctl,0x1012,on);}
 /* ---- one call ---- */
+static const uint8_t*im;static size_t iml;      /* bytes recorded in a booted kernel, inside the input (real.py); 0 without */
 static const uint8_t*gv;      /* the end piece of an input (vectors.py, GN): one byte for every object, then one for every parameter */
 static void prepare_nodes(void){
   for(int i=0;i<NN;i++){const node_t*n=&N[i];
-    if(n->sym){B[i].base=n->sym;B[i].raw=0;B[i].cap=n->size;B[i].shared=1;}else balloc(&B[i],n->size);
-    zone(B[i].base,n->size,n->name);}
-  for(int i=0;i<NN;i++){const node_t*n=&N[i];uint8_t*b=B[i].base;memset(b,0,n->size);uint8_t f=take(1);
+    if(n->sym){B[i].base=n->sym;B[i].raw=0;B[i].cap=n->size;B[i].shared=1;}else balloc(&B[i],(size_t)n->lead+n->size+n->room);
+    zone(OB(i),n->size,n->name);if(n->lead)zone(B[i].base,n->lead,n->before);if(n->room)zone(OB(i)+n->size,n->room,n->behind);}
+  for(int i=0;i<NN;i++){const node_t*n=&N[i];uint8_t*b=OB(i);memset(B[i].base,0,B[i].cap);uint8_t f=take(1);
     if(f)for(int k=0;k<n->nf;k++)memset(b+n->fill[k].at,f,n->fill[k].n);
+    if(f&&(n->lead||n->room)){uint32_t s=f*2654435761u+(uint32_t)i*40503u+7;      /* the spare bytes: zero, or every one its own value, so that an offset there matters */
+      uint8_t*x=B[i].base;for(uint32_t j=0;j<n->lead;j++){s=s*1103515245u+12345u;x[j]=(uint8_t)(s>>16);}
+      x=b+n->size;for(uint32_t j=0;j<n->room;j++){s=s*1103515245u+12345u;x[j]=(uint8_t)(s>>16);}}
     if(gv[i]){uint32_t s=gv[i]*2654435761u+(uint32_t)i*40503u+1;int few=!(gv[i]&1);      /* bytes the contract does not name: each its own value */
       for(int k=0;k<n->nf;k++)for(uint32_t j=0;j<n->fill[k].n;j++){s=s*1103515245u+12345u;if(few&&((s>>24)&7))continue;b[n->fill[k].at+j]=(uint8_t)(s>>16);}}
     for(int k=0;k<n->nh;k++){const hot_t*h=&n->hot[k];
@@ -134,10 +140,10 @@ static void prepare_nodes(void){
       uint64_t v=take(h->n),cur=0;int by=(h->bit+h->width+7)/8;if(by>8){continue;}memcpy(&cur,b+h->off,by);
       uint64_t m=(h->width==64?~0ull:((1ull<<h->width)-1))<<h->bit;cur=(cur&~m)|((v<<h->bit)&m);memcpy(b+h->off,&cur,by);}
     if(n->kind==1){size_t e=n->size-1;b[e]=0;}
-    for(int k=0;k<n->np;k++){const ptr_t*q=&n->ptr[k];int c=q->choice?take(1):0;setp(b,q->off,c?0:q->to==1?b+q->ref:q->to==2?B[q->ref].base:(const uint8_t*)FN[q->ref]);}}
+    for(int k=0;k<n->np;k++){const ptr_t*q=&n->ptr[k];int c=q->choice?take(1):0;setp(b,q->off,c?0:q->to==1?b+q->ref:q->to==2?OB(q->ref):(const uint8_t*)FN[q->ref]);}}
   /* lists: 0 one entry, 1 none, 2 two */
-  for(int i=0;i<NL;i++){int c=take(1);if(c==1)continue;const list_t*l=&LS[i];uint8_t*h=B[l->node].base+l->off,*at=h;
-    for(int k=0;k<(c==2&&l->b>=0?2:1);k++){uint8_t*e=B[k?l->b:l->a].base+l->at;setp(at,0,e);setp(e,8,at);at=e;}setp(at,0,h);setp(h,8,at);}
+  for(int i=0;i<NL;i++){int c=take(1);if(c==1)continue;const list_t*l=&LS[i];uint8_t*h=OB(l->node)+l->off,*at=h;
+    for(int k=0;k<(c==2&&l->b>=0?2:1);k++){uint8_t*e=OB(k?l->b:l->a)+l->at;setp(at,0,e);setp(e,8,at);at=e;}setp(at,0,h);setp(h,8,at);}
   for(int i=0;i<W_TAPE*8;i++)tape[i]=take(1);tp=0;}
 static void finish_nodes(void){for(int i=0;i<NN;i++){free(was[i]);was[i]=0;if(!B[i].shared)bfree(B[i].raw);}}
 '''
@@ -273,12 +279,13 @@ def generate(c, symbol):
                  f'static const run_t R{i}[]={{{",".join(f"{{{a},{k}}}" for a, k in n["fill"]) or "{0}"}}};')
     quiet = {g['node'] for g in w['globals'] if g['quiet']}
     L.append('const node_t N[]={' + ','.join(
-        [f'{{{_q(n["name"])},{n["size"]},{int(n["kind"] == "str")},{int(n["id"] in quiet)},H{n["id"]},{len(n["hot"])},P{n["id"]},{len(n["ptrs"])},R{n["id"]},{len(n["fill"])},{syms.get(n["id"], 0)}}}'
+        [f'{{{_q(n["name"])},{n["size"]},{int(n["kind"] == "str")},{int(n["id"] in quiet)},H{n["id"]},{len(n["hot"])},P{n["id"]},{len(n["ptrs"])},R{n["id"]},{len(n["fill"])},{syms.get(n["id"], 0)},{n.get("lead", 0)},{n.get("room", 0)},{_q("the bytes before " + n["name"])},{_q("the bytes behind " + n["name"])}}}'
          for n in w['nodes']] + ['{0}']) + f'}};const int NN={len(w["nodes"])};')
     ls = [f'{{{n["id"]},{l["off"]},{l["at"]},{l["refs"][0]},{(l["refs"] + [-1])[1]}}}' for n in w['nodes'] for l in n.get('lists', [])]
     L.append(f'const list_t LS[]={{{",".join(ls) or "{0}"}}};const int NL={len(ls)};')
     L += ['static void run_one(const uint8_t*b,size_t n,FILE*o,int verbose){', '  blob=b;blen=n;pos=0;char line[4096];int w=0;uint64_t here=0;stk=(uint8_t*)&here;talk=verbose;vo=o;',
           f'  {{static const uint8_t none[{len(c["world"]["nodes"]) + len(ps) + 2}];gv=none;if(blen>=(size_t)NN+{len(ps) + 9}&&!memcmp(blob+blen-8,"ANVILGN1",8)){{blen-=NN+{len(ps) + 9};gv=blob+blen;}}}}',
+          '  im=0;iml=0;if(blen>=12&&!memcmp(blob+blen-8,"ANVILIM1",8)){uint32_t k;memcpy(&k,blob+blen-12,4);if(k<=blen-12){blen-=12+k;im=blob+blen;iml=k;}}',
           '  zc=0;zlo=zhi=0;tn=0;th=1469598103934665603ull;events=0;lost=0;area_at=0;']
     ints = [i for i, p in enumerate(ps) if p['role'] == 'int']
     bufs = [i for i, p in enumerate(ps) if p['role'] == 'buf']
@@ -306,7 +313,18 @@ def generate(c, symbol):
     # at zero and calls the scheduler), 2 = 1 (a lone enable does), 3 and 4 = the same with "no reschedule needed" (its
     # top bit). The whole counter is written: it is 64 bits wide in the lab's kernel (`decq`), 32 in older ones.
     top = pc and 1 << (pc[0]['size'] * 8 - 1)
-    L.append('  prepare_nodes();' + (f'if(gv[NN+{len(ps)}]>=1&&gv[NN+{len(ps)}]<=4){{static const uint64_t at[]={{0,1,{top}ull,{top | 1}ull}};memcpy(B[{pc[0]["id"]}].base,&at[gv[NN+{len(ps)}]-1],{pc[0]["size"]});}}' if pc else '')
+    # A recorded input (real.py): the integer arguments, then for every object one byte (1: its bytes follow, and one byte
+    # for each pointer the contract names: 1 NULL, 2 the test's own object as the contract says, 0 as recorded). Lists are
+    # emptied. A pointer the contract does not name keeps the kernel's address, which is no memory here.
+    real = ''.join(f'if(e-p>=8){{memcpy(&i{i},p,8);p+=8;' + (f'i{i}%={MAXCAP + 1};' if ps[i].get('governs') else f'i{i}&=1;' if ps[i].get('bool') else '') + '}' for i in ints)
+    real = (f'if(im){{const uint8_t*p=im,*e=im+iml;static uint8_t got[{len(w["nodes"]) + 1}];memset(got,0,sizeof got);' + real +
+            'for(int i=0;i<NN&&p<e;i++){const node_t*n=&N[i];if(*p++!=1)continue;if((size_t)(e-p)<(size_t)n->size+n->np)break;'
+            'uint8_t*b=OB(i);memcpy(b,p,n->size);p+=n->size;got[i]=1;for(int k=0;k<n->np;k++){const ptr_t*q=&n->ptr[k];int c=*p++;'
+            'if(c==1)setp(b,q->off,0);else if(c==2)setp(b,q->off,q->to==1?b+q->ref:q->to==2?OB(q->ref):(const uint8_t*)FN[q->ref]);}}'
+            # a list one of whose parts was recorded: its links are the kernel's now, so it is empty and its entries stand alone
+            'for(int i=0;i<NL;i++){const list_t*l=&LS[i];if(!got[l->node]&&!got[l->a]&&!(l->b>=0&&got[l->b]))continue;uint8_t*h=OB(l->node)+l->off;setp(h,0,h);setp(h,8,h);'
+            'for(int k=0;k<(l->b>=0?2:1);k++){uint8_t*x=OB(k?l->b:l->a)+l->at;setp(x,0,x);setp(x,8,x);}}}')
+    L.append('  prepare_nodes();' + real + (f'if(gv[NN+{len(ps)}]>=1&&gv[NN+{len(ps)}]<=4){{static const uint64_t at[]={{0,1,{top}ull,{top | 1}ull}};memcpy(B[{pc[0]["id"]}].base,&at[gv[NN+{len(ps)}]-1],{pc[0]["size"]});}}' if pc else '')
              + 'for(int i=0;i<NN;i++){was[i]=malloc(B[i].cap+1);memcpy(was[i],B[i].base,B[i].cap);}')
     for i in bufs:
         L.append(f'  b{i}.before=canon(b{i}.base,b{i}.cap,0);')
@@ -321,11 +339,11 @@ def generate(c, symbol):
             L.append(f'    if(gv[NN+{i}]==1)fprintf(o," {p["name"]}=NULL(the argument itself)");')
     L.append('    for(int i=0;i<NN;i++)if(gv[i]){fprintf(o," (bytes of the objects that are not listed hold varied values in this input)");break;}')
     L.append('''    fprintf(o,"\\n");int left=40;for(int i=0;i<NN&&left>0;i++){const node_t*n=&N[i];if(n->quiet)continue;fprintf(o,"  %s: {",n->name);
-      for(int k=0;k<n->nh&&left>0;k++){const hot_t*h=&n->hot[k];if(h->width){uint64_t v=0;int by=(h->bit+h->width+7)/8;if(by<=8){memcpy(&v,B[i].base+h->off,by);v=(v>>h->bit)&(h->width==64?~0ull:((1ull<<h->width)-1));}fprintf(o,"%s=%llu ",h->path,(unsigned long long)v);left--;}
-        else if(h->n<=8){uint64_t v=0;memcpy(&v,B[i].base+h->off,h->n);if(v){fprintf(o,"%s=%#llx ",h->path,(unsigned long long)v);left--;}}else{fprintf(o,"%s=",*h->path?h->path:"bytes");show(o,B[i].base+h->off,h->n>24?24:h->n);fputc(' ',o);left--;}}
-      for(int k=0;k<n->np;k++){uint64_t v;memcpy(&v,B[i].base+n->ptr[k].off,8);if(!v)fprintf(o,"%s=NULL ",n->ptr[k].path);}
+      for(int k=0;k<n->nh&&left>0;k++){const hot_t*h=&n->hot[k];if(h->width){uint64_t v=0;int by=(h->bit+h->width+7)/8;if(by<=8){memcpy(&v,OB(i)+h->off,by);v=(v>>h->bit)&(h->width==64?~0ull:((1ull<<h->width)-1));}fprintf(o,"%s=%llu ",h->path,(unsigned long long)v);left--;}
+        else if(h->n<=8){uint64_t v=0;memcpy(&v,OB(i)+h->off,h->n);if(v){fprintf(o,"%s=%#llx ",h->path,(unsigned long long)v);left--;}}else{fprintf(o,"%s=",*h->path?h->path:"bytes");show(o,OB(i)+h->off,h->n>24?24:h->n);fputc(' ',o);left--;}}
+      for(int k=0;k<n->np;k++){uint64_t v;memcpy(&v,OB(i)+n->ptr[k].off,8);if(!v)fprintf(o,"%s=NULL ",n->ptr[k].path);}
       fprintf(o,"}\\n");}fprintf(o,left>0?"":"  (list cut off here: more fields are set)\\n");fprintf(o,"  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\\n");fflush(o);}''')
-    args = ', '.join(f'({ctype(p)})i{i}' if p['role'] == 'int' else f'(gv[NN+{i}]==1?(uint8_t*)0:b{i}.base)' if p['role'] == 'buf' else f'(gv[NN+{i}]==1?(uint8_t*)0:B[{p["node"]}].base+{p.get("at", 0)})' if p['role'] == 'node' else f'(const void*)f_{p["fn"]}' for i, p in enumerate(ps))
+    args = ', '.join(f'({ctype(p)})i{i}' if p['role'] == 'int' else f'(gv[NN+{i}]==1?(uint8_t*)0:b{i}.base)' if p['role'] == 'buf' else f'(gv[NN+{i}]==1?(uint8_t*)0:OB({p["node"]})+{p.get("at", 0)})' if p['role'] == 'node' else f'(const void*)f_{p["fn"]}' for i, p in enumerate(ps))
     if r['kind'] == 'void':
         L.append(f'  tsc(0);{symbol}({args});tsc(1);w+=snprintf(line+w,sizeof line-w,"void");')
     elif r['kind'] == 'ptr':

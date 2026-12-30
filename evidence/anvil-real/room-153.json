@@ -1,0 +1,1367 @@
+{
+ "functions": 153,
+ "oracle": 85,
+ "from_recordings": 1,
+ "rows": [
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "arch/x86/events/intel/core.c::icl_update_topdown_event",
+   "secs": 30.2
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1471,
+   "held": 700,
+   "held_valid": 679,
+   "distinct_outputs": 1467,
+   "traps": 0,
+   "key": "arch/x86/events/intel/core.c::intel_fixup_er",
+   "secs": 41.7
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "arch/x86/events/intel/core.c::intel_pmu_check_hybrid_pmus",
+   "secs": 40.6
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "arch/x86/events/intel/ds.c::__intel_pmu_handle_last_pebs_record",
+   "secs": 17.5
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 350,
+   "traps": 0,
+   "key": "arch/x86/events/intel/ds.c::load_latency_data",
+   "secs": 29.3
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "arch/x86/events/intel/pt.c::topa_insert_pages",
+   "secs": 23.2
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 3,
+   "traps": 0,
+   "key": "arch/x86/events/zhaoxin/core.c::zhaoxin_get_event_constraints",
+   "secs": 25.8
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "arch/x86/include/asm/syscall.h::syscall_set_arguments",
+   "secs": 50.2
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1397,
+   "held": 700,
+   "held_valid": 639,
+   "distinct_outputs": 269,
+   "traps": 0,
+   "key": "arch/x86/kernel/fpu/core.c::fpregs_mark_activate",
+   "secs": 10.3
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "arch/x86/kernel/fpu/core.c::fpu_reset_fpstate_regs",
+   "secs": 17.9
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "arch/x86/kernel/fpu/core.c::switch_fpu_return",
+   "secs": 26.1
+  },
+  {
+   "why": "no input contract under which the C runs cleanly",
+   "key": "arch/x86/kernel/head64.c::copy_bootdata",
+   "secs": 13.6
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1389,
+   "held": 700,
+   "held_valid": 642,
+   "distinct_outputs": 1389,
+   "traps": 0,
+   "key": "arch/x86/kernel/step.c::enable_step",
+   "secs": 13.3
+  },
+  {
+   "variant": "world+room+small",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1082,
+   "held": 700,
+   "held_valid": 510,
+   "distinct_outputs": 8,
+   "traps": 0,
+   "key": "arch/x86/mm/ident_map.c::kernel_ident_mapping_free",
+   "secs": 27.5
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 922,
+   "held": 700,
+   "held_valid": 434,
+   "distinct_outputs": 1,
+   "traps": 922,
+   "key": "arch/x86/mm/init_64.c::populate_extra_pte",
+   "secs": 36.6
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 974,
+   "held": 700,
+   "held_valid": 417,
+   "distinct_outputs": 2,
+   "traps": 773,
+   "key": "arch/x86/mm/init_64.c::set_pte_vaddr",
+   "secs": 34.2
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "arch/x86/mm/pat/set_memory.c::kernel_page_present",
+   "secs": 16.1
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1305,
+   "tune_valid": 1305,
+   "held": 609,
+   "held_valid": 608,
+   "distinct_outputs": 1305,
+   "traps": 0,
+   "key": "arch/x86/mm/tlb.c::switch_mm",
+   "secs": 60.3
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 5% of inputs valid)",
+   "key": "drivers/base/attribute_container.c::attribute_container_find_class_device",
+   "secs": 33.4
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 882,
+   "tune_valid": 882,
+   "held": 411,
+   "held_valid": 411,
+   "distinct_outputs": 2,
+   "traps": 0,
+   "key": "drivers/base/bus.c::bus_find_device_reverse",
+   "secs": 11.3
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 2,
+   "traps": 0,
+   "key": "drivers/base/bus.c::bus_notify",
+   "secs": 13.7
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1188,
+   "tune_valid": 1188,
+   "held": 554,
+   "held_valid": 554,
+   "distinct_outputs": 2,
+   "traps": 0,
+   "key": "drivers/base/bus.c::bus_remove_device",
+   "secs": 22.0
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 2,
+   "traps": 0,
+   "key": "drivers/base/bus.c::bus_remove_file",
+   "secs": 12.1
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 2,
+   "traps": 0,
+   "key": "drivers/base/bus.c::bus_uevent_store",
+   "secs": 13.3
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 2,
+   "traps": 0,
+   "key": "drivers/base/bus.c::bus_unregister_notifier",
+   "secs": 8.3
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 2,
+   "traps": 0,
+   "key": "drivers/base/bus.c::drivers_autoprobe_show",
+   "secs": 8.2
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 434,
+   "tune_valid": 434,
+   "held": 202,
+   "held_valid": 202,
+   "distinct_outputs": 2,
+   "traps": 0,
+   "key": "drivers/base/bus.c::drivers_probe_store",
+   "secs": 13.0
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "drivers/base/bus.c::subsys_dev_iter_next",
+   "secs": 12.4
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "drivers/base/class.c::class_dev_iter_next",
+   "secs": 13.3
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 2,
+   "traps": 0,
+   "key": "drivers/base/class.c::class_remove_file_ns",
+   "secs": 14.2
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 400,
+   "tune_valid": 385,
+   "held": 200,
+   "held_valid": 194,
+   "distinct_outputs": 339,
+   "traps": 0,
+   "key": "drivers/base/core.c::device_add",
+   "secs": 60.3
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 406,
+   "tune_valid": 406,
+   "held": 200,
+   "held_valid": 200,
+   "distinct_outputs": 3,
+   "traps": 0,
+   "key": "drivers/base/core.c::device_change_owner",
+   "secs": 15.2
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "drivers/base/dd.c::__device_attach_async_helper",
+   "secs": 37.8
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1492,
+   "tune_valid": 1492,
+   "held": 699,
+   "held_valid": 699,
+   "distinct_outputs": 6,
+   "traps": 0,
+   "key": "drivers/base/swnode.c::software_node_free",
+   "secs": 8.6
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1379,
+   "held": 700,
+   "held_valid": 640,
+   "distinct_outputs": 2,
+   "traps": 0,
+   "key": "drivers/base/swnode.c::software_node_fwnode",
+   "secs": 8.7
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1383,
+   "held": 700,
+   "held_valid": 649,
+   "distinct_outputs": 2,
+   "traps": 0,
+   "key": "drivers/base/swnode.c::software_node_to_swnode",
+   "secs": 9.0
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 625,
+   "tune_valid": 579,
+   "held": 291,
+   "held_valid": 263,
+   "distinct_outputs": 2,
+   "traps": 0,
+   "key": "drivers/base/swnode.c::software_node_unregister",
+   "secs": 15.8
+  },
+  {
+   "variant": "world+room+small",
+   "calls": null,
+   "tune": 494,
+   "tune_valid": 327,
+   "held": 230,
+   "held_valid": 151,
+   "distinct_outputs": 292,
+   "traps": 0,
+   "key": "drivers/hid/hid-core.c::hid_add_field",
+   "secs": 20.7
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "drivers/hid/hid-core.c::hid_apply_multiplier_to_field",
+   "secs": 274.4
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 947,
+   "tune_valid": 867,
+   "held": 442,
+   "held_valid": 409,
+   "distinct_outputs": 2,
+   "traps": 0,
+   "key": "drivers/hid/hid-core.c::hid_bus_match",
+   "secs": 21.1
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 1,
+   "traps": 0,
+   "key": "drivers/input/input-poller.c::input_poller_attrs_visible",
+   "secs": 14.6
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 1367,
+   "traps": 0,
+   "key": "drivers/input/input.c::input_handle_events_default",
+   "secs": 27.0
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 593,
+   "traps": 0,
+   "key": "drivers/input/keyboard/atkbd.c::atkbd_disconnect",
+   "secs": 13.7
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 588,
+   "tune_valid": 397,
+   "held": 274,
+   "held_valid": 198,
+   "distinct_outputs": 259,
+   "traps": 0,
+   "key": "drivers/input/mouse/psmouse-base.c::psmouse_reconnect",
+   "secs": 24.3
+  },
+  {
+   "variant": "world+room+calm",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1237,
+   "held": 700,
+   "held_valid": 566,
+   "distinct_outputs": 1237,
+   "traps": 0,
+   "key": "drivers/input/mouse/synaptics.c::set_abs_position_params",
+   "secs": 14.3
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "drivers/input/serio/serio.c::drvctl_store",
+   "secs": 20.8
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "drivers/input/serio/serio.c::serio_driver_probe",
+   "secs": 12.9
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "drivers/tty/n_tty.c::n_tty_open",
+   "secs": 27.4
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 1398,
+   "tune_valid": 1289,
+   "held": 652,
+   "held_valid": 592,
+   "distinct_outputs": 4,
+   "traps": 0,
+   "key": "drivers/tty/pty.c::pty_remove",
+   "secs": 54.4
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1386,
+   "held": 700,
+   "held_valid": 649,
+   "distinct_outputs": 1,
+   "traps": 0,
+   "key": "drivers/tty/serial/8250/8250_port.c::do_serial8250_get_rxtrig",
+   "secs": 9.3
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "drivers/tty/serial/8250/8250_port.c::rx_trig_bytes_show",
+   "secs": 13.5
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1386,
+   "held": 700,
+   "held_valid": 650,
+   "distinct_outputs": 334,
+   "traps": 0,
+   "key": "drivers/tty/serial/serial_core.c::port_show",
+   "secs": 10.1
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1369,
+   "held": 700,
+   "held_valid": 642,
+   "distinct_outputs": 330,
+   "traps": 0,
+   "key": "drivers/tty/serial/serial_core.c::uartclk_show",
+   "secs": 10.6
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 34% of inputs valid)",
+   "key": "drivers/tty/vt/selection.c::paste_selection",
+   "secs": 165.3
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "drivers/tty/vt/vt.c::csi_X",
+   "secs": 24.5
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "drivers/tty/vt/vt.c::delete_char",
+   "secs": 84.2
+  },
+  {
+   "variant": "world+room+deep",
+   "calls": null,
+   "tune": 400,
+   "tune_valid": 397,
+   "held": 200,
+   "held_valid": 197,
+   "distinct_outputs": 30,
+   "traps": 0,
+   "key": "fs/dcache.c::d_obtain_alias",
+   "secs": 58.5
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1365,
+   "held": 700,
+   "held_valid": 656,
+   "distinct_outputs": 764,
+   "traps": 0,
+   "key": "fs/dcache.c::dentry_free",
+   "secs": 16.6
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 2,
+   "traps": 0,
+   "key": "fs/filesystems.c::list_bdev_fs_names",
+   "secs": 8.0
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "fs/fs_pin.c::group_pin_kill",
+   "secs": 16.5
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "fs/fs_pin.c::mnt_pin_kill",
+   "secs": 15.2
+  },
+  {
+   "variant": "world+room+deep+linked",
+   "calls": null,
+   "tune": 400,
+   "tune_valid": 340,
+   "held": 200,
+   "held_valid": 169,
+   "distinct_outputs": 328,
+   "traps": 0,
+   "key": "fs/inode.c::iget5_locked",
+   "secs": 135.1
+  },
+  {
+   "variant": "world+room+deep+linked",
+   "calls": null,
+   "tune": 400,
+   "tune_valid": 349,
+   "held": 200,
+   "held_valid": 170,
+   "distinct_outputs": 344,
+   "traps": 0,
+   "key": "fs/inode.c::iget5_locked_rcu",
+   "secs": 124.9
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "fs/libfs.c::simple_remove_by_name",
+   "secs": 51.2
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 400,
+   "tune_valid": 207,
+   "held": 200,
+   "held_valid": 89,
+   "distinct_outputs": 206,
+   "traps": 0,
+   "key": "fs/namei.c::__do_sys_symlinkat",
+   "secs": 133.1
+  },
+  {
+   "variant": "world+room+deep+linked",
+   "calls": null,
+   "tune": 400,
+   "tune_valid": 257,
+   "held": 200,
+   "held_valid": 119,
+   "distinct_outputs": 257,
+   "traps": 0,
+   "key": "fs/namei.c::do_tmpfile",
+   "secs": 128.6
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "fs/namespace.c::__lookup_mnt",
+   "secs": 16.2
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 3,
+   "traps": 0,
+   "key": "fs/namespace.c::delayed_mntput",
+   "secs": 16.8
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 400,
+   "tune_valid": 207,
+   "held": 200,
+   "held_valid": 105,
+   "distinct_outputs": 1,
+   "traps": 0,
+   "key": "fs/namespace.c::do_lock_mount",
+   "secs": 136.1
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 38,
+   "traps": 0,
+   "key": "fs/namespace.c::mnt_get_write_access_file",
+   "secs": 13.9
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 1267,
+   "tune_valid": 1267,
+   "held": 591,
+   "held_valid": 591,
+   "distinct_outputs": 270,
+   "traps": 0,
+   "key": "fs/namespace.c::mnt_want_write_file",
+   "secs": 20.7
+  },
+  {
+   "variant": "world+room+deep+linked",
+   "calls": null,
+   "tune": 400,
+   "tune_valid": 262,
+   "held": 200,
+   "held_valid": 138,
+   "distinct_outputs": 225,
+   "traps": 0,
+   "key": "fs/namespace.c::open_detached_copy",
+   "secs": 105.4
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "fs/namespace.c::statmount_mnt_basic",
+   "secs": 17.7
+  },
+  {
+   "variant": "world+real",
+   "calls": 1,
+   "tune": 32,
+   "tune_valid": 32,
+   "held": 16,
+   "held_valid": 16,
+   "distinct_outputs": 1,
+   "traps": 0,
+   "key": "fs/select.c::poll_freewait",
+   "secs": 16.2
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 903,
+   "tune_valid": 903,
+   "held": 421,
+   "held_valid": 421,
+   "distinct_outputs": 2,
+   "traps": 0,
+   "key": "fs/super.c::iterate_supers_type",
+   "secs": 8.6
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1380,
+   "held": 700,
+   "held_valid": 634,
+   "distinct_outputs": 1,
+   "traps": 0,
+   "key": "fs/xattr.c::generic_listxattr",
+   "secs": 13.5
+  },
+  {
+   "why": "no input contract under which the C runs cleanly",
+   "key": "include/asm-generic/io.h::writesq",
+   "secs": 9.3
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 1,
+   "traps": 0,
+   "key": "include/crypto/hash.h::shash_desc_zero",
+   "secs": 14.5
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 2,
+   "traps": 0,
+   "key": "include/linux/hashtable.h::__hash_init",
+   "secs": 9.8
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1383,
+   "held": 700,
+   "held_valid": 657,
+   "distinct_outputs": 587,
+   "traps": 0,
+   "key": "include/linux/irqdesc.h::irq_set_chip_handler_name_locked",
+   "secs": 9.0
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1457,
+   "held": 700,
+   "held_valid": 684,
+   "distinct_outputs": 2,
+   "traps": 0,
+   "key": "include/linux/pgtable.h::clear_nonpresent_ptes",
+   "secs": 105.5
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1452,
+   "held": 700,
+   "held_valid": 669,
+   "distinct_outputs": 2,
+   "traps": 0,
+   "key": "include/linux/pgtable.h::clear_ptes",
+   "secs": 101.1
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 121,
+   "traps": 0,
+   "key": "include/net/fib_rules.h::frh_get_table",
+   "secs": 17.8
+  },
+  {
+   "why": "no input contract under which the C runs cleanly",
+   "key": "include/net/ipv6.h::ipv6_addr_cpu_to_be32",
+   "secs": 8.0
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 1,
+   "traps": 0,
+   "key": "kernel/events/callchain.c::release_callchain_buffers_rcu",
+   "secs": 8.2
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1402,
+   "held": 700,
+   "held_valid": 655,
+   "distinct_outputs": 530,
+   "traps": 0,
+   "key": "kernel/events/core.c::__heap_add",
+   "secs": 58.9
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "kernel/events/core.c::__perf_read_group_add",
+   "secs": 85.2
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 41% of inputs valid)",
+   "key": "kernel/params.c::param_array",
+   "secs": 75.3
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "kernel/params.c::parse_args",
+   "secs": 15.7
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 400,
+   "tune_valid": 400,
+   "held": 200,
+   "held_valid": 200,
+   "distinct_outputs": 344,
+   "traps": 0,
+   "key": "kernel/pid.c::exchange_tids",
+   "secs": 58.0
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "kernel/pid.c::free_pids",
+   "secs": 15.9
+  },
+  {
+   "variant": "world+room+small",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1472,
+   "held": 700,
+   "held_valid": 689,
+   "distinct_outputs": 10,
+   "traps": 0,
+   "key": "kernel/pid.c::get_pid_task",
+   "secs": 17.7
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1499,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 396,
+   "traps": 0,
+   "key": "kernel/printk/nbcon.c::nbcon_atomic_flush_pending",
+   "secs": 12.3
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 400,
+   "tune_valid": 400,
+   "held": 200,
+   "held_valid": 200,
+   "distinct_outputs": 400,
+   "traps": 0,
+   "key": "kernel/printk/printk.c::__console_rewind_all",
+   "secs": 9.4
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 400,
+   "tune_valid": 400,
+   "held": 200,
+   "held_valid": 200,
+   "distinct_outputs": 282,
+   "traps": 0,
+   "key": "kernel/printk/printk.c::legacy_kthread_should_wakeup",
+   "secs": 13.3
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "kernel/sched/core.c::io_schedule",
+   "secs": 227.5
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 495,
+   "tune_valid": 491,
+   "held": 231,
+   "held_valid": 230,
+   "distinct_outputs": 485,
+   "traps": 0,
+   "key": "kernel/sched/fair.c::put_prev_entity",
+   "secs": 31.5
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 400,
+   "tune_valid": 365,
+   "held": 200,
+   "held_valid": 178,
+   "distinct_outputs": 365,
+   "traps": 0,
+   "key": "kernel/sched/rt.c::__dequeue_rt_entity",
+   "secs": 14.1
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 427,
+   "tune_valid": 398,
+   "held": 200,
+   "held_valid": 187,
+   "distinct_outputs": 162,
+   "traps": 0,
+   "key": "kernel/sched/topology.c::__sdt_free",
+   "secs": 16.1
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "kernel/sched/topology.c::init_sched_groups_capacity",
+   "secs": 16.7
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "kernel/static_call_inline.c::__static_call_text_reserved",
+   "secs": 15.3
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "kernel/time/timer_list.c::print_cpu",
+   "secs": 65.9
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "lib/crypto/sha256.c::__hmac_sha256_final",
+   "secs": 18.0
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "lib/crypto/sha256.c::sha256_blocks_generic",
+   "secs": 16.1
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "lib/crypto/x86/sha256.h::sha256_blocks",
+   "secs": 16.7
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "lib/crypto/x86/sha256.h::sha256_blocks_avx2",
+   "secs": 14.8
+  },
+  {
+   "why": "no input contract under which the C runs cleanly",
+   "key": "lib/iomap.c::ioread32_rep",
+   "secs": 7.2
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "lib/maple_tree.c::cp_data_write",
+   "secs": 36.3
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "lib/maple_tree.c::mas_ascend",
+   "secs": 16.4
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 1,
+   "traps": 0,
+   "key": "lib/maple_tree.c::mas_parent_type",
+   "secs": 11.0
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "lib/maple_tree.c::mas_replace_node",
+   "secs": 12.9
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "lib/maple_tree.c::mas_update_gap_known",
+   "secs": 20.9
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "lib/maple_tree.c::mas_wmb_replace",
+   "secs": 32.0
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 991,
+   "traps": 0,
+   "key": "lib/maple_tree.c::mas_wr_extend_null",
+   "secs": 21.6
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 44% of inputs valid)",
+   "key": "lib/maple_tree.c::rebalance_ascend",
+   "secs": 73.2
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "lib/maple_tree.c::rebalance_data",
+   "secs": 39.1
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "lib/maple_tree.c::spanning_ascend",
+   "secs": 60.9
+  },
+  {
+   "why": "no input contract under which the C runs cleanly",
+   "key": "lib/sort.c::swap_words_32",
+   "secs": 15.4
+  },
+  {
+   "variant": "world+room+calm",
+   "calls": null,
+   "tune": 1478,
+   "tune_valid": 955,
+   "held": 690,
+   "held_valid": 427,
+   "distinct_outputs": 296,
+   "traps": 0,
+   "key": "lib/vdso/gettimeofday.c::do_coarse_timens",
+   "secs": 95.8
+  },
+  {
+   "why": "no input contract under which the C runs cleanly",
+   "key": "lib/vsprintf.c::ip6_compressed_string",
+   "secs": 34.1
+  },
+  {
+   "variant": "world+room+calm",
+   "calls": null,
+   "tune": 1480,
+   "tune_valid": 839,
+   "held": 684,
+   "held_valid": 365,
+   "distinct_outputs": 570,
+   "traps": 0,
+   "key": "lib/xz/xz_dec_bcj.c::xz_dec_bcj_run",
+   "secs": 53.7
+  },
+  {
+   "why": "no input contract under which the C runs cleanly",
+   "key": "lib/zstd/common/entropy_common.c::FSE_readNCount_bmi2",
+   "secs": 44.8
+  },
+  {
+   "why": "no input contract under which the C runs cleanly",
+   "key": "lib/zstd/common/entropy_common.c::FSE_readNCount_body",
+   "secs": 39.2
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1390,
+   "held": 700,
+   "held_valid": 643,
+   "distinct_outputs": 312,
+   "traps": 0,
+   "key": "lib/zstd/common/fse.h::FSE_decodeSymbol",
+   "secs": 25.8
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 977,
+   "held": 700,
+   "held_valid": 454,
+   "distinct_outputs": 2,
+   "traps": 0,
+   "key": "lib/zstd/decompress/zstd_decompress.c::ZSTD_DDictHashSet_getDDict",
+   "secs": 20.7
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 1462,
+   "traps": 0,
+   "key": "mm/backing-dev.c::bdi_alloc",
+   "secs": 9.1
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1500,
+   "held": 700,
+   "held_valid": 700,
+   "distinct_outputs": 673,
+   "traps": 0,
+   "key": "mm/backing-dev.c::bdi_get_by_id",
+   "secs": 8.7
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "mm/interval_tree.c::__mapping_rmap_tree_augment_propagate",
+   "secs": 27.4
+  },
+  {
+   "variant": "world+room+calm",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1050,
+   "held": 700,
+   "held_valid": 496,
+   "distinct_outputs": 3,
+   "traps": 0,
+   "key": "mm/interval_tree.c::__mapping_rmap_tree_iter_next",
+   "secs": 106.8
+  },
+  {
+   "variant": "world+room+calm",
+   "calls": null,
+   "tune": 1040,
+   "tune_valid": 671,
+   "held": 485,
+   "held_valid": 305,
+   "distinct_outputs": 1,
+   "traps": 0,
+   "key": "mm/interval_tree.c::anon_rmap_tree_iter_next",
+   "secs": 91.7
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "mm/memblock.c::memblock_remove_region",
+   "secs": 17.8
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "mm/memory.c::__apply_to_page_range",
+   "secs": 108.0
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "mm/memory.c::apply_to_pte_range",
+   "secs": 79.7
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "mm/memory.c::get_locked_pte",
+   "secs": 75.0
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 1248,
+   "tune_valid": 961,
+   "held": 582,
+   "held_valid": 437,
+   "distinct_outputs": 195,
+   "traps": 0,
+   "key": "mm/memory.c::print_bad_page_map",
+   "secs": 31.7
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1461,
+   "held": 700,
+   "held_valid": 681,
+   "distinct_outputs": 871,
+   "traps": 0,
+   "key": "mm/memory.c::set_pte_range",
+   "secs": 24.4
+  },
+  {
+   "variant": "world+room+small",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1038,
+   "held": 700,
+   "held_valid": 477,
+   "distinct_outputs": 308,
+   "traps": 0,
+   "key": "mm/mremap.c::alloc_new_pmd",
+   "secs": 23.7
+  },
+  {
+   "variant": "world+room+calm",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1155,
+   "held": 700,
+   "held_valid": 542,
+   "distinct_outputs": 626,
+   "traps": 0,
+   "key": "mm/mremap.c::alloc_new_pud",
+   "secs": 37.0
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1238,
+   "held": 700,
+   "held_valid": 582,
+   "distinct_outputs": 3,
+   "traps": 0,
+   "key": "mm/mremap.c::get_old_pud",
+   "secs": 15.5
+  },
+  {
+   "variant": "world+room",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1344,
+   "held": 700,
+   "held_valid": 633,
+   "distinct_outputs": 43,
+   "traps": 0,
+   "key": "mm/page_alloc.c::calculate_min_free_kbytes",
+   "secs": 86.0
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 46% of inputs valid)",
+   "key": "mm/page_alloc.c::free_frozen_pages_nolock",
+   "secs": 199.9
+  },
+  {
+   "variant": "world+room+deep+linked",
+   "calls": null,
+   "tune": 400,
+   "tune_valid": 299,
+   "held": 200,
+   "held_valid": 154,
+   "distinct_outputs": 259,
+   "traps": 0,
+   "key": "mm/page_alloc.c::get_zeroed_page_noprof",
+   "secs": 380.8
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "mm/page_alloc.c::is_free_buddy_page",
+   "secs": 13.0
+  },
+  {
+   "variant": "world+room+linked",
+   "calls": null,
+   "tune": 1500,
+   "tune_valid": 1260,
+   "held": 700,
+   "held_valid": 590,
+   "distinct_outputs": 1,
+   "traps": 0,
+   "key": "mm/rmap.c::mm_find_pmd",
+   "secs": 16.0
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "mm/slub.c::build_detached_freelist",
+   "secs": 50.3
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "mm/slub.c::kmem_cache_alloc_bulk_noprof",
+   "secs": 60.1
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "mm/slub.c::kmem_cache_init",
+   "secs": 104.2
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 46% of inputs valid)",
+   "key": "mm/slub.c::kmem_cache_prefill_sheaf",
+   "secs": 72.1
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 46% of inputs valid)",
+   "key": "mm/slub.c::sheaf_flush_main",
+   "secs": 62.6
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "mm/sparse-vmemmap.c::compound_section_tail_page",
+   "secs": 16.5
+  },
+  {
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)",
+   "key": "mm/vmalloc.c::merge_or_add_vmap_area_augment",
+   "secs": 18.2
+  },
+  {
+   "variant": "world+room+deep+small",
+   "calls": null,
+   "tune": 400,
+   "tune_valid": 388,
+   "held": 200,
+   "held_valid": 195,
+   "distinct_outputs": 32,
+   "traps": 0,
+   "key": "mm/vmscan.c::shrink_list",
+   "secs": 173.1
+  },
+  {
+   "why": "no input contract under which the C runs cleanly",
+   "key": "scripts/dtc/libfdt/libfdt.h::fdt_setprop_u64",
+   "secs": 40.5
+  }
+ ]
+}

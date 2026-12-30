@@ -1,0 +1,62 @@
+<!doctype html><meta charset="utf-8"><title>Anvil 0.6.6: inputs for the functions that had none</title>
+<style>body{background:#14161a;color:#d8dbe0;font:16px/1.5 system-ui,sans-serif;max-width:980px;margin:2em auto;padding:0 1em}
+h1,h2{color:#fff}.now{border:1px solid #4a7;background:#16221b;padding:1em 1.2em;border-radius:8px}
+table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #333;padding:.3em .7em;text-align:left}th{background:#1d2026}
+code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}small{color:#9aa}.g{color:#7d9}.w{color:#db8}</style>
+<h1>Anvil 0.6.6: inputs for the functions that had none</h1>
+<div class="now"><b>Now (30 December 2026, 13:57)</b><ul>
+<li><b>Installed:</b> nothing to install. Anvil 0.6.6 is in the repository (branch <code>research</code>, pushed).</li>
+<li><b>Actually running:</b> the re-judging of all stored results with 0.6.5 that you ordered this morning ("All of them"), about 3,300 checks left at 13:56. It runs on a copy of the 0.6.5 code, so 0.6.6 does not touch it.</li>
+<li><b>You must do:</b> nothing.</li>
+<li><b>Built and measured on samples, not yet applied to the store:</b> the two new ways to an input. The set-aside pile (2,666 functions) goes through them at the next run, which I start when the running one has finished.</li>
+<li><b>Check:</b> <code>anvil/bin/anvil status</code></li></ul></div>
+
+<h2>The question</h2>
+<p>2,666 functions are set aside. Most of them for one reason: the test could not make a single input on which the C original runs without a fault. After the trial with a model that writes inputs you chose "go deeper first". This is that step: why do they have no input, and what gives them one.</p>
+
+<h2>Why they have no input (400 of the 2,666 looked at)</h2>
+<table><tr><th class="n">Of 400</th><th>Reason</th></tr>
+<tr><td class="n">316</td><td>No input on which the C runs cleanly (the rest of this page)</td></tr>
+<tr><td class="n">34</td><td>The arguments cannot be passed by the test (13 take a variable number of arguments)</td></tr>
+<tr><td class="n">19</td><td>Needs a kernel variable its own file does not declare (11 times <code>zero_page_pfn</code>)</td></tr>
+<tr><td class="n">31</td><td>Does not compile or link in the test, and smaller reasons</td></tr></table>
+<p>The 316, each run alone with the fault report switched on:</p>
+<table><tr><th class="n">Of 316</th><th>What the C does when it stops</th></tr>
+<tr><td class="n">132</td><td>Reaches outside an object the test made: past its end (100) or before its start (32). An array behind a structure, a list link whose containing structure lies before it, one entry where a table is expected.</td></tr>
+<tr><td class="n">74</td><td>Reads through a pointer that is NULL (page-table arithmetic, pointers returned by functions of other files)</td></tr>
+<tr><td class="n">25</td><td>Follows bytes that are no pointer</td></tr>
+<tr><td class="n">85</td><td>Never returns, faults far from every object, others</td></tr></table>
+
+<h2>Two things built</h2>
+<p><b>1. Spare bytes around objects.</b> When no input works, every object the test makes gets room before and behind it (up to 2,048 and 4,096 bytes). The room is zero in six of ten inputs and holds different values in every byte in the others, and what the function writes there is compared like everything else. A test shows that a translation which reads the neighbouring word there, or leaves out one call, is refused.</p>
+<p><b>2. Real inputs from a booted kernel.</b> The lab's kernel is started in a virtual machine (about 2 seconds a boot) with a small program that uses files, pipes, processes, memory maps, signals and mounts. At the first calls of a function its arguments and the bytes of its objects are read out. These become ordinary inputs of the engine: the recorded bytes are laid over the test's objects, and each recorded call is asked with 48 different answers of the functions it calls.</p>
+<p>Both are tried only after the existing ways found nothing, so no stored result changes its test.</p>
+
+<h2>Measured</h2>
+<table><tr><th>Test</th><th>Result</th></tr>
+<tr><td>The 316 sampled functions without an input: get a working test now</td><td class="n g">105 (92 spare bytes, 13 recordings)</td></tr>
+<tr><td>Projected on the pile of 2,666 (a projection from the sample, not a count)</td><td class="n">about 700</td></tr>
+<tr><td>Set-aside functions the workload calls at all</td><td class="n">452 of 2,666</td></tr>
+<tr><td>Of 451 called: get a working test now</td><td class="n g">196 (121 spare bytes, 75 recordings)</td></tr>
+<tr><td>Recordings alone, of 451 called</td><td class="n">99</td></tr>
+<tr><td>Translated and judged, first 50 with recordings (Haiku twice, then Sonnet twice)</td><td class="n g">50 pass: 17 strong, 33 weak</td></tr>
+<tr><td>Translated and judged, first 30 with spare bytes</td><td class="n g">30 pass: 17 strong, 13 weak</td></tr>
+<tr><td>Wrong answers of the models refused on the way</td><td class="n">11 of 61 calls, 4 of 34 calls</td></tr>
+<tr><td>300 stored verified results judged again with the changed test driver</td><td class="n">0 refused, 300 strong</td></tr>
+<tr><td>Test suite</td><td class="n">147 pass (9 new)</td></tr>
+<tr><td>Tokens for the 80 translations</td><td class="n">1.64 million in, 0.82 million out</td></tr></table>
+<small>"Strong" = the inputs also tell damaged copies of the translation apart; "weak" = the translation matches the C on every input, but damaged copies survive, so it is kept and not counted as verified.</small>
+
+<h2>What it is worth, plainly</h2>
+<ul><li>Spare bytes are the bigger gain and the cheaper one: about a quarter of the set-aside pile gets a full test with thousands of generated inputs.</li>
+<li>Recordings work end to end (record, replay, translate, judge), but reach few functions yet: the workload calls 452 of the 2,666, and most recorded states stop in the test on a kernel address the test does not have. A verdict from recordings rests on one to eight real states; two thirds come out weak. The reports count these results apart (<code>inputs_from</code>).</li>
+<li class="w">Still without any input after both: about two thirds of the 316 (211). The largest groups are page-table walkers and functions that follow pointers handed back by other files.</li></ul>
+
+<h2>Not done or not verified</h2>
+<ul><li>The pile itself has not gone through the new ways yet: the numbers above are samples (400 of 2,666 by hash, and the 451 called).</li>
+<li>The 80 trial translations are not in the store; the run will make its own.</li>
+<li>Recordings: lists are emptied, not copied; plain byte buffers keep generated bytes; three functions cannot carry a breakpoint (the guest dies) and are left out.</li>
+<li>The two translations the earlier trial showed wrong (<code>__x64_sys_execve</code>, <code>__x64_sys_mount_setattr</code>) and <code>n_tty_receive_char_lnext</code> have not been looked at by hand.</li></ul>
+
+<h2>Files</h2>
+<p><code>evidence/anvil-world2/results.txt</code>, <code>evidence/anvil-real/results.txt</code> (all numbers with their files), tools <code>causes.py</code>, <code>record.py</code>, <code>replay.py</code>, <code>engine.py</code>; code <code>anvil/real.py</code>, <code>anvil/world.py</code> (<code>roomy</code>), <code>anvil/worlddrv.py</code>, <code>anvil/oracle.py</code>; tests <code>anvil/tests/test_room.py</code>, <code>test_real.py</code>.</p>

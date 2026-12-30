@@ -52,6 +52,7 @@ HOOK_BODY = (rb'\1{ extern void *__asan_region_is_poisoned(void *, unsigned long
 # keeps or drops a section as a whole. Without the mark every function and variable stands alone.
 SECTION = re.compile(rb'\b(?:__section__|section)\s*\(\s*(?:"[^"\n]*"\s*)+\)')
 VALID_SHARE, VALID_MIN = 0.5, 150
+REAL_MIN = 8      # inputs from recordings (real.py) that must run cleanly
 
 
 def flags(row):
@@ -337,23 +338,35 @@ NO_INPUTS = 'no input contract under which the C runs cleanly'
 
 
 def build_world(rec, units, work, fn_text, key=None):
-    from . import world
+    from . import real, world
     work = Path(work); work.mkdir(parents=True, exist_ok=True)
     reach = world.Reach(units.corpus, units.rows[rec['tu']], rec)
-    for deep in (False, True):
+
+    def attempt(deep, recorded=None, room=False):
         try:
-            try:
-                return _world(rec, units, work, fn_text, key, reach, True, deep)
-            except _Impure:
-                return _world(rec, units, work, fn_text, key, reach, False, deep)      # then those calls are recorded ones too
+            return _world(rec, units, work, fn_text, key, reach, True, deep, recorded, room)
+        except _Impure:
+            return _world(rec, units, work, fn_text, key, reach, False, deep, recorded, room)      # then those calls are recorded ones too
+    try:
+        return attempt(False)
+    except Unsupported as e:
+        if not str(e).startswith(NO_INPUTS):
+            raise
+        none = e
+    last = none
+    for deep, room in ((True, False), (False, True), (True, True)):      # room: spare bytes around every object (world.py, roomy)
+        try:
+            return attempt(deep, room=room)
         except Unsupported as e:
-            if not str(e).startswith(NO_INPUTS):
-                raise
-            if deep:
-                raise
+            last = e if str(e).startswith(NO_INPUTS) else last
+    # No generated input runs cleanly. If the function was recorded in a booted kernel (real.py), those are its inputs.
+    got = real.load(units.cache.parent, key or rec['key'])
+    if not got:
+        raise last
+    return attempt(False, got)
 
 
-def _world(rec, units, work, fn_text, key, reach, libraries, deep=False):
+def _world(rec, units, work, fn_text, key, reach, libraries, deep=False, recorded=None, room=False):
     from . import world
     closure = Closure(units, rec, work)
     closure.expose = world.exposed(reach)
@@ -395,6 +408,10 @@ def _world(rec, units, work, fn_text, key, reach, libraries, deep=False):
     if len(closure.names) > 1 and any(n not in reach.decls and n not in world.ASM and n not in world.THUNK for n in missing):
         raise _Impure()
     cands = world.candidates(rec, reach, sorted(missing), present, deep)
+    if room:
+        cands = [r for r in map(world.roomy, cands) if r]
+        if not cands:
+            raise Unsupported(NO_INPUTS)
     modelled = {g['sym'] for g in cands[0]['world']['globals']} | {k['sym'] for k in cands[0]['world']['consts']}
     sym = 'kc_' + ENTRY + rec['name']
     (work / 'drv.c').write_text(generate(cands[0], sym))
@@ -407,6 +424,13 @@ def _world(rec, units, work, fn_text, key, reach, libraries, deep=False):
         raise _Impure()
     if hidden:      # a variable the syntax tree did not show: its changes would go unseen
         raise Unsupported('state it does not name: ' + ', '.join(hidden[:4]))
+    if recorded:      # no generated input ran cleanly, but the function was recorded in a booted kernel (real.py)
+        from . import real
+        images = real.images(cands[0], recorded)
+        if not images:
+            raise Unsupported(NO_INPUTS + ' (its recording no longer fits the objects)')
+        c = dict(cands[0], variant='world+real', mood='calm', real=len(images))
+        return _vote([c], closure, live, rec, units, work, fn_text, key or rec['key'], sym, vectors.real(c, fn_text, key or rec['key'], images))
     return _vote(cands, closure, live, rec, units, work, fn_text, key or rec['key'], sym)
 
 
@@ -446,7 +470,7 @@ def build_alone(rec, units, work, fn_text, key=None, layouts=None):
     return _vote(wide + contracts.narrowed(wide), None, None, rec, units, work, fn_text, key, sym)
 
 
-def _vote(cands, closure, live, rec, units, work, fn_text, key, sym):
+def _vote(cands, closure, live, rec, units, work, fn_text, key, sym, given=None):
     """Run the C under each contract; the one under which it runs cleanly on the most inputs wins."""
     best = None
     for c in cands:
@@ -463,19 +487,19 @@ def _vote(cands, closure, live, rec, units, work, fn_text, key, sym):
         ok, undef, err = link(units, closure.objects('san'), ['-DSAN', *linkflags(c), drv, work / 'shim.c'], work / 'drv_san', work, 'san')
         if not ok:
             raise Unsupported('sanitized build does not link: ' + (', '.join(undef[:3]) or _first_error(err)))
-        tune, held = vectors.make(c, fn_text, key + ':' + c['variant'])
+        tune, held = given or vectors.make(c, fn_text, key + ':' + c['variant'])
         # A quick look before the full run: a function that mostly hangs, traps or faults under this contract is not worth minutes.
         probe = work / 'probe.bin'
         look = tune[::max(1, len(tune) // 48)][:48]      # from the whole range: the first ones are all tiny or all extreme
         probe.write_bytes(vectors.pack(look))
         first = run_driver(work / 'drv_san', probe, work / 'probe.out', len(look), timeout=25, env=SAN_ENV)
-        if sum(l.startswith('!') and l != '!bug' for l in first) > 0.6 * len(first):
+        if sum(l.startswith('!') and l != '!bug' for l in first) > 0.6 * len(first) and not c.get('real'):
             cand = dict(contract=c, share=0.0, valid=0, res=None)
             best = best or cand
             continue
         res, hung = {}, {}
         for label, vs in (('tune', tune), ('held', held)):
-            if label == 'held' and sum(e != '~' for e in res['tune'][1]) < VALID_SHARE * len(tune):
+            if label == 'held' and sum(e != '~' for e in res['tune'][1]) < VALID_SHARE * len(tune) and not c.get('real'):
                 res['held'] = ([], [])      # this contract cannot win: do not spend the time
                 continue
             vec = work / f'{label}.bin'
@@ -496,6 +520,10 @@ def _vote(cands, closure, live, rec, units, work, fn_text, key, sym):
     # A small input space (no arguments, flags, one byte) is tested completely; the usual minimum does not apply.
     small = best is not None and best['res'] is not None and len(best['res']['tune'][0]) < 1500 and not (rec['asm'] and not rec.get('trap_only'))
     enough = best is not None and best['res'] is not None and best['share'] >= VALID_SHARE and (best['valid'] >= VALID_MIN or (small and best['valid'] >= 1))
+    if not enough and best is not None and best['res'] is not None and best['contract'].get('real') and best['valid'] >= REAL_MIN:
+        # A recording on which the C stops here is a state of the kernel the test could not rebuild (a pointer the contract
+        # does not name), not an input the function refuses: the recordings that do run are its inputs.
+        enough = True
     if not enough:
         raise Unsupported(NO_INPUTS + (f" (best {best['share']:.0%} of inputs valid)" if best else ''))
     held_valid = sum(e != '~' for e in best['res']['held'][1])
@@ -504,4 +532,12 @@ def _vote(cands, closure, live, rec, units, work, fn_text, key, sym):
                 tune=[v.hex() for v in best['res']['tune'][0]], tune_expected=best['res']['tune'][1],
                 held=[v.hex() for v in best['res']['held'][0]], held_expected=best['res']['held'][1],
                 stats=dict(tune=len(best['res']['tune'][0]), tune_valid=best['valid'], held=len(best['res']['held'][0]), held_valid=held_valid,
-                           distinct_outputs=distinct, traps=sum(e == '!trap' for e in best['res']['tune'][1])))
+                           distinct_outputs=distinct, traps=sum(e == '!trap' for e in best['res']['tune'][1]), **_inputs_from(best['contract'])))
+
+
+def _inputs_from(c):
+    """For the reports: where the inputs came from, when it is not the generators alone (0.6.6)."""
+    v = c.get('variant', '')
+    if c.get('real'):
+        return dict(inputs_from=f"recorded in a booted kernel ({c['real']} calls)")
+    return dict(inputs_from='generated, spare bytes around objects') if '+room' in v else {}

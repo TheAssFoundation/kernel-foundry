@@ -1,0 +1,452 @@
+1 451 arch/x86/kernel/alternative.c::__text_poke | signature: parameter func: text_poke_f by value | 0.8
+2 451 arch/x86/entry/syscall_64.c::x64_sys_call | calls 370 functions of other files | 1.2
+3 451 arch/x86/entry/syscall_64.c::do_syscall_64 | calls 377 functions of other files | 1.2
+4 451 arch/x86/include/asm/apic.h::native_apic_mem_eoi | no input contract under which the C runs cleanly (best 0% of inputs valid) | 5.5
+5 451 arch/x86/kernel/apic/io_apic.c::__ioapic_write_entry | no input contract under which the C runs cleanly (best 0% of inputs valid) | 5.7
+6 451 arch/x86/kernel/apic/io_apic.c::clear_IO_APIC_pin | no input contract under which the C runs cleanly (best 0% of inputs valid) | 6.1
+7 451 arch/x86/kernel/apic/io_apic.c::io_apic_modify_irq | world+real: 160 of 160 inputs valid, 3 different answers | 6.3
+8 451 arch/x86/events/core.c::check_hw_exists | no input contract under which the C runs cleanly (best 0% of inputs valid) | 7.4
+9 451 arch/x86/include/asm/apic.h::native_apic_mem_read | no input contract under which the C runs cleanly (best 0% of inputs valid) | 7.4
+10 451 arch/x86/kernel/apic/io_apic.c::ioapic_mask_entry | no input contract under which the C runs cleanly (best 0% of inputs valid) | 6.3
+11 451 arch/x86/kernel/apic/io_apic.c::ioapic_configure_entry | world+real: 128 of 128 inputs valid, 2 different answers | 6.8
+12 451 arch/x86/kernel/apic/io_apic.c::ioapic_write_entry | no input contract under which the C runs cleanly (best 0% of inputs valid) | 5.6
+13 451 arch/x86/kernel/apic/io_apic.c::mask_ioapic_irq | world+real: 64 of 64 inputs valid, 2 different answers | 6.4
+14 451 arch/x86/kernel/apic/io_apic.c::mp_irqdomain_activate | world+real: 128 of 128 inputs valid, 2 different answers | 6.5
+15 451 arch/x86/kernel/apic/io_apic.c::native_io_apic_read | no input contract under which the C runs cleanly (best 0% of inputs valid) | 5.6
+16 451 arch/x86/kernel/apic/io_apic.c::mp_irqdomain_deactivate | no input contract under which the C runs cleanly (best 0% of inputs valid) | 6.2
+17 451 arch/x86/kernel/apic/io_apic.c::unmask_ioapic_irq | world+real: 32 of 32 inputs valid, 1 different answers | 6.3
+18 451 arch/x86/kernel/apic/io_apic.c::startup_ioapic_irq | world+real: 128 of 128 inputs valid, 8 different answers | 7.0
+19 451 arch/x86/kernel/cpu/microcode/amd.c::save_microcode_in_initrd | find_microcode_in_initrd returns struct cpio_data | 0.9
+20 451 arch/x86/kernel/apic/io_apic.c::native_restore_boot_irq_mode | no input contract under which the C runs cleanly (best 0% of inputs valid) | 8.1
+21 451 arch/x86/kernel/apic/ipi.c::__default_send_IPI_dest_field | no input contract under which the C runs cleanly (best 0% of inputs valid) | 5.3
+22 451 arch/x86/kernel/cpu/microcode/intel.c::save_builtin_microcode | find_microcode_in_initrd returns struct cpio_data | 1.0
+23 451 arch/x86/kernel/cpu/microcode/core.c::microcode_init | sanitized build does not link: kc_microcode_init.__already_done.6 | 1.2
+24 451 arch/x86/kernel/apic/ipi.c::__default_send_IPI_shortcut | no input contract under which the C runs cleanly (best 0% of inputs valid) | 5.1
+25 451 arch/x86/kernel/apic/ipi.c::apic_mem_wait_icr_idle | no input contract under which the C runs cleanly (best 0% of inputs valid) | 4.9
+26 451 arch/x86/kernel/apic/ipi.c::default_send_IPI_self | no input contract under which the C runs cleanly (best 0% of inputs valid) | 5.1
+27 451 arch/x86/kernel/apic/ipi.c::default_send_IPI_single_phys | no input contract under which the C runs cleanly (best 0% of inputs valid) | 6.0
+28 451 arch/x86/kernel/fpu/core.c::fpregs_mark_activate | no input contract under which the C runs cleanly (best 0% of inputs valid) | 7.5
+29 451 arch/x86/kernel/fpu/core.c::kernel_fpu_begin_mask | world+real: 256 of 256 inputs valid, 1 different answers | 10.0
+30 451 arch/x86/kernel/fpu/core.c::fpu_flush_thread | no input contract under which the C runs cleanly (best 0% of inputs valid) | 11.0
+31 451 arch/x86/kernel/fpu/core.c::save_fpregs_to_fpstate | no input contract under which the C runs cleanly (best 0% of inputs valid) | 10.2
+32 451 arch/x86/include/asm/apic.h::native_apic_mem_write | no input contract under which the C runs cleanly (best 0% of inputs valid) | 29.1
+33 451 arch/x86/kernel/fpu/core.c::fpu__clear_user_states | no input contract under which the C runs cleanly (best 0% of inputs valid) | 12.7
+34 451 arch/x86/kernel/fpu/core.c::switch_fpu_return | no input contract under which the C runs cleanly (best 0% of inputs valid) | 11.6
+35 451 arch/x86/kernel/idt.c::idt_invalidate | no input contract under which the C runs cleanly (best 0% of inputs valid) | 5.2
+36 451 arch/x86/kernel/fpu/signal.c::fpu__alloc_mathframe | no input contract under which the C runs cleanly (best 0% of inputs valid) | 8.4
+37 451 arch/x86/kernel/reboot.c::native_machine_emergency_restart | no input contract under which the C runs cleanly (best 0% of inputs valid) | 6.6
+38 451 arch/x86/kernel/process_64.c::start_thread | no input contract under which the C runs cleanly (best 0% of inputs valid) | 9.2
+39 451 arch/x86/kernel/fpu/signal.c::copy_fpstate_to_sigframe | no input contract under which the C runs cleanly (best 0% of inputs valid) | 16.8
+40 451 arch/x86/mm/extable.c::fixup_exception | sanitized build does not link: kc_ex_handler_msr.__already_done.2 | 1.8
+41 451 arch/x86/kernel/traps.c::sync_regs | no input contract under which the C runs cleanly (best 0% of inputs valid) | 6.6
+42 451 arch/x86/kernel/cpu/common.c::cr4_update_irqsoff | world+real: 160 of 160 inputs valid, 1 different answers | 28.8
+43 451 arch/x86/kernel/process.c::copy_thread | no input contract under which the C runs cleanly (best 0% of inputs valid) | 14.9
+44 451 arch/x86/kernel/fpu/core.c::fpu_clone | no input contract under which the C runs cleanly (best 0% of inputs valid) | 28.5
+45 451 arch/x86/mm/init_64.c::mark_rodata_ro | no input contract under which the C runs cleanly (best 0% of inputs valid) | 5.5
+46 451 arch/x86/kernel/fpu/signal.c::fpu__restore_sig | no input contract under which the C runs cleanly (best 0% of inputs valid) | 17.8
+47 451 arch/x86/kernel/process_64.c::__switch_to | no input contract under which the C runs cleanly (best 0% of inputs valid) | 19.5
+48 451 arch/x86/mm/pat/set_memory.c::static_protections | no input contract under which the C runs cleanly (best 0% of inputs valid) | 8.5
+49 451 arch/x86/mm/pat/set_memory.c::__change_page_attr_set_clr | no input contract under which the C runs cleanly (best 0% of inputs valid) | 33.7
+50 451 arch/x86/mm/pat/set_memory.c::change_page_attr_set_clr | no input contract under which the C runs cleanly (best 0% of inputs valid) | 32.7
+51 451 arch/x86/mm/pgtable.c::pgd_free | no input contract under which the C runs cleanly (best 0% of inputs valid) | 26.4
+52 451 arch/x86/mm/pat/set_memory.c::set_memory_ro | no input contract under which the C runs cleanly (best 0% of inputs valid) | 33.2
+53 451 arch/x86/mm/pat/set_memory.c::set_memory_rw | no input contract under which the C runs cleanly (best 0% of inputs valid) | 32.4
+54 451 arch/x86/mm/pat/set_memory.c::set_memory_nx | no input contract under which the C runs cleanly (best 0% of inputs valid) | 33.9
+55 451 arch/x86/mm/pat/set_memory.c::set_memory_x | no input contract under which the C runs cleanly (best 0% of inputs valid) | 32.3
+56 451 arch/x86/mm/pgtable.c::pgd_alloc | no input contract under which the C runs cleanly (best 0% of inputs valid) | 33.0
+57 451 arch/x86/realmode/init.c::init_real_mode | no input contract under which the C runs cleanly (best 0% of inputs valid) | 7.7
+58 451 arch/x86/realmode/init.c::setup_real_mode | no input contract under which the C runs cleanly (best 0% of inputs valid) | 7.5
+59 451 arch/x86/mm/tlb.c::flush_tlb_func | no input contract under which the C runs cleanly (best 0% of inputs valid) | 31.6
+60 451 drivers/base/bus.c::add_probe_files | world+real: 256 of 256 inputs valid, 1 different answers | 8.4
+61 451 drivers/base/bus.c::bus_add_device | world+real: 256 of 256 inputs valid, 2 different answers | 7.7
+62 451 drivers/base/bus.c::__bus_probe_device | world+real: 256 of 256 inputs valid, 1 different answers | 14.9
+63 451 drivers/base/bus.c::bus_for_each_dev | world+real: 256 of 256 inputs valid, 1 different answers | 7.7
+64 451 drivers/base/bus.c::bus_get_dev_root | world+real: 64 of 64 inputs valid, 1 different answers | 6.2
+65 451 drivers/base/bus.c::bus_is_registered | world+real: 160 of 160 inputs valid, 1 different answers | 6.1
+66 451 drivers/base/bus.c::bus_for_each_drv | world+real: 256 of 256 inputs valid, 1 different answers | 7.6
+67 451 drivers/base/bus.c::driver_find | world+real: 160 of 160 inputs valid, 1 different answers | 6.7
+68 451 drivers/base/bus.c::bus_notify | world+real: 256 of 256 inputs valid, 1 different answers | 10.3
+69 451 drivers/base/bus.c::bus_register_notifier | world+real: 32 of 32 inputs valid, 1 different answers | 10.8
+70 451 drivers/base/bus.c::bus_to_subsys | world+real: 64 of 64 inputs valid, 1 different answers | 11.1
+71 451 drivers/base/class.c::class_dev_iter_next | no input contract under which the C runs cleanly (best 0% of inputs valid) | 6.8
+72 451 drivers/base/bus.c::bus_add_driver | world+real: 256 of 256 inputs valid, 1 different answers | 27.3
+73 451 arch/x86/mm/tlb.c::unuse_temporary_mm | no input contract under which the C runs cleanly (best 0% of inputs valid) | 36.7
+74 451 drivers/base/bus.c::bus_probe_device | world+real: 256 of 256 inputs valid, 1 different answers | 19.9
+75 451 drivers/base/core.c::_dev_info | signature: variadic | 1.1
+76 451 drivers/base/core.c::dev_printk_emit | signature: variadic | 1.0
+77 451 drivers/base/class.c::class_for_each_device | world+real: 64 of 64 inputs valid, 1 different answers | 8.9
+78 451 drivers/base/class.c::class_dev_iter_init | world+real: 96 of 96 inputs valid, 1 different answers | 12.9
+79 451 drivers/base/core.c::dev_set_name | signature: variadic | 0.7
+80 451 arch/x86/mm/tlb.c::use_temporary_mm | no input contract under which the C runs cleanly (best 0% of inputs valid) | 38.5
+81 451 drivers/base/core.c::device_create | signature: variadic | 3.0
+82 451 drivers/base/core.c::device_create_with_groups | signature: variadic | 2.8
+83 451 drivers/base/class.c::class_interface_register | world+real: 32 of 32 inputs valid, 1 different answers | 7.4
+84 451 drivers/base/cpu.c::cpu_device_create | signature: variadic | 0.5
+85 451 drivers/base/class.c::class_find_device | world+real: 32 of 32 inputs valid, 1 different answers | 14.6
+86 451 arch/x86/mm/tlb.c::switch_mm_irqs_off | no input contract under which the C runs cleanly (best 0% of inputs valid) | 43.1
+87 451 drivers/base/core.c::device_create_sys_dev_entry | no input contract under which the C runs cleanly (best 0% of inputs valid) | 5.6
+88 451 drivers/hid/hid-core.c::__hid_bus_driver_added | sanitized build does not link: kc_hid_parser_main._rs.97 | 2.0
+89 451 drivers/hid/hid-core.c::__hid_register_driver | sanitized build does not link: kc_hid_parser_main._rs.97 | 2.0
+90 451 drivers/hid/hid-core.c::hid_init | sanitized build does not link: kc_hid_parser_main._rs.97 | 1.2
+91 451 drivers/base/class.c::class_to_subsys | world+real: 32 of 32 inputs valid, 1 different answers | 11.4
+92 451 drivers/base/platform.c::platform_probe | no input contract under which the C runs cleanly (best 0% of inputs valid) | 6.8
+93 451 drivers/input/keyboard/atkbd.c::atkbd_cleanup | no input contract under which the C runs cleanly (best 0% of inputs valid) | 6.5
+94 451 drivers/input/input.c::input_allocate_device | no input contract under which the C runs cleanly (best 0% of inputs valid) | 10.0
+95 451 drivers/base/dd.c::device_block_probing | world+real: 32 of 32 inputs valid, 1 different answers | 16.6
+96 451 drivers/input/mouse/psmouse-base.c::psmouse_init | state it does not name: __mod_device_table__kmod_psmouse__serio__psmouse_serio_ids | 1.9
+97 451 drivers/base/dd.c::wait_for_device_probe | world+real: 32 of 32 inputs valid, 1 different answers | 17.7
+98 451 drivers/base/platform.c::platform_device_alloc | no input contract under which the C runs cleanly (best 41% of inputs valid) | 19.0
+99 451 drivers/input/input.c::input_attach_handler | no input contract under which the C runs cleanly (best 0% of inputs valid) | 16.5
+100 451 drivers/input/mouse/psmouse-base.c::psmouse_cleanup | no input contract under which the C runs cleanly (best 0% of inputs valid) | 10.5
+101 451 drivers/input/serio/serio.c::serio_driver_probe | no input contract under which the C runs cleanly (best 0% of inputs valid) | 6.2
+102 451 drivers/input/serio/i8042.c::i8042_kbd_bind_notifier | no input contract under which the C runs cleanly (best 0% of inputs valid) | 8.9
+103 451 drivers/tty/serial/serial_core.c::serial_core_register_port | sanitized build does not link: kc_uart_sanitize_serial_rs485._rs.19, kc_uart_sanitize_serial_rs485_delays._rs.34, kc_uart_sanitize_serial_rs485_delays._rs.36 | 2.0
+104 451 drivers/tty/serial/serial_core.c::uart_ioctl | sanitized build does not link: kc_uart_sanitize_serial_rs485._rs.19, kc_uart_sanitize_serial_rs485_delays._rs.67, kc_uart_sanitize_serial_rs485_delays._rs.69 | 1.9
+105 451 drivers/tty/serial/8250/8250_core.c::serial8250_interrupt | no input contract under which the C runs cleanly (best 0% of inputs valid) | 6.5
+106 451 drivers/tty/serial/serial_core.c::uart_register_driver | sanitized build does not link: kc_uart_sanitize_serial_rs485._rs.19, kc_uart_sanitize_serial_rs485_delays._rs.66, kc_uart_sanitize_serial_rs485_delays._rs.68 | 2.1
+107 451 drivers/tty/serial/serial_core.c::uart_rs485_config | sanitized build does not link: kc_uart_sanitize_serial_rs485._rs.19, kc_uart_sanitize_serial_rs485_delays._rs.67, kc_uart_sanitize_serial_rs485_delays._rs.69 | 1.1
+108 451 drivers/tty/tty_io.c::tty_cdev_add | needs console_driver (not declared in its unit) | 2.4
+109 451 drivers/tty/tty_io.c::tty_default_fops | needs console_driver (not declared in its unit) | 2.1
+110 451 drivers/tty/tty_io.c::tty_init | needs console_driver (not declared in its unit) | 2.0
+111 451 drivers/tty/tty_io.c::tty_lookup_driver | needs console_driver (not declared in its unit) | 0.9
+112 451 drivers/tty/tty_io.c::tty_open | needs console_driver (not declared in its unit) | 1.5
+113 451 drivers/tty/n_tty.c::n_tty_open | no input contract under which the C runs cleanly (best 0% of inputs valid) | 12.5
+114 451 drivers/tty/tty_io.c::tty_register_device_attr | needs console_driver (not declared in its unit) | 1.7
+115 451 drivers/input/serio/i8042.c::i8042_create_aux_port | no input contract under which the C runs cleanly (best 0% of inputs valid) | 16.1
+116 451 drivers/tty/tty_io.c::tty_register_driver | needs console_driver (not declared in its unit) | 1.6
+117 451 drivers/tty/vt/consolemap.c::set_inverse_trans_unicode | no input contract under which the C runs cleanly (best 0% of inputs valid) | 6.6
+118 451 drivers/tty/vt/consolemap.c::con_unify_unimap | no input contract under which the C runs cleanly (best 0% of inputs valid) | 7.8
+119 451 fs/attr.c::notify_change | calls timestamp_truncate: argument struct timespec64 | 1.2
+120 451 fs/attr.c::setattr_copy | calls inode_set_ctime_deleg: argument struct timespec64 | 1.2
+121 451 drivers/base/core.c::device_add | no input contract under which the C runs cleanly (best 0% of inputs valid) | 45.3
+122 451 drivers/base/core.c::device_register | no input contract under which the C runs cleanly (best 0% of inputs valid) | 46.0
+123 451 drivers/tty/vt/consolemap.c::console_map_init | no input contract under which the C runs cleanly (best 0% of inputs valid) | 13.1
+124 451 drivers/tty/vt/consolemap.c::set_inverse_transl | no input contract under which the C runs cleanly (best 0% of inputs valid) | 13.7
+125 451 fs/dcache.c::__d_lookup | no input contract under which the C runs cleanly (best 0% of inputs valid) | 8.7
+126 451 fs/dcache.c::__d_rehash | no input contract under which the C runs cleanly (best 0% of inputs valid) | 6.6
+127 451 fs/dcache.c::__d_lookup_rcu | no input contract under which the C runs cleanly (best 0% of inputs valid) | 10.5
+128 451 fs/dcache.c::d_lookup | no input contract under which the C runs cleanly (best 0% of inputs valid) | 9.1
+129 451 fs/dcache.c::__d_add | no input contract under which the C runs cleanly (best 0% of inputs valid) | 15.0
+130 451 fs/dcache.c::d_set_mounted | world+real: 64 of 64 inputs valid, 2 different answers | 6.8
+131 451 fs/dcache.c::d_walk | no input contract under which the C runs cleanly (best 100% of inputs valid) | 7.3
+132 451 fs/dcache.c::release_dentry_name_snapshot | no input contract under which the C runs cleanly (best 0% of inputs valid) | 6.8
+133 451 drivers/tty/serial/8250/8250_core.c::univ8250_console_device_lock | no input contract under which the C runs cleanly (best 0% of inputs valid) | 39.7
+134 451 fs/dcache.c::__d_move | no input contract under which the C runs cleanly (best 0% of inputs valid) | 20.0
+135 451 fs/dcache.c::take_dentry_name_snapshot | no input contract under which the C runs cleanly (best 0% of inputs valid) | 7.4
+136 451 fs/dcache.c::dentry_free | no input contract under which the C runs cleanly (best 0% of inputs valid) | 11.3
+137 451 drivers/input/keyboard/atkbd.c::atkbd_connect | no input contract under which the C runs cleanly (best 0% of inputs valid) | 62.7
+138 451 fs/file_table.c::delayed_fput | no input contract under which the C runs cleanly (best 0% of inputs valid) | 8.0
+139 451 fs/file_table.c::flush_delayed_fput | world+real: 32 of 32 inputs valid, 1 different answers | 8.2
+140 451 fs/dcache.c::d_move | no input contract under which the C runs cleanly (best 0% of inputs valid) | 22.5
+141 451 fs/exec.c::unshare_sighand | no input contract under which the C runs cleanly (best 100% of inputs valid) | 13.2
+142 451 fs/filesystems.c::find_filesystem | no input contract under which the C runs cleanly (best 0% of inputs valid) | 8.1
+143 451 fs/file.c::dup_fd | no input contract under which the C runs cleanly (best 0% of inputs valid) | 12.4
+144 451 fs/inode.c::current_time | signature: returns struct timespec64 | 0.7
+145 451 fs/inode.c::inode_set_ctime_current | signature: returns struct timespec64 | 0.8
+146 451 fs/filesystems.c::get_fs_type | no input contract under which the C runs cleanly (best 0% of inputs valid) | 8.8
+147 451 fs/inode.c::inode_set_ctime_to_ts | signature: returns struct timespec64 | 0.6
+148 451 fs/inode.c::timestamp_truncate | signature: returns struct timespec64 | 0.7
+149 451 fs/libfs.c::__simple_unlink | calls inode_set_ctime_to_ts: argument struct timespec64 | 1.3
+150 451 fs/libfs.c::simple_inode_init_ts | signature: returns struct timespec64 | 0.9
+151 451 fs/libfs.c::simple_rename | calls inode_set_ctime_to_ts: argument struct timespec64 | 0.9
+152 451 fs/libfs.c::simple_link | calls inode_set_ctime_to_ts: argument struct timespec64 | 1.1
+153 451 fs/libfs.c::simple_unlink | calls inode_set_ctime_to_ts: argument struct timespec64 | 0.9
+154 451 fs/libfs.c::simple_empty | no input contract under which the C runs cleanly (best 100% of inputs valid) | 8.8
+155 451 fs/fs-writeback.c::inode_wait_for_writeback | world+real: 128 of 128 inputs valid, 1 different answers | 15.3
+156 451 drivers/tty/tty_io.c::tty_standard_install | world+real: 32 of 32 inputs valid, 27 different answers | 56.6
+157 451 fs/fserror.c::fserror_unmount | world+real: 32 of 32 inputs valid, 1 different answers | 16.2
+158 451 fs/namei.c::__start_renaming | no input contract under which the C runs cleanly (best 0% of inputs valid) | 18.3
+159 451 fs/libfs.c::simple_write_begin | no input contract under which the C runs cleanly (best 0% of inputs valid) | 20.6
+160 451 fs/fs_context.c::vfs_parse_monolithic_sep | world+real: 109 of 109 inputs valid, 94 different answers | 37.5
+161 451 arch/x86/kernel/apic/apic.c::calibrate_APIC_clock | world+real: 32 of 32 inputs valid, 1 different answers | 234.5
+162 451 fs/fs-writeback.c::sync_inodes_sb | world+real: 256 of 256 inputs valid, 1 different answers | 52.8
+163 451 fs/namei.c::end_dirop | world+real: 256 of 256 inputs valid, 1 different answers | 40.2
+164 451 fs/namei.c::page_symlink | no input contract under which the C runs cleanly (best 47% of inputs valid) | 37.6
+165 451 fs/namei.c::page_get_link | no input contract under which the C runs cleanly (best 0% of inputs valid) | 42.5
+166 451 fs/fs-writeback.c::writeback_inodes_sb | world+real: 32 of 32 inputs valid, 1 different answers | 59.9
+167 451 fs/namespace.c::attach_recursive_mnt | state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa | 2.8
+168 451 fs/namespace.c::do_add_mount | state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa | 2.7
+169 451 fs/namespace.c::__lookup_mnt | no input contract under which the C runs cleanly (best 0% of inputs valid) | 9.7
+170 451 fs/namespace.c::graft_tree | state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa | 1.6
+171 451 fs/namespace.c::make_visible | no input contract under which the C runs cleanly (best 0% of inputs valid) | 8.4
+172 451 fs/namei.c::path_lookupat | no input contract under which the C runs cleanly (best 0% of inputs valid) | 49.0
+173 451 fs/namespace.c::mnt_drop_write_file | world+real: 32 of 32 inputs valid, 1 different answers | 9.7
+174 451 fs/namei.c::path_parentat | no input contract under which the C runs cleanly (best 0% of inputs valid) | 49.3
+175 451 fs/namespace.c::mnt_get_write_access_file | world+real: 192 of 192 inputs valid, 1 different answers | 8.4
+176 451 fs/namespace.c::mnt_put_write_access_file | world+real: 192 of 192 inputs valid, 1 different answers | 7.9
+177 451 fs/namespace.c::mnt_add_to_ns | no input contract under which the C runs cleanly (best 0% of inputs valid) | 29.2
+178 451 fs/namespace.c::mnt_want_write_file | world+real: 32 of 32 inputs valid, 1 different answers | 11.9
+179 451 fs/namespace.c::kern_mount | no input contract under which the C runs cleanly (best 0% of inputs valid) | 40.1
+180 451 fs/namei.c::user_path_at | no input contract under which the C runs cleanly (best 0% of inputs valid) | 58.5
+181 451 fs/namei.c::__x64_sys_mkdir | no input contract under which the C runs cleanly (best 0% of inputs valid) | 97.1
+182 451 fs/pnode.c::bulk_make_private | world+real: 32 of 32 inputs valid, 1 different answers | 9.9
+183 451 fs/namespace.c::__x64_sys_mount | world+real: 32 of 64 inputs valid, 25 different answers | 62.4
+184 451 fs/pnode.c::propagate_mount_busy | world+real: 32 of 32 inputs valid, 2 different answers | 9.8
+185 451 fs/select.c::__x64_sys_poll | calls timespec64_add_safe: argument struct timespec64 | 1.6
+186 451 fs/pnode.c::propagate_mount_unlock | no input contract under which the C runs cleanly (best 100% of inputs valid) | 10.0
+187 451 fs/select.c::poll_select_set_timeout | calls timespec64_add_safe: argument struct timespec64 | 1.4
+188 451 fs/namespace.c::umount_tree | no input contract under which the C runs cleanly (best 0% of inputs valid) | 25.3
+189 451 fs/select.c::poll_freewait | world+real: 32 of 32 inputs valid, 1 different answers | 9.9
+190 451 fs/super.c::generic_shutdown_super | world does not link: kc_kfree, kc_percpu_free_rwsem, kc_queue_work_on, kc_system_percpu_wq | 1.2
+191 451 fs/namespace.c::umount_mnt | no input contract under which the C runs cleanly (best 0% of inputs valid) | 29.1
+192 451 fs/namei.c::path_openat | no input contract under which the C runs cleanly (best 0% of inputs valid) | 108.6
+193 451 fs/namei.c::vfs_mkdir | no input contract under which the C runs cleanly (best 0% of inputs valid) | 85.6
+194 451 fs/read_write.c::__x64_sys_write | no input contract under which the C runs cleanly (best 43% of inputs valid) | 25.1
+195 451 fs/super.c::get_tree_super | needs alloc_super.__key.12 (not declared in its unit) | 11.2
+196 451 fs/super.c::sget_fc | needs alloc_super.__key.12 (not declared in its unit) | 12.2
+197 451 fs/super.c::super_lock | world+real: 256 of 256 inputs valid, 1 different answers | 11.6
+198 451 fs/namespace.c::do_lock_mount | no input contract under which the C runs cleanly (best 0% of inputs valid) | 93.3
+199 451 fs/namespace.c::path_umount | no input contract under which the C runs cleanly (best 0% of inputs valid) | 54.6
+200 451 fs/super.c::get_tree_nodev | needs alloc_super.__key.12 (not declared in its unit) | 24.6
+201 451 fs/namespace.c::path_mount | no input contract under which the C runs cleanly (best 0% of inputs valid) | 69.4
+202 451 kernel/async.c::async_synchronize_full | world+real: 32 of 32 inputs valid, 1 different answers | 14.7
+203 451 kernel/events/core.c::perf_lock_task_context | no input contract under which the C runs cleanly (best 0% of inputs valid) | 11.0
+204 451 kernel/fork.c::__mmdrop | world does not link: kc_switch_mm | 1.4
+205 451 kernel/fork.c::__put_task_struct | world does not link: kc_switch_mm | 1.4
+206 451 kernel/fork.c::__put_task_struct_rcu_cb | world does not link: kc_switch_mm | 1.2
+207 451 kernel/extable.c::search_exception_tables | no input contract under which the C runs cleanly (best 0% of inputs valid) | 7.3
+208 451 kernel/async.c::async_synchronize_cookie_domain | world+real: 41 of 41 inputs valid, 1 different answers | 28.1
+209 451 kernel/fork.c::copy_mm | world does not link: kc_switch_mm | 1.3
+210 451 fs/super.c::__iterate_supers | world+real: 96 of 96 inputs valid, 1 different answers | 44.0
+211 451 fs/super.c::iterate_supers | world+real: 96 of 96 inputs valid, 1 different answers | 38.7
+212 451 kernel/fork.c::copy_process | world does not link: kc_switch_mm | 2.2
+213 451 kernel/fork.c::dup_task_struct | world does not link: kc___free_pages | 1.5
+214 451 kernel/fork.c::kernel_clone | world does not link: kc_switch_mm | 2.1
+215 451 kernel/fork.c::kernel_thread | world does not link: kc_switch_mm | 2.0
+216 451 kernel/fork.c::copy_signal | needs copy_signal.__key.19 (not declared in its unit) | 13.0
+217 451 kernel/fork.c::copy_sighand | no input contract under which the C runs cleanly (best 0% of inputs valid) | 13.5
+218 451 kernel/fork.c::mmput | world does not link: kc_switch_mm | 1.2
+219 451 kernel/events/core.c::perf_event_init_task | needs perf_event_alloc.__key.40 (not declared in its unit) | 34.4
+220 451 kernel/fork.c::mm_exit_exec_release | no input contract under which the C runs cleanly (best 0% of inputs valid) | 15.4
+221 451 kernel/fork.c::exit_task_stack_account | no input contract under which the C runs cleanly (best 0% of inputs valid) | 26.6
+222 451 kernel/fork.c::mm_alloc | no input contract under which the C runs cleanly (best 0% of inputs valid) | 24.8
+223 451 kernel/kthread.c::kthread_create_on_node | signature: variadic | 1.0
+224 451 fs/stat.c::vfs_statx_path | no input contract under which the C runs cleanly (best 0% of inputs valid) | 75.4
+225 451 kernel/kthread.c::kthread_create_worker_on_node | signature: variadic | 0.6
+226 451 kernel/irq/manage.c::__synchronize_irq | world+real: 64 of 64 inputs valid, 1 different answers | 18.2
+227 451 kernel/irq/manage.c::wake_up_and_wait_for_irq_thread_ready | no input contract under which the C runs cleanly (best 13% of inputs valid) | 12.2
+228 451 kernel/irq/chip.c::irq_chip_ack_parent | world+real: 32 of 32 inputs valid, 1 different answers | 28.0
+229 451 kernel/kthread.c::kthreadd | no input contract under which the C runs cleanly (best 0% of inputs valid) | 13.8
+230 451 kernel/kthread.c::kthread_worker_fn | no input contract under which the C runs cleanly (best 0% of inputs valid) | 15.0
+231 451 kernel/exit.c::release_task | no input contract under which the C runs cleanly (best 0% of inputs valid) | 57.2
+232 451 kernel/panic.c::alloc_taint_buf | no input contract under which the C runs cleanly (best 0% of inputs valid) | 12.6
+233 451 kernel/params.c::parse_args | no input contract under which the C runs cleanly (best 0% of inputs valid) | 8.5
+234 451 kernel/fork.c::mm_init | no input contract under which the C runs cleanly (best 0% of inputs valid) | 44.4
+235 451 kernel/entry/common.c::irqentry_exit | no input contract under which the C runs cleanly (best 35% of inputs valid) | 78.8
+236 451 kernel/pid.c::delayed_put_pid | no input contract under which the C runs cleanly (best 0% of inputs valid) | 8.3
+237 451 kernel/pid.c::__task_pid_nr_ns | no input contract under which the C runs cleanly (best 0% of inputs valid) | 9.2
+238 451 kernel/entry/common.c::exit_to_user_mode_loop | no input contract under which the C runs cleanly (best 0% of inputs valid) | 86.5
+239 451 kernel/pid.c::find_get_pid | no input contract under which the C runs cleanly (best 0% of inputs valid) | 11.1
+240 451 kernel/pid.c::find_task_by_vpid | no input contract under which the C runs cleanly (best 0% of inputs valid) | 8.8
+241 451 kernel/locking/rwsem.c::down_read | world+real: 224 of 224 inputs valid, 1 different answers | 36.8
+242 451 kernel/pid.c::find_vpid | no input contract under which the C runs cleanly (best 0% of inputs valid) | 8.2
+243 451 kernel/pid.c::free_pid | no input contract under which the C runs cleanly (best 0% of inputs valid) | 9.1
+244 451 kernel/printk/printk.c::_printk | signature: variadic | 0.8
+245 451 kernel/pid.c::pid_vnr | no input contract under which the C runs cleanly (best 0% of inputs valid) | 8.3
+246 451 kernel/pid.c::free_pids | no input contract under which the C runs cleanly (best 0% of inputs valid) | 9.6
+247 451 kernel/printk/printk.c::printk_kthreads_check_locked | world does not link: kc_finish_wait, kc_init_wait_entry, kc_kthread_should_stop, kc_prepare_to_wait_event | 1.5
+248 451 kernel/locking/rwsem.c::down_read_killable | world+real: 32 of 32 inputs valid, 1 different answers | 38.7
+249 451 kernel/printk/printk.c::printk_late_init | world does not link: kc_finish_wait, kc_init_wait_entry, kc_kthread_should_stop, kc_prepare_to_wait_event | 1.5
+250 451 kernel/printk/printk.c::printk_set_kthreads_ready | world does not link: kc_finish_wait, kc_init_wait_entry, kc_kthread_should_stop, kc_prepare_to_wait_event | 1.1
+251 451 kernel/printk/printk.c::vprintk_store | signature: variadic | 1.1
+252 451 kernel/irq/manage.c::disable_irq | no input contract under which the C runs cleanly (best 0% of inputs valid) | 60.7
+253 451 kernel/printk/nbcon.c::__nbcon_atomic_flush_pending | no input contract under which the C runs cleanly (best 0% of inputs valid) | 12.0
+254 451 kernel/locking/rwsem.c::down_write | world+real: 256 of 256 inputs valid, 1 different answers | 39.5
+255 451 kernel/printk/nbcon.c::nbcon_atomic_flush_pending | no input contract under which the C runs cleanly (best 0% of inputs valid) | 11.3
+256 451 kernel/printk/printk.c::console_device | no input contract under which the C runs cleanly (best 0% of inputs valid) | 9.8
+257 451 kernel/resource.c::free_resource | no input contract under which the C runs cleanly (best 0% of inputs valid) | 7.7
+258 451 kernel/resource.c::__request_region | no input contract under which the C runs cleanly (best 0% of inputs valid) | 17.7
+259 451 kernel/locking/rwsem.c::down_write_killable | world+real: 192 of 192 inputs valid, 1 different answers | 60.0
+260 451 kernel/printk/printk_ringbuffer.c::prb_final_commit | no input contract under which the C runs cleanly (best 0% of inputs valid) | 39.1
+261 451 kernel/printk/printk_ringbuffer.c::desc_update_last_finalized | no input contract under which the C runs cleanly (best 0% of inputs valid) | 47.3
+262 451 kernel/printk/printk_ringbuffer.c::prb_read_valid | no input contract under which the C runs cleanly (best 0% of inputs valid) | 48.1
+263 451 kernel/sched/core.c::sched_exec | world does not link: kc_complete_all, kc_kthread_is_per_cpu, kc_sched_clock_cpu | 1.3
+264 451 kernel/printk/printk_ringbuffer.c::_prb_read_valid | no input contract under which the C runs cleanly (best 0% of inputs valid) | 55.2
+265 451 kernel/printk/nbcon.c::nbcon_kthread_func | no input contract under which the C runs cleanly (best 0% of inputs valid) | 66.0
+266 451 kernel/printk/printk_ringbuffer.c::prb_first_seq | no input contract under which the C runs cleanly (best 0% of inputs valid) | 86.1
+267 451 kernel/printk/printk_ringbuffer.c::prb_next_reserve_seq | no input contract under which the C runs cleanly (best 0% of inputs valid) | 87.5
+268 451 kernel/sched/core.c::set_load_weight | world+real: 256 of 256 inputs valid, 2 different answers | 8.2
+269 451 kernel/sched/core.c::___task_rq_lock | world+real: 256 of 256 inputs valid, 8 different answers | 93.5
+270 451 kernel/sched/core.c::_task_rq_lock | no input contract under which the C runs cleanly (best 0% of inputs valid) | 94.2
+271 451 kernel/sched/core.c::set_cpus_allowed_force | no input contract under which the C runs cleanly (best 0% of inputs valid) | 34.6
+272 451 kernel/sched/cpudeadline.c::cpudl_clear | no input contract under which the C runs cleanly (best 100% of inputs valid) | 8.6
+273 451 kernel/sched/core.c::wake_up_new_task | no input contract under which the C runs cleanly (best 0% of inputs valid) | 41.2
+274 451 kernel/sched/core.c::wait_task_inactive | no input contract under which the C runs cleanly (best 0% of inputs valid) | 52.3
+275 451 kernel/sched/deadline.c::init_dl_entity | reaches too much kernel state | 3.8
+276 451 kernel/sched/cpupri.c::cpupri_set | no input contract under which the C runs cleanly (best 100% of inputs valid) | 22.3
+277 451 kernel/sched/deadline.c::rq_offline_dl | world+real: 32 of 32 inputs valid, 1 different answers | 12.1
+278 451 kernel/sched/deadline.c::rq_online_dl | world+real: 32 of 32 inputs valid, 1 different answers | 15.2
+279 451 kernel/sched/deadline.c::sched_init_dl_servers | world+real: 32 of 32 inputs valid, 17 different answers | 39.4
+280 451 kernel/sched/debug.c::sched_init_debug | no input contract under which the C runs cleanly (best 0% of inputs valid) | 46.6
+281 451 kernel/sched/core.c::__schedule | no input contract under which the C runs cleanly (best 0% of inputs valid) | 195.0
+282 451 kernel/sched/fair.c::__enqueue_entity | world+real: 160 of 256 inputs valid, 5 different answers | 26.6
+283 451 kernel/sched/fair.c::min_vruntime_cb_rotate | world+real: 256 of 256 inputs valid, 8 different answers | 17.9
+284 451 kernel/sched/core.c::do_task_dead | no input contract under which the C runs cleanly (best 0% of inputs valid) | 203.6
+285 451 kernel/sched/core.c::preempt_schedule_common | no input contract under which the C runs cleanly (best 0% of inputs valid) | 217.2
+286 451 kernel/sched/fair.c::update_load_avg | no input contract under which the C runs cleanly (best 0% of inputs valid) | 24.2
+287 451 kernel/sched/core.c::schedule | no input contract under which the C runs cleanly (best 0% of inputs valid) | 215.3
+288 451 kernel/sched/fair.c::__dequeue_task | no input contract under which the C runs cleanly (best 0% of inputs valid) | 109.8
+289 451 kernel/sched/topology.c::asym_cpu_capacity_scan | world+real: 32 of 32 inputs valid, 22 different answers | 13.3
+290 451 kernel/sched/core.c::schedule_preempt_disabled | no input contract under which the C runs cleanly (best 0% of inputs valid) | 222.5
+291 451 kernel/sched/core.c::schedule_idle | no input contract under which the C runs cleanly (best 0% of inputs valid) | 233.9
+292 451 kernel/sched/topology.c::destroy_sched_domain | no input contract under which the C runs cleanly (best 0% of inputs valid) | 10.1
+293 451 kernel/sched/topology.c::free_sched_groups | no input contract under which the C runs cleanly (best 0% of inputs valid) | 9.5
+294 451 kernel/sched/fair.c::requeue_delayed_entity | no input contract under which the C runs cleanly (best 0% of inputs valid) | 76.7
+295 451 kernel/sched/wait_bit.c::wake_up_bit | no input contract under which the C runs cleanly (best 0% of inputs valid) | 8.0
+296 451 kernel/sched/wait_bit.c::wake_up_var | no input contract under which the C runs cleanly (best 0% of inputs valid) | 7.6
+297 451 kernel/signal.c::lock_task_sighand | no input contract under which the C runs cleanly (best 0% of inputs valid) | 7.0
+298 451 kernel/sched/topology.c::cpu_attach_domain | no input contract under which the C runs cleanly (best 0% of inputs valid) | 31.6
+299 451 kernel/sched/fair.c::pick_next_entity | no input contract under which the C runs cleanly (best 0% of inputs valid) | 92.6
+300 451 kernel/static_call_inline.c::static_call_init | no input contract under which the C runs cleanly (best 100% of inputs valid) | 7.9
+301 451 kernel/sched/fair.c::reweight_eevdf | world+real: 160 of 256 inputs valid, 5 different answers | 88.0
+302 451 kernel/sched/topology.c::sched_init_domains | no input contract under which the C runs cleanly (best 0% of inputs valid) | 40.7
+303 451 kernel/time/time.c::ns_to_kernel_old_timeval | signature: returns struct __kernel_old_timeval | 0.7
+304 451 kernel/time/time.c::ns_to_timespec64 | signature: returns struct timespec64 | 0.4
+305 451 kernel/time/time.c::timespec64_add_safe | signature: parameter rhs: const struct timespec64 by value | 0.5
+306 451 kernel/time/ntp.c::ntp_clear | world+real: 32 of 32 inputs valid, 1 different answers | 18.5
+307 451 kernel/signal.c::send_signal_locked | no input contract under which the C runs cleanly (best 0% of inputs valid) | 39.7
+308 451 kernel/signal.c::__send_signal_locked | no input contract under which the C runs cleanly (best 0% of inputs valid) | 51.9
+309 451 kernel/sched/idle.c::cpu_startup_entry | no input contract under which the C runs cleanly (best 0% of inputs valid) | 92.9
+310 451 kernel/sched/idle.c::do_idle | no input contract under which the C runs cleanly (best 0% of inputs valid) | 107.5
+311 451 kernel/time/hrtimer.c::hrtimer_nanosleep | no input contract under which the C runs cleanly (best 0% of inputs valid) | 70.7
+312 451 kernel/time/timekeeping.c::timekeeping_init_ops | no input contract under which the C runs cleanly (best 0% of inputs valid) | 56.1
+313 451 kernel/ucount.c::dec_rlimit_put_ucounts | world+real: 32 of 32 inputs valid, 1 different answers | 63.6
+314 451 kernel/workqueue.c::alloc_pwq | needs create_worker.__already_done.83 (not declared in its unit) | 3.7
+315 451 kernel/workqueue.c::alloc_workqueue_noprof | signature: variadic | 1.6
+316 451 kernel/workqueue.c::alloc_workqueue_va | needs create_worker.__already_done.83 (not declared in its unit) | 2.4
+317 451 kernel/workqueue.c::apply_workqueue_attrs_locked | needs create_worker.__already_done.83 (not declared in its unit) | 2.0
+318 451 kernel/ucount.c::user_namespace_sysctl_init | world+real: 32 of 32 inputs valid, 1 different answers | 27.0
+319 451 kernel/workqueue.c::apply_wqattrs_prepare | needs create_worker.__already_done.83 (not declared in its unit) | 3.4
+320 451 kernel/ucount.c::do_dec_rlimit_put_ucounts | no input contract under which the C runs cleanly (best 0% of inputs valid) | 70.9
+321 451 kernel/workqueue.c::create_worker | sanitized build does not link: kc_create_worker.__already_done.83, kc_create_worker.__already_done.86 | 1.5
+322 451 kernel/workqueue.c::worker_thread | sanitized build does not link: kc_create_worker.__already_done.83, kc_create_worker.__already_done.86 | 1.4
+323 451 kernel/workqueue.c::apply_wqattrs_commit | no input contract under which the C runs cleanly (best 0% of inputs valid) | 14.7
+324 451 kernel/workqueue.c::workqueue_init | sanitized build does not link: kc_create_worker.__already_done.83, kc_create_worker.__already_done.86 | 1.6
+325 451 kernel/workqueue.c::unbound_wq_update_pwq | needs create_worker.__already_done.83 (not declared in its unit) | 4.1
+326 451 kernel/workqueue.c::workqueue_init_topology | world does not link: kc_cpu_bit_bitmap, kc_cpus_share_cache | 1.7
+327 451 lib/kasprintf.c::kasprintf | signature: variadic | 0.4
+328 451 lib/kasprintf.c::kvasprintf | signature: variadic | 0.3
+329 451 kernel/ucount.c::dec_rlimit_ucounts | world+real: 32 of 32 inputs valid, 1 different answers | 84.6
+330 451 lib/kobject.c::kobject_add_internal | world does not link: kc_kfree_const, kc_kobject_uevent | 0.9
+331 451 lib/kobject.c::kobject_add | signature: variadic | 1.1
+332 451 lib/kobject.c::kobject_init_and_add | signature: variadic | 0.5
+333 451 lib/kobject.c::kobject_add_varg | world does not link: kc_kobject_uevent | 0.6
+334 451 lib/kobject.c::kobject_set_name | signature: variadic | 0.5
+335 451 lib/kobject_uevent.c::add_uevent_var | signature: variadic | 1.0
+336 451 lib/crypto/x86/blake2s.h::blake2s_compress | no input contract under which the C runs cleanly (best 43% of inputs valid) | 9.8
+337 451 lib/extable.c::search_extable | no input contract under which the C runs cleanly (best 0% of inputs valid) | 9.9
+338 451 lib/maple_tree.c::mas_next_slot | no input contract under which the C runs cleanly (best 0% of inputs valid) | 14.3
+339 451 lib/maple_tree.c::mas_prev_slot | no input contract under which the C runs cleanly (best 0% of inputs valid) | 14.9
+340 451 lib/maple_tree.c::mas_store_prealloc | no input contract under which the C runs cleanly (best 0% of inputs valid) | 10.7
+341 451 lib/once.c::__do_once_start | no input contract under which the C runs cleanly (best 0% of inputs valid) | 6.1
+342 451 kernel/ucount.c::inc_rlimit_get_ucounts | world+real: 32 of 32 inputs valid, 1 different answers | 92.4
+343 451 kernel/ucount.c::is_rlimit_overlimit | world+real: 256 of 256 inputs valid, 1 different answers | 67.3
+344 451 lib/radix-tree.c::__radix_tree_delete | no input contract under which the C runs cleanly (best 0% of inputs valid) | 9.1
+345 451 kernel/time/hrtimer.c::hrtimer_cancel | world+real: 64 of 64 inputs valid, 1 different answers | 142.3
+346 451 lib/vsprintf.c::format_decode | signature: returns struct fmt | 1.0
+347 451 kernel/ucount.c::inc_rlimit_ucounts | world+real: 256 of 256 inputs valid, 8 different answers | 80.1
+348 451 lib/rbtree.c::__rb_erase_color | world+real: 128 of 256 inputs valid, 1 different answers | 7.5
+349 451 lib/vsprintf.c::scnprintf | signature: variadic | 2.2
+350 451 lib/vsprintf.c::snprintf | signature: variadic | 1.8
+351 451 lib/maple_tree.c::mas_state_walk | world+real: 256 of 256 inputs valid, 7 different answers | 26.0
+352 451 lib/vsprintf.c::sprintf | signature: variadic | 0.9
+353 451 lib/maple_tree.c::mas_wr_store_type | no input contract under which the C runs cleanly (best 0% of inputs valid) | 18.5
+354 451 mm/filemap.c::do_read_cache_folio | signature: parameter filler: filler_t by value | 1.6
+355 451 lib/rhashtable.c::rhashtable_jhash2 | no input contract under which the C runs cleanly (best 0% of inputs valid) | 9.1
+356 451 mm/filemap.c::read_cache_folio | signature: parameter filler: filler_t by value | 2.1
+357 451 lib/rhashtable.c::bucket_table_free_rcu | world+real: 32 of 32 inputs valid, 1 different answers | 16.4
+358 451 kernel/time/hrtimer.c::do_nanosleep | no input contract under which the C runs cleanly (best 0% of inputs valid) | 163.3
+359 451 mm/filemap.c::generic_perform_write | no input contract under which the C runs cleanly (best 0% of inputs valid) | 20.6
+360 451 lib/rhashtable.c::rhashtable_rehash_alloc | world+real: 23 of 32 inputs valid, 20 different answers | 30.6
+361 451 mm/filemap.c::find_get_entries | world+real: 94 of 96 inputs valid, 1 different answers | 32.8
+362 451 mm/gup.c::__get_user_pages | needs zero_page_pfn (not declared in its unit) | 1.3
+363 451 lib/vsprintf.c::number | no input contract under which the C runs cleanly (best 37% of inputs valid) | 39.7
+364 451 mm/gup.c::__mm_populate | needs zero_page_pfn (not declared in its unit) | 0.9
+365 451 mm/folio.c::lru_add | no input contract under which the C runs cleanly (best 0% of inputs valid) | 21.5
+366 451 mm/gup.c::follow_page_pte | needs zero_page_pfn (not declared in its unit) | 1.0
+367 451 mm/gup.c::follow_pmd_mask | needs zero_page_pfn (not declared in its unit) | 0.7
+368 451 mm/gup.c::try_grab_folio | needs zero_page_pfn (not declared in its unit) | 0.6
+369 451 mm/gup.c::get_user_pages_remote | needs zero_page_pfn (not declared in its unit) | 1.3
+370 451 mm/gup.c::populate_vma_page_range | needs zero_page_pfn (not declared in its unit) | 1.1
+371 451 mm/folio.c::folio_batch_move_lru | no input contract under which the C runs cleanly (best 0% of inputs valid) | 37.8
+372 451 mm/interval_tree.c::__mapping_rmap_tree_augment_rotate | world+real: 32 of 32 inputs valid, 1 different answers | 9.4
+373 451 mm/interval_tree.c::__anon_rmap_tree_augment_rotate | world+real: 192 of 192 inputs valid, 5 different answers | 10.6
+374 451 mm/memory.c::__zap_vma_range | needs zero_page_pfn (not declared in its unit) | 1.3
+375 451 mm/memory.c::copy_page_range | needs zero_page_pfn (not declared in its unit) | 1.4
+376 451 mm/folio.c::lru_add_drain | no input contract under which the C runs cleanly (best 50% of inputs valid) | 33.3
+377 451 mm/memory.c::handle_mm_fault | needs zero_page_pfn (not declared in its unit) | 1.9
+378 451 mm/interval_tree.c::anon_rmap_tree_insert | world+real: 192 of 256 inputs valid, 6 different answers | 20.8
+379 451 mm/folio.c::lru_add_drain_cpu | world+real: 160 of 256 inputs valid, 1 different answers | 34.4
+380 451 mm/memory.c::unmap_mapping_pages | needs zero_page_pfn (not declared in its unit) | 1.4
+381 451 mm/memory.c::unmap_mapping_range | needs zero_page_pfn (not declared in its unit) | 1.2
+382 451 mm/folio.c::__folio_batch_release | no input contract under which the C runs cleanly (best 0% of inputs valid) | 55.4
+383 451 mm/memory.c::vm_normal_folio | needs zero_page_pfn (not declared in its unit) | 0.7
+384 451 mm/memory.c::unmap_vmas | needs zero_page_pfn (not declared in its unit) | 1.4
+385 451 mm/memory.c::vm_normal_page | needs zero_page_pfn (not declared in its unit) | 1.1
+386 451 mm/memory.c::set_pte_range | world+real: 128 of 128 inputs valid, 2 different answers | 12.2
+387 451 mm/memory.c::free_pgtables | world+real: 64 of 128 inputs valid, 1 different answers | 23.9
+388 451 mm/filemap.c::__filemap_get_folio_mpol | no input contract under which the C runs cleanly (best 0% of inputs valid) | 84.1
+389 451 mm/mmap.c::init_reserve_notifier | world does not link: kc__printk, kc_sysctl_admin_reserve_kbytes, kc_sysctl_user_reserve_kbytes, kc_vm_zone_stat | 0.8
+390 451 mm/filemap.c::filemap_get_pages | no input contract under which the C runs cleanly (best 0% of inputs valid) | 89.0
+391 451 mm/memory.c::get_locked_pte | no input contract under which the C runs cleanly (best 0% of inputs valid) | 41.9
+392 451 mm/interval_tree.c::mapping_rmap_tree_insert_after | no input contract under which the C runs cleanly (best 0% of inputs valid) | 49.2
+393 451 mm/mmu_gather.c::__tlb_remove_folio_pages | no input contract under which the C runs cleanly (best 0% of inputs valid) | 8.6
+394 451 mm/mmap.c::tear_down_vmas | no input contract under which the C runs cleanly (best 0% of inputs valid) | 14.3
+395 451 mm/memory.c::walk_to_pmd | no input contract under which the C runs cleanly (best 0% of inputs valid) | 38.2
+396 451 mm/mmu_gather.c::__tlb_remove_folio_pages_size | no input contract under which the C runs cleanly (best 0% of inputs valid) | 8.6
+397 451 mm/mlock.c::mlock_drain_local | world+real: 160 of 224 inputs valid, 1 different answers | 39.5
+398 451 mm/mmap.c::exit_mmap | world+real: 18 of 18 inputs valid, 15 different answers | 31.4
+399 451 mm/mremap.c::alloc_new_pud | world+real: 96 of 96 inputs valid, 3 different answers | 7.9
+400 451 mm/mremap.c::get_old_pud | no input contract under which the C runs cleanly (best 0% of inputs valid) | 8.0
+401 451 mm/mlock.c::mlock_pte_range | no input contract under which the C runs cleanly (best 0% of inputs valid) | 52.7
+402 451 mm/page-writeback.c::folio_wait_writeback | world+real: 32 of 32 inputs valid, 1 different answers | 17.8
+403 451 mm/page_alloc.c::__free_one_page | no input contract under which the C runs cleanly (best 0% of inputs valid) | 19.7
+404 451 mm/mmu_gather.c::tlb_remove_table | no input contract under which the C runs cleanly (best 0% of inputs valid) | 36.2
+405 451 mm/oom_kill.c::oom_reaper | no input contract under which the C runs cleanly (best 0% of inputs valid) | 35.0
+406 451 mm/page_alloc.c::free_one_page | no input contract under which the C runs cleanly (best 0% of inputs valid) | 21.9
+407 451 mm/page_alloc.c::get_pfnblock_migratetype | no input contract under which the C runs cleanly (best 0% of inputs valid) | 7.5
+408 451 mm/page_alloc.c::calculate_min_free_kbytes | world+real: 32 of 32 inputs valid, 1 different answers | 54.7
+409 451 kernel/sched/core.c::wake_up_process | no input contract under which the C runs cleanly (best 0% of inputs valid) | 502.4
+410 451 mm/page_alloc.c::setup_pcp_cacheinfo | no input contract under which the C runs cleanly (best 41% of inputs valid) | 20.9
+411 451 mm/page_alloc.c::calculate_totalreserve_pages | world+real: 47 of 47 inputs valid, 45 different answers | 89.9
+412 451 mm/page_alloc.c::nr_free_zone_pages | world+real: 32 of 32 inputs valid, 1 different answers | 52.3
+413 451 mm/page_alloc.c::split_large_buddy | no input contract under which the C runs cleanly (best 0% of inputs valid) | 20.3
+414 451 mm/page_alloc.c::__free_frozen_pages | no input contract under which the C runs cleanly (best 0% of inputs valid) | 146.3
+415 451 mm/percpu.c::free_percpu | no input contract under which the C runs cleanly (best 0% of inputs valid) | 16.5
+416 451 mm/page_alloc.c::free_frozen_pages | no input contract under which the C runs cleanly (best 0% of inputs valid) | 141.5
+417 451 mm/shrinker.c::shrinker_alloc | signature: variadic | 0.6
+418 451 mm/rmap.c::__put_anon_vma | world+real: 96 of 96 inputs valid, 3 different answers | 20.0
+419 451 mm/page_alloc.c::setup_per_zone_lowmem_reserve | no input contract under which the C runs cleanly (best 47% of inputs valid) | 86.9
+420 451 mm/percpu.c::pcpu_block_refresh_hint | no input contract under which the C runs cleanly (best 0% of inputs valid) | 28.2
+421 451 mm/page_alloc.c::free_unref_folios | no input contract under which the C runs cleanly (best 50% of inputs valid) | 149.7
+422 451 mm/mm_init.c::page_alloc_init_late | no input contract under which the C runs cleanly (best 0% of inputs valid) | 220.1
+423 451 mm/slub.c::___slab_alloc | no input contract under which the C runs cleanly (best 0% of inputs valid) | 35.2
+424 451 mm/slub.c::__kmalloc_cache_node_noprof | no input contract under which the C runs cleanly (best 0% of inputs valid) | 39.6
+425 451 mm/slub.c::__kmalloc_cache_noprof | no input contract under which the C runs cleanly (best 0% of inputs valid) | 39.8
+426 451 mm/slub.c::kfree | no input contract under which the C runs cleanly (best 0% of inputs valid) | 31.5
+427 451 mm/slub.c::do_kmem_cache_create | no input contract under which the C runs cleanly (best 0% of inputs valid) | 44.6
+428 451 mm/slub.c::kmem_cache_alloc_lru_noprof | no input contract under which the C runs cleanly (best 0% of inputs valid) | 40.7
+429 451 mm/slub.c::kmem_cache_alloc_node_noprof | no input contract under which the C runs cleanly (best 0% of inputs valid) | 40.3
+430 451 mm/slub.c::slab_post_alloc_hook | world+real: 256 of 256 inputs valid, 2 different answers | 7.0
+431 451 mm/slub.c::kvfree | no input contract under which the C runs cleanly (best 0% of inputs valid) | 32.3
+432 451 mm/slub.c::kmem_cache_free | no input contract under which the C runs cleanly (best 0% of inputs valid) | 35.9
+433 451 mm/slub.c::kmem_cache_alloc_noprof | no input contract under which the C runs cleanly (best 0% of inputs valid) | 39.2
+434 451 mm/slub.c::kvfree_rcu_cb | no input contract under which the C runs cleanly (best 0% of inputs valid) | 32.6
+435 451 mm/slub.c::slab_alloc_node | no input contract under which the C runs cleanly (best 0% of inputs valid) | 41.5
+436 451 mm/page_alloc.c::free_reserved_pages | no input contract under which the C runs cleanly (best 0% of inputs valid) | 252.4
+437 451 mm/vmalloc.c::decay_va_pool_node | no input contract under which the C runs cleanly (best 0% of inputs valid) | 15.3
+438 451 mm/vma.c::vma_prepare | world+real: 160 of 160 inputs valid, 1 different answers | 54.1
+439 451 mm/vmalloc.c::insert_vmap_area_augment | no input contract under which the C runs cleanly (best 0% of inputs valid) | 13.5
+440 451 mm/vma.c::vma_complete | world+real: 160 of 160 inputs valid, 4 different answers | 66.3
+441 451 mm/vmalloc.c::__vmalloc_node_noprof | no input contract under which the C runs cleanly (best 0% of inputs valid) | 65.7
+442 451 mm/vmalloc.c::reclaim_list_global | world+real: 160 of 160 inputs valid, 1 different answers | 17.3
+443 451 mm/vmalloc.c::__vmalloc_node_range_noprof | no input contract under which the C runs cleanly (best 0% of inputs valid) | 60.6
+444 451 security/commoncap.c::cap_bprm_creds_from_file | no input contract under which the C runs cleanly (best 0% of inputs valid) | 16.1
+445 451 mm/page_alloc.c::get_zeroed_page_noprof | no input contract under which the C runs cleanly (best 0% of inputs valid) | 306.8
+446 451 mm/page_alloc.c::init_per_zone_wmark_min | no input contract under which the C runs cleanly (best 0% of inputs valid) | 320.3
+447 451 mm/truncate.c::truncate_setsize | world+real: 38 of 64 inputs valid, 7 different answers | 119.8
+448 451 mm/vmalloc.c::vzalloc_noprof | no input contract under which the C runs cleanly (best 0% of inputs valid) | 61.1
+449 451 mm/truncate.c::truncate_pagecache | world+real: 43 of 64 inputs valid, 12 different answers | 154.5
+450 451 mm/page_alloc.c::setup_per_zone_wmarks | no input contract under which the C runs cleanly (best 0% of inputs valid) | 322.2
+451 451 mm/vmscan.c::kswapd | no input contract under which the C runs cleanly (best 0% of inputs valid) | 170.8
+{'functions': 451, 'oracle': 99, 'from_recordings': 99}

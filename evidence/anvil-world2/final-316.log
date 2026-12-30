@@ -1,0 +1,317 @@
+1 316 arch/x86/include/asm/kgdb.h::arch_kgdb_breakpoint | no input contract under which the C runs cleanly | 5.6
+2 316 kernel/events/callchain.c::release_callchain_buffers_rcu | world+room: 1500 of 1500 inputs valid, 240 different answers | 6.7
+3 316 arch/x86/kernel/step.c::enable_step | world+room: 1389 of 1500 inputs valid, 1389 different answers | 11.1
+4 316 arch/x86/kernel/apic/ipi.c::default_send_IPI_all | no input contract under which the C runs cleanly | 5.3
+5 316 drivers/base/swnode.c::software_node_graph_get_port_parent | no input contract under which the C runs cleanly (best 0% of inputs valid) | 12.7
+6 316 fs/fs_pin.c::mnt_pin_kill | no input contract under which the C runs cleanly (best 0% of inputs valid) | 16.4
+7 316 lib/crypto/x86/sha256.h::sha256_blocks_avx2 | no input contract under which the C runs cleanly (best 0% of inputs valid) | 11.7
+8 316 drivers/tty/vt/vt.c::csi_X | no input contract under which the C runs cleanly (best 0% of inputs valid) | 20.8
+9 316 arch/x86/kernel/apic/io_apic.c::init_IO_APIC_traps | no input contract under which the C runs cleanly (best 18% of inputs valid) | 21.7
+10 316 arch/x86/kernel/cpu/common.c::identify_boot_cpu | no input contract under which the C runs cleanly (best 0% of inputs valid) | 33.0
+11 316 kernel/umh.c::usermodehelper_read_trylock | no input contract under which the C runs cleanly (best 0% of inputs valid) | 21.2
+12 316 lib/zstd/common/entropy_common.c::FSE_readNCount_body | no input contract under which the C runs cleanly | 34.7
+13 316 lib/list_sort.c::merge | no input contract under which the C runs cleanly (best 0% of inputs valid) | 20.8
+14 316 mm/memory.c::free_p4d_range | no input contract under which the C runs cleanly (best 0% of inputs valid) | 30.5
+15 316 drivers/input/mouse/psmouse-base.c::psmouse_reconnect | no input contract under which the C runs cleanly (best 43% of inputs valid) | 20.9
+16 316 drivers/base/bus.c::subsys_dev_iter_next | no input contract under which the C runs cleanly (best 0% of inputs valid) | 11.2
+17 316 arch/x86/events/intel/core.c::intel_fixup_er | world+room: 1471 of 1500 inputs valid, 1467 different answers | 35.5
+18 316 fs/dcache.c::dentry_free | world+room: 1365 of 1500 inputs valid, 959 different answers | 15.2
+19 316 kernel/pid.c::free_pids | no input contract under which the C runs cleanly (best 0% of inputs valid) | 14.9
+20 316 mm/slub.c::kvrealloc_node_align_noprof | no input contract under which the C runs cleanly (best 0% of inputs valid) | 51.7
+21 316 mm/sparse-vmemmap.c::compound_section_tail_page | no input contract under which the C runs cleanly (best 0% of inputs valid) | 14.7
+22 316 drivers/tty/serial/serial_core.c::uartclk_show | world+room+linked: 910 of 1500 inputs valid, 175 different answers | 22.8
+23 316 kernel/sched/rt.c::__dequeue_rt_entity | world+room: 230 of 400 inputs valid, 230 different answers | 19.0
+24 316 mm/folio.c::lru_add_and_bh_lrus_drain | no input contract under which the C runs cleanly (best 0% of inputs valid) | 58.8
+25 316 arch/x86/kernel/fpu/core.c::fpu_reset_fpstate_regs | no input contract under which the C runs cleanly (best 0% of inputs valid) | 15.7
+26 316 kernel/nstree.c::__free_ns_put | no input contract under which the C runs cleanly (best 40% of inputs valid) | 36.8
+27 316 kernel/params.c::param_get_bool | no input contract under which the C runs cleanly (best 40% of inputs valid) | 26.0
+28 316 arch/x86/include/asm/special_insns.h::serialize | no input contract under which the C runs cleanly | 5.8
+29 316 kernel/time/clocksource.c::clocksource_watchdog_lock | no input contract under which the C runs cleanly | 5.6
+30 316 arch/x86/mm/ident_map.c::kernel_ident_mapping_free | world+room+small: 951 of 1500 inputs valid, 74 different answers | 14.8
+31 316 drivers/base/dd.c::wait_for_device_probe | world+real: 32 of 32 inputs valid, 1 different answers | 36.7
+32 316 arch/x86/mm/pat/set_memory.c::set_pages_array_wc | no input contract under which the C runs cleanly (best 0% of inputs valid) | 65.8
+33 316 fs/fcntl.c::fcntl_get_rw_hint | no input contract under which the C runs cleanly (best 0% of inputs valid) | 16.4
+34 316 mm/memory.c::apply_to_pud_range | no input contract under which the C runs cleanly (best 0% of inputs valid) | 66.6
+35 316 include/linux/sched/signal.h::task_rlimit | no input contract under which the C runs cleanly (best 0% of inputs valid) | 78.2
+36 316 lib/vsprintf.c::ip6_compressed_string | no input contract under which the C runs cleanly | 28.7
+37 316 fs/namespace.c::__lookup_mnt | no input contract under which the C runs cleanly (best 0% of inputs valid) | 17.5
+38 316 lib/crypto/x86/sha256.h::sha256_blocks | no input contract under which the C runs cleanly (best 0% of inputs valid) | 14.2
+39 316 include/net/dst.h::skb_dst_dev_net | no input contract under which the C runs cleanly (best 0% of inputs valid) | 10.9
+40 316 drivers/input/keyboard/atkbd.c::atkbd_disconnect | world+room+linked: 1500 of 1500 inputs valid, 963 different answers | 12.1
+41 316 kernel/sched/fair.c::put_prev_entity | world+room: 424 of 495 inputs valid, 419 different answers | 33.4
+42 316 lib/maple_tree.c::mas_parent_type | world+room: 1494 of 1500 inputs valid, 3 different answers | 9.5
+43 316 arch/x86/kernel/fpu/core.c::fpregs_mark_activate | world+room: 1397 of 1500 inputs valid, 723 different answers | 9.0
+44 316 arch/x86/kernel/process_64.c::start_thread | no input contract under which the C runs cleanly (best 0% of inputs valid) | 17.8
+45 316 drivers/base/swnode.c::software_node_fwnode | world+room: 1379 of 1500 inputs valid, 2 different answers | 7.8
+46 316 include/crypto/hash.h::shash_desc_zero | world+room+linked: 895 of 1500 inputs valid, 190 different answers | 128.6
+47 316 init/calibrate.c::calibrate_delay_direct | no input contract under which the C runs cleanly | 13.8
+48 316 mm/backing-dev.c::bdi_alloc | world+room: 1500 of 1500 inputs valid, 1462 different answers | 8.5
+49 316 kernel/events/core.c::perf_lock_task_context | no input contract under which the C runs cleanly (best 0% of inputs valid) | 18.6
+50 316 include/linux/perf_event.h::__perf_sw_event_sched | no input contract under which the C runs cleanly | 19.4
+51 316 arch/x86/mm/pat/set_memory.c::split_set_pte | no input contract under which the C runs cleanly (best 0% of inputs valid) | 18.3
+52 316 mm/filemap.c::mapping_read_folio_gfp | no input contract under which the C runs cleanly (best 0% of inputs valid) | 98.2
+53 316 drivers/base/bus.c::bus_unregister_notifier | world+room: 1500 of 1500 inputs valid, 2 different answers | 7.6
+54 316 include/linux/serial_core.h::__uart_port_lock_irqsave | no input contract under which the C runs cleanly (best 0% of inputs valid) | 9.6
+55 316 lib/maple_tree.c::mas_ascend | no input contract under which the C runs cleanly (best 0% of inputs valid) | 13.9
+56 316 kernel/ucount.c::inc_rlimit_get_ucounts | world+real: 32 of 32 inputs valid, 1 different answers | 153.0
+57 316 kernel/params.c::param_array | no input contract under which the C runs cleanly (best 41% of inputs valid) | 64.5
+58 316 mm/truncate.c::clear_shadow_entries | no input contract under which the C runs cleanly (best 6% of inputs valid) | 76.3
+59 316 fs/namespace.c::open_detached_copy | no input contract under which the C runs cleanly (best 45% of inputs valid) | 91.6
+60 316 mm/backing-dev.c::bdi_get_by_id | world+room: 1500 of 1500 inputs valid, 637 different answers | 6.8
+61 316 arch/x86/events/intel/ds.c::__intel_pmu_handle_last_pebs_record | no input contract under which the C runs cleanly (best 0% of inputs valid) | 14.0
+62 316 mm/folio.c::folio_batch_move_lru | world+room+deep+small: 782 of 1500 inputs valid, 142 different answers | 67.7
+63 316 kernel/params.c::parse_args | no input contract under which the C runs cleanly (best 0% of inputs valid) | 13.2
+64 316 mm/slub.c::sheaf_flush_main | no input contract under which the C runs cleanly (best 46% of inputs valid) | 54.8
+65 316 drivers/tty/vt/consolemap.c::update_user_maps | no input contract under which the C runs cleanly (best 0% of inputs valid) | 22.9
+66 316 arch/x86/include/asm/invpcid.h::__invpcid | no input contract under which the C runs cleanly | 7.7
+67 316 drivers/hid/hid-input.c::hidinput_cleanup_hidinput | no input contract under which the C runs cleanly (best 0% of inputs valid) | 12.2
+68 316 kernel/printk/nbcon.c::nbcon_atomic_flush_pending | world+room: 1499 of 1500 inputs valid, 427 different answers | 10.3
+69 316 drivers/tty/n_tty.c::n_tty_open | no input contract under which the C runs cleanly (best 16% of inputs valid) | 24.0
+70 316 mm/page_alloc.c::free_frozen_pages_nolock | no input contract under which the C runs cleanly (best 46% of inputs valid) | 173.0
+71 316 mm/folio.c::lru_add_drain_cpu | world+real: 160 of 256 inputs valid, 1 different answers | 63.6
+72 316 lib/zstd/decompress/huf_decompress.c::HUF_decompress1X2_usingDTable_internal_body | no input contract under which the C runs cleanly | 170.2
+73 316 include/linux/hashtable.h::__hash_init | world+room: 1500 of 1500 inputs valid, 565 different answers | 8.9
+74 316 drivers/tty/pty.c::pty_remove | world+room+linked: 1289 of 1398 inputs valid, 580 different answers | 50.9
+75 316 fs/libfs.c::simple_remove_by_name | no input contract under which the C runs cleanly (best 0% of inputs valid) | 46.8
+76 316 arch/x86/mm/tlb.c::switch_mm | world+room: 1305 of 1305 inputs valid, 1305 different answers | 54.7
+77 316 arch/x86/mm/pat/set_memory.c::kernel_page_present | no input contract under which the C runs cleanly (best 0% of inputs valid) | 15.0
+78 316 mm/vmscan.c::shrink_list | world+room+deep+small: 388 of 400 inputs valid, 32 different answers | 154.5
+79 316 include/asm-generic/io.h::writesq | no input contract under which the C runs cleanly | 7.8
+80 316 kernel/events/core.c::task_clock_event_add | no input contract under which the C runs cleanly (best 49% of inputs valid) | 122.1
+81 316 kernel/ucount.c::dec_rlimit_ucounts | world+real: 32 of 32 inputs valid, 1 different answers | 141.6
+82 316 arch/x86/kernel/idt.c::idt_setup_early_pf | no input contract under which the C runs cleanly | 5.3
+83 316 drivers/hid/hid-core.c::hid_bus_match | world+room+linked: 685 of 947 inputs valid, 4 different answers | 29.0
+84 316 lib/crypto/sha256.c::sha256_blocks_generic | no input contract under which the C runs cleanly (best 0% of inputs valid) | 14.3
+85 316 kernel/panic.c::oops_enter | no input contract under which the C runs cleanly | 10.4
+86 316 fs/super.c::freeze_super | no input contract under which the C runs cleanly (best 0% of inputs valid) | 55.2
+87 316 drivers/tty/serial/8250/8250_port.c::do_serial8250_get_rxtrig | world+room+linked: 1489 of 1500 inputs valid, 9 different answers | 11.3
+88 316 arch/x86/mm/pat/set_memory.c::_set_memory_wt | no input contract under which the C runs cleanly (best 0% of inputs valid) | 64.7
+89 316 mm/memblock.c::memblock_remove_region | no input contract under which the C runs cleanly (best 0% of inputs valid) | 15.3
+90 316 mm/slub.c::__kmem_cache_release | no input contract under which the C runs cleanly (best 0% of inputs valid) | 49.6
+91 316 drivers/tty/vt/keyboard.c::kbd_keycode | no input contract under which the C runs cleanly (best 0% of inputs valid) | 23.9
+92 316 include/net/netmem.h::netmem_get_pp | no input contract under which the C runs cleanly | 5.2
+93 316 include/linux/kvm_host.h::kvm_get_vcpu_by_id | world+room+small: 773 of 773 inputs valid, 78 different answers | 77.5
+94 316 arch/x86/include/asm/mwait.h::__monitor | no input contract under which the C runs cleanly (best 0% of inputs valid) | 10.3
+95 316 arch/x86/include/asm/setup.h::kaslr_offset | no input contract under which the C runs cleanly | 4.4
+96 316 lib/zstd/common/fse.h::FSE_initDState | no input contract under which the C runs cleanly (best 0% of inputs valid) | 18.7
+97 316 arch/x86/include/asm/tlb.h::invlpgb_flush_all | no input contract under which the C runs cleanly | 6.6
+98 316 lib/crypto/sha256.c::__hmac_sha256_final | no input contract under which the C runs cleanly (best 0% of inputs valid) | 15.7
+99 316 mm/slub.c::slab_free_freelist_hook | no input contract under which the C runs cleanly (best 0% of inputs valid) | 12.8
+100 316 mm/mremap.c::alloc_new_pmd | no input contract under which the C runs cleanly (best 31% of inputs valid) | 24.3
+101 316 arch/x86/mm/pat/set_memory.c::_set_memory_wc | no input contract under which the C runs cleanly (best 0% of inputs valid) | 68.8
+102 316 fs/fs-writeback.c::writeback_inodes_sb_nr | no input contract under which the C runs cleanly (best 49% of inputs valid) | 75.7
+103 316 lib/maple_tree.c::mas_replace_node | no input contract under which the C runs cleanly (best 0% of inputs valid) | 10.4
+104 316 arch/x86/kernel/mpparse.c::smp_scan_config | no input contract under which the C runs cleanly (best 44% of inputs valid) | 43.3
+105 316 kernel/pid.c::get_pid_task | world+room+small: 1472 of 1500 inputs valid, 481 different answers | 15.4
+106 316 lib/zstd/common/fse.h::FSE_decodeSymbol | world+room+calm: 1022 of 1500 inputs valid, 595 different answers | 19.6
+107 316 drivers/base/swnode.c::software_node_free | world+room: 1009 of 1492 inputs valid, 6 different answers | 16.5
+108 316 drivers/base/swnode.c::software_node_get_name | no input contract under which the C runs cleanly (best 0% of inputs valid) | 13.5
+109 316 mm/mremap.c::get_old_pud | world+room+linked: 1238 of 1500 inputs valid, 111 different answers | 13.7
+110 316 kernel/sched/topology.c::init_sched_groups_capacity | no input contract under which the C runs cleanly (best 0% of inputs valid) | 14.0
+111 316 fs/namespace.c::mnt_want_write_file | world+room: 744 of 1098 inputs valid, 391 different answers | 197.2
+112 316 drivers/tty/vt/vt.c::screen_glyph | no input contract under which the C runs cleanly (best 0% of inputs valid) | 63.8
+113 316 mm/vmalloc.c::merge_or_add_vmap_area_augment | no input contract under which the C runs cleanly (best 0% of inputs valid) | 14.6
+114 316 drivers/base/class.c::class_dev_iter_next | world+real: 25 of 224 inputs valid, 1 different answers | 11.4
+115 316 lib/maple_tree.c::mas_wr_extend_null | world+room+linked: 1500 of 1500 inputs valid, 619 different answers | 19.1
+116 316 lib/percpu-refcount.c::percpu_ref_resurrect | no input contract under which the C runs cleanly (best 0% of inputs valid) | 22.0
+117 316 mm/rmap.c::mapping_wrprotect_range | no input contract under which the C runs cleanly (best 3% of inputs valid) | 82.4
+118 316 mm/page-writeback.c::__wb_calc_thresh | no input contract under which the C runs cleanly (best 0% of inputs valid) | 12.1
+119 316 include/linux/pgtable.h::clear_nonpresent_ptes | world+room: 1457 of 1500 inputs valid, 573 different answers | 98.8
+120 316 mm/slub.c::kvfree_sensitive | no input contract under which the C runs cleanly (best 0% of inputs valid) | 46.1
+121 316 mm/memory.c::get_locked_pte | world+real: 21 of 256 inputs valid, 1 different answers | 73.5
+122 316 mm/slub.c::__alloc_empty_sheaf | no input contract under which the C runs cleanly (best 0% of inputs valid) | 54.0
+123 316 kernel/locking/rwsem.c::down_write | world+real: 256 of 256 inputs valid, 1 different answers | 81.7
+124 316 mm/interval_tree.c::anon_rmap_tree_iter_next | world+room+calm: 552 of 1040 inputs valid, 1 different answers | 88.6
+125 316 drivers/tty/vt/vt.c::delete_char | no input contract under which the C runs cleanly (best 0% of inputs valid) | 77.5
+126 316 mm/page_alloc.c::is_free_buddy_page | no input contract under which the C runs cleanly (best 0% of inputs valid) | 13.2
+127 316 kernel/sched/topology.c::free_sched_groups | no input contract under which the C runs cleanly (best 0% of inputs valid) | 14.0
+128 316 arch/x86/include/asm/processor.h::l1tf_pfn_limit | no input contract under which the C runs cleanly | 5.1
+129 316 drivers/hid/hid-core.c::hid_apply_multiplier_to_field | no input contract under which the C runs cleanly (best 18% of inputs valid) | 334.6
+130 316 mm/slub.c::kmem_cache_prefill_sheaf | no input contract under which the C runs cleanly (best 46% of inputs valid) | 66.0
+131 316 arch/x86/mm/init_64.c::populate_extra_pte | no input contract under which the C runs cleanly (best 41% of inputs valid) | 41.4
+132 316 drivers/base/swnode.c::software_node_unregister | world+room: 579 of 625 inputs valid, 2 different answers | 13.9
+133 316 drivers/base/dd.c::__device_attach_async_helper | no input contract under which the C runs cleanly (best 0% of inputs valid) | 32.7
+134 316 kernel/resource.c::devm_resource_release | no input contract under which the C runs cleanly (best 0% of inputs valid) | 9.8
+135 316 lib/maple_tree.c::mas_update_gap_known | no input contract under which the C runs cleanly (best 0% of inputs valid) | 14.6
+136 316 drivers/base/bus.c::drivers_probe_store | world+room: 434 of 434 inputs valid, 2 different answers | 8.8
+137 316 kernel/events/core.c::__perf_read_group_add | no input contract under which the C runs cleanly (best 0% of inputs valid) | 78.3
+138 316 mm/slub.c::kmem_cache_alloc_bulk_noprof | no input contract under which the C runs cleanly (best 0% of inputs valid) | 54.5
+139 316 mm/page_alloc.c::setup_pcp_cacheinfo | world+real: 13 of 27 inputs valid, 12 different answers | 35.3
+140 316 fs/fs_pin.c::group_pin_kill | no input contract under which the C runs cleanly (best 0% of inputs valid) | 15.5
+141 316 kernel/time/timer_list.c::print_cpu | no input contract under which the C runs cleanly (best 0% of inputs valid) | 56.1
+142 316 include/linux/highmem.h::clear_user_page | no input contract under which the C runs cleanly (best 0% of inputs valid) | 8.8
+143 316 include/linux/serial_core.h::uart_port_lock_irqsave | no input contract under which the C runs cleanly (best 0% of inputs valid) | 13.5
+144 316 arch/x86/include/asm/gsseg.h::native_lkgs | no input contract under which the C runs cleanly | 8.0
+145 316 arch/x86/include/asm/invpcid.h::invpcid_flush_all | no input contract under which the C runs cleanly | 5.7
+146 316 kernel/signal.c::__send_signal_locked | world+room+deep+linked: 306 of 400 inputs valid, 194 different answers | 58.3
+147 316 mm/page_alloc.c::build_all_zonelists_init | no input contract under which the C runs cleanly (best 0% of inputs valid) | 31.8
+148 316 lib/vsprintf.c::convert_num_spec | no input contract under which the C runs cleanly | 5.9
+149 316 kernel/events/core.c::perf_event_exit_event | no input contract under which the C runs cleanly (best 0% of inputs valid) | 125.7
+150 316 drivers/input/input-poller.c::input_poller_attrs_visible | world+room: 1500 of 1500 inputs valid, 190 different answers | 12.8
+151 316 arch/x86/kernel/fpu/core.c::switch_fpu_return | no input contract under which the C runs cleanly (best 0% of inputs valid) | 24.3
+152 316 kernel/ucount.c::is_rlimit_overlimit | world+real: 256 of 256 inputs valid, 1 different answers | 124.9
+153 316 drivers/hid/hid-input.c::hidinput_find_key | no input contract under which the C runs cleanly (best 0% of inputs valid) | 17.4
+154 316 drivers/base/bus.c::drivers_autoprobe_show | world+room: 1500 of 1500 inputs valid, 2 different answers | 7.7
+155 316 kernel/time/timekeeping.c::timekeeping_syscore_suspend | no input contract under which the C runs cleanly (best 0% of inputs valid) | 77.9
+156 316 include/asm-generic/io.h::outsw_p | no input contract under which the C runs cleanly | 7.9
+157 316 arch/x86/mm/pat/set_memory.c::set_memory_wc | no input contract under which the C runs cleanly (best 0% of inputs valid) | 61.8
+158 316 fs/dcache.c::is_subdir | no input contract under which the C runs cleanly (best 0% of inputs valid) | 12.3
+159 316 arch/x86/mm/init_64.c::__vmemmap_use_sub_pmd | no input contract under which the C runs cleanly | 6.1
+160 316 arch/x86/kernel/fpu/xstate.c::__xstate_dump_leaves | no input contract under which the C runs cleanly | 6.3
+161 316 arch/x86/kernel/apic/io_apic.c::check_timer | no input contract under which the C runs cleanly (best 0% of inputs valid) | 24.7
+162 316 kernel/pid.c::free_pid | no input contract under which the C runs cleanly (best 0% of inputs valid) | 14.5
+163 316 drivers/base/bus.c::bus_notify | world+room: 1500 of 1500 inputs valid, 2 different answers | 11.7
+164 316 lib/zstd/decompress/zstd_decompress.c::ZSTD_DDictHashSet_getDDict | world+room+deep+linked: 804 of 1500 inputs valid, 2 different answers | 32.3
+165 316 kernel/locking/rwsem.c::__down_write_common | no input contract under which the C runs cleanly (best 32% of inputs valid) | 81.1
+166 316 init/do_mounts_initrd.c::early_initrdmem | no input contract under which the C runs cleanly | 6.2
+167 316 mm/truncate.c::truncate_pagecache | world+room+linked: 216 of 399 inputs valid, 216 different answers | 183.7
+168 316 arch/x86/events/zhaoxin/core.c::zhaoxin_get_event_constraints | world+room+calm: 1093 of 1500 inputs valid, 3 different answers | 34.3
+169 316 arch/x86/mm/pat/set_memory.c::collapse_pmd_page | no input contract under which the C runs cleanly (best 0% of inputs valid) | 12.3
+170 316 arch/x86/kernel/head64.c::copy_bootdata | no input contract under which the C runs cleanly | 11.8
+171 316 kernel/printk/printk.c::legacy_kthread_should_wakeup | world+room: 400 of 400 inputs valid, 282 different answers | 11.6
+172 316 mm/memory.c::apply_to_pte_range | no input contract under which the C runs cleanly (best 0% of inputs valid) | 72.7
+173 316 lib/xz/xz_dec_bcj.c::xz_dec_bcj_run | world+room+calm: 839 of 1480 inputs valid, 571 different answers | 49.0
+174 316 arch/x86/mm/pat/set_memory.c::split_large_page | no input contract under which the C runs cleanly (best 0% of inputs valid) | 60.5
+175 316 kernel/irq/autoprobe.c::probe_irq_on | no input contract under which the C runs cleanly (best 1% of inputs valid) | 45.4
+176 316 drivers/tty/vt/keyboard.c::vt_set_leds_compute_shiftstate | no input contract under which the C runs cleanly (best 0% of inputs valid) | 49.9
+177 316 arch/x86/mm/pat/set_memory.c::cpa_clear_pages_array | no input contract under which the C runs cleanly (best 0% of inputs valid) | 65.6
+178 316 lib/zstd/common/entropy_common.c::FSE_readNCount_bmi2 | no input contract under which the C runs cleanly | 39.6
+179 316 lib/sort.c::swap_words_32 | no input contract under which the C runs cleanly | 12.8
+180 316 mm/page-writeback.c::wb_dirty_limits | no input contract under which the C runs cleanly (best 0% of inputs valid) | 31.0
+181 316 include/net/ipv6.h::ipv6_addr_cpu_to_be32 | no input contract under which the C runs cleanly | 7.2
+182 316 drivers/tty/serial/8250/8250_port.c::rx_trig_bytes_show | no input contract under which the C runs cleanly (best 0% of inputs valid) | 11.7
+183 316 drivers/base/swnode.c::software_node_to_swnode | world+room: 1383 of 1500 inputs valid, 2 different answers | 7.8
+184 316 arch/x86/kernel/idt.c::load_current_idt | no input contract under which the C runs cleanly | 6.0
+185 316 lib/klist.c::klist_remove | no input contract under which the C runs cleanly (best 0% of inputs valid) | 23.3
+186 316 arch/x86/mm/pat/set_memory.c::highmap_start_pfn | no input contract under which the C runs cleanly | 4.5
+187 316 drivers/tty/tty_ldisc.c::tty_ldiscs_seq_show | no input contract under which the C runs cleanly (best 41% of inputs valid) | 43.4
+188 316 mm/slub.c::krealloc_node_align_noprof | no input contract under which the C runs cleanly (best 0% of inputs valid) | 50.5
+189 316 arch/x86/mm/pgtable.c::pgd_list_del | no input contract under which the C runs cleanly (best 0% of inputs valid) | 10.9
+190 316 arch/x86/include/asm/io.h::outsb | no input contract under which the C runs cleanly | 7.6
+191 316 fs/namei.c::__do_sys_symlinkat | world+room+linked: 207 of 400 inputs valid, 206 different answers | 109.5
+192 316 lib/maple_tree.c::rebalance_data | no input contract under which the C runs cleanly (best 0% of inputs valid) | 34.3
+193 316 drivers/base/bus.c::bus_uevent_store | world+room: 1500 of 1500 inputs valid, 2 different answers | 13.3
+194 316 drivers/base/bus.c::bus_remove_device | world+room: 1188 of 1188 inputs valid, 2 different answers | 20.5
+195 316 arch/x86/events/intel/ds.c::load_latency_data | world+room: 1500 of 1500 inputs valid, 706 different answers | 25.6
+196 316 drivers/base/class.c::class_remove_file_ns | world+room: 1500 of 1500 inputs valid, 2 different answers | 12.6
+197 316 kernel/locking/rwsem.c::__down_write_killable | no input contract under which the C runs cleanly (best 8% of inputs valid) | 61.3
+198 316 arch/x86/events/intel/core.c::intel_pmu_check_hybrid_pmus | no input contract under which the C runs cleanly (best 0% of inputs valid) | 35.9
+199 316 fs/dcache.c::d_obtain_alias | world+room+deep: 391 of 400 inputs valid, 151 different answers | 49.1
+200 316 kernel/events/core.c::perf_event_pause | no input contract under which the C runs cleanly (best 0% of inputs valid) | 93.6
+201 316 include/linux/irqdesc.h::irq_set_chip_handler_name_locked | world+room: 1383 of 1500 inputs valid, 587 different answers | 7.9
+202 316 drivers/input/mouse/synaptics.c::set_abs_position_params | world+room+calm: 1235 of 1500 inputs valid, 1235 different answers | 12.5
+203 316 init/main.c::obsolete_checksetup | no input contract under which the C runs cleanly | 5.5
+204 316 drivers/tty/serial/serial_core.c::uart_wait_modem_status | world+room: 446 of 528 inputs valid, 439 different answers | 120.8
+205 316 lib/math/div64.c::iter_div_u64_rem | no input contract under which the C runs cleanly | 125.0
+206 316 arch/x86/events/core.c::acr_match_prev_indices | no input contract under which the C runs cleanly (best 47% of inputs valid) | 56.5
+207 316 arch/x86/kernel/apic/io_apic.c::ioapic_ir_ack_level | no input contract under which the C runs cleanly (best 0% of inputs valid) | 11.0
+208 316 arch/x86/mm/pat/set_memory.c::set_memory_ro | no input contract under which the C runs cleanly (best 0% of inputs valid) | 62.7
+209 316 mm/memory.c::remap_pmd_range | no input contract under which the C runs cleanly (best 0% of inputs valid) | 72.8
+210 316 drivers/tty/serial/serial_core.c::port_show | world+room: 836 of 1500 inputs valid, 215 different answers | 19.7
+211 316 fs/filesystems.c::list_bdev_fs_names | world+room: 1123 of 1500 inputs valid, 2 different answers | 14.1
+212 316 lib/maple_tree.c::mas_wmb_replace | no input contract under which the C runs cleanly (best 0% of inputs valid) | 26.5
+213 316 fs/dcache.c::d_lookup | no input contract under which the C runs cleanly (best 0% of inputs valid) | 16.5
+214 316 fs/fs-writeback.c::sync_inodes_sb | world+real: 256 of 256 inputs valid, 1 different answers | 83.4
+215 316 arch/x86/kernel/cpu/common.c::cpu_detect | no input contract under which the C runs cleanly (best 0% of inputs valid) | 17.9
+216 316 lib/maple_tree.c::rebalance_ascend | no input contract under which the C runs cleanly (best 44% of inputs valid) | 54.3
+217 316 drivers/base/core.c::device_change_owner | world+room: 258 of 406 inputs valid, 3 different answers | 20.3
+218 316 include/linux/rculist_nulls.h::hlist_nulls_add_tail_rcu | no input contract under which the C runs cleanly (best 0% of inputs valid) | 16.4
+219 316 fs/namespace.c::mnt_get_write_access_file | world+room+deep: 823 of 967 inputs valid, 8 different answers | 325.8
+220 316 include/net/dst.h::dst_metric_rtt | no input contract under which the C runs cleanly (best 0% of inputs valid) | 24.1
+221 316 mm/mm_init.c::mm_core_init | no input contract under which the C runs cleanly (best 0% of inputs valid) | 15.2
+222 316 fs/dcache.c::dget_parent | world+room+small: 214 of 400 inputs valid, 108 different answers | 88.1
+223 316 drivers/hid/hid-core.c::hid_add_field | world+room+small: 279 of 494 inputs valid, 244 different answers | 20.9
+224 316 fs/namespace.c::do_lock_mount | world+room+linked: 207 of 400 inputs valid, 67 different answers | 93.7
+225 316 kernel/time/alarmtimer.c::alarm_forward_now | no input contract under which the C runs cleanly (best 42% of inputs valid) | 51.1
+226 316 fs/xattr.c::generic_listxattr | world+room: 926 of 1500 inputs valid, 1 different answers | 27.3
+227 316 kernel/events/core.c::__free_pmu_unregister | no input contract under which the C runs cleanly (best 42% of inputs valid) | 43.7
+228 316 arch/x86/mm/pat/set_memory.c::set_memory_nonglobal | no input contract under which the C runs cleanly (best 0% of inputs valid) | 65.3
+229 316 mm/page_alloc.c::__free_frozen_pages | no input contract under which the C runs cleanly (best 0% of inputs valid) | 185.0
+230 316 mm/rmap.c::mm_find_pmd | world+room+calm: 976 of 1500 inputs valid, 1 different answers | 15.4
+231 316 drivers/base/bus.c::bus_find_device_reverse | world+room: 882 of 882 inputs valid, 2 different answers | 8.6
+232 316 kernel/async.c::async_synchronize_full_domain | no input contract under which the C runs cleanly (best 0% of inputs valid) | 24.4
+233 316 arch/x86/kernel/apic/ipi.c::default_send_IPI_self | no input contract under which the C runs cleanly | 5.3
+234 316 fs/fs_context.c::vfs_parse_monolithic_sep | world+real: 109 of 109 inputs valid, 94 different answers | 60.5
+235 316 mm/mm_init.c::init_zero_page_pfn | no input contract under which the C runs cleanly (best 0% of inputs valid) | 9.9
+236 316 arch/x86/include/asm/fsgsbase.h::rdfsbase | no input contract under which the C runs cleanly | 5.6
+237 316 drivers/base/bus.c::bus_remove_file | world+room: 1500 of 1500 inputs valid, 2 different answers | 8.1
+238 316 mm/interval_tree.c::__mapping_rmap_tree_iter_next | world+room+calm: 1135 of 1500 inputs valid, 3 different answers | 83.1
+239 316 mm/slub.c::kmem_cache_init | no input contract under which the C runs cleanly (best 0% of inputs valid) | 63.3
+240 316 mm/mremap.c::alloc_new_pud | world+room+calm: 1106 of 1500 inputs valid, 762 different answers | 22.9
+241 316 drivers/base/attribute_container.c::attribute_container_find_class_device | no input contract under which the C runs cleanly (best 5% of inputs valid) | 20.8
+242 316 scripts/dtc/libfdt/libfdt.h::fdt_setprop_u64 | no input contract under which the C runs cleanly | 20.6
+243 316 arch/x86/mm/pgtable.c::pud_free_pmd_page | no input contract under which the C runs cleanly (best 0% of inputs valid) | 48.4
+244 316 arch/x86/lib/delay.c::delay_halt_tpause | no input contract under which the C runs cleanly | 31.0
+245 316 mm/mseal.c::__mseal_range | no input contract under which the C runs cleanly (best 0% of inputs valid) | 15.5
+246 316 lib/zstd/common/fse_decompress.c::FSE_decompress_usingDTable_generic | no input contract under which the C runs cleanly | 36.2
+247 316 include/linux/interrupt_rc.h::local_interrupt_disable | no input contract under which the C runs cleanly | 4.4
+248 316 fs/namespace.c::delayed_mntput | world+room: 1498 of 1500 inputs valid, 538 different answers | 7.0
+249 316 mm/interval_tree.c::__mapping_rmap_tree_augment_propagate | no input contract under which the C runs cleanly (best 0% of inputs valid) | 18.4
+250 316 include/net/fib_rules.h::frh_get_table | world+room: 882 of 1500 inputs valid, 97 different answers | 21.3
+251 316 include/linux/io_uring.h::io_uring_get_opcode | no input contract under which the C runs cleanly | 5.4
+252 316 mm/page_alloc.c::drain_all_pages | no input contract under which the C runs cleanly (best 0% of inputs valid) | 260.1
+253 316 drivers/tty/vt/selection.c::paste_selection | no input contract under which the C runs cleanly (best 34% of inputs valid) | 125.2
+254 316 arch/x86/entry/vdso/common/vclock_gettime.c::__vdso_clock_gettime | no input contract under which the C runs cleanly (best 37% of inputs valid) | 310.3
+255 316 drivers/input/input.c::input_handle_events_default | world+room+linked: 1416 of 1500 inputs valid, 1336 different answers | 21.8
+256 316 kernel/printk/printk.c::get_record_print_text_size | world+room+calm: 1207 of 1500 inputs valid, 498 different answers | 22.1
+257 316 lib/maple_tree.c::spanning_ascend | no input contract under which the C runs cleanly (best 0% of inputs valid) | 51.6
+258 316 kernel/printk/printk.c::__console_rewind_all | world+room: 400 of 400 inputs valid, 400 different answers | 6.7
+259 316 kernel/events/core.c::perf_event_disable | no input contract under which the C runs cleanly (best 24% of inputs valid) | 115.5
+260 316 mm/memory.c::__apply_to_page_range | no input contract under which the C runs cleanly (best 0% of inputs valid) | 82.8
+261 316 mm/sparse-vmemmap.c::vmemmap_pud_populate | no input contract under which the C runs cleanly (best 0% of inputs valid) | 13.0
+262 316 arch/x86/mm/init_64.c::set_pte_vaddr | world+room+deep+small: 766 of 1500 inputs valid, 2 different answers | 41.1
+263 316 kernel/time/hrtimer.c::hrtimer_cancel | world+real: 64 of 64 inputs valid, 1 different answers | 195.6
+264 316 mm/page_frag_cache.c::page_frag_free | no input contract under which the C runs cleanly (best 0% of inputs valid) | 10.7
+265 316 drivers/tty/vt/consolemap.c::con_set_trans_new | no input contract under which the C runs cleanly (best 0% of inputs valid) | 23.6
+266 316 fs/namei.c::__x64_sys_mkdir | world+room+deep+linked: 216 of 400 inputs valid, 196 different answers | 117.4
+267 316 mm/memory.c::print_bad_page_map | world+room+linked: 812 of 1248 inputs valid, 172 different answers | 26.6
+268 316 include/linux/memcontrol.h::mod_lruvec_kmem_state | no input contract under which the C runs cleanly (best 0% of inputs valid) | 43.6
+269 316 kernel/events/core.c::__heap_add | world+room+linked: 1402 of 1500 inputs valid, 867 different answers | 49.7
+270 316 mm/memory.c::set_pte_range | world+room+linked: 1461 of 1500 inputs valid, 1168 different answers | 22.8
+271 316 fs/select.c::poll_freewait | world+real: 32 of 32 inputs valid, 1 different answers | 14.1
+272 316 lib/kfifo.c::__kfifo_from_user_r | no input contract under which the C runs cleanly (best 0% of inputs valid) | 14.5
+273 316 include/linux/cred.h::__free_put_cred | no input contract under which the C runs cleanly (best 42% of inputs valid) | 32.8
+274 316 kernel/fork.c::account_kernel_stack | no input contract under which the C runs cleanly (best 0% of inputs valid) | 51.3
+275 316 include/linux/bpfptr.h::copy_to_bpfptr_offset | no input contract under which the C runs cleanly | 6.3
+276 316 lib/iomap.c::ioread32_rep | no input contract under which the C runs cleanly | 6.5
+277 316 arch/x86/events/intel/core.c::icl_update_topdown_event | no input contract under which the C runs cleanly (best 0% of inputs valid) | 26.8
+278 316 mm/vmalloc.c::vmalloc_32_noprof | world+room: 315 of 400 inputs valid, 75 different answers | 79.4
+279 316 lib/vdso/gettimeofday.c::__cvdso_clock_gettime_data | no input contract under which the C runs cleanly (best 12% of inputs valid) | 326.9
+280 316 drivers/input/serio/serio.c::serio_driver_probe | no input contract under which the C runs cleanly (best 0% of inputs valid) | 11.4
+281 316 arch/x86/events/intel/pt.c::topa_insert_pages | no input contract under which the C runs cleanly (best 0% of inputs valid) | 20.0
+282 316 kernel/pid.c::exchange_tids | world+room+linked: 400 of 400 inputs valid, 379 different answers | 52.8
+283 316 mm/vmalloc.c::vunmap_pte_range | no input contract under which the C runs cleanly (best 0% of inputs valid) | 11.9
+284 316 fs/super.c::iterate_supers_type | no input contract under which the C runs cleanly (best 30% of inputs valid) | 22.7
+285 316 lib/vdso/gettimeofday.c::do_coarse_timens | no input contract under which the C runs cleanly (best 0% of inputs valid) | 151.7
+286 316 drivers/base/core.c::device_add | world+room+calm: 212 of 400 inputs valid, 118 different answers | 58.0
+287 316 lib/maple_tree.c::cp_data_write | no input contract under which the C runs cleanly (best 0% of inputs valid) | 33.6
+288 316 fs/inode.c::iget5_locked | world+room+deep+linked: 285 of 400 inputs valid, 275 different answers | 126.3
+289 316 arch/x86/events/intel/pt.c::pt_buffer_init_topa | no input contract under which the C runs cleanly (best 0% of inputs valid) | 24.6
+290 316 arch/x86/include/asm/invpcid.h::invpcid_flush_one | no input contract under which the C runs cleanly | 32.2
+291 316 mm/vma.c::vms_abort_munmap_vmas | world+room+calm: 538 of 631 inputs valid, 313 different answers | 194.8
+292 316 mm/slub.c::build_detached_freelist | no input contract under which the C runs cleanly (best 0% of inputs valid) | 47.5
+293 316 include/net/dst.h::dst_metric_raw | no input contract under which the C runs cleanly (best 0% of inputs valid) | 24.8
+294 316 arch/x86/events/intel/core.c::intel_pmu_disable_fixed | no input contract under which the C runs cleanly (best 0% of inputs valid) | 14.4
+295 316 mm/vmalloc.c::__vmalloc_area_node | world+room+calm: 369 of 400 inputs valid, 365 different answers | 79.8
+296 316 arch/x86/include/asm/syscall.h::syscall_set_arguments | no input contract under which the C runs cleanly (best 0% of inputs valid) | 46.6
+297 316 kernel/sched/topology.c::__sdt_free | world+room: 245 of 427 inputs valid, 19 different answers | 22.9
+298 316 kernel/static_call_inline.c::__static_call_text_reserved | no input contract under which the C runs cleanly (best 0% of inputs valid) | 13.4
+299 316 kernel/fork.c::mm_exit_exec_release | no input contract under which the C runs cleanly (best 0% of inputs valid) | 27.6
+300 316 mm/page_alloc.c::calculate_min_free_kbytes | world+room: 1134 of 1451 inputs valid, 43 different answers | 113.9
+301 316 kernel/kthread.c::kthread_cancel_work_sync | no input contract under which the C runs cleanly (best 13% of inputs valid) | 16.7
+302 316 include/net/dst.h::dst_metric_locked | no input contract under which the C runs cleanly (best 0% of inputs valid) | 23.5
+303 316 drivers/hid/hid-core.c::hid_scan_report | no input contract under which the C runs cleanly (best 0% of inputs valid) | 12.7
+304 316 drivers/input/serio/serio.c::drvctl_store | no input contract under which the C runs cleanly (best 0% of inputs valid) | 19.2
+305 316 fs/namespace.c::statmount_mnt_basic | no input contract under which the C runs cleanly (best 0% of inputs valid) | 16.0
+306 316 arch/x86/kernel/cpu/common.c::identify_secondary_cpu | no input contract under which the C runs cleanly (best 0% of inputs valid) | 44.3
+307 316 mm/mlock.c::mlock_drain_local | world+room+small: 753 of 1500 inputs valid, 2 different answers | 56.8
+308 316 kernel/irq/chip.c::irq_chip_ack_parent | world+room+linked: 771 of 1500 inputs valid, 1 different answers | 34.2
+309 316 fs/namei.c::__do_sys_renameat | world+room+linked: 206 of 400 inputs valid, 206 different answers | 103.8
+310 316 fs/namei.c::do_tmpfile | world+room+deep+linked: 212 of 400 inputs valid, 212 different answers | 129.2
+311 316 include/linux/pgtable.h::clear_ptes | world+room: 1452 of 1500 inputs valid, 550 different answers | 100.4
+312 316 fs/inode.c::iget5_locked_rcu | world+room+deep+linked: 294 of 400 inputs valid, 290 different answers | 122.1
+313 316 kernel/events/core.c::__perf_pmu_install_event | no input contract under which the C runs cleanly (best 0% of inputs valid) | 195.0
+314 316 mm/show_mem.c::si_mem_available | no input contract under which the C runs cleanly (best 2% of inputs valid) | 253.8
+315 316 kernel/sched/core.c::io_schedule | no input contract under which the C runs cleanly (best 0% of inputs valid) | 234.3
+316 316 mm/page_alloc.c::get_zeroed_page_noprof | world+room+deep+linked: 255 of 369 inputs valid, 230 different answers | 379.7
+{'functions': 316, 'oracle': 105, 'from_recordings': 13}

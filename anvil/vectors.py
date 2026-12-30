@@ -300,6 +300,24 @@ class WorldGen(Gen):
         return b''.join(out)
 
 
+IM = b'ANVILIM1'      # ends the bytes of a recorded input (real.py; worlddrv.py, `im`); an end piece GN may follow it
+
+
+def with_image(v, image):
+    """The input v, whose objects the driver then overwrites with a recording."""
+    return v + image + len(image).to_bytes(4, 'little') + IM
+
+
+def real(c, fn_text, key, images, tune=32, held=16):
+    """Inputs from recordings: each one with different answers of the functions it calls (those come from the input)."""
+    g, sets = WorldGen(c, fn_text, key + ':real'), ([], [])
+    for im in images:
+        for k in range(tune + held):
+            sets[k >= tune].append(with_image(g.vector(), im))
+    first = set(sets[0])
+    return list(dict.fromkeys(sets[0])), [v for v in dict.fromkeys(sets[1]) if v not in first]
+
+
 GN = b'ANVILGN1'      # ends an input that says more than the contract's bytes (worlddrv.py, `gv`); no stored input ends so
 
 
@@ -369,7 +387,7 @@ def varied(c, fn_text, key, deep=(), n=600, most=400):
 
 
 def _make_world(c, fn_text, seed, tune, held):
-    weight = sum(n['size'] for n in c['world']['nodes'])
+    weight = sum(n['size'] + n.get('lead', 0) + n.get('room', 0) for n in c['world']['nodes'])
     tune, held = min(tune, 1500), min(held, 700)
     if weight > 60_000:       # every object is filled and compared for every input
         tune, held = max(400, tune * 60_000 // weight), (max(200, held * 60_000 // weight) if held else 0)
