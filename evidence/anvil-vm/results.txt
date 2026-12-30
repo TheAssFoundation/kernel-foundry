@@ -25,7 +25,7 @@ Reading: for 21 of the 23 the booted kernel is a steady judge of the C: same sta
 256 MB out, but for one clock field that can be left out by its address. These are functions for which no test process
 could be given an input at all. The cost is under a second a function.
 
-Can the judge tell a wrong replacement? (empty-21.json, 18:50 EST; names-21.txt = the 21 steady ones)
+Can the judge tell a wrong replacement? (empty-21.json, 18:46 EST; names-21.txt = the 21 steady ones)
   From the same snapshot the function is left at once with 0 (a replacement that does nothing). Before the memory is
   saved the dead part of the stack is zeroed (a right translation leaves other bytes there than the C), and the 64
   bytes around every byte on which the C differs from itself are left out (the host's clock record).
@@ -36,7 +36,32 @@ Can the judge tell a wrong replacement? (empty-21.json, 18:50 EST; names-21.txt 
   First form of this measurement said 21 of 21: wrong twice over (the dead stack counted, and 5 bytes of the clock
   record outside the 4 on which the two C runs differed). Both corrected above.
 
-NOT DONE (the judgement itself): the Rust in place of the C from the same snapshot. Needs (1) a translation of each
-(set-aside functions never had one: they were never sent to a model), (2) the Rust compiled for the kernel, written
-into the guest and entered instead of the C. (3) more than one state per function: the first N calls. (4) a longer
-workload: only 23 of 211 are reached today.
+The Rust in place of the C (enter.py, rust-in-kernel-40.json, 18:50 EST)
+  No translation exists for the set-aside functions, so the method was tried on functions that have one: 40 verified
+  functions drawn (seed 3012) from the 1,913 verified functions of .c files that today's workload calls at a single
+  place. The stored Rust is compiled with the checker's own rustc command (plus no red zone), linked at the address of
+  a kernel function nothing calls (hidinput_configure_usage, 10,816 bytes) against the kernel's own symbols, written
+  into the guest at the snapshot, and entered instead of the C. Return value and all 256 MB are compared with the C's.
+    reached and run             35 of 40   (2 never called in 20 s; 3 lost the machine: the gdb connection broke)
+    C steady with itself        31 of 35
+    Rust linked and run         34 of 35   (i8042_aux_test_irq did not link)
+    same return value and same memory as the C     32 of 34
+    told apart                   2 of 34   both looked at (rust-in-kernel-2-where.json), neither is a wrong translation:
+      init_sigframe_size   the C prints "signal: max sigframe size: ..." into the kernel log, the Rust prints nothing.
+                           That is rule 6 of the translation request (messages are left out), so the checker cannot
+                           see it and the kernel judge can. A real difference in what the kernel does, wanted so far.
+      mm_sysfs_init        the kernel keeps a pointer to the name "mm" when the text lies in its read-only data and
+                           makes a copy when it does not. The trial's Rust lies in borrowed code space, so a 3-byte
+                           copy was made. An effect of where the trial puts the code, not of the translation.
+  A planted defect (controls.plant, first one) in the same 34: 27 ran, 3 do not compile, 3 told apart (the two above
+  by the same bytes, and irq_work_single where the C is unsteady). So on ONE recorded call a planted defect mostly
+  does not show: the real call does not go down the damaged path. More calls per function are needed before "same as
+  the C" means much; the checker's thousands of generated inputs stay the stronger test where it has them.
+
+Reading: the method works end to end: stored Rust runs inside the booted kernel in the place of the C, under a second
+a function, and for 32 of 34 leaves the machine as the C leaves it. It also sees what the test process cannot (the
+left-out message). It is weak with one call per function.
+
+NOT DONE: (1) translations of the 21 set-aside functions (never sent to a model) and their judgement; (2) more than
+one state per function: the first N calls; (3) a longer workload: only 23 of 211 are reached today; (4) the 3 lost
+machines not looked at.

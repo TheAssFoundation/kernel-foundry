@@ -1,0 +1,974 @@
+[
+ {
+  "name": "free_kthread_struct",
+  "outcome": "never called by the workload"
+ },
+ {
+  "name": "generic_file_mmap_prepare",
+  "outcome": "ok",
+  "ret_bits": 32,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 104,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 104,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.9
+ },
+ {
+  "name": "smp_text_poke_single",
+  "outcome": "ok",
+  "ret_bits": 0,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 56,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.7
+ },
+ {
+  "name": "task_work_match",
+  "outcome": "ok",
+  "ret_bits": 8,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 7,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.7
+ },
+ {
+  "name": "timer_interrupt",
+  "outcome": "never called by the workload"
+ },
+ {
+  "name": "__device_driver_lock",
+  "plant": {
+   "outcome": "not built: rustc: nt scope\n  --> /scratch/kf-vm/src/__device_driver_lock.plant.rs:12:20\n   |\n12 |     mutex_lock(dev.saturating_add(136));\n   |                    ^^^^^^^^^^^^^^ method not found in `*mut u8`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0599`.\n"
+  },
+  "outcome": "ok",
+  "ret_bits": 0,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 96,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.7
+ },
+ {
+  "name": "ramfs_symlink",
+  "outcome": "ok",
+  "ret_bits": 32,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": false,
+  "c_pages_differ": 17,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 208,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 224,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.9
+ },
+ {
+  "name": "exact_lock",
+  "outcome": "ok",
+  "ret_bits": 32,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 56,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 56,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.9
+ },
+ {
+  "name": "workingset_activation",
+  "outcome": "ok",
+  "ret_bits": 0,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 112,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 112,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.9
+ },
+ {
+  "name": "__perf_event_read",
+  "outcome": "ok",
+  "ret_bits": 0,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": false,
+  "c_pages_differ": 3,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 1064,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 1072,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 1.0
+ },
+ {
+  "name": "irq_activate",
+  "outcome": "failed: BrokenPipeError: [Errno 32] Broken pipe",
+  "ret_bits": 32,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 64,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  }
+ },
+ {
+  "name": "tty_unthrottle",
+  "outcome": "ok",
+  "ret_bits": 0,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 136,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 152,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.9
+ },
+ {
+  "name": "__x64_sys_getrusage",
+  "outcome": "failed: BrokenPipeError: [Errno 32] Broken pipe",
+  "ret_bits": 64,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": false,
+  "c_pages_differ": 6
+ },
+ {
+  "name": "mm_sysfs_init",
+  "outcome": "ok",
+  "ret_bits": 32,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 88,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 11,
+   "told": true
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 88,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 11,
+   "told": true
+  },
+  "secs": 0.9
+ },
+ {
+  "name": "irq_work_single",
+  "outcome": "ok",
+  "ret_bits": 0,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": false,
+  "c_pages_differ": 6,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 384,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 392,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 1,
+   "told": true
+  },
+  "secs": 0.9
+ },
+ {
+  "name": "mas_alloc_nodes",
+  "outcome": "ok",
+  "ret_bits": 0,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 288,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 296,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.9
+ },
+ {
+  "name": "serio_uevent",
+  "plant": {
+   "outcome": "not built: rustc: scope\n  --> /scratch/kf-vm/src/serio_uevent.plant.rs:18:25\n   |\n18 |     let id_type = serio.saturating_add(201);\n   |                         ^^^^^^^^^^^^^^ method not found in `*const u8`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0599`.\n"
+  },
+  "outcome": "ok",
+  "ret_bits": 32,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 384,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.7
+ },
+ {
+  "name": "prb_commit",
+  "outcome": "ok",
+  "ret_bits": 0,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 840,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 840,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.9
+ },
+ {
+  "name": "cpu_clock_event_init",
+  "outcome": "ok",
+  "ret_bits": 32,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 488,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 496,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 1.0
+ },
+ {
+  "name": "free_pgtables",
+  "outcome": "failed: BrokenPipeError: [Errno 32] Broken pipe",
+  "ret_bits": 0,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1
+ },
+ {
+  "name": "i8042_aux_write",
+  "outcome": "ok",
+  "ret_bits": 32,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 80,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 80,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.9
+ },
+ {
+  "name": "async_schedule_node_domain",
+  "outcome": "ok",
+  "ret_bits": 64,
+  "c_returned": [
+   1,
+   1
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 424,
+   "returned": 1,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 448,
+   "returned": 1,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.9
+ },
+ {
+  "name": "init_sigframe_size",
+  "outcome": "ok",
+  "ret_bits": 32,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 80,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 109,
+   "told": true
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 80,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 109,
+   "told": true
+  },
+  "secs": 0.9
+ },
+ {
+  "name": "x86_vector_activate",
+  "outcome": "ok",
+  "ret_bits": 32,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 1928,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 1936,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.9
+ },
+ {
+  "name": "__xa_alloc",
+  "outcome": "ok",
+  "ret_bits": 32,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 720,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 736,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.9
+ },
+ {
+  "name": "pmd_install",
+  "outcome": "ok",
+  "ret_bits": 0,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 112,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 112,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.9
+ },
+ {
+  "name": "select_collect_umount",
+  "plant": {
+   "outcome": "not built: rustc: e\n  --> /scratch/kf-vm/src/select_collect_umount.plant.rs:41:24\n   |\n41 |     let dispose = data.saturating_add(16);\n   |                        ^^^^^^^^^^^^^^ method not found in `*mut u8`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0599`.\n"
+  },
+  "outcome": "ok",
+  "ret_bits": 32,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 144,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.7
+ },
+ {
+  "name": "page_put_link",
+  "outcome": "ok",
+  "ret_bits": 0,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 48,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 64,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 1.0
+ },
+ {
+  "name": "jiffies_to_timespec64",
+  "outcome": "ok",
+  "ret_bits": 0,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 49,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 49,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 1.0
+ },
+ {
+  "name": "cpupri_set",
+  "outcome": "ok",
+  "ret_bits": 0,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 456,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 464,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.9
+ },
+ {
+  "name": "__ns_common_free",
+  "outcome": "ok",
+  "ret_bits": 0,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 1,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.8
+ },
+ {
+  "name": "dput_to_list",
+  "outcome": "ok",
+  "ret_bits": 0,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 512,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 512,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 1.0
+ },
+ {
+  "name": "__msecs_to_jiffies",
+  "outcome": "ok",
+  "ret_bits": 64,
+  "c_returned": [
+   1,
+   1
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 23,
+   "returned": 1,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 17,
+   "returned": 1,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.9
+ },
+ {
+  "name": "detach_entity_load_avg",
+  "outcome": "ok",
+  "ret_bits": 0,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 310,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 310,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 1.0
+ },
+ {
+  "name": "irq_to_desc",
+  "outcome": "ok",
+  "ret_bits": 64,
+  "c_returned": [
+   18446612682071440896,
+   18446612682071440896
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 48,
+   "returned": 18446612682071440896,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 48,
+   "returned": 18446612682071440896,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 1.0
+ },
+ {
+  "name": "i8042_aux_test_irq",
+  "rust": {
+   "outcome": "not built: ld: s a LOAD segment with RWX permissions | /usr/bin/ld: /tmp/anvil-vm.u2nsyeh0/rust/libcand.a(libcand.cand.8933dd62ffbc462d-cgu.0.rcgu.o): in function `anvil_rs_i8042_aux_test_irq': | cand.8933dd62ffbc462d-cgu.0:(.text.i8042_aux_test_irq+0x14): undefined reference to `i8042_command_reg' | /usr/bin/ld: cand.8933dd62ffbc462d-cgu.0:(.text.i8042_aux_test_irq+0x37): undefined reference to `i8042_data_reg'"
+  },
+  "plant": {
+   "outcome": "not built: ld:  a LOAD segment with RWX permissions | /usr/bin/ld: /tmp/anvil-vm.u2nsyeh0/plant/libcand.a(libcand.cand.8933dd62ffbc462d-cgu.0.rcgu.o): in function `anvil_rs_i8042_aux_test_irq': | cand.8933dd62ffbc462d-cgu.0:(.text.i8042_aux_test_irq+0x14): undefined reference to `i8042_command_reg' | /usr/bin/ld: cand.8933dd62ffbc462d-cgu.0:(.text.i8042_aux_test_irq+0x37): undefined reference to `i8042_data_reg'"
+  },
+  "outcome": "ok",
+  "ret_bits": 32,
+  "c_returned": [
+   1,
+   1
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "secs": 0.6
+ },
+ {
+  "name": "sync_lazytime",
+  "outcome": "ok",
+  "ret_bits": 8,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 424,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 432,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.9
+ },
+ {
+  "name": "klist_iter_init_node",
+  "outcome": "ok",
+  "ret_bits": 0,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 68,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 76,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.9
+ },
+ {
+  "name": "fs_context_for_reconfigure",
+  "outcome": "ok",
+  "ret_bits": 64,
+  "c_returned": [
+   18446612682072756416,
+   18446612682072756416
+  ],
+  "c_steady": true,
+  "c_pages_differ": 1,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 624,
+   "returned": 18446612682072756416,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "plant": {
+   "outcome": "ran",
+   "bytes": 632,
+   "returned": 18446612682072756416,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 1.0
+ },
+ {
+  "name": "init_mm_internals",
+  "outcome": "ok",
+  "ret_bits": 0,
+  "c_returned": [
+   0,
+   0
+  ],
+  "c_steady": false,
+  "c_pages_differ": 2,
+  "rust": {
+   "outcome": "ran",
+   "bytes": 80,
+   "returned": 0,
+   "return_differs": false,
+   "bytes_differ": 0,
+   "told": false
+  },
+  "secs": 0.7
+ }
+]

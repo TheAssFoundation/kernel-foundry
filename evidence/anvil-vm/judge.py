@@ -62,7 +62,7 @@ def bytes_differing(a, b, pages):
 
 def told(c1, c2, other, c_ret, other_ret):
     """Is `other` told apart from the C? Bytes on which the C's two runs differ from each other count for nothing."""
-    pages = differing(c1, other); n = 0
+    pages = differing(c1, other); n = 0; where = []
     with open(c1, 'rb') as f1, open(c2, 'rb') as f2, open(other, 'rb') as f3:
         for p in pages:
             for f in (f1, f2, f3):
@@ -74,8 +74,12 @@ def told(c1, c2, other, c_ret, other_ret):
             for k in range(PAGE):
                 if x[k] != y[k]:
                     out.update(range((k & ~63) - 64, (k & ~63) + 128))
-            n += sum(x[k] != z[k] and k not in out for k in range(PAGE))
-    return dict(return_differs=c_ret != other_ret, bytes_differ=n, told=c_ret != other_ret or n > 0)
+            bad = [k for k in range(PAGE) if x[k] != z[k] and k not in out]
+            n += len(bad)
+            if bad and len(where) < 6:      # the first stretch of each page: where, what the C left, what the other left
+                k = bad[0] & ~7
+                where.append((p, bad[0], len(bad), x[k:k + 24].hex(), z[k:k + 24].hex()))
+    return dict(return_differs=c_ret != other_ret, bytes_differ=n, told=c_ret != other_ret or n > 0, where=where)
 
 
 def clear_dead_stack(g, sp, size=16384):
