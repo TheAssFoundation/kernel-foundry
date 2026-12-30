@@ -75,6 +75,7 @@ To look up a **function**, a **pointer argument** or **what did not match**, do 
 | `anvil/tests/test_cpus.py` | Tests of it: 16 cores leave two with both threads, other machines, the setting |
 | `evidence/anvil-address/` | A-ADDR1, A-PRE1: `review.html`, `again.py` (the 68 refusals judged again), `four.py` (controls newly accepted, input by input), `controls-0.6.4-*` (the known-wrong set), `accounts-0.6.3-run.txt` (what was wrong in the 61), `preempt_scan.py` and `preempt.json` (suspects) |
 | `evidence/anvil-gen/` | A-GEN1 (0.6.5): `results.txt` (all numbers), `review.html`, `trial.py` (checker with and without the tier `vary` on stored results), `reach.py` and `own_call.py` (do the A-PRE1 suspects reach their scheduler call, and is it their own), `controls-vary0*`/`controls-vary1*` (known-wrong set without and with the tier), `suspects-*`, `verified-2`, `weak-2`, `tests-live.txt` |
+| `evidence/anvil-written/` | A-WKIN2: `results.txt`, `trial.py` (a model writes whole inputs against surviving damaged copies, with a control arm), `weak-haiku-1`, `weak-sonnet-1`, `pilot-1` |
 | `evidence/anvil-cpu/` | A-CPU28: `measure.sh`, the four control runs with 6 and 28 helpers, `README.md` with the figures |
 | `anvil/pause.py` | 29 December, A-PAUSE1: the pause as a record (when, why, how, who, calling programs) and the log of every pause and resume |
 | `anvil/explain.py` | 29 December, A-LOG1: the log of results shown wrong (`shown-wrong.jsonl`) and a model's account of each fault (`anvil explain`, `explained.jsonl`) |
@@ -282,6 +283,8 @@ foundry-lab/research/tractor/
 - `anvil/worlddrv.py` — C test driver for a world: recording stubs, trapped instructions, comparison of memory and calls.
 - `anvil/tests/test_world.py` — hand-made right and wrong translations for worlds; wrong ones must be refused.
 - `anvil/tests/test_vary.py` — the tier `vary`: stored inputs keep their meaning, the preempt counter is put where one step decides, a translation without the reschedule call is refused, NULL and varied bytes.
+- `anvil/tests/test_written.py` — inputs in words and back; the tier in which a model writes inputs, with a stand-in for the model.
+- `anvil/written.py` — an input as named parts (`parts`, `edit`, `describe`): the written form a model or a person can change (A-WKIN2).
 - `evidence/anvil-t3/` — review page; `sample.py`, `gain.py` (coverage), `look.py`, `crash.py` (why inputs fail), `audit.py` (uncompared data), `same.py` (old benches, new driver), `prompt.py`, `trial.py` and trial results.
 - `evidence/anvil-phase3/` — review page, before/after reports, sampling scripts and the Fable trial of 24 December.
 - `BACKLOG.md` — open Anvil work with acceptance criteria.

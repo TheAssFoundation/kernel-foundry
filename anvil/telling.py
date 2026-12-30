@@ -104,3 +104,126 @@ def control(note):
         note.update(asked=False)
         return _answered(inputs(oracle, rec, src, 'told-control'), _closure(oracle, units, rec, work), work)
     return control
+
+
+# ---- A-WKIN2: the model writes whole inputs ---------------------------------------
+# A-WKIN1 let the model name values and the generator place them: 0 of 189 surviving copies were told, as in the control.
+# A value is of no use when the input ends at an early return three checks before the edited line. Here the model sees
+# one input in words (written.py) and says which named parts to set to what: the whole path to the edited line.
+ASK2 = '''A C function from the Linux kernel was translated to Rust. The translation matches the C on thousands of generated inputs.
+Below are damaged copies of the translation (one small edit each) that match on all of those inputs too: the inputs never
+reach the edit, or never with values on which it matters. Write test inputs that make each damaged copy answer differently
+from the translation.
+
+An input is the state the function is called in: its integer arguments (`arg NAME`), the named fields of the objects behind
+its pointers (`OBJECT.field`), pointers that may be NULL, and what the functions it calls return, in the order they are
+called (`return 0`, `return 1`, ...). You change an input by setting named parts. Work out, from the C, every condition
+on the way to the edited line (earlier checks that return, flags that must be set, a lock that must be free, a callee that
+must return 0 or an error) and set all of them in the same input.
+
+## The C original ({where})
+```c
+{c}
+```
+
+## The translation
+```rust
+{rust}
+```
+
+## The damaged copies still alive (differences from the translation)
+{diffs}
+
+## One test input as it is now (parts that are 0 are not listed)
+```
+{shown}
+```
+
+## Every name you may set
+{names}
+
+Answer with JSON only:
+{{"inputs": [{{"set": {{"NAME": value, ...}}, "why": "which copy and which path"}}, ... up to 12 inputs]}}
+A value is an integer (or a "0x.." string), null for a pointer that should be NULL, a string for text, a hex string for bytes.
+Calls are not named: `return 0` is what the first call made returns, `return 1` the second, whichever functions they are.
+A call that returns a number gets that number (0, 1, or a negative error such as -12). A call that returns a pointer returns
+its object unless you set its `return K` to null (no object) or to "ERR 12" (an error pointer).
+Use only names from the list; you cannot create objects or name them yourself.'''
+BASES = 12      # stored inputs every written input is laid over
+
+
+def parse2(text):
+    """[{name: value}] from the model's answer; [] if it is no JSON of that form."""
+    m = re.search(r'\{.*\}', text or '', re.S)
+    try:
+        d = json.loads(m.group()) if m else {}
+    except ValueError:
+        return []
+    return [x['set'] for x in (d.get('inputs') or []) if isinstance(x, dict) and isinstance(x.get('set'), dict) and x['set']][:12]
+
+
+def bases(oracle, n=BASES):
+    """Stored inputs the C accepted, one of every answer in turn, those that made the C call something first."""
+    by = {}
+    for label in ('tune', 'held'):
+        for v, e in zip(oracle[label], oracle[label + '_expected']):
+            if e != '~':
+                by.setdefault(e, []).append(v)
+    order = sorted(by, key=lambda e: (' calls=0:' in e, -len(by[e]), e))
+    return [bytes.fromhex(by[e][0]) for e in order[:n]]
+
+
+def laid(c, base, sets):
+    """Every set of the model laid over every base input; (inputs, names refused)."""
+    from . import written
+    out, bad = {}, set()
+    for s in sets:
+        for b in base:
+            v, no = written.edit(c, b, s)
+            bad |= set(no)
+            if len(no) < len(s):
+                out.setdefault(v)
+    return [v for v in out if v not in set(base)], sorted(bad)
+
+
+def wrote(provider, model, original, note):
+    """The tier for check(last=...): asks the model once for whole inputs against the copies still alive."""
+    def wrote(oracle, units, rec, src, work, alive):
+        from . import written
+        c = oracle['contract']
+        base = bases(oracle) if c.get('world') else []
+        if not alive or not base:
+            return None
+        allowed = written.names(c, base[0])
+        prompt = ASK2.format(where=f"{rec['file']}:{rec['line']}", c=original[:40000], rust=src[:40000], diffs=diffs(src, alive),
+                             shown=written.describe(c, base[0])[:6000], names=', '.join(f'`{x}`' for x in allowed)[:12000])
+        meta = dict(key=rec['key'], attempt=1, work=str(work), research=False, lookup=False, system='You write test inputs. Answer with one JSON object and nothing else.')
+        sets = parse2(provider.ask(prompt, model, meta))
+        vs, bad = laid(c, base, sets)
+        note.update(asked=True, sets=len(sets), made=len(vs), refused_names=bad[:20], prompt_chars=len(prompt), served_by=meta.get('served_by') or model, tokens=meta.get('tokens'), wrote=sets[:12])
+        if not vs:
+            return None
+        return _answered(vs, _closure(oracle, units, rec, work), work)
+    return wrote
+
+
+def control2(note, seed='c2'):
+    """As many sets as a model may write, made without one: one to three named integers at 0, 1, 2 or all ones, a pointer
+    at NULL, a call that fails. Laid over the same base inputs."""
+    def control2(oracle, units, rec, src, work, alive):
+        import random
+        from . import written
+        c = oracle['contract']
+        base = bases(oracle) if c.get('world') else []
+        if not alive or not base:
+            return None
+        rng, ps, sets = random.Random(rec['key'] + seed), [p for p in written.parts(c, base[0]) if p[1] in ('int', 'null', 'answer')], []
+        for _ in range(12):
+            s = {}
+            for name, kind, b in rng.sample(ps, min(len(ps), rng.randint(1, 3))):
+                s[name] = None if kind == 'null' else rng.choice((0, -12, -22, 1)) if kind == 'answer' else rng.choice((0, 1, 2, (1 << 8 * len(b)) - 1))
+            sets.append(s)
+        vs, _ = laid(c, base, sets)
+        note.update(asked=False, sets=len(sets), made=len(vs))
+        return _answered(vs, _closure(oracle, units, rec, work), work) if vs else None
+    return control2

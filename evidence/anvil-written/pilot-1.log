@@ -1,0 +1,31 @@
+1 8 kernel/cpu.c::cpuhp_get_teardown_cb | control 0 of 1 | haiku 0 of 1 | strong False False 
+2 8 fs/fcntl.c::f_delown | control 0 of 1 | haiku 0 of 1 | strong False False 
+3 8 kernel/kallsyms.c::sprint_backtrace | control 0 of 8 | haiku 0 of 8 | strong False False 
+4 8 fs/read_write.c::__x64_sys_writev | control 0 of 7 | haiku 0 of 7 | strong False False 
+5 8 fs/open.c::__x64_sys_ftruncate | control 0 of 1 | haiku 0 of 1 | strong False False 
+6 8 arch/x86/kernel/apic/apic.c::fred_sysvec_error_interrupt | control 0 of 4 | haiku 0 of 4 | strong False False 
+7 8 mm/mlock.c::__x64_sys_mlock2 | control 0 of 5 | haiku 0 of 5 | strong False False 
+8 8 kernel/events/core.c::perf_event_free_task | control 0 of 6 | haiku 0 of 6 | strong False False 
+{
+ "functions": 8,
+ "judged": 8,
+ "errors": 0,
+ "control": {
+  "had_survivors": 8,
+  "survivors": 33,
+  "told": 0,
+  "functions_with_a_gain": 0,
+  "now_strong": 0,
+  "translation_shown_wrong": 0
+ },
+ "haiku": {
+  "had_survivors": 8,
+  "survivors": 33,
+  "told": 0,
+  "functions_with_a_gain": 0,
+  "now_strong": 0,
+  "translation_shown_wrong": 0,
+  "calls": 8,
+  "no_inputs": 0
+ }
+}

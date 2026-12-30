@@ -2,6 +2,16 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-30 10:50 · A model writes whole inputs (A-WKIN2): built and tried
+
+Stage: the re-judging run (A-RUN65, scope `anvil-run-3681421`) is still going, 15,698 of 31,804 at 10:42. Nothing else runs.
+
+Done: `anvil/written.py` turns an input into named parts and back; the tier `wrote` (in `anvil/telling.py`) lets a model set named parts against the damaged copies still alive. Trial on weak results with objects: Haiku told 12 of 659 surviving copies, Sonnet 10 of 960, the control without a model 0. About 2 % of weak results become strong; two translations were shown wrong. Evidence `evidence/anvil-written/results.txt`. Not wired into `anvil run`.
+
+Learned: the store's database cannot be read from the sandbox while a run writes to it ("database disk image is malformed" is the sandbox's view, the real file is sound): read it with a desktop command during a run.
+
+Next: the owner's decision about A-WKIN2 for all; the report of A-RUN65 when its queue is empty; then A-REAL1 + A-WORLD2.
+
 ## 2026-12-30 08:50 · Anvil 0.6.5: inputs that test more (A-GEN1)
 
 Stage: engine idle, queue empty, nothing running. Counts unchanged (verified 27,628, weak 4,176, set aside 2,666, exhausted 2, parked 2): no stored result has been judged with 0.6.5 yet.

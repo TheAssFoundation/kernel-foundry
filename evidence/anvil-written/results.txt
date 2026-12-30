@@ -1,0 +1,44 @@
+A-WKIN2 (a model writes whole test inputs), measured 30 December 2026. Written with AI assistance (Claude).
+Every number is from a file in this folder. The trials ran beside the re-judging run A-RUN65 on 8 threads.
+
+WHAT WAS BUILT
+ anvil/written.py   an input as named parts and back into bytes: `parts`, `join`, `edit`, `describe`, `names`.
+                    Checked on 1,500 functions with objects: every stored and every varied input splits and joins
+                    byte for byte (not kept as a file; the unit test repeats it on three functions).
+ anvil/telling.py   tier `wrote`: the model sees the C, the translation, the damaged copies still alive and one input in
+                    words, and answers with up to 12 sets of named parts; every set is laid over 12 stored inputs and
+                    the C answers the results. `control2`: 12 sets made without a model (one to three named parts at
+                    0, 1, 2, all ones, NULL, an error return), laid over the same 12.
+ anvil/tests/test_written.py   6 tests, pass.
+ Not wired into `anvil run`: the tier runs only in the trial (check(last=...)).
+
+TRIAL (trial.py; weak results with objects whose damaged copies survive the 0.6.5 checker, tier `vary` included)
+                               functions  surviving copies  told   functions gained  strong now  translation shown wrong
+ Haiku 5.5   weak-haiku-1.json    131          659           12          4               3              1 (__x64_sys_execve)
+  its control                     131          664            0          0               1*             0
+ Sonnet 5.6  weak-sonnet-1.json   200          960           10          6               4              1 (__x64_sys_mount_setattr)
+  its control                     200          969            0          0               0              0
+ * vprintk_default became strong in the control arm without the control tier telling anything: the fuzzers differ run to run.
+ The two sets differ (the store was being re-judged between them: 131 results matched first, 200 an hour later).
+ On the 102 functions in both:  Haiku 6 of 513 told, 2 functions, 1 strong, 1 wrong;  Sonnet 5 of 518, 2 functions, 1 strong.
+
+ Tokens: Haiku 828,663 in + 707,485 out for 130 calls (about 6,400 + 5,400 a call);
+         Sonnet 1,286,822 in + 475,069 out for 200 calls (about 6,400 + 2,400 a call). Included plan usage.
+ Inputs: Haiku wrote 579 sets -> 4,166 inputs, the C accepted 2,337 (56 %); Sonnet 1,071 sets -> 8,231, accepted 3,808 (46 %);
+         the control's inputs were accepted to 95 % (11,088 of 11,658, Haiku's trial).
+ 33 of Haiku's 130 answers used names that do not exist (invented objects, "mas_walk.return").
+
+WHERE IT WORKED
+ Functions that compare an argument with a particular number: __x64_sys_prctl (option numbers), __x64_sys_reboot (the
+ magic numbers 0xfee1dead, 672274793), pr_flush, vprintk_default, ldsem_up_write, __xa_cmpxchg, perf_event_open, folio_pte_batch.
+
+READING
+ A model that writes whole inputs tells about 1 to 2 % of the surviving damaged copies and lifts about 2 % of the weak
+ results to strong; a model that only names values (A-WKIN1) told 0 of 189. Sonnet is no better than Haiku at it.
+ Half of what the models write the C does not accept. The cost is about 9,000 to 12,000 tokens a function.
+ Pilot (pilot-1.json, 8 functions, before the prompt said how calls return pointers): 0 of 33 in both arms.
+
+NOT DONE
+ - Not run on all weak results (owner's decision).
+ - Several rounds (the model sees which inputs the C refused and why) were not tried.
+ - The two translations shown wrong were not looked at by hand.
