@@ -93,3 +93,69 @@ owner's reading of `PHASE7.md`), the multi-processor corpus (waits for 1d).
 | Publishing | After the checker is tested | A-REL6 |
 
 Order of work: A-CHK1, A-REP2, A-MEM1, A-OR1 and the last five, A-WKIN1, A-REAL1 with A-WORLD2, A-REL6.
+
+# 30 December 2026: the owner's idea for the functions still without an input (A-IDEA1)
+
+The idea, in the owner's words: "add logging and follow all functions and command inputs in the c version to build the
+database and show it to the ai making the decisions on said inputs, requires a pre analysis run just for this".
+It is about the part of the set-aside pile that 0.6.6 does not reach: 211 of 316 sampled (about two thirds), mostly
+page-table walkers and functions that follow pointers handed back by other files.
+
+## What is already built of it, and what each part measured
+
+| Part of the idea | Built as | Measured |
+|---|---|---|
+| Logging the C while it really runs | the recorder (A-REAL1): the lab kernel boots in QEMU, stops at a function, the arguments and the objects behind them are written down (2,987 functions called by the workload, 503 of them set aside) | recordings alone gave 99 of 451 set-aside functions a test; replayed in a process the C runs cleanly on its own recording for 154 of 336 |
+| The database, read from the code | the fact cards (A-FACT1, the owner's design, branch `facts-cards`): per function may it sleep, locks, every return value, what it depends on, with file and line | 35,117 cards in 155 s, no model; 1,122 say "cannot run in a process" (addresses, page tables, hardware) |
+| Showing it to the one who makes inputs | stand-ins that answer only what the card allows (A-FACT2) | 0 of 30 set-aside functions got a test, 0 of the 14 that call something with a rule; on verified results the tests said less (distinct answers 8,307 -> 6,826) |
+| A model decides on inputs | Haiku names telling values (A-WKIN1); Haiku writes whole inputs (A-WKIN2, tool kept, not run on all) | A-WKIN1: 0 of 189 surviving damaged copies told on 40 weak results, same as without it |
+| Showing it to the translator | the card and the cleanup functions in the request (A-FACT4) | the text is there; 25 of 61 accounts of wrong translations name exactly that code; that translators now get it right is not measured |
+
+## Reading: for and against
+
+For: the pre-analysis run is cheap and exists twice over (recorder, cards), and the database is worth having for the
+translator: a quarter to a half of the known wrong translations are about facts the request did not show.
+
+Against, for the 211: what stops them is not a lack of knowledge about inputs. 197 of the 211 call nothing a card has
+a rule for; the test cannot build the object (a page table, a pointer that only another file can hand out), and a
+kernel address cannot be put at the same place in a test process. Three trials that gave a generator or a model more
+knowledge about inputs moved nothing (A-WKIN1, A-FACT2 twice). More logging of the same kind makes a better
+description of an object the test still cannot hold.
+
+So: the idea is right about where the truth is (in the running C), and wrong about where to use it (in a process).
+The stronger form keeps the logging and moves the judge to where the objects are.
+
+## The tree
+
+```
+The 211 kind: no input can be built in a process           (about 1,780 of the pile by the sample)
+├─ 5a judge inside the booted lab kernel                    the idea made stronger; step 6.6a / fork 1d of 29 Dec
+│     the recorder stops at a real call, QEMU keeps a snapshot; the C runs to its return, result and changed
+│     memory are written down; the snapshot is put back, the Rust (loaded as a module) runs from the same state;
+│     the two are compared. Page tables, other files' pointers and hardware state are simply there.
+│     ├─ trial on 30 of the 211 that the workload calls     no model for the C side; Rust needs translating (Haiku first)
+│     │     measure: how many give a repeatable comparison, seconds per input, how many inputs per function   (R)
+│     ├─ build it for all at once                           weeks of engine work before the first number
+│     └─ not now
+├─ 5b the idea as written: database to a model that writes inputs
+│     ├─ trial on 30 of the 211 with cards + recordings in the request, Haiku writes the input (A-WKIN2's tool)
+│     │     about 30 calls; three relatives of this trial moved nothing
+│     └─ not now                                            (R): measured three times, cause is elsewhere
+├─ 5c more recording, same judge                            a longer workload (more of the 2,666 get called at all:
+│     today 503), deeper objects (pointers followed further than the contract names)
+│     ├─ widen the workload first, count how many more get a test                     no model   (R) with 5a
+│     └─ not now
+└─ 5d leave them, say so                                    mark them "needs a booted kernel" from the card
+      (1,122 cards say it already), publish with the count
+
+The database for the translator                             (the owner's fact cards, branch facts-cards, 0.6.7)
+├─ 6a run the handoff on the lab when the run is idle       merge, tests, build, stats, trial 30, tests 200, lint   (R) just do
+├─ 6b Haiku trial of the fuller request                     one first answer each for the functions of the 61 accounts,
+│     with the request of 0.6.6 and of 0.6.7                about 2 x 25 to 61 calls; the handoff leaves it to the owner   (R)
+└─ 6c a run under 0.6.7                                     the whole set-aside pile and the exhausted go again; after 6a, 6b
+
+`rdseed_long` (the owner's question: "isnt that what a seed does")
+├─ 7a stand in for the instruction                          RDSEED becomes a recorded call that the test answers, as
+│     wrmsr already is: the C and the Rust then get the same "random" number and can be compared   (R)
+└─ 7b leave it weak with its reason                         as it is since 0.6.2
+```

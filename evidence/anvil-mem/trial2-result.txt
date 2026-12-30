@@ -1,0 +1,41 @@
+Trials A-MEM2 and A-MEM3 (owner 30 Dec 2026: "Trial first" for both). trial2.py, run 30 Dec 15:58-16:08 EST from the dev
+copy AgentScratch/anvil-dev/kf7 (the checkout's code + one switch), 886 cases in 9 min 37 s on 10 processes, no model,
+nothing stored. Rows: trial2.json, log trial2.log.
+
+Sets: hit      = the 103 functions of A-MEM1 that could be rebuilt
+      verified = 300 verified results at random (seed 3012)
+      plant    = the checker's standing controls, one planted defect each (274 built, 28 do not compile)
+      real     = translations known to be wrong (181)
+
+A-MEM2  The sanitized C compiled with -fmax-type-align=1: a read through a pointer counts as possibly unaligned, so the
+        sanitizer checks both ends of it and sees a read that runs over the end of an object.
+          set        inputs inside the contract   the C now stops on      functions touched   fall under the oracle minimum
+          hit                283,471                   1,618 (0.57 %)          37 of 103              3 more (4 -> 7)
+          verified           802,920                       0                    0 of 300              0 (23 before and after)
+          plant              663,475                       0                    0 of 274              0
+          real               354,576                       0                    0 of 181              0
+        Seen on three examples before the run: the C now stops on exactly the inputs the Rust was reported on
+        (ether_addr_equal 9, skb_is_gso 1, snmp_get_cpu_field64 37).
+        Reading: it strikes what it should and nothing else in 755 other cases; no control is judged differently on its
+        stored inputs. What it does NOT cover: bit numbers outside the object and assembly (47 of the 104 reports).
+        Cost if adopted: every sanitized object is compiled again and every oracle made again (a new contract version),
+        that is one run over everything, about as long as A-RUN65 (6 h 26 min).
+
+A-MEM3  `second`: the plain Rust linked with the sanitized compilation of the same C. An input counts when the Rust
+        differs there in two runs while that C alone gives the stored answer in two runs.
+          set        agree on the stored inputs today     `second` refuses
+          verified            292 of 300                        0                 (no right result refused in the sample)
+          plant               138 of 274                        1                 memchr, "one element further"
+          real                139 of 181                        2                 set_cpu_online, twice (two stored wrong results)
+          hit                 101 of 103                        8                 1 right to refuse (amd_pmu_disable_event);
+                                                                                  7 wrong to refuse: the C does the same
+                                                                                  (cache_ap_online, mm_flags_clear,
+                                                                                  mm_flags_test_and_clear: bit number outside;
+                                                                                  netdev_phys_item_id_same, nfs_compare_fh,
+                                                                                  strnstr: memcmp; record_print_text: sprintf)
+        Time: 0.7 to 3.3 s more per result (median by set).
+        Reading: it catches little (1 of 138 accepted plants, 2 of 139 accepted known-wrong, 1 stored result of 32,499)
+        and, as a refusal, would send back 7 right translations for good (no translation can pass them). The 7 are all of
+        kinds A-MEM1 named; none came up among 300 random verified results.
+        As a REPORT (result kept, marked, looked at) it costs nothing wrong. As a refusal it needs the 7 kinds struck
+        first (A-MEM2 covers none of these 7).
