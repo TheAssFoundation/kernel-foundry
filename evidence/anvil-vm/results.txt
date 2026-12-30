@@ -25,6 +25,17 @@ Reading: for 21 of the 23 the booted kernel is a steady judge of the C: same sta
 256 MB out, but for one clock field that can be left out by its address. These are functions for which no test process
 could be given an input at all. The cost is under a second a function.
 
+Can the judge tell a wrong replacement? (empty-21.json, 18:50 EST; names-21.txt = the 21 steady ones)
+  From the same snapshot the function is left at once with 0 (a replacement that does nothing). Before the memory is
+  saved the dead part of the stack is zeroed (a right translation leaves other bytes there than the C), and the 64
+  bytes around every byte on which the C differs from itself are left out (the host's clock record).
+    told apart from the C     18 of 21   (16 by memory the C changed and the stand-in did not, 2 by the return value)
+    not told                   3 of 21   mm_exit_exec_release, d_lookup, __lookup_mnt: on this one call the C returns 0
+                                         and changes nothing (a lookup that finds nothing). One state is not enough
+                                         for these; the first N calls are needed.
+  First form of this measurement said 21 of 21: wrong twice over (the dead stack counted, and 5 bytes of the clock
+  record outside the 4 on which the two C runs differed). Both corrected above.
+
 NOT DONE (the judgement itself): the Rust in place of the C from the same snapshot. Needs (1) a translation of each
 (set-aside functions never had one: they were never sent to a model), (2) the Rust compiled for the kernel, written
 into the guest and entered instead of the C. (3) more than one state per function: the first N calls. (4) a longer

@@ -60,6 +60,34 @@ def bytes_differing(a, b, pages):
     return out
 
 
+def told(c1, c2, other, c_ret, other_ret):
+    """Is `other` told apart from the C? Bytes on which the C's two runs differ from each other count for nothing."""
+    pages = differing(c1, other); n = 0
+    with open(c1, 'rb') as f1, open(c2, 'rb') as f2, open(other, 'rb') as f3:
+        for p in pages:
+            for f in (f1, f2, f3):
+                f.seek(p * PAGE)
+            x, y, z = f1.read(PAGE), f2.read(PAGE), f3.read(PAGE)
+            # The clock the host writes is a record of several fields; the two C runs differ in some of its bytes, a third
+            # run in others. The 64 bytes around a byte on which the C differs from itself are left out.
+            out = set()
+            for k in range(PAGE):
+                if x[k] != y[k]:
+                    out.update(range((k & ~63) - 64, (k & ~63) + 128))
+            n += sum(x[k] != z[k] and k not in out for k in range(PAGE))
+    return dict(return_differs=c_ret != other_ret, bytes_differ=n, told=c_ret != other_ret or n > 0)
+
+
+def clear_dead_stack(g, sp, size=16384):
+    """What a function leaves below the stack pointer after it returned is nobody's: a right translation leaves other
+    bytes there than the C. Zeroed before the memory is saved, from the bottom of this 16 KiB stack up to the pointer."""
+    base, ok = sp & ~(size - 1), True
+    for at in range(base, sp, 1024):
+        n = min(1024, sp - at)
+        ok &= g.ask(f'M{at:x},{n:x}:' + '00' * n) == 'OK'
+    return ok
+
+
 def one(a, name, addr, start, work):
     r = dict(name=name); t0 = time.time()
     (work / 'initrd').write_bytes(cpio({'init': (0o100755, Path(a.init).read_bytes())}))
@@ -124,7 +152,16 @@ def one(a, name, addr, start, work):
                 return dict(r, outcome=f'did not return within {a.limit} s (it waits, sleeps or never comes back)', secs=round(time.time() - t0, 1))
             g.ask(f'z1,{ret:x},1')
             runs.append(dict(rax=got['rax'], secs=round(time.time() - t, 4)))
+            r['stack_cleared'] = clear_dead_stack(g, sp)
             monitor(g, f'pmemsave 0 {size} "{work}/m{k}"')
+        if a.empty:
+            # A replacement that does nothing: from the same snapshot, leave the function at once with 0. Does the judge see it?
+            monitor(g, 'loadvm at_call')
+            for reg, v in ((16, ret), (7, sp), (0, 0)):
+                g.ask(f'P{reg:x}=' + v.to_bytes(8, 'little').hex())
+            clear_dead_stack(g, sp)
+            monitor(g, f'pmemsave 0 {size} "{work}/m3"')
+            r['empty'] = told(work / 'm1', work / 'm2', work / 'm3', runs[0]['rax'], 0)
         d12, d01 = differing(work / 'm1', work / 'm2'), differing(work / 'm0', work / 'm1')
         r.update(outcome='ok', returned=[x['rax'] for x in runs], same_return=runs[0]['rax'] == runs[1]['rax'], pages_changed=len(d01), pages_differ_between_runs=len(d12),
                  differ_at=d12[:8], bytes_differ=bytes_differing(work / 'm1', work / 'm2', d12[:8]), steady=runs[0]['rax'] == runs[1]['rax'] and not d12, secs_run=[x['secs'] for x in runs], secs=round(time.time() - t0, 1))
@@ -142,6 +179,7 @@ def main():
     for n in ('kernel', 'map', 'init', 'names', 'out'):
         ap.add_argument('--' + n, required=True)
     ap.add_argument('--irqoff', action='store_true', help='hold interrupts off while the function runs')
+    ap.add_argument('--empty', action='store_true', help='also try a replacement that returns 0 at once')
     ap.add_argument('--after', default='rest_init'); ap.add_argument('--memory', type=int, default=256)
     ap.add_argument('--seconds', type=float, default=40, help='how long to wait for the call'); ap.add_argument('--limit', type=float, default=3, help='how long the function may run')
     a = ap.parse_args()
