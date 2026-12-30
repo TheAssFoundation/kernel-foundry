@@ -2,6 +2,12 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-29 23:58 · The re-judging run with 0.6.3 ended; what it moved (A-RUN62)
+- The run ended by itself at 22:45 with an empty queue (28 workers since 18:41). Counts: verified 27,625, weak 4,176, set aside 2,666, exhausted 5, parked 2, build-machine programs 300.
+- What moved per function: `evidence/anvil-controls/moved-0.6.3.txt` (`python3 evidence/anvil-controls/moved.py`): verified to weak 157, weak to verified 68, verified or weak to set aside 15, verified to exhausted 2, set aside to verified 4.
+- `anvil doubles` shows 0 (470 functions merged at the run's start), `anvil srcpack lab` done (1,610 of 1,622 files; the 12 missing not looked at).
+- Another session started 0.6.4 at 23:07 (uncommitted `anvil/check.py`: the C linked at another address; `evidence/anvil-address/`): its files were left alone. Next: that session's re-judging; then the evidence page, A-MEM1 hits singly, A-GEN1, A-WKIN2, A-REAL1 + A-WORLD2, A-REL6.
+
 ## 2026-12-29 18:50 · New processor: two cores stay the owner's, Anvil works on the other 28 threads (A-CPU28)
 
 Stage: the re-judging run goes on as scope `anvil-run-2789697`, started 18:41 detached from any chat (log `out/anvil/run.log`; after a restart of the computer: `anvil/bin/anvil run --until-idle`, no `--workers` needed). At 18:48: check 13,734, verified 17,091, weak 973, new 2,670.

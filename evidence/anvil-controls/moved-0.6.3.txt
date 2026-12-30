@@ -1,0 +1,93 @@
+functions now 34774, with a state before the run 32123, records gone since (doubles merged into one) 0
+
+before -> now: functions
+            verified -> verified     27553
+                weak -> weak         4019
+           set aside -> unsupported  2647
+                host -> host         300
+            verified -> weak         157
+                weak -> verified     68
+                weak -> unsupported  9
+            verified -> unsupported  6
+              parked -> unsupported  4
+           set aside -> verified     4
+           exhausted -> exhausted    3
+            verified -> exhausted    2
+              parked -> parked       2
+
+why, for those that moved (numbers replaced by N)
+   1982 set aside -> unsupported: no input contract under which the C runs cleanly (best N% of inputs valid)
+    128 verified -> weak: the C is no steady judge of this function: asked again it took back N of its answers and k
+    103 set aside -> unsupported: needs zero_page_pfn (not declared in its unit)
+     80 set aside -> unsupported: signature: variadic
+     68 weak -> verified: 
+     42 set aside -> unsupported: arch/xN/mm/extable.o does not compile for user space (plain): call to '__bad_mask' declare
+     29 verified -> weak: tests rejected only N of N damaged copies
+     29 set aside -> unsupported: world does not link: kc_switch_mm
+     22 set aside -> unsupported: signature: parameter params: const struct rhashtable_params by value
+     17 set aside -> unsupported: signature: returns struct timespecN
+     15 set aside -> unsupported: calls timespecN_add_safe: argument struct timespecN
+     13 set aside -> unsupported: sanitized build does not link: kc_hid_parser_main._rs.N
+     13 set aside -> unsupported: needs create_worker.__already_done.N (not declared in its unit)
+     12 set aside -> unsupported: needs console_driver (not declared in its unit)
+     12 set aside -> unsupported: state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa
+     12 set aside -> unsupported: signature: parameter token: kmalloc_token_t by value
+     11 set aside -> unsupported: signature: parameter customMem: ZSTD_customMem by value
+     10 set aside -> unsupported: sanitized build does not link: kc_n_tty_kick_worker._rs.N
+     10 set aside -> unsupported: signature: parameter iter: const struct bvec_iter by value
+      9 weak -> unsupported: no input contract under which the C runs cleanly (best N% of inputs valid)
+      9 set aside -> unsupported: sanitized build does not link: kc_uart_sanitize_serial_rsN._rs.N, kc_uart_sanitize_serial_
+      7 set aside -> unsupported: calls inode_set_ctime_to_ts: argument struct timespecN
+      7 set aside -> unsupported: needs alloc_super.__key.N (not declared in its unit)
+      6 verified -> unsupported: no input contract under which the C runs cleanly (best N% of inputs valid)
+      6 set aside -> unsupported: fs/exec.o does not compile for user space (plain): call to '__compiletime_assert_N' declar
+
+examples
+  set aside -> unsupported
+      arch/x86/events/intel/core.c::icl_get_metrics_event_value: no input contract under which the C runs cleanly (best 0% of inputs valid)
+      arch/x86/events/intel/ds.c::__intel_pmu_pebs_data_source_skl: no input contract under which the C runs cleanly (best 0% of inputs valid)
+      arch/x86/events/intel/ds.c::__intel_pmu_pebs_data_source_grt: no input contract under which the C runs cleanly (best 0% of inputs valid)
+      arch/x86/events/intel/ds.c::__intel_pmu_pebs_data_source_cmt: no input contract under which the C runs cleanly (best 0% of inputs valid)
+      arch/x86/kernel/apic/io_apic.c::io_apic_eoi: no input contract under which the C runs cleanly (best 0% of inputs valid)
+      arch/x86/kernel/apic/io_apic.c::native_io_apic_read: no input contract under which the C runs cleanly (best 0% of inputs valid)
+  verified -> weak
+      arch/x86/mm/pat/set_memory.c::__cpa_pfn_in_highmap: tests rejected only 4 of 8 damaged copies
+      kernel/events/core.c::__se_sys_perf_event_open: the C is no steady judge of this function: asked again it took back 305 of its answers and kept 1895; no trans
+      kernel/reboot.c::__se_sys_reboot: tests rejected only 4 of 8 damaged copies
+      kernel/sys.c::__se_sys_prlimit64: the C is no steady judge of this function: asked again it took back 380 of its answers and kept 1676; no trans
+      lib/zstd/decompress/zstd_decompress.c::ZSTD_findDecompressedSize: tests rejected only 4 of 8 damaged copies
+      arch/x86/kernel/cpu/microcode/internal.h::x86_cpuid_family: the C is no steady judge of this function: asked again it took back 1 of its answers and kept 0; no translatio
+  weak -> verified
+      fs/file.c::alloc_fd: 
+      fs/file_attr.c::__se_sys_file_setattr: 
+      kernel/nsproxy.c::__se_sys_setns: 
+      kernel/time/timekeeping.c::update_wall_time: 
+      arch/x86/events/intel/core.c::intel_pebs_aliases_skl: 
+      arch/x86/events/intel/core.c::hsw_limit_period: 
+  parked -> unsupported
+      lib/zstd/common/entropy_common.c::FSE_readNCount_body_default: no input contract under which the C runs cleanly (best 0% of inputs valid)
+      lib/zstd/common/entropy_common.c::FSE_readNCount_body_bmi2: no input contract under which the C runs cleanly (best 0% of inputs valid)
+      lib/zstd/common/entropy_common.c::FSE_readNCount_bmi2: no input contract under which the C runs cleanly (best 0% of inputs valid)
+      lib/zstd/common/entropy_common.c::FSE_readNCount: no input contract under which the C runs cleanly (best 0% of inputs valid)
+  set aside -> verified
+      arch/x86/include/asm/special_insns.h::movdir64b_io: 
+      arch/x86/include/asm/io.h::iosubmit_cmds512: 
+      mm/slub.c::slab_free_hook: 
+      arch/x86/include/asm/special_insns.h::movdir64b: 
+  verified -> unsupported
+      include/linux/mdio.h::mii_t1_adv_m_mod_linkmode_t: no input contract under which the C runs cleanly (best 0% of inputs valid)
+      drivers/base/swnode.c::software_node_fwnode: no input contract under which the C runs cleanly (best 0% of inputs valid)
+      drivers/base/swnode.c::software_node_register: no input contract under which the C runs cleanly (best 24% of inputs valid)
+      drivers/base/swnode.c::software_node_unregister: no input contract under which the C runs cleanly (best 0% of inputs valid)
+      fs/read_write.c::__x64_sys_write: no input contract under which the C runs cleanly (best 44% of inputs valid)
+      drivers/base/bus.c::remove_probe_files: no input contract under which the C runs cleanly (best 30% of inputs valid)
+  weak -> unsupported
+      include/linux/mdio.h::mii_10base_t1_adv_mod_linkmode_t: no input contract under which the C runs cleanly (best 0% of inputs valid)
+      drivers/base/bus.c::unbind_store: no input contract under which the C runs cleanly (best 0% of inputs valid)
+      drivers/base/bus.c::drivers_probe_store: no input contract under which the C runs cleanly (best 0% of inputs valid)
+      drivers/base/bus.c::bus_probe_device_deferred: no input contract under which the C runs cleanly (best 0% of inputs valid)
+      drivers/base/bus.c::bus_rescan_devices: no input contract under which the C runs cleanly (best 0% of inputs valid)
+      drivers/base/class.c::class_unregister: no input contract under which the C runs cleanly (best 0% of inputs valid)
+  verified -> exhausted
+      include/linux/uio.h::iov_iter_npages_cap: last failure: behaviour · attempts: behaviour, behaviour, behaviour, behaviour, behaviour, behaviour, behaviou
+      include/linux/bio.h::bio_iov_vecs_to_alloc: last failure: behaviour · attempts: behaviour, behaviour, behaviour, behaviour, behaviour, behaviour, behaviou
