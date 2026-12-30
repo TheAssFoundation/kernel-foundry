@@ -1,0 +1,457 @@
+kernel/ptrace.c::ptrace_set_syscall_info
+outcome now: memory error   state: weak   contract: governed+lists   inputs asked: 1341   differ: 757
+
+
+--- tune input 4: heap-buffer-overflow
+C:    ffffffea child=98bc189ece224202 child.stack>k0_0+0 child.wake_entry.llist.next>p0+56 child.last_wakee>p0+0 child.se.run_node.rb_right>p0+160 child.se.run_node.rb_left>p0+160 child.se.group_node.next>l0_0.0+0 child.se.group_node.prev>l0_0.1+0 child.rt.run_list.next>p0+384 child.rt.run_list.prev>p0+38
+Rust: !sig 6
+
+=================================================================
+==1983728==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7c0a0d5e0012 at pc 0x0000005093bc bp 0x7ffce112df30 sp 0x7ffce112df28
+READ of size 1 at 0x7c0a0d5e0012 thread T0
+    #0 0x0000005093bb in core::ptr::copy_nonoverlapping::<u8> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:570:14
+    #1 0x0000005093bb in cand::copy_from_user /tmp/opencode/tmp0xlk_49f/candidate.rs:72:5
+    #2 0x0000005093bb in kr_ptrace_set_syscall_info /tmp/opencode/tmp0xlk_49f/candidate.rs:144:8
+    #3 0x0000004e5e4a in run_one drv.c
+    #4 0x0000004cbd43 in main (/tmp/opencode/tmp0xlk_49f/drv_ms+0x4cbd43) (BuildId: 6eea0cd37df8af2b70da004248ddda22418cc017)
+    #5 0x7fea0e427780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7fea0e4278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a6484 in _start (/tmp/opencode/tmp0xlk_49f/drv_ms+0x2a6484) (BuildId: 6eea0cd37df8af2b70da004248ddda22418cc017)
+
+0x7c0a0d5e0012 is located 0 bytes after 2-byte region [0x7c0a0d5e0010,0x7c0a0d5e0012)
+allocated by thread T0 here:
+    #0 0x00000048d934 in malloc (/tmp/opencode/tmp0xlk_49f/drv_ms+0x48d934) (BuildId: 6eea0cd37df8af2b70da004248ddda22418cc017)
+    #1 0x000000506fc4 in balloc_at drv.c
+    #2 0x0000004cd895 in run_one drv.c
+    #3 0x0000004cbd43 in main (/tmp/opencode/tmp0xlk_49f/drv_ms+0x4cbd43) (BuildId: 6eea0cd37df8af2b70da004248ddda22418cc017)
+    #4 0x7fea0e427780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x7fea0e4278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x0000002a6484 in _start (/tmp/opencode/tmp0xlk_49f/drv_ms+0x2a6484) (BuildId: 6eea0cd37df8af2b70da004248ddda22418cc017)
+
+Shadow bytes around the buggy address:
+  0x7c0a0d5dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c0a0d5dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c0a0d5dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c0a0d5dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c0a0d5dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7c0a0d5e0000: fa fa[02]fa fa fa 00 fa fa fa 00 fa fa fa 00 00
+  0x7c0a0d5e0080: fa fa 00 00 fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c0a0d5e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c0a0d5e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c0a0d5e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c0a0d5e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1983728==ABORTING
+
+
+the input in words:
+args: child={thread_info.flags=12884901888 thread_info.syscall_work=4294967296 thread_info.status=1131812570 __state=1 saved_state=4057491612 usage.refs.counter=1243830 flags=10000000 ptrace=671091489 on_cpu=8 on_rq=240 is_blocked=31 __pad=200 wake_entry.union __call_single_node::(anonymous at /k/linux-7.3.8/include/linux/smp_types.h:60:2)="\xff\x01\x00\x08" wake_entry.src=127 wake_entry.dst=0 wakee_flips=2822663274 wakee_flip_decay_ts=1817432823099817984 recent_used_cpu=-536870913 wake_cpu=65535 iowait_cpu=1343 prio=1073741823 static_prio=220276 normal_prio=2097153 rt_priority=1946969814 stack->k0_0+0 wake_entry.llist.next->p0+56 last_wakee->p0+0 se.run_node.rb_right->p0+160 se.run_node.rb_left->p0+160 se.group_node.next->l0_0.0+0 se.group_node.prev->l0_0.1+0 rt.run_list.next->p0+384 rt.run_list.prev->p0+384 rt.back->p0+384 dl.rb_node.rb_right->p0+432 dl.rb_node.rb_left->p0+432 } user_size=268435456 datavp="\xef"
+
+
+--- tune input 5: heap-buffer-overflow
+C:    ffffffea child=e949e9dc271bea5d child.stack>k0_0+0 child.wake_entry.llist.next>p0+56 child.last_wakee>p0+0 child.se.run_node.rb_right>p0+160 child.se.run_node.rb_left>p0+160 child.se.group_node.next>l0_0.0+0 child.se.group_node.prev>l0_0.0+0 child.rt.run_list.next>p0+384 child.rt.run_list.prev>p0+38
+Rust: !sig 6
+
+=================================================================
+==1983765==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7be94d5e0011 at pc 0x0000005093bc bp 0x7ffdfa038950 sp 0x7ffdfa038948
+READ of size 1 at 0x7be94d5e0011 thread T0
+    #0 0x0000005093bb in core::ptr::copy_nonoverlapping::<u8> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:570:14
+    #1 0x0000005093bb in cand::copy_from_user /tmp/opencode/tmp0xlk_49f/candidate.rs:72:5
+    #2 0x0000005093bb in kr_ptrace_set_syscall_info /tmp/opencode/tmp0xlk_49f/candidate.rs:144:8
+    #3 0x0000004e5e4a in run_one drv.c
+    #4 0x0000004cbd43 in main (/tmp/opencode/tmp0xlk_49f/drv_ms+0x4cbd43) (BuildId: 6eea0cd37df8af2b70da004248ddda22418cc017)
+    #5 0x7fc94e427780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7fc94e4278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a6484 in _start (/tmp/opencode/tmp0xlk_49f/drv_ms+0x2a6484) (BuildId: 6eea0cd37df8af2b70da004248ddda22418cc017)
+
+0x7be94d5e0011 is located 0 bytes after 1-byte region [0x7be94d5e0010,0x7be94d5e0011)
+allocated by thread T0 here:
+    #0 0x00000048d934 in malloc (/tmp/opencode/tmp0xlk_49f/drv_ms+0x48d934) (BuildId: 6eea0cd37df8af2b70da004248ddda22418cc017)
+    #1 0x000000506fc4 in balloc_at drv.c
+    #2 0x0000004cd895 in run_one drv.c
+    #3 0x0000004cbd43 in main (/tmp/opencode/tmp0xlk_49f/drv_ms+0x4cbd43) (BuildId: 6eea0cd37df8af2b70da004248ddda22418cc017)
+    #4 0x7fc94e427780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x7fc94e4278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x0000002a6484 in _start (/tmp/opencode/tmp0xlk_49f/drv_ms+0x2a6484) (BuildId: 6eea0cd37df8af2b70da004248ddda22418cc017)
+
+Shadow bytes around the buggy address:
+  0x7be94d5dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7be94d5dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7be94d5dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7be94d5dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7be94d5dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7be94d5e0000: fa fa[01]fa fa fa 00 fa fa fa 00 fa fa fa 00 00
+  0x7be94d5e0080: fa fa 00 00 fa fa 00 00 fa fa 00 00 fa fa fa fa
+  0x7be94d5e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7be94d5e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7be94d5e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7be94d5e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1983765==ABORTING
+
+
+the input in words:
+args: child={thread_info.flags=14209063983511502848 thread_info.syscall_work=9198901701203984391 thread_info.status=3360051064 __state=32769 saved_state=1838326268 usage.refs.counter=31 flags=23 ptrace=382140693 on_cpu=81 on_rq=76 is_blocked=61 __pad=133 wake_entry.union __call_single_node::(anonymous at /k/linux-7.3.8/include/linux/smp_types.h:60:2)="\x05\x00\x01\x00" wake_entry.src=37 wake_entry.dst=0 wakee_flips=3931277884 wakee_flip_decay_ts=7501321284823812550 recent_used_cpu=4096 wake_cpu=12 iowait_cpu=11 prio=959 static_prio=-1000001 normal_prio=3 rt_priority=3575354434 stack->k0_0+0 wake_entry.llist.next->p0+56 last_wakee->p0+0 se.run_node.rb_right->p0+160 se.run_node.rb_left->p0+160 se.group_node.next->l0_0.0+0 se.group_node.prev->l0_0.0+0 rt.run_list.next->p0+384 rt.run_list.prev->p0+384 rt.back->p0+384 dl.rb_node.rb_right->p0+432 dl.rb_node.rb_left->p0+432 } user_size=9999999999999 datavp="\x12"
+
+
+--- held input 0: heap-buffer-overflow
+C:    ffffffea child=a78e58110018f2a0 child.stack>k0_0+0 child.wake_entry.llist.next>p0+56 child.last_wakee>p0+0 child.se.run_node.rb_right>p0+160 child.se.run_node.rb_left>p0+160 child.se.group_node.next>l0_0.0+0 child.se.group_node.prev>l0_0.0+0 child.rt.run_list.next>p0+384 child.rt.run_list.prev>p0+38
+Rust: !sig 6
+
+=================================================================
+==1985802==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7bacc7de0012 at pc 0x0000005093bc bp 0x7ffd3f8adb50 sp 0x7ffd3f8adb48
+READ of size 1 at 0x7bacc7de0012 thread T0
+    #0 0x0000005093bb in core::ptr::copy_nonoverlapping::<u8> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:570:14
+    #1 0x0000005093bb in cand::copy_from_user /tmp/opencode/tmp0xlk_49f/candidate.rs:72:5
+    #2 0x0000005093bb in kr_ptrace_set_syscall_info /tmp/opencode/tmp0xlk_49f/candidate.rs:144:8
+    #3 0x0000004e5e4a in run_one drv.c
+    #4 0x0000004cbd43 in main (/tmp/opencode/tmp0xlk_49f/drv_ms+0x4cbd43) (BuildId: 6eea0cd37df8af2b70da004248ddda22418cc017)
+    #5 0x7f8cc8c27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f8cc8c278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a6484 in _start (/tmp/opencode/tmp0xlk_49f/drv_ms+0x2a6484) (BuildId: 6eea0cd37df8af2b70da004248ddda22418cc017)
+
+0x7bacc7de0012 is located 0 bytes after 2-byte region [0x7bacc7de0010,0x7bacc7de0012)
+allocated by thread T0 here:
+    #0 0x00000048d934 in malloc (/tmp/opencode/tmp0xlk_49f/drv_ms+0x48d934) (BuildId: 6eea0cd37df8af2b70da004248ddda22418cc017)
+    #1 0x000000506fc4 in balloc_at drv.c
+    #2 0x0000004cd895 in run_one drv.c
+    #3 0x0000004cbd43 in main (/tmp/opencode/tmp0xlk_49f/drv_ms+0x4cbd43) (BuildId: 6eea0cd37df8af2b70da004248ddda22418cc017)
+    #4 0x7f8cc8c27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x7f8cc8c278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x0000002a6484 in _start (/tmp/opencode/tmp0xlk_49f/drv_ms+0x2a6484) (BuildId: 6eea0cd37df8af2b70da004248ddda22418cc017)
+
+Shadow bytes around the buggy address:
+  0x7bacc7ddfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bacc7ddfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bacc7ddfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bacc7ddff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bacc7ddff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7bacc7de0000: fa fa[02]fa fa fa 00 fa fa fa 00 fa fa fa 00 00
+  0x7bacc7de0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bacc7de0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bacc7de0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bacc7de0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bacc7de0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1985802==ABORTING
+
+
+the input in words:
+args: child={thread_info.flags=18446744069414584336 thread_info.syscall_work=2950118680559615 thread_info.status=2600347279 __state=67108863 saved_state=1565070116 usage.refs.counter=131073 flags=4 ptrace=18678307 on_cpu=253 on_rq=36 is_blocked=103 __pad=173 wake_entry.union __call_single_node::(anonymous at /k/linux-7.3.8/include/linux/smp_types.h:60:2)="]\x00\x1d\x00" wake_entry.src=11 wake_entry.dst=0 wakee_flips=4283060890 wakee_flip_decay_ts=13141497794202173440 recent_used_cpu=-1024 wake_cpu=16777216 iowait_cpu=12 prio=2 static_prio=1 normal_prio=0 rt_priority=131202887 stack->k0_0+0 wake_entry.llist.next->p0+56 last_wakee->p0+0 se.run_node.rb_right->p0+160 se.run_node.rb_left->p0+160 se.group_node.next->l0_0.0+0 se.group_node.prev->l0_0.0+0 rt.run_list.next->p0+384 rt.run_list.prev->p0+384 rt.back->p0+384 dl.rb_node.rb_right->p0+432 dl.rb_node.rb_left->p0+432 } user_size=175144186344823271 datavp="\x00"
+
+
+--- held input 2: heap-buffer-overflow
+C:    ffffffea child=39513641de9f6b81 child.stack>k0_0+0 child.wake_entry.llist.next>p0+56 child.last_wakee>p0+0 child.se.run_node.rb_right>p0+160 child.se.run_node.rb_left>p0+160 child.se.group_node.next>l0_0.0+0 child.se.group_node.prev>l0_0.1+0 child.rt.run_list.next>p0+384 child.rt.run_list.prev>p0+38
+Rust: !sig 6
+
+=================================================================
+==1985852==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7b35a8be0011 at pc 0x0000005093bc bp 0x7fff452a3070 sp 0x7fff452a3068
+READ of size 1 at 0x7b35a8be0011 thread T0
+    #0 0x0000005093bb in core::ptr::copy_nonoverlapping::<u8> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:570:14
+    #1 0x0000005093bb in cand::copy_from_user /tmp/opencode/tmp0xlk_49f/candidate.rs:72:5
+    #2 0x0000005093bb in kr_ptrace_set_syscall_info /tmp/opencode/tmp0xlk_49f/candidate.rs:144:8
+    #3 0x0000004e5e4a in run_one drv.c
+    #4 0x0000004cbd43 in main (/tmp/opencode/tmp0xlk_49f/drv_ms+0x4cbd43) (BuildId: 6eea0cd37df8af2b70da004248ddda22418cc017)
+    #5 0x7f15a9a27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f15a9a278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a6484 in _start (/tmp/opencode/tmp0xlk_49f/drv_ms+0x2a6484) (BuildId: 6eea0cd37df8af2b70da004248ddda22418cc017)
+
+0x7b35a8be0011 is located 0 bytes after 1-byte region [0x7b35a8be0010,0x7b35a8be0011)
+allocated by thread T0 here:
+    #0 0x00000048d934 in malloc (/tmp/opencode/tmp0xlk_49f/drv_ms+0x48d934) (BuildId: 6eea0cd37df8af2b70da004248ddda22418cc017)
+    #1 0x000000506fc4 in balloc_at drv.c
+    #2 0x0000004cd895 in run_one drv.c
+    #3 0x0000004cbd43 in main (/tmp/opencode/tmp0xlk_49f/drv_ms+0x4cbd43) (BuildId: 6eea0cd37df8af2b70da004248ddda22418cc017)
+    #4 0x7f15a9a27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x7f15a9a278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x0000002a6484 in _start (/tmp/opencode/tmp0xlk_49f/drv_ms+0x2a6484) (BuildId: 6eea0cd37df8af2b70da004248ddda22418cc017)
+
+Shadow bytes around the buggy address:
+  0x7b35a8bdfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b35a8bdfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b35a8bdfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b35a8bdff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b35a8bdff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7b35a8be0000: fa fa[01]fa fa fa 00 fa fa fa 00 fa fa fa 00 00
+  0x7b35a8be0080: fa fa 00 00 fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b35a8be0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b35a8be0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b35a8be0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b35a8be0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1985852==ABORTING
+
+
+the input in words:
+args: child={thread_info.flags=141733920982 thread_info.syscall_work=47244640256 thread_info.status=1035140897 __state=0 saved_state=2879105827 usage.refs.counter=28 flags=15 ptrace=185012607 on_cpu=113 on_rq=190 is_blocked=128 __pad=186 wake_entry.union __call_single_node::(anonymous at /k/linux-7.3.8/include/linux/smp_types.h:60:2)="\x1b\x00\x01\x01" wake_entry.src=26 wake_entry.dst=0 wakee_flips=2074027208 wakee_flip_decay_ts=12095606973395894280 recent_used_cpu=1874919424 wake_cpu=581 iowait_cpu=-9999999 prio=13 static_prio=49791709 normal_prio=12 rt_priority=3310074657 stack->k0_0+0 wake_entry.llist.next->p0+56 last_wakee->p0+0 se.run_node.rb_right->p0+160 se.run_node.rb_left->p0+160 se.group_node.next->l0_0.0+0 se.group_node.prev->l0_0.1+0 rt.run_list.next->p0+384 rt.run_list.prev->p0+384 rt.back->p0+384 dl.rb_node.rb_right->p0+432 dl.rb_node.rb_left->p0+432 } user_size=536870911 datavp="o"
+
+
+=== C ===
+static int
+ptrace_set_syscall_info(struct task_struct *child, unsigned long user_size,
+			const void __user *datavp)
+{
+	struct pt_regs *regs = task_pt_regs(child);
+	struct ptrace_syscall_info info;
+
+	if (user_size < sizeof(info))
+		return -EINVAL;
+
+	/*
+	 * The compatibility is tracked by info.op and info.flags: if user-space
+	 * does not instruct us to use unknown extra bits from future versions
+	 * of ptrace_syscall_info, we are not going to read them either.
+	 */
+	if (copy_from_user(&info, datavp, sizeof(info)))
+		return -EFAULT;
+
+	/* Reserved for future use. */
+	if (info.flags || info.reserved)
+		return -EINVAL;
+
+	/* Changing the type of the system call stop is not supported yet. */
+	if (ptrace_get_syscall_info_op(child) != info.op)
+		return -EINVAL;
+
+	switch (info.op) {
+	case PTRACE_SYSCALL_INFO_ENTRY:
+		return ptrace_set_syscall_info_entry(child, regs, &info);
+	case PTRACE_SYSCALL_INFO_EXIT:
+		return ptrace_set_syscall_info_exit(child, regs, &info);
+	case PTRACE_SYSCALL_INFO_SECCOMP:
+		return ptrace_set_syscall_info_seccomp(child, regs, &info);
+	default:
+		/* Other types of system call stops are not supported yet. */
+		return -EINVAL;
+	}
+}
+
+=== Rust (stored) ===
+#[repr(C)]
+pub struct task_struct {
+    thread_info_flags: u64,
+    syscall_work: u64,
+    status: u32,
+    _pad0: u32,
+    state: u32,
+    saved_state: u32,
+    stack: *mut u8,
+    _pad1: [u8; 1560],
+    ptrace_message: u64,               // offset 1600
+    last_siginfo: *const kernel_siginfo, // offset 1608
+    _pad2: [u8; 432],
+}
+
+#[repr(C)]
+struct kernel_siginfo {
+    si_signo: i32,
+    si_errno: i32,
+    si_code: i32,
+}
+
+#[repr(C)]
+struct pt_regs {
+    r15: u64,
+    r14: u64,
+    r13: u64,
+    r12: u64,
+    bp: u64,
+    bx: u64,
+    r11: u64,
+    r10: u64,
+    r9: u64,
+    r8: u64,
+    ax: u64,
+    cx: u64,
+    dx: u64,
+    si: u64,
+    di: u64,
+    orig_ax: u64,
+    ip: u64,
+    csx: u64,
+    flags: u64,
+    sp: u64,
+    ssx: u64,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ptrace_syscall_info {
+    op: u8,
+    reserved: u8,
+    flags: u16,
+    arch: u32,
+    instruction_pointer: u64,
+    stack_pointer: u64,
+    // union: entry { nr, args[6] }, exit { rval, is_error }, seccomp { nr, args[6], ret_data, reserved2 }
+    u: [u64; 8],
+}
+
+unsafe fn task_stack_page(task: *const task_struct) -> *mut u8 {
+    (*task).stack
+}
+
+unsafe fn copy_from_user(to: *mut u8, from: *const u8, n: usize) -> u64 {
+    core::ptr::copy_nonoverlapping(from, to, n);
+    0
+}
+
+unsafe fn ptrace_get_syscall_info_op(child: *mut task_struct) -> i32 {
+    let si = (*child).last_siginfo;
+    let code: i32 = if !si.is_null() { (*si).si_code } else { 0 };
+    if code == (5 | 0x80) {
+        match (*child).ptrace_message {
+            1 => 1,
+            2 => 2,
+            _ => 0,
+        }
+    } else if code == (5 | (7 << 8)) {
+        3
+    } else {
+        0
+    }
+}
+
+unsafe fn ptrace_set_syscall_info_entry(regs: *mut pt_regs, info: &ptrace_syscall_info) -> i32 {
+    let nr = info.u[0] as i32;
+    if nr as i64 as u64 != info.u[0] {
+        return -34;
+    }
+    (*regs).orig_ax = nr as i64 as u64;
+    if nr != -1 {
+        (*regs).di = info.u[1];
+        (*regs).si = info.u[2];
+        (*regs).dx = info.u[3];
+        (*regs).r10 = info.u[4];
+        (*regs).r8 = info.u[5];
+        (*regs).r9 = info.u[6];
+    }
+    0
+}
+
+unsafe fn ptrace_set_syscall_info_seccomp(regs: *mut pt_regs, info: &ptrace_syscall_info) -> i32 {
+    ptrace_set_syscall_info_entry(regs, info)
+}
+
+unsafe fn ptrace_set_syscall_info_exit(regs: *mut pt_regs, info: &ptrace_syscall_info) -> i32 {
+    let rval = info.u[0] as i64;
+    let is_error = info.u[1] as u8;
+    let (error, val): (i32, i64) = if is_error != 0 {
+        (rval as i32, 0)
+    } else {
+        (0, rval)
+    };
+    (*regs).ax = if error != 0 { error as i64 as u64 } else { val as u64 };
+    0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn ptrace_set_syscall_info(child: *mut task_struct, user_size: u64, datavp: *const u8) -> i32 {
+    let top = (task_stack_page(child) as u64).wrapping_add((1u64 << 12) << 2);
+    let regs = (top as *mut pt_regs).wrapping_sub(1);
+    let mut info = ptrace_syscall_info {
+        op: 0,
+        reserved: 0,
+        flags: 0,
+        arch: 0,
+        instruction_pointer: 0,
+        stack_pointer: 0,
+        u: [0; 8],
+    };
+    let size = core::mem::size_of::<ptrace_syscall_info>();
+
+    if user_size < size as u64 {
+        return -22;
+    }
+
+    if copy_from_user(&mut info as *mut ptrace_syscall_info as *mut u8, datavp, size) != 0 {
+        return -14;
+    }
+
+    if info.flags != 0 || info.reserved != 0 {
+        return -22;
+    }
+
+    if ptrace_get_syscall_info_op(child) != info.op as i32 {
+        return -22;
+    }
+
+    match info.op {
+        1 => ptrace_set_syscall_info_entry(regs, &info),
+        2 => ptrace_set_syscall_info_exit(regs, &info),
+        3 => ptrace_set_syscall_info_seccomp(regs, &info),
+        _ => -22,
+    }
+}

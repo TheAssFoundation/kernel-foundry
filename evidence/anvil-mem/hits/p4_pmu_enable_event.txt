@@ -1,0 +1,118 @@
+arch/x86/events/intel/p4.c::p4_pmu_enable_event
+outcome now: differs without a report   state: verified   contract: world+calm   inputs asked: 1858   differ: 2
+
+
+--- tune input 732: no sanitizer report
+C:    void calls=4:b68d3c0311f41789 mem=0000000000000007
+Rust: !sig 11
+
+
+
+the input in words:
+args:
+  event: {attr.config=0x3 hw.config=0x4 hw.idx=0x3fca hw.branch_reg.config=0x37 hw.branch_reg.idx=0x1 }
+  p4_event_bind_map: {}
+  p4_pebs_bind_map: {[0].metric_pebs=0x2 [0].metric_vert=0x3 [1].metric_pebs=0x8 [1].metric_vert=0x8 [2].metric_vert=0x2 [3].metric_pebs=0x3 [4].metric_vert=0x2 [5].metric_pebs=0x2 [5].metric_vert=0x4 [6].metric_pebs=0x1 [7].metric_pebs=0x8 [7].metric_vert=0x1 [8].metric_pebs=0x4 [8].metric_vert=0x2 [9].metric_pebs=0x2 [9].metric_vert=0x1 }
+  p4_running: {}
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 1099: no sanitizer report
+C:    void calls=4:e36dedf160815f56 mem=0000000000000007
+Rust: !sig 11
+
+
+
+the input in words:
+args:
+  event: {attr.config=0x3 hw.config=0x1 hw.config_base=0x3 hw.idx=0x4001 hw.extra_reg.config=0x1 hw.branch_reg.config=0x2 hw.branch_reg.idx=0x1 }
+  p4_event_bind_map: {}
+  p4_pebs_bind_map: {[0].metric_pebs=0x8 [1].metric_vert=0x2 [2].metric_pebs=0x12 [3].metric_vert=0x4 [4].metric_pebs=0x4 [4].metric_vert=0x1 [5].metric_pebs=0x3 [5].metric_vert=0x8 [6].metric_pebs=0x2 [6].metric_vert=0x60e7a [7].metric_pebs=0x1 [8].metric_pebs=0x1 [9].metric_pebs=0x2 }
+  p4_running: {}
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+static void p4_pmu_enable_event(struct perf_event *event)
+{
+	int idx = event->hw.idx;
+
+	__set_bit(idx, per_cpu(p4_running, smp_processor_id()));
+	__p4_pmu_enable_event(event);
+}
+
+=== Rust (stored) ===
+extern "C" {
+    static mut p4_event_bind_map: [u8; 1288];
+    static mut p4_pebs_bind_map: [u8; 80];
+    static mut p4_running: [u8; 8];
+}
+
+unsafe fn arch___set_bit(nr: u64, addr: *mut u64) {
+    core::arch::asm!(
+        "bts qword ptr [{a}], {n}",
+        a = in(reg) addr,
+        n = in(reg) nr,
+    );
+}
+
+unsafe fn native_write_msr_safe(msr: u32, val: u64) -> i32 {
+    let err: i32;
+    core::arch::asm!(
+        "wrmsr",
+        "xor eax, eax",
+        in("ecx") msr,
+        inout("eax") val as u32 => err,
+        in("edx") (val >> 32) as u32,
+    );
+    err
+}
+
+unsafe fn wrmsrq_safe(msr: u32, val: u64) -> i32 {
+    native_write_msr_safe(msr, val)
+}
+
+fn p4_ht_config_thread(config: u64) -> i32 {
+    ((config & (1u64 << 63)) != 0) as i32
+}
+
+fn p4_clear_ht_bit(config: u64) -> u64 {
+    config & !(1u64 << 63)
+}
+
+unsafe fn p4_pmu_enable_pebs(config: u64) {
+    let idx = (config & 0x3f) as u32;
+    if idx == 0 {
+        return;
+    }
+    let bind = (core::ptr::addr_of_mut!(p4_pebs_bind_map) as *mut u8).wrapping_add(idx as usize * 8);
+    let pebs = (bind as *const u32).read_volatile();
+    let _ = wrmsrq_safe(0x3f1, pebs as u64);
+    let vert = (bind.wrapping_add(4) as *const u32).read_volatile();
+    let _ = wrmsrq_safe(0x3f2, vert as u64);
+}
+
+unsafe fn __p4_pmu_enable_event(event: *mut u8) {
+    let hwc = event.add(400);
+    let config = (hwc as *const u64).read_unaligned();
+    let thread = p4_ht_config_thread(config);
+    let mut escr_conf: u64 = p4_clear_ht_bit(config) >> 32;
+    let idx: u32 = (((config >> 32) as u32) & 0x7e00_0000) >> 25;
+    let bind = (core::ptr::addr_of_mut!(p4_event_bind_map) as *mut u8).wrapping_add(idx as usize * 28);
+    let escr_addr = (bind.wrapping_add(4 + thread as usize * 4) as *const u32).read_volatile() as u64;
+    escr_conf &= !0x7e00_0000u64;
+    let opcode = (bind as *const u32).read_volatile();
+    escr_conf |= ((opcode & 0xff00) >> 8).wrapping_shl(25) as u64;
+    let cccr: u64 = config & 0xffff_ffff;
+    p4_pmu_enable_pebs((hwc as *const u64).read_unaligned());
+    let _ = wrmsrq_safe(escr_addr as u32, escr_conf);
+    let config_base = (hwc.add(32) as *const u64).read_unaligned();
+    let _ = wrmsrq_safe(config_base as u32, (cccr & !0x0000_0fffu64) | 0x0000_1000u64);
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn p4_pmu_enable_event(event: *mut u8) {
+    let idx = (event.add(400 + 52) as *const i32).read_unaligned();
+    arch___set_bit(idx as i64 as u64, core::ptr::addr_of_mut!(p4_running) as *mut u64);
+    __p4_pmu_enable_event(event);
+}

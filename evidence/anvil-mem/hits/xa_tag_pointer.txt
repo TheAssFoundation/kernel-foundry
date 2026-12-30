@@ -1,0 +1,76 @@
+include/linux/xarray.h::xa_tag_pointer
+outcome now: differs without a report   state: verified   contract: governed   inputs asked: 2962   differ: 48
+
+
+--- tune input 4: no sanitizer report
+C:    p0+60 p=911ce00cef597038
+Rust: p0+12 p=911ce00cef597038
+
+
+
+the input in words:
+args: p="\x86?\xd3\xef\x99\xe0p,1\xf9KC\xb6\x8b\xc2+\xfbvq\xec\x9cH\xf4:\x8d:l\xc7|\xa8\x0f\xde\xe3QH\xdf\x0e-\xe5\x1c\x0cj\xd0\xfe\xcd\x02\xbb\xe8q\xcd}\xd4\xc1P\xe3\xce\x95@\x5cU\x86m\xf7" tag=63
+p0+60 p=911ce00cef597038
+after: p="\x86?\xd3\xef\x99\xe0p,1\xf9KC\xb6\x8b\xc2+\xfbvq\xec\x9cH\xf4:\x8d:l\xc7|\xa8\x0f\xde\xe3QH\xdf\x0e-\xe5\x1c\x0cj\xd0\xfe\xcd\x02\xbb\xe8q\xcd}\xd4\xc1P\xe3\xce\x95@\x5cU\x86m\xf7"
+
+
+--- tune input 62: no sanitizer report
+C:    p0+64 p=c2686d602a167359
+Rust: p0+0 p=c2686d602a167359
+
+
+
+the input in words:
+args: p="aca-X-1 00Y_0bbbY_1ZaZcX1b1Z0YabX1b_-c1XZcac0bcc_bYZXcc c-cbX_aa1" tag=65
+p0+0 p=c2686d602a167359
+after: p="aca-X-1 00Y_0bbbY_1ZaZcX1b1Z0YabX1b_-c1XZcac0bcc_bYZXcc c-cbX_aa1"
+
+
+--- held input 51: no sanitizer report
+C:    p0+64 p=bf1c2cb641b98bdd
+Rust: p0+0 p=bf1c2cb641b98bdd
+
+
+
+the input in words:
+args: p="0-2147483648\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" tag=64
+p0+64 p=bf1c2cb641b98bdd
+after: p="0-2147483648\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+
+
+--- held input 88: no sanitizer report
+C:    p0+58 p=078ffffbf02fe401
+Rust: p0+10 p=078ffffbf02fe401
+
+
+
+the input in words:
+args: p="|-%@/`BU42^DO[]^M+DUT.Qk)m5OB]#iWQB2nbH_PaXe8*D8QrK)SD{}gJ]g(Q&" tag=63
+p0+42 p=078ffffbf02fe401
+after: p="|-%@/`BU42^DO[]^M+DUT.Qk)m5OB]#iWQB2nbH_PaXe8*D8QrK)SD{}gJ]g(Q&"
+
+
+=== C ===
+/**
+ * xa_tag_pointer() - Create an XArray entry for a tagged pointer.
+ * @p: Plain pointer.
+ * @tag: Tag value (0, 1 or 3).
+ *
+ * If the user of the XArray prefers, they can tag their pointers instead
+ * of storing value entries.  Three tags are available (0, 1 and 3).
+ * These are distinct from the xa_mark_t as they are not replicated up
+ * through the array and cannot be searched for.
+ *
+ * Context: Any context.
+ * Return: An XArray entry.
+ */
+static inline void *xa_tag_pointer(void *p, unsigned long tag)
+{
+	return (void *)((unsigned long)p | tag);
+}
+
+=== Rust (stored) ===
+#[no_mangle]
+pub unsafe extern "C" fn xa_tag_pointer(p: *mut u8, tag: u64) -> *mut u8 {
+    ((p as usize as u64) | tag) as usize as *mut u8
+}

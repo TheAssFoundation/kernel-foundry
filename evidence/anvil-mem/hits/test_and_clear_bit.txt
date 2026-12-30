@@ -1,0 +1,317 @@
+include/asm-generic/bitops/instrumented-atomic.h::test_and_clear_bit
+outcome now: memory error   state: verified   contract: strings+small   inputs asked: 4355   differ: 13
+
+
+--- tune input 207: heap-buffer-overflow
+C:    0 addr=9f88811b059cf5e3
+Rust: !sig 6
+
+=================================================================
+==1842853==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7ba780fe0008 at pc 0x0000004cc721 bp 0x7ffc86ba1d80 sp 0x7ffc86ba1d78
+WRITE of size 8 at 0x7ba780fe0008 thread T0
+    #0 0x0000004cc720 in core::sync::atomic::atomic_and::<u64, u64> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/sync/atomic.rs:4528:23
+    #1 0x0000004cc720 in <core::sync::atomic::Atomic<u64>>::fetch_and /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/sync/atomic.rs:3612:26
+    #2 0x0000004cc720 in cand::arch_test_and_clear_bit /tmp/opencode/tmprqfzkdcd/candidate.rs:32:41
+    #3 0x0000004cc720 in kr_test_and_clear_bit /tmp/opencode/tmprqfzkdcd/candidate.rs:42:5
+    #4 0x0000004c9519 in run_one drv.c
+    #5 0x0000004c7f13 in main (/tmp/opencode/tmprqfzkdcd/drv_ms+0x4c7f13) (BuildId: 35ca35437ea7b353a1a698f9107b1f96aebebb31)
+    #6 0x7f8781e27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x7f8781e278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #8 0x0000002a2654 in _start (/tmp/opencode/tmprqfzkdcd/drv_ms+0x2a2654) (BuildId: 35ca35437ea7b353a1a698f9107b1f96aebebb31)
+
+0x7ba780fe0008 is located 8 bytes before 8-byte region [0x7ba780fe0010,0x7ba780fe0018)
+allocated by thread T0 here:
+    #0 0x000000489b04 in malloc (/tmp/opencode/tmprqfzkdcd/drv_ms+0x489b04) (BuildId: 35ca35437ea7b353a1a698f9107b1f96aebebb31)
+    #1 0x0000004cc424 in balloc_at drv.c
+    #2 0x0000004cb5b6 in balloc drv.c
+    #3 0x0000004c9015 in run_one drv.c
+    #4 0x0000004c7f13 in main (/tmp/opencode/tmprqfzkdcd/drv_ms+0x4c7f13) (BuildId: 35ca35437ea7b353a1a698f9107b1f96aebebb31)
+    #5 0x7f8781e27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f8781e278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a2654 in _start (/tmp/opencode/tmprqfzkdcd/drv_ms+0x2a2654) (BuildId: 35ca35437ea7b353a1a698f9107b1f96aebebb31)
+
+Shadow bytes around the buggy address:
+  0x7ba780fdfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7ba780fdfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7ba780fdfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7ba780fdff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7ba780fdff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7ba780fe0000: fa[fa]00 fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ba780fe0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ba780fe0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ba780fe0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ba780fe0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ba780fe0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1842853
+
+the input in words:
+args: nr=-35 addr="01234567"
+
+
+--- tune input 571: heap-buffer-overflow
+C:    0 addr=9c157bc986c34675
+Rust: !sig 6
+
+=================================================================
+==1842893==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7c1354be0008 at pc 0x0000004cc721 bp 0x7ffeb1460fa0 sp 0x7ffeb1460f98
+WRITE of size 8 at 0x7c1354be0008 thread T0
+    #0 0x0000004cc720 in core::sync::atomic::atomic_and::<u64, u64> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/sync/atomic.rs:4528:23
+    #1 0x0000004cc720 in <core::sync::atomic::Atomic<u64>>::fetch_and /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/sync/atomic.rs:3612:26
+    #2 0x0000004cc720 in cand::arch_test_and_clear_bit /tmp/opencode/tmprqfzkdcd/candidate.rs:32:41
+    #3 0x0000004cc720 in kr_test_and_clear_bit /tmp/opencode/tmprqfzkdcd/candidate.rs:42:5
+    #4 0x0000004c9519 in run_one drv.c
+    #5 0x0000004c7f13 in main (/tmp/opencode/tmprqfzkdcd/drv_ms+0x4c7f13) (BuildId: 35ca35437ea7b353a1a698f9107b1f96aebebb31)
+    #6 0x7ff355a27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x7ff355a278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #8 0x0000002a2654 in _start (/tmp/opencode/tmprqfzkdcd/drv_ms+0x2a2654) (BuildId: 35ca35437ea7b353a1a698f9107b1f96aebebb31)
+
+0x7c1354be0008 is located 8 bytes before 8-byte region [0x7c1354be0010,0x7c1354be0018)
+allocated by thread T0 here:
+    #0 0x000000489b04 in malloc (/tmp/opencode/tmprqfzkdcd/drv_ms+0x489b04) (BuildId: 35ca35437ea7b353a1a698f9107b1f96aebebb31)
+    #1 0x0000004cc424 in balloc_at drv.c
+    #2 0x0000004cb5b6 in balloc drv.c
+    #3 0x0000004c9015 in run_one drv.c
+    #4 0x0000004c7f13 in main (/tmp/opencode/tmprqfzkdcd/drv_ms+0x4c7f13) (BuildId: 35ca35437ea7b353a1a698f9107b1f96aebebb31)
+    #5 0x7ff355a27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7ff355a278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a2654 in _start (/tmp/opencode/tmprqfzkdcd/drv_ms+0x2a2654) (BuildId: 35ca35437ea7b353a1a698f9107b1f96aebebb31)
+
+Shadow bytes around the buggy address:
+  0x7c1354bdfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c1354bdfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c1354bdfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c1354bdff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c1354bdff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7c1354be0000: fa[fa]00 fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c1354be0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c1354be0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c1354be0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c1354be0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c1354be0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1842893
+
+the input in words:
+args: nr=-13 addr="HelloA W"
+
+
+--- held input 77: heap-buffer-overflow
+C:    0 addr=51831a0304d882ba
+Rust: !sig 6
+
+=================================================================
+==1843399==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7ba6271e0008 at pc 0x0000004cc721 bp 0x7ffefb2b0600 sp 0x7ffefb2b05f8
+WRITE of size 8 at 0x7ba6271e0008 thread T0
+    #0 0x0000004cc720 in core::sync::atomic::atomic_and::<u64, u64> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/sync/atomic.rs:4528:23
+    #1 0x0000004cc720 in <core::sync::atomic::Atomic<u64>>::fetch_and /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/sync/atomic.rs:3612:26
+    #2 0x0000004cc720 in cand::arch_test_and_clear_bit /tmp/opencode/tmprqfzkdcd/candidate.rs:32:41
+    #3 0x0000004cc720 in kr_test_and_clear_bit /tmp/opencode/tmprqfzkdcd/candidate.rs:42:5
+    #4 0x0000004c9519 in run_one drv.c
+    #5 0x0000004c7f13 in main (/tmp/opencode/tmprqfzkdcd/drv_ms+0x4c7f13) (BuildId: 35ca35437ea7b353a1a698f9107b1f96aebebb31)
+    #6 0x7f8628027780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x7f86280278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #8 0x0000002a2654 in _start (/tmp/opencode/tmprqfzkdcd/drv_ms+0x2a2654) (BuildId: 35ca35437ea7b353a1a698f9107b1f96aebebb31)
+
+0x7ba6271e0008 is located 8 bytes before 8-byte region [0x7ba6271e0010,0x7ba6271e0018)
+allocated by thread T0 here:
+    #0 0x000000489b04 in malloc (/tmp/opencode/tmprqfzkdcd/drv_ms+0x489b04) (BuildId: 35ca35437ea7b353a1a698f9107b1f96aebebb31)
+    #1 0x0000004cc424 in balloc_at drv.c
+    #2 0x0000004cb5b6 in balloc drv.c
+    #3 0x0000004c9015 in run_one drv.c
+    #4 0x0000004c7f13 in main (/tmp/opencode/tmprqfzkdcd/drv_ms+0x4c7f13) (BuildId: 35ca35437ea7b353a1a698f9107b1f96aebebb31)
+    #5 0x7f8628027780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f86280278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a2654 in _start (/tmp/opencode/tmprqfzkdcd/drv_ms+0x2a2654) (BuildId: 35ca35437ea7b353a1a698f9107b1f96aebebb31)
+
+Shadow bytes around the buggy address:
+  0x7ba6271dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7ba6271dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7ba6271dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7ba6271dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7ba6271dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7ba6271e0000: fa[fa]00 fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ba6271e0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ba6271e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ba6271e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ba6271e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ba6271e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1843399
+
+the input in words:
+args: nr=-5 addr="bYY-c-0b"
+
+
+--- held input 200: heap-buffer-overflow
+C:    0 addr=071ed581d3a894a6
+Rust: !sig 6
+
+=================================================================
+==1843530==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7bf4257e0008 at pc 0x0000004cc721 bp 0x7ffef27bf9c0 sp 0x7ffef27bf9b8
+WRITE of size 8 at 0x7bf4257e0008 thread T0
+    #0 0x0000004cc720 in core::sync::atomic::atomic_and::<u64, u64> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/sync/atomic.rs:4528:23
+    #1 0x0000004cc720 in <core::sync::atomic::Atomic<u64>>::fetch_and /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/sync/atomic.rs:3612:26
+    #2 0x0000004cc720 in cand::arch_test_and_clear_bit /tmp/opencode/tmprqfzkdcd/candidate.rs:32:41
+    #3 0x0000004cc720 in kr_test_and_clear_bit /tmp/opencode/tmprqfzkdcd/candidate.rs:42:5
+    #4 0x0000004c9519 in run_one drv.c
+    #5 0x0000004c7f13 in main (/tmp/opencode/tmprqfzkdcd/drv_ms+0x4c7f13) (BuildId: 35ca35437ea7b353a1a698f9107b1f96aebebb31)
+    #6 0x7fd426627780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x7fd4266278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #8 0x0000002a2654 in _start (/tmp/opencode/tmprqfzkdcd/drv_ms+0x2a2654) (BuildId: 35ca35437ea7b353a1a698f9107b1f96aebebb31)
+
+0x7bf4257e0008 is located 8 bytes before 8-byte region [0x7bf4257e0010,0x7bf4257e0018)
+allocated by thread T0 here:
+    #0 0x000000489b04 in malloc (/tmp/opencode/tmprqfzkdcd/drv_ms+0x489b04) (BuildId: 35ca35437ea7b353a1a698f9107b1f96aebebb31)
+    #1 0x0000004cc424 in balloc_at drv.c
+    #2 0x0000004cb5b6 in balloc drv.c
+    #3 0x0000004c9015 in run_one drv.c
+    #4 0x0000004c7f13 in main (/tmp/opencode/tmprqfzkdcd/drv_ms+0x4c7f13) (BuildId: 35ca35437ea7b353a1a698f9107b1f96aebebb31)
+    #5 0x7fd426627780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7fd4266278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a2654 in _start (/tmp/opencode/tmprqfzkdcd/drv_ms+0x2a2654) (BuildId: 35ca35437ea7b353a1a698f9107b1f96aebebb31)
+
+Shadow bytes around the buggy address:
+  0x7bf4257dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bf4257dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bf4257dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bf4257dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bf4257dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7bf4257e0000: fa[fa]00 fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bf4257e0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bf4257e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bf4257e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bf4257e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bf4257e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1843530
+
+the input in words:
+args: nr=-4 addr="fAlse\x00\x00\x00"
+
+
+=== C ===
+/**
+ * test_and_clear_bit - Clear a bit and return its old value
+ * @nr: Bit to clear
+ * @addr: Address to count from
+ *
+ * This is an atomic fully-ordered operation (implied full memory barrier).
+ */
+static __always_inline bool test_and_clear_bit(long nr, volatile unsigned long *addr)
+{
+	kcsan_mb();
+	instrument_atomic_read_write(addr + BIT_WORD(nr), sizeof(long));
+	return arch_test_and_clear_bit(nr, addr);
+}
+
+=== Rust (stored) ===
+use core::sync::atomic::{AtomicU64, Ordering};
+
+#[inline(always)]
+fn kasan_check_write(_p: *const u8, _size: u32) -> bool {
+    true
+}
+
+#[inline(always)]
+fn kcsan_check_access(_ptr: *const u8, _size: usize, _type: i32) {}
+
+#[inline(always)]
+fn instrument_atomic_check_alignment(_v: *const u8, _size: usize) {}
+
+#[inline(always)]
+fn instrument_atomic_read_write(v: *const u8, size: usize) {
+    kasan_check_write(v, size as u32);
+    kcsan_check_access(v, size, (1 << 2) | (1 << 0) | (1 << 1));
+    instrument_atomic_check_alignment(v, size);
+}
+
+#[inline(always)]
+unsafe fn arch_test_and_clear_bit(nr: i64, addr: *mut u64) -> bool {
+    // btrq with a memory operand treats nr as a signed bit offset from addr
+    let word = addr.wrapping_offset((nr >> 6) as isize);
+    let mask = 1u64 << ((nr & 63) as u32);
+    let old = AtomicU64::from_ptr(word).fetch_and(!mask, Ordering::SeqCst);
+    (old & mask) != 0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn test_and_clear_bit(nr: i64, addr: *mut u64) -> bool {
+    instrument_atomic_read_write(
+        addr.wrapping_offset((nr / 64) as isize) as *const u8,
+        core::mem::size_of::<i64>(),
+    );
+    arch_test_and_clear_bit(nr, addr)
+}

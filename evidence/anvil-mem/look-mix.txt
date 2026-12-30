@@ -1,0 +1,48 @@
+===== arch/x86/events/amd/core.c::amd_pmu_disable_event verified world+calm inputs 1500
+  sanitized C alone: differs from the stored answers on 0
+  plain C + plain Rust, run 1: differ 0 []
+  plain C + plain Rust, run 2: differ 0 []
+  sanitized C + plain Rust, run 1: differ 541 [(0, 'void calls=9:dbea257e63e8f413 mem=000000', 'void calls=151:7f0aa42843f06126 mem=0000'), (2, 'void calls=6:190b03e89205fbd1 mem=000000', 'void calls=15:592580bca1dec1b3 mem=00000')]
+  sanitized C + plain Rust, run 2: differ 541 [(0, 'void calls=9:dbea257e63e8f413 mem=000000', 'void calls=151:7f0aa42843f06126 mem=0000'), (2, 'void calls=6:190b03e89205fbd1 mem=000000', 'void calls=15:592580bca1dec1b3 mem=00000')]
+  sanitized C + sanitized Rust, run 1: differ 541 [(0, 'void calls=9:dbea257e63e8f413 mem=000000', 'void calls=151:7f0aa42843f06126 mem=0000'), (2, 'void calls=6:190b03e89205fbd1 mem=000000', 'void calls=15:592580bca1dec1b3 mem=00000')]
+  sanitized C + sanitized Rust, run 2: differ 541 [(0, 'void calls=9:dbea257e63e8f413 mem=000000', 'void calls=151:7f0aa42843f06126 mem=0000'), (2, 'void calls=6:190b03e89205fbd1 mem=000000', 'void calls=15:592580bca1dec1b3 mem=00000')]
+===== include/linux/fsnotify_backend.h::fsnotify_iter_step verified strings+kids inputs 3000
+  sanitized C alone: differs from the stored answers on 0
+  plain C + plain Rust, run 1: differ 0 []
+  plain C + plain Rust, run 2: differ 0 []
+  sanitized C + plain Rust, run 1: differ 0 []
+  sanitized C + plain Rust, run 2: differ 0 []
+  sanitized C + sanitized Rust, run 1: differ 0 []
+  sanitized C + sanitized Rust, run 2: differ 0 []
+===== include/net/sock.h::sock_flag verified strings+lists inputs 1681
+  sanitized C alone: differs from the stored answers on 0
+  plain C + plain Rust, run 1: differ 0 []
+  plain C + plain Rust, run 2: differ 0 []
+  sanitized C + plain Rust, run 1: differ 18 [(32, '0 k0_0=5c872e10da64b0ca k0_0@400>k0_0+40', '1 k0_0=5c872e10da64b0ca k0_0@400>k0_0+40'), (80, '0 k0_0=3252c99790ae02c5 k0_0@400>k0_0+40', '1 k0_0=3252c99790ae02c5 k0_0@400>k0_0+40')]
+  sanitized C + plain Rust, run 2: differ 4 [(343, '0 k0_0=4ac16e8f54b8343d k0_0@400>k0_0+40', '1 k0_0=4ac16e8f54b8343d k0_0@400>k0_0+40'), (1141, '0 k0_0=e233e02899ca31c9 k0_0@400>k0_0+40', '1 k0_0=e233e02899ca31c9 k0_0@400>k0_0+40')]
+  sanitized C + sanitized Rust, run 1: differ 4 [(343, '0 k0_0=4ac16e8f54b8343d k0_0@400>k0_0+40', '1 k0_0=4ac16e8f54b8343d k0_0@400>k0_0+40'), (1141, '0 k0_0=e233e02899ca31c9 k0_0@400>k0_0+40', '1 k0_0=e233e02899ca31c9 k0_0@400>k0_0+40')]
+  sanitized C + sanitized Rust, run 2: differ 0 []
+===== include/linux/mm.h::mm_flags_clear verified strings+lists inputs 2272
+  sanitized C alone: differs from the stored answers on 5
+  plain C + plain Rust, run 1: differ 0 []
+  plain C + plain Rust, run 2: differ 0 []
+  sanitized C + plain Rust, run 1: differ 9 [(40, 'void mm=6a09d6a4ea1a35e5 mm.struct mm_st', 'void mm=6a09d6a4ea1a35e5 mm.struct mm_st'), (407, 'void mm=9030738d018c4710 mm.struct mm_st', 'void mm=9030738d018c4710 mm.struct mm_st')]
+  sanitized C + plain Rust, run 2: differ 10 [(40, 'void mm=6a09d6a4ea1a35e5 mm.struct mm_st', 'void mm=6a09d6a4ea1a35e5 mm.struct mm_st'), (387, 'void mm=07d3ca92aa6fd631 mm.struct mm_st', 'void mm=07d3ca92aa6fd631 mm.struct mm_st')]
+  sanitized C + sanitized Rust, run 1: differ 10 [(40, 'void mm=6a09d6a4ea1a35e5 mm.struct mm_st', 'void mm=6a09d6a4ea1a35e5 mm.struct mm_st'), (407, 'void mm=9030738d018c4710 mm.struct mm_st', 'void mm=9030738d018c4710 mm.struct mm_st')]
+  sanitized C + sanitized Rust, run 2: differ 11 [(387, 'void mm=07d3ca92aa6fd631 mm.struct mm_st', 'void mm=07d3ca92aa6fd631 mm.struct mm_st'), (407, 'void mm=9030738d018c4710 mm.struct mm_st', 'void mm=9030738d018c4710 mm.struct mm_st')]
+===== arch/x86/kernel/cpu/cacheinfo.c::cache_ap_online weak world+calm inputs 1500
+  sanitized C alone: differs from the stored answers on 0
+  plain C + plain Rust, run 1: differ 0 []
+  plain C + plain Rust, run 2: differ 0 []
+  sanitized C + plain Rust, run 1: differ 1 [(840, '0 calls=0:14650fb0739d0383 mem=000000000', '!sig 11')]
+  sanitized C + plain Rust, run 2: differ 1 [(840, '0 calls=0:14650fb0739d0383 mem=000000000', '!sig 11')]
+  sanitized C + sanitized Rust, run 1: differ 1 [(840, '0 calls=0:14650fb0739d0383 mem=000000000', '!sig 11')]
+  sanitized C + sanitized Rust, run 2: differ 1 [(840, '0 calls=0:14650fb0739d0383 mem=000000000', '!sig 11')]
+===== drivers/base/cacheinfo.c::cache_add_dev verified world+calm inputs 1500
+  sanitized C alone: differs from the stored answers on 0
+  plain C + plain Rust, run 1: differ 0 []
+  plain C + plain Rust, run 2: differ 0 []
+  sanitized C + plain Rust, run 1: differ 0 []
+  sanitized C + plain Rust, run 2: differ 0 []
+  sanitized C + sanitized Rust, run 1: differ 1 [(1343, '0 calls=3:b61e29e14f9b4906 mem=f115c325d', '!sig 11')]
+  sanitized C + sanitized Rust, run 2: differ 1 [(1343, '0 calls=3:b61e29e14f9b4906 mem=f115c325d', '!sig 11')]

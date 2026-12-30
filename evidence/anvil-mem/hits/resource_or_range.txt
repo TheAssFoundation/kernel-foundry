@@ -1,0 +1,477 @@
+lib/vsprintf.c::resource_or_range
+outcome now: memory error   state: weak   contract: world   inputs asked: 1232   differ: 31
+
+
+--- tune input 120: use-after-poison
+C:    buf calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1996455==ERROR: AddressSanitizer: use-after-poison on address 0x100080007096 at pc 0x00005a894209 bp 0x7fff7c926750 sp 0x7fff7c926748
+READ of size 8 at 0x100080007096 thread T0
+==1996455==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: fmt="ZXcaZ1YrrZXYaa -Z0-c_Y -Z X Z Z" buf="k1(^q|WOw.6{$y0LmB/077'OmVW#liN" end="k1(^q|WOw.\x16{$y0LmB/077'OmVW#liN" ptr="4294967295\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" spec=31
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 125: use-after-poison
+C:    buf calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1996582==ERROR: AddressSanitizer: use-after-poison on address 0x100080007084 at pc 0x00005a894209 bp 0x7ffd913ee7b0 sp 0x7ffd913ee7a8
+READ of size 8 at 0x100080007084 thread T0
+==1996582==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: fmt="Y_b10_Zb-1aa_baa_aaY0 bbrY901ra" buf="hello world\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" end="helLo world\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" ptr="helLo world\x00\x80\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" spec=31
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 25: use-after-poison
+C:    buf calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1999267==ERROR: AddressSanitizer: use-after-poison on address 0x100080007090 at pc 0x00005a894209 bp 0x7ffca6280690 sp 0x7ffca6280688
+READ of size 8 at 0x100080007090 thread T0
+==1999267==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: fmt="\xd08$Z\x01\x00%\xa9HQ8\xe3%|\xeb&CsD0\xcelB\x05\x92 \xdfHy\xbf'" buf="\xd08$Z\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" end="\xd08$Z\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" ptr="\x895\xa1\xf2r\xd9/\xaa\xc8\xe0\xda\xc7\xf2l\xde&n\xa8~\xfb\xc6\xc9\xce?\xde\xad\xc5\xe7H\x82}" spec=31
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 41: use-after-poison
+C:    buf calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1999379==ERROR: AddressSanitizer: use-after-poison on address 0x100080007094 at pc 0x00005a894209 bp 0x7ffd2af5ffd0 sp 0x7ffd2af5ffc8
+READ of size 8 at 0x100080007094 thread T0
+==1999379==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: fmt="'^A&3`uCjC Gj|!AWutE3YE?.*hX/Xg" buf="!@\xd7f\xfd\xaa)\x13\xe9\xac\x8d\xe66g\x9a`0;\xaf\x85\xacAP7\x19h%\xc5\xabEP" end="!@\xd7f\xfd\xaa)\x13\xe9\xac\x8d\xe66g\x9a`0;\xaf\x85\xacAP7\x19h%\xc5\xabEP" ptr="b0a--rcX9r1rc1a0-0c-a 90brb-Z00" spec=31
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+static noinline_for_stack
+char *resource_or_range(const char *fmt, char *buf, char *end, void *ptr,
+			struct printf_spec spec)
+{
+	if (*fmt == 'r' && fmt[1] == 'a')
+		return range_string(buf, end, ptr, spec, fmt);
+	return resource_string(buf, end, ptr, spec, fmt);
+}
+
+=== Rust (stored) ===
+use core::ptr::{addr_of, copy, copy_nonoverlapping, write_bytes};
+
+extern "C" {
+    static decpair: [u8; 200];
+    static default_dec_spec: [u8; 8];
+    static default_flag_spec: [u8; 8];
+    static default_str_spec: [u8; 8];
+    #[link_name = "resource_string.bus_spec"]
+    static resource_string_bus_spec: [u8; 8];
+    #[link_name = "resource_string.io_spec"]
+    static resource_string_io_spec: [u8; 8];
+    #[link_name = "resource_string.mem_spec"]
+    static resource_string_mem_spec: [u8; 8];
+}
+
+#[derive(Clone, Copy)]
+struct Spec {
+    flags: u8,
+    base: u8,
+    precision: i16,
+    field_width: i32,
+}
+
+fn spec_from(v: u64) -> Spec {
+    Spec {
+        flags: v as u8,
+        base: (v >> 8) as u8,
+        precision: (v >> 16) as u16 as i16,
+        field_width: (v >> 32) as u32 as i32,
+    }
+}
+
+unsafe fn load_spec(p: *const [u8; 8]) -> Spec {
+    spec_from(u64::from_le_bytes(core::ptr::read_unaligned(p)))
+}
+
+#[inline(always)]
+unsafe fn putc(buf: *mut u8, end: *mut u8, c: u8) -> *mut u8 {
+    if (buf as usize) < (end as usize) {
+        *buf = c;
+    }
+    buf.wrapping_add(1)
+}
+
+unsafe fn pair(buf: *mut u8, idx: u32) {
+    let d = addr_of!(decpair) as *const u8;
+    copy_nonoverlapping(d.add(idx as usize * 2), buf, 2);
+}
+
+fn div100(r: u32) -> u32 {
+    ((r as u64).wrapping_mul(0x28f5c29) >> 32) as u32
+}
+
+unsafe fn put_dec_trunc8(mut buf: *mut u8, mut r: u32) -> *mut u8 {
+    let mut q: u32;
+    'out_r: {
+        'out_q: {
+            if r < 100 {
+                break 'out_r;
+            }
+            q = div100(r);
+            pair(buf, r.wrapping_sub(q.wrapping_mul(100)));
+            buf = buf.add(2);
+            if q < 100 {
+                break 'out_q;
+            }
+            r = div100(q);
+            pair(buf, q.wrapping_sub(r.wrapping_mul(100)));
+            buf = buf.add(2);
+            if r < 100 {
+                break 'out_r;
+            }
+            q = r.wrapping_mul(0x147b) >> 19;
+            pair(buf, r.wrapping_sub(q.wrapping_mul(100)));
+            buf = buf.add(2);
+        }
+        r = q;
+    }
+    pair(buf, r);
+    buf.add(if r < 10 { 1 } else { 2 })
+}
+
+unsafe fn put_dec_full8(mut buf: *mut u8, mut r: u32) -> *mut u8 {
+    let mut q = div100(r);
+    pair(buf, r.wrapping_sub(q.wrapping_mul(100)));
+    buf = buf.add(2);
+    r = div100(q);
+    pair(buf, q.wrapping_sub(r.wrapping_mul(100)));
+    buf = buf.add(2);
+    q = r.wrapping_mul(0x147b) >> 19;
+    pair(buf, r.wrapping_sub(q.wrapping_mul(100)));
+    buf = buf.add(2);
+    pair(buf, q);
+    buf.add(2)
+}
+
+unsafe fn put_dec(mut buf: *mut u8, mut n: u64) -> *mut u8 {
+    const B: u64 = 100_000_000;
+    if n >= B {
+        let rem = (n % B) as u32;
+        n /= B;
+        buf = put_dec_full8(buf, rem);
+    }
+    if n >= B {
+        let rem = (n % B) as u32;
+        n /= B;
+        buf = put_dec_full8(buf, rem);
+    }
+    put_dec_trunc8(buf, n as u32)
+}
+
+#[repr(C, align(2))]
+struct Tmp([u8; 24]);
+
+unsafe fn number(mut buf: *mut u8, end: *mut u8, mut num: u64, mut spec: Spec) -> *mut u8 {
+    let hex = b"0123456789ABCDEF\0".as_ptr();
+    let mut tmpb = Tmp([0; 24]);
+    let tmp = tmpb.0.as_mut_ptr();
+    let mut sign: u8 = 0;
+    let need_pfx = (spec.flags & 64) != 0 && spec.base != 10;
+    let is_zero = num == 0;
+    let mut field_width: i32 = spec.field_width;
+    let mut precision: i32 = spec.precision as i32;
+    let locase: u8 = spec.flags & 32;
+    if spec.flags & 2 != 0 {
+        spec.flags &= !16;
+    }
+    if spec.flags & 1 != 0 {
+        if (num as i64) < 0 {
+            sign = b'-';
+            num = (num as i64).wrapping_neg() as u64;
+            field_width = field_width.wrapping_sub(1);
+        } else if spec.flags & 4 != 0 {
+            sign = b'+';
+            field_width = field_width.wrapping_sub(1);
+        } else if spec.flags & 8 != 0 {
+            sign = b' ';
+            field_width = field_width.wrapping_sub(1);
+        }
+    }
+    if need_pfx {
+        if spec.base == 16 {
+            field_width = field_width.wrapping_sub(2);
+        } else if !is_zero {
+            field_width = field_width.wrapping_sub(1);
+        }
+    }
+    let mut i: i32 = 0;
+    if num < spec.base as u64 {
+        *tmp = *hex.add(num as usize) | locase;
+        i = 1;
+    } else if spec.base != 10 {
+        let mask: i32 = spec.base as i32 - 1;
+        let shift: u32 = if spec.base == 16 { 4 } else { 3 };
+        loop {
+            *tmp.add(i as usize) = *hex.add(((num as u8) as i32 & mask) as usize) | locase;
+            i += 1;
+            num >>= shift;
+            if num == 0 {
+                break;
+            }
+        }
+    } else {
+        i = put_dec(tmp, num).offset_from(tmp) as i32;
+    }
+    if i > precision {
+        precision = i;
+    }
+    field_width = field_width.wrapping_sub(precision);
+    if spec.flags & (16 | 2) == 0 {
+        loop {
+            field_width = field_width.wrapping_sub(1);
+            if field_width < 0 {
+                break;
+            }
+            buf = putc(buf, end, b' ');
+        }
+    }
+    if sign != 0 {
+        buf = putc(buf, end, sign);
+    }
+    if need_pfx {
+        if spec.base == 16 || !is_zero {
+            buf = putc(buf, end, b'0');
+        }
+        if spec.base == 16 {
+            buf = putc(buf, end, b'X' | locase);
+        }
+    }
+    if spec.flags & 2 == 0 {
+        let c = b' ' + (spec.flags & 16);
+        loop {
+            field_width = field_width.wrapping_sub(1);
+            if field_width < 0 {
+                break;
+            }
+            buf = putc(buf, end, c);
+        }
+    }
+    loop {
+        precision = precision.wrapping_sub(1);
+        if !(i <= precision) {
+            break;
+        }
+        buf = putc(buf, end, b'0');
+    }
+    loop {
+        i -= 1;
+        if i < 0 {
+            break;
+        }
+        buf = putc(buf, end, *tmp.add(i as usize));
+    }
+    loop {
+        field_width = field_width.wrapping_sub(1);
+        if field_width < 0 {
+            break;
+        }
+        buf = putc(buf, end, b' ');
+    }
+    buf
+}
+
+unsafe fn move_right(buf: *mut u8, end: *mut u8, mut len: u32, spaces: u32) {
+    if (buf as usize) >= (end as usize) {
+        return;
+    }
+    let size = (end as usize).wrapping_sub(buf as usize);
+    if size <= spaces as usize {
+        write_bytes(buf, b' ', size);
+        return;
+    }
+    if len != 0 {
+        if len as usize > size - spaces as usize {
+            len = (size - spaces as usize) as u32;
+        }
+        copy(buf, buf.wrapping_add(spaces as usize), len as usize);
+    }
+    write_bytes(buf, b' ', spaces as usize);
+}
+
+unsafe fn widen_string(mut buf: *mut u8, n: i32, end: *mut u8, spec: Spec) -> *mut u8 {
+    if n >= spec.field_width {
+        return buf;
+    }
+    let mut spaces = spec.field_width.wrapping_sub(n) as u32;
+    if spec.flags & 2 == 0 {
+        move_right(buf.wrapping_offset(-(n as isize)), end, n as u32, spaces);
+        return buf.wrapping_add(spaces as usize);
+    }
+    while spaces != 0 {
+        spaces -= 1;
+        buf = putc(buf, end, b' ');
+    }
+    buf
+}
+
+unsafe fn string_nocheck(mut buf: *mut u8, end: *mut u8, mut s: *const u8, spec: Spec) -> *mut u8 {
+    let mut len: i32 = 0;
+    let mut lim: i32 = spec.precision as i32;
+    while lim != 0 {
+        lim = lim.wrapping_sub(1);
+        let c = *s;
+        s = s.wrapping_add(1);
+        if c == 0 {
+            break;
+        }
+        buf = putc(buf, end, c);
+        len = len.wrapping_add(1);
+    }
+    widen_string(buf, len, end, spec)
+}
+
+unsafe fn error_string(buf: *mut u8, end: *mut u8, s: *const u8, mut spec: Spec) -> *mut u8 {
+    if spec.precision == -1 {
+        spec.precision = 16;
+    }
+    string_nocheck(buf, end, s, spec)
+}
+
+fn check_pointer_msg(ptr: *const u8) -> *const u8 {
+    let p = ptr as usize;
+    if p == 0 {
+        return b"(null)\0".as_ptr();
+    }
+    if p < 4096 || p >= (-4095isize) as usize {
+        return b"(efault)\0".as_ptr();
+    }
+    core::ptr::null()
+}
+
+unsafe fn check_pointer(buf: &mut *mut u8, end: *mut u8, ptr: *const u8, spec: Spec) -> i32 {
+    let msg = check_pointer_msg(ptr);
+    if !msg.is_null() {
+        *buf = error_string(*buf, end, msg, spec);
+        return -14;
+    }
+    0
+}
+
+unsafe fn hex_range(mut buf: *mut u8, end: *mut u8, start_val: u64, end_val: u64, spec: Spec) -> *mut u8 {
+    buf = number(buf, end, start_val, spec);
+    if start_val == end_val {
+        return buf;
+    }
+    buf = putc(buf, end, b'-');
+    number(buf, end, end_val, spec)
+}
+
+unsafe fn rd(p: *const u8, off: usize) -> u64 {
+    core::ptr::read_unaligned(p.add(off) as *const u64)
+}
+
+unsafe fn resource_string(mut buf: *mut u8, end: *mut u8, res: *const u8, spec: Spec, fmt: *const u8) -> *mut u8 {
+    let str_spec = Spec { flags: 2, base: 0, precision: 10, field_width: -1 };
+    let mut sym = [0u8; 75];
+    let symp = sym.as_mut_ptr();
+    let mut p = symp;
+    let pend = symp.add(75);
+    let mut decode = *fmt == b'R';
+    let specp: Spec;
+
+    if check_pointer(&mut buf, end, res, spec) != 0 {
+        return buf;
+    }
+    *p = b'[';
+    p = p.wrapping_add(1);
+    if rd(res, 24) & 0x100 != 0 {
+        p = string_nocheck(p, pend, b"io \0".as_ptr(), str_spec);
+        specp = load_spec(addr_of!(resource_string_io_spec));
+    } else if rd(res, 24) & 0x200 != 0 {
+        p = string_nocheck(p, pend, b"mem \0".as_ptr(), str_spec);
+        specp = load_spec(addr_of!(resource_string_mem_spec));
+    } else if rd(res, 24) & 0x400 != 0 {
+        p = string_nocheck(p, pend, b"irq \0".as_ptr(), str_spec);
+        specp = load_spec(addr_of!(default_dec_spec));
+    } else if rd(res, 24) & 0x800 != 0 {
+        p = string_nocheck(p, pend, b"dma \0".as_ptr(), str_spec);
+        specp = load_spec(addr_of!(default_dec_spec));
+    } else if rd(res, 24) & 0x1000 != 0 {
+        p = string_nocheck(p, pend, b"bus \0".as_ptr(), str_spec);
+        specp = load_spec(addr_of!(resource_string_bus_spec));
+    } else {
+        p = string_nocheck(p, pend, b"??? \0".as_ptr(), str_spec);
+        specp = load_spec(addr_of!(resource_string_mem_spec));
+        decode = false;
+    }
+    if decode && rd(res, 24) & 0x2000_0000 != 0 {
+        p = string_nocheck(p, pend, b"size \0".as_ptr(), str_spec);
+        let size = rd(res, 8).wrapping_sub(rd(res, 0)).wrapping_add(1);
+        p = number(p, pend, size, specp);
+    } else {
+        p = hex_range(p, pend, rd(res, 0), rd(res, 8), specp);
+    }
+    if decode {
+        if rd(res, 24) & 0x0010_0000 != 0 {
+            p = string_nocheck(p, pend, b" 64bit\0".as_ptr(), str_spec);
+        }
+        if rd(res, 24) & 0x2000 != 0 {
+            p = string_nocheck(p, pend, b" pref\0".as_ptr(), str_spec);
+        }
+        if rd(res, 24) & 0x0020_0000 != 0 {
+            p = string_nocheck(p, pend, b" window\0".as_ptr(), str_spec);
+        }
+        if rd(res, 24) & 0x1000_0000 != 0 {
+            p = string_nocheck(p, pend, b" disabled\0".as_ptr(), str_spec);
+        }
+    } else {
+        p = string_nocheck(p, pend, b" flags \0".as_ptr(), str_spec);
+        p = number(p, pend, rd(res, 24), load_spec(addr_of!(default_flag_spec)));
+    }
+    *p = b']';
+    p = p.wrapping_add(1);
+    *p = 0;
+    string_nocheck(buf, end, symp, spec)
+}
+
+unsafe fn range_string(mut buf: *mut u8, end: *mut u8, range: *const u8, spec: Spec, _fmt: *const u8) -> *mut u8 {
+    let mut sym = [0u8; 46];
+    let symp = sym.as_mut_ptr();
+    let mut p = symp;
+    let pend = symp.add(46);
+    if check_pointer(&mut buf, end, range, spec) != 0 {
+        return buf;
+    }
+    p = string_nocheck(p, pend, b"[range \0".as_ptr(), load_spec(addr_of!(default_str_spec)));
+    let rs = Spec { flags: 64 | 32 | 16, base: 16, precision: -1, field_width: 18 };
+    p = hex_range(p, pend, rd(range, 0), rd(range, 8), rs);
+    *p = b']';
+    p = p.wrapping_add(1);
+    *p = 0;
+    string_nocheck(buf, end, symp, spec)
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn resource_or_range(fmt: *const u8, buf: *mut u8, end: *mut u8, ptr: *mut u8, spec: u64) -> *mut u8 {
+    let spec = spec_from(spec);
+    if *fmt == b'r' && *fmt.add(1) == b'a' {
+        return range_string(buf, end, ptr, spec, fmt);
+    }
+    resource_string(buf, end, ptr, spec, fmt)
+}

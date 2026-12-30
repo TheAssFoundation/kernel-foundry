@@ -612,6 +612,14 @@ Integrated CLI selection evidence and interrupted batch recovery on the 1.11.5 r
 
 **Next.** A watcher job (`AgentScratch/anvil-dev/next-run.sh`) writes `evidence/anvil-gen/moved-0.6.5.txt` and `status-after-0.6.5.json`, stops the 0.6.5 run and starts `anvil/bin/anvil run --until-idle` with 0.6.6 (log `evidence/anvil-real/run-0.6.6.log`). Owed then: the A-RUN65 report (what moved) and the count of what the set-aside pile became under 0.6.6.
 
+## 30 Dec 2026 15:44 EST: Anvil, the memory-error reports looked at one by one (A-MEM1)
+
+**Stage.** Anvil 0.6.6; its run over the set-aside pile goes on detached (scope `anvil-run-1254253`, log `evidence/anvil-real/run-0.6.6.log`; at 15:43: 1,309 not yet tried, 251 in translation, verified 27,826, weak 4,072). Nothing in `anvil/` changed in this step.
+
+**Done.** All 104 functions the memory-error pass reported were rebuilt with rustc's sanitizer (`evidence/anvil-mem/look.py`), the sanitized C was run on the same inputs (`look_c.py`), examples of each kind were put side by side with the C's machine code (`look_one.py`). Result in `evidence/anvil-mem/hits-verdict.txt`: no report is an error of the Rust alone; the C does the same and its sanitizer cannot see it (bit numbers outside the object 33, reads running over the end 34, assembly 14, memcmp 4, test-answered sprintf 2), 3 where the C stops too today, 5 that depend on the allocator, 6 that did not repeat. One real fault, not a memory error: `amd_pmu_disable_event` (verified) reads a `bool` return as 32 bits and fails against the sanitized compilation of the same C (`look-mix.txt`, row A-MEM3). `fsnotify_iter_step` did not repeat. Not looked at: `do_take_over_console` (rebuild did not end, job stopped).
+
+**Next.** (1) When the 0.6.6 run is idle (`python3 -B -m anvil status`, `anvil report`): the count of what the set-aside pile became, into `evidence/anvil-real/review.html` and the rows A-WORLD2, A-REAL1. (2) Owner's decision on A-MEM2 (strike inputs on which the C touches memory outside its objects unseen). (3) A-MEM3: `amd_pmu_disable_event` back to translation when the run is idle; owner's decision on the second-compilation check. (4) A-REL6.
+
 ## 30 Dec 2026 17:05 EST: Anvil 0.6.7 on the branch `facts-cards`: fact cards, what the request never showed (A-FACT1 to A-FACT4)
 
 **Stage.** A browser session (Claude, Fable) built this on the branch `facts-cards`, from `research` at fd9e40c. It is NOT merged and nothing of it ran on the lab: the session has no reach to the store. It built its own copy of the lab (Linux 7.3.8, the `lab` options, clang 20.1.2; 593 units and 16,982 functions in .c files, as the lab) and measured there; the translations are the release archive of 26 December. No model was called. The 0.6.6 run is untouched.

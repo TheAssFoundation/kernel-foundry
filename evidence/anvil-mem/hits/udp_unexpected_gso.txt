@@ -1,0 +1,145 @@
+include/linux/udp.h::udp_unexpected_gso
+outcome now: memory error   state: verified   contract: world+linked   inputs asked: 2085   differ: 2
+
+
+--- tune input 1215: use-after-poison
+C:    1 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1963642==ERROR: AddressSanitizer: use-after-poison on address 0x10008000db82 at pc 0x00005a88a184 bp 0x7ffd0694dca0 sp 0x7ffd0694dc98
+READ of size 4 at 0x10008000db82 thread T0
+==1963642==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  sk: {inet.sk.__sk_common.skc_refcnt.refs.counter=0x3 inet.sk.sk_backlog.rmem_alloc.counter=0x3 inet.sk.sk_omem_alloc.counter=0x3 inet.sk.sk_zckey.counter=0x9 inet.sk.sk_tskey.counter=0x2 inet.inet_id.counter=0x3 udp_flags=0x3 drop_counters.drops0.counter=0x4 drop_counters.drops1.counter=0x1 }
+  sk.inet.sk.sk_backlog.head: {users.refs.counter=0x4 }
+  sk.inet.sk.sk_backlog.head.sk: {__sk_common.skc_cookie.counter=0x2 sk_backlog.rmem_alloc.counter=0x4 sk_wmem_alloc.refs.counter=0x1 sk_zckey.counter=0x8 sk_tskey.counter=0x1 }
+  sk.inet.sk.sk_backlog.head.head: {bytes="roro_oimtfppy ui)eh fcmn" }
+  skb: {end=0x27 users.refs.counter=0x7cc9 }
+  skb.sk: {__sk_common.skc_refcnt.refs.counter=0x4 sk_drops.counter=0x2 sk_backlog.rmem_alloc.counter=0x2 sk_wmem_alloc.refs.counter=0x4e72a001 sk_zckey.counter=0x24 }
+  skb.head: {bytes="\x22\xff\xbb\xb4Y\xbd\xb4R\x89\x0f\xe2_:N\xd5Z\xe0\xff\xfb:\xfc\x93\xb1\xc9" }
+  udp_encap_needed_key: {}
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 457: use-after-poison
+C:    1 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1964085==ERROR: AddressSanitizer: use-after-poison on address 0x10008000db81 at pc 0x00005a88a184 bp 0x7ffc953766e0 sp 0x7ffc953766d8
+READ of size 4 at 0x10008000db81 thread T0
+==1964085==WARNING: Can't read from symbolizer at fd 3
+==1964085==WARNING: Can't read from symbolizer at fd 3
+==1964085==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  sk: {inet.sk.__sk_common.skc_cookie.counter=0x3 inet.sk.__sk_common.skc_refcnt.refs.counter=0x8 inet.sk.sk_backlog.rmem_alloc.counter=0x1 inet.sk.sk_omem_alloc.counter=0x16 inet.sk.sk_zckey.counter=0x1 inet.sk.sk_tskey.counter=0x3 inet.inet_id.counter=0x2 inet.cork.base.gso_size=0x4 gso_size=0x2c drop_counters.drops0.counter=0x4 drop_counters.drops1.counter=0x1 }
+  sk.inet.sk.sk_backlog.head: {}
+  sk.inet.sk.sk_backlog.head.sk: {__sk_common.skc_cookie.counter=0x22b6b3d __sk_common.skc_refcnt.refs.counter=0x2 sk_drops.counter=0x4 sk_backlog.rmem_alloc.counter=0x8 sk_omem_alloc.counter=0x1 sk_wmem_alloc.refs.counter=0x84fc sk_tskey.counter=0x2 }
+  sk.inet.sk.sk_backlog.head.head: {bytes="!\xf1\xda\xd0H9\xfb\x1ebLyR\xd7\x8f\x08\xf0D\xe4*\x97\xfeb\x5c\x86" }
+  skb: {end=0x26 users.refs.counter=0x1 }
+  skb.sk: {__sk_common.skc_cookie.counter=0x1 sk_drops.counter=0xb315 sk_backlog.rmem_alloc.counter=0x1 sk_omem_alloc.counter=0xffffffe1 sk_wmem_alloc.refs.counter=0x2 sk_tskey.counter=0x8 }
+  skb.head: {bytes="p\xac\x5c\xc3\xac\x82KDN\xab\xfb\x9d\x0eX\x89\x84x\x99%w\xbfU\x13\xdd" }
+  udp_encap_needed_key: {key.enabled.counter=0x80000000 }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+static inline bool udp_unexpected_gso(struct sock *sk, struct sk_buff *skb)
+{
+	if (!skb_is_gso(skb))
+		return false;
+
+	if (skb_shinfo(skb)->gso_type & SKB_GSO_UDP_L4 &&
+	    !udp_test_bit(ACCEPT_L4, sk))
+		return true;
+
+	if (skb_shinfo(skb)->gso_type & SKB_GSO_FRAGLIST &&
+	    !udp_test_bit(ACCEPT_FRAGLIST, sk))
+		return true;
+
+	/* GSO packets lacking the SKB_GSO_UDP_TUNNEL/_CSUM bits might still
+	 * land in a tunnel as the socket check in udp_gro_receive cannot be
+	 * foolproof.
+	 */
+	if (udp_encap_needed() &&
+	    READ_ONCE(udp_sk(sk)->encap_rcv) &&
+	    !(skb_shinfo(skb)->gso_type &
+	      (SKB_GSO_UDP_TUNNEL | SKB_GSO_UDP_TUNNEL_CSUM)))
+		return true;
+
+	return false;
+}
+
+=== Rust (stored) ===
+extern "C" {
+    static mut udp_encap_needed_key: i32; // C: struct static_key_false
+}
+
+#[inline(always)]
+unsafe fn skb_end_pointer(skb: *const u8) -> *mut u8 {
+    let head = (skb.add(176) as *const *mut u8).read_unaligned();
+    let end = (skb.add(172) as *const u32).read_unaligned();
+    head.wrapping_add(end as usize)
+}
+
+#[inline(always)]
+unsafe fn skb_is_gso(skb: *const u8) -> bool {
+    (skb_end_pointer(skb).wrapping_add(4) as *const u16).read_unaligned() != 0
+}
+
+#[inline(always)]
+unsafe fn skb_gso_type(skb: *const u8) -> u32 {
+    (skb_end_pointer(skb).wrapping_add(24) as *const u32).read_unaligned()
+}
+
+#[inline(always)]
+unsafe fn constant_test_bit(nr: i64, addr: *const u64) -> bool {
+    ((1u64 << (nr & 63)) & addr.wrapping_add((nr >> 6) as usize).read_volatile()) != 0
+}
+
+#[inline(always)]
+unsafe fn udp_encap_needed() -> bool {
+    core::ptr::addr_of_mut!(udp_encap_needed_key).read_volatile() > 0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn udp_unexpected_gso(sk: *mut u8, skb: *mut u8) -> bool {
+    const SKB_GSO_UDP_L4: u32 = 131072;
+    const SKB_GSO_FRAGLIST: u32 = 262144;
+    const SKB_GSO_UDP_TUNNEL: u32 = 1024;
+    const SKB_GSO_UDP_TUNNEL_CSUM: u32 = 2048;
+    const UDP_FLAGS_ACCEPT_L4: i64 = 5;
+    const UDP_FLAGS_ACCEPT_FRAGLIST: i64 = 4;
+
+    if !skb_is_gso(skb) {
+        return false;
+    }
+
+    let udp_flags = sk.add(888) as *const u64;
+
+    if skb_gso_type(skb) & SKB_GSO_UDP_L4 != 0 && !constant_test_bit(UDP_FLAGS_ACCEPT_L4, udp_flags) {
+        return true;
+    }
+
+    if skb_gso_type(skb) & SKB_GSO_FRAGLIST != 0
+        && !constant_test_bit(UDP_FLAGS_ACCEPT_FRAGLIST, udp_flags)
+    {
+        return true;
+    }
+
+    if udp_encap_needed()
+        && (sk.add(928) as *const usize).read_volatile() != 0
+        && skb_gso_type(skb) & (SKB_GSO_UDP_TUNNEL | SKB_GSO_UDP_TUNNEL_CSUM) == 0
+    {
+        return true;
+    }
+
+    false
+}

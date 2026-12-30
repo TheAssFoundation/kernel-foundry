@@ -1,0 +1,380 @@
+fs/ioctl.c::fiemap_fill_next_extent
+outcome now: memory error   state: verified   contract: strings+kids   inputs asked: 2959   differ: 412
+
+
+--- tune input 1: heap-buffer-overflow
+C:    1 fieinfo=b3a6873222209779 fieinfo.fi_extents_start>k0_0+0 k0_0=14245ec8406b6f5c
+Rust: !sig 6
+
+=================================================================
+==1832364==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7bcf98fe1c20 at pc 0x0000004cee05 bp 0x7ffc0b9e9c90 sp 0x7ffc0b9e9c88
+WRITE of size 8 at 0x7bcf98fe1c20 thread T0
+    #0 0x0000004cee04 in core::ptr::copy::<u8> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:661:9
+    #1 0x0000004cee04 in cand::copy_to_user /tmp/opencode/tmpi73qioxl/candidate.rs:51:5
+    #2 0x0000004cee04 in kr_fiemap_fill_next_extent /tmp/opencode/tmpi73qioxl/candidate.rs:89:8
+    #3 0x0000004ca4e8 in run_one drv.c
+    #4 0x0000004c8523 in main (/tmp/opencode/tmpi73qioxl/drv_ms+0x4c8523) (BuildId: 99701293b52e9adfecbe1784cdce863a905fa16e)
+    #5 0x7f6f99e27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f6f99e278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a2c64 in _start (/tmp/opencode/tmpi73qioxl/drv_ms+0x2a2c64) (BuildId: 99701293b52e9adfecbe1784cdce863a905fa16e)
+
+Address 0x7bcf98fe1c20 is a wild pointer inside of access range of size 0x000000000008.
+Shadow bytes around the buggy address:
+  0x7bcf98fe1980: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bcf98fe1a00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bcf98fe1a80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bcf98fe1b00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bcf98fe1b80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+=>0x7bcf98fe1c00: fa fa fa fa[fa]fa fa fa fa fa fa fa fa fa fa fa
+  0x7bcf98fe1c80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bcf98fe1d00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bcf98fe1d80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bcf98fe1e00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bcf98fe1e80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1832364==ABORTING
+
+
+the input in words:
+args: fieinfo={fi_flags=15 fi_extents_mapped=128 fi_extents_max=95871 fi_extents_start->k0_0+0 } logical=8 phys=29 len=27 flags=2313682943
+
+
+--- tune input 2: heap-buffer-overflow
+C:    1 fieinfo=e72a3559bcb17c7e fieinfo.fi_extents_start>k0_0+0 k0_0=4d2f6ba91b0a8d7f
+Rust: !sig 6
+
+=================================================================
+==1832440==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7c4f125e1600 at pc 0x0000004cee05 bp 0x7fffee5915f0 sp 0x7fffee5915e8
+WRITE of size 8 at 0x7c4f125e1600 thread T0
+    #0 0x0000004cee04 in core::ptr::copy::<u8> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:661:9
+    #1 0x0000004cee04 in cand::copy_to_user /tmp/opencode/tmpi73qioxl/candidate.rs:51:5
+    #2 0x0000004cee04 in kr_fiemap_fill_next_extent /tmp/opencode/tmpi73qioxl/candidate.rs:89:8
+    #3 0x0000004ca4e8 in run_one drv.c
+    #4 0x0000004c8523 in main (/tmp/opencode/tmpi73qioxl/drv_ms+0x4c8523) (BuildId: 99701293b52e9adfecbe1784cdce863a905fa16e)
+    #5 0x7fef13427780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7fef134278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a2c64 in _start (/tmp/opencode/tmpi73qioxl/drv_ms+0x2a2c64) (BuildId: 99701293b52e9adfecbe1784cdce863a905fa16e)
+
+Address 0x7c4f125e1600 is a wild pointer inside of access range of size 0x000000000008.
+Shadow bytes around the buggy address:
+  0x7c4f125e1380: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c4f125e1400: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c4f125e1480: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c4f125e1500: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c4f125e1580: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+=>0x7c4f125e1600:[fa]fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c4f125e1680: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c4f125e1700: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c4f125e1780: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c4f125e1800: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c4f125e1880: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1832440==ABORTING
+
+
+the input in words:
+args: fieinfo={fi_flags=0 fi_extents_mapped=100 fi_extents_max=29014037 fi_extents_start->k0_0+0 } logical=32 phys=7468 len=32768 flags=16777217
+
+
+--- held input 6: heap-buffer-overflow
+C:    1 fieinfo=516c9c4507c4784e fieinfo.fi_extents_start>k0_0+0 k0_0=1d7d0d2000901400
+Rust: !sig 6
+
+=================================================================
+==1839736==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7bde92a1b7b0 at pc 0x0000004cee05 bp 0x7ffe666c89b0 sp 0x7ffe666c89a8
+WRITE of size 8 at 0x7bde92a1b7b0 thread T0
+    #0 0x0000004cee04 in core::ptr::copy::<u8> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:661:9
+    #1 0x0000004cee04 in cand::copy_to_user /tmp/opencode/tmpi73qioxl/candidate.rs:51:5
+    #2 0x0000004cee04 in kr_fiemap_fill_next_extent /tmp/opencode/tmpi73qioxl/candidate.rs:89:8
+    #3 0x0000004ca4e8 in run_one drv.c
+    #4 0x0000004c8523 in main (/tmp/opencode/tmpi73qioxl/drv_ms+0x4c8523) (BuildId: 99701293b52e9adfecbe1784cdce863a905fa16e)
+    #5 0x7f7e93827780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f7e938278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a2c64 in _start (/tmp/opencode/tmpi73qioxl/drv_ms+0x2a2c64) (BuildId: 99701293b52e9adfecbe1784cdce863a905fa16e)
+
+Address 0x7bde92a1b7b0 is a wild pointer inside of access range of size 0x000000000008.
+Shadow bytes around the buggy address:
+  0x7bde92a1b500: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bde92a1b580: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bde92a1b600: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bde92a1b680: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bde92a1b700: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+=>0x7bde92a1b780: fa fa fa fa fa fa[fa]fa fa fa fa fa fa fa fa fa
+  0x7bde92a1b800: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bde92a1b880: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bde92a1b900: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bde92a1b980: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bde92a1ba00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1839736==ABORTING
+
+
+the input in words:
+args: fieinfo={fi_flags=64 fi_extents_mapped=4350 fi_extents_max=87577605 fi_extents_start->k0_0+0 } logical=13747458483219199 phys=9 len=9 flags=63
+
+
+--- held input 8: heap-buffer-overflow
+C:    1 fieinfo=c656ae105a47a384 fieinfo.fi_extents_start>k0_0+0 k0_0=481a52cb06432423
+Rust: !sig 6
+
+=================================================================
+==1839845==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7bfc3efe3858 at pc 0x0000004cee05 bp 0x7ffc9adbe0d0 sp 0x7ffc9adbe0c8
+WRITE of size 8 at 0x7bfc3efe3858 thread T0
+    #0 0x0000004cee04 in core::ptr::copy::<u8> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:661:9
+    #1 0x0000004cee04 in cand::copy_to_user /tmp/opencode/tmpi73qioxl/candidate.rs:51:5
+    #2 0x0000004cee04 in kr_fiemap_fill_next_extent /tmp/opencode/tmpi73qioxl/candidate.rs:89:8
+    #3 0x0000004ca4e8 in run_one drv.c
+    #4 0x0000004c8523 in main (/tmp/opencode/tmpi73qioxl/drv_ms+0x4c8523) (BuildId: 99701293b52e9adfecbe1784cdce863a905fa16e)
+    #5 0x7f9c3fe27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f9c3fe278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a2c64 in _start (/tmp/opencode/tmpi73qioxl/drv_ms+0x2a2c64) (BuildId: 99701293b52e9adfecbe1784cdce863a905fa16e)
+
+Address 0x7bfc3efe3858 is a wild pointer inside of access range of size 0x000000000008.
+Shadow bytes around the buggy address:
+  0x7bfc3efe3580: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bfc3efe3600: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bfc3efe3680: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bfc3efe3700: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bfc3efe3780: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+=>0x7bfc3efe3800: fa fa fa fa fa fa fa fa fa fa fa[fa]fa fa fa fa
+  0x7bfc3efe3880: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bfc3efe3900: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bfc3efe3980: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bfc3efe3a00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bfc3efe3a80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1839845==ABORTING
+
+
+the input in words:
+args: fieinfo={fi_flags=3 fi_extents_mapped=257 fi_extents_max=64163602 fi_extents_start->k0_0+0 } logical=2251799813685247 phys=283912369040538089 len=8 flags=5
+
+
+=== C ===
+/**
+ * fiemap_fill_next_extent - Fiemap helper function
+ * @fieinfo:	Fiemap context passed into ->fiemap
+ * @logical:	Extent logical start offset, in bytes
+ * @phys:	Extent physical start offset, in bytes
+ * @len:	Extent length, in bytes
+ * @flags:	FIEMAP_EXTENT flags that describe this extent
+ *
+ * Called from file system ->fiemap callback. Will populate extent
+ * info as passed in via arguments and copy to user memory. On
+ * success, extent count on fieinfo is incremented.
+ *
+ * Returns 0 on success, -errno on error, 1 if this was the last
+ * extent that will fit in user array.
+ */
+int fiemap_fill_next_extent(struct fiemap_extent_info *fieinfo, u64 logical,
+			    u64 phys, u64 len, u32 flags)
+{
+	struct fiemap_extent extent;
+	struct fiemap_extent __user *dest = fieinfo->fi_extents_start;
+
+	/* only count the extents */
+	if (fieinfo->fi_extents_max == 0) {
+		fieinfo->fi_extents_mapped++;
+		return (flags & FIEMAP_EXTENT_LAST) ? 1 : 0;
+	}
+
+	if (fieinfo->fi_extents_mapped >= fieinfo->fi_extents_max)
+		return 1;
+
+#define SET_UNKNOWN_FLAGS	(FIEMAP_EXTENT_DELALLOC)
+#define SET_NO_UNMOUNTED_IO_FLAGS	(FIEMAP_EXTENT_DATA_ENCRYPTED)
+#define SET_NOT_ALIGNED_FLAGS	(FIEMAP_EXTENT_DATA_TAIL|FIEMAP_EXTENT_DATA_INLINE)
+
+	if (flags & SET_UNKNOWN_FLAGS)
+		flags |= FIEMAP_EXTENT_UNKNOWN;
+	if (flags & SET_NO_UNMOUNTED_IO_FLAGS)
+		flags |= FIEMAP_EXTENT_ENCODED;
+	if (flags & SET_NOT_ALIGNED_FLAGS)
+		flags |= FIEMAP_EXTENT_NOT_ALIGNED;
+
+	memset(&extent, 0, sizeof(extent));
+	extent.fe_logical = logical;
+	extent.fe_physical = phys;
+	extent.fe_length = len;
+	extent.fe_flags = flags;
+
+	dest += fieinfo->fi_extents_mapped;
+	if (copy_to_user(dest, &extent, sizeof(extent)))
+		return -EFAULT;
+
+	fieinfo->fi_extents_mapped++;
+	if (fieinfo->fi_extents_mapped == fieinfo->fi_extents_max)
+		return 1;
+	return (flags & FIEMAP_EXTENT_LAST) ? 1 : 0;
+}
+
+=== Rust (stored) ===
+#[repr(C)]
+pub struct fiemap_extent {
+    fe_logical: u64,
+    fe_physical: u64,
+    fe_length: u64,
+    fe_reserved64: [u64; 2],
+    fe_flags: u32,
+    fe_reserved: [u32; 3],
+}
+
+#[repr(C)]
+pub struct fiemap_extent_info {
+    fi_flags: u32,
+    fi_extents_mapped: u32,
+    fi_extents_max: u32,
+    fi_extents_start: *mut fiemap_extent,
+}
+
+#[inline(always)]
+fn copy_overflow(_size: i32, _count: u64) {}
+
+#[inline(always)]
+fn check_object_size(_ptr: *const u8, _n: u64, _to_user: bool) {}
+
+#[inline(always)]
+fn check_copy_size(addr: *const u8, bytes: u64, is_source: bool) -> bool {
+    let sz: i32 = core::mem::size_of::<fiemap_extent>() as i32;
+    if sz >= 0 && (sz as u64) < bytes {
+        copy_overflow(sz, bytes);
+        return false;
+    }
+    if bytes > i32::MAX as u64 {
+        return false;
+    }
+    check_object_size(addr, bytes, is_source);
+    true
+}
+
+#[inline(always)]
+unsafe fn copy_to_user(to: *mut u8, from: *const u8, n: u64) -> u64 {
+    if !check_copy_size(from, n, true) {
+        return n;
+    }
+    // _copy_to_user: plain memory copy
+    core::ptr::copy(from, to, n as usize);
+    0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn fiemap_fill_next_extent(fieinfo: *mut fiemap_extent_info, logical: u64, phys: u64, len: u64, flags: u32) -> i32 {
+    let mut flags = flags;
+    let mut dest: *mut fiemap_extent = (*fieinfo).fi_extents_start;
+
+    if (*fieinfo).fi_extents_max == 0 {
+        (*fieinfo).fi_extents_mapped = (*fieinfo).fi_extents_mapped.wrapping_add(1);
+        return if flags & 0x00000001 != 0 { 1 } else { 0 };
+    }
+
+    if (*fieinfo).fi_extents_mapped >= (*fieinfo).fi_extents_max {
+        return 1;
+    }
+
+    if flags & 0x00000004 != 0 {
+        flags |= 0x00000002;
+    }
+    if flags & 0x00000080 != 0 {
+        flags |= 0x00000008;
+    }
+    if flags & (0x00000400 | 0x00000200) != 0 {
+        flags |= 0x00000100;
+    }
+
+    let extent = fiemap_extent {
+        fe_logical: logical,
+        fe_physical: phys,
+        fe_length: len,
+        fe_reserved64: [0; 2],
+        fe_flags: flags,
+        fe_reserved: [0; 3],
+    };
+
+    dest = dest.wrapping_add((*fieinfo).fi_extents_mapped as usize);
+    if copy_to_user(
+        dest as *mut u8,
+        &extent as *const fiemap_extent as *const u8,
+        core::mem::size_of::<fiemap_extent>() as u64,
+    ) != 0
+    {
+        return -14;
+    }
+
+    (*fieinfo).fi_extents_mapped = (*fieinfo).fi_extents_mapped.wrapping_add(1);
+    if (*fieinfo).fi_extents_mapped == (*fieinfo).fi_extents_max {
+        return 1;
+    }
+    if flags & 0x00000001 != 0 { 1 } else { 0 }
+}

@@ -1,0 +1,64 @@
+include/linux/skbuff.h::skb_warn_if_lro
+outcome now: memory error   state: verified   contract: world+calm   inputs asked: 2026   differ: 1
+
+
+--- tune input 282: use-after-poison
+C:    0 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1953941==ERROR: AddressSanitizer: use-after-poison on address 0x100080003110 at pc 0x00005a8889eb bp 0x7ffd58981620 sp 0x7ffd58981618
+READ of size 4 at 0x100080003110 thread T0
+==1953941==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  skb: {data_len=0x4 end=0x25 }
+  skb.head: {bytes="\xa3f\xae?\x07\xd5hZ\xe0\xc2\x971\x1c\x98]Mbcl74b\xb4\xd8" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+static __always_inline bool skb_warn_if_lro(const struct sk_buff *skb)
+{
+	/* LRO sets gso_size but not gso_type, whereas if GSO is really
+	 * wanted then gso_type will be set. */
+	const struct skb_shared_info *shinfo = skb_shinfo(skb);
+
+	if (skb_is_nonlinear(skb) && shinfo->gso_size != 0 &&
+	    unlikely(shinfo->gso_type == 0)) {
+		__skb_warn_lro_forwarding(skb);
+		return true;
+	}
+	return false;
+}
+
+=== Rust (stored) ===
+extern "C" {
+    fn __skb_warn_lro_forwarding(a0: *mut u8);
+}
+
+unsafe fn skb_end_pointer(skb: *const u8) -> *mut u8 {
+    let head = (skb.add(176) as *const *mut u8).read_unaligned();
+    let end = (skb.add(172) as *const u32).read_unaligned();
+    head.wrapping_add(end as usize)
+}
+
+unsafe fn skb_is_nonlinear(skb: *const u8) -> bool {
+    (skb.add(108) as *const u32).read_unaligned() != 0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn skb_warn_if_lro(skb: *const u8) -> bool {
+    let shinfo = skb_end_pointer(skb);
+
+    if skb_is_nonlinear(skb)
+        && (shinfo.wrapping_add(4) as *const u16).read_unaligned() != 0
+        && (shinfo.wrapping_add(24) as *const u32).read_unaligned() == 0
+    {
+        __skb_warn_lro_forwarding(skb as *mut u8);
+        return true;
+    }
+    false
+}

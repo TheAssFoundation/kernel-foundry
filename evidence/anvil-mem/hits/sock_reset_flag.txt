@@ -1,0 +1,28 @@
+include/net/sock.h::sock_reset_flag
+outcome now: clean now   state: verified   contract: strings+lists   inputs asked: 1416   differ: 0
+
+
+=== C ===
+static inline void sock_reset_flag(struct sock *sk, enum sock_flags flag)
+{
+	__clear_bit(flag, &sk->sk_flags);
+}
+
+=== Rust (stored) ===
+#[repr(C)]
+pub struct sock {
+    _pad0: [u8; 56],
+    skc_flags: u64,
+    _pad1: [u8; 608],
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn sock_reset_flag(sk: *mut sock, flag: u32) {
+    // enum sock_flags has no negative values, so it is unsigned and
+    // zero-extends to the `unsigned long nr` of __clear_bit.
+    let nr = flag as u64;
+    let addr = core::ptr::addr_of_mut!((*sk).skc_flags);
+    let p = addr.wrapping_add((nr / 64) as usize);
+    let mask = 1u64 << ((nr % 64) as u32);
+    p.write_volatile(p.read_volatile() & !mask);
+}

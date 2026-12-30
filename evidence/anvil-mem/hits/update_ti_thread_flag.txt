@@ -1,0 +1,336 @@
+include/linux/thread_info.h::update_ti_thread_flag
+outcome now: memory error   state: verified   contract: strings+kids+small   inputs asked: 4372   differ: 12
+
+
+--- tune input 43: heap-buffer-overflow
+C:    void ti=800d6b91f541d77a
+Rust: !sig 6
+
+=================================================================
+==1960392==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7b5adafe0038 at pc 0x0000004cd34d bp 0x7fffeb19fb60 sp 0x7fffeb19fb58
+READ of size 8 at 0x7b5adafe0038 thread T0
+    #0 0x0000004cd34c in kr_update_ti_thread_flag /tmp/opencode/tmpsge3c4rm/candidate.rs
+    #1 0x0000004c9a89 in run_one drv.c
+    #2 0x0000004c81b3 in main (/tmp/opencode/tmpsge3c4rm/drv_ms+0x4c81b3) (BuildId: fcc9cdd658da6cab06373260d457a36bd98cff41)
+    #3 0x7f2adbe27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #4 0x7f2adbe278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x0000002a28f4 in _start (/tmp/opencode/tmpsge3c4rm/drv_ms+0x2a28f4) (BuildId: fcc9cdd658da6cab06373260d457a36bd98cff41)
+
+0x7b5adafe0038 is located 8 bytes before 24-byte region [0x7b5adafe0040,0x7b5adafe0058)
+allocated by thread T0 here:
+    #0 0x000000489da4 in malloc (/tmp/opencode/tmpsge3c4rm/drv_ms+0x489da4) (BuildId: fcc9cdd658da6cab06373260d457a36bd98cff41)
+    #1 0x0000004cd044 in balloc_at drv.c
+    #2 0x0000004cbdd6 in balloc drv.c
+    #3 0x0000004c947d in run_one drv.c
+    #4 0x0000004c81b3 in main (/tmp/opencode/tmpsge3c4rm/drv_ms+0x4c81b3) (BuildId: fcc9cdd658da6cab06373260d457a36bd98cff41)
+    #5 0x7f2adbe27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f2adbe278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a28f4 in _start (/tmp/opencode/tmpsge3c4rm/drv_ms+0x2a28f4) (BuildId: fcc9cdd658da6cab06373260d457a36bd98cff41)
+
+Shadow bytes around the buggy address:
+  0x7b5adafdfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b5adafdfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b5adafdfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b5adafdff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b5adafdff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7b5adafe0000: fa fa 00 00 00 fa fa[fa]00 00 00 fa fa fa fa fa
+  0x7b5adafe0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b5adafe0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b5adafe0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b5adafe0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b5adafe0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1960392==ABORTING
+
+
+the input in words:
+args: ti={flags=12317664406 syscall_work=2305843009213693951 status=39 } flag=-30 value=0
+
+
+--- tune input 411: heap-buffer-overflow
+C:    void ti=be17d9c5f21dec58
+Rust: !sig 6
+
+=================================================================
+==1960483==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7b468f1e0038 at pc 0x0000004cd34d bp 0x7ffe04a35620 sp 0x7ffe04a35618
+READ of size 8 at 0x7b468f1e0038 thread T0
+    #0 0x0000004cd34c in kr_update_ti_thread_flag /tmp/opencode/tmpsge3c4rm/candidate.rs
+    #1 0x0000004c9a89 in run_one drv.c
+    #2 0x0000004c81b3 in main (/tmp/opencode/tmpsge3c4rm/drv_ms+0x4c81b3) (BuildId: fcc9cdd658da6cab06373260d457a36bd98cff41)
+    #3 0x7f1690027780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #4 0x7f16900278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x0000002a28f4 in _start (/tmp/opencode/tmpsge3c4rm/drv_ms+0x2a28f4) (BuildId: fcc9cdd658da6cab06373260d457a36bd98cff41)
+
+0x7b468f1e0038 is located 8 bytes before 24-byte region [0x7b468f1e0040,0x7b468f1e0058)
+allocated by thread T0 here:
+    #0 0x000000489da4 in malloc (/tmp/opencode/tmpsge3c4rm/drv_ms+0x489da4) (BuildId: fcc9cdd658da6cab06373260d457a36bd98cff41)
+    #1 0x0000004cd044 in balloc_at drv.c
+    #2 0x0000004cbdd6 in balloc drv.c
+    #3 0x0000004c947d in run_one drv.c
+    #4 0x0000004c81b3 in main (/tmp/opencode/tmpsge3c4rm/drv_ms+0x4c81b3) (BuildId: fcc9cdd658da6cab06373260d457a36bd98cff41)
+    #5 0x7f1690027780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f16900278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a28f4 in _start (/tmp/opencode/tmpsge3c4rm/drv_ms+0x2a28f4) (BuildId: fcc9cdd658da6cab06373260d457a36bd98cff41)
+
+Shadow bytes around the buggy address:
+  0x7b468f1dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b468f1dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b468f1dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b468f1dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b468f1dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7b468f1e0000: fa fa 00 00 00 fa fa[fa]00 00 00 fa fa fa fa fa
+  0x7b468f1e0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b468f1e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b468f1e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b468f1e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b468f1e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1960483==ABORTING
+
+
+the input in words:
+args: ti={flags=12 syscall_work=1048576 status=7 } flag=-35 value=0
+
+
+--- held input 43: heap-buffer-overflow
+C:    void ti=7ceed565ab620c38
+Rust: !sig 6
+
+=================================================================
+==1961060==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7c1edf7e0038 at pc 0x0000004cd34d bp 0x7ffe5d3bd1a0 sp 0x7ffe5d3bd198
+READ of size 8 at 0x7c1edf7e0038 thread T0
+    #0 0x0000004cd34c in kr_update_ti_thread_flag /tmp/opencode/tmpsge3c4rm/candidate.rs
+    #1 0x0000004c9a89 in run_one drv.c
+    #2 0x0000004c81b3 in main (/tmp/opencode/tmpsge3c4rm/drv_ms+0x4c81b3) (BuildId: fcc9cdd658da6cab06373260d457a36bd98cff41)
+    #3 0x7feee0627780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #4 0x7feee06278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x0000002a28f4 in _start (/tmp/opencode/tmpsge3c4rm/drv_ms+0x2a28f4) (BuildId: fcc9cdd658da6cab06373260d457a36bd98cff41)
+
+0x7c1edf7e0038 is located 8 bytes before 24-byte region [0x7c1edf7e0040,0x7c1edf7e0058)
+allocated by thread T0 here:
+    #0 0x000000489da4 in malloc (/tmp/opencode/tmpsge3c4rm/drv_ms+0x489da4) (BuildId: fcc9cdd658da6cab06373260d457a36bd98cff41)
+    #1 0x0000004cd044 in balloc_at drv.c
+    #2 0x0000004cbdd6 in balloc drv.c
+    #3 0x0000004c947d in run_one drv.c
+    #4 0x0000004c81b3 in main (/tmp/opencode/tmpsge3c4rm/drv_ms+0x4c81b3) (BuildId: fcc9cdd658da6cab06373260d457a36bd98cff41)
+    #5 0x7feee0627780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7feee06278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a28f4 in _start (/tmp/opencode/tmpsge3c4rm/drv_ms+0x2a28f4) (BuildId: fcc9cdd658da6cab06373260d457a36bd98cff41)
+
+Shadow bytes around the buggy address:
+  0x7c1edf7dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c1edf7dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c1edf7dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c1edf7dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c1edf7dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7c1edf7e0000: fa fa 00 00 00 fa fa[fa]00 00 00 fa fa fa fa fa
+  0x7c1edf7e0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c1edf7e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c1edf7e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c1edf7e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c1edf7e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1961060==ABORTING
+
+
+the input in words:
+args: ti={flags=4016669966 syscall_work=17480384687990 status=33554433 } flag=-18 value=1
+
+
+--- held input 144: heap-buffer-overflow
+C:    void ti=015e9410e1de83c2
+Rust: !sig 6
+
+=================================================================
+==1961121==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7bcda59e0038 at pc 0x0000004cd34d bp 0x7ffe1b8de020 sp 0x7ffe1b8de018
+READ of size 8 at 0x7bcda59e0038 thread T0
+    #0 0x0000004cd34c in kr_update_ti_thread_flag /tmp/opencode/tmpsge3c4rm/candidate.rs
+    #1 0x0000004c9a89 in run_one drv.c
+    #2 0x0000004c81b3 in main (/tmp/opencode/tmpsge3c4rm/drv_ms+0x4c81b3) (BuildId: fcc9cdd658da6cab06373260d457a36bd98cff41)
+    #3 0x7f9da6827780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #4 0x7f9da68278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x0000002a28f4 in _start (/tmp/opencode/tmpsge3c4rm/drv_ms+0x2a28f4) (BuildId: fcc9cdd658da6cab06373260d457a36bd98cff41)
+
+0x7bcda59e0038 is located 8 bytes before 24-byte region [0x7bcda59e0040,0x7bcda59e0058)
+allocated by thread T0 here:
+    #0 0x000000489da4 in malloc (/tmp/opencode/tmpsge3c4rm/drv_ms+0x489da4) (BuildId: fcc9cdd658da6cab06373260d457a36bd98cff41)
+    #1 0x0000004cd044 in balloc_at drv.c
+    #2 0x0000004cbdd6 in balloc drv.c
+    #3 0x0000004c947d in run_one drv.c
+    #4 0x0000004c81b3 in main (/tmp/opencode/tmpsge3c4rm/drv_ms+0x4c81b3) (BuildId: fcc9cdd658da6cab06373260d457a36bd98cff41)
+    #5 0x7f9da6827780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f9da68278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a28f4 in _start (/tmp/opencode/tmpsge3c4rm/drv_ms+0x2a28f4) (BuildId: fcc9cdd658da6cab06373260d457a36bd98cff41)
+
+Shadow bytes around the buggy address:
+  0x7bcda59dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bcda59dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bcda59dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bcda59dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bcda59dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7bcda59e0000: fa fa 00 00 00 fa fa[fa]00 00 00 fa fa fa fa fa
+  0x7bcda59e0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bcda59e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bcda59e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bcda59e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bcda59e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1961121==ABORTING
+
+
+the input in words:
+args: ti={flags=17 syscall_work=72057594037927936 status=999999999 } flag=-17 value=1
+
+
+=== C ===
+static inline void update_ti_thread_flag(struct thread_info *ti, int flag,
+					 bool value)
+{
+	if (value)
+		set_ti_thread_flag(ti, flag);
+	else
+		clear_ti_thread_flag(ti, flag);
+}
+
+=== Rust (stored) ===
+#[repr(C)]
+pub struct thread_info {
+    flags: u64,
+    syscall_work: u64,
+    status: u32,
+}
+
+#[inline(always)]
+unsafe fn arch_set_bit(nr: i64, addr: *mut u64) {
+    // btsq with a register bit offset: signed bit-string addressing
+    let p = (addr as *mut u64).wrapping_offset((nr >> 6) as isize);
+    let v = core::ptr::read_volatile(p);
+    core::ptr::write_volatile(p, v | (1u64 << ((nr & 63) as u32)));
+}
+
+#[inline(always)]
+unsafe fn arch_clear_bit(nr: i64, addr: *mut u64) {
+    // btrq with a register bit offset: signed bit-string addressing
+    let p = (addr as *mut u64).wrapping_offset((nr >> 6) as isize);
+    let v = core::ptr::read_volatile(p);
+    core::ptr::write_volatile(p, v & !(1u64 << ((nr & 63) as u32)));
+}
+
+#[inline(always)]
+fn kasan_check_write(_p: *const u8, _size: u32) -> bool {
+    true
+}
+
+#[inline(always)]
+fn kcsan_check_access(_ptr: *const u8, _size: usize, _type: i32) {}
+
+#[inline(always)]
+fn instrument_atomic_check_alignment(_v: *const u8, _size: usize) {}
+
+#[inline(always)]
+fn instrument_atomic_write(v: *const u8, size: usize) {
+    kasan_check_write(v, size as u32);
+    kcsan_check_access(v, size, (1 << 2) | (1 << 0));
+    instrument_atomic_check_alignment(v, size);
+}
+
+#[inline(always)]
+unsafe fn set_bit(nr: i64, addr: *mut u64) {
+    instrument_atomic_write(addr.wrapping_offset((nr / 64) as isize) as *const u8, 8);
+    arch_set_bit(nr, addr);
+}
+
+#[inline(always)]
+unsafe fn clear_bit(nr: i64, addr: *mut u64) {
+    instrument_atomic_write(addr.wrapping_offset((nr / 64) as isize) as *const u8, 8);
+    arch_clear_bit(nr, addr);
+}
+
+unsafe fn set_ti_thread_flag(ti: *mut thread_info, flag: i32) {
+    set_bit(flag as i64, core::ptr::addr_of_mut!((*ti).flags));
+}
+
+unsafe fn clear_ti_thread_flag(ti: *mut thread_info, flag: i32) {
+    clear_bit(flag as i64, core::ptr::addr_of_mut!((*ti).flags));
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn update_ti_thread_flag(ti: *mut thread_info, flag: i32, value: bool) {
+    if value {
+        set_ti_thread_flag(ti, flag);
+    } else {
+        clear_ti_thread_flag(ti, flag);
+    }
+}

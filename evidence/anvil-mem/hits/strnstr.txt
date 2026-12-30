@@ -1,0 +1,306 @@
+lib/string.c::strnstr
+outcome now: memory error   state: verified   contract: strings   inputs asked: 2631   differ: 37
+
+
+--- tune input 2: heap-buffer-overflow
+C:    null
+Rust: !sig 6
+
+=================================================================
+==2000215==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7c44ddde67f3 at pc 0x0000002ceeb9 bp 0x7ffee405e450 sp 0x7ffee405dc00
+READ of size 200 at 0x7c44ddde67f3 thread T0
+    #0 0x0000002ceeb8 in MemcmpInterceptorCommon(void*, int (*)(void const*, void const*, unsigned long), void const*, void const*, unsigned long) (/tmp/opencode/tmpaacgouy8/drv_ms+0x2ceeb8) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+    #1 0x0000002cf7a2 in bcmp (/tmp/opencode/tmpaacgouy8/drv_ms+0x2cf7a2) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+    #2 0x0000004cddbb in kr_strnstr /tmp/opencode/tmpaacgouy8/candidate.rs:22:12
+    #3 0x0000004ca221 in run_one drv.c
+    #4 0x0000004c8073 in main (/tmp/opencode/tmpaacgouy8/drv_ms+0x4c8073) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+    #5 0x7f74dec27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f74dec278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a27b4 in _start (/tmp/opencode/tmpaacgouy8/drv_ms+0x2a27b4) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+
+0x7c44ddde67f3 is located 0 bytes after 131-byte region [0x7c44ddde6770,0x7c44ddde67f3)
+allocated by thread T0 here:
+    #0 0x000000489c64 in malloc (/tmp/opencode/tmpaacgouy8/drv_ms+0x489c64) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+    #1 0x0000004ccdc4 in balloc_at drv.c
+    #2 0x0000004c92d0 in run_one drv.c
+    #3 0x0000004c8073 in main (/tmp/opencode/tmpaacgouy8/drv_ms+0x4c8073) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+    #4 0x7f74dec27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x7f74dec278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x0000002a27b4 in _start (/tmp/opencode/tmpaacgouy8/drv_ms+0x2a27b4) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+
+Shadow bytes around the buggy address:
+  0x7c44ddde6500: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c44ddde6580: 00 04 fa fa fa fa fa fa fa fa 00 00 00 00 00 00
+  0x7c44ddde6600: 00 00 00 00 00 00 00 00 00 00 00 06 fa fa fa fa
+  0x7c44ddde6680: fa fa fa fa 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c44ddde6700: 00 00 00 00 00 04 fa fa fa fa fa fa fa fa 00 00
+=>0x7c44ddde6780: 00 00 00 00 00 00 00 00 00 00 00 00 00 00[03]fa
+  0x7c44ddde6800: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c44ddde6880: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c44ddde6900: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c44ddde6980: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c44ddde6a00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==2000215==ABORTING
+
+
+the input in words:
+args: s1="A\x01'\xc4\xb4\xde\x8a\xc5\xb5\xb6\x8dYK\x04\xc9#\xf0M0\xc3\xad\x83o[Z\x90\xcc>\xe7\x1f\x01c\x0d+\xc9G\x92\xabs\x1a\x87\xfe\xba\xc6\xeb\xce*\xcd-Y\xd2GO\xe5v$\x01\xact\xb8w\x9b\x95\x88\xd2\x92\x87\xd3\x8e\xb4\x82\x8a\xf5\x1ar\xb35\xddNn\x88\x9b1b|\xd5\xf6z\xc2\x91#\x13\x10\x91\xa6\x10"...(128 bytes) s2="\x22g\xb8\xd3\xa9\xe9\x04OK\xf6#d\x04q\xc0\xb6F^4\xb8\xd9\xb1W\x86*\xdcmc\x01\xab\xfa\x87\xc5\x84\xdd{v\x98-'\xca\xd3p\xe48\xe1\xac\x8c\xa8\xcc\x1f;\x89_\xaa\xd7\xb6\x8b\x82\xf0Z\xec\xe5\xf4\x04\x8fM\xfd\xf6\xeb6\x8b\x7f\x1bGN\xdc@\xce\xe3\x8a\x86tdT\xfc!!\x95\x85\xe6g\xdf\x17\xbf`"...(200 bytes) len=255
+
+
+--- tune input 167: heap-buffer-overflow
+C:    null
+Rust: !sig 6
+
+=================================================================
+==2000266==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7b91bf3e193b at pc 0x0000002ceeb9 bp 0x7ffd131975b0 sp 0x7ffd13196d60
+READ of size 7 at 0x7b91bf3e193b thread T0
+    #0 0x0000002ceeb8 in MemcmpInterceptorCommon(void*, int (*)(void const*, void const*, unsigned long), void const*, void const*, unsigned long) (/tmp/opencode/tmpaacgouy8/drv_ms+0x2ceeb8) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+    #1 0x0000002cf7a2 in bcmp (/tmp/opencode/tmpaacgouy8/drv_ms+0x2cf7a2) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+    #2 0x0000004cddbb in kr_strnstr /tmp/opencode/tmpaacgouy8/candidate.rs:22:12
+    #3 0x0000004ca221 in run_one drv.c
+    #4 0x0000004c8073 in main (/tmp/opencode/tmpaacgouy8/drv_ms+0x4c8073) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+    #5 0x7f71c0227780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f71c02278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a27b4 in _start (/tmp/opencode/tmpaacgouy8/drv_ms+0x2a27b4) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+
+0x7b91bf3e193b is located 0 bytes after 11-byte region [0x7b91bf3e1930,0x7b91bf3e193b)
+allocated by thread T0 here:
+    #0 0x000000489c64 in malloc (/tmp/opencode/tmpaacgouy8/drv_ms+0x489c64) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+    #1 0x0000004ccdc4 in balloc_at drv.c
+    #2 0x0000004c92d0 in run_one drv.c
+    #3 0x0000004c8073 in main (/tmp/opencode/tmpaacgouy8/drv_ms+0x4c8073) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+    #4 0x7f71c0227780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x7f71c02278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x0000002a27b4 in _start (/tmp/opencode/tmpaacgouy8/drv_ms+0x2a27b4) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+
+Shadow bytes around the buggy address:
+  0x7b91bf3e1680: fa fa 00 06 fa fa 00 00 fa fa 00 00 fa fa 00 00
+  0x7b91bf3e1700: fa fa 00 07 fa fa 00 00 fa fa 00 00 fa fa 00 07
+  0x7b91bf3e1780: fa fa 00 00 fa fa 00 06 fa fa 00 00 fa fa 00 00
+  0x7b91bf3e1800: fa fa 00 06 fa fa 00 06 fa fa 00 06 fa fa 00 00
+  0x7b91bf3e1880: fa fa 00 07 fa fa 00 00 fa fa 00 07 fa fa 00 00
+=>0x7b91bf3e1900: fa fa 00 06 fa fa 00[03]fa fa 00 02 fa fa fa fa
+  0x7b91bf3e1980: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b91bf3e1a00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b91bf3e1a80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b91bf3e1b00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b91bf3e1b80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==2000266==ABORTING
+
+
+the input in words:
+args: s1="\xcfK\x02\x84\x96.\xa9" s2="\xcfk\x02\x84\x96.\xa9" len=10
+
+
+--- held input 153: heap-buffer-overflow
+C:    null
+Rust: !sig 6
+
+=================================================================
+==2004153==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7ba4261e30f8 at pc 0x0000002ceeb9 bp 0x7fffb3782cf0 sp 0x7fffb37824a0
+READ of size 33 at 0x7ba4261e30f8 thread T0
+    #0 0x0000002ceeb8 in MemcmpInterceptorCommon(void*, int (*)(void const*, void const*, unsigned long), void const*, void const*, unsigned long) (/tmp/opencode/tmpaacgouy8/drv_ms+0x2ceeb8) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+    #1 0x0000002cf7a2 in bcmp (/tmp/opencode/tmpaacgouy8/drv_ms+0x2cf7a2) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+    #2 0x0000004cddbb in kr_strnstr /tmp/opencode/tmpaacgouy8/candidate.rs:22:12
+    #3 0x0000004ca221 in run_one drv.c
+    #4 0x0000004c8073 in main (/tmp/opencode/tmpaacgouy8/drv_ms+0x4c8073) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+    #5 0x7f6427027780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f64270278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a27b4 in _start (/tmp/opencode/tmpaacgouy8/drv_ms+0x2a27b4) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+
+0x7ba4261e30f8 is located 0 bytes after 40-byte region [0x7ba4261e30d0,0x7ba4261e30f8)
+allocated by thread T0 here:
+    #0 0x000000489c64 in malloc (/tmp/opencode/tmpaacgouy8/drv_ms+0x489c64) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+    #1 0x0000004ccdc4 in balloc_at drv.c
+    #2 0x0000004c92d0 in run_one drv.c
+    #3 0x0000004c8073 in main (/tmp/opencode/tmpaacgouy8/drv_ms+0x4c8073) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+    #4 0x7f6427027780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x7f64270278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x0000002a27b4 in _start (/tmp/opencode/tmpaacgouy8/drv_ms+0x2a27b4) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+
+Shadow bytes around the buggy address:
+  0x7ba4261e2e00: fa fa 00 00 00 00 02 fa fa fa 00 00 00 00 00 fa
+  0x7ba4261e2e80: fa fa 00 00 00 00 06 fa fa fa 00 00 00 00 00 04
+  0x7ba4261e2f00: fa fa 00 00 00 00 02 fa fa fa 00 00 00 00 00 04
+  0x7ba4261e2f80: fa fa 00 00 00 00 02 fa fa fa 00 00 00 00 00 00
+  0x7ba4261e3000: fa fa 00 00 00 00 00 02 fa fa 00 00 00 00 00 01
+=>0x7ba4261e3080: fa fa 00 00 00 00 00 00 fa fa 00 00 00 00 00[fa]
+  0x7ba4261e3100: fa fa 00 00 00 00 02 fa fa fa fa fa fa fa fa fa
+  0x7ba4261e3180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ba4261e3200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ba4261e3280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ba4261e3300: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==2004153==ABORTING
+
+
+the input in words:
+args: s1="ccba1ca_b9---Xbc-XaY9caX9a _baa-c" s2="ccba1ca_b9---Xbc-XaY9caX9a _\xe2aa-c" len=42
+
+
+--- held input 279: heap-buffer-overflow
+C:    null
+Rust: !sig 6
+
+=================================================================
+==2004201==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7b81449e5de2 at pc 0x0000002ceeb9 bp 0x7ffeea5b1050 sp 0x7ffeea5b0800
+READ of size 32 at 0x7b81449e5de2 thread T0
+    #0 0x0000002ceeb8 in MemcmpInterceptorCommon(void*, int (*)(void const*, void const*, unsigned long), void const*, void const*, unsigned long) (/tmp/opencode/tmpaacgouy8/drv_ms+0x2ceeb8) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+    #1 0x0000002cf7a2 in bcmp (/tmp/opencode/tmpaacgouy8/drv_ms+0x2cf7a2) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+    #2 0x0000004cddbb in kr_strnstr /tmp/opencode/tmpaacgouy8/candidate.rs:22:12
+    #3 0x0000004ca221 in run_one drv.c
+    #4 0x0000004c8073 in main (/tmp/opencode/tmpaacgouy8/drv_ms+0x4c8073) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+    #5 0x7f5145827780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f51458278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a27b4 in _start (/tmp/opencode/tmpaacgouy8/drv_ms+0x2a27b4) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+
+0x7b81449e5de2 is located 0 bytes after 18-byte region [0x7b81449e5dd0,0x7b81449e5de2)
+allocated by thread T0 here:
+    #0 0x000000489c64 in malloc (/tmp/opencode/tmpaacgouy8/drv_ms+0x489c64) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+    #1 0x0000004ccdc4 in balloc_at drv.c
+    #2 0x0000004c92d0 in run_one drv.c
+    #3 0x0000004c8073 in main (/tmp/opencode/tmpaacgouy8/drv_ms+0x4c8073) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+    #4 0x7f5145827780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x7f51458278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x0000002a27b4 in _start (/tmp/opencode/tmpaacgouy8/drv_ms+0x2a27b4) (BuildId: d16d9544ddb6939d3f51a9d98cfe431f82cab691)
+
+Shadow bytes around the buggy address:
+  0x7b81449e5b00: 00 00 07 fa fa fa 00 00 00 fa fa fa 00 00 00 fa
+  0x7b81449e5b80: fa fa 00 00 00 06 fa fa 00 00 00 fa fa fa 00 00
+  0x7b81449e5c00: 00 01 fa fa 00 00 00 04 fa fa 00 00 00 06 fa fa
+  0x7b81449e5c80: 00 00 00 03 fa fa 00 00 06 fa fa fa 00 00 01 fa
+  0x7b81449e5d00: fa fa 00 00 00 03 fa fa 00 00 07 fa fa fa 00 00
+=>0x7b81449e5d80: 02 fa fa fa 00 00 00 02 fa fa 00 00[02]fa fa fa
+  0x7b81449e5e00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b81449e5e80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b81449e5f00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b81449e5f80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b81449e6000: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==2004201==ABORTING
+
+
+the input in words:
+args: s1="                 " s2=")>oAJLbeci,O][1y(lXfF-aL ZV\x22gROC" len=33
+
+
+=== C ===
+/**
+ * strnstr - Find the first substring in a length-limited string
+ * @s1: The string to be searched
+ * @s2: The string to search for
+ * @len: the maximum number of characters to search
+ */
+char *strnstr(const char *s1, const char *s2, size_t len)
+{
+	size_t l2;
+
+	l2 = strlen(s2);
+	if (!l2)
+		return (char *)s1;
+	while (len >= l2) {
+		len--;
+		if (!memcmp(s1, s2, l2))
+			return (char *)s1;
+		s1++;
+	}
+	return NULL;
+}
+
+=== Rust (stored) ===
+extern "C" {
+    fn strlen(s: *const u8) -> u64;
+    fn memcmp(a: *const u8, b: *const u8, n: u64) -> i32;
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn strnstr(s1: *const u8, s2: *const u8, len: u64) -> *mut u8 {
+    let mut s1 = s1;
+    let mut len = len;
+    let l2 = strlen(s2);
+    if l2 == 0 {
+        return s1 as *mut u8;
+    }
+    while len >= l2 {
+        len = len.wrapping_sub(1);
+        if memcmp(s1, s2, l2) == 0 {
+            return s1 as *mut u8;
+        }
+        s1 = s1.add(1);
+    }
+    core::ptr::null_mut()
+}

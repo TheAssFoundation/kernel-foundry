@@ -1,0 +1,283 @@
+============================== include/asm-generic/bitops/instrumented-atomic.h::clear_bit differ 3 contract strings+small
+--- C on input 1136: exit 0
+args: nr=-20 addr="2\xa7.\x88\x0e\x8d{\xb0"
+void addr=b3816954bbc8ee18
+after: addr="2\xa7.\x88\x0e\x8d{\xb0"
+  ...  args: nr=-20 addr="2\xa7.\x88\x0e\x8d{\xb0"
+void addr=b3816954bbc8ee18
+after: addr="2\xa7.\x88\x0e\x8d{\xb0"
+
+
+--- Rust on input 1136: exit -6
+args: nr=-20 addr="2\xa7.\x88\x0e\x8d{\xb0"
+  ...  args: nr=-20 addr="2\xa7.\x88\x0e\x8d{\xb0"
+
+=================================================================
+==720341==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7bb7d17e0008 at pc 0x0000004cc713 bp 0x7ffe4c8c8340 sp 0x7ffe4c8c8338
+READ of size 8 at 0x7bb7d17e0008 thread T0
+    #0 0x0000004cc712 in core::ptr::read_volatile::<u64> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:2159:9
+    #1 0x0000004cc712 in cand::arch_clear_bit /tmp/opencode/tmplxy6uozq/candidate.rs:30:15
+    #2 0x0000004cc712 in kr_clear_bit /tmp/opencode/tmplxy6uozq/candidate.rs:40:5
+    #3 0x0000004c9474 in run_one drv.c
+    #4 0x0000004c7f13 in main (/tmp/opencode/tmplxy6uozq/drv_ms+0x4c7f13) (BuildId: ffad33640093189c70d25003759822b781bc178d)
+    #5 0x7f97d2627780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f97d26278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a2654 in _start (/tmp/opencode/tmplxy6uozq/drv_ms+0x2a2654) (BuildId: ffad33640093189c70d25003759822b781bc178d)
+
+0x7bb7d17e0008 is located 8 bytes before 8-byte region [0x7bb7d17e0010,0x7bb7d17e0018)
+allocated by thread T0 here:
+    #0 0x000000489b04 in malloc (/tmp/opencode/tmplxy6uozq/drv_ms+0x489b04) (BuildId: ffad33640093189c70d25003759822b781bc178d)
+    #1 0x0000004cc414 in balloc_at drv.c
+    #2 0x0000004cb5a6 in balloc drv.c
+    #3 0x0000004c9015 in run_one drv.c
+    #4 0x0000004c7f13 in main (/tmp/opencode/tmplxy6uozq/drv_ms+0
+--- the sanitized C, machine code (first 70 lines)
+
+00000000004cc6e0 <kc_clear_bit>:
+  4cc6e0:	push   %rbp
+  4cc6e1:	mov    %rsp,%rbp
+  4cc6e4:	push   %r14
+  4cc6e6:	push   %rbx
+  4cc6e7:	mov    %rsi,%rbx
+  4cc6ea:	mov    %rdi,%r14
+  4cc6ed:	lea    0x3f(%rdi),%rax
+  4cc6f1:	test   %rdi,%rdi
+  4cc6f4:	cmovns %rdi,%rax
+  4cc6f8:	sar    $0x6,%rax
+  4cc6fc:	lea    (%rsi,%rax,8),%rdi
+  4cc700:	mov    $0x8,%esi
+  4cc705:	call   48cb10 <__asan_region_is_poisoned>
+  4cc70a:	test   %rax,%rax
+  4cc70d:	je     4cc724 <kc_clear_bit+0x44>
+  4cc70f:	mov    %rax,%rcx
+  4cc712:	shr    $0x3,%rcx
+  4cc716:	movzbl 0x7fff8000(%rcx),%ecx
+  4cc71d:	test   %cl,%cl
+  4cc71f:	jne    4cc72d <kc_clear_bit+0x4d>
+  4cc721:	movzbl (%rax),%eax
+  4cc724:	btr    %r14,(%rbx)
+  4cc728:	pop    %rbx
+  4cc729:	pop    %r14
+  4cc72b:	pop    %rbp
+  4cc72c:	ret
+  4cc72d:	mov    %eax,%edx
+  4cc72f:	and    $0x7,%dl
+  4cc732:	cmp    %cl,%dl
+  4cc734:	jl     4cc721 <kc_clear_bit+0x41>
+  4cc736:	mov    %rax,%rdi
+  4cc739:	call   492520 <__asan_report_load1>
+
+Disassembly of section .init:
+
+Disassembly of section .fini:
+
+Disassembly of section .plt:
+
+============================== include/video/vga.h::vga_r differ 104 contract world
+--- C on input 36: exit 0
+args: port=2684
+  regbase: {bytes="\xb1o\x5c=\x0e\xb7\x0c\x0f\xda\xc2\x0fE\x0ey\x9c\xf5\x14e]7k\xfd\xf6$" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the  ...  args: port=2684
+  regbase: {bytes="\xb1o\x5c=\x0e\xb7\x0c\x0f\xda\xc2\x0fE\x0ey\x9c\xf5\x14e]7k\xfd\xf6$" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+  returned c3 calls=0:14650fb0739d0383 mem=0000000000000007
+
+
+--- Rust on input 36: exit -13
+args: port=2684
+  regbase: {bytes="\xb1o\x5c=\x0e\xb7\x0c\x0f\xda\xc2\x0fE\x0ey\x9c\xf5\x14e]7k\xfd\xf6$" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the  ...  args: port=2684
+  regbase: {bytes="\xb1o\x5c=\x0e\xb7\x0c\x0f\xda\xc2\x0fE\x0ey\x9c\xf5\x14e]7k\xfd\xf6$" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+=================================================================
+==721359==ERROR: AddressSanitizer: use-after-poison on address 0x100080001a7c at pc 0x00005a887bd0 bp 0x7ffd293e8260 sp 0x7ffd293e8258
+READ of size 1 at 0x100080001a7c thread T0
+==721359==WARNING: Can't read from symbolizer at fd 3
+
+--- the sanitized C, machine code (first 70 lines)
+
+000000005a887be0 <kc_vga_r>:
+    5a887be0:	push   %rbp
+    5a887be1:	mov    %rsp,%rbp
+    5a887be4:	push   %rbx
+    5a887be5:	push   %rax
+    5a887be6:	test   %rdi,%rdi
+    5a887be9:	je     5a887bf3 <kc_vga_r+0x13>
+    5a887beb:	movzwl %si,%eax
+    5a887bee:	mov    (%rdi,%rax,1),%al
+    5a887bf1:	jmp    5a887bff <kc_vga_r+0x1f>
+    5a887bf3:	mov    %esi,%edx
+    5a887bf5:	in     (%dx),%al
+    5a887bf6:	mov    %eax,%ebx
+    5a887bf8:	call   5a868988 <kc_native_io_delay>
+    5a887bfd:	mov    %ebx,%eax
+    5a887bff:	add    $0x8,%rsp
+    5a887c03:	pop    %rbx
+    5a887c04:	pop    %rbp
+    5a887c05:	ret
+
+Disassembly of section .init:
+
+Disassembly of section .fini:
+
+Disassembly of section .plt:
+
+============================== include/linux/skbuff.h::skb_zcopy differ 1 contract world+linked
+--- C on input 413: exit 0
+args:
+  skb: {end=0x17 }
+  skb.head: {bytes="\x86D\xd5\xc00g\xb7|\xed\x80z\x8a(\x0d#\xe6\xc2\x88\x22\xba\xa6\xf3a\xa5" }
+  (integer fields not listed are 0; pointers not listed lead to the objects des  ...  args:
+  skb: {end=0x17 }
+  skb.head: {bytes="\x86D\xd5\xc00g\xb7|\xed\x80z\x8a(\x0d#\xe6\xc2\x88\x22\xba\xa6\xf3a\xa5" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+  returned 0xc3c3c3c3c3c3c30c calls=0:14650fb0739d0383 mem=0000000000000007
+
+
+--- Rust on input 413: exit -6
+args:
+  skb: {end=0x17 }
+  skb.head: {bytes="\x86D\xd5\xc00g\xb7|\xed\x80z\x8a(\x0d#\xe6\xc2\x88\x22\xba\xa6\xf3a\xa5" }
+  (integer fields not listed are 0; pointers not listed lead to the objects des  ...  args:
+  skb: {end=0x17 }
+  skb.head: {bytes="\x86D\xd5\xc00g\xb7|\xed\x80z\x8a(\x0d#\xe6\xc2\x88\x22\xba\xa6\xf3a\xa5" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+=================================================================
+==722504==ERROR: AddressSanitizer: use-after-poison on address 0x100080003116 at pc 0x00005a887da9 bp 0x7ffef285a9c0 sp 0x7ffef285a9b8
+READ of size 8 at 0x100080003116 thread T0
+==722504==WARNING: Can't read from symbolizer at fd 3
+==722504==WARNING: Can't read from symbolizer at fd 3
+==722504==WARNING: Can't read from symbolizer at fd 3
+==722504==WARNING: Can't read from symbolizer at fd 3
+==722504==WARNING: Can't read from symbolizer at fd 3
+==722504==WARNING: Can't read from symbolizer at fd 3
+    #0 0x00005a887da8  (/tmp/opencode/tmpunho71z6/drv_ms+0x5a887da8) (BuildId: 792181ee52248463cbd001c929f960b930cca09b)
+    #1 0x00005a8715e1  (/tmp/opencode/tmpunho71z6/drv_ms+0x5a8715e1) (BuildId: 792181ee52248463cbd001c929f960b930cca09b)
+    #2 0x00005a869b07  (/tmp/opencode/tmpunho71z6/drv_ms+0x5a869b07) (BuildId: 792181ee52248463cbd001c929f960b930cca09b)
+    #3 0x7fbd5ca27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #4 0x7fbd5ca278b8  (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x00005a6440b4  (/tmp/opencode/tmpunho71z6/drv_ms+0x5a6440b4) (BuildId: 792181ee52248463cbd001c929f960b930cca09b)
+
+Address 0x100080003116 is a wild pointer inside of access range of size 0x000000000008.
+
+--- the sanitized C, machine code (first 70 lines)
+
+000000005a887d50 <kc_skb_zcopy>:
+    5a887d50:	push   %rbp
+    5a887d51:	mov    %rsp,%rbp
+    5a887d54:	test   %rdi,%rdi
+    5a887d57:	je     5a887dcf <kc_skb_zcopy+0x7f>
+    5a887d59:	mov    %rdi,%rax
+    5a887d5c:	add    $0xb0,%rdi
+    5a887d63:	je     5a887dd3 <kc_skb_zcopy+0x83>
+    5a887d65:	add    $0xac,%rax
+    5a887d6b:	je     5a887ddf <kc_skb_zcopy+0x8f>
+    5a887d6d:	mov    %rdi,%rcx
+    5a887d70:	shr    $0x3,%rcx
+    5a887d74:	cmpb   $0x0,0x7fff8000(%rcx)
+    5a887d7b:	jne    5a887e25 <kc_skb_zcopy+0xd5>
+    5a887d81:	mov    (%rdi),%rdi
+    5a887d84:	mov    %rax,%rcx
+    5a887d87:	shr    $0x3,%rcx
+    5a887d8b:	movzbl 0x7fff8000(%rcx),%ecx
+    5a887d92:	test   %cl,%cl
+    5a887d94:	jne    5a887deb <kc_skb_zcopy+0x9b>
+    5a887d96:	mov    (%rax),%eax
+    5a887d98:	add    %rax,%rdi
+    5a887d9b:	je     5a887dff <kc_skb_zcopy+0xaf>
+    5a887d9d:	mov    %rdi,%rax
+    5a887da0:	shr    $0x3,%rax
+    5a887da4:	movzbl 0x7fff8000(%rax),%eax
+    5a887dab:	test   %al,%al
+    5a887dad:	jne    5a887e0b <kc_skb_zcopy+0xbb>
+    5a887daf:	testb  $0x1,(%rdi)
+    5a887db2:	je     5a887dcf <kc_skb_zcopy+0x7f>
+    5a887db4:	add    $0x28,%rdi
+    5a887db8:	je     5a887e19 <kc_skb_zcopy+0xc9>
+    5a887dba:	mov    %rdi,%rax
+    5a887dbd:	shr    $0x3,%rax
+    5a887dc1:	cmpb   $0x0,0x7fff8000(%rax)
+    5a887dc8:	jne    5a887e2a <kc_skb_zcopy+0xda>
+    5a887dca:	mov    (%rdi),%rax
+    5a887dcd:	pop    %rbp
+    5a887dce:	ret
+    5a887dcf:	xor    %eax,%eax
+    5a887dd1:	pop    %rbp
+    5a887dd2:	ret
+    5a887dd3:	mov    $0x5a896d00,%edi
+    5a887dd8:	xor    %esi,%esi
+    5a887dda:	call   5a864610 <__ubsan_handle_type_mismatch_v1_abort>
+    5a887ddf:	mov    $0x5a896d20,%edi
+    5a887de4:	xor    %esi,%esi
+    5a887de6:	call   5a864610 <__ubsan_handle_type_mismatch_v1_abort>
+    5a887deb:	mov    %eax,%edx
+    5a887ded:	and    $0x7,%dl
+    5a887df0:	add    $0x3,%dl
+    5a887df3:	cmp    %cl,%dl
+    5a887df5:	jl     5a887d96 <kc_skb_zcopy+0x46>
+    5a887df7:	mov    %rax,%rdi
+    5a887dfa:	call   5a8342a0 <__asan_report_load4>
+    5a887dff:	mov    $0x5a896cc0,%edi
+    5a887e04:	xor    %esi,%esi
+    5a887e06:	call   5a864610 <__ubsan_handle_type_mismatch_v1_abort>
+    5a887e0b:	mov    %edi,%ecx
+    5a887e0d:	and    $0x7,%cl
+    5a887e10:	cmp    %al,%cl
+    5a887e12:	jl     5a887daf <kc_skb_zcopy+0x5f>
+    5a887e14:	call   5a8340c0 <__asan_report_load1>
+    5a887e19:	mov    $0x5a896ce0,%edi
+    5a887e1e:	xor    %esi,%esi
+    5a887e20:	call   5a864610 <__ubsan_handle_type_mismatch_v1_abort>
+    5a887e25:	call   5a834390 <__asan_report_load8>
+    5a887e2a:	call   5a834390 <__asan_report_load8>
+
+============================== include/net/ip.h::snmp_get_cpu_field64 differ 37 contract world+small
+--- C on input 97: exit 0
+args: mib="010\x00\x00" cpu=2 offct=0 syncp_offset=5
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+  returned c3c3c30000303130 calls=0:14650fb0739d  ...  args: mib="010\x00\x00" cpu=2 offct=0 syncp_offset=5
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+  returned c3c3c30000303130 calls=0:14650fb0739d0383 mem=0000000000000007
+
+
+--- Rust on input 97: exit -13
+args: mib="010\x00\x00" cpu=2 offct=0 syncp_offset=5
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+  ...  args: mib="010\x00\x00" cpu=2 offct=0 syncp_offset=5
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+=================================================================
+==725578==ERROR: AddressSanitizer: use-after-poison on address 0x10008000100d at pc 0x00005a888a29 bp 0x7fff2e4f5a60 sp 0x7fff2e4f5a58
+READ of size 8 at 0x10008000100d thread T0
+==725578==WARNING: Can't read from symbolizer at fd 3
+
+--- the sanitized C, machine code (first 70 lines)
+
+000000005a888a30 <kc_snmp_get_cpu_field64>:
+    5a888a30:	push   %rbp
+    5a888a31:	mov    %rsp,%rbp
+    5a888a34:	mov    %rdi,%rax
+    5a888a37:	movslq %edx,%rdi
+    5a888a3a:	shl    $0x3,%rdi
+    5a888a3e:	add    %rax,%rdi
+    5a888a41:	je     5a888a58 <kc_snmp_get_cpu_field64+0x28>
+    5a888a43:	mov    %rdi,%rax
+    5a888a46:	shr    $0x3,%rax
+    5a888a4a:	cmpb   $0x0,0x7fff8000(%rax)
+    5a888a51:	jne    5a888a64 <kc_snmp_get_cpu_field64+0x34>
+    5a888a53:	mov    (%rdi),%rax
+    5a888a56:	pop    %rbp
+    5a888a57:	ret
+    5a888a58:	mov    $0x5a897c80,%edi
+    5a888a5d:	xor    %esi,%esi
+    5a888a5f:	call   5a8644e0 <__ubsan_handle_type_mismatch_v1_abort>
+    5a888a64:	call   5a834260 <__asan_report_load8>
+
+Disassembly of section .init:
+
+Disassembly of section .fini:
+
+Disassembly of section .plt:
+

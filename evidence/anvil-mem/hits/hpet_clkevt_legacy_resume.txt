@@ -1,0 +1,204 @@
+arch/x86/kernel/hpet.c::hpet_clkevt_legacy_resume
+outcome now: memory error   state: verified   contract: world   inputs asked: 2014   differ: 139
+
+
+--- tune input 6: use-after-poison
+C:    0 calls=0:14650fb0739d0383 mem=86d47fd34a270565 hpet_virt_address.value
+Rust: !sig 6
+
+=================================================================
+==1797081==ERROR: AddressSanitizer: use-after-poison on address 0x100080003500 at pc 0x00005a8887bf bp 0x7ffc1d83b380 sp 0x7ffc1d83b378
+READ of size 4 at 0x100080003500 thread T0
+==1797081==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  evt: {}
+  hpet_legacy_int_enabled: {value=0x1 }
+  hpet_verbose: {value=0x1 }
+  hpet_virt_address: {}
+  hpet_virt_address.value: {bytes="\x83\xdeFyr\x06t\xbb\x1d\x1c\xbe\x07\x5c\xf7B\xb4\x88Wgl|7w\xb5" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 7: use-after-poison
+C:    0 calls=0:14650fb0739d0383 mem=2c4d8df5cb5f442d hpet_virt_address.value
+Rust: !sig 6
+
+=================================================================
+==1797436==ERROR: AddressSanitizer: use-after-poison on address 0x100080003500 at pc 0x00005a8887bf bp 0x7ffc48c012c0 sp 0x7ffc48c012b8
+READ of size 4 at 0x100080003500 thread T0
+==1797436==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  evt: {}
+  hpet_legacy_int_enabled: {value=0x1 }
+  hpet_verbose: {value=0x1 }
+  hpet_virt_address: {}
+  hpet_virt_address.value: {bytes="\x22\x9c\xc9\xcf\x99Z&\x17c\x19\xfc\xf3\xb9\xc2b\x1e\x85p\x9f\xb2p\xbbq\x02" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 48: use-after-poison
+C:    0 calls=0:14650fb0739d0383 mem=f85b51f06455abd2 hpet_virt_address.value
+Rust: !sig 6
+
+=================================================================
+==1799102==ERROR: AddressSanitizer: use-after-poison on address 0x100080003500 at pc 0x00005a8887bf bp 0x7fff1fa43d60 sp 0x7fff1fa43d58
+READ of size 4 at 0x100080003500 thread T0
+==1799102==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  evt: {}
+  hpet_legacy_int_enabled: {value=0x1 }
+  hpet_verbose: {value=0x1 }
+  hpet_virt_address: {}
+  hpet_virt_address.value: {bytes="a_c__ZbXa1a__cYc091b -1 " }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 70: use-after-poison
+C:    0 calls=0:14650fb0739d0383 mem=6c366fbb594c85f9 hpet_legacy_int_enabled
+Rust: !sig 6
+
+=================================================================
+==1799383==ERROR: AddressSanitizer: use-after-poison on address 0x100080003500 at pc 0x00005a8887bf bp 0x7ffd30553ee0 sp 0x7ffd30553ed8
+READ of size 4 at 0x100080003500 thread T0
+==1799383==WARNING: Can't read from symbolizer at fd 3
+==1799383==WARNING: Can't read from symbolizer at fd 3
+==1799383==WARNING: Can't read from symbolizer at fd 3
+==1799383==WARNING: Can't read from symbolizer at fd 3
+==1799383==WARNING: Can't read from symbolizer at fd 3
+==1799383==WARNING: Can't read from symbolizer at fd 3
+    #0 0x00005a8887be  (/tmp/opencode/tmp9h_bvlpj/drv_ms+0x5a8887be) (BuildId: 4cdbb2828810f00b6dd6a789f3b4a00cbe9781d6)
+    #1 0x00005a871b59  (/tmp/opencode/tmp9h_bvlpj/drv_ms+0x5a871b59) (BuildId: 4cdbb2828810f00b6dd6a789f3b4a00cbe9781d6)
+    #2 0x00005a86a067  (/tmp/opencode/tmp9h_bvlpj/drv_ms+0x5a86a067) (BuildId: 4cdbb2828810f00b6dd6a789f3b4a00cbe9781d6)
+    #3 0x7f72e2627780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #4 0x7f72e26278b8  (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x00005a6445f4  (/tmp/opencode/tmp9h_bvlpj/drv_ms+0x5a6445f4) (BuildId: 4cdbb2828810f00b6dd6a789f3b4a00cbe9781d6)
+
+Address 0x100080003500 is a wild pointer inside of access range of size 0x000000000004.
+Shadow bytes around the buggy address:
+  0x100080003280: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x100080003300: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x100080003380: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x100080003400: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x100080003480: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x100080003500:[f7]f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080003580: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080003600: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080003680: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080003700: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080003780: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+
+NOTE: the stack trace above identifies the code that *accessed* the poisoned memory.
+HINT: To identify the code that *poisoned* the memory, try the experimental setting ASAN_OPTIONS=poison_history_size=<size>.
+==1799383==ABORTING
+
+
+the input in words:
+args:
+  evt: {}
+  hpet_legacy_int_enabled: {}
+  hpet_verbose: {value=0x1 }
+  hpet_virt_address: {}
+  hpet_virt_address.value: {bytes="\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+static int hpet_clkevt_legacy_resume(struct clock_event_device *evt)
+{
+	hpet_enable_legacy_int();
+	hpet_print_config();
+	return 0;
+}
+
+=== Rust (stored) ===
+extern "C" {
+    static mut hpet_legacy_int_enabled: u8;
+    static mut hpet_verbose: u8;
+    static mut hpet_virt_address: *mut u8;
+}
+
+#[inline]
+unsafe fn readl(addr: *const u8) -> u32 {
+    core::ptr::read_volatile(addr as *const u32)
+}
+
+#[inline]
+unsafe fn writel(val: u32, addr: *mut u8) {
+    core::ptr::write_volatile(addr as *mut u32, val)
+}
+
+unsafe fn hpet_readl(a: u32) -> u32 {
+    let base = core::ptr::addr_of_mut!(hpet_virt_address).read();
+    readl(base.wrapping_add(a as usize))
+}
+
+unsafe fn hpet_writel(d: u32, a: u32) {
+    let base = core::ptr::addr_of_mut!(hpet_virt_address).read();
+    writel(d, base.wrapping_add(a as usize))
+}
+
+unsafe fn _hpet_print_config() {
+    let id = hpet_readl(0x000);
+    let _period = hpet_readl(0x004);
+    let _cfg = hpet_readl(0x010);
+    let _status = hpet_readl(0x020);
+    let _l = hpet_readl(0x0f0);
+    let _h = hpet_readl(0x0f0 + 4);
+    let channels: u32 = ((id & 0x00001f00) >> 8).wrapping_add(1);
+    let mut i: u32 = 0;
+    while i < channels {
+        let off = 0x20u32.wrapping_mul(i);
+        let _l = hpet_readl(0x100u32.wrapping_add(off));
+        let _h = hpet_readl(0x100u32.wrapping_add(off).wrapping_add(4));
+        let _l = hpet_readl(0x108u32.wrapping_add(off));
+        let _h = hpet_readl(0x108u32.wrapping_add(off).wrapping_add(4));
+        let _l = hpet_readl(0x110u32.wrapping_add(off));
+        let _h = hpet_readl(0x110u32.wrapping_add(off).wrapping_add(4));
+        i = i.wrapping_add(1);
+    }
+}
+
+unsafe fn hpet_enable_legacy_int() {
+    let mut cfg = hpet_readl(0x010);
+    cfg |= 0x002;
+    hpet_writel(cfg, 0x010);
+    core::ptr::addr_of_mut!(hpet_legacy_int_enabled).write(1);
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn hpet_clkevt_legacy_resume(evt: *mut u8) -> i32 {
+    let _ = evt;
+    hpet_enable_legacy_int();
+    if core::ptr::addr_of_mut!(hpet_verbose).read() != 0 {
+        _hpet_print_config();
+    }
+    0
+}

@@ -1,0 +1,306 @@
+kernel/printk/printk.c::kmsg_dump_get_line
+outcome now: memory error   state: weak   contract: world   inputs asked: 560   differ: 2
+
+
+--- tune input 226: stack-buffer-overflow
+C:    1 calls=2:579ae3c48806f862 mem=0000000000000007 line=231641c750b59c27 len=108586450e5e8f93
+Rust: !sig 6
+
+=================================================================
+==1977909==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7ffdb9b39721 at pc 0x00005a88ba20 bp 0x7ffdb9b395b0 sp 0x7ffdb9b395a8
+WRITE of size 1 at 0x7ffdb9b39721 thread T0
+==1977909==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: syslog=0 line="\xf7\x1a\x96\x0e/\x81\xb0$\xa9I\x9c\x89\x09\x01:\xc6j\xebe\xaf\x12\x13\x7f\xcb\xd6\xac\xbb\xc2\x0ba\xdev\xbd\xdf\xa4\x1a\xb6\x98.\xc0\x97\x07\x93\x8cng\xb5\x96W`U\x023\xa29O\xc9q\x97\xcd\x0an\x8bA\xaaN\xc7\xf51%\xa7\x1f\xea\xa8\xae\xadI\x8a\x95\x83\x1eR\xe7\xfa\xbbc\x8dy`\x06w\xed\x82\xa5\xf1\xee"...(200 bytes) size=200 len="<\x9aO\x88^\xb1\xaa\xb2"
+  iter: {cur_seq=0x1 }
+  __log_buf: {value="q\x80\xcf\xaa\xb5\xe7\xddR\xa3f\xde\x12\x8f\xeb\xd5(\xa2\x03\xe2\x06x\xc1M\xf0" }
+  _printk_rb_static_descs: {}
+  _printk_rb_static_infos: {}
+  clear_seq: {latch.seqcount.sequence=0x1c2 val="\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00 \x00\x00" }
+  prb: {}
+  prb.value: {}
+  printk_rb_static: {}
+  printk_time: {value=0x1 }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 315: stack-buffer-underflow
+C:    1 calls=2:88aacdb2cba99493 mem=0de0fc49bd88bbd6 iter line=c0dbc36c6e14e05c len=108586450e5e8f93
+Rust: !sig 6
+
+=================================================================
+==1978028==ERROR: AddressSanitizer: stack-buffer-underflow on address 0x7ffeccf8d001 at pc 0x00005a88ba20 bp 0x7ffeccf8cff0 sp 0x7ffeccf8cfe8
+WRITE of size 1 at 0x7ffeccf8d001 thread T0
+==1978028==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: syslog=0 line="z\x00" size=2 len="1M\x00\x00\x00\x00\x00\x00"
+  iter: {cur_seq=0x1fffff }
+  __log_buf: {value="\xad<\xab\x1c\xd7V]^~K\xb7\x17<\xc0b\xdal\xfdN\x7f\xf4A\x14\x84" }
+  _printk_rb_static_descs: {}
+  _printk_rb_static_infos: {}
+  clear_seq: {latch.seqcount.sequence=0x3e8 val=" 9cc01baYcac0bc " }
+  prb: {}
+  prb.value: {}
+  printk_rb_static: {}
+  printk_time: {value=0x1 }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+/**
+ * kmsg_dump_get_line - retrieve one kmsg log line
+ * @iter: kmsg dump iterator
+ * @syslog: include the "<4>" prefixes
+ * @line: buffer to copy the line to
+ * @size: maximum size of the buffer
+ * @len: length of line placed into buffer
+ *
+ * Start at the beginning of the kmsg buffer, with the oldest kmsg
+ * record, and copy one record into the provided buffer.
+ *
+ * Consecutive calls will return the next available record moving
+ * towards the end of the buffer with the youngest messages.
+ *
+ * A return value of FALSE indicates that there are no more records to
+ * read.
+ */
+bool kmsg_dump_get_line(struct kmsg_dump_iter *iter, bool syslog,
+			char *line, size_t size, size_t *len)
+{
+	u64 min_seq = latched_seq_read_nolock(&clear_seq);
+	struct printk_info info;
+	unsigned int line_count;
+	struct printk_record r;
+	size_t l = 0;
+	bool ret = false;
+
+	if (iter->cur_seq < min_seq)
+		iter->cur_seq = min_seq;
+
+	prb_rec_init_rd(&r, &info, line, size);
+
+	/* Read text or count text lines? */
+	if (line) {
+		if (!prb_read_valid(prb, iter->cur_seq, &r))
+			goto out;
+		l = record_print_text(&r, syslog, printk_time);
+	} else {
+		if (!prb_read_valid_info(prb, iter->cur_seq,
+					 &info, &line_count)) {
+			goto out;
+		}
+		l = get_record_print_text_size(&info, line_count, syslog,
+					       printk_time);
+
+	}
+
+	iter->cur_seq = r.info->seq + 1;
+	ret = true;
+out:
+	if (len)
+		*len = l;
+	return ret;
+}
+
+=== Rust (stored) ===
+use core::ptr::{addr_of_mut, read_volatile};
+
+extern "C" {
+    static mut clear_seq: [u8; 24];
+    static mut prb: *mut u8;
+    static mut printk_time: u8;
+    fn prb_read_valid(a0: *mut u8, a1: u64, a2: *mut u8) -> bool;
+    fn prb_read_valid_info(a0: *mut u8, a1: u64, a2: *mut u8, a3: *mut u8) -> bool;
+    fn sprintf(a0: *mut u8, a1: *mut u8, ...) -> i32;
+    fn memchr(s: *const u8, c: i32, n: u64) -> *mut u8;
+}
+
+#[repr(C)]
+struct PrintkRecord {
+    info: *mut u8,
+    text_buf: *mut u8,
+    text_buf_size: u32,
+}
+
+#[inline(always)]
+fn kcsan_atomic_next(_n: i32) {}
+
+unsafe fn raw_read_seqcount_latch(s: *const u8) -> u32 {
+    read_volatile(s as *const u32)
+}
+
+unsafe fn read_seqcount_latch(s: *const u8) -> u32 {
+    kcsan_atomic_next(1000);
+    raw_read_seqcount_latch(s)
+}
+
+unsafe fn raw_read_seqcount_latch_retry(s: *const u8, start: u32) -> i32 {
+    core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
+    (read_volatile(s as *const u32) != start) as i32
+}
+
+unsafe fn read_seqcount_latch_retry(s: *const u8, start: u32) -> i32 {
+    kcsan_atomic_next(0);
+    raw_read_seqcount_latch_retry(s, start)
+}
+
+unsafe fn latched_seq_read_nolock(ls: *mut u8) -> u64 {
+    let mut seq: u32;
+    let mut val: u64;
+    loop {
+        seq = read_seqcount_latch(ls);
+        let idx = (seq & 1) as usize;
+        val = (ls.add(8 + idx * 8) as *const u64).read();
+        if read_seqcount_latch_retry(ls, seq) == 0 {
+            break;
+        }
+    }
+    val
+}
+
+unsafe fn prb_rec_init_rd(r: *mut PrintkRecord, info: *mut u8, text_buf: *mut u8, text_buf_size: u32) {
+    addr_of_mut!((*r).info).write(info);
+    addr_of_mut!((*r).text_buf).write(text_buf);
+    addr_of_mut!((*r).text_buf_size).write(text_buf_size);
+}
+
+unsafe fn print_syslog(level: u32, buf: *mut u8) -> u64 {
+    sprintf(buf, c"<%u>".as_ptr() as *mut u8, level) as i64 as u64
+}
+
+unsafe fn print_time(ts: u64, buf: *mut u8) -> u64 {
+    let rem_nsec: u64 = (ts % 1000000000) as u32 as u64;
+    let ts = ts / 1000000000;
+    sprintf(buf, c"[%5lu.%06lu]".as_ptr() as *mut u8, ts, rem_nsec / 1000) as i64 as u64
+}
+
+unsafe fn info_print_prefix(info: *const u8, syslog: bool, time: bool, buf: *mut u8) -> u64 {
+    let mut len: u64 = 0;
+    if syslog {
+        let facility = info.add(18).read() as u32;
+        let level = (info.add(19).read() >> 5) as u32;
+        len = print_syslog((facility << 3) | level, buf);
+    }
+    if time {
+        let ts = (info.add(8) as *const u64).read();
+        len = len.wrapping_add(print_time(ts, buf.add(len as usize)));
+    }
+    if time {
+        buf.add(len as usize).write(b' ');
+        len = len.wrapping_add(1);
+        buf.add(len as usize).write(0);
+    }
+    len
+}
+
+unsafe fn record_print_text(r: *mut PrintkRecord, syslog: bool, time: bool) -> u64 {
+    let info = addr_of_mut!((*r).info).read();
+    let mut text_len: u64 = (info.add(16) as *const u16).read() as u64;
+    let buf_size: u64 = addr_of_mut!((*r).text_buf_size).read() as u64;
+    let mut text: *mut u8 = addr_of_mut!((*r).text_buf).read();
+    let mut prefix = [0u8; 32];
+    let prefix_ptr = prefix.as_mut_ptr();
+    let mut truncated = false;
+    let line_len_init: u64 = 0;
+    let mut line_len: u64;
+    let mut len: u64 = line_len_init;
+
+    if text_len > buf_size {
+        text_len = buf_size;
+    }
+    let prefix_len = info_print_prefix(addr_of_mut!((*r).info).read(), syslog, time, prefix_ptr);
+
+    loop {
+        let next = memchr(text, b'\n' as i32, text_len);
+        if !next.is_null() {
+            line_len = (next as u64).wrapping_sub(text as u64);
+        } else {
+            if truncated {
+                break;
+            }
+            line_len = text_len;
+        }
+        if len.wrapping_add(prefix_len).wrapping_add(text_len).wrapping_add(2) > buf_size {
+            if len.wrapping_add(prefix_len).wrapping_add(line_len).wrapping_add(2) > buf_size {
+                break;
+            }
+            text_len = buf_size.wrapping_sub(len).wrapping_sub(prefix_len).wrapping_sub(2);
+            truncated = true;
+        }
+        core::ptr::copy(text, text.wrapping_add(prefix_len as usize), text_len as usize);
+        core::ptr::copy(prefix_ptr as *const u8, text, prefix_len as usize);
+        len = len.wrapping_add(prefix_len).wrapping_add(line_len).wrapping_add(1);
+        if text_len == line_len {
+            text.add(prefix_len.wrapping_add(line_len) as usize).write(b'\n');
+            break;
+        }
+        text = text.wrapping_add(prefix_len.wrapping_add(line_len).wrapping_add(1) as usize);
+        text_len = text_len.wrapping_sub(line_len.wrapping_add(1));
+    }
+    if buf_size > 0 {
+        addr_of_mut!((*r).text_buf).read().add(len as usize).write(0);
+    }
+    len
+}
+
+unsafe fn get_record_print_text_size(info: *mut u8, line_count: u32, syslog: bool, time: bool) -> u64 {
+    let mut prefix = [0u8; 32];
+    let prefix_len = info_print_prefix(info, syslog, time, prefix.as_mut_ptr());
+    prefix_len
+        .wrapping_mul(line_count as u64)
+        .wrapping_add((info.add(16) as *const u16).read() as u64)
+        .wrapping_add(1)
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn kmsg_dump_get_line(iter: *mut u8, syslog: bool, line: *mut u8, size: u64, len: *mut u64) -> bool {
+    let min_seq = latched_seq_read_nolock(addr_of_mut!(clear_seq) as *mut u8);
+    let mut info = [0u64; 11];
+    let info_ptr = info.as_mut_ptr() as *mut u8;
+    let mut line_count: u32 = 0;
+    let line_count_ptr = addr_of_mut!(line_count);
+    let mut r = PrintkRecord {
+        info: core::ptr::null_mut(),
+        text_buf: core::ptr::null_mut(),
+        text_buf_size: 0,
+    };
+    let r_ptr = addr_of_mut!(r);
+    let mut l: u64 = 0;
+    let mut ret = false;
+    let cur = iter as *mut u64;
+
+    if cur.read() < min_seq {
+        cur.write(min_seq);
+    }
+
+    prb_rec_init_rd(r_ptr, info_ptr, line, size as u32);
+
+    'out: {
+        if !line.is_null() {
+            if !prb_read_valid(addr_of_mut!(prb).read(), cur.read(), r_ptr as *mut u8) {
+                break 'out;
+            }
+            let time = read_volatile(addr_of_mut!(printk_time)) != 0;
+            l = record_print_text(r_ptr, syslog, time);
+        } else {
+            if !prb_read_valid_info(addr_of_mut!(prb).read(), cur.read(), info_ptr, line_count_ptr as *mut u8) {
+                break 'out;
+            }
+            let time = read_volatile(addr_of_mut!(printk_time)) != 0;
+            l = get_record_print_text_size(info_ptr, line_count_ptr.read(), syslog, time);
+        }
+
+        let rinfo = addr_of_mut!((*r_ptr).info).read();
+        cur.write((rinfo as *const u64).read().wrapping_add(1));
+        ret = true;
+    }
+
+    if !len.is_null() {
+        len.write(l);
+    }
+    ret
+}

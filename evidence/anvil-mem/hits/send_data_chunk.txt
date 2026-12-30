@@ -1,0 +1,128 @@
+arch/x86/kernel/cpu/microcode/intel.c::send_data_chunk
+outcome now: memory error   state: verified   contract: world+linked   inputs asked: 2031   differ: 1
+
+
+--- held input 185: use-after-poison
+C:    ffffff92 calls=10000:19b5d42fdb066abe mem=1252d45be4659626 ss ss.mmio_base
+Rust: !sig 6
+
+=================================================================
+==1847767==ERROR: AddressSanitizer: use-after-poison on address 0x100080005822 at pc 0x00005a888138 bp 0x7ffe60c8d240 sp 0x7ffe60c8d238
+READ of size 4 at 0x100080005822 thread T0
+==1847767==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  ss: {chunk_size=0x401 bytes_sent=0x89e7ffff offset=0x3 }
+  ss.mmio_base: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  ucode_ptr: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+/*
+ * Transmit a chunk of the microcode image to the hardware.
+ * Return 0 on success, or an error code on failure.
+ */
+static int send_data_chunk(struct staging_state *ss, void *ucode_ptr)
+{
+	u32 *src_chunk = ucode_ptr + ss->offset;
+	u16 mbox_size;
+
+	/*
+	 * Write a 'request' mailbox object in this order:
+	 *  1. Mailbox header includes total size
+	 *  2. Command header specifies the load operation
+	 *  3. Data section contains a microcode chunk
+	 *
+	 * Thus, the mailbox size is two headers plus the chunk size.
+	 */
+	mbox_size = MBOX_HEADER_SIZE * 2 + ss->chunk_size;
+	write_mbox_header(ss->mmio_base, MBOX_HEADER(mbox_size));
+	write_mbox_header(ss->mmio_base, MBOX_CMD_LOAD);
+	write_mbox_data(ss->mmio_base, src_chunk, ss->chunk_size);
+	ss->bytes_sent += ss->chunk_size;
+
+	/* Notify the hardware that the mailbox is ready for processing. */
+	writel(MASK_MBOX_CTRL_GO, ss->mmio_base + MBOX_CONTROL_OFFSET);
+
+	return wait_for_transaction(ss);
+}
+
+=== Rust (stored) ===
+extern "C" {
+    fn msleep(a0: u32);
+}
+
+#[inline(always)]
+unsafe fn readl(addr: *const u8) -> u32 {
+    let ret: u32;
+    core::arch::asm!("mov {r:e}, dword ptr [{a}]", r = out(reg) ret, a = in(reg) addr, options(nostack, preserves_flags));
+    ret
+}
+
+#[inline(always)]
+unsafe fn writel(val: u32, addr: *mut u8) {
+    core::arch::asm!("mov dword ptr [{a}], {v:e}", v = in(reg) val, a = in(reg) addr, options(nostack, preserves_flags));
+}
+
+unsafe fn write_mbox_dword(mmio_base: *mut u8, dword: u32) {
+    writel(dword, mmio_base.wrapping_add(0x8));
+}
+
+unsafe fn write_mbox_header(mmio_base: *mut u8, value: u64) {
+    write_mbox_dword(mmio_base, value as u32);
+    write_mbox_dword(mmio_base, (value >> 32) as u32);
+}
+
+unsafe fn write_mbox_data(mmio_base: *mut u8, chunk: *const u32, chunk_bytes: u32) {
+    let mut i: i32 = 0;
+    while (i as i64 as u64) < (chunk_bytes as u64) / 4 {
+        let v = core::ptr::read_unaligned(chunk.wrapping_offset(i as isize));
+        write_mbox_dword(mmio_base, v);
+        i = i.wrapping_add(1);
+    }
+}
+
+unsafe fn wait_for_transaction(ss: *mut u8) -> i32 {
+    let mut timeout: u32 = 0;
+    let mut status: u32 = 0;
+    while (timeout as i64) < 10 * 1000 {
+        msleep(1);
+        let base = (ss as *const *mut u8).read();
+        status = readl(base.wrapping_add(0x4));
+        if status & (1u32 << 31) != 0 {
+            break;
+        }
+        timeout = timeout.wrapping_add(1);
+    }
+    if status & (1u32 << 2) != 0 {
+        return -5;
+    }
+    if status & (1u32 << 31) == 0 {
+        return -110;
+    }
+    0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn send_data_chunk(ss: *mut u8, ucode_ptr: *mut u8) -> i32 {
+    let mmio = ss as *const *mut u8;
+    let chunk_size = ss.add(12) as *const u32;
+    let bytes_sent = ss.add(16) as *mut u32;
+    let offset = ss.add(20) as *const u32;
+
+    let src_chunk = ucode_ptr.wrapping_add(offset.read() as usize) as *const u32;
+    let mbox_size: u16 = 16u64.wrapping_add(chunk_size.read() as u64) as u16;
+
+    let header: u64 = 0x8086u64 | (0xbu64 << 16) | (((mbox_size as u64) / 4) << 32);
+    write_mbox_header(mmio.read(), header);
+    write_mbox_header(mmio.read(), 0x3);
+    write_mbox_data(mmio.read(), src_chunk, chunk_size.read());
+    bytes_sent.write(bytes_sent.read().wrapping_add(chunk_size.read()));
+
+    writel(1u32 << 31, mmio.read().wrapping_add(0x0));
+
+    wait_for_transaction(ss)
+}

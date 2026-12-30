@@ -4,12 +4,22 @@ h1,h2{color:#fff}.now{border:1px solid #4a7;background:#16221b;padding:1em 1.2em
 table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #333;padding:.3em .7em;text-align:left}th{background:#1d2026}
 code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}small{color:#9aa}.g{color:#7d9}</style>
 <h1>Anvil 0.6.5: inputs that test more</h1>
-<div class="now"><b>Now (30 December 2026, 08:55)</b><ul>
-<li><b>Installed:</b> nothing to install. Anvil 0.6.5 is in the repository (branch <code>research</code>).</li>
-<li><b>Actually running:</b> nothing. The engine is idle, the queue is empty.</li>
-<li><b>You must do:</b> one decision: judge the stored results again with the stricter checker, or not yet (asked in the chat).</li>
-<li><b>Built and measured, not yet applied to the store:</b> the new test inputs. No stored result has been judged with them; the piles are as they were (verified 27,628, weak 4,176, set aside 2,666).</li>
+<div class="now"><b>Now (30 December 2026, 15:18)</b><ul>
+<li><b>Installed:</b> nothing to install. Anvil 0.6.6 is in the repository (branch <code>research</code>, pushed).</li>
+<li><b>Actually running:</b> an Anvil run with 0.6.6 on the set-aside pile, started 15:17 (see <code>evidence/anvil-real/review.html</code>).</li>
+<li><b>You must do:</b> nothing.</li>
+<li><b>Done since this page was first written:</b> all 31,804 stored results were judged again with 0.6.5, as you ordered ("All of them"). Result in the first table below.</li>
 <li><b>Check:</b> <code>anvil/bin/anvil status</code></li></ul></div>
+
+<h2>Every stored result judged again with 0.6.5 (08:50 to 15:16, 6 h 26 min)</h2>
+<table><tr><th>Pile</th><th>Before</th><th>After</th></tr>
+<tr><td>Verified</td><td class="n">27,628</td><td class="n g">27,764</td></tr>
+<tr><td>Weak (matches the C, but the tests cannot tell it from damaged copies)</td><td class="n">4,176</td><td class="n g">4,040</td></tr></table>
+<table><tr><th class="n">Functions</th><th>What moved</th></tr>
+<tr><td class="n">152</td><td>Weak became verified: the new inputs tell enough damaged copies apart.</td></tr>
+<tr><td class="n">15</td><td>Verified became weak: for 12 damaged copies now survive, for 3 the C itself took back answers.</td></tr>
+<tr><td class="n">13</td><td>Lost their test (5 verified, 8 weak): the test was made again and fewer than half of its inputs ran cleanly. They joined the set-aside pile and go through 0.6.6 now.</td></tr></table>
+<small>Not separable from the store: how many stored translations were refused and written again inside this run. The piles above are the outcome. Details: <code>results.txt</code> (last part), <code>moved-0.6.5.txt</code>.</small>
 
 <h2>What changed</h2>
 <p>Until now a test object was filled with zeros or one repeated byte, the function's own argument was never NULL, and the kernel's preempt counter almost never stood at the one value where "enable preemption" must call the scheduler. The checker now asks the C about up to 1,400 more inputs for every function that has objects behind its pointers:</p>

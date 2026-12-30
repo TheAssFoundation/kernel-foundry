@@ -1,0 +1,226 @@
+drivers/input/input.c::input_print_modalias_parts
+outcome now: differs without a report   state: verified   contract: world   inputs asked: 1801   differ: 1
+
+
+--- tune input 893: no sanitizer report
+C:    c8ca88c9 calls=356:37c9798793b5c93e mem=0000000000000007
+Rust: c8ca88c9 calls=356:21dfbf4a8803556b mem=0000000000000007 !ptr-outside
+
+
+
+the input in words:
+args: buf="" size=-14 full_len=-1215752191
+  id: {id.bustype=0xa93a id.vendor=0x2 id.product=0x18fd id.version=0xe100 evbit=0xde0b6b3a7640001 keybit="C\x8f[\xc9\xe9\x87\x7f\x86\xdf\xabM\xcd1\xe8\xf2Y\x0a\xf1v\xf3\xf1\xefd2" relbit=0x3118b2a2 absbit=0x1ed5b465 mscbit=0x13 ledbit=0x1e1932a096203d sndbit=0x6e65342d65652065 ffbit="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" swbit=0x2fe dev.id=0x5d8a0000 }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+  call 1: snprintf(buf, 0, "input:b%04Xv%04Xp%04Xe%04X-")
+  call 2: snprintf(0x1000952e7fa1, 0, "%c")
+  call 3: snprintf(0x1000952e7fa1, 0, "%X,")
+  call 4: snprintf(0x1000952e7fa4, 0, "%X,")
+  call 5: snprintf(0x1000952e7fb4, 0, "%X,")
+  call 6: snprintf(0x1000952e7fd4, 0, "%X,")
+  call 7: snprintf(0x10010bc67c1f, 1949930451, "%X,")
+  call 8: snprintf(0x1000e15c903e, 0, "%X,")
+  call 9: snprintf(0x1000e15c9046, 0, "%X,")
+  call 10: snprintf(0x1000e15c9074, 0, "%X,")
+  call 11: snprintf(0x1000fc28f464, 0, "%c")
+  call 12: snprintf(0x1000fc28f464, 0, "%X,")
+  call 13: snprintf(0x10008391191f, 0, "%X,")
+  call 14: snprintf(0x100098bf88c0, 0, "%X,")
+  call 15: snprintf(0x100098bf88c0, 0, "%X,")
+  call 16: snprintf(0x100098bf88c3, 0, "%X,")
+  call 17: snprintf(0x100098bf88d3, 0, "%X,")
+  call 18: snprintf(0x100098bf88f3, 0, "%X,")
+  call 19: snprintf(0x10010f57853e, 1890093748, "%X,")
+  call 20: snprintf(0x1000e4ed995d, 0, "%X,")
+  call 21: snprintf(0x1000e4ed9965
+
+=== C ===
+static int input_print_modalias_parts(char *buf, int size, int full_len,
+				      const struct input_dev *id)
+{
+	int len, klen, remainder, space;
+
+	len = snprintf(buf, max(size, 0),
+		       "input:b%04Xv%04Xp%04Xe%04X-",
+		       id->id.bustype, id->id.vendor,
+		       id->id.product, id->id.version);
+
+	len += input_print_modalias_bits(buf + len, size - len,
+				'e', id->evbit, 0, EV_MAX);
+
+	/*
+	 * Calculate the remaining space in the buffer making sure we
+	 * have place for the terminating 0.
+	 */
+	space = max(size - (len + 1), 0);
+
+	klen = input_print_modalias_bits(buf + len, size - len,
+				'k', id->keybit, KEY_MIN_INTERESTING, KEY_MAX);
+	len += klen;
+
+	/*
+	 * If we have more data than we can fit in the buffer, check
+	 * if we can trim key data to fit in the rest. We will indicate
+	 * that key data is incomplete by adding "+" sign at the end, like
+	 * this: * "k1,2,3,45,+,".
+	 *
+	 * Note that we shortest key info (if present) is "k+," so we
+	 * can only try to trim if key data is longer than that.
+	 */
+	if (full_len && size < full_len + 1 && klen > 3) {
+		remainder = full_len - len;
+		/*
+		 * We can only trim if we have space for the remainder
+		 * and also for at least "k+," which is 3 more characters.
+		 */
+		if (remainder <= space - 3) {
+			/*
+			 * We are guaranteed to have 'k' in the buffer, so
+			 * we need at least 3 additional bytes for storing
+			 * "+," in addition to the remainder.
+			 */
+			for (int i = size - 1 - remainder - 3; i >= 0; i--) {
+				if (buf[i] == 'k' || buf[i] == ',') {
+					strcpy(buf + i + 1, "+,");
+					len = i + 3; /* Not counting '\0' */
+					break;
+				}
+			}
+		}
+	}
+
+	len += input_print_modalias_bits(buf + len, size - len,
+				'r', id->relbit, 0, REL_MAX);
+	len += input_print_modalias_bits(buf + len, size - len,
+				'a', id->absbit, 0, ABS_MAX);
+	len += input_print_modalias_bits(buf + len, size - len,
+				'm', id->mscbit, 0, MSC_MAX);
+	len += input_print_modalias_bits(buf + len, size - len,
+				'l', id->ledbit, 0, LED_MAX);
+	len += input_print_modalias_bits(buf + len, size - len,
+				's', id->sndbit, 0, SND_MAX);
+	len += input_print_modalias_bits(buf + len, size - len,
+				'f', id->ffbit, 0, FF_MAX);
+	len += input_print_modalias_bits(buf + len, size - len,
+				'w', id->swbit, 0, SW_MAX);
+
+	return len;
+}
+
+=== Rust (stored) ===
+extern "C" {
+    fn snprintf(a0: *mut u8, a1: u64, a2: *mut u8, ...) -> i32;
+    fn _find_next_bit(addr1: *const u64, nbits: u64, start: u64) -> u64;
+}
+
+unsafe fn input_print_modalias_bits(
+    buf: *mut u8,
+    size: i32,
+    name: u8,
+    bm: *const u64,
+    min_bit: u32,
+    max_bit: u32,
+) -> i32 {
+    let mut bit: i32 = min_bit as i32;
+    let mut len: i32 = 0;
+
+    len = len.wrapping_add(snprintf(
+        buf,
+        (if size > 0 { size } else { 0 }) as u64,
+        c"%c".as_ptr() as *mut u8,
+        name as i32,
+    ));
+    loop {
+        bit = _find_next_bit(bm, max_bit as u64, bit as i64 as u64) as i32;
+        if !((bit as u32) < max_bit) {
+            break;
+        }
+        let rem = size.wrapping_sub(len);
+        len = len.wrapping_add(snprintf(
+            buf.wrapping_offset(len as isize),
+            (if rem > 0 { rem } else { 0 }) as u64,
+            c"%X,".as_ptr() as *mut u8,
+            bit,
+        ));
+        bit = bit.wrapping_add(1);
+    }
+    len
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn input_print_modalias_parts(buf: *mut u8, size: i32, full_len: i32, id: *const u8) -> i32 {
+    let mut len: i32;
+
+    let version = (id.add(30) as *const u16).read();
+    let product = (id.add(28) as *const u16).read();
+    let vendor = (id.add(26) as *const u16).read();
+    let bustype = (id.add(24) as *const u16).read();
+
+    len = snprintf(
+        buf,
+        (if size > 0 { size } else { 0 }) as u64,
+        c"input:b%04Xv%04Xp%04Xe%04X-".as_ptr() as *mut u8,
+        bustype as i32,
+        vendor as i32,
+        product as i32,
+        version as i32,
+    );
+
+    macro_rules! bits {
+        ($name:expr, $off:expr, $min:expr, $max:expr) => {
+            input_print_modalias_bits(
+                buf.wrapping_offset(len as isize),
+                size.wrapping_sub(len),
+                $name,
+                id.add($off) as *const u64,
+                $min,
+                $max,
+            )
+        };
+    }
+
+    let r = bits!(b'e', 40, 0, 0x1f);
+    len = len.wrapping_add(r);
+
+    let s = size.wrapping_sub(len.wrapping_add(1));
+    let space: i32 = if s > 0 { s } else { 0 };
+
+    let klen: i32 = bits!(b'k', 48, 113, 0x2ff);
+    len = len.wrapping_add(klen);
+
+    if full_len != 0 && size < full_len.wrapping_add(1) && klen > 3 {
+        let remainder = full_len.wrapping_sub(len);
+        if remainder <= space.wrapping_sub(3) {
+            let mut i: i32 = size.wrapping_sub(1).wrapping_sub(remainder).wrapping_sub(3);
+            while i >= 0 {
+                let c = *buf.offset(i as isize);
+                if c == b'k' || c == b',' {
+                    let dst = buf.offset(i as isize).add(1);
+                    *dst = b'+';
+                    *dst.add(1) = b',';
+                    *dst.add(2) = 0;
+                    len = i.wrapping_add(3);
+                    break;
+                }
+                i = i.wrapping_sub(1);
+            }
+        }
+    }
+
+    let r = bits!(b'r', 144, 0, 0x0f);
+    len = len.wrapping_add(r);
+    let r = bits!(b'a', 152, 0, 0x3f);
+    len = len.wrapping_add(r);
+    let r = bits!(b'm', 160, 0, 0x07);
+    len = len.wrapping_add(r);
+    let r = bits!(b'l', 168, 0, 0x0f);
+    len = len.wrapping_add(r);
+    let r = bits!(b's', 176, 0, 0x07);
+    len = len.wrapping_add(r);
+    let r = bits!(b'f', 184, 0, 0x7f);
+    len = len.wrapping_add(r);
+    let r = bits!(b'w', 200, 0, 0x11);
+    len = len.wrapping_add(r);
+
+    len
+}

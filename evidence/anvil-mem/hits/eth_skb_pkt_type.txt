@@ -1,0 +1,108 @@
+include/linux/etherdevice.h::eth_skb_pkt_type
+outcome now: memory error   state: verified   contract: world+linked   inputs asked: 2093   differ: 2
+
+
+--- tune input 345: use-after-poison
+C:    void calls=0:14650fb0739d0383 mem=7283c3e30385cce4 skb
+Rust: !sig 6
+
+=================================================================
+==1846134==ERROR: AddressSanitizer: use-after-poison on address 0x100080003116 at pc 0x00005a888ed6 bp 0x7ffc865705c0 sp 0x7ffc865705b8
+READ of size 8 at 0x100080003116 thread T0
+==1846134==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  skb: {pkt_type=7 mac_header=0x3f }
+  skb.head: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  dev: {broadcast="1G+1\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  dev.dev_addr: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 413: use-after-poison
+C:    void calls=0:14650fb0739d0383 mem=bf970b409ee68c74 skb
+Rust: !sig 6
+
+=================================================================
+==1846266==ERROR: AddressSanitizer: use-after-poison on address 0x100080003110 at pc 0x00005a888ed6 bp 0x7fffe709be40 sp 0x7fffe709be38
+READ of size 8 at 0x100080003110 thread T0
+==1846266==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  skb: {pkt_type=1 mac_header=0x39 }
+  skb.head: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  dev: {broadcast="\x96\xd5Cg\x1bE\x12\xf8b^\xe4\xb3\xd3\xe0\x015\xb2H\x03F\xe5\x8f\x0c\xe3" }
+  dev.dev_addr: {bytes="\x11]\x01\x0e\xeak\xbb\x19#\xf84\x8c5;\xbc\xb0\xc6\x00\x10\x1a,\x96\x92Z" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+/**
+ * eth_skb_pkt_type - Assign packet type if destination address does not match
+ * @skb: Assigned a packet type if address does not match @dev address
+ * @dev: Network device used to compare packet address against
+ *
+ * If the destination MAC address of the packet does not match the network
+ * device address, assign an appropriate packet type.
+ */
+static inline void eth_skb_pkt_type(struct sk_buff *skb,
+				    const struct net_device *dev)
+{
+	const struct ethhdr *eth = eth_hdr(skb);
+
+	if (unlikely(!ether_addr_equal_64bits(eth->h_dest, dev->dev_addr))) {
+		if (unlikely(is_multicast_ether_addr_64bits(eth->h_dest))) {
+			if (ether_addr_equal_64bits(eth->h_dest, dev->broadcast))
+				skb->pkt_type = PACKET_BROADCAST;
+			else
+				skb->pkt_type = PACKET_MULTICAST;
+		} else {
+			skb->pkt_type = PACKET_OTHERHOST;
+		}
+	}
+}
+
+=== Rust (stored) ===
+unsafe fn skb_mac_header(skb: *const u8) -> *const u8 {
+    let head = (skb.add(176) as *const *const u8).read_unaligned();
+    // mac_header: anonymous union at offset 120, field at 42
+    let mac_header = (skb.add(120 + 42) as *const u16).read_unaligned();
+    head.wrapping_add(mac_header as usize)
+}
+
+unsafe fn eth_hdr(skb: *const u8) -> *const u8 {
+    skb_mac_header(skb)
+}
+
+unsafe fn is_multicast_ether_addr_64bits(addr: *const u8) -> bool {
+    (0x01u64 & (addr as *const u64).read_unaligned()) != 0
+}
+
+unsafe fn ether_addr_equal_64bits(addr1: *const u8, addr2: *const u8) -> bool {
+    let fold = (addr1 as *const u64).read_unaligned() ^ (addr2 as *const u64).read_unaligned();
+    (fold << 16) == 0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn eth_skb_pkt_type(skb: *mut u8, dev: *const u8) {
+    let eth = eth_hdr(skb);
+    let dev_addr = (dev.add(1008) as *const *const u8).read_unaligned();
+
+    if !ether_addr_equal_64bits(eth, dev_addr) {
+        let pkt_type: u8 = if is_multicast_ether_addr_64bits(eth) {
+            if ether_addr_equal_64bits(eth, dev.add(1032)) {
+                1
+            } else {
+                2
+            }
+        } else {
+            3
+        };
+        let p = skb.add(120);
+        p.write((p.read() & !0x07u8) | pkt_type);
+    }
+}

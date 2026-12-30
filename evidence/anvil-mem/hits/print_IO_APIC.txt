@@ -1,0 +1,259 @@
+arch/x86/kernel/apic/io_apic.c::print_IO_APIC
+outcome now: clean now   state: weak   contract: world+calm   inputs asked: 1818   differ: 0
+
+
+=== C ===
+static void __init print_IO_APIC(int ioapic_idx)
+{
+	union IO_APIC_reg_00 reg_00;
+	union IO_APIC_reg_01 reg_01;
+	union IO_APIC_reg_02 reg_02;
+	union IO_APIC_reg_03 reg_03;
+
+	scoped_guard (raw_spinlock_irqsave, &ioapic_lock) {
+		reg_00.raw = io_apic_read(ioapic_idx, 0);
+		reg_01.raw = io_apic_read(ioapic_idx, 1);
+		if (reg_01.bits.version >= 0x10)
+			reg_02.raw = io_apic_read(ioapic_idx, 2);
+		if (reg_01.bits.version >= 0x20)
+			reg_03.raw = io_apic_read(ioapic_idx, 3);
+	}
+
+	apic_dbg("IO APIC #%d......\n", mpc_ioapic_id(ioapic_idx));
+	apic_dbg(".... register #00: %08X\n", reg_00.raw);
+	apic_dbg(".......    : physical APIC id: %02X\n", reg_00.bits.ID);
+	apic_dbg(".......    : Delivery Type: %X\n", reg_00.bits.delivery_type);
+	apic_dbg(".......    : LTS          : %X\n", reg_00.bits.LTS);
+	apic_dbg(".... register #01: %08X\n", *(int *)&reg_01);
+	apic_dbg(".......     : max redirection entries: %02X\n", reg_01.bits.entries);
+	apic_dbg(".......     : PRQ implemented: %X\n", reg_01.bits.PRQ);
+	apic_dbg(".......     : IO APIC version: %02X\n", reg_01.bits.version);
+
+	/*
+	 * Some Intel chipsets with IO APIC VERSION of 0x1? don't have reg_02,
+	 * but the value of reg_02 is read as the previous read register
+	 * value, so ignore it if reg_02 == reg_01.
+	 */
+	if (reg_01.bits.version >= 0x10 && reg_02.raw != reg_01.raw) {
+		apic_dbg(".... register #02: %08X\n", reg_02.raw);
+		apic_dbg(".......     : arbitration: %02X\n", reg_02.bits.arbitration);
+	}
+
+	/*
+	 * Some Intel chipsets with IO APIC VERSION of 0x2? don't have reg_02
+	 * or reg_03, but the value of reg_0[23] is read as the previous read
+	 * register value, so ignore it if reg_03 == reg_0[12].
+	 */
+	if (reg_01.bits.version >= 0x20 && reg_03.raw != reg_02.raw &&
+	    reg_03.raw != reg_01.raw) {
+		apic_dbg(".... register #03: %08X\n", reg_03.raw);
+		apic_dbg(".......     : Boot DT    : %X\n", reg_03.bits.boot_DT);
+	}
+
+	apic_dbg(".... IRQ redirection table:\n");
+	io_apic_print_entries(ioapic_idx, reg_01.bits.entries);
+}
+
+=== Rust (stored) ===
+use core::arch::asm;
+
+extern "C" {
+    static mut __preempt_count: u64;
+    static mut x86_apic_ops: [u8; 16];
+    fn snprintf(a0: *mut u8, a1: u64, a2: *mut u8, ...) -> i32;
+    fn preempt_schedule_thunk();
+}
+
+type IoApicRead = Option<unsafe extern "C" fn(u32, u32) -> u32>;
+
+#[inline(always)]
+unsafe fn native_save_fl() -> u64 {
+    let flags: u64;
+    asm!("pushfq", "pop {0}", out(reg) flags, options(preserves_flags));
+    flags
+}
+
+#[inline(always)]
+unsafe fn arch_local_save_flags() -> u64 {
+    native_save_fl()
+}
+
+#[inline(always)]
+unsafe fn native_irq_disable() {
+    asm!("cli");
+}
+
+#[inline(always)]
+unsafe fn arch_local_irq_disable() {
+    native_irq_disable();
+}
+
+#[inline(always)]
+unsafe fn arch_local_irq_save() -> u64 {
+    let flags = arch_local_save_flags();
+    arch_local_irq_disable();
+    flags
+}
+
+#[inline(always)]
+unsafe fn __preempt_count_add(val: i32) {
+    let p = core::ptr::addr_of_mut!(__preempt_count);
+    p.write_volatile(p.read_volatile().wrapping_add(val as u64));
+}
+
+#[inline(always)]
+unsafe fn class_raw_spinlock_irqsave_constructor() -> u64 {
+    let flags = arch_local_irq_save();
+    __preempt_count_add(1);
+    core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
+    flags
+}
+
+#[inline(always)]
+fn is_err(ptr: u64) -> bool {
+    ptr >= (-4095i64) as u64
+}
+
+#[inline(always)]
+fn class_raw_spinlock_irqsave_lock_ptr(lock: u64) -> u64 {
+    let mut p = lock;
+    if is_err(p) {
+        p = 0;
+    }
+    p
+}
+
+#[inline(always)]
+unsafe fn guard_destructor(flags: u64) {
+    if flags & 0x200 != 0 {
+        asm!("sti");
+    }
+    core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
+    let p = core::ptr::addr_of_mut!(__preempt_count);
+    let count = p.read_volatile().wrapping_sub(1);
+    p.write_volatile(count);
+    if count == 0 {
+        preempt_schedule_thunk();
+    }
+}
+
+unsafe fn io_apic_read(apic: u32, reg: u32) -> u32 {
+    let ops = core::ptr::addr_of_mut!(x86_apic_ops) as *const u8;
+    let f = (ops as *const IoApicRead).read_volatile();
+    match f {
+        Some(f) => f(apic, reg),
+        None => panic!(),
+    }
+}
+
+unsafe fn __ioapic_read_entry(apic: i32, pin: i32) -> u64 {
+    let w1 = io_apic_read(apic as u32, 0x10i32.wrapping_add(2i32.wrapping_mul(pin)) as u32);
+    let w2 = io_apic_read(apic as u32, 0x11i32.wrapping_add(2i32.wrapping_mul(pin)) as u32);
+    (w1 as u64) | ((w2 as u64) << 32)
+}
+
+unsafe fn ioapic_read_entry(apic: i32, pin: i32) -> u64 {
+    let flags = class_raw_spinlock_irqsave_constructor();
+    let entry = __ioapic_read_entry(apic, pin);
+    guard_destructor(flags);
+    entry
+}
+
+#[inline(never)]
+unsafe fn io_apic_print_entries(apic: u32, nr_entries: u32) {
+    let mut buf: [u8; 256] = [0u8; 256];
+    // The buffer must really be zeroed on the stack (the kernel zeroes
+    // locals); make the stores impossible to eliminate.
+    let bufp: *mut u8 = core::hint::black_box(buf.as_mut_ptr());
+    let mut k: usize = 0;
+    while k < 256 {
+        bufp.add(k).write_volatile(0u8);
+        k += 1;
+    }
+    core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
+
+    let mut i: i32 = 0;
+    while (i as u32) <= nr_entries {
+        let entry = ioapic_read_entry(apic as i32, i);
+        let masked = (entry >> 16) & 1;
+        let is_level = (entry >> 15) & 1;
+        let active_low = (entry >> 13) & 1;
+        let vector: u64 = entry & 0xff;
+        let irr: u64 = (entry >> 14) & 1;
+        let delivery_status: u64 = (entry >> 12) & 1;
+        let s1: *const u8 = if masked != 0 {
+            c"disabled".as_ptr() as *const u8
+        } else {
+            c"enabled ".as_ptr() as *const u8
+        };
+        let s2: *const u8 = if is_level != 0 {
+            c"level".as_ptr() as *const u8
+        } else {
+            c"edge ".as_ptr() as *const u8
+        };
+        let s3: *const u8 = if active_low != 0 {
+            c"low ".as_ptr() as *const u8
+        } else {
+            c"high".as_ptr() as *const u8
+        };
+        let iv: u64 = (i as u32) as u64;
+        snprintf(
+            core::hint::black_box(bufp),
+            256u64,
+            c" pin%02x, %s, %s, %s, V(%02X), IRR(%1d), S(%1d)".as_ptr() as *mut u8,
+            iv,
+            s1,
+            s2,
+            s3,
+            vector,
+            irr,
+            delivery_status,
+        );
+        let ir_format = (entry >> 48) & 1;
+        if ir_format != 0 {
+            // printk only
+        } else {
+            // printk only
+        }
+        // keep the buffer observable so its initialisation is never dropped
+        let _ = core::hint::black_box(bufp.read_volatile());
+        i = i.wrapping_add(1);
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn print_IO_APIC(ioapic_idx: i32) {
+    let mut _reg_00: u32 = 0;
+    let mut reg_01: u32 = 0;
+    let mut reg_02: u32 = 0;
+    let mut reg_03: u32 = 0;
+
+    let flags = class_raw_spinlock_irqsave_constructor();
+    let _ = class_raw_spinlock_irqsave_lock_ptr(8);
+    {
+        _reg_00 = io_apic_read(ioapic_idx as u32, 0);
+        reg_01 = io_apic_read(ioapic_idx as u32, 1);
+        if (reg_01 & 0xff) >= 0x10 {
+            reg_02 = io_apic_read(ioapic_idx as u32, 2);
+        }
+        if (reg_01 & 0xff) >= 0x20 {
+            reg_03 = io_apic_read(ioapic_idx as u32, 3);
+        }
+    }
+    guard_destructor(flags);
+
+    // mpc_ioapic_id(ioapic_idx): ioapics[ioapic_idx] with ioapics[128]
+    if ioapic_idx < 0 || ioapic_idx >= 128 {
+        panic!();
+    }
+
+    let version = reg_01 & 0xff;
+    if version >= 0x10 && reg_02 != reg_01 {
+        // printk only
+    }
+    if version >= 0x20 && reg_03 != reg_02 && reg_03 != reg_01 {
+        // printk only
+    }
+
+    io_apic_print_entries(ioapic_idx as u32, (reg_01 >> 16) & 0xff);
+}

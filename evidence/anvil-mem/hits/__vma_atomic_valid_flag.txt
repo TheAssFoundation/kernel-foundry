@@ -1,0 +1,166 @@
+include/linux/mm.h::__vma_atomic_valid_flag
+outcome now: differs without a report   state: verified   contract: strings+lists+small   inputs asked: 3113   differ: 1
+
+
+--- tune input 525: no sanitizer report
+C:    0 vma=579324e34fe98d95 vma.vm_mm>k0_0+0 vma.anon_vma_chain.next>l0_0.0+0 vma.anon_vma_chain.prev>l0_0.2+0 vma.anon_vma>null vma.vm_ops>k0_4+0 vma.vm_file>k0_5+0 vma.vm_private_data>k0_6+0 vma.shared.rb.rb_right>p0+112 vma.shared.rb.rb_left>p0+112 vma.pfnmap_track_ctx>k0_9+0 k0_0=399cbfd376e74861 k0_
+Rust: 1 vma=579324e34fe98d95 vma.vm_mm>k0_0+0 vma.anon_vma_chain.next>l0_0.0+0 vma.anon_vma_chain.prev>l0_0.2+0 vma.anon_vma>null vma.vm_ops>k0_4+0 vma.vm_file>k0_5+0 vma.vm_private_data>k0_6+0 vma.shared.rb.rb_right>p0+112 vma.shared.rb.rb_left>p0+112 vma.pfnmap_track_ctx>k0_9+0 k0_0=399cbfd376e74861 k0_
+
+
+
+the input in words:
+args: vma={union vm_area_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:926:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" vm_page_prot.pgprot=281474976710657 union vm_area_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:947:2)="\x00\x00\x00\x00\x00\x00\x00\x00" __vm_anon_pgoff_lo=3567587328 vm_pgoff=2 __vm_anon_pgoff_hi=3 shared.rb.__rb_parent_color=1 shared.rb_subtree_last=7347 vm_mm->k0_0+0 anon_vma_chain.next->l0_0.0+0 anon_vma_chain.prev->l0_0.2+0 anon_vma->null vm_ops->k0_4+0 vm_file->k0_5+0 vm_private_data->k0_6+0 shared.rb.rb_right->p0+112 shared.rb.rb_left->p0+112 pfnmap_track_ctx->k0_9+0 } bit=31492
+0 vma=579324e34fe98d95 vma.vm_mm>k0_0+0 vma.anon_vma_chain.next>l0_0.0+0 vma.anon_vma_chain.prev>l0_0.2+0 vma.anon_vma>null vma.vm_ops>k0_4+0 vma.vm_file>k0_5+0 vma.vm_private_data>k0_6+0 vma.shared.rb.rb_right>p0+112 vma.shared.rb.rb_left>p0+112 vma.pfnmap_track_ctx>k0_9+0 k0_0=399cbfd376e74861 k0_0@112>k0_0+112 k0_0@120>k0_0+112 k0_0@872>k0_0+872 k0_0@880>k0_0+872 k0_4=14650fb0739d0383 k0_5=44634b71b5f1f456 k0_6=eebe4e4e51c6c683 k0_9=f987af2e35fa45f3 l0_0.0>l0_0.1+0<p0+48 l0_0.1>l0_0.2+0<l0_0.0+0 l0_0.2>p0+48<l0_0.1+0
+after: vma={union vm_area_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:926:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" vm_page_prot.pgprot=281474976710657 union vm_area_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:947:2)="\x00\x00\x00\x00\x00\x0
+
+=== C ===
+static __always_inline bool __vma_atomic_valid_flag(struct vm_area_struct *vma,
+		vma_flag_t bit)
+{
+	const vma_flags_t mask = VMA_ATOMIC_SET_ALLOWED;
+
+	/* Is this flag allowed to be set atomically? */
+	if (WARN_ON_ONCE(!vma_flags_test(&mask, bit)))
+		return false;
+
+	return true;
+}
+
+=== Rust (stored) ===
+use core::arch::asm;
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct list_head {
+    next: *mut list_head,
+    prev: *mut list_head,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct rb_node {
+    __rb_parent_color: u64,
+    rb_right: *mut rb_node,
+    rb_left: *mut rb_node,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct vma_shared {
+    rb: rb_node,
+    rb_subtree_last: u64,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct vma_flags_t {
+    __vma_flags: [u64; 1],
+}
+
+#[repr(C)]
+pub struct vm_area_struct {
+    vm_start: u64,
+    vm_end: u64,
+    vm_mm: *mut u8,
+    vm_page_prot: u64,
+    flags: vma_flags_t,
+    __vm_anon_pgoff_lo: u32,
+    anon_vma_chain: list_head,
+    anon_vma: *mut u8,
+    vm_ops: *const u8,
+    vm_pgoff: u64,
+    vm_file: *mut u8,
+    vm_private_data: *mut u8,
+    __vm_anon_pgoff_hi: u32,
+    shared: vma_shared,
+    pfnmap_track_ctx: *mut u8,
+}
+
+const VMA_MAYBE_GUARD_BIT: i32 = 11;
+
+#[inline(always)]
+unsafe fn kasan_check_read(_p: *const u8, _size: u32) -> bool {
+    true
+}
+
+#[inline(always)]
+unsafe fn kcsan_check_access(_ptr: *const u8, _size: u64, _type: i32) {}
+
+#[inline(always)]
+unsafe fn instrument_atomic_read(v: *const u8, size: u64) {
+    kasan_check_read(v, size as u32);
+    kcsan_check_access(v, size, 1 << 2);
+    // instrument_atomic_check_alignment() is compiled out (`if (0)`).
+}
+
+#[inline(always)]
+unsafe fn generic___set_bit(nr: u64, addr: *mut u64) {
+    let mask: u64 = 1u64 << (nr % 64);
+    let p = addr.wrapping_add((nr / 64) as usize);
+    *p |= mask;
+}
+
+// The only caller passes a compile-time constant bit and bitmap, so the C
+// selects generic___set_bit() here.
+#[inline(always)]
+unsafe fn vma_flags_set_flag(flags: *mut vma_flags_t, bit: i32) {
+    generic___set_bit(bit as i64 as u64, flags as *mut u64);
+}
+
+#[inline(always)]
+unsafe fn __mk_vma_flags(flags: vma_flags_t, count: u64, bits: *const i32) -> vma_flags_t {
+    let mut flags = flags;
+    let mut i: i32 = 0;
+    while (i as i64 as u64) < count {
+        vma_flags_set_flag(&mut flags, *bits.offset(i as isize));
+        i = i.wrapping_add(1);
+    }
+    flags
+}
+
+// As in the C, this is `btq` with a memory operand and a signed register bit
+// offset. There is no range check: for a bit outside 0..=63 it reads whatever
+// lies on the stack around the mask (or faults), so that result is not
+// determined by the function's arguments, in the C original either.
+#[inline(always)]
+unsafe fn variable_test_bit(nr: i64, addr: *const u64) -> bool {
+    let oldbit: u8;
+    asm!(
+        "bt qword ptr [{addr}], {nr}",
+        "setb {old}",
+        addr = in(reg) addr,
+        nr = in(reg) nr,
+        old = lateout(reg_byte) oldbit,
+    );
+    oldbit != 0
+}
+
+#[inline(always)]
+unsafe fn arch_test_bit(nr: u64, addr: *const u64) -> bool {
+    variable_test_bit(nr as i64, addr)
+}
+
+#[inline(always)]
+unsafe fn _test_bit(nr: u64, addr: *const u64) -> bool {
+    instrument_atomic_read(addr.wrapping_add((nr / 64) as usize) as *const u8, 8);
+    arch_test_bit(nr, addr)
+}
+
+#[inline(always)]
+unsafe fn vma_flags_test(flags: *const vma_flags_t, bit: i32) -> bool {
+    _test_bit(bit as i64 as u64, flags as *const u64)
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn __vma_atomic_valid_flag(vma: *mut vm_area_struct, bit: i32) -> bool {
+    let _ = vma;
+    let bits: [i32; 1] = [VMA_MAYBE_GUARD_BIT];
+    let mask: vma_flags_t = __mk_vma_flags(vma_flags_t { __vma_flags: [0] }, 1, bits.as_ptr());
+
+    // Is this flag allowed to be set atomically?
+    if !vma_flags_test(&mask, bit) {
+        return false;
+    }
+
+    true
+}

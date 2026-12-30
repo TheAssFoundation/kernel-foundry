@@ -1,0 +1,308 @@
+include/linux/skbuff.h::skb_is_gso_v6
+outcome now: memory error   state: verified   contract: strings+kids   inputs asked: 2264   differ: 127
+
+
+--- tune input 50: heap-buffer-overflow
+C:    0 k0_1=975148cc859fc588 k0_2=65ac6d3380b7bffb
+Rust: !sig 6
+
+=================================================================
+==1949350==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7c4ca93e0061 at pc 0x0000004d0e5b bp 0x7ffc67bd1400 sp 0x7ffc67bd13f8
+READ of size 4 at 0x7c4ca93e0061 thread T0
+    #0 0x0000004d0e5a in core::ptr::read::<core::ptr::Unaligned<u32>> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1754:9
+    #1 0x0000004d0e5a in core::ptr::read_unaligned::<u32> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1849:25
+    #2 0x0000004d0e5a in kr_skb_is_gso_v6 /tmp/opencode/tmp5ufnkgeb/candidate.rs:40:20
+    #3 0x0000004cc78a in run_one drv.c
+    #4 0x0000004c89b3 in main (/tmp/opencode/tmp5ufnkgeb/drv_ms+0x4c89b3) (BuildId: 021d694adb9c4180f6e043257a25bd64002249b6)
+    #5 0x7fecaa227780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7fecaa2278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a30f4 in _start (/tmp/opencode/tmp5ufnkgeb/drv_ms+0x2a30f4) (BuildId: 021d694adb9c4180f6e043257a25bd64002249b6)
+
+0x7c4ca93e0061 is located 1 bytes after 64-byte region [0x7c4ca93e0020,0x7c4ca93e0060)
+allocated by thread T0 here:
+    #0 0x00000048a5a4 in malloc (/tmp/opencode/tmp5ufnkgeb/drv_ms+0x48a5a4) (BuildId: 021d694adb9c4180f6e043257a25bd64002249b6)
+    #1 0x0000004d0ad4 in balloc_at drv.c
+    #2 0x0000004ceda6 in balloc drv.c
+    #3 0x0000004c9edf in run_one drv.c
+    #4 0x0000004c89b3 in main (/tmp/opencode/tmp5ufnkgeb/drv_ms+0x4c89b3) (BuildId: 021d694adb9c4180f6e043257a25bd64002249b6)
+    #5 0x7fecaa227780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7fecaa2278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a30f4 in _start (/tmp/opencode/tmp5ufnkgeb/drv_ms+0x2a30f4) (BuildId: 021d694adb9c4180f6e043257a25bd64002249b6)
+
+Shadow bytes around the buggy address:
+  0x7c4ca93dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c4ca93dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c4ca93dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c4ca93dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c4ca93dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7c4ca93e0000: fa fa fa fa 00 00 00 00 00 00 00 00[fa]fa fa fa
+  0x7c4ca93e0080: 00 00 00 00 00 00 00 00 fa fa fa fa fa fa fa fa
+  0x7c4ca93e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c4ca93e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c4ca93e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c4ca93e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1949350==ABORTING
+
+
+the input in words:
+args: skb={union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:888:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:910:2)="\x00\x00\x00\x00\x00\x00\x00\x00" cb="\x16\x15\x0f\x1c$\x0a\x0b\x02\x16\x01?\xe7?\x01\x18\x11\x1e\x01#\x01%\x16\x02\x09\x9f\x01\x1f\x00\x1f\x1e\x0f\x15" union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:922:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" len=21 data_len=2313682943 mac_len=33 hdr_len=35 queue_mapping=82 cloned=0 nohdr=1 fclone=3 peeked=1 head_frag=1 pfmemalloc=0 pp_recycle=0 union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:971:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" alloc_cpu=1645 tail=10 end=38 truesize=0 users.refs.counter=6 sk->null head->k0_1+0 data->k0_2+0 }
+
+
+--- tune input 55: heap-buffer-overflow
+C:    0 k0_1=872a6253ef4a8329 k0_2=34663a1955bb21b4
+Rust: !sig 6
+
+=================================================================
+==1949424==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7bf1f1de0060 at pc 0x0000004d0e5b bp 0x7ffedb480780 sp 0x7ffedb480778
+READ of size 4 at 0x7bf1f1de0060 thread T0
+    #0 0x0000004d0e5a in core::ptr::read::<core::ptr::Unaligned<u32>> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1754:9
+    #1 0x0000004d0e5a in core::ptr::read_unaligned::<u32> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1849:25
+    #2 0x0000004d0e5a in kr_skb_is_gso_v6 /tmp/opencode/tmp5ufnkgeb/candidate.rs:40:20
+    #3 0x0000004cc78a in run_one drv.c
+    #4 0x0000004c89b3 in main (/tmp/opencode/tmp5ufnkgeb/drv_ms+0x4c89b3) (BuildId: 021d694adb9c4180f6e043257a25bd64002249b6)
+    #5 0x7f91f2c27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f91f2c278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a30f4 in _start (/tmp/opencode/tmp5ufnkgeb/drv_ms+0x2a30f4) (BuildId: 021d694adb9c4180f6e043257a25bd64002249b6)
+
+0x7bf1f1de0060 is located 0 bytes after 64-byte region [0x7bf1f1de0020,0x7bf1f1de0060)
+allocated by thread T0 here:
+    #0 0x00000048a5a4 in malloc (/tmp/opencode/tmp5ufnkgeb/drv_ms+0x48a5a4) (BuildId: 021d694adb9c4180f6e043257a25bd64002249b6)
+    #1 0x0000004d0ad4 in balloc_at drv.c
+    #2 0x0000004ceda6 in balloc drv.c
+    #3 0x0000004c9edf in run_one drv.c
+    #4 0x0000004c89b3 in main (/tmp/opencode/tmp5ufnkgeb/drv_ms+0x4c89b3) (BuildId: 021d694adb9c4180f6e043257a25bd64002249b6)
+    #5 0x7f91f2c27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f91f2c278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a30f4 in _start (/tmp/opencode/tmp5ufnkgeb/drv_ms+0x2a30f4) (BuildId: 021d694adb9c4180f6e043257a25bd64002249b6)
+
+Shadow bytes around the buggy address:
+  0x7bf1f1ddfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bf1f1ddfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bf1f1ddfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bf1f1ddff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bf1f1ddff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7bf1f1de0000: fa fa fa fa 00 00 00 00 00 00 00 00[fa]fa fa fa
+  0x7bf1f1de0080: 00 00 00 00 00 00 00 00 fa fa fa fa fa fa fa fa
+  0x7bf1f1de0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bf1f1de0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bf1f1de0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bf1f1de0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1949424==ABORTING
+
+
+the input in words:
+args: skb={union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:888:2)="*\x99+f\xcc\x0f\xd1\x13\x08\xf7X\xe6\x9eF\x9a\x81O\xc9fq<\xc9\x05\xb8" union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:910:2)="'\x84x\xcb\xe5\x97j:" cb="\x80\x17\x03\x0e!\x07\x11\x00\x01\x01\x0a\xb6\xe9 \x00 \x03\x17\x01\x0d\x16\x0c\x0f\x0b\x0c\x00\x9f\x00\x02\x7f\x1f\x00" union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:922:2)="\x80\x0a\xc2\xa1@\xcc\x0ao\xd6=\xea\xd7\xd9\xa4\xffT" len=13 data_len=272295696 mac_len=1023 hdr_len=129 queue_mapping=16 cloned=0 nohdr=1 fclone=1 peeked=1 head_frag=1 pfmemalloc=1 pp_recycle=1 union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:971:2)="\xc2Q1_\xe4\x05Q\x89\xc5\xff!\xfa;\xb9\xab`\xa6\xe8\x91\xcf\xfe\x8c\xe1\x22B|T\xa0Th*\xc1" alloc_cpu=33 tail=17 end=37 truesize=20 users.refs.counter=-5 sk->null head->k0_1+0 data->k0_2+0 }
+
+
+--- held input 75: heap-buffer-overflow
+C:    0 k0_1=6d8693483eb00a5b k0_2=d06aac2084fd1023
+Rust: !sig 6
+
+=================================================================
+==1956636==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7c47d0de0062 at pc 0x0000004d0e5b bp 0x7ffee40295c0 sp 0x7ffee40295b8
+READ of size 4 at 0x7c47d0de0062 thread T0
+    #0 0x0000004d0e5a in core::ptr::read::<core::ptr::Unaligned<u32>> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1754:9
+    #1 0x0000004d0e5a in core::ptr::read_unaligned::<u32> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1849:25
+    #2 0x0000004d0e5a in kr_skb_is_gso_v6 /tmp/opencode/tmp5ufnkgeb/candidate.rs:40:20
+    #3 0x0000004cc78a in run_one drv.c
+    #4 0x0000004c89b3 in main (/tmp/opencode/tmp5ufnkgeb/drv_ms+0x4c89b3) (BuildId: 021d694adb9c4180f6e043257a25bd64002249b6)
+    #5 0x7fe7d1c27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7fe7d1c278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a30f4 in _start (/tmp/opencode/tmp5ufnkgeb/drv_ms+0x2a30f4) (BuildId: 021d694adb9c4180f6e043257a25bd64002249b6)
+
+0x7c47d0de0062 is located 2 bytes after 64-byte region [0x7c47d0de0020,0x7c47d0de0060)
+allocated by thread T0 here:
+    #0 0x00000048a5a4 in malloc (/tmp/opencode/tmp5ufnkgeb/drv_ms+0x48a5a4) (BuildId: 021d694adb9c4180f6e043257a25bd64002249b6)
+    #1 0x0000004d0ad4 in balloc_at drv.c
+    #2 0x0000004ceda6 in balloc drv.c
+    #3 0x0000004c9edf in run_one drv.c
+    #4 0x0000004c89b3 in main (/tmp/opencode/tmp5ufnkgeb/drv_ms+0x4c89b3) (BuildId: 021d694adb9c4180f6e043257a25bd64002249b6)
+    #5 0x7fe7d1c27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7fe7d1c278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a30f4 in _start (/tmp/opencode/tmp5ufnkgeb/drv_ms+0x2a30f4) (BuildId: 021d694adb9c4180f6e043257a25bd64002249b6)
+
+Shadow bytes around the buggy address:
+  0x7c47d0ddfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c47d0ddfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c47d0ddfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c47d0ddff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c47d0ddff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7c47d0de0000: fa fa fa fa 00 00 00 00 00 00 00 00[fa]fa fa fa
+  0x7c47d0de0080: 00 00 00 00 00 00 00 00 fa fa fa fa fa fa fa fa
+  0x7c47d0de0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c47d0de0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c47d0de0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c47d0de0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1956636==ABORTING
+
+
+the input in words:
+args: skb={union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:888:2)="\x99\x99\xfd.%tb\xeb!\x8aX-\xd2g0M\xcf\xf9W\xd0\x8f\x0e\xc5\x8c" union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:910:2)="\xae\xb4U\xd6\x845v\xea" cb="\x02\x0f\xff\x08\x03\x06\x17!\x01\x0b\x0f\x02\xe8e\x03\xfb%\x07\x0f\x11(\x9f6!\x00\x06\xe9\x00\x06\x08dd" union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:922:2)="V\x89M\xe6a\xe5e\xc3\x15($U\xba9\xe2(" len=0 data_len=2 mac_len=4 hdr_len=13 queue_mapping=31 cloned=1 nohdr=1 fclone=3 peeked=1 head_frag=1 pfmemalloc=1 pp_recycle=1 union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:971:2)="\xae$\xc8\xd8tK\x1fNm'~\xcc\x8e\x03!\xef\x11\xeb\xa0x\x0b\x92n\xf9x\xda^?\xc9\xb2|b" alloc_cpu=31 tail=262145 end=39 truesize=5 users.refs.counter=-2147483648 sk->null head->k0_1+0 data->k0_2+0 }
+
+
+--- held input 82: heap-buffer-overflow
+C:    0 k0_1=0ee7608656799418 k0_2=f562a27bb80c345d
+Rust: !sig 6
+
+=================================================================
+==1956697==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7c1f93be0061 at pc 0x0000004d0e5b bp 0x7ffe37420e20 sp 0x7ffe37420e18
+READ of size 4 at 0x7c1f93be0061 thread T0
+    #0 0x0000004d0e5a in core::ptr::read::<core::ptr::Unaligned<u32>> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1754:9
+    #1 0x0000004d0e5a in core::ptr::read_unaligned::<u32> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1849:25
+    #2 0x0000004d0e5a in kr_skb_is_gso_v6 /tmp/opencode/tmp5ufnkgeb/candidate.rs:40:20
+    #3 0x0000004cc78a in run_one drv.c
+    #4 0x0000004c89b3 in main (/tmp/opencode/tmp5ufnkgeb/drv_ms+0x4c89b3) (BuildId: 021d694adb9c4180f6e043257a25bd64002249b6)
+    #5 0x7fbf94a27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7fbf94a278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a30f4 in _start (/tmp/opencode/tmp5ufnkgeb/drv_ms+0x2a30f4) (BuildId: 021d694adb9c4180f6e043257a25bd64002249b6)
+
+0x7c1f93be0061 is located 1 bytes after 64-byte region [0x7c1f93be0020,0x7c1f93be0060)
+allocated by thread T0 here:
+    #0 0x00000048a5a4 in malloc (/tmp/opencode/tmp5ufnkgeb/drv_ms+0x48a5a4) (BuildId: 021d694adb9c4180f6e043257a25bd64002249b6)
+    #1 0x0000004d0ad4 in balloc_at drv.c
+    #2 0x0000004ceda6 in balloc drv.c
+    #3 0x0000004c9edf in run_one drv.c
+    #4 0x0000004c89b3 in main (/tmp/opencode/tmp5ufnkgeb/drv_ms+0x4c89b3) (BuildId: 021d694adb9c4180f6e043257a25bd64002249b6)
+    #5 0x7fbf94a27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7fbf94a278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a30f4 in _start (/tmp/opencode/tmp5ufnkgeb/drv_ms+0x2a30f4) (BuildId: 021d694adb9c4180f6e043257a25bd64002249b6)
+
+Shadow bytes around the buggy address:
+  0x7c1f93bdfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c1f93bdfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c1f93bdfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c1f93bdff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c1f93bdff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7c1f93be0000: fa fa fa fa 00 00 00 00 00 00 00 00[fa]fa fa fa
+  0x7c1f93be0080: 00 00 00 00 00 00 00 00 fa fa fa fa fa fa fa fa
+  0x7c1f93be0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c1f93be0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c1f93be0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c1f93be0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1956697==ABORTING
+
+
+the input in words:
+args: skb={union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:888:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:910:2)="\x00\x00\x00\x00\x00\x00\x00\x00" cb="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:922:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" len=25 data_len=8 mac_len=35 hdr_len=49719 queue_mapping=65 cloned=1 nohdr=1 fclone=0 peeked=1 head_frag=0 pfmemalloc=1 pp_recycle=0 union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:971:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" alloc_cpu=59393 tail=2313682943 end=38 truesize=4008933 users.refs.counter=1000000 sk->null head->k0_1+0 data->k0_2+0 }
+
+
+=== C ===
+/* Note: Should be called only if skb_is_gso(skb) is true */
+static inline bool skb_is_gso_v6(const struct sk_buff *skb)
+{
+	return skb_shinfo(skb)->gso_type & SKB_GSO_TCPV6;
+}
+
+=== Rust (stored) ===
+#[repr(C)]
+pub struct sk_buff {
+    _pad0: [u8; 172],
+    end: u32,
+    head: *const u8,
+    data: *const u8,
+    truesize: u32,
+    users: i32,
+}
+
+#[repr(C)]
+struct skb_shared_info {
+    flags: u8,
+    meta_len: u8,
+    nr_frags: u8,
+    tx_flags: u8,
+    gso_size: u16,
+    gso_segs: u16,
+    frag_list: *const sk_buff,
+    hwtstamps: u64,
+    gso_type: u32,
+}
+
+const SKB_GSO_TCPV6: u32 = 1 << 4;
+
+#[inline(always)]
+unsafe fn skb_end_pointer(skb: *const sk_buff) -> *const u8 {
+    (*skb).head.wrapping_add((*skb).end as usize)
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn skb_is_gso_v6(skb: *const sk_buff) -> bool {
+    let shinfo = skb_end_pointer(skb) as *const skb_shared_info;
+    let gso_type = core::ptr::read_unaligned(core::ptr::addr_of!((*shinfo).gso_type));
+    (gso_type & SKB_GSO_TCPV6) != 0
+}

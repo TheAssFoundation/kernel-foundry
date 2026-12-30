@@ -1,0 +1,108 @@
+include/linux/skbuff.h::skb_orphan_frags_rx
+outcome now: memory error   state: verified   contract: world+linked   inputs asked: 2095   differ: 8
+
+
+--- tune input 188: use-after-poison
+C:    fffffffb calls=1:4fb134bad4a64dd3 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1952306==ERROR: AddressSanitizer: use-after-poison on address 0x100080003115 at pc 0x00005a888b35 bp 0x7ffe8f3da880 sp 0x7ffe8f3da878
+READ of size 8 at 0x100080003115 thread T0
+==1952306==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: gfp_mask=16
+  skb: {end=0x16 }
+  skb.head: {bytes="bbbcaa Ya9aYaaX9Xa9a b-9" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 517: use-after-poison
+C:    0 calls=1:55adb198c34d4c92 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1952484==ERROR: AddressSanitizer: use-after-poison on address 0x100080003112 at pc 0x00005a888b35 bp 0x7ffc999a0d40 sp 0x7ffc999a0d38
+READ of size 8 at 0x100080003112 thread T0
+==1952484==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: gfp_mask=0
+  skb: {end=0x13 }
+  skb.head: {bytes="K\x0cqh\xaa\x13\xa8\x92\xed\xbf%\xbaY8\x8f\x189\xe7EK\x5c\xc2G\xfa" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 278: use-after-poison
+C:    0 calls=1:5c7103e0d407ea11 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1952847==ERROR: AddressSanitizer: use-after-poison on address 0x100080003112 at pc 0x00005a888b35 bp 0x7ffd97978860 sp 0x7ffd97978858
+READ of size 8 at 0x100080003112 thread T0
+==1952847==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: gfp_mask=4
+  skb: {end=0x13 }
+  skb.head: {bytes="\xc3s\x9f\x5c\xf7\x06\x00\x90\xefT&n\x98l\x80T\x04\xb5\xcaA\xc5\x8c\x99\x04" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 290: use-after-poison
+C:    0 calls=1:da1462d48ce9ce84 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1952952==ERROR: AddressSanitizer: use-after-poison on address 0x100080003110 at pc 0x00005a888b35 bp 0x7ffc5171b820 sp 0x7ffc5171b818
+READ of size 8 at 0x100080003110 thread T0
+==1952952==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: gfp_mask=7
+  skb: {end=0x11 }
+  skb.head: {bytes="\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+/* Frags must be orphaned, even if refcounted, if skb might loop to rx path */
+static inline int skb_orphan_frags_rx(struct sk_buff *skb, gfp_t gfp_mask)
+{
+	if (likely(!skb_zcopy(skb)))
+		return 0;
+	return skb_copy_ubufs(skb, gfp_mask);
+}
+
+=== Rust (stored) ===
+extern "C" {
+    fn skb_copy_ubufs(a0: *mut u8, a1: u32) -> i32;
+}
+
+unsafe fn skb_end_pointer(skb: *mut u8) -> *mut u8 {
+    let head = (skb.add(176) as *const *mut u8).read_unaligned();
+    let end = (skb.add(172) as *const u32).read_unaligned();
+    head.wrapping_add(end as usize)
+}
+
+unsafe fn skb_zcopy(skb: *mut u8) -> *mut u8 {
+    let is_zcopy = !skb.is_null() && (skb_end_pointer(skb).read() & 1) != 0;
+    if is_zcopy {
+        (skb_end_pointer(skb).add(40) as *const *mut u8).read_unaligned()
+    } else {
+        core::ptr::null_mut()
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn skb_orphan_frags_rx(skb: *mut u8, gfp_mask: u32) -> i32 {
+    if skb_zcopy(skb).is_null() {
+        return 0;
+    }
+    skb_copy_ubufs(skb, gfp_mask)
+}

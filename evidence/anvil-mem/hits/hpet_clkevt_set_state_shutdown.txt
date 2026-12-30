@@ -1,0 +1,133 @@
+arch/x86/kernel/hpet.c::hpet_clkevt_set_state_shutdown
+outcome now: memory error   state: verified   contract: world+linked   inputs asked: 2121   differ: 56
+
+
+--- tune input 2: use-after-poison
+C:    0 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1795139==ERROR: AddressSanitizer: use-after-poison on address 0x100080003700 at pc 0x00005a887d9e bp 0x7ffdf698e3c0 sp 0x7ffdf698e3b8
+READ of size 4 at 0x100080003700 thread T0
+==1795139==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  evt: {num=0x26 }
+  hpet_virt_address: {}
+  hpet_virt_address.value: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 44: use-after-poison
+C:    0 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1795315==ERROR: AddressSanitizer: use-after-poison on address 0x100080003620 at pc 0x00005a887d9e bp 0x7fff038dd280 sp 0x7fff038dd278
+READ of size 4 at 0x100080003620 thread T0
+==1795315==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  evt: {num=0x1f }
+  hpet_virt_address: {}
+  hpet_virt_address.value: {bytes="\xe8I\x8b\xfd\xbf\x9f\xaa\x16G\xe8\x954iei\xd7\xa6&\xa3\xa4?Tb\xdf" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 17: use-after-poison
+C:    0 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1796263==ERROR: AddressSanitizer: use-after-poison on address 0x100080003660 at pc 0x00005a887d9e bp 0x7ffcec4bd160 sp 0x7ffcec4bd158
+READ of size 4 at 0x100080003660 thread T0
+==1796263==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  evt: {num=0x21 }
+  hpet_virt_address: {}
+  hpet_virt_address.value: {bytes="1e3\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 51: use-after-poison
+C:    0 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1796584==ERROR: AddressSanitizer: use-after-poison on address 0x100080003660 at pc 0x00005a887d9e bp 0x7ffd7b8fb580 sp 0x7ffd7b8fb578
+READ of size 4 at 0x100080003660 thread T0
+==1796584==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  evt: {num=0x21 }
+  hpet_virt_address: {}
+  hpet_virt_address.value: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+static int hpet_clkevt_set_state_shutdown(struct clock_event_device *evt)
+{
+	unsigned int channel = clockevent_to_channel(evt)->num;
+	unsigned int cfg;
+
+	cfg = hpet_readl(HPET_Tn_CFG(channel));
+	cfg &= ~HPET_TN_ENABLE;
+	hpet_writel(cfg, HPET_Tn_CFG(channel));
+
+	return 0;
+}
+
+=== Rust (stored) ===
+extern "C" {
+    static mut hpet_virt_address: *mut u8;
+}
+
+#[inline]
+unsafe fn clockevent_to_channel(evt: *mut u8) -> *mut u8 {
+    // evt is at offset 0 inside struct hpet_channel
+    evt
+}
+
+#[inline]
+unsafe fn readl(addr: *const u8) -> u32 {
+    core::ptr::read_volatile(addr as *const u32)
+}
+
+#[inline]
+unsafe fn hpet_readl(a: u32) -> u32 {
+    let base = core::ptr::addr_of_mut!(hpet_virt_address).read();
+    readl(base.wrapping_add(a as usize))
+}
+
+#[inline]
+unsafe fn writel(val: u32, addr: *mut u8) {
+    core::ptr::write_volatile(addr as *mut u32, val);
+}
+
+#[inline]
+unsafe fn hpet_writel(d: u32, a: u32) {
+    let base = core::ptr::addr_of_mut!(hpet_virt_address).read();
+    writel(d, base.wrapping_add(a as usize));
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn hpet_clkevt_set_state_shutdown(evt: *mut u8) -> i32 {
+    let channel: u32 = (clockevent_to_channel(evt).add(256) as *const u32).read();
+    let reg: u32 = 0x100u32.wrapping_add(0x20u32.wrapping_mul(channel));
+
+    let mut cfg: u32 = hpet_readl(reg);
+    cfg &= !0x0004u32;
+    hpet_writel(cfg, reg);
+
+    0
+}

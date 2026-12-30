@@ -1,0 +1,96 @@
+============================== include/linux/skbuff.h::skb_is_gso differ 1 contract strings+kids
+--- C on input 1425: exit 0
+args: skb={union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:888:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" union sk_buff::(  ...  7\x9f?\x0b\x08\x1d\x0f$\x1f\x04\x07\xa0\x14\x05\x02?\xff\x1f" union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:922:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" len=16 data_len=13 mac_len=51711 hdr_len=741 queue_mapping=99 cloned=1 nohdr=1 fclone=1 peeked=0 head_frag=1 pfmemalloc=1 pp_recycle=1 union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:971:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" alloc_cpu=7 tail=445466692 end=59 truesize=9 users.refs.counter=268435456 sk->null head->k0_1+0 data->k0_2+0 }
+1 k0_1=8d3aed041259b119 k0_2=342041f868346fc5
+
+
+--- Rust on input 1425: exit -6
+args: skb={union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:888:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" union sk_buff::(  ...  0\x06\x04\x05\x12\x1d\x01\x07\xff \x12d\x9f\x17\x9f?\x0b\x08\x1d\x0f$\x1f\x04\x07\xa0\x14\x05\x02?\xff\x1f" union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:922:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" len=16 data_len=13 mac_len=51711 hdr_len=741 queue_mapping=99 cloned=1 nohdr=1 fclone=1 peeked=0 head_frag=1 pfmemalloc=1 pp_recycle=1 union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:971:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" alloc_cpu=7 tail=445466692 end=59 truesize=9 users.refs.counter=268435456 sk->null head->k0_1+0 data->k0_2+0 }
+
+=================================================================
+==695791==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7b71241e0060 at pc 0x0000004d0e5a bp 0x7fffe39b1800 sp 0x7fffe39b17f8
+READ of size 2 at 0x7b71241e0060 thread T0
+    #0 0x0000004d0e59 in core::ptr::read::<core::ptr::Unaligned<u16>> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1754:9
+    #1 0x0000004d0e59 in core::ptr::read_unaligned::<u16> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1849:25
+    #2 0x0000004d0e59 in <*const u16>::read_unaligned /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/const_ptr.rs:1215:18
+    #3 0x0000004d0e59 in kr_skb_is_gso /tmp/opencode/tmplhqb9t_o/candidate.rs:37:45
+    #4 0x0000004cc78a in run_one drv.c
+    #5 0x0000004c89b3 in main (/tmp/opencode/tmplhqb9t_o/drv_ms+0x4c89b3) (BuildId: 44cb522fcda92fb4b2f7871b550f3525fd66d35c)
+    #6 0x7f1125027780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x7f11250278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #8 0x0000002a30f4 in _start (/tmp/opencode/tmplhqb9t_o/drv_ms+0x2a30f4) (BuildId: 44cb522fcda92fb4b2f7871b550f3525fd66d35c)
+
+0x7b71241e0060 is located 0 bytes after 64-byte region [0x7b71241e0020,0x7b71241e0060)
+allocated by thread T0 here:
+    #0 0x00000048a5a4 in malloc (/tmp/opencode/tmplhqb9t_o/drv_ms+0x48a5a4) (BuildId: 44cb522fcda92fb4b2f7871b550f3525fd6
+--- the sanitized C, machine code (first 70 lines)
+
+00000000004d0ed0 <kc_skb_is_gso>:
+  4d0ed0:	push   %rbp
+  4d0ed1:	mov    %rsp,%rbp
+  4d0ed4:	test   %rdi,%rdi
+  4d0ed7:	je     4d0f3e <kc_skb_is_gso+0x6e>
+  4d0ed9:	mov    %rdi,%rax
+  4d0edc:	add    $0xb0,%rdi
+  4d0ee3:	je     4d0f4a <kc_skb_is_gso+0x7a>
+  4d0ee5:	add    $0xac,%rax
+  4d0eeb:	je     4d0f56 <kc_skb_is_gso+0x86>
+  4d0eed:	mov    %rdi,%rcx
+  4d0ef0:	shr    $0x3,%rcx
+  4d0ef4:	cmpb   $0x0,0x7fff8000(%rcx)
+  4d0efb:	jne    4d0f9e <kc_skb_is_gso+0xce>
+  4d0f01:	mov    (%rdi),%rdi
+  4d0f04:	mov    %rax,%rcx
+  4d0f07:	shr    $0x3,%rcx
+  4d0f0b:	movzbl 0x7fff8000(%rcx),%ecx
+  4d0f12:	test   %cl,%cl
+  4d0f14:	jne    4d0f62 <kc_skb_is_gso+0x92>
+  4d0f16:	mov    (%rax),%eax
+  4d0f18:	add    %rax,%rdi
+  4d0f1b:	je     4d0f76 <kc_skb_is_gso+0xa6>
+  4d0f1d:	add    $0x4,%rdi
+  4d0f21:	je     4d0f82 <kc_skb_is_gso+0xb2>
+  4d0f23:	mov    %rdi,%rax
+  4d0f26:	shr    $0x3,%rax
+  4d0f2a:	movzbl 0x7fff8000(%rax),%eax
+  4d0f31:	test   %al,%al
+  4d0f33:	jne    4d0f8e <kc_skb_is_gso+0xbe>
+  4d0f35:	cmpw   $0x0,(%rdi)
+  4d0f39:	setne  %al
+  4d0f3c:	pop    %rbp
+  4d0f3d:	ret
+  4d0f3e:	mov    $0x4d9700,%edi
+  4d0f43:	xor    %esi,%esi
+  4d0f45:	call   4c3640 <__ubsan_handle_type_mismatch_v1_abort>
+  4d0f4a:	mov    $0x4d9720,%edi
+  4d0f4f:	xor    %esi,%esi
+  4d0f51:	call   4c3640 <__ubsan_handle_type_mismatch_v1_abort>
+  4d0f56:	mov    $0x4d9740,%edi
+  4d0f5b:	xor    %esi,%esi
+  4d0f5d:	call   4c3640 <__ubsan_handle_type_mismatch_v1_abort>
+  4d0f62:	mov    %eax,%edx
+  4d0f64:	and    $0x7,%dl
+  4d0f67:	add    $0x3,%dl
+  4d0f6a:	cmp    %cl,%dl
+  4d0f6c:	jl     4d0f16 <kc_skb_is_gso+0x46>
+  4d0f6e:	mov    %rax,%rdi
+  4d0f71:	call   4932d0 <__asan_report_load4>
+  4d0f76:	mov    $0x4d96c0,%edi
+  4d0f7b:	xor    %esi,%esi
+  4d0f7d:	call   4c3640 <__ubsan_handle_type_mismatch_v1_abort>
+  4d0f82:	mov    $0x4d96e0,%edi
+  4d0f87:	xor    %esi,%esi
+  4d0f89:	call   4c3640 <__ubsan_handle_type_mismatch_v1_abort>
+  4d0f8e:	mov    %edi,%ecx
+  4d0f90:	and    $0x7,%cl
+  4d0f93:	inc    %cl
+  4d0f95:	cmp    %al,%cl
+  4d0f97:	jl     4d0f35 <kc_skb_is_gso+0x65>
+  4d0f99:	call   4931e0 <__asan_report_load2>
+  4d0f9e:	call   4933c0 <__asan_report_load8>
+
+Disassembly of section .init:
+
+Disassembly of section .fini:
+
+Disassembly of section .plt:

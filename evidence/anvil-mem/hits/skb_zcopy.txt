@@ -1,0 +1,128 @@
+include/linux/skbuff.h::skb_zcopy
+outcome now: memory error   state: verified   contract: world+linked   inputs asked: 2083   differ: 3
+
+
+--- tune input 413: use-after-poison
+C:    0xc3c3c3c3c3c3c30c calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1956747==ERROR: AddressSanitizer: use-after-poison on address 0x100080003116 at pc 0x00005a887da9 bp 0x7ffed46dd8e0 sp 0x7ffed46dd8d8
+READ of size 8 at 0x100080003116 thread T0
+==1956747==WARNING: Can't read from symbolizer at fd 3
+==1956747==WARNING: Can't read from symbolizer at fd 3
+==1956747==WARNING: Can't read from symbolizer at fd 3
+==1956747==WARNING: Can't read from symbolizer at fd 3
+==1956747==WARNING: Can't read from symbolizer at fd 3
+==1956747==WARNING: Can't read from symbolizer at fd 3
+    #0 0x00005a887da8  (/tmp/opencode/tmpcrh1x8_p/drv_ms+0x5a887da8) (BuildId: 5f36cb9f16ec45891647dc6a3d7e64eab9d8092f)
+    #1 0x00005a8715e1  (/tmp/opencode/tmpcrh1x8_p/drv_ms+0x5a8715e1) (BuildId: 5f36cb9f16ec45891647dc6a3d7e64eab9d8092f)
+    #2 0x00005a869b07  (/tmp/opencode/tmpcrh1x8_p/drv_ms+0x5a869b07) (BuildId: 5f36cb9f16ec45891647dc6a3d7e64eab9d8092f)
+    #3 0x7f3f4c027780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #4 0x7f3f4c0278b8  (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x00005a6440b4  (/tmp/opencode/tmpcrh1x8_p/drv_ms+0x5a6440b4) (BuildId: 5f36cb9f16ec45891647dc6a3d7e64eab9d8092f)
+
+Address 0x100080003116 is a wild pointer inside of access range of size 0x000000000008.
+Shadow bytes around the buggy address:
+  0x100080002e80: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080002f00: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080002f80: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080003000: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080003080: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 00 00 00 00 00 00
+=>0x100080003100: 00 00[f7]f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080003180: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080003200: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080003280: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080003300: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080003380: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+
+NOTE: the stack trace above identifies the code that *accessed* the poisoned memory.
+HINT: To identify the code that *poisoned* the memory, try the experimental setting ASAN_OPTIONS=poison_history_size=<size>.
+==1956747==ABORTING
+
+
+the input in words:
+args:
+  skb: {end=0x17 }
+  skb.head: {bytes="\x86D\xd5\xc00g\xb7|\xed\x80z\x8a(\x0d#\xe6\xc2\x88\x22\xba\xa6\xf3a\xa5" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 84: use-after-poison
+C:    0xc3c3c32ff896797f calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1957314==ERROR: AddressSanitizer: use-after-poison on address 0x100080003112 at pc 0x00005a887da9 bp 0x7ffc04db7f40 sp 0x7ffc04db7f38
+READ of size 8 at 0x100080003112 thread T0
+==1957314==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  skb: {end=0x13 }
+  skb.head: {bytes="<>\xb6\xf4e@\xb8\x91\xa2\x7f\xe8\xa2\x0d.\x8d\xf8>\x84e\xc7k\xbee\x02" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 299: use-after-poison
+C:    0xc35645527129554c calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1957559==ERROR: AddressSanitizer: use-after-poison on address 0x100080003110 at pc 0x00005a887da9 bp 0x7fff8c6fa1c0 sp 0x7fff8c6fa1b8
+READ of size 8 at 0x100080003110 thread T0
+==1957559==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  skb: {end=0x11 }
+  skb.head: {bytes="iP{?sj{(6<KAUJi=l5mr\x5cX_Z" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+static inline struct ubuf_info *skb_zcopy(struct sk_buff *skb)
+{
+	bool is_zcopy = skb && skb_shinfo(skb)->flags & SKBFL_ZEROCOPY_ENABLE;
+
+	return is_zcopy ? skb_uarg(skb) : NULL;
+}
+
+=== Rust (stored) ===
+unsafe fn skb_end_pointer(skb: *const u8) -> *mut u8 {
+    let head = (skb.add(176) as *const *mut u8).read_unaligned();
+    let end = (skb.add(172) as *const u32).read_unaligned();
+    head.wrapping_add(end as usize)
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn skb_zcopy(skb: *mut u8) -> *mut u8 {
+    let is_zcopy = !skb.is_null() && (skb_end_pointer(skb).read() & 1) != 0;
+
+    if is_zcopy {
+        (skb_end_pointer(skb).add(40) as *const *mut u8).read_unaligned()
+    } else {
+        core::ptr::null_mut()
+    }
+}

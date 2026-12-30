@@ -1,0 +1,238 @@
+lib/iov_iter.c::iovec_from_user
+outcome now: memory error   state: verified   contract: world   inputs asked: 1892   differ: 526
+
+
+--- tune input 2: use-after-poison
+C:    -22 calls=0:14650fb0739d0383 mem=ade08e158348ea8a fast_iov
+Rust: !sig 6
+
+=================================================================
+==1988888==ERROR: AddressSanitizer: use-after-poison on address 0x100080001018 at pc 0x00005a889835 bp 0x7fff24a1f260 sp 0x7fff24a1f258
+READ of size 8 at 0x100080001018 thread T0
+==1988888==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: nr_segs=13 fast_segs=2305843009213693953 compat=0
+  uvec: {}
+  uvec.iov_base: {bytes=" /dev/sda1\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  fast_iov: {iov_len=0x210592311a }
+  fast_iov.iov_base: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  __kmalloc_noprof(): {bytes="\xb4\x95\x1a\xc9\xbc\x81\x9f4\xc7\x14\x95\x8a\x01\xe4Pv\x961D\xe0P\xbd\xa4u" }
+  __kmalloc_noprof()#2: {bytes="Z c 1c11bcY_ 9bcc19cbYYc" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 8: use-after-poison
+C:    -22 calls=0:14650fb0739d0383 mem=b278e8a375b433c5 fast_iov
+Rust: !sig 6
+
+=================================================================
+==1988955==ERROR: AddressSanitizer: use-after-poison on address 0x100080001018 at pc 0x00005a889835 bp 0x7ffef28084a0 sp 0x7ffef2808498
+READ of size 8 at 0x100080001018 thread T0
+==1988955==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: nr_segs=31 fast_segs=524288 compat=0
+  uvec: {iov_len=0x22 }
+  uvec.iov_base: {bytes="\xe2\xb8\x1e\xe5l\xda\xea\xb5\x1f\xc7\xe7'\x022\xf1A.\x90\x9e\xd9\x114AN" }
+  fast_iov: {iov_len=0x3ffffff }
+  fast_iov.iov_base: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  __kmalloc_noprof(): {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  __kmalloc_noprof()#2: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 1: use-after-poison
+C:    -22 calls=0:14650fb0739d0383 mem=573ab9152faa0b7d fast_iov
+Rust: !sig 6
+
+=================================================================
+==1990730==ERROR: AddressSanitizer: use-after-poison on address 0x100080001018 at pc 0x00005a889835 bp 0x7fff9acd62e0 sp 0x7fff9acd62d8
+READ of size 8 at 0x100080001018 thread T0
+==1990730==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: nr_segs=27 fast_segs=1023 compat=0
+  uvec: {iov_len=0x4 }
+  uvec.iov_base: {bytes="\x05\x1c\xb9\xb3s\x1fw\xb3G\xfaM\xe3\x1b\xc7\xe4\xcb\x9b]\xb9\xe4\x84\x95\x1b\x9e" }
+  fast_iov: {iov_len=0x3b9aca01 }
+  fast_iov.iov_base: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  __kmalloc_noprof(): {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  __kmalloc_noprof()#2: {bytes="Ybcac-b_Xaa-cca-b0-XZa1b" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 3: use-after-poison
+C:    -22 calls=0:14650fb0739d0383 mem=364c268bffc2943b fast_iov
+Rust: !sig 6
+
+=================================================================
+==1990819==ERROR: AddressSanitizer: use-after-poison on address 0x100080001018 at pc 0x00005a889835 bp 0x7ffee8ce0be0 sp 0x7ffee8ce0bd8
+READ of size 8 at 0x100080001018 thread T0
+==1990819==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: nr_segs=1001 fast_segs=1162671 compat=0
+  uvec: {iov_len=0x38d7ea4c68000 }
+  uvec.iov_base: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  fast_iov: {iov_len=0x1d }
+  fast_iov.iov_base: {bytes="\xc0\x88\x19\xb6V\xddc=\x0cS:s;\x1eXY4H>W\xc4m\xd8\xeb" }
+  __kmalloc_noprof(): {bytes="\xe6\x15\x88\xee\xd67\xf3\x18\xa2e[\x83 \xb0\x80\xb9\x05j8>F\xb0;h" }
+  __kmalloc_noprof()#2: {bytes="\xd3\xce\x8c\xdeb\x92\xc4H\x8bNy\x10@\x95~\xe3\xb8\x06\x13\xd1\xa70%!" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+struct iovec *iovec_from_user(const struct iovec __user *uvec,
+		unsigned long nr_segs, unsigned long fast_segs,
+		struct iovec *fast_iov, bool compat)
+{
+	struct iovec *iov = fast_iov;
+	int ret;
+
+	/*
+	 * SuS says "The readv() function *may* fail if the iovcnt argument was
+	 * less than or equal to 0, or greater than {IOV_MAX}.  Linux has
+	 * traditionally returned zero for zero segments, so...
+	 */
+	if (nr_segs == 0)
+		return iov;
+	if (nr_segs > UIO_MAXIOV)
+		return ERR_PTR(-EINVAL);
+	if (nr_segs > fast_segs) {
+		iov = kmalloc_objs(struct iovec, nr_segs);
+		if (!iov)
+			return ERR_PTR(-ENOMEM);
+	}
+
+	if (unlikely(compat))
+		ret = copy_compat_iovec_from_user(iov, uvec, nr_segs);
+	else
+		ret = copy_iovec_from_user(iov, uvec, nr_segs);
+	if (ret) {
+		if (iov != fast_iov)
+			kfree(iov);
+		return ERR_PTR(ret);
+	}
+
+	return iov;
+}
+
+=== Rust (stored) ===
+extern "C" {
+    fn __kmalloc_noprof(a0: u64, a1: u32) -> *mut u8;
+    fn kfree(a0: *mut u8);
+}
+
+#[inline]
+fn err_ptr(error: i64) -> *mut u8 {
+    error as usize as *mut u8
+}
+
+#[inline]
+fn size_mul(a: u64, b: u64) -> u64 {
+    match a.checked_mul(b) {
+        Some(v) => v,
+        None => u64::MAX,
+    }
+}
+
+// The upper bound USER_PTR_MAX is not available here; only the wrap check remains.
+#[inline]
+fn user_access_begin(ptr: *const u8, len: u64) -> bool {
+    let p = ptr as u64;
+    let sum = len.wrapping_add(p);
+    sum >= p
+}
+
+unsafe fn copy_compat_iovec_from_user(iov: *mut u8, uvec: *const u8, nr_segs: u32) -> i32 {
+    let uiov = uvec;
+    let mut ret: i32 = -14;
+    if !user_access_begin(uiov, (nr_segs as u64).wrapping_mul(8)) {
+        return -14;
+    }
+    let mut i: u32 = 0;
+    'uaccess_end: {
+        while i < nr_segs {
+            let src = uiov.add(i as usize * 8);
+            let len = (src.add(4) as *const i32).read_volatile();
+            let buf = (src as *const u32).read_volatile();
+            if len < 0 {
+                ret = -22;
+                break 'uaccess_end;
+            }
+            let dst = iov.add(i as usize * 16);
+            (dst as *mut u64).write(buf as u64);
+            (dst.add(8) as *mut u64).write(len as i64 as u64);
+            i = i.wrapping_add(1);
+        }
+        ret = 0;
+    }
+    ret
+}
+
+unsafe fn copy_iovec_from_user(iov: *mut u8, uiov: *const u8, nr_segs: u64) -> i32 {
+    let mut iov = iov;
+    let mut uiov = uiov;
+    let mut nr_segs = nr_segs;
+    let mut ret: i32 = -14;
+    if !user_access_begin(uiov, nr_segs.wrapping_mul(16)) {
+        return -14;
+    }
+    'uaccess_end: {
+        loop {
+            let len = (uiov.add(8) as *const i64).read_volatile();
+            let buf = (uiov as *const u64).read_volatile();
+            if len < 0 {
+                ret = -22;
+                break 'uaccess_end;
+            }
+            (iov as *mut u64).write(buf);
+            (iov.add(8) as *mut u64).write(len as u64);
+            nr_segs = nr_segs.wrapping_sub(1);
+            if nr_segs == 0 {
+                break;
+            }
+            uiov = uiov.add(16);
+            iov = iov.add(16);
+        }
+        ret = 0;
+    }
+    ret
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn iovec_from_user(uvec: *const u8, nr_segs: u64, fast_segs: u64, fast_iov: *mut u8, compat: bool) -> *mut u8 {
+    let mut iov = fast_iov;
+
+    if nr_segs == 0 {
+        return iov;
+    }
+    if nr_segs > 1024 {
+        return err_ptr(-22);
+    }
+    if nr_segs > fast_segs {
+        iov = __kmalloc_noprof(size_mul(16, nr_segs), 0xCC0);
+        if iov.is_null() {
+            return err_ptr(-12);
+        }
+    }
+
+    let ret = if compat {
+        copy_compat_iovec_from_user(iov, uvec, nr_segs as u32)
+    } else {
+        copy_iovec_from_user(iov, uvec, nr_segs)
+    };
+    if ret != 0 {
+        if iov != fast_iov {
+            kfree(iov);
+        }
+        return err_ptr(ret as i64);
+    }
+
+    iov
+}

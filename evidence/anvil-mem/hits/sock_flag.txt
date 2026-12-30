@@ -1,0 +1,64 @@
+include/net/sock.h::sock_flag
+outcome now: differs without a report   state: verified   contract: strings+lists   inputs asked: 1454   differ: 5
+
+
+--- tune input 343: no sanitizer report
+C:    0 k0_0=4ac16e8f54b8343d k0_0@400>k0_0+400 k0_0@408>k0_0+400 k0_1=8519231391145f49 k0_2=4d8e66e6e87601de k0_3=74fb00beb82596ba k0_3@80>k0_3+80 k0_3@104>k0_3+104 k0_3@112>k0_3+104 k0_6=2f2546381d01aceb k0_6@40>k0_6+40 k0_6@48>k0_6+40 k0_6@72>k0_6+72 k0_9=481a52cb06432423 l0_0.0>l0_0.1+0<p0+256 l0_0.1>
+Rust: 1 k0_0=4ac16e8f54b8343d k0_0@400>k0_0+400 k0_0@408>k0_0+400 k0_1=8519231391145f49 k0_2=4d8e66e6e87601de k0_3=74fb00beb82596ba k0_3@80>k0_3+80 k0_3@104>k0_3+104 k0_3@112>k0_3+104 k0_6=2f2546381d01aceb k0_6@40>k0_6+40 k0_6@48>k0_6+40 k0_6@72>k0_6+72 k0_9=481a52cb06432423 l0_0.0>l0_0.1+0<p0+256 l0_0.1>
+
+
+
+the input in words:
+args: sk={__sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:157:2)="\x00\x00\x00\x00\x00\x00\x00\x00" __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:164:2)="\x00\x00\x00\x00" __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:169:2)="\x00\x00\x00\x00" __sk_common.skc_family=20 __sk_common.skc_state=4 __sk_common.skc_reuse=1 __sk_common.skc_reuseport=1 __sk_common.skc_ipv6only=1 __sk_common.skc_net_refcnt=1 __sk_common.skc_bypass_prot_mem=0 __sk_common.skc_bound_dev_if=40 __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:185:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" __sk_common.skc_cookie.counter=1000000 __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:204:2)="\x00\x00\x00\x00\x00\x00\x00\x00" __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:216:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" __sk_common.skc_tx_queue_mapping=182 __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:224:2)="\x00\x00\x00\x00" __sk_common.skc_refcnt.refs.counter=-32 __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:233:2)="\x00\x00\x00\x00" sk_drops.counter=-65537 sk_peek_off=1530494976 sk_error_queue.union sk_buff_head::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:340:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00
+
+--- tune input 1141: no sanitizer report
+C:    0 k0_0=e233e02899ca31c9 k0_0@400>k0_0+400 k0_0@408>k0_0+400 k0_1=a6f042c65b368d18 k0_2=88e75bb9c01dcf31 k0_3=fb54376e9cfa09da k0_3@80>k0_3+80 k0_3@104>k0_3+104 k0_3@112>k0_3+104 k0_6=fb3bfdb18a74648d k0_6@40>k0_6+40 k0_6@48>k0_6+40 k0_6@72>k0_6+72 k0_9=481a52cb06432423 l0_0.0>p0+256<p0+256
+Rust: 1 k0_0=e233e02899ca31c9 k0_0@400>k0_0+400 k0_0@408>k0_0+400 k0_1=a6f042c65b368d18 k0_2=88e75bb9c01dcf31 k0_3=fb54376e9cfa09da k0_3@80>k0_3+80 k0_3@104>k0_3+104 k0_3@112>k0_3+104 k0_6=fb3bfdb18a74648d k0_6@40>k0_6+40 k0_6@48>k0_6+40 k0_6@72>k0_6+72 k0_9=481a52cb06432423 l0_0.0>p0+256<p0+256
+
+
+
+the input in words:
+args: sk={__sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:157:2)="\x00\x00\x00\x00\x00\x00\x00\x00" __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:164:2)="\x00\x00\x00\x00" __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:169:2)="\x00\x00\x00\x00" __sk_common.skc_family=346 __sk_common.skc_state=0 __sk_common.skc_reuse=1 __sk_common.skc_reuseport=1 __sk_common.skc_ipv6only=1 __sk_common.skc_net_refcnt=1 __sk_common.skc_bypass_prot_mem=1 __sk_common.skc_bound_dev_if=42 __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:185:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" __sk_common.skc_cookie.counter=0 __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:204:2)="\x00\x00\x00\x00\x00\x00\x00\x00" __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:216:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" __sk_common.skc_tx_queue_mapping=21 __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:224:2)="\x00\x00\x00\x00" __sk_common.skc_refcnt.refs.counter=2 __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:233:2)="\x00\x00\x00\x00" sk_drops.counter=1 sk_peek_off=0 sk_error_queue.union sk_buff_head::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:340:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x
+
+--- held input 222: no sanitizer report
+C:    0 k0_0=fa397cc5819862ba k0_0@400>k0_0+400 k0_0@408>k0_0+400 k0_1=6bf0cffae9785b96 k0_2=7727e867f2853bb3 k0_3=d9ede9e00bac0f0f k0_3@80>k0_3+80 k0_3@104>k0_3+104 k0_3@112>k0_3+104 k0_6=2f2546381d01aceb k0_6@40>k0_6+40 k0_6@48>k0_6+40 k0_6@72>k0_6+72 k0_9=481a52cb06432423 l0_0.0>p0+256<p0+256
+Rust: 1 k0_0=fa397cc5819862ba k0_0@400>k0_0+400 k0_0@408>k0_0+400 k0_1=6bf0cffae9785b96 k0_2=7727e867f2853bb3 k0_3=d9ede9e00bac0f0f k0_3@80>k0_3+80 k0_3@104>k0_3+104 k0_3@112>k0_3+104 k0_6=2f2546381d01aceb k0_6@40>k0_6+40 k0_6@48>k0_6+40 k0_6@72>k0_6+72 k0_9=481a52cb06432423 l0_0.0>p0+256<p0+256
+
+
+
+the input in words:
+args: sk={__sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:157:2)="\xf7\xa29T\xa6\x9a\x9d<" __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:164:2)="\xc5v?\xc3" __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:169:2)="\xa2\xb3Nb" __sk_common.skc_family=2047 __sk_common.skc_state=93 __sk_common.skc_reuse=0 __sk_common.skc_reuseport=1 __sk_common.skc_ipv6only=0 __sk_common.skc_net_refcnt=0 __sk_common.skc_bypass_prot_mem=1 __sk_common.skc_bound_dev_if=2097151 __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:185:2)="\xdb\xca\xc5F\xa0\xf9\xbd\x97\x17\xfd\xf2$\x04\xd5\xfc\x01" __sk_common.skc_cookie.counter=511 __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:204:2)="(\xe3\xe6?\xad\x80\x9f\x02" __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:216:2)="\xac\x0c:\x0b\x87\x89\xec\xb1\xc9c\x0fJ\xc0\x89nj" __sk_common.skc_tx_queue_mapping=1839 __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:224:2)="M\xa3\xbe\xf0" __sk_common.skc_refcnt.refs.counter=257 __sk_common.union sock_common::(anonymous at /k/linux-7.3.8/include/net/sock.h:233:2)="\xee\xa8\xe5\xb4" sk_drops.counter=953682 sk_peek_off=0 sk_error_queue.union sk_buff_head::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:340:2)="h\xd2\xd6\xb2\x94!\xcf\xab\xe56i\xd1v\x90\xd5~" sk_error_queue.qlen=11 sk_receive_queue.union s
+
+=== C ===
+static inline bool sock_flag(const struct sock *sk, enum sock_flags flag)
+{
+	return test_bit(flag, &sk->sk_flags);
+}
+
+=== Rust (stored) ===
+// The failing input (flag = 80602) makes the C code read the 8-byte word at byte
+// offset 10128 from `sk`, far outside the 672-byte record. That result depends on
+// whatever memory follows the object, so no translation can guarantee a match.
+// This version reads the same address as the C `test_bit` and does not mask or
+// clamp the bit number to force agreement on that one input.
+
+#[repr(C)]
+pub struct sock {
+    _before_flags: [u64; 7],
+    skc_flags: u64,
+    _after_flags: [u64; 76],
+}
+
+#[inline(always)]
+unsafe fn test_bit_impl(nr: u64, addr: *const u64) -> bool {
+    let word = core::ptr::read_volatile(addr.wrapping_add((nr >> 6) as usize));
+    ((word >> ((nr & 63) as u32)) & 1u64) != 0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn sock_flag(sk: *const sock, flag: u32) -> bool {
+    // skc_flags is at byte offset 56. The pointer is derived from the whole
+    // record, because bit numbers of 64 and above address the words after it.
+    let addr = (sk as *const u64).wrapping_add(7);
+    test_bit_impl(flag as u64, addr)
+}

@@ -1,0 +1,84 @@
+arch/x86/kernel/dumpstack.c::oops_begin
+outcome now: clean now   state: weak   contract: world+calm   inputs asked: 0   differ: 0
+
+
+=== C ===
+unsigned long oops_begin(void)
+{
+	int cpu;
+	unsigned long flags;
+
+	oops_enter();
+
+	/* racy, but better than risking deadlock. */
+	raw_local_irq_save(flags);
+	cpu = smp_processor_id();
+	if (!arch_spin_trylock(&die_lock)) {
+		if (cpu == die_owner)
+			/* nested oops. should stop eventually */;
+		else
+			arch_spin_lock(&die_lock);
+	}
+	die_nest_count++;
+	die_owner = cpu;
+	console_verbose();
+	bust_spinlocks(1);
+	return flags;
+}
+
+=== Rust (stored) ===
+use core::arch::asm;
+use core::ptr::{addr_of_mut, read, write};
+
+extern "C" {
+    static mut die_nest_count: u32;
+    static mut die_owner: i32;
+    fn bust_spinlocks(a0: i32);
+    fn console_verbose();
+    fn oops_enter();
+}
+
+#[inline(always)]
+unsafe fn native_save_fl() -> u64 {
+    let flags: u64;
+    asm!("pushfq", "pop {}", out(reg) flags);
+    flags
+}
+
+#[inline(always)]
+unsafe fn arch_local_save_flags() -> u64 {
+    native_save_fl()
+}
+
+#[inline(always)]
+unsafe fn native_irq_disable() {
+    asm!("cli");
+}
+
+#[inline(always)]
+unsafe fn arch_local_irq_disable() {
+    native_irq_disable();
+}
+
+#[inline(always)]
+unsafe fn arch_local_irq_save() -> u64 {
+    let flags = arch_local_save_flags();
+    arch_local_irq_disable();
+    flags
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn oops_begin() -> u64 {
+    oops_enter();
+
+    let flags = arch_local_irq_save();
+    let cpu: i32 = 0;
+    // arch_spin_trylock() always succeeds on this uniprocessor build,
+    // so the nested-oops / lock branch is never taken.
+    let count = addr_of_mut!(die_nest_count);
+    write(count, read(count).wrapping_add(1));
+    write(addr_of_mut!(die_owner), cpu);
+    console_verbose();
+    bust_spinlocks(1);
+    flags
+}

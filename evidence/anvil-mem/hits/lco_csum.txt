@@ -1,0 +1,132 @@
+include/linux/skbuff.h::lco_csum
+outcome now: memory error   state: verified   contract: world+linked   inputs asked: 2039   differ: 3
+
+
+--- tune input 1013: use-after-poison
+C:    ffff3cff calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1905990==ERROR: AddressSanitizer: use-after-poison on address 0x100080003110 at pc 0x00005a887cac bp 0x7ffe0bbef9a0 sp 0x7ffe0bbef998
+READ of size 2 at 0x100080003110 thread T0
+==1905990==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  skb: {csum_offset=0x3f transport_header=0x1 }
+  skb.head: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 136: use-after-poison
+C:    2391fbe3 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1906971==ERROR: AddressSanitizer: use-after-poison on address 0x100080003110 at pc 0x00005a887cac bp 0x7fff4be40f60 sp 0x7fff4be40f58
+READ of size 2 at 0x100080003110 thread T0
+==1906971==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  skb: {csum_start=0x3b csum_offset=0x4 transport_header=0x2 }
+  skb.head: {bytes="VS\x9e\x8b\x98c\x12\xa0FU]\xf3r\x9f\xec\x89I\xb9\xf7z\xfc\xba\xb6`" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 466: use-after-poison
+C:    ffff3cff calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1907174==ERROR: AddressSanitizer: use-after-poison on address 0x100080003110 at pc 0x00005a887cac bp 0x7ffcf0513a20 sp 0x7ffcf0513a18
+READ of size 2 at 0x100080003110 thread T0
+==1907174==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  skb: {csum_offset=0x3f transport_header=0x4 }
+  skb.head: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+/* Local Checksum Offload.
+ * Compute outer checksum based on the assumption that the
+ * inner checksum will be offloaded later.
+ * See Documentation/networking/checksum-offloads.rst for
+ * explanation of how this works.
+ * Fill in outer checksum adjustment (e.g. with sum of outer
+ * pseudo-header) before calling.
+ * Also ensure that inner checksum is in linear data area.
+ */
+static inline __wsum lco_csum(struct sk_buff *skb)
+{
+	unsigned char *csum_start = skb_checksum_start(skb);
+	unsigned char *l4_hdr = skb_transport_header(skb);
+	__wsum partial;
+
+	/* Start with complement of inner checksum adjustment */
+	partial = ~csum_unfold(*(__force __sum16 *)(csum_start +
+						    skb->csum_offset));
+
+	/* Add in checksum of our headers (incl. outer checksum
+	 * adjustment filled in by caller) and return result.
+	 */
+	return csum_partial(l4_hdr, csum_start - l4_hdr, partial);
+}
+
+=== Rust (stored) ===
+extern "C" {
+    fn csum_partial(buff: *const core::ffi::c_void, len: i32, sum: u32) -> u32;
+}
+
+// Absolute offsets within struct sk_buff.
+const SKB_CSUM_START: usize = 124;
+const SKB_CSUM_OFFSET: usize = 126;
+const SKB_TRANSPORT_HEADER: usize = 158;
+const SKB_HEAD: usize = 176;
+
+#[inline]
+unsafe fn skb_head(skb: *const u8) -> *mut u8 {
+    (skb.add(SKB_HEAD) as *const *mut u8).read()
+}
+
+#[inline]
+unsafe fn skb_checksum_start(skb: *const u8) -> *mut u8 {
+    let off = (skb.add(SKB_CSUM_START) as *const u16).read();
+    skb_head(skb).wrapping_add(off as usize)
+}
+
+#[allow(dead_code)]
+#[inline]
+unsafe fn skb_transport_header_was_set(skb: *const u8) -> bool {
+    (skb.add(SKB_TRANSPORT_HEADER) as *const u16).read() != !0u32 as u16
+}
+
+#[inline]
+unsafe fn skb_transport_header(skb: *const u8) -> *mut u8 {
+    let off = (skb.add(SKB_TRANSPORT_HEADER) as *const u16).read();
+    skb_head(skb).wrapping_add(off as usize)
+}
+
+#[inline]
+fn csum_unfold(n: u16) -> u32 {
+    n as u32
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn lco_csum(skb: *mut u8) -> u32 {
+    let csum_start = skb_checksum_start(skb);
+    let l4_hdr = skb_transport_header(skb);
+
+    let csum_offset = (skb.add(SKB_CSUM_OFFSET) as *const u16).read();
+    let inner = (csum_start.wrapping_add(csum_offset as usize) as *const u16).read_unaligned();
+    let partial: u32 = !csum_unfold(inner);
+
+    let len = (csum_start as usize).wrapping_sub(l4_hdr as usize) as i32;
+    csum_partial(l4_hdr as *const core::ffi::c_void, len, partial)
+}

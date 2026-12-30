@@ -1,0 +1,99 @@
+include/linux/nfs.h::nfs_compare_fh
+outcome now: memory error   state: verified   contract: strings+kids   inputs asked: 4500   differ: 1
+
+
+--- tune input 551: heap-buffer-overflow
+C:    1
+Rust: !sig 6
+
+=================================================================
+==1892335==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7c97b91e00c2 at pc 0x0000002cf0b9 bp 0x7ffe37b50ed0 sp 0x7ffe37b50680
+READ of size 1025 at 0x7c97b91e00c2 thread T0
+    #0 0x0000002cf0b8 in MemcmpInterceptorCommon(void*, int (*)(void const*, void const*, unsigned long), void const*, void const*, unsigned long) (/tmp/opencode/tmpodaf98xb/drv_ms+0x2cf0b8) (BuildId: f8add55173728c17509026cfa2f7186a0e9ab268)
+    #1 0x0000002cf9a2 in bcmp (/tmp/opencode/tmpodaf98xb/drv_ms+0x2cf9a2) (BuildId: f8add55173728c17509026cfa2f7186a0e9ab268)
+    #2 0x0000004cdabf in kr_nfs_compare_fh /tmp/opencode/tmpodaf98xb/candidate.rs:20:12
+    #3 0x0000004ca049 in run_one drv.c
+    #4 0x0000004c8273 in main (/tmp/opencode/tmpodaf98xb/drv_ms+0x4c8273) (BuildId: f8add55173728c17509026cfa2f7186a0e9ab268)
+    #5 0x7fc7ba027780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7fc7ba0278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a29b4 in _start (/tmp/opencode/tmpodaf98xb/drv_ms+0x2a29b4) (BuildId: f8add55173728c17509026cfa2f7186a0e9ab268)
+
+0x7c97b91e00c2 is located 0 bytes after 130-byte region [0x7c97b91e0040,0x7c97b91e00c2)
+allocated by thread T0 here:
+    #0 0x000000489e64 in malloc (/tmp/opencode/tmpodaf98xb/drv_ms+0x489e64) (BuildId: f8add55173728c17509026cfa2f7186a0e9ab268)
+    #1 0x0000004cd7b4 in balloc_at drv.c
+    #2 0x0000004cc426 in balloc drv.c
+    #3 0x0000004c9527 in run_one drv.c
+    #4 0x0000004c8273 in main (/tmp/opencode/tmpodaf98xb/drv_ms+0x4c8273) (BuildId: f8add55173728c17509026cfa2f7186a0e9ab268)
+    #5 0x7fc7ba027780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7fc7ba0278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a29b4 in _start (/tmp/opencode/tmpodaf98xb/drv_ms+0x2a29b4) (BuildId: f8add55173728c17509026cfa2f7186a0e9ab268)
+
+Shadow bytes around the buggy address:
+  0x7c97b91dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c97b91dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c97b91dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c97b91dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c97b91e0000: fa fa fa fa fa fa fa fa 00 00 00 00 00 00 00 00
+=>0x7c97b91e0080: 00 00 00 00 00 00 00 00[02]fa fa fa fa fa fa fa
+  0x7c97b91e0100: fa fa 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c97b91e0180: 00 00 02 fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c97b91e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c97b91e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c97b91e0300: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1892335==ABORTING
+
+
+the input in words:
+args: a={size=1025 data="\x10\xe7\x00\x03\x1f\x02\x02\x01\x04\x01!\x1a\x07\x10_\x02\x01\x00\x0f5\x80\x01\x0a\x81d\xc9c\x1f\x01\x02\x08=" } b={size=1025 data="v\xcc\x85\xe6A\x96\x16\x22\xb5'\x05\xe3\xa2\xf6[\x82\x0b\x8d\x10\xf2f#E\x83\xfa}\xc5\x04\xa1\xe1\xb2-" }
+
+
+=== C ===
+/*
+ * Returns a zero iff the size and data fields match.
+ * Checks only "size" bytes in the data field.
+ */
+static inline int nfs_compare_fh(const struct nfs_fh *a, const struct nfs_fh *b)
+{
+	return a->size != b->size || memcmp(a->data, b->data, a->size) != 0;
+}
+
+=== Rust (stored) ===
+#[repr(C)]
+pub struct nfs_fh {
+    size: u16,
+    data: [u8; 128],
+}
+
+extern "C" {
+    fn memcmp(a: *const core::ffi::c_void, b: *const core::ffi::c_void, n: usize) -> i32;
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn nfs_compare_fh(a: *const nfs_fh, b: *const nfs_fh) -> i32 {
+    ((*a).size != (*b).size
+        || memcmp(
+            core::ptr::addr_of!((*a).data) as *const core::ffi::c_void,
+            core::ptr::addr_of!((*b).data) as *const core::ffi::c_void,
+            (*a).size as usize,
+        ) != 0) as i32
+}

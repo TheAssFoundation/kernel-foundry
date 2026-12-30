@@ -52,3 +52,29 @@ NOT DONE / NOT SHOWN
  - NULL for an argument is passed only for functions with objects; a function without (driver.py) still never gets one.
  - Which of the three kinds of input told each extra planted fault was not separated.
  - "cut to 32 bits" plants: no gain (12 of 22 as before).
+
+---------------------------------------------------------------------------------------------------------------------
+30 Dec 2026 15:18 EST: every stored result judged again with 0.6.5 (A-RUN65, the owner's "All of them")
+Run: 08:50 to 15:16 EST (6 h 26 min, 28 workers; other measurements shared the processors from 11:30), 31,804 results.
+Files: moved-0.6.5.txt (moved.py: state before the run's first event against the state at 15:16), status-after-0.6.5.json,
+counts-before-0.6.5.json, run-0.6.5.log.
+
+                       before      after
+  verified             27,628     27,764    (+136)
+  weak                  4,176      4,040    (-136)
+  set aside             2,666      2,666 + 13 (see below; the pile was being worked on when the run was ended)
+
+  what moved
+    weak -> verified          152    the new inputs tell enough damaged copies apart
+    verified -> weak           15    12: damaged copies now survive (3 to 4 of 8 told); 3: the C took back answers
+    verified -> set aside       5    } the oracle was made again and no contract reached half valid inputs
+    weak -> set aside           8    } (best 24 to 44 % for some: borderline functions; they go through 0.6.6 now)
+    stayed verified        27,612
+    stayed weak             4,025
+  The "before" side is read from the events and is off by a handful against the counts above (parked: 6 by events, 2 by count).
+
+Not separable from the store: how many stored translations were refused and written again inside this run (a refusal
+leaves an entry in the function's history, but so did every earlier repair). The two piles above are the outcome.
+
+The run was ended by hand at 15:16 when no check was left, because its remaining work was the set-aside pile with the
+0.6.5 code; the 0.6.6 run that followed takes that pile through the two new ways to an input.

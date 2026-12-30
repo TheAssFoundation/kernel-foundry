@@ -1,0 +1,87 @@
+include/linux/skbuff.h::skb_orphan_frags
+outcome now: memory error   state: verified   contract: world+linked   inputs asked: 2091   differ: 2
+
+
+--- tune input 918: use-after-poison
+C:    0 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1949973==ERROR: AddressSanitizer: use-after-poison on address 0x100080003115 at pc 0x00005a888bc4 bp 0x7ffff26a1fa0 sp 0x7ffff26a1f98
+READ of size 8 at 0x100080003115 thread T0
+==1949973==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: gfp_mask=0
+  skb: {end=0x16 }
+  skb.head: {bytes="\xb2\x97\x81M5\xcd\x06\x0ci\xf1\x1cFd\x1c\x9f\xcf\xd6\xc7\xc9\xdb\xb8\xdfi\x92" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 449: use-after-poison
+C:    0 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1950559==ERROR: AddressSanitizer: use-after-poison on address 0x100080003114 at pc 0x00005a888bc4 bp 0x7ffcc86a90a0 sp 0x7ffcc86a9098
+READ of size 8 at 0x100080003114 thread T0
+==1950559==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: gfp_mask=47
+  skb: {end=0x15 }
+  skb.head: {bytes="\x03jF\xd9\x07\x84\xed#V\x10\x9dGt}\xa1,\xcfI\xaa\xc1K\x1f\x12\xf7" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+/**
+ *	skb_orphan_frags - orphan the frags contained in a buffer
+ *	@skb: buffer to orphan frags from
+ *	@gfp_mask: allocation mask for replacement pages
+ *
+ *	For each frag in the SKB which needs a destructor (i.e. has an
+ *	owner) create a copy of that frag and release the original
+ *	page by calling the destructor.
+ */
+static inline int skb_orphan_frags(struct sk_buff *skb, gfp_t gfp_mask)
+{
+	if (likely(!skb_zcopy(skb)))
+		return 0;
+	if (skb_shinfo(skb)->flags & SKBFL_DONT_ORPHAN)
+		return 0;
+	return skb_copy_ubufs(skb, gfp_mask);
+}
+
+=== Rust (stored) ===
+extern "C" {
+    fn skb_copy_ubufs(a0: *mut u8, a1: u32) -> i32;
+}
+
+unsafe fn skb_end_pointer(skb: *const u8) -> *mut u8 {
+    let head = (skb.add(176) as *const *mut u8).read_unaligned();
+    let end = (skb.add(172) as *const u32).read_unaligned();
+    head.wrapping_add(end as usize)
+}
+
+unsafe fn skb_zcopy(skb: *mut u8) -> *mut u8 {
+    let is_zcopy = !skb.is_null() && (skb_end_pointer(skb).read() & 1) != 0;
+    if is_zcopy {
+        (skb_end_pointer(skb).wrapping_add(40) as *const *mut u8).read_unaligned()
+    } else {
+        core::ptr::null_mut()
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn skb_orphan_frags(skb: *mut u8, gfp_mask: u32) -> i32 {
+    if skb_zcopy(skb).is_null() {
+        return 0;
+    }
+    if (skb_end_pointer(skb).read() & (1u8 << 3)) != 0 {
+        return 0;
+    }
+    skb_copy_ubufs(skb, gfp_mask)
+}
