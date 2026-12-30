@@ -10,7 +10,9 @@ Done: a new tier of the checker, `vary`, for functions with objects behind their
 
 Found on the way: the lab kernel's preempt counter is 64 bits wide (`decq`). The 43 suspects of A-PRE1: 23 false alarms of the text scan, 18 where no input reaches the call, 2 refused.
 
-Next: owner's choice whether to judge the stored results again with 0.6.5 (`anvil/bin/anvil recheck`, then `anvil/bin/anvil run --until-idle`). Then A-WKIN2 (a model writes whole inputs), A-REAL1 + A-WORLD2 (inputs that get further: this is what the suspects need), A-REL6. Still owed: A-MEM1 hits one by one, the two parked functions. Dev copy used: `AgentScratch/anvil-dev/kf5` (may be removed).
+**Run started 30 Dec 08:50 (A-RUN65, owner: "All of them"):** `anvil recheck` queued 31,804, then `anvil/bin/anvil run --until-idle` detached, scope `anvil-run-3681421`, log `evidence/anvil-gen/run-0.6.5.log`, code snapshot of 66bcbc2. Store position before: event 289307; counts in `evidence/anvil-gen/counts-before-0.6.5.json`. After a restart of the computer: `anvil/bin/anvil run --until-idle` again. When the queue is empty: what moved (adapt `evidence/anvil-controls/moved.py`, FIRST = 289308), time, evidence page. As in earlier runs the start also put the 2,666 set-aside functions back in line.
+
+Before the run: owner's choice whether to judge the stored results again with 0.6.5 (`anvil/bin/anvil recheck`, then `anvil/bin/anvil run --until-idle`). Then A-WKIN2 (a model writes whole inputs), A-REAL1 + A-WORLD2 (inputs that get further: this is what the suspects need), A-REL6. Still owed: A-MEM1 hits one by one, the two parked functions. Dev copy used: `AgentScratch/anvil-dev/kf5` (may be removed).
 
 ## 2026-12-30 00:35 · Anvil 0.6.4: false refusals fixed; the queue is empty; next is better inputs
 
