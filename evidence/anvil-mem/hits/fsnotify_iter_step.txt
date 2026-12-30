@@ -1,0 +1,81 @@
+include/linux/fsnotify_backend.h::fsnotify_iter_step
+outcome now: differs without a report   state: verified   contract: strings+kids   inputs asked: 3130   differ: 53
+
+
+--- tune input 2930: no sanitizer report
+C:    55 iter=251e5c0ccfa94974 iter.marks[0]>k0_0+0 iter.marks[1]>k0_1+0 iter.marks[2]>k0_2+0 iter.marks[3]>k0_3+0 iter.marks[4]>k0_4+0 iter.marks[5]>k0_5+0 iter.current_group>null markp=14650fb0739d0383 markp.*>k2_0+0 k0_0=2c7312eaf7725195 k0_0@16>k0_0+16 k0_0@24>k0_0+16 k0_0@32>k0_0+32 k0_1=a31e272015f1
+Rust: !sig 14
+
+
+
+the input in words:
+args: iter={report_mask=71816 srcu_idx=-35 marks[0]->k0_0+0 marks[1]->k0_1+0 marks[2]->k0_2+0 marks[3]->k0_3+0 marks[4]->k0_4+0 marks[5]->k0_5+0 current_group->null } type=85 markp={*->k2_0+0 }
+55 iter=251e5c0ccfa94974 iter.marks[0]>k0_0+0 iter.marks[1]>k0_1+0 iter.marks[2]>k0_2+0 iter.marks[3]>k0_3+0 iter.marks[4]>k0_4+0 iter.marks[5]>k0_5+0 iter.current_group>null markp=14650fb0739d0383 markp.*>k2_0+0 k0_0=2c7312eaf7725195 k0_0@16>k0_0+16 k0_0@24>k0_0+16 k0_0@32>k0_0+32 k0_1=a31e272015f12c43 k0_1@16>k0_1+16 k0_1@24>k0_1+16 k0_1@32>k0_1+32 k0_2=43495fbd97b6c207 k0_2@16>k0_2+16 k0_2@24>k0_2+16 k0_2@32>k0_2+32 k0_3=8bb2ed3a853c5043 k0_3@16>k0_3+16 k0_3@24>k0_3+16 k0_3@32>k0_3+32 k0_4=a571341099aca780 k0_4@16>k0_4+16 k0_4@24>k0_4+16 k0_4@32>k0_4+32 k0_5=a31e272015f12c43 k0_5@16>k0_5+16 k0_5@24>k0_5+16 k0_5@32>k0_5+32 k2_0=a31e272015f12c43 k2_0@16>k2_0+16 k2_0@24>k2_0+16 k2_0@32>k2_0+32
+after: iter={report_mask=71816 srcu_idx=-35 marks[0]->k0_0+0 marks[1]->k0_1+0 marks[2]->k0_2+0 marks[3]->k0_3+0 marks[4]->k0_4+0 marks[5]->k0_5+0 current_group->null }
+after: markp={*->k2_0+0 }
+
+
+--- tune input 2931: no sanitizer report
+C:    fffff iter=3e545b005b721073 iter.marks[0]>k0_0+0 iter.marks[1]>k0_1+0 iter.marks[2]>k0_2+0 iter.marks[3]>k0_3+0 iter.marks[4]>k0_4+0 iter.marks[5]>k0_5+0 iter.current_group>null markp=14650fb0739d0383 markp.*>k2_0+0 k0_0=14f3b26442f13890 k0_0@16>k0_0+16 k0_0@24>k0_0+16 k0_0@32>k0_0+32 k0_1=d4b5564cd
+Rust: !sig 14
+
+
+
+the input in words:
+args: iter={report_mask=14 srcu_idx=30 marks[0]->k0_0+0 marks[1]->k0_1+0 marks[2]->k0_2+0 marks[3]->k0_3+0 marks[4]->k0_4+0 marks[5]->k0_5+0 current_group->null } type=1048575 markp={*->k2_0+0 }
+fffff iter=3e545b005b721073 iter.marks[0]>k0_0+0 iter.marks[1]>k0_1+0 iter.marks[2]>k0_2+0 iter.marks[3]>k0_3+0 iter.marks[4]>k0_4+0 iter.marks[5]>k0_5+0 iter.current_group>null markp=14650fb0739d0383 markp.*>k2_0+0 k0_0=14f3b26442f13890 k0_0@16>k0_0+16 k0_0@24>k0_0+16 k0_0@32>k0_0+32 k0_1=d4b5564cd65263ac k0_1@16>k0_1+16 k0_1@24>k0_1+16 k0_1@32>k0_1+32 k0_2=3bcceff851313170 k0_2@16>k0_2+16 k0_2@24>k0_2+16 k0_2@32>k0_2+32 k0_3=50f7f4e8da35e747 k0_3@16>k0_3+16 k0_3@24>k0_3+16 k0_3@32>k0_3+32 k0_4=a31e272015f12c43 k0_4@16>k0_4+16 k0_4@24>k0_4+16 k0_4@32>k0_4+32 k0_5=a31e272015f12c43 k0_5@16>k0_5+16 k0_5@24>k0_5+16 k0_5@32>k0_5+32 k2_0=a90b148950db959c k2_0@16>k2_0+16 k2_0@24>k2_0+16 k2_0@32>k2_0+32
+after: iter={report_mask=14 srcu_idx=30 marks[0]->k0_0+0 marks[1]->k0_1+0 marks[2]->k0_2+0 marks[3]->k0_3+0 marks[4]->k0_4+0 marks[5]->k0_5+0 current_group->null }
+after: markp={*->k2_0+0 }
+
+
+=== C ===
+static inline int fsnotify_iter_step(struct fsnotify_iter_info *iter, int type,
+				     struct fsnotify_mark **markp)
+{
+	while (type < FSNOTIFY_ITER_TYPE_COUNT) {
+		*markp = fsnotify_iter_mark(iter, type);
+		if (*markp)
+			break;
+		type++;
+	}
+	return type;
+}
+
+=== Rust (stored) ===
+#[repr(C)]
+pub struct fsnotify_mark {
+    _opaque: [u8; 64],
+}
+
+#[repr(C)]
+pub struct fsnotify_iter_info {
+    marks: [*mut fsnotify_mark; 6],
+    current_group: *mut u8,
+    report_mask: u32,
+    srcu_idx: i32,
+}
+
+unsafe fn fsnotify_iter_should_report_type(iter_info: *mut fsnotify_iter_info, iter_type: i32) -> bool {
+    ((*iter_info).report_mask & 1u32.wrapping_shl(iter_type as u32)) != 0
+}
+
+unsafe fn fsnotify_iter_mark(iter_info: *mut fsnotify_iter_info, iter_type: i32) -> *mut fsnotify_mark {
+    if fsnotify_iter_should_report_type(iter_info, iter_type) {
+        let marks = core::ptr::addr_of!((*iter_info).marks) as *const *mut fsnotify_mark;
+        return *marks.wrapping_offset(iter_type as isize);
+    }
+    core::ptr::null_mut()
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn fsnotify_iter_step(iter: *mut fsnotify_iter_info, type_: i32, markp: *mut *mut fsnotify_mark) -> i32 {
+    let mut t = type_;
+    while t < 6 {
+        *markp = fsnotify_iter_mark(iter, t);
+        if !(*markp).is_null() {
+            break;
+        }
+        t = t.wrapping_add(1);
+    }
+    t
+}

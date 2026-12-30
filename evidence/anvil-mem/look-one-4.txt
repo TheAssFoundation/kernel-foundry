@@ -1,0 +1,428 @@
+============================== kernel/printk/printk.c::record_print_text differ 1 contract world+linked
+--- C on input 697: exit 0
+--- Rust on input 697: exit -13
+where: core::ptr::write::<u8>
+/usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1962
+<*mut u8>::write
+/usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mut_ptr.rs:1435
+cand::info_print_prefix
+/tmp/opencode/tmpbsou_xa2/candidate.rs:42
+kr_record_print_text
+/tmp/opencode/tmpbsou_xa2/candidate.rs:67
+
+  candidate.rs:42:  / len / } / 
+args: syslog=0 time=1
+  r: {text_buf_size=0x2 }
+  r.info: {text_len=0x1 facility=0x2 level=7 }
+  r.text_buf: {bytes="6\xa03\xa3.\x16:\xb55\xc4\x1c-\xfe\x12)\xbdKm\xc8\xca\xa81u\xa3" }
+  (integer field  ...  args: syslog=0 time=1
+  r: {text_buf_size=0x2 }
+  r.info: {text_len=0x1 facility=0x2 level=7 }
+  r.text_buf: {bytes="6\xa03\xa3.\x16:\xb55\xc4\x1c-\xfe\x12)\xbdKm\xc8\xca\xa81u\xa3" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+=================================================================
+==1007259==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7ffc6c7db9a0 at pc 0x00005a8897df bp 0x7ffc6c7db570 sp 0x7ffc6c7db568
+WRITE of size 1 at 0x7ffc6c7db9a0 thread T0
+==1007259==WARNING: Can't read from symbolizer at fd 3
+
+  candidate.rs:67: let line_len: u64; / if !next.is_null() { / line_len = (next as u64).wrapping_sub(text as u64); / } else {
+args: syslog=0 time=1
+  r: {text_buf_size=0x2 }
+  r.info: {text_len=0x1 facility=0x2 level=7 }
+  r.text_buf: {bytes="6\xa03\xa3.\x16:\xb55\xc4\x1c-\xfe\x12)\xbdKm\xc8\xca\xa81u\xa3" }
+  (integer field  ...  args: syslog=0 time=1
+  r: {text_buf_size=0x2 }
+  r.info: {text_len=0x1 facility=0x2 level=7 }
+  r.text_buf: {bytes="6\xa03\xa3.\x16:\xb55\xc4\x1c-\xfe\x12)\xbdKm\xc8\xca\xa81u\xa3" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+=================================================================
+==1007259==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7ffc6c7db9a0 at pc 0x00005a8897df bp 0x7ffc6c7db570 sp 0x7ffc6c7db568
+WRITE of size 1 at 0x7ffc6c7db9a0 thread T0
+==1007259==WARNING: Can't read from symbolizer at fd 3
+
+--- the sanitized C, machine code (first 70 lines)
+
+000000005a889210 <kc_record_print_text>:
+    5a889210:	push   %rbp
+    5a889211:	mov    %rsp,%rbp
+    5a889214:	push   %r15
+    5a889216:	push   %r14
+    5a889218:	push   %r13
+    5a88921a:	push   %r12
+    5a88921c:	push   %rbx
+    5a88921d:	and    $0xffffffffffffffe0,%rsp
+    5a889221:	sub    $0x80,%rsp
+    5a889228:	mov    %rsp,%rbx
+    5a88922b:	mov    %edx,%r13d
+    5a88922e:	mov    %esi,%r12d
+    5a889231:	mov    %rdi,%r14
+    5a889234:	lea    0x23985(%rip),%rax        # 5a8acbc0 <__asan_option_detect_stack_use_after_return>
+    5a88923b:	cmpl   $0x0,(%rax)
+    5a88923e:	je     5a88924c <kc_record_print_text+0x3c>
+    5a889240:	mov    $0x60,%edi
+    5a889245:	call   5a653e00 <__asan_stack_malloc_1>
+    5a88924a:	jmp    5a88924e <kc_record_print_text+0x3e>
+    5a88924c:	xor    %eax,%eax
+    5a88924e:	mov    %rax,%rsi
+    5a889251:	test   %rax,%rax
+    5a889254:	jne    5a889264 <kc_record_print_text+0x54>
+    5a889256:	mov    %rsp,%rsi
+    5a889259:	add    $0xffffffffffffffa0,%rsi
+    5a88925d:	and    $0xffffffffffffffe0,%rsi
+    5a889261:	mov    %rsi,%rsp
+    5a889264:	mov    %rsi,0x58(%rbx)
+    5a889268:	movq   $0x41b58ab3,(%rsi)
+    5a88926f:	movq   $0x5a5dbe0f,0x8(%rsi)
+    5a889277:	movq   $0x5a889210,0x10(%rsi)
+    5a88927f:	mov    %rsi,%r8
+    5a889282:	shr    $0x3,%r8
+    5a889286:	movabs $0xf8f8f8f8f1f1f1f1,%rcx
+    5a889290:	mov    %rcx,0x7fff8000(%r8)
+    5a889297:	movl   $0xf3f3f3f3,0x7fff8008(%r8)
+    5a8892a2:	test   %r14,%r14
+    5a8892a5:	je     5a889561 <kc_record_print_text+0x351>
+    5a8892ab:	mov    %r14,%rcx
+    5a8892ae:	shr    $0x3,%rcx
+    5a8892b2:	cmpb   $0x0,0x7fff8000(%rcx)
+    5a8892b9:	jne    5a889609 <kc_record_print_text+0x3f9>
+    5a8892bf:	mov    (%r14),%r9
+    5a8892c2:	test   %r9,%r9
+    5a8892c5:	je     5a88956d <kc_record_print_text+0x35d>
+    5a8892cb:	mov    %r9,%rdi
+    5a8892ce:	add    $0x10,%rdi
+    5a8892d2:	je     5a889579 <kc_record_print_text+0x369>
+    5a8892d8:	mov    %rdi,%rcx
+    5a8892db:	shr    $0x3,%rcx
+    5a8892df:	movzbl 0x7fff8000(%rcx),%edx
+    5a8892e6:	test   %dl,%dl
+    5a8892e8:	jne    5a889585 <kc_record_print_text+0x375>
+    5a8892ee:	mov    %r12d,0x8(%rbx)
+    5a8892f2:	mov    %r8,0x18(%rbx)
+    5a8892f6:	mov    %rsi,0x20(%rbx)
+    5a8892fa:	mov    %rax,0x28(%rbx)
+    5a8892fe:	mov    %r14,%rax
+    5a889301:	add    $0x10,%rax
+    5a889305:	je     5a889599 <kc_record_print_text+0x389>
+    5a88930b:	movzwl (%rdi),%r12d
+    5a88930f:	mov    %rax,%rcx
+    5a889312:	shr    $0x3,%rcx
+    5a889316:	movzbl 0x7fff8000(%rcx),%ecx
+    5a88931d:	test   %cl,%cl
+    5a88931f:	jne    5a8895a5 <kc_record_print_text+0x395>
+    5a889325:	mov    %r14,%rdi
+    5a889328:	add    $0x8,%rdi
+============================== kernel/printk/printk.c::kmsg_dump_get_line differ 2 contract world
+--- C on input 226: exit 0
+--- Rust on input 226: exit -13
+where: core::ptr::write::<u8>
+/usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1962
+<*mut u8>::write
+/usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mut_ptr.rs:1435
+cand::info_print_prefix
+/tmp/opencode/tmpr3ba5r8o/candidate.rs:90
+cand::record_print_text
+/tmp/opencode/tmpr3ba5r8o/candidate.rs:112
+kr_kmsg_dump_get_line
+/tmp/opencode/tmpr3ba5r8o/candidate.rs:185
+
+  candidate.rs:90: len / } /  / unsafe fn record_print_text(r: *mut PrintkRecord, syslog: bool, time: bool) -> u64 {
+args: syslog=0 line="\xf7\x1a\x96\x0e/\x81\xb0$\xa9I\x9c\x89\x09\x01:\xc6j\xebe\xaf\x12\x13\x7f\xcb\xd6\xac\xbb\xc2\x0ba\xdev\xbd\xdf\xa4\x1a\xb6\x98.\xc0\x97\x07\x93\x8cng\xb5\x96W`U\x023\xa29O\xc9q\  ...  .\xc0\x97\x07\x93\x8cng\xb5\x96W`U\x023\xa29O\xc9q\x97\xcd\x0an\x8bA\xaaN\xc7\xf51%\xa7\x1f\xea\xa8\xae\xadI\x8a\x95\x83\x1eR\xe7\xfa\xbbc\x8dy`\x06w\xed\x82\xa5\xf1\xee"...(200 bytes) size=200 len="<\x9aO\x88^\xb1\xaa\xb2"
+  iter: {cur_seq=0x1 }
+  __log_buf: {value="q\x80\xcf\xaa\xb5\xe7\xddR\xa3f\xde\x12\x8f\xeb\xd5(\xa2\x03\xe2\x06x\xc1M\xf0" }
+  _printk_rb_static_descs: {}
+  _printk_rb_static_infos: {}
+  clear_seq: {latch.seqcount.sequence=0x1c2 val="\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00 \x00\x00" }
+  prb: {}
+  prb.value: {}
+  printk_rb_static: {}
+  printk_time: {value=0x1 }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+=================================================================
+==1010015==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7ffcfe80e081 at pc 0x00005a88ba20 bp 0x7ffcfe80df10 sp 0x7ffcfe80df08
+WRITE of size 1 at 0x7ffcfe80e081 thread T0
+==1010015==WARNING: Can't read from symbolizer at fd 3
+
+  candidate.rs:112: if !next.is_null() { / line_len = (next as u64).wrapping_sub(text as u64); / } else { / if truncated {
+args: syslog=0 line="\xf7\x1a\x96\x0e/\x81\xb0$\xa9I\x9c\x89\x09\x01:\xc6j\xebe\xaf\x12\x13\x7f\xcb\xd6\xac\xbb\xc2\x0ba\xdev\xbd\xdf\xa4\x1a\xb6\x98.\xc0\x97\x07\x93\x8cng\xb5\x96W`U\x023\xa29O\xc9q\  ...  .\xc0\x97\x07\x93\x8cng\xb5\x96W`U\x023\xa29O\xc9q\x97\xcd\x0an\x8bA\xaaN\xc7\xf51%\xa7\x1f\xea\xa8\xae\xadI\x8a\x95\x83\x1eR\xe7\xfa\xbbc\x8dy`\x06w\xed\x82\xa5\xf1\xee"...(200 bytes) size=200 len="<\x9aO\x88^\xb1\xaa\xb2"
+  iter: {cur_seq=0x1 }
+  __log_buf: {value="q\x80\xcf\xaa\xb5\xe7\xddR\xa3f\xde\x12\x8f\xeb\xd5(\xa2\x03\xe2\x06x\xc1M\xf0" }
+  _printk_rb_static_descs: {}
+  _printk_rb_static_infos: {}
+  clear_seq: {latch.seqcount.sequence=0x1c2 val="\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00 \x00\x00" }
+  prb: {}
+  prb.value: {}
+  printk_rb_static: {}
+  printk_time: {value=0x1 }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+=================================================================
+==1010015==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7ffcfe80e081 at pc 0x00005a88ba20 bp 0x7ffcfe80df10 sp 0x7ffcfe80df08
+WRITE of size 1 at 0x7ffcfe80e081 thread T0
+==1010015==WARNING: Can't read from symbolizer at fd 3
+
+  candidate.rs:185: } / let time = read_volatile(addr_of_mut!(printk_time)) != 0; / l = get_record_print_text_size(info_ptr, line_count_ptr.read(), syslog, time); / }
+args: syslog=0 line="\xf7\x1a\x96\x0e/\x81\xb0$\xa9I\x9c\x89\x09\x01:\xc6j\xebe\xaf\x12\x13\x7f\xcb\xd6\xac\xbb\xc2\x0ba\xdev\xbd\xdf\xa4\x1a\xb6\x98.\xc0\x97\x07\x93\x8cng\xb5\x96W`U\x023\xa29O\xc9q\  ...  .\xc0\x97\x07\x93\x8cng\xb5\x96W`U\x023\xa29O\xc9q\x97\xcd\x0an\x8bA\xaaN\xc7\xf51%\xa7\x1f\xea\xa8\xae\xadI\x8a\x95\x83\x1eR\xe7\xfa\xbbc\x8dy`\x06w\xed\x82\xa5\xf1\xee"...(200 bytes) size=200 len="<\x9aO\x88^\xb1\xaa\xb2"
+  iter: {cur_seq=0x1 }
+  __log_buf: {value="q\x80\xcf\xaa\xb5\xe7\xddR\xa3f\xde\x12\x8f\xeb\xd5(\xa2\x03\xe2\x06x\xc1M\xf0" }
+  _printk_rb_static_descs: {}
+  _printk_rb_static_infos: {}
+  clear_seq: {latch.seqcount.sequence=0x1c2 val="\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00 \x00\x00" }
+  prb: {}
+  prb.value: {}
+  printk_rb_static: {}
+  printk_time: {value=0x1 }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+=================================================================
+==1010015==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7ffcfe80e081 at pc 0x00005a88ba20 bp 0x7ffcfe80df10 sp 0x7ffcfe80df08
+WRITE of size 1 at 0x7ffcfe80e081 thread T0
+==1010015==WARNING: Can't read from symbolizer at fd 3
+
+--- the sanitized C, machine code (first 70 lines)
+
+000000005a88b7a0 <kc_kmsg_dump_get_line>:
+    5a88b7a0:	push   %rbp
+    5a88b7a1:	mov    %rsp,%rbp
+    5a88b7a4:	push   %r15
+    5a88b7a6:	push   %r14
+    5a88b7a8:	push   %r13
+    5a88b7aa:	push   %r12
+    5a88b7ac:	push   %rbx
+    5a88b7ad:	and    $0xffffffffffffffe0,%rsp
+    5a88b7b1:	sub    $0x180,%rsp
+    5a88b7b8:	mov    %rdi,0x18(%rsp)
+    5a88b7bd:	movabs $0xf8f8f8f8f1f1f1f1,%rax
+    5a88b7c7:	lea    0x80(%rsp),%r9
+    5a88b7cf:	movq   $0x41b58ab3,0x20(%rsp)
+    5a88b7d8:	movq   $0x5a5e3eca,0x28(%rsp)
+    5a88b7e1:	movq   $0x5a88b7a0,0x30(%rsp)
+    5a88b7ea:	lea    0x20(%rsp),%r12
+    5a88b7ef:	shr    $0x3,%r12
+    5a88b7f3:	mov    %rax,0x7fff8000(%r12)
+    5a88b7fb:	add    $0x1010101,%rax
+    5a88b801:	mov    %rax,0x7fff8008(%r12)
+    5a88b809:	movabs $0xf2f8f8f8f8f8f8f8,%rax
+    5a88b813:	mov    %rax,0x7fff8010(%r12)
+    5a88b81b:	movabs $0xf8f8f2f8f2f2f2f2,%rax
+    5a88b825:	mov    %rax,0x7fff8018(%r12)
+    5a88b82d:	movabs $0xf3f3f3f3f3f3f3f8,%rax
+    5a88b837:	mov    %rax,0x7fff8020(%r12)
+    5a88b83f:	nop
+    5a88b840:	mov    0x631ada(%rip),%eax        # 5aebd320 <kc_clear_seq>
+    5a88b846:	mov    %eax,%edi
+    5a88b848:	and    $0x1,%edi
+    5a88b84b:	shl    $0x3,%edi
+    5a88b84e:	add    $0x5aebd328,%rdi
+    5a88b855:	je     5a88bb58 <kc_kmsg_dump_get_line+0x3b8>
+    5a88b85b:	mov    %rdi,%r10
+    5a88b85e:	shr    $0x3,%r10
+    5a88b862:	cmpb   $0x0,0x7fff8000(%r10)
+    5a88b86a:	jne    5a88bb96 <kc_kmsg_dump_get_line+0x3f6>
+    5a88b870:	mov    (%rdi),%rbx
+    5a88b873:	mov    0x631aa7(%rip),%edi        # 5aebd320 <kc_clear_seq>
+    5a88b879:	cmp    %eax,%edi
+    5a88b87b:	jne    5a88b840 <kc_kmsg_dump_get_line+0xa0>
+    5a88b87d:	mov    %rdx,%r13
+    5a88b880:	mov    %rcx,%r15
+    5a88b883:	mov    %esi,0xc(%rsp)
+    5a88b887:	mov    %r8,0x10(%rsp)
+    5a88b88c:	movq   $0x0,0x7fff800c(%r12)
+    5a88b898:	movw   $0x0,0x7fff8014(%r12)
+    5a88b8a3:	movb   $0x0,0x7fff8016(%r12)
+    5a88b8ac:	mov    $0x58,%edx
+    5a88b8b1:	mov    %r9,%rdi
+    5a88b8b4:	xor    %esi,%esi
+    5a88b8b6:	call   5a8261c0 <__asan_memset>
+    5a88b8bb:	movb   $0x4,0x7fff801c(%r12)
+    5a88b8c4:	movl   $0x0,0x100(%rsp)
+    5a88b8cf:	movw   $0x0,0x7fff801e(%r12)
+    5a88b8da:	movb   $0x0,0x7fff8020(%r12)
+    5a88b8e3:	mov    $0x18,%edx
+    5a88b8e8:	lea    0x110(%rsp),%rdi
+    5a88b8f0:	xor    %esi,%esi
+    5a88b8f2:	call   5a8261c0 <__asan_memset>
+    5a88b8f7:	mov    0x18(%rsp),%rcx
+    5a88b8fc:	test   %rcx,%rcx
+    5a88b8ff:	je     5a88bb64 <kc_kmsg_dump_get_line+0x3c4>
+    5a88b905:	mov    %rcx,%r14
+    5a88b908:	shr    $0x3,%r14
+    5a88b90c:	cmpb   $0x0,0x7fff8000(%r14)
+    5a88b914:	jne    5a88bb9b <kc_kmsg_dump_get_line+0x3fb>
+    5a88b91a:	cmp    %rbx,(%rcx)
+============================== arch/x86/kernel/cpu/microcode/intel.c::send_data_chunk differ 0 contract world+linked
+--- the sanitized C, machine code (first 70 lines)
+
+000000005a888080 <kc_send_data_chunk>:
+    5a888080:	push   %rbp
+    5a888081:	mov    %rsp,%rbp
+    5a888084:	push   %r15
+    5a888086:	push   %r14
+    5a888088:	push   %rbx
+    5a888089:	push   %rax
+    5a88808a:	test   %rdi,%rdi
+    5a88808d:	je     5a88826a <kc_send_data_chunk+0x1ea>
+    5a888093:	mov    %rdi,%rbx
+    5a888096:	add    $0x14,%rdi
+    5a88809a:	je     5a888276 <kc_send_data_chunk+0x1f6>
+    5a8880a0:	mov    %rdi,%rax
+    5a8880a3:	shr    $0x3,%rax
+    5a8880a7:	movzbl 0x7fff8000(%rax),%eax
+    5a8880ae:	test   %al,%al
+    5a8880b0:	jne    5a888282 <kc_send_data_chunk+0x202>
+    5a8880b6:	mov    %rbx,%rdi
+    5a8880b9:	add    $0xc,%rdi
+    5a8880bd:	je     5a888297 <kc_send_data_chunk+0x217>
+    5a8880c3:	mov    0x14(%rbx),%eax
+    5a8880c6:	mov    %rdi,%rcx
+    5a8880c9:	shr    $0x3,%rcx
+    5a8880cd:	movzbl 0x7fff8000(%rcx),%edx
+    5a8880d4:	test   %dl,%dl
+    5a8880d6:	jne    5a8882a3 <kc_send_data_chunk+0x223>
+    5a8880dc:	mov    %rbx,%r14
+    5a8880df:	shr    $0x3,%r14
+    5a8880e3:	cmpb   $0x0,0x7fff8000(%r14)
+    5a8880eb:	jne    5a888319 <kc_send_data_chunk+0x299>
+    5a8880f1:	mov    0xc(%rbx),%edx
+    5a8880f4:	mov    (%rbx),%r8
+    5a8880f7:	add    $0x10,%edx
+    5a8880fa:	shr    $0x2,%edx
+    5a8880fd:	and    $0x3fff,%edx
+    5a888103:	mov    $0xb8086,%r9d
+    5a888109:	mov    %r9d,0x8(%r8)
+    5a88810d:	mov    %edx,0x8(%r8)
+    5a888111:	cmpb   $0x0,0x7fff8000(%r14)
+    5a888119:	jne    5a888321 <kc_send_data_chunk+0x2a1>
+    5a88811f:	mov    (%rbx),%rdx
+    5a888122:	mov    $0x3,%r8d
+    5a888128:	mov    %r8d,0x8(%rdx)
+    5a88812c:	xor    %r8d,%r8d
+    5a88812f:	mov    %r8d,0x8(%rdx)
+    5a888133:	movzbl 0x7fff8000(%rcx),%edx
+    5a88813a:	test   %dl,%dl
+    5a88813c:	jne    5a8882bc <kc_send_data_chunk+0x23c>
+    5a888142:	mov    (%rdi),%edx
+    5a888144:	shr    $0x2,%edx
+    5a888147:	je     5a8881b9 <kc_send_data_chunk+0x139>
+    5a888149:	cmpb   $0x0,0x7fff8000(%r14)
+    5a888151:	jne    5a888331 <kc_send_data_chunk+0x2b1>
+    5a888157:	lea    (%rsi,%rax,1),%r8
+    5a88815b:	mov    (%rbx),%r9
+    5a88815e:	add    %rax,%rsi
+    5a888161:	data16 data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+    5a888170:	test   %r8,%r8
+    5a888173:	je     5a88825e <kc_send_data_chunk+0x1de>
+    5a888179:	mov    %rsi,%rax
+    5a88817c:	shr    $0x3,%rax
+    5a888180:	movzbl 0x7fff8000(%rax),%eax
+    5a888187:	test   %al,%al
+    5a888189:	jne    5a8881a1 <kc_send_data_chunk+0x121>
+    5a88818b:	mov    (%r8),%eax
+    5a88818e:	mov    %eax,0x8(%r9)
+    5a888192:	add    $0x4,%rsi
+    5a888196:	add    $0x4,%r8
+    5a88819a:	dec    %rdx
+============================== lib/vsprintf.c::resource_or_range differ 20 contract world
+--- C on input 120: exit 0
+--- Rust on input 120: exit -13
+where: core::ptr::read::<core::ptr::Unaligned<u64>>
+/usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1754
+core::ptr::read_unaligned::<u64>
+/usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1849
+cand::rd
+/tmp/opencode/tmp6ugd50dr/candidate.rs:317
+cand::resource_string
+/tmp/opencode/tmp6ugd50dr/candidate.rs:334
+kr_resource_or_range
+/tmp/opencode/tmp6ugd50dr/candidate.rs:407
+
+  candidate.rs:317: let str_spec = Spec { flags: 2, base: 0, precision: 10, field_width: -1 }; / let mut sym = [0u8; 75]; / let symp = sym.as_mut_ptr(); / let mut p = symp;
+args: fmt="ZXcaZ1YrrZXYaa -Z0-c_Y -Z X Z Z" buf="k1(^q|WOw.6{$y0LmB/077'OmVW#liN" end="k1(^q|WOw.\x16{$y0LmB/077'OmVW#liN" ptr="4294967295\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x  ...  args: fmt="ZXcaZ1YrrZXYaa -Z0-c_Y -Z X Z Z" buf="k1(^q|WOw.6{$y0LmB/077'OmVW#liN" end="k1(^q|WOw.\x16{$y0LmB/077'OmVW#liN" ptr="4294967295\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" spec=31
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+=================================================================
+==1043657==ERROR: AddressSanitizer: use-after-poison on address 0x100080007096 at pc 0x00005a894209 bp 0x7ffd9fb557d0 sp 0x7ffd9fb557c8
+READ of size 8 at 0x100080007096 thread T0
+==1043657==WARNING: Can't read from symbolizer at fd 3
+
+  candidate.rs:334: p = string_nocheck(p, pend, b"mem \0".as_ptr(), str_spec); / specp = load_spec(addr_of!(resource_string_mem_spec)); / } else if rd(res, 24) & 0x400 != 0 { / p = string_nocheck(p, pend, b"irq \0".as_ptr(), str_spec);
+args: fmt="ZXcaZ1YrrZXYaa -Z0-c_Y -Z X Z Z" buf="k1(^q|WOw.6{$y0LmB/077'OmVW#liN" end="k1(^q|WOw.\x16{$y0LmB/077'OmVW#liN" ptr="4294967295\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x  ...  args: fmt="ZXcaZ1YrrZXYaa -Z0-c_Y -Z X Z Z" buf="k1(^q|WOw.6{$y0LmB/077'OmVW#liN" end="k1(^q|WOw.\x16{$y0LmB/077'OmVW#liN" ptr="4294967295\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" spec=31
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+=================================================================
+==1043657==ERROR: AddressSanitizer: use-after-poison on address 0x100080007096 at pc 0x00005a894209 bp 0x7ffd9fb557d0 sp 0x7ffd9fb557c8
+READ of size 8 at 0x100080007096 thread T0
+==1043657==WARNING: Can't read from symbolizer at fd 3
+
+  candidate.rs:407: 
+args: fmt="ZXcaZ1YrrZXYaa -Z0-c_Y -Z X Z Z" buf="k1(^q|WOw.6{$y0LmB/077'OmVW#liN" end="k1(^q|WOw.\x16{$y0LmB/077'OmVW#liN" ptr="4294967295\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x  ...  args: fmt="ZXcaZ1YrrZXYaa -Z0-c_Y -Z X Z Z" buf="k1(^q|WOw.6{$y0LmB/077'OmVW#liN" end="k1(^q|WOw.\x16{$y0LmB/077'OmVW#liN" ptr="4294967295\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" spec=31
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+=================================================================
+==1043657==ERROR: AddressSanitizer: use-after-poison on address 0x100080007096 at pc 0x00005a894209 bp 0x7ffd9fb557d0 sp 0x7ffd9fb557c8
+READ of size 8 at 0x100080007096 thread T0
+==1043657==WARNING: Can't read from symbolizer at fd 3
+
+--- the sanitized C, machine code (first 70 lines)
+
+000000005a88bb90 <kc_resource_or_range>:
+    5a88bb90:	push   %rbp
+    5a88bb91:	mov    %rsp,%rbp
+    5a88bb94:	test   %rdi,%rdi
+    5a88bb97:	je     5a88bbf9 <kc_resource_or_range+0x69>
+    5a88bb99:	mov    %rdi,%rax
+    5a88bb9c:	shr    $0x3,%rdi
+    5a88bba0:	movzbl 0x7fff8000(%rdi),%edi
+    5a88bba7:	test   %dil,%dil
+    5a88bbaa:	jne    5a88bc05 <kc_resource_or_range+0x75>
+    5a88bbac:	cmpb   $0x72,(%rax)
+    5a88bbaf:	jne    5a88bbe4 <kc_resource_or_range+0x54>
+    5a88bbb1:	mov    %rax,%rdi
+    5a88bbb4:	inc    %rdi
+    5a88bbb7:	je     5a88bc19 <kc_resource_or_range+0x89>
+    5a88bbb9:	mov    %rdi,%r9
+    5a88bbbc:	shr    $0x3,%r9
+    5a88bbc0:	movzbl 0x7fff8000(%r9),%r9d
+    5a88bbc8:	test   %r9b,%r9b
+    5a88bbcb:	jne    5a88bc25 <kc_resource_or_range+0x95>
+    5a88bbcd:	cmpb   $0x61,(%rdi)
+    5a88bbd0:	jne    5a88bbe4 <kc_resource_or_range+0x54>
+    5a88bbd2:	mov    %rsi,%rdi
+    5a88bbd5:	mov    %rdx,%rsi
+    5a88bbd8:	mov    %rcx,%rdx
+    5a88bbdb:	mov    %r8,%rcx
+    5a88bbde:	pop    %rbp
+    5a88bbdf:	jmp    5a88c5c0 <kc_range_string>
+    5a88bbe4:	mov    %rsi,%rdi
+    5a88bbe7:	mov    %rdx,%rsi
+    5a88bbea:	mov    %rcx,%rdx
+    5a88bbed:	mov    %r8,%rcx
+    5a88bbf0:	mov    %rax,%r8
+    5a88bbf3:	pop    %rbp
+    5a88bbf4:	jmp    5a88c9e0 <kc_resource_string>
+    5a88bbf9:	mov    $0x5a89d900,%edi
+    5a88bbfe:	xor    %esi,%esi
+    5a88bc00:	call   5a865080 <__ubsan_handle_type_mismatch_v1_abort>
+    5a88bc05:	mov    %eax,%r9d
+    5a88bc08:	and    $0x7,%r9b
+    5a88bc0c:	cmp    %dil,%r9b
+    5a88bc0f:	jl     5a88bbac <kc_resource_or_range+0x1c>
+    5a88bc11:	mov    %rax,%rdi
+    5a88bc14:	call   5a834b30 <__asan_report_load1>
+    5a88bc19:	mov    $0x5a89d920,%edi
+    5a88bc1e:	xor    %esi,%esi
+    5a88bc20:	call   5a865080 <__ubsan_handle_type_mismatch_v1_abort>
+    5a88bc25:	mov    %edi,%r10d
+    5a88bc28:	and    $0x7,%r10b
+    5a88bc2c:	cmp    %r9b,%r10b
+    5a88bc2f:	jl     5a88bbcd <kc_resource_or_range+0x3d>
+    5a88bc31:	call   5a834b30 <__asan_report_load1>
+
+Disassembly of section .init:
+
+Disassembly of section .fini:
+
+Disassembly of section .plt:
+

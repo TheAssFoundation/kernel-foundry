@@ -1,0 +1,204 @@
+fs/read_write.c::__do_sys_sendfile64
+outcome now: memory error   state: weak   contract: world+linked   inputs asked: 1162   differ: 41
+
+
+--- tune input 219: use-after-poison
+C:    fffffffffffffff7 calls=1:d7e3998be0867b59 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1833715==ERROR: AddressSanitizer: use-after-poison on address 0x100080001000 at pc 0x00005a88ad86 bp 0x7ffdd98fc4b0 sp 0x7ffdd98fc4a8
+WRITE of size 8 at 0x100080001000 thread T0
+==1833715==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: out_fd=0 in_fd=1051800 offset="" count=0
+  get_pipe_info(): {mutex.owner.counter=0x1 }
+  get_pipe_info()#2: {}
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 220: use-after-poison
+C:    fffffffffffffff7 calls=1:37e8048afe8240cd mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1833851==ERROR: AddressSanitizer: use-after-poison on address 0x100080001000 at pc 0x00005a88ad86 bp 0x7fff5d9303d0 sp 0x7fff5d9303c8
+WRITE of size 8 at 0x100080001000 thread T0
+==1833851==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: out_fd=8 in_fd=4 offset="" count=0
+  get_pipe_info(): {}
+  get_pipe_info()#2: {}
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 17: use-after-poison
+C:    fffffffffffffff7 calls=1:d626e04f48149508 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1836644==ERROR: AddressSanitizer: use-after-poison on address 0x100080001000 at pc 0x00005a88ad86 bp 0x7fff3205ab70 sp 0x7fff3205ab68
+WRITE of size 8 at 0x100080001000 thread T0
+==1836644==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: out_fd=0 in_fd=16 offset="" count=0
+  get_pipe_info(): {}
+  get_pipe_info()#2: {}
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 34: use-after-poison
+C:    fffffffffffffff7 calls=1:4b08dd03057110ce mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1836871==ERROR: AddressSanitizer: use-after-poison on address 0x100080001000 at pc 0x00005a88ad86 bp 0x7fff8157b2d0 sp 0x7fff8157b2c8
+WRITE of size 8 at 0x100080001000 thread T0
+==1836871==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: out_fd=21 in_fd=-100001 offset="" count=0
+  get_pipe_info(): {}
+  get_pipe_info()#2: {}
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+SYSCALL_DEFINE4(sendfile64, int, out_fd, int, in_fd, loff_t __user *, offset, size_t, count)
+{
+	loff_t pos;
+	ssize_t ret;
+
+	if (offset) {
+		if (unlikely(copy_from_user(&pos, offset, sizeof(loff_t))))
+			return -EFAULT;
+		ret = do_sendfile(out_fd, in_fd, &pos, count, 0);
+		if (unlikely(put_user(pos, offset)))
+			return -EFAULT;
+		return ret;
+	}
+
+	return do_sendfile(out_fd, in_fd, NULL, count, 0);
+}
+
+=== Rust (stored) ===
+extern "C" {
+    fn do_splice_direct(a0: *mut u8, a1: *mut u8, a2: *mut u8, a3: *mut u8, a4: u64, a5: u32) -> i64;
+    fn fdget(a0: u32) -> u64;
+    fn get_pipe_info(a0: *mut u8, a1: bool) -> *mut u8;
+    fn splice_file_to_pipe(a0: *mut u8, a1: *mut u8, a2: *mut u8, a3: u64, a4: u32) -> i64;
+    fn _copy_from_user(a0: *mut u8, a1: *const u8, a2: u64) -> u64;
+    fn rw_verify_area(a0: i32, a1: *mut u8, a2: *mut u8, a3: u64) -> i32;
+}
+
+unsafe fn do_sendfile(out_fd: i32, in_fd: i32, ppos: *mut i64, mut count: u64, mut max: i64) -> i64 {
+    let mut pos: i64 = 0;
+    let mut out_pos: i64 = 0;
+    let mut retval: i64;
+    let mut fl: u32;
+
+    let in_word = fdget(in_fd as u32);
+    if in_word == 0 {
+        return -9;
+    }
+    let in_file = (in_word & !3u64) as usize as *mut u8;
+    if (in_file as *const u32).read() & (1u32 << 0) == 0 {
+        return -9;
+    }
+    if ppos.is_null() {
+        pos = (in_file.add(96) as *const i64).read();
+    } else {
+        pos = ppos.read();
+        if (in_file as *const u32).read() & (1u32 << 3) == 0 {
+            return -29;
+        }
+    }
+    retval = rw_verify_area(0, in_file, core::ptr::addr_of_mut!(pos) as *mut u8, count) as i64;
+    if retval < 0 {
+        return retval;
+    }
+    let max_rw: u64 = (i32::MAX & !4095i32) as u64;
+    if count > max_rw {
+        count = max_rw;
+    }
+
+    let out_word = fdget(out_fd as u32);
+    if out_word == 0 {
+        return -9;
+    }
+    let out_file = (out_word & !3u64) as usize as *mut u8;
+    if (out_file as *const u32).read() & (1u32 << 1) == 0 {
+        return -9;
+    }
+    let in_inode = (in_file.add(32) as *const *mut u8).read();
+    let out_inode = (out_file.add(32) as *const *mut u8).read();
+    out_pos = (out_file.add(96) as *const i64).read();
+    if max == 0 {
+        let in_sb = (in_inode.add(24) as *const *mut u8).read();
+        let x = (in_sb.add(72) as *const i64).read();
+        let out_sb = (out_inode.add(24) as *const *mut u8).read();
+        let y = (out_sb.add(72) as *const i64).read();
+        max = if x < y { x } else { y };
+    }
+    if (pos as u64).wrapping_add(count) > max as u64 {
+        if pos >= max {
+            return -75;
+        }
+        count = max.wrapping_sub(pos) as u64;
+    }
+    fl = 0;
+    let opipe = get_pipe_info(out_file, true);
+    if opipe.is_null() {
+        retval = rw_verify_area(1, out_file, core::ptr::addr_of_mut!(out_pos) as *mut u8, count) as i64;
+        if retval < 0 {
+            return retval;
+        }
+        retval = do_splice_direct(
+            in_file,
+            core::ptr::addr_of_mut!(pos) as *mut u8,
+            out_file,
+            core::ptr::addr_of_mut!(out_pos) as *mut u8,
+            count,
+            fl,
+        );
+    } else {
+        if (out_file.add(40) as *const u32).read() & (1u32 << 11) != 0 {
+            fl |= 0x02;
+        }
+        retval = splice_file_to_pipe(in_file, opipe, core::ptr::addr_of_mut!(pos) as *mut u8, count, fl);
+    }
+    if retval > 0 {
+        // rchar/wchar accounting and fsnotify are empty stubs in this build
+        (out_file.add(96) as *mut i64).write(out_pos);
+        if !ppos.is_null() {
+            ppos.write(pos);
+        } else {
+            (in_file.add(96) as *mut i64).write(pos);
+        }
+    }
+    if pos > max {
+        retval = -75;
+    }
+    retval
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn __do_sys_sendfile64(out_fd: i32, in_fd: i32, offset: *mut u64, count: u64) -> i64 {
+    let mut pos: i64 = 0;
+    if !offset.is_null() {
+        if _copy_from_user(core::ptr::addr_of_mut!(pos) as *mut u8, offset as *const u8, 8) != 0 {
+            return -14;
+        }
+        let ret = do_sendfile(out_fd, in_fd, core::ptr::addr_of_mut!(pos), count, 0);
+        (offset as *mut i64).write_unaligned(pos);
+        return ret;
+    }
+    do_sendfile(out_fd, in_fd, core::ptr::null_mut(), count, 0)
+}

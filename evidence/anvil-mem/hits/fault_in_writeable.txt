@@ -1,0 +1,136 @@
+mm/gup.c::fault_in_writeable
+outcome now: differs without a report   state: weak   contract: governed   inputs asked: 4430   differ: 6
+
+
+--- tune input 45: no sanitizer report
+C:    0 uaddr=5d305357d19ac59e
+Rust: 0 uaddr=1ade39a25dcdeb46
+
+
+
+the input in words:
+args: uaddr="e\xc2\xa2\x8c\x01|\xe6x\xb2Np\xa2|\xde\xed\x0b]p`\xf8\x1b\xbd\xd6\x88\xe4o`tv\x9a\xbd\x0c\xa1\x8bK\xb5Z\xb3\xec&\xab\xc3\x18\x95\x11Ag'`\xda\xd3\xa4 D\x0e\xa2\xde(c]\xf7+\x9a\x9a" size=64
+0 uaddr=5d305357d19ac59e
+after: uaddr="\x00\xc2\xa2\x8c\x01|\xe6x\xb2Np\xa2|\xde\xed\x0b]p`\xf8\x1b\xbd\xd6\x88\xe4o`tv\x9a\xbd\x0c\xa1\x8bK\xb5Z\xb3\xec&\xab\xc3\x18\x95\x11Ag'`\xda\xd3\xa4 D\x0e\xa2\xde(c]\xf7+\x9a\x9a"
+
+
+--- tune input 966: no sanitizer report
+C:    0 uaddr=5743560141b3c16d
+Rust: 0 uaddr=57435f0141b3d0b8
+
+
+
+the input in words:
+args: uaddr="Ggc{(5jO+F[aT<3cWP)N(Lg,[,x~Z=QG<A#6`$*ltH=/b!E5M${!=D{0+?a0pW&d7" size=65
+0 uaddr=5743560141b3c16d
+after: uaddr="\x00gc{(5jO+F[aT<3cWP)N(Lg,[,x~Z=QG<A#6`$*ltH=/b!E5M${!=D{0+?a0pW&d7"
+
+
+--- held input 428: no sanitizer report
+C:    0 uaddr=7bd1dbfc4de2e076
+Rust: 0 uaddr=2259860927a02da7
+
+
+
+the input in words:
+args: uaddr="\xe7\xe0\x8d\x80\xcc\xe0\xe7\xcb\xa0\x83\x93\xd3\xe2y\xcc3_3/S\xdd\x18\xd1\x14A>l\x91\xe4\xca<\xc8u\x1f\x81\xca\xc5\x8e\x11\xc6\xc0\x1d\x8a\xef\xb4\x91\x9e\x0f\x07u\xa9)\x82X`.F\xcaL\xb5}\x97\xa0\x07" size=64
+0 uaddr=7bd1defc4de2e58f
+after: uaddr="\x00\xe0\x8d\x80\xcc\xe0\xe7\xcb\xa0\x83\x93\xd3\xe2y\xcc3_3/S\xdd\x18\xd1\x14A>l\x91\xe4\xca<\xc8u\x1f\x81\xca\xc5\x8e\x11\xc6\xc0\x1d\x8a\xef\xb4\x91\x9e\x0f\x07u\xa9)\x82X`.F\xcaL\xb5}\x97\xa0\x00"
+
+
+--- held input 1375: no sanitizer report
+C:    0 uaddr=2adb90b18c50d421
+Rust: 0 uaddr=2ed42dfa9481c70b
+
+
+
+the input in words:
+args: uaddr="Fhw'Sn+P1Tp(zBO>INs/Mmp\x5c#wo+v/AAvV^KmH~9SG:.HWwm|\x5cM,K~s\x5c](5c@UT\x5cc" size=65
+0 uaddr=2adb6db18c5098a8
+after: uaddr="\x00hw'Sn+P1Tp(zBO>INs/Mmp\x5c#wo+v/AAvV^KmH~9SG:.HWwm|\x5cM,K~s\x5c](5c@UT\x5c\x00"
+
+
+=== C ===
+/**
+ * fault_in_writeable - fault in userspace address range for writing
+ * @uaddr: start of address range
+ * @size: size of address range
+ *
+ * Returns the number of bytes not faulted in (like copy_to_user() and
+ * copy_from_user()).
+ */
+size_t fault_in_writeable(char __user *uaddr, size_t size)
+{
+	const unsigned long start = (unsigned long)uaddr;
+	const unsigned long end = start + size;
+	unsigned long cur;
+
+	if (unlikely(size == 0))
+		return 0;
+	if (!user_write_access_begin(uaddr, size))
+		return size;
+
+	/* Stop once we overflow to 0. */
+	for (cur = start; cur && cur < end; cur = PAGE_ALIGN_DOWN(cur + PAGE_SIZE))
+		unsafe_put_user(0, (char __user *)cur, out);
+out:
+	user_write_access_end();
+	if (size > cur - start)
+		return size - (cur - start);
+	return 0;
+}
+
+=== Rust (stored) ===
+const USER_PTR_MAX: u64 = 0x0000_7fff_ffff_f000;
+const PAGE_SIZE: u64 = 1u64 << 12;
+
+#[inline(always)]
+fn __access_ok(ptr: u64, size: u64) -> bool {
+    let sum = size.wrapping_add(ptr);
+    sum <= USER_PTR_MAX && sum >= ptr
+}
+
+#[inline(always)]
+fn stac() {}
+
+#[inline(always)]
+fn clac() {}
+
+#[inline(always)]
+fn kmsan_copy_to_user() {}
+
+#[inline(always)]
+fn user_access_begin(ptr: u64, len: u64) -> bool {
+    if !__access_ok(ptr, len) {
+        return false;
+    }
+    stac();
+    true
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn fault_in_writeable(uaddr: *mut u8, size: u64) -> u64 {
+    let start: u64 = uaddr as u64;
+    let end: u64 = start.wrapping_add(size);
+    let mut cur: u64;
+
+    if size == 0 {
+        return 0;
+    }
+    if !user_access_begin(start, size) {
+        return size;
+    }
+
+    cur = start;
+    while cur != 0 && cur < end {
+        core::ptr::write_volatile(uaddr.add(cur.wrapping_sub(start) as usize), 0u8);
+        kmsan_copy_to_user();
+        cur = cur.wrapping_add(PAGE_SIZE) & !(PAGE_SIZE - 1);
+    }
+
+    clac();
+    if size > cur.wrapping_sub(start) {
+        return size.wrapping_sub(cur.wrapping_sub(start));
+    }
+    0
+}

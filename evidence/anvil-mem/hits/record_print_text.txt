@@ -1,0 +1,262 @@
+kernel/printk/printk.c::record_print_text
+outcome now: memory error   state: verified   contract: world+linked   inputs asked: 1812   differ: 1
+
+
+--- tune input 697: stack-buffer-overflow
+C:    0 calls=1:7e7c81d5f243a355 mem=898051fba7fd2f78 r.text_buf
+Rust: !sig 6
+
+=================================================================
+==1980613==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7ffdd6ae5440 at pc 0x00005a8897df bp 0x7ffdd6ae5010 sp 0x7ffdd6ae5008
+WRITE of size 1 at 0x7ffdd6ae5440 thread T0
+==1980613==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: syslog=0 time=1
+  r: {text_buf_size=0x2 }
+  r.info: {text_len=0x1 facility=0x2 level=7 }
+  r.text_buf: {bytes="6\xa03\xa3.\x16:\xb55\xc4\x1c-\xfe\x12)\xbdKm\xc8\xca\xa81u\xa3" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+/*
+ * Prepare the record for printing. The text is shifted within the given
+ * buffer to avoid a need for another one. The following operations are
+ * done:
+ *
+ *   - Add prefix for each line.
+ *   - Drop truncated lines that no longer fit into the buffer.
+ *   - Add the trailing newline that has been removed in vprintk_store().
+ *   - Add a string terminator.
+ *
+ * Since the produced string is always terminated, the maximum possible
+ * return value is @r->text_buf_size - 1;
+ *
+ * Return: The length of the updated/prepared text, including the added
+ * prefixes and the newline. The terminator is not counted. The dropped
+ * line(s) are not counted.
+ */
+static size_t record_print_text(struct printk_record *r, bool syslog,
+				bool time)
+{
+	size_t text_len = r->info->text_len;
+	size_t buf_size = r->text_buf_size;
+	char *text = r->text_buf;
+	char prefix[PRINTK_PREFIX_MAX];
+	bool truncated = false;
+	size_t prefix_len;
+	size_t line_len;
+	size_t len = 0;
+	char *next;
+
+	/*
+	 * If the message was truncated because the buffer was not large
+	 * enough, treat the available text as if it were the full text.
+	 */
+	if (text_len > buf_size)
+		text_len = buf_size;
+
+	prefix_len = info_print_prefix(r->info, syslog, time, prefix);
+
+	/*
+	 * @text_len: bytes of unprocessed text
+	 * @line_len: bytes of current line _without_ newline
+	 * @text:     pointer to beginning of current line
+	 * @len:      number of bytes prepared in r->text_buf
+	 */
+	for (;;) {
+		next = memchr(text, '\n', text_len);
+		if (next) {
+			line_len = next - text;
+		} else {
+			/* Drop truncated line(s). */
+			if (truncated)
+				break;
+			line_len = text_len;
+		}
+
+		/*
+		 * Truncate the text if there is not enough space to add the
+		 * prefix and a trailing newline and a terminator.
+		 */
+		if (len + prefix_len + text_len + 1 + 1 > buf_size) {
+			/* Drop even the current line if no space. */
+			if (len + prefix_len + line_len + 1 + 1 > buf_size)
+				break;
+
+			text_len = buf_size - len - prefix_len - 1 - 1;
+			truncated = true;
+		}
+
+		memmove(text + prefix_len, text, text_len);
+		memcpy(text, prefix, prefix_len);
+
+		/*
+		 * Increment the prepared length to include the text and
+		 * prefix that were just moved+copied. Also increment for the
+		 * newline at the end of this line. If this is the last line,
+		 * there is no newline, but it will be added immediately below.
+		 */
+		len += prefix_len + line_len + 1;
+		if (text_len == line_len) {
+			/*
+			 * This is the last line. Add the trailing newline
+			 * removed in vprintk_store().
+			 */
+			text[prefix_len + line_len] = '\n';
+			break;
+		}
+
+		/*
+		 * Advance beyond the added prefix and the related line with
+		 * its newline.
+		 */
+		text += prefix_len + line_len + 1;
+
+		/*
+		 * The remaining text has only decreased by the line with its
+		 * newline.
+		 *
+		 * Note that @text_len can become zero. It happens when @text
+		 * ended with a newline (either due to truncation or the
+		 * original string ending with "\n\n"). The loop is correctly
+		 * repeated and (if not truncated) an empty line with a prefix
+		 * will be prepared.
+		 */
+		text_len -= line_len + 1;
+	}
+
+	/*
+	 * If a buffer was provided, it will be terminated. Space for the
+	 * string terminator is guaranteed to be available. The terminator is
+	 * not counted in the return value.
+	 */
+	if (buf_size > 0)
+		r->text_buf[len] = 0;
+
+	return len;
+}
+
+=== Rust (stored) ===
+extern "C" {
+    fn sprintf(a0: *mut u8, a1: *mut u8, ...) -> i32;
+    fn memchr(s: *const u8, c: i32, n: u64) -> *mut u8;
+}
+
+unsafe fn print_syslog(level: u32, buf: *mut u8) -> u64 {
+    sprintf(buf, c"<%u>".as_ptr() as *mut u8, level) as i64 as u64
+}
+
+unsafe fn print_time(ts: u64, buf: *mut u8) -> u64 {
+    let rem_nsec: u64 = (ts % 1_000_000_000) as u32 as u64;
+    let ts = ts / 1_000_000_000;
+    sprintf(
+        buf,
+        c"[%5lu.%06lu]".as_ptr() as *mut u8,
+        ts,
+        rem_nsec / 1000,
+    ) as i64 as u64
+}
+
+unsafe fn info_print_prefix(info: *const u8, syslog: bool, time: bool, buf: *mut u8) -> u64 {
+    let mut len: u64 = 0;
+
+    if syslog {
+        let facility = info.add(18).read() as u32;
+        let level = (info.add(19).read() >> 5) as u32;
+        len = print_syslog((facility << 3) | level, buf);
+    }
+
+    if time {
+        let ts = (info.add(8) as *const u64).read_unaligned();
+        len = len.wrapping_add(print_time(ts, buf.wrapping_add(len as usize)));
+    }
+
+    if time {
+        buf.wrapping_add(len as usize).write(b' ');
+        len = len.wrapping_add(1);
+        buf.wrapping_add(len as usize).write(0);
+    }
+
+    len
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn record_print_text(r: *mut u8, syslog: bool, time: bool) -> u64 {
+    let info = (r as *const *const u8).read_unaligned();
+    let mut text_len = (info.add(16) as *const u16).read_unaligned() as u64;
+    let buf_size = (r.add(16) as *const u32).read_unaligned() as u64;
+    let mut text = (r.add(8) as *const *mut u8).read_unaligned();
+    // The C buffer is 32 bytes; the extra room keeps oversized prefix lengths
+    // inside a zeroed object instead of clobbering other locals.
+    let mut prefix_buf = [0u8; 1024];
+    let prefix = prefix_buf.as_mut_ptr();
+    let mut truncated = false;
+    let mut len: u64 = 0;
+
+    if text_len > buf_size {
+        text_len = buf_size;
+    }
+
+    let prefix_len = info_print_prefix(info, syslog, time, prefix);
+
+    loop {
+        let next = memchr(text, b'\n' as i32, text_len);
+        let line_len: u64;
+        if !next.is_null() {
+            line_len = (next as u64).wrapping_sub(text as u64);
+        } else {
+            if truncated {
+                break;
+            }
+            line_len = text_len;
+        }
+
+        if len
+            .wrapping_add(prefix_len)
+            .wrapping_add(text_len)
+            .wrapping_add(2)
+            > buf_size
+        {
+            if len
+                .wrapping_add(prefix_len)
+                .wrapping_add(line_len)
+                .wrapping_add(2)
+                > buf_size
+            {
+                break;
+            }
+
+            text_len = buf_size
+                .wrapping_sub(len)
+                .wrapping_sub(prefix_len)
+                .wrapping_sub(2);
+            truncated = true;
+        }
+
+        core::ptr::copy(text, text.wrapping_add(prefix_len as usize), text_len as usize);
+        core::ptr::copy(prefix, text, prefix_len as usize);
+
+        len = len
+            .wrapping_add(prefix_len)
+            .wrapping_add(line_len)
+            .wrapping_add(1);
+        if text_len == line_len {
+            text.wrapping_add(prefix_len.wrapping_add(line_len) as usize)
+                .write(b'\n');
+            break;
+        }
+
+        text = text.wrapping_add(prefix_len.wrapping_add(line_len).wrapping_add(1) as usize);
+        text_len = text_len.wrapping_sub(line_len.wrapping_add(1));
+    }
+
+    if buf_size > 0 {
+        let base = (r.add(8) as *const *mut u8).read_unaligned();
+        base.wrapping_add(len as usize).write(0);
+    }
+
+    len
+}

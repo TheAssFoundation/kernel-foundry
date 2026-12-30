@@ -1,0 +1,256 @@
+include/linux/skbuff.h::skb_irq_freeable
+outcome now: memory error   state: verified   contract: strings+kids   inputs asked: 3479   differ: 5
+
+
+--- tune input 19: heap-buffer-overflow
+C:    0 k0_1=59c600f559f306ed k0_2=7898884f7b7201c3
+Rust: !sig 6
+
+=================================================================
+==1923581==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7bd634be0064 at pc 0x0000004d0eaa bp 0x7fff9af8e360 sp 0x7fff9af8e358
+READ of size 8 at 0x7bd634be0064 thread T0
+    #0 0x0000004d0ea9 in core::ptr::read::<core::ptr::Unaligned<usize>> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1754:9
+    #1 0x0000004d0ea9 in core::ptr::read_unaligned::<usize> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1849:25
+    #2 0x0000004d0ea9 in cand::skb_has_frag_list /tmp/opencode/tmpe7mhf8ar/candidate.rs:39:5
+    #3 0x0000004d0ea9 in kr_skb_irq_freeable /tmp/opencode/tmpe7mhf8ar/candidate.rs:48:13
+    #4 0x0000004cc79a in run_one drv.c
+    #5 0x0000004c89c3 in main (/tmp/opencode/tmpe7mhf8ar/drv_ms+0x4c89c3) (BuildId: e336cb3473456b4eb1b3550dd853a80e542d386b)
+    #6 0x7f7635a27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x7f7635a278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #8 0x0000002a3104 in _start (/tmp/opencode/tmpe7mhf8ar/drv_ms+0x2a3104) (BuildId: e336cb3473456b4eb1b3550dd853a80e542d386b)
+
+0x7bd634be0064 is located 4 bytes after 64-byte region [0x7bd634be0020,0x7bd634be0060)
+allocated by thread T0 here:
+    #0 0x00000048a5b4 in malloc (/tmp/opencode/tmpe7mhf8ar/drv_ms+0x48a5b4) (BuildId: e336cb3473456b4eb1b3550dd853a80e542d386b)
+    #1 0x0000004d0ae4 in balloc_at drv.c
+    #2 0x0000004cedb6 in balloc drv.c
+    #3 0x0000004c9eef in run_one drv.c
+    #4 0x0000004c89c3 in main (/tmp/opencode/tmpe7mhf8ar/drv_ms+0x4c89c3) (BuildId: e336cb3473456b4eb1b3550dd853a80e542d386b)
+    #5 0x7f7635a27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f7635a278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a3104 in _start (/tmp/opencode/tmpe7mhf8ar/drv_ms+0x2a3104) (BuildId: e336cb3473456b4eb1b3550dd853a80e542d386b)
+
+Shadow bytes around the buggy address:
+  0x7bd634bdfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bd634bdfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bd634bdfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bd634bdff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bd634bdff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7bd634be0000: fa fa fa fa 00 00 00 00 00 00 00 00[fa]fa fa fa
+  0x7bd634be0080: 00 00 00 00 00 00 00 00 fa fa fa fa fa fa fa fa
+  0x7bd634be0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bd634be0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bd634be0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bd634be0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1923581==ABORTING
+
+
+the input in words:
+args: skb={union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:888:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:910:2)="\x00\x00\x00\x00\x00\x00\x00\x00" cb="\xe9\x0cu\x00\x22N\x09\x0f\x1d\x01A\x01\x0a\x06 \x01\x07\x15\x0f\x13\x06d!\x1f'\xa1\x07\x0a\x0b\x0b\x08\x01" union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:922:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" len=5 data_len=1000000000 mac_len=32769 hdr_len=1 queue_mapping=59393 cloned=0 nohdr=0 fclone=2 peeked=1 head_frag=1 pfmemalloc=1 pp_recycle=0 union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:971:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" alloc_cpu=38529 tail=4194305 end=53 truesize=37554 users.refs.counter=-28 sk->null head->k0_1+0 data->k0_2+0 }
+
+
+--- tune input 1699: heap-buffer-overflow
+C:    0 k0_1=af5ca701ceaa7ef5 k0_2=a57baa4857e4ad5a
+Rust: !sig 6
+
+=================================================================
+==1923778==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7c37b33e0064 at pc 0x0000004d0eaa bp 0x7ffee53616c0 sp 0x7ffee53616b8
+READ of size 8 at 0x7c37b33e0064 thread T0
+    #0 0x0000004d0ea9 in core::ptr::read::<core::ptr::Unaligned<usize>> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1754:9
+    #1 0x0000004d0ea9 in core::ptr::read_unaligned::<usize> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1849:25
+    #2 0x0000004d0ea9 in cand::skb_has_frag_list /tmp/opencode/tmpe7mhf8ar/candidate.rs:39:5
+    #3 0x0000004d0ea9 in kr_skb_irq_freeable /tmp/opencode/tmpe7mhf8ar/candidate.rs:48:13
+    #4 0x0000004cc79a in run_one drv.c
+    #5 0x0000004c89c3 in main (/tmp/opencode/tmpe7mhf8ar/drv_ms+0x4c89c3) (BuildId: e336cb3473456b4eb1b3550dd853a80e542d386b)
+    #6 0x7fd7b4227780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x7fd7b42278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #8 0x0000002a3104 in _start (/tmp/opencode/tmpe7mhf8ar/drv_ms+0x2a3104) (BuildId: e336cb3473456b4eb1b3550dd853a80e542d386b)
+
+0x7c37b33e0064 is located 4 bytes after 64-byte region [0x7c37b33e0020,0x7c37b33e0060)
+allocated by thread T0 here:
+    #0 0x00000048a5b4 in malloc (/tmp/opencode/tmpe7mhf8ar/drv_ms+0x48a5b4) (BuildId: e336cb3473456b4eb1b3550dd853a80e542d386b)
+    #1 0x0000004d0ae4 in balloc_at drv.c
+    #2 0x0000004cedb6 in balloc drv.c
+    #3 0x0000004c9eef in run_one drv.c
+    #4 0x0000004c89c3 in main (/tmp/opencode/tmpe7mhf8ar/drv_ms+0x4c89c3) (BuildId: e336cb3473456b4eb1b3550dd853a80e542d386b)
+    #5 0x7fd7b4227780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7fd7b42278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a3104 in _start (/tmp/opencode/tmpe7mhf8ar/drv_ms+0x2a3104) (BuildId: e336cb3473456b4eb1b3550dd853a80e542d386b)
+
+Shadow bytes around the buggy address:
+  0x7c37b33dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c37b33dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c37b33dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c37b33dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c37b33dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7c37b33e0000: fa fa fa fa 00 00 00 00 00 00 00 00[fa]fa fa fa
+  0x7c37b33e0080: 00 00 00 00 00 00 00 00 fa fa fa fa fa fa fa fa
+  0x7c37b33e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c37b33e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c37b33e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c37b33e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1923778==ABORTING
+
+
+the input in words:
+args: skb={union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:888:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:910:2)="\x00\x00\x00\x00\x00\x00\x00\x00" cb="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:922:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" len=4097 data_len=1000000001 mac_len=9 hdr_len=16 queue_mapping=11 cloned=0 nohdr=1 fclone=3 peeked=0 head_frag=0 pfmemalloc=0 pp_recycle=1 union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:971:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" alloc_cpu=1 tail=2049 end=53 truesize=9 users.refs.counter=17 sk->null head->k0_1+0 data->k0_2+0 }
+
+
+--- held input 1226: heap-buffer-overflow
+C:    0 k0_1=8dd92a56492c8267 k0_2=7a8050c5b57f5d7f
+Rust: !sig 6
+
+=================================================================
+==1927743==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7bbdf0fe0063 at pc 0x0000004d0eaa bp 0x7ffc3287e500 sp 0x7ffc3287e4f8
+READ of size 8 at 0x7bbdf0fe0063 thread T0
+    #0 0x0000004d0ea9 in core::ptr::read::<core::ptr::Unaligned<usize>> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1754:9
+    #1 0x0000004d0ea9 in core::ptr::read_unaligned::<usize> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1849:25
+    #2 0x0000004d0ea9 in cand::skb_has_frag_list /tmp/opencode/tmpe7mhf8ar/candidate.rs:39:5
+    #3 0x0000004d0ea9 in kr_skb_irq_freeable /tmp/opencode/tmpe7mhf8ar/candidate.rs:48:13
+    #4 0x0000004cc79a in run_one drv.c
+    #5 0x0000004c89c3 in main (/tmp/opencode/tmpe7mhf8ar/drv_ms+0x4c89c3) (BuildId: e336cb3473456b4eb1b3550dd853a80e542d386b)
+    #6 0x7f5df1e27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x7f5df1e278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #8 0x0000002a3104 in _start (/tmp/opencode/tmpe7mhf8ar/drv_ms+0x2a3104) (BuildId: e336cb3473456b4eb1b3550dd853a80e542d386b)
+
+0x7bbdf0fe0063 is located 3 bytes after 64-byte region [0x7bbdf0fe0020,0x7bbdf0fe0060)
+allocated by thread T0 here:
+    #0 0x00000048a5b4 in malloc (/tmp/opencode/tmpe7mhf8ar/drv_ms+0x48a5b4) (BuildId: e336cb3473456b4eb1b3550dd853a80e542d386b)
+    #1 0x0000004d0ae4 in balloc_at drv.c
+    #2 0x0000004cedb6 in balloc drv.c
+    #3 0x0000004c9eef in run_one drv.c
+    #4 0x0000004c89c3 in main (/tmp/opencode/tmpe7mhf8ar/drv_ms+0x4c89c3) (BuildId: e336cb3473456b4eb1b3550dd853a80e542d386b)
+    #5 0x7f5df1e27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f5df1e278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a3104 in _start (/tmp/opencode/tmpe7mhf8ar/drv_ms+0x2a3104) (BuildId: e336cb3473456b4eb1b3550dd853a80e542d386b)
+
+Shadow bytes around the buggy address:
+  0x7bbdf0fdfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bbdf0fdfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bbdf0fdfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bbdf0fdff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bbdf0fdff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7bbdf0fe0000: fa fa fa fa 00 00 00 00 00 00 00 00[fa]fa fa fa
+  0x7bbdf0fe0080: 00 00 00 00 00 00 00 00 fa fa fa fa fa fa fa fa
+  0x7bbdf0fe0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bbdf0fe0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bbdf0fe0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bbdf0fe0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1927743==ABORTING
+
+
+the input in words:
+args: skb={union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:888:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:910:2)="\x00\x00\x00\x00\x00\x00\x00\x00" cb="\x04\x1f\x07\x1f|\x09\x0c\x13\x1d\x07c\x81#!\x12r\x0c.\x81\x9f\x03\x17\x01\x1d\x04\x1d\x03'\x02\x09\x1a!" union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:922:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" len=0 data_len=57 mac_len=8 hdr_len=19 queue_mapping=34465 cloned=0 nohdr=1 fclone=3 peeked=1 head_frag=0 pfmemalloc=1 pp_recycle=0 union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:971:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" alloc_cpu=31 tail=1073741823 end=52 truesize=26381 users.refs.counter=-67108864 sk->null head->k0_1+0 data->k0_2+0 }
+
+
+=== C ===
+static inline bool skb_irq_freeable(const struct sk_buff *skb)
+{
+	return !skb->destructor &&
+		!secpath_exists(skb) &&
+		!skb_nfct(skb) &&
+		!skb->_skb_refdst &&
+		!skb_has_frag_list(skb);
+}
+
+=== Rust (stored) ===
+#[repr(C)]
+pub struct sk_buff {
+    _pad0: [u8; 88],
+    _skb_refdst: u64,      // offset 88
+    destructor: usize,     // offset 96
+    _pad1: [u8; 68],       // offsets 104..172
+    end: u32,              // offset 172
+    head: *const u8,       // offset 176
+    data: *const u8,       // offset 184
+    truesize: u32,         // offset 192
+    users: i32,            // offset 196
+}
+
+#[inline(always)]
+unsafe fn secpath_exists(_skb: *const sk_buff) -> i32 {
+    0
+}
+
+#[inline(always)]
+unsafe fn skb_nfct(_skb: *const sk_buff) -> *const u8 {
+    core::ptr::null()
+}
+
+#[inline(always)]
+unsafe fn skb_end_pointer(skb: *const sk_buff) -> *const u8 {
+    (*skb).head.wrapping_add((*skb).end as usize)
+}
+
+#[inline(always)]
+unsafe fn skb_has_frag_list(skb: *const sk_buff) -> bool {
+    // struct skb_shared_info: frag_list is at byte offset 8
+    let p = skb_end_pointer(skb).wrapping_add(8) as *const usize;
+    core::ptr::read_unaligned(p) != 0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn skb_irq_freeable(skb: *const sk_buff) -> bool {
+    (*skb).destructor == 0
+        && secpath_exists(skb) == 0
+        && skb_nfct(skb).is_null()
+        && (*skb)._skb_refdst == 0
+        && !skb_has_frag_list(skb)
+}

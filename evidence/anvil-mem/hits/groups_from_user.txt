@@ -1,0 +1,188 @@
+kernel/groups.c::groups_from_user
+outcome now: memory error   state: verified   contract: world+deep+calm   inputs asked: 1695   differ: 597
+
+
+--- tune input 1: use-after-poison
+C:    0 calls=0:14650fb0739d0383 mem=b979a73d49025c87 group_info
+Rust: !sig 6
+
+=================================================================
+==1985804==ERROR: AddressSanitizer: use-after-poison on address 0x100080001008 at pc 0x00005a8887b7 bp 0x7ffe4d33f080 sp 0x7ffe4d33f078
+READ of size 4 at 0x100080001008 thread T0
+==1985804==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: grouplist="%cXr"
+  group_info: {ngroups=0x2 }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 11: use-after-poison
+C:    0 calls=0:14650fb0739d0383 mem=59615037bf69b058 group_info
+Rust: !sig 6
+
+=================================================================
+==1985889==ERROR: AddressSanitizer: use-after-poison on address 0x100080001008 at pc 0x00005a8887b7 bp 0x7ffc3abba760 sp 0x7ffc3abba758
+READ of size 4 at 0x100080001008 thread T0
+==1985889==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: grouplist="P\xfc\xde\x87"
+  group_info: {ngroups=0x4 }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 3: use-after-poison
+C:    0 calls=0:14650fb0739d0383 mem=d13bdef5e37c7a3c group_info
+Rust: !sig 6
+
+=================================================================
+==1988071==ERROR: AddressSanitizer: use-after-poison on address 0x100080001008 at pc 0x00005a8887b7 bp 0x7ffee6219e80 sp 0x7ffee6219e78
+READ of size 4 at 0x100080001008 thread T0
+==1988071==WARNING: Can't read from symbolizer at fd 3
+==1988071==WARNING: Can't read from symbolizer at fd 3
+==1988071==WARNING: Can't read from symbolizer at fd 3
+==1988071==WARNING: Can't read from symbolizer at fd 3
+==1988071==WARNING: Can't read from symbolizer at fd 3
+==1988071==WARNING: Can't read from symbolizer at fd 3
+    #0 0x00005a8887b6  (/tmp/opencode/tmpojdvnn1r/drv_ms+0x5a8887b6) (BuildId: dbaa31f3e18456ee81cee52e820d31cc4fd06d4b)
+    #1 0x00005a871da3  (/tmp/opencode/tmpojdvnn1r/drv_ms+0x5a871da3) (BuildId: dbaa31f3e18456ee81cee52e820d31cc4fd06d4b)
+    #2 0x00005a869b67  (/tmp/opencode/tmpojdvnn1r/drv_ms+0x5a869b67) (BuildId: dbaa31f3e18456ee81cee52e820d31cc4fd06d4b)
+    #3 0x7f8541e27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #4 0x7f8541e278b8  (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x00005a644104  (/tmp/opencode/tmpojdvnn1r/drv_ms+0x5a644104) (BuildId: dbaa31f3e18456ee81cee52e820d31cc4fd06d4b)
+
+Address 0x100080001008 is a wild pointer inside of access range of size 0x000000000004.
+Shadow bytes around the buggy address:
+  0x100080000d80: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080000e00: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080000e80: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080000f00: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080000f80: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+=>0x100080001000: 00[f7]f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080001080: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080001100: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080001180: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080001200: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080001280: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+
+NOTE: the stack trace above identifies the code that *accessed* the poisoned memory.
+HINT: To identify the code that *poisoned* the memory, try the experimental setting ASAN_OPTIONS=poison_history_size=<size>.
+==1988071==ABORTING
+
+
+the input in words:
+args: grouplist="a\x00\x00\x00"
+  group_info: {ngroups=0x2 }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 6: use-after-poison
+C:    0 calls=0:14650fb0739d0383 mem=3f17101c96b823bd group_info
+Rust: !sig 6
+
+=================================================================
+==1988215==ERROR: AddressSanitizer: use-after-poison on address 0x100080001004 at pc 0x00005a8887b7 bp 0x7ffde3b3bb60 sp 0x7ffde3b3bb58
+READ of size 4 at 0x100080001004 thread T0
+==1988215==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: grouplist=".n%2"
+  group_info: {ngroups=0x2 }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+/* fill a group_info from a user-space array - it must be allocated already */
+static int groups_from_user(struct group_info *group_info,
+    gid_t __user *grouplist)
+{
+	struct user_namespace *user_ns = current_user_ns();
+	int i;
+	unsigned int count = group_info->ngroups;
+
+	for (i = 0; i < count; i++) {
+		gid_t gid;
+		kgid_t kgid;
+		if (get_user(gid, grouplist+i))
+			return -EFAULT;
+
+		kgid = make_kgid(user_ns, gid);
+		if (!gid_valid(kgid))
+			return -EINVAL;
+
+		group_info->gid[i] = kgid;
+	}
+	return 0;
+}
+
+=== Rust (stored) ===
+#[inline(always)]
+unsafe fn might_fault() {}
+
+#[inline(always)]
+fn kmsan_unpoison_memory(_address: *const u8, _size: usize) {}
+
+#[inline(always)]
+fn make_kgid(gid: u32) -> u32 {
+    gid
+}
+
+#[inline(always)]
+fn __kgid_val(gid: u32) -> u32 {
+    gid
+}
+
+#[inline(always)]
+fn gid_valid(gid: u32) -> bool {
+    __kgid_val(gid) != u32::MAX
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn groups_from_user(group_info: *mut u8, grouplist: *mut u32) -> i32 {
+    let count: u32 = (group_info.add(4) as *const i32).read() as u32;
+    let mut i: i32 = 0;
+
+    while (i as u32) < count {
+        might_fault();
+        if grouplist.is_null() {
+            return -14;
+        }
+        let src = grouplist.add(i as usize);
+        let gid: u32 = core::ptr::read_volatile(src);
+        kmsan_unpoison_memory(&gid as *const u32 as *const u8, 8);
+
+        let kgid = make_kgid(gid);
+        if !gid_valid(kgid) {
+            return -22;
+        }
+
+        (group_info.add(8) as *mut u32)
+            .add(i as usize)
+            .write(kgid);
+        i = i.wrapping_add(1);
+    }
+    0
+}

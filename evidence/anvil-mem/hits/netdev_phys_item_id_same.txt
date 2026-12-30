@@ -1,0 +1,229 @@
+include/linux/netdevice.h::netdev_phys_item_id_same
+outcome now: memory error   state: verified   contract: strings+kids   inputs asked: 4500   differ: 10
+
+
+--- tune input 197: heap-buffer-overflow
+C:    0 a=ab68e47fe85e3931 b=bf975211170b0376
+Rust: !sig 6
+
+=================================================================
+==1878602==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7b988b5e0031 at pc 0x0000002cf0e9 bp 0x7fffc03c6610 sp 0x7fffc03c5dc0
+READ of size 99 at 0x7b988b5e0031 thread T0
+    #0 0x0000002cf0e8 in MemcmpInterceptorCommon(void*, int (*)(void const*, void const*, unsigned long), void const*, void const*, unsigned long) (/tmp/opencode/tmpn91wzt46/drv_ms+0x2cf0e8) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+    #1 0x0000002cf9d2 in bcmp (/tmp/opencode/tmpn91wzt46/drv_ms+0x2cf9d2) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+    #2 0x0000004cdeb9 in kr_netdev_phys_item_id_same /tmp/opencode/tmpn91wzt46/candidate.rs:22:12
+    #3 0x0000004c9fb9 in run_one drv.c
+    #4 0x0000004c82a3 in main (/tmp/opencode/tmpn91wzt46/drv_ms+0x4c82a3) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+    #5 0x7f588c427780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f588c4278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a29e4 in _start (/tmp/opencode/tmpn91wzt46/drv_ms+0x2a29e4) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+
+0x7b988b5e0031 is located 0 bytes after 33-byte region [0x7b988b5e0010,0x7b988b5e0031)
+allocated by thread T0 here:
+    #0 0x000000489e94 in malloc (/tmp/opencode/tmpn91wzt46/drv_ms+0x489e94) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+    #1 0x0000004cdbb4 in balloc_at drv.c
+    #2 0x0000004cc716 in balloc drv.c
+    #3 0x0000004c9557 in run_one drv.c
+    #4 0x0000004c82a3 in main (/tmp/opencode/tmpn91wzt46/drv_ms+0x4c82a3) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+    #5 0x7f588c427780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f588c4278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a29e4 in _start (/tmp/opencode/tmpn91wzt46/drv_ms+0x2a29e4) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+
+Shadow bytes around the buggy address:
+  0x7b988b5dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b988b5dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b988b5dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b988b5dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b988b5dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7b988b5e0000: fa fa 00 00 00 00[01]fa fa fa 00 00 00 00 01 fa
+  0x7b988b5e0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b988b5e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b988b5e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b988b5e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b988b5e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1878602==ABORTING
+
+
+the input in words:
+args: a={id="\x17\x02\x0a\x1f\xe9\xf6\x19\x00 \x10\x04\xe7\x09\x00\x11\x0c \x00\x00\x05\x02\x81\x00\x11\x03\x9f\x10!\x01?\x00R" id_len=99 } b={id="#\x1d\x04!}\x07\x0d\x03\x7f\x00\x00\x05\x01\x02\x0e\x0b\x0f\xe7\x02\xa1\x09&\x11\xa1\xa1\x09\x1c\x80\x0a\x01\x08\x08" id_len=99 }
+
+
+--- tune input 1887: heap-buffer-overflow
+C:    0 a=9875b705e63a54a3 b=b9a1591706b94585
+Rust: !sig 6
+
+=================================================================
+==1878692==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7ba3b29e0031 at pc 0x0000002cf0e9 bp 0x7ffc76a056f0 sp 0x7ffc76a04ea0
+READ of size 128 at 0x7ba3b29e0031 thread T0
+    #0 0x0000002cf0e8 in MemcmpInterceptorCommon(void*, int (*)(void const*, void const*, unsigned long), void const*, void const*, unsigned long) (/tmp/opencode/tmpn91wzt46/drv_ms+0x2cf0e8) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+    #1 0x0000002cf9d2 in bcmp (/tmp/opencode/tmpn91wzt46/drv_ms+0x2cf9d2) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+    #2 0x0000004cdeb9 in kr_netdev_phys_item_id_same /tmp/opencode/tmpn91wzt46/candidate.rs:22:12
+    #3 0x0000004c9fb9 in run_one drv.c
+    #4 0x0000004c82a3 in main (/tmp/opencode/tmpn91wzt46/drv_ms+0x4c82a3) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+    #5 0x7f63b3827780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f63b38278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a29e4 in _start (/tmp/opencode/tmpn91wzt46/drv_ms+0x2a29e4) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+
+0x7ba3b29e0031 is located 0 bytes after 33-byte region [0x7ba3b29e0010,0x7ba3b29e0031)
+allocated by thread T0 here:
+    #0 0x000000489e94 in malloc (/tmp/opencode/tmpn91wzt46/drv_ms+0x489e94) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+    #1 0x0000004cdbb4 in balloc_at drv.c
+    #2 0x0000004cc716 in balloc drv.c
+    #3 0x0000004c9557 in run_one drv.c
+    #4 0x0000004c82a3 in main (/tmp/opencode/tmpn91wzt46/drv_ms+0x4c82a3) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+    #5 0x7f63b3827780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f63b38278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a29e4 in _start (/tmp/opencode/tmpn91wzt46/drv_ms+0x2a29e4) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+
+Shadow bytes around the buggy address:
+  0x7ba3b29dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7ba3b29dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7ba3b29dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7ba3b29dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7ba3b29dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7ba3b29e0000: fa fa 00 00 00 00[01]fa fa fa 00 00 00 00 01 fa
+  0x7ba3b29e0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ba3b29e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ba3b29e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ba3b29e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ba3b29e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1878692==ABORTING
+
+
+the input in words:
+args: a={id="P\x9fUV\x81\x88\xb9v\xf4\x8fXQ\xff\xe6\x88\x0a\xec\x81\xd7\x05\xd19\xc688\x94\x94\xa8#;\xa6\x5c" id_len=128 } b={id="\x14\x0d\x07\x16\x92@\x00\x10\xe7\x07\x1f\x00\x10\xc4\x1c\x00\x01\x00\x03\x01\x00\x02c\x03\x0e\x1a\x01\x04\x01\x13\x02\xa1" id_len=128 }
+
+
+--- held input 1288: heap-buffer-overflow
+C:    0 a=5a71e627dc92f458 b=259ea31c57361246
+Rust: !sig 6
+
+=================================================================
+==1878878==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7b57b03e0031 at pc 0x0000002cf0e9 bp 0x7ffdc7a3d9b0 sp 0x7ffdc7a3d160
+READ of size 161 at 0x7b57b03e0031 thread T0
+    #0 0x0000002cf0e8 in MemcmpInterceptorCommon(void*, int (*)(void const*, void const*, unsigned long), void const*, void const*, unsigned long) (/tmp/opencode/tmpn91wzt46/drv_ms+0x2cf0e8) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+    #1 0x0000002cf9d2 in bcmp (/tmp/opencode/tmpn91wzt46/drv_ms+0x2cf9d2) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+    #2 0x0000004cdeb9 in kr_netdev_phys_item_id_same /tmp/opencode/tmpn91wzt46/candidate.rs:22:12
+    #3 0x0000004c9fb9 in run_one drv.c
+    #4 0x0000004c82a3 in main (/tmp/opencode/tmpn91wzt46/drv_ms+0x4c82a3) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+    #5 0x7f17b1227780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f17b12278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a29e4 in _start (/tmp/opencode/tmpn91wzt46/drv_ms+0x2a29e4) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+
+0x7b57b03e0031 is located 0 bytes after 33-byte region [0x7b57b03e0010,0x7b57b03e0031)
+allocated by thread T0 here:
+    #0 0x000000489e94 in malloc (/tmp/opencode/tmpn91wzt46/drv_ms+0x489e94) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+    #1 0x0000004cdbb4 in balloc_at drv.c
+    #2 0x0000004cc716 in balloc drv.c
+    #3 0x0000004c9557 in run_one drv.c
+    #4 0x0000004c82a3 in main (/tmp/opencode/tmpn91wzt46/drv_ms+0x4c82a3) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+    #5 0x7f17b1227780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f17b12278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a29e4 in _start (/tmp/opencode/tmpn91wzt46/drv_ms+0x2a29e4) (BuildId: ad01aaec39c972469d14d889e917aea29c427552)
+
+Shadow bytes around the buggy address:
+  0x7b57b03dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b57b03dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b57b03dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b57b03dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b57b03dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7b57b03e0000: fa fa 00 00 00 00[01]fa fa fa 00 00 00 00 01 fa
+  0x7b57b03e0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b57b03e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b57b03e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b57b03e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b57b03e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1878878==ABORTING
+
+
+the input in words:
+args: a={id="#\x01\x03\x81A\x1cd\xe8@(\x01!\x10\xa6\x01\x05\x10\x1d\x08\x01A\x07\x0b\x00\x01\x082\xff  \x80\x00" id_len=161 } b={id="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" id_len=161 }
+
+
+=== C ===
+static inline bool netdev_phys_item_id_same(struct netdev_phys_item_id *a,
+					    struct netdev_phys_item_id *b)
+{
+	return a->id_len == b->id_len &&
+	       memcmp(a->id, b->id, a->id_len) == 0;
+}
+
+=== Rust (stored) ===
+use core::ffi::{c_int, c_void};
+
+#[repr(C)]
+pub struct netdev_phys_item_id {
+    id: [u8; 32],
+    id_len: u8,
+}
+
+extern "C" {
+    fn memcmp(a: *const c_void, b: *const c_void, n: usize) -> c_int;
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn netdev_phys_item_id_same(a: *mut netdev_phys_item_id, b: *mut netdev_phys_item_id) -> bool {
+    (*a).id_len == (*b).id_len
+        && memcmp(
+            core::ptr::addr_of!((*a).id) as *const c_void,
+            core::ptr::addr_of!((*b).id) as *const c_void,
+            (*a).id_len as usize,
+        ) == 0
+}

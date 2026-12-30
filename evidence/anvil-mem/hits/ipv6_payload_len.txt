@@ -1,0 +1,137 @@
+include/linux/ipv6.h::ipv6_payload_len
+outcome now: memory error   state: verified   contract: strings+kids   inputs asked: 3866   differ: 1
+
+
+--- held input 508: heap-buffer-overflow
+C:    0 k0_0=694d151b48a89850 k0_0@256>k0_0+256 k0_0@264>k0_0+256 k0_1=ab52549db2086aed k0_2=c9ff010ce555631a
+Rust: !sig 6
+
+=================================================================
+==1873962==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7bc84a3e0062 at pc 0x0000004d518e bp 0x7ffe4e9d4200 sp 0x7ffe4e9d41f8
+READ of size 4 at 0x7bc84a3e0062 thread T0
+    #0 0x0000004d518d in core::ptr::read::<core::ptr::Unaligned<u32>> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1754:9
+    #1 0x0000004d518d in core::ptr::read_unaligned::<u32> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1849:25
+    #2 0x0000004d518d in cand::skb_is_gso_tcp /tmp/opencode/tmps1mlp06v/candidate.rs:42:20
+    #3 0x0000004d518d in kr_ipv6_payload_len /tmp/opencode/tmps1mlp06v/candidate.rs:55:41
+    #4 0x0000004ce18b in run_one drv.c
+    #5 0x0000004c8e03 in main (/tmp/opencode/tmps1mlp06v/drv_ms+0x4c8e03) (BuildId: dcfff9ed59b80046ad5db2b5534eb35cdfcd523f)
+    #6 0x7f684b227780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x7f684b2278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #8 0x0000002a3544 in _start (/tmp/opencode/tmps1mlp06v/drv_ms+0x2a3544) (BuildId: dcfff9ed59b80046ad5db2b5534eb35cdfcd523f)
+
+0x7bc84a3e0062 is located 2 bytes after 64-byte region [0x7bc84a3e0020,0x7bc84a3e0060)
+allocated by thread T0 here:
+    #0 0x00000048a9f4 in malloc (/tmp/opencode/tmps1mlp06v/drv_ms+0x48a9f4) (BuildId: dcfff9ed59b80046ad5db2b5534eb35cdfcd523f)
+    #1 0x0000004d4cb4 in balloc_at drv.c
+    #2 0x0000004d2f86 in balloc drv.c
+    #3 0x0000004cad27 in run_one drv.c
+    #4 0x0000004c8e03 in main (/tmp/opencode/tmps1mlp06v/drv_ms+0x4c8e03) (BuildId: dcfff9ed59b80046ad5db2b5534eb35cdfcd523f)
+    #5 0x7f684b227780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f684b2278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a3544 in _start (/tmp/opencode/tmps1mlp06v/drv_ms+0x2a3544) (BuildId: dcfff9ed59b80046ad5db2b5534eb35cdfcd523f)
+
+Shadow bytes around the buggy address:
+  0x7bc84a3dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bc84a3dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bc84a3dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bc84a3dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7bc84a3dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7bc84a3e0000: fa fa fa fa 00 00 00 00 00 00 00 00[fa]fa fa fa
+  0x7bc84a3e0080: 00 00 00 00 00 00 00 00 fa fa fa fa fa fa fa fa
+  0x7bc84a3e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bc84a3e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bc84a3e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bc84a3e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1873962==ABORTING
+
+
+the input in words:
+args: skb={union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:888:2)="\x02R\xc8\x80\xfe\xcc}\xcd\x01}(\x05V\x1d\xc2d,9\xaf\xddl\xa4\x05\xcb" union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:910:2)="\x8d3R\xac\x22\xd9\xc3\xac" cb="\x00\x16\x04?\x08\x09\x7f\x06\x05\x1e\x11h\x1d\x0d!b\x014\x1d\x9ee'\x10!A\x05\x80\x0a\x04\x0b(\x0f" union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:922:2)="\xbfY\x80r^ \x1a\xe6\x04G\xa0\xd2w\x86\xf8\xfb" len=268435455 data_len=276447232 mac_len=51711 hdr_len=40 queue_mapping=32767 cloned=1 nohdr=1 fclone=0 peeked=1 head_frag=0 pfmemalloc=1 pp_recycle=1 union sk_buff::(anonymous at /k/linux-7.3.8/include/linux/skbuff.h:971:2)="!\x1cm\xad\xa39\x95/\xd1\xb2\xceS\x1du\x1b/z\xc02\xcb\xca\xc5}\xf9\xed\xc2oJK\xbd\x9fm" alloc_cpu=36 tail=0 end=39 truesize=2425 users.refs.counter=-127 sk->k0_0+0 head->k0_1+0 data->k0_2+0 } ip6={priority=0 version=0 flow_lbl="\x00\x00\x00" payload_len=0 nexthdr=0 hop_limit=0 union ipv6hdr::(anonymous at /k/linux-7.3.8/include/uapi/linux/ipv6.h:134:2)="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+
+
+=== C ===
+static inline unsigned int
+ipv6_payload_len(const struct sk_buff *skb, const struct ipv6hdr *ip6)
+{
+	u32 len = ntohs(ip6->payload_len);
+
+	return (len || !skb_is_gso(skb) || !skb_is_gso_tcp(skb)) ?
+		len :
+		skb->len - skb_network_offset(skb) - sizeof(struct ipv6hdr);
+}
+
+=== Rust (stored) ===
+#[repr(C)]
+pub struct sk_buff {
+    _pad0: [u8; 104],
+    len: u32,                // 104
+    _pad1: [u8; 52],         // 108..160
+    network_header: u16,     // 160
+    _pad2: [u8; 10],         // 162..172
+    end: u32,                // 172
+    head: *const u8,         // 176
+    data: *const u8,         // 184
+    _pad3: [u8; 8],          // 192..200
+}
+
+#[repr(C)]
+pub struct ipv6hdr {
+    _b0: u8,
+    _flow_lbl: [u8; 3],
+    payload_len: u16,
+    nexthdr: u8,
+    hop_limit: u8,
+    _addrs: [u8; 32],
+}
+
+// skb_shared_info lives at head + end
+unsafe fn skb_shinfo(skb: *const sk_buff) -> *const u8 {
+    (*skb).head.wrapping_add((*skb).end as usize)
+}
+
+unsafe fn skb_is_gso(skb: *const sk_buff) -> bool {
+    // gso_size at offset 4
+    core::ptr::read_unaligned(skb_shinfo(skb).wrapping_add(4) as *const u16) != 0
+}
+
+unsafe fn skb_is_gso_tcp(skb: *const sk_buff) -> bool {
+    // gso_type at offset 24; SKB_GSO_TCPV4 | SKB_GSO_TCPV6
+    let gso_type = core::ptr::read_unaligned(skb_shinfo(skb).wrapping_add(24) as *const u32);
+    gso_type & ((1u32 << 0) | (1u32 << 4)) != 0
+}
+
+unsafe fn skb_network_offset(skb: *const sk_buff) -> i32 {
+    let nh = (*skb).head.wrapping_add((*skb).network_header as usize);
+    (nh as usize).wrapping_sub((*skb).data as usize) as i32
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn ipv6_payload_len(skb: *const sk_buff, ip6: *const ipv6hdr) -> u32 {
+    let len: u32 = u16::from_be((*ip6).payload_len) as u32;
+
+    if len != 0 || !skb_is_gso(skb) || !skb_is_gso_tcp(skb) {
+        len
+    } else {
+        ((*skb).len.wrapping_sub(skb_network_offset(skb) as u32) as u64)
+            .wrapping_sub(core::mem::size_of::<ipv6hdr>() as u64) as u32
+    }
+}

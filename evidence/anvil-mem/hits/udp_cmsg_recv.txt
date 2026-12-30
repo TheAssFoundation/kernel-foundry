@@ -1,0 +1,128 @@
+include/linux/udp.h::udp_cmsg_recv
+outcome now: memory error   state: verified   contract: world+linked   inputs asked: 2061   differ: 7
+
+
+--- tune input 293: use-after-poison
+C:    void calls=1:dcde8b7bf3328b5f mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1962329==ERROR: AddressSanitizer: use-after-poison on address 0x10008000b522 at pc 0x00005a8892d2 bp 0x7ffdc5048550 sp 0x7ffdc5048548
+READ of size 4 at 0x10008000b522 thread T0
+==1962329==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  msg: {}
+  sk: {}
+  sk.sk_backlog.head: {}
+  sk.sk_backlog.head.head: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  skb: {end=0x27 }
+  skb.head: {bytes="&B\x82\x14N\xd1\xc9\x14\xd9\xcc;\xd8\x91iT\xcc\xb9\xc7U2\x0e\x85\x9ez" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 656: use-after-poison
+C:    void calls=1:dcde8b7bf3328b5f mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1962480==ERROR: AddressSanitizer: use-after-poison on address 0x10008000b522 at pc 0x00005a8892d2 bp 0x7ffff5779c30 sp 0x7ffff5779c28
+READ of size 4 at 0x10008000b522 thread T0
+==1962480==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  msg: {}
+  sk: {}
+  sk.sk_backlog.head: {end=0x1fffffff }
+  sk.sk_backlog.head.head: {bytes=" Zbc0 Z1_acaaY cbbc0b9bZ" }
+  skb: {end=0x27 }
+  skb.head: {bytes="-c1aa-_10c0ZcXcXb-c aaX0" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 242: use-after-poison
+C:    void calls=1:dcde8b7bf3328b5f mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1962988==ERROR: AddressSanitizer: use-after-poison on address 0x10008000b520 at pc 0x00005a8892d2 bp 0x7ffedcffe550 sp 0x7ffedcffe548
+READ of size 4 at 0x10008000b520 thread T0
+==1962988==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  msg: {}
+  sk: {}
+  sk.sk_backlog.head: {end=0x4 }
+  sk.sk_backlog.head.head: {bytes="922337203685477580712\x0a\x00\x00" }
+  skb: {end=0x25 }
+  skb.head: {bytes="\x07\xe00\xac\x8a\xd3\xb3ft\x008\x06\xd3\xf29\x9b\xdd\xae\x948\x90E\xd6\x1f" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 448: use-after-poison
+C:    void calls=1:dcde8b7bf3328b5f mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1963120==ERROR: AddressSanitizer: use-after-poison on address 0x10008000b521 at pc 0x00005a8892d2 bp 0x7ffcf2996b10 sp 0x7ffcf2996b08
+READ of size 4 at 0x10008000b521 thread T0
+==1963120==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args:
+  msg: {}
+  sk: {}
+  sk.sk_backlog.head: {end=0x1 }
+  sk.sk_backlog.head.head: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  skb: {end=0x26 }
+  skb.head: {bytes="\xea@*l\x1a\xdd\xda\xe7OmDo\x84\xa7\x8f)lz\xf4\xb8\xec\x84\xdf\x80" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+static inline void udp_cmsg_recv(struct msghdr *msg, struct sock *sk,
+				 struct sk_buff *skb)
+{
+	int gso_size;
+
+	if (skb_shinfo(skb)->gso_type & SKB_GSO_UDP_L4) {
+		gso_size = skb_shinfo(skb)->gso_size;
+		put_cmsg(msg, SOL_UDP, UDP_GRO, sizeof(gso_size), &gso_size);
+	}
+}
+
+=== Rust (stored) ===
+extern "C" {
+    fn put_cmsg(a0: *mut u8, a1: i32, a2: i32, a3: i32, a4: *mut u8) -> i32;
+}
+
+unsafe fn skb_end_pointer(skb: *const u8) -> *mut u8 {
+    let head = (skb.add(176) as *const *mut u8).read_unaligned();
+    let end = (skb.add(172) as *const u32).read_unaligned();
+    head.wrapping_add(end as usize)
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn udp_cmsg_recv(msg: *mut u8, sk: *mut u8, skb: *mut u8) {
+    let _ = sk;
+    let mut gso_size: i32 = 0;
+
+    let gso_type = (skb_end_pointer(skb).wrapping_add(24) as *const u32).read_unaligned();
+    if gso_type & 131072 != 0 {
+        gso_size = (skb_end_pointer(skb).wrapping_add(4) as *const u16).read_unaligned() as i32;
+        put_cmsg(
+            msg,
+            17,
+            104,
+            core::mem::size_of::<i32>() as i32,
+            core::ptr::addr_of_mut!(gso_size) as *mut u8,
+        );
+    }
+}

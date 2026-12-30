@@ -1,0 +1,84 @@
+include/net/ip.h::snmp_get_cpu_field64
+outcome now: memory error   state: verified   contract: world+small   inputs asked: 1558   differ: 57
+
+
+--- tune input 97: use-after-poison
+C:    c3c3c30000303130 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1969427==ERROR: AddressSanitizer: use-after-poison on address 0x10008000100d at pc 0x00005a888a29 bp 0x7ffd47041b00 sp 0x7ffd47041af8
+READ of size 8 at 0x10008000100d thread T0
+==1969427==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: mib="010\x00\x00" cpu=2 offct=0 syncp_offset=5
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 129: use-after-poison
+C:    c334353836333032 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1969549==ERROR: AddressSanitizer: use-after-poison on address 0x100080001011 at pc 0x00005a888a29 bp 0x7ffe53862860 sp 0x7ffe53862858
+READ of size 8 at 0x100080001011 thread T0
+==1969549==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: mib="+-9223372036854" cpu=3 offct=1 syncp_offset=15
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 20: use-after-poison
+C:    c3000000004e3161 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1971428==ERROR: AddressSanitizer: use-after-poison on address 0x10008000100a at pc 0x00005a888a29 bp 0x7ffd84d0a3a0 sp 0x7ffd84d0a398
+READ of size 8 at 0x10008000100a thread T0
+==1971428==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: mib="a1N\x00\x00\x00\x00" cpu=0 offct=0 syncp_offset=7
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 46: use-after-poison
+C:    c320622062613158 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1971508==ERROR: AddressSanitizer: use-after-poison on address 0x10008000100e at pc 0x00005a888a29 bp 0x7ffd097782c0 sp 0x7ffd097782b8
+READ of size 8 at 0x10008000100e thread T0
+==1971508==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: mib="X1ab b " cpu=0 offct=0 syncp_offset=7
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+static inline u64  snmp_get_cpu_field64(void __percpu *mib, int cpu, int offct,
+					size_t syncp_offset)
+{
+	return snmp_get_cpu_field(mib, cpu, offct);
+
+}
+
+=== Rust (stored) ===
+#[inline(always)]
+unsafe fn snmp_get_cpu_field(mib: *mut u8, _cpu: i32, offt: i32) -> u64 {
+    let p = (mib as *const u64).wrapping_offset(offt as isize);
+    core::ptr::read_unaligned(p)
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn snmp_get_cpu_field64(mib: *mut u8, cpu: i32, offct: i32, syncp_offset: u64) -> u64 {
+    let _ = syncp_offset;
+    snmp_get_cpu_field(mib, cpu, offct)
+}

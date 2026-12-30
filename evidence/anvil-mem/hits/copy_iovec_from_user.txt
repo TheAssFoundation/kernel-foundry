@@ -1,0 +1,233 @@
+lib/iov_iter.c::copy_iovec_from_user
+outcome now: memory error   state: verified   contract: world   inputs asked: 1998   differ: 1889
+
+
+--- tune input 0: use-after-poison
+C:    ffffffea calls=0:14650fb0739d0383 mem=dd92f8f8ee34cc10 iov
+Rust: !sig 6
+
+=================================================================
+==1993728==ERROR: AddressSanitizer: use-after-poison on address 0x100080005428 at pc 0x00005a8885df bp 0x7fff3e0b2040 sp 0x7fff3e0b2038
+READ of size 8 at 0x100080005428 thread T0
+==1993728==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: nr_segs=129
+  iov: {iov_len=0xfffffffffffff }
+  iov.iov_base: {bytes=";].Wx|l:RzM\x22@~>MvDZe&( G" }
+  uiov: {iov_len=0x3 }
+  uiov.iov_base: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 1: use-after-poison
+C:    ffffffea calls=0:14650fb0739d0383 mem=68fe6712483efad4 iov
+Rust: !sig 6
+
+=================================================================
+==1993888==ERROR: AddressSanitizer: use-after-poison on address 0x100080005428 at pc 0x00005a8885df bp 0x7fff2296d0e0 sp 0x7fff2296d0d8
+READ of size 8 at 0x100080005428 thread T0
+==1993888==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: nr_segs=8
+  iov: {iov_len=0x2f02c74f }
+  iov.iov_base: {bytes="\x0a .long (\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  uiov: {iov_len=0x17 }
+  uiov.iov_base: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 1: use-after-poison
+C:    ffffffea calls=0:14650fb0739d0383 mem=ac5402daa4227507 iov
+Rust: !sig 6
+
+=================================================================
+==1999400==ERROR: AddressSanitizer: use-after-poison on address 0x100080005428 at pc 0x00005a8885df bp 0x7fff6d87c360 sp 0x7fff6d87c358
+READ of size 8 at 0x100080005428 thread T0
+==1999400==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: nr_segs=4
+  iov: {iov_len=0x20000 }
+  iov.iov_base: {bytes="\x10THV:\x85\xf1\xf5\x1f\xa9\x84g\x00\xb5V0\xc185\x91\xe7\xd9\xa18" }
+  uiov: {iov_len=0x6d3d43 }
+  uiov.iov_base: {bytes="c(\xec\xde\x16D\x1a\x1e\xc9\x92\xfd\x0a\xc9\x03\xdb\x94\xd2S\x0d\xb2X\xa5\xc2\x10" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 2: use-after-poison
+C:    ffffffea calls=0:14650fb0739d0383 mem=a0691beead6d97d4 iov
+Rust: !sig 6
+
+=================================================================
+==1999486==ERROR: AddressSanitizer: use-after-poison on address 0x100080005428 at pc 0x00005a8885df bp 0x7ffc86703380 sp 0x7ffc86703378
+READ of size 8 at 0x100080005428 thread T0
+==1999486==WARNING: Can't read from symbolizer at fd 3
+==1999486==WARNING: Can't read from symbolizer at fd 3
+==1999486==WARNING: Can't read from symbolizer at fd 3
+==1999486==WARNING: Can't read from symbolizer at fd 3
+==1999486==WARNING: Can't read from symbolizer at fd 3
+==1999486==WARNING: Can't read from symbolizer at fd 3
+    #0 0x00005a8885de  (/tmp/opencode/tmp7jv5yr24/drv_ms+0x5a8885de) (BuildId: 8571469210ffc3c59acc4684ed89c1bc05c8c4eb)
+    #1 0x00005a871c69  (/tmp/opencode/tmp7jv5yr24/drv_ms+0x5a871c69) (BuildId: 8571469210ffc3c59acc4684ed89c1bc05c8c4eb)
+    #2 0x00005a869d47  (/tmp/opencode/tmp7jv5yr24/drv_ms+0x5a869d47) (BuildId: 8571469210ffc3c59acc4684ed89c1bc05c8c4eb)
+    #3 0x7fd4b4227780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #4 0x7fd4b42278b8  (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x00005a6442f4  (/tmp/opencode/tmp7jv5yr24/drv_ms+0x5a6442f4) (BuildId: 8571469210ffc3c59acc4684ed89c1bc05c8c4eb)
+
+Address 0x100080005428 is a wild pointer inside of access range of size 0x000000000008.
+Shadow bytes around the buggy address:
+  0x100080005180: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080005200: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080005280: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080005300: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080005380: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+=>0x100080005400: f7 f7 00 00 f7[f7]f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080005480: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080005500: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080005580: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080005600: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080005680: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+
+NOTE: the stack trace above identifies the code that *accessed* the poisoned memory.
+HINT: To identify the code that *poisoned* the memory, try the experimental setting ASAN_OPTIONS=poison_history_size=<size>.
+==1999486==ABORTING
+
+
+the input in words:
+args: nr_segs=232
+  iov: {iov_len=0x9 }
+  iov.iov_base: {bytes="B\xd4\x8d\xd3\x22\x09\xc5\xc5\xbajl\x1eI\x1e\xe1\x98E\x10\xf2F\xc8\xb0\xbd " }
+  uiov: {iov_len=0x85a41df614129 }
+  uiov.iov_base: {bytes="1b\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+static __noclone int copy_iovec_from_user(struct iovec *iov,
+		const struct iovec __user *uiov, unsigned long nr_segs)
+{
+	int ret = -EFAULT;
+
+	if (!user_access_begin(uiov, nr_segs * sizeof(*uiov)))
+		return -EFAULT;
+
+	do {
+		void __user *buf;
+		ssize_t len;
+
+		unsafe_get_user(len, &uiov->iov_len, uaccess_end);
+		unsafe_get_user(buf, &uiov->iov_base, uaccess_end);
+
+		/* check for size_t not fitting in ssize_t .. */
+		if (unlikely(len < 0)) {
+			ret = -EINVAL;
+			goto uaccess_end;
+		}
+		iov->iov_base = buf;
+		iov->iov_len = len;
+
+		uiov++; iov++;
+	} while (--nr_segs);
+
+	ret = 0;
+uaccess_end:
+	user_access_end();
+	return ret;
+}
+
+=== Rust (stored) ===
+const USER_PTR_MAX_VALUE: u64 = 0x0123456789abcdef;
+
+#[inline(always)]
+unsafe fn __access_ok(ptr: *const u8, size: u64) -> bool {
+    let sum = size.wrapping_add(ptr as u64);
+    sum <= USER_PTR_MAX_VALUE && sum >= ptr as u64
+}
+
+// stac/clac/lfence are alternatives whose unpatched instruction stream is empty.
+#[inline(always)]
+unsafe fn stac() {
+    core::arch::asm!("", options(nostack, preserves_flags));
+}
+
+#[inline(always)]
+unsafe fn clac() {
+    core::arch::asm!("", options(nostack, preserves_flags));
+}
+
+#[inline(always)]
+unsafe fn user_access_begin(ptr: *const u8, len: u64) -> bool {
+    if !__access_ok(ptr, len) {
+        return false;
+    }
+    stac();
+    true
+}
+
+#[inline(always)]
+unsafe fn kmsan_unpoison_memory(_address: *const u8, _size: usize) {}
+
+#[no_mangle]
+pub unsafe extern "C" fn copy_iovec_from_user(iov: *mut u8, uiov: *const u8, nr_segs: u64) -> i32 {
+    let mut iov = iov;
+    let mut uiov = uiov;
+    let mut nr_segs = nr_segs;
+    let ret: i32;
+
+    if !user_access_begin(uiov, nr_segs.wrapping_mul(16)) {
+        return -14;
+    }
+
+    loop {
+        let tmp_len: u64 = (uiov.wrapping_add(8) as *const u64).read_unaligned();
+        kmsan_unpoison_memory(&tmp_len as *const u64 as *const u8, 8);
+        let len = tmp_len as i64;
+
+        let tmp_base: u64 = (uiov as *const u64).read_unaligned();
+        kmsan_unpoison_memory(&tmp_base as *const u64 as *const u8, 8);
+        let buf = tmp_base;
+
+        if len < 0 {
+            ret = -22;
+            break;
+        }
+        (iov as *mut u64).write_unaligned(buf);
+        (iov.wrapping_add(8) as *mut u64).write_unaligned(len as u64);
+
+        uiov = uiov.wrapping_add(16);
+        iov = iov.wrapping_add(16);
+
+        nr_segs = nr_segs.wrapping_sub(1);
+        if nr_segs == 0 {
+            ret = 0;
+            break;
+        }
+    }
+
+    clac();
+    ret
+}

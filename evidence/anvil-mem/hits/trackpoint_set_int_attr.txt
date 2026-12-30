@@ -1,0 +1,130 @@
+drivers/input/mouse/trackpoint.c::trackpoint_set_int_attr
+outcome now: memory error   state: verified   contract: world   inputs asked: 1746   differ: 86
+
+
+--- tune input 4: use-after-poison
+C:    ffffffffffffffea calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1808239==ERROR: AddressSanitizer: use-after-poison on address 0x10008000100e at pc 0x00005a88ac34 bp 0x7ffe68cce950 sp 0x7ffe68cce948
+READ of size 8 at 0x10008000100e thread T0
+==1808239==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: data="Xa" buf="+\xf3" count=2
+  psmouse: {}
+  psmouse.private: {}
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 7: use-after-poison
+C:    ffffffffffffffea calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1808349==ERROR: AddressSanitizer: use-after-poison on address 0x10008000100e at pc 0x00005a88ac34 bp 0x7ffe15004f70 sp 0x7ffe15004f68
+READ of size 8 at 0x10008000100e thread T0
+==1808349==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: data="12c\x00" buf="N\x00\x00\x00" count=4
+  psmouse: {}
+  psmouse.private: {}
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 17: use-after-poison
+C:    ffffffffffffffea calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1810296==ERROR: AddressSanitizer: use-after-poison on address 0x10008000100c at pc 0x00005a88ac34 bp 0x7ffd75930e10 sp 0x7ffd75930e08
+READ of size 8 at 0x10008000100c thread T0
+==1810296==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: data=" \x00.b\x00\x00\x00" buf=" \x00.b\x00\x00\x00" count=7
+  psmouse: {}
+  psmouse.private: {}
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 92: use-after-poison
+C:    ffffffffffffffea calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1810440==ERROR: AddressSanitizer: use-after-poison on address 0x10008000100c at pc 0x00005a88ac34 bp 0x7ffeaccfcf70 sp 0x7ffeaccfcf68
+READ of size 8 at 0x10008000100c thread T0
+==1810440==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: data="\xa8\x0d\xe9@\x12\xf7\x93" buf="\xa8\x0d\xe9@\x12\xd7\x93" count=7
+  psmouse: {}
+  psmouse.private: {}
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+static ssize_t trackpoint_set_int_attr(struct psmouse *psmouse, void *data,
+					const char *buf, size_t count)
+{
+	struct trackpoint_data *tp = psmouse->private;
+	struct trackpoint_attr_data *attr = data;
+	u8 *field = (void *)tp + attr->field_offset;
+	u8 value;
+	int err;
+
+	err = kstrtou8(buf, 10, &value);
+	if (err)
+		return err;
+
+	*field = value;
+	err = trackpoint_write(&psmouse->ps2dev, attr->command, value);
+
+	return err ?: count;
+}
+
+=== Rust (stored) ===
+extern "C" {
+    fn ps2_command(a0: *mut u8, a1: *mut u8, a2: u32) -> i32;
+    fn kstrtou8(s: *const u8, base: u32, res: *mut u8) -> i32;
+}
+
+unsafe fn trackpoint_write(ps2dev: *mut u8, loc: u8, val: u8) -> i32 {
+    let mut param: [u8; 3] = [0x81, loc, val];
+    ps2_command(
+        ps2dev,
+        core::ptr::addr_of_mut!(param) as *mut u8,
+        (3 << 12) | (0 << 8) | 0xE2,
+    )
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn trackpoint_set_int_attr(psmouse: *mut u8, data: *mut u8, buf: *const u8, count: u64) -> i64 {
+    let tp = (psmouse as *const *mut u8).read_unaligned();
+    let attr = data;
+    let field_offset = (attr as *const u64).read_unaligned();
+    let field = tp.wrapping_add(field_offset as usize);
+    let mut value: u8 = 0;
+
+    let err = kstrtou8(buf, 10, core::ptr::addr_of_mut!(value));
+    if err != 0 {
+        return err as i64;
+    }
+
+    field.write(value);
+    let command = attr.add(8).read();
+    let err = trackpoint_write(psmouse.add(16), command, value);
+
+    if err != 0 {
+        err as i64
+    } else {
+        count as i64
+    }
+}

@@ -1,0 +1,190 @@
+drivers/input/mouse/trackpoint.c::trackpoint_set_bit_attr
+outcome now: memory error   state: verified   contract: world   inputs asked: 1497   differ: 97
+
+
+--- tune input 42: use-after-poison
+C:    ffffffffffffffea calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1810890==ERROR: AddressSanitizer: use-after-poison on address 0x10008000100b at pc 0x00005a88ad78 bp 0x7fff3b01a290 sp 0x7fff3b01a288
+READ of size 8 at 0x10008000100b thread T0
+==1810890==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: data="\xf5\x99\x88@\xc0\xe7\xd5" buf="Z-9__0a" count=7
+  psmouse: {}
+  psmouse.private: {}
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 64: use-after-poison
+C:    ffffffffffffffea calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1811072==ERROR: AddressSanitizer: use-after-poison on address 0x10008000100e at pc 0x00005a88ad78 bp 0x7ffc51508470 sp 0x7ffc51508468
+READ of size 8 at 0x10008000100e thread T0
+==1811072==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: data="  " buf="  " count=2
+  psmouse: {}
+  psmouse.private: {}
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 12: use-after-poison
+C:    ffffffffffffffea calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1814406==ERROR: AddressSanitizer: use-after-poison on address 0x10008000100c at pc 0x00005a88ad78 bp 0x7ffe84d530b0 sp 0x7ffe84d530a8
+READ of size 8 at 0x10008000100c thread T0
+==1814406==WARNING: Can't read from symbolizer at fd 3
+==1814406==WARNING: Can't read from symbolizer at fd 3
+==1814406==WARNING: Can't read from symbolizer at fd 3
+==1814406==WARNING: Can't read from symbolizer at fd 3
+==1814406==WARNING: Can't read from symbolizer at fd 3
+==1814406==WARNING: Can't read from symbolizer at fd 3
+    #0 0x00005a88ad77  (/tmp/opencode/tmpyyx4swwu/drv_ms+0x5a88ad77) (BuildId: 3f8ca4248c4f4c775fb9274c8476432cce9523a1)
+    #1 0x00005a873ede  (/tmp/opencode/tmpyyx4swwu/drv_ms+0x5a873ede) (BuildId: 3f8ca4248c4f4c775fb9274c8476432cce9523a1)
+    #2 0x00005a86b347  (/tmp/opencode/tmpyyx4swwu/drv_ms+0x5a86b347) (BuildId: 3f8ca4248c4f4c775fb9274c8476432cce9523a1)
+    #3 0x7f58a0627780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #4 0x7f58a06278b8  (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x00005a6449f4  (/tmp/opencode/tmpyyx4swwu/drv_ms+0x5a6449f4) (BuildId: 3f8ca4248c4f4c775fb9274c8476432cce9523a1)
+
+Address 0x10008000100c is a wild pointer inside of access range of size 0x000000000008.
+Shadow bytes around the buggy address:
+  0x100080000d80: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080000e00: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080000e80: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080000f00: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080000f80: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+=>0x100080001000: 00[04]f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080001080: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080001100: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080001180: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080001200: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080001280: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+
+NOTE: the stack trace above identifies the code that *accessed* the poisoned memory.
+HINT: To identify the code that *poisoned* the memory, try the experimental setting ASAN_OPTIONS=poison_history_size=<size>.
+==1814406==ABORTING
+
+
+the input in words:
+args: data="\x0ev\xbdJ\xa0\xf3\x09" buf="\x00\x00\x00\x00\x00\x00\x00" count=7
+  psmouse: {}
+  psmouse.private: {}
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 13: use-after-poison
+C:    ffffffffffffffea calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1814618==ERROR: AddressSanitizer: use-after-poison on address 0x10008000100b at pc 0x00005a88ad78 bp 0x7fffb4cb65d0 sp 0x7fffb4cb65c8
+READ of size 8 at 0x10008000100b thread T0
+==1814618==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: data="0XYXcc " buf="\x22\xd9\xa7\xc0\x1b\x92r" count=7
+  psmouse: {private=NULL }
+  psmouse.private: {}
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+static ssize_t trackpoint_set_bit_attr(struct psmouse *psmouse, void *data,
+					const char *buf, size_t count)
+{
+	struct trackpoint_data *tp = psmouse->private;
+	struct trackpoint_attr_data *attr = data;
+	bool *field = (void *)tp + attr->field_offset;
+	bool value;
+	int err;
+
+	err = kstrtobool(buf, &value);
+	if (err)
+		return err;
+
+	if (attr->inverted)
+		value = !value;
+
+	if (*field != value) {
+		*field = value;
+		err = trackpoint_toggle_bit(&psmouse->ps2dev,
+					    attr->command, attr->mask);
+	}
+
+	return err ?: count;
+}
+
+=== Rust (stored) ===
+extern "C" {
+    fn ps2_command(a0: *mut u8, a1: *mut u8, a2: u32) -> i32;
+    fn kstrtobool(s: *const u8, res: *mut u8) -> i32;
+}
+
+unsafe fn trackpoint_toggle_bit(ps2dev: *mut u8, loc: u8, mask: u8) -> i32 {
+    let mut param: [u8; 3] = [0x47, loc, mask];
+    if loc < 0x20 || loc >= 0x2F {
+        return -22;
+    }
+    ps2_command(ps2dev, param.as_mut_ptr(), (3u32 << 12) | (0u32 << 8) | 0xE2)
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn trackpoint_set_bit_attr(psmouse: *mut u8, data: *mut u8, buf: *const u8, count: u64) -> i64 {
+    let tp = (psmouse as *const *mut u8).read_unaligned();
+    let attr = data;
+    let field_offset = (attr as *const u64).read_unaligned();
+    let field = tp.wrapping_add(field_offset as usize);
+    let mut value: u8 = 0;
+
+    let mut err = kstrtobool(buf, core::ptr::addr_of_mut!(value));
+    if err != 0 {
+        return err as i64;
+    }
+
+    if attr.add(10).read() != 0 {
+        value = (value == 0) as u8;
+    }
+
+    if field.read() != value {
+        field.write(value);
+        let command = attr.add(8).read();
+        let mask = attr.add(9).read();
+        err = trackpoint_toggle_bit(psmouse.add(16), command, mask);
+    }
+
+    if err != 0 {
+        err as i64
+    } else {
+        count as i64
+    }
+}

@@ -1,0 +1,244 @@
+arch/x86/include/asm/bitops.h::arch___test_and_change_bit
+outcome now: memory error   state: verified   contract: governed+small   inputs asked: 4369   differ: 7
+
+
+--- tune input 1335: heap-buffer-overflow
+C:    0 addr=ea554a98825415cc
+Rust: !sig 6
+
+=================================================================
+==1761151==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7b8b3d7fe858 at pc 0x0000004cc750 bp 0x7ffead0f4760 sp 0x7ffead0f4758
+READ of size 8 at 0x7b8b3d7fe858 thread T0
+    #0 0x0000004cc74f in core::ptr::read_volatile::<u64> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:2159:9
+    #1 0x0000004cc74f in kr_arch___test_and_change_bit /tmp/opencode/tmp2xnfratg/candidate.rs:13:15
+    #2 0x0000004c9539 in run_one drv.c
+    #3 0x0000004c7f33 in main (/tmp/opencode/tmp2xnfratg/drv_ms+0x4c7f33) (BuildId: 21b72b311f9253241dc5e81de96ebe233117da2a)
+    #4 0x7f6b3e627780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x7f6b3e6278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x0000002a2674 in _start (/tmp/opencode/tmp2xnfratg/drv_ms+0x2a2674) (BuildId: 21b72b311f9253241dc5e81de96ebe233117da2a)
+
+Address 0x7b8b3d7fe858 is a wild pointer inside of access range of size 0x000000000008.
+Shadow bytes around the buggy address:
+  0x7b8b3d7fe580: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b8b3d7fe600: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b8b3d7fe680: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b8b3d7fe700: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b8b3d7fe780: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+=>0x7b8b3d7fe800: fa fa fa fa fa fa fa fa fa fa fa[fa]fa fa fa fa
+  0x7b8b3d7fe880: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b8b3d7fe900: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b8b3d7fe980: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b8b3d7fea00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b8b3d7fea80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1761151==ABORTING
+
+
+the input in words:
+args: nr=1000000 addr="[KU4=kEG"
+
+
+--- tune input 2075: heap-buffer-overflow
+C:    0 addr=b14f48d8ae62e0be
+Rust: !sig 6
+
+=================================================================
+==1761248==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7bfd053f03a0 at pc 0x0000004cc750 bp 0x7ffcce534580 sp 0x7ffcce534578
+READ of size 8 at 0x7bfd053f03a0 thread T0
+    #0 0x0000004cc74f in core::ptr::read_volatile::<u64> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:2159:9
+    #1 0x0000004cc74f in kr_arch___test_and_change_bit /tmp/opencode/tmp2xnfratg/candidate.rs:13:15
+    #2 0x0000004c9539 in run_one drv.c
+    #3 0x0000004c7f33 in main (/tmp/opencode/tmp2xnfratg/drv_ms+0x4c7f33) (BuildId: 21b72b311f9253241dc5e81de96ebe233117da2a)
+    #4 0x7fdd06227780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x7fdd062278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x0000002a2674 in _start (/tmp/opencode/tmp2xnfratg/drv_ms+0x2a2674) (BuildId: 21b72b311f9253241dc5e81de96ebe233117da2a)
+
+Address 0x7bfd053f03a0 is a wild pointer inside of access range of size 0x000000000008.
+Shadow bytes around the buggy address:
+  0x7bfd053f0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bfd053f0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bfd053f0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bfd053f0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bfd053f0300: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+=>0x7bfd053f0380: fa fa fa fa[fa]fa fa fa fa fa fa fa fa fa fa fa
+  0x7bfd053f0400: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bfd053f0480: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bfd053f0500: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bfd053f0580: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bfd053f0600: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1761248==ABORTING
+
+
+the input in words:
+args: nr=531643 addr="\x95\x1c\x9fNx\x9e\x10-"
+
+
+--- held input 173: heap-buffer-overflow
+C:    0 addr=4dcfeecab88a1984
+Rust: !sig 6
+
+=================================================================
+==1761880==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7bc46d200008 at pc 0x0000004cc750 bp 0x7ffffe4a8ac0 sp 0x7ffffe4a8ab8
+READ of size 8 at 0x7bc46d200008 thread T0
+    #0 0x0000004cc74f in core::ptr::read_volatile::<u64> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:2159:9
+    #1 0x0000004cc74f in kr_arch___test_and_change_bit /tmp/opencode/tmp2xnfratg/candidate.rs:13:15
+    #2 0x0000004c9539 in run_one drv.c
+    #3 0x0000004c7f33 in main (/tmp/opencode/tmp2xnfratg/drv_ms+0x4c7f33) (BuildId: 21b72b311f9253241dc5e81de96ebe233117da2a)
+    #4 0x7fa46e027780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x7fa46e0278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x0000002a2674 in _start (/tmp/opencode/tmp2xnfratg/drv_ms+0x2a2674) (BuildId: 21b72b311f9253241dc5e81de96ebe233117da2a)
+
+Address 0x7bc46d200008 is a wild pointer inside of access range of size 0x000000000008.
+Shadow bytes around the buggy address:
+  0x7bc46d1ffd80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bc46d1ffe00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bc46d1ffe80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bc46d1fff00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bc46d1fff80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+=>0x7bc46d200000: fa[fa]fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bc46d200080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bc46d200100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bc46d200180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bc46d200200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bc46d200280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1761880==ABORTING
+
+
+the input in words:
+args: nr=1048575 addr="pD\xb66\xd4\x0a\xe3J"
+
+
+--- held input 564: heap-buffer-overflow
+C:    0 addr=c109c445aee0f056
+Rust: !sig 6
+
+=================================================================
+==1762003==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7b3d00fe1f60 at pc 0x0000004cc750 bp 0x7ffd1f3762c0 sp 0x7ffd1f3762b8
+READ of size 8 at 0x7b3d00fe1f60 thread T0
+    #0 0x0000004cc74f in core::ptr::read_volatile::<u64> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:2159:9
+    #1 0x0000004cc74f in kr_arch___test_and_change_bit /tmp/opencode/tmp2xnfratg/candidate.rs:13:15
+    #2 0x0000004c9539 in run_one drv.c
+    #3 0x0000004c7f33 in main (/tmp/opencode/tmp2xnfratg/drv_ms+0x4c7f33) (BuildId: 21b72b311f9253241dc5e81de96ebe233117da2a)
+    #4 0x7f1d01e27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x7f1d01e278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x0000002a2674 in _start (/tmp/opencode/tmp2xnfratg/drv_ms+0x2a2674) (BuildId: 21b72b311f9253241dc5e81de96ebe233117da2a)
+
+Address 0x7b3d00fe1f60 is a wild pointer inside of access range of size 0x000000000008.
+Shadow bytes around the buggy address:
+  0x7b3d00fe1c80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b3d00fe1d00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b3d00fe1d80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b3d00fe1e00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b3d00fe1e80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+=>0x7b3d00fe1f00: fa fa fa fa fa fa fa fa fa fa fa fa[fa]fa fa fa
+  0x7b3d00fe1f80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b3d00fe2000: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b3d00fe2080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b3d00fe2100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b3d00fe2180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1762003==ABORTING
+
+
+the input in words:
+args: nr=64183 addr="\x7f\x12\xb3$<P\xf0\xf1"
+
+
+=== C ===
+static __always_inline bool
+arch___test_and_change_bit(unsigned long nr, volatile unsigned long *addr)
+{
+	bool oldbit;
+
+	asm volatile(__ASM_SIZE(btc) " %2,%1"
+		     : "=@ccc" (oldbit)
+		     : ADDR, "Ir" (nr) : "memory");
+
+	return oldbit;
+}
+
+=== Rust (stored) ===
+#[no_mangle]
+pub unsafe extern "C" fn arch___test_and_change_bit(nr: u64, addr: *mut u64) -> bool {
+    // btcq with a register bit index: the signed bit offset selects the qword
+    // relative to addr, and the low 6 bits select the bit within it.
+    let p = addr.wrapping_offset(((nr as i64) >> 6) as isize);
+    let mask = 1u64 << (nr & 63);
+    let old = core::ptr::read_volatile(p);
+    core::ptr::write_volatile(p, old ^ mask);
+    (old & mask) != 0
+}

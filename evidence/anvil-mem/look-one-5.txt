@@ -1,0 +1,74 @@
+============================== arch/x86/events/amd/core.c::amd_pmu_disable_event differ 541 contract world+calm
+--- C on input 0: exit 0
+--- Rust on input 0: exit 0
+--- the sanitized C, machine code (first 70 lines)
+
+000000005a889350 <kc_amd_pmu_disable_event>:
+    5a889350:	push   %rbp
+    5a889351:	mov    %rsp,%rbp
+    5a889354:	push   %r14
+    5a889356:	push   %rbx
+    5a889357:	mov    0x54820a(%rip),%rax        # 5add1568 <kc_cpu_hw_events+0x1828>
+    5a88935e:	test   %rdi,%rdi
+    5a889361:	je     5a8894cf <kc_amd_pmu_disable_event+0x17f>
+    5a889367:	mov    %rdi,%rcx
+    5a88936a:	add    $0x190,%rcx
+    5a889371:	je     5a8894db <kc_amd_pmu_disable_event+0x18b>
+    5a889377:	mov    %rdi,%rdx
+    5a88937a:	add    $0x1b0,%rdx
+    5a889381:	je     5a8894e7 <kc_amd_pmu_disable_event+0x197>
+    5a889387:	mov    %rdx,%rsi
+    5a88938a:	shr    $0x3,%rsi
+    5a88938e:	cmpb   $0x0,0x7fff8000(%rsi)
+    5a889395:	jne    5a889579 <kc_amd_pmu_disable_event+0x229>
+    5a88939b:	mov    %rcx,%rsi
+    5a88939e:	shr    $0x3,%rsi
+    5a8893a2:	cmpb   $0x0,0x7fff8000(%rsi)
+    5a8893a9:	jne    5a889581 <kc_amd_pmu_disable_event+0x231>
+    5a8893af:	mov    (%rdx),%ecx
+    5a8893b1:	not    %rax
+    5a8893b4:	and    0x190(%rdi),%rax
+    5a8893bb:	mov    %rax,%rdx
+    5a8893be:	shr    $0x20,%rdx
+    5a8893c2:	wrmsr
+    5a8893c4:	mov    %rdi,%rax
+    5a8893c7:	add    $0x1cc,%rax
+    5a8893cd:	je     5a8894f3 <kc_amd_pmu_disable_event+0x1a3>
+    5a8893d3:	mov    %rax,%rcx
+    5a8893d6:	shr    $0x3,%rcx
+    5a8893da:	movzbl 0x7fff8000(%rcx),%ecx
+    5a8893e1:	test   %cl,%cl
+    5a8893e3:	jne    5a8894ff <kc_amd_pmu_disable_event+0x1af>
+    5a8893e9:	testb  $0x10,0x1(%rax)
+    5a8893ed:	je     5a889475 <kc_amd_pmu_disable_event+0x125>
+    5a8893f3:	mov    %rdi,%rax
+    5a8893f6:	add    $0x1c4,%rax
+    5a8893fc:	je     5a889517 <kc_amd_pmu_disable_event+0x1c7>
+    5a889402:	mov    %rax,%rcx
+    5a889405:	shr    $0x3,%rcx
+    5a889409:	movzbl 0x7fff8000(%rcx),%ecx
+    5a889410:	test   %cl,%cl
+    5a889412:	jne    5a889523 <kc_amd_pmu_disable_event+0x1d3>
+    5a889418:	mov    (%rax),%ecx
+    5a88941a:	mov    $0x5add1660,%eax
+    5a88941f:	shr    $0x3,%rax
+    5a889423:	movzbl 0x7fff8000(%rax),%eax
+    5a88942a:	test   %al,%al
+    5a88942c:	jne    5a88953b <kc_amd_pmu_disable_event+0x1eb>
+    5a889432:	mov    $0x5add1670,%eax
+    5a889437:	shr    $0x3,%rax
+    5a88943b:	cmpb   $0x0,0x7fff8000(%rax)
+    5a889442:	jne    5a889589 <kc_amd_pmu_disable_event+0x239>
+    5a889448:	inc    %ecx
+    5a88944a:	mov    0x548210(%rip),%ebx        # 5add1660 <kc_x86_pmu+0xa0>
+    5a889450:	mov    0x548219(%rip),%rax        # 5add1670 <kc_x86_pmu+0xb0>
+    5a889457:	test   %rax,%rax
+    5a88945a:	je     5a88946d <kc_amd_pmu_disable_event+0x11d>
+    5a88945c:	mov    %rdi,%r14
+    5a88945f:	mov    %ecx,%edi
+    5a889461:	mov    $0x1,%esi
+    5a889466:	call   *%rax
+    5a889468:	mov    %r14,%rdi
+    5a88946b:	mov    %eax,%ecx
+    5a88946d:	add    %ebx,%ecx
+    5a88946f:	xor    %eax,%eax

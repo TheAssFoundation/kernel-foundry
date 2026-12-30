@@ -1,0 +1,203 @@
+drivers/base/cacheinfo.c::cache_add_dev
+outcome now: differs without a report   state: verified   contract: world+calm   inputs asked: 1424   differ: 1
+
+
+--- tune input 1343: no sanitizer report
+C:    0 calls=3:b61e29e14f9b4906 mem=f115c325dba51e8a ci_cache_dev ci_index_dev
+Rust: !sig 11
+
+
+
+the input in words:
+args: cpu=12521
+  cache_default_attrs: {}
+  cache_default_groups: {}
+  cache_default_groups.[0]: {}
+  cache_default_groups.[1]: {}
+  cache_dev_map: {}
+  cache_private_groups: {[0]=NULL }
+  cache_private_groups.[0]: {}
+  cache_private_groups.[1]: {}
+  cache_private_groups.[2]: {}
+  ci_cache_dev: {}
+  ci_cache_dev.value: {}
+  ci_cache_dev.value.type: {}
+  ci_cache_dev.value.driver_data: {type=0x8 level=0x8 number_of_sets=0x4 physical_line_partition=0x3 size=0x2 shared_cpu_map.bits=0x3736353433323130 }
+  ci_cpu_cacheinfo: {num_leaves=0x7 }
+  ci_cpu_cacheinfo.info_list: {id=0x9 level=0x3 coherency_line_size=0x4 number_of_sets=0x3 ways_of_associativity=0x18ab85b physical_line_partition=0x23 shared_cpu_map.bits=0xee7a411d6cd77e48 attributes=0x1 }
+  ci_index_dev: {value=NULL }
+  ci_index_dev.value: {value=NULL }
+  ci_index_dev.value.value: {}
+  ci_index_dev.value.value.type: {}
+  ci_index_dev.value.value.driver_data: {id=0x800000 type=0x3 level=0x3 ways_of_associativity=0x2 physical_line_partition=0x2 size=0x8 shared_cpu_map.bits=0x8 attributes=0x8 disable_sysfs=0x1 }
+  dev_attr_allocation_policy: {}
+  dev_attr_coherency_line_size: {}
+  dev_attr_id: {attr.mode=0x4 }
+  dev_attr_level: {attr.mode=0x2 }
+  dev_attr_number_of_sets: {attr.mode=0x2 }
+  dev_attr_physical_line_partition: {attr.mode=0x1 }
+  dev_attr_shared_cpu_list: {}
+  dev_attr_shared_cpu_map: {attr.mode=0xfb8f }
+  dev_attr_size: {attr.mode=0x4 }
+  dev_attr_type: {attr.mode=0x1 }
+  dev_attr_ways_of_associativity: {attr.mode
+
+=== C ===
+static int cache_add_dev(unsigned int cpu)
+{
+	unsigned int i;
+	int rc;
+	struct device *ci_dev, *parent;
+	struct cacheinfo *this_leaf;
+	const struct attribute_group **cache_groups;
+
+	rc = cpu_cache_sysfs_init(cpu);
+	if (unlikely(rc < 0))
+		return rc;
+
+	parent = per_cpu_cache_dev(cpu);
+	for (i = 0; i < cache_leaves(cpu); i++) {
+		this_leaf = per_cpu_cacheinfo_idx(cpu, i);
+		if (this_leaf->disable_sysfs)
+			continue;
+		if (this_leaf->type == CACHE_TYPE_NOCACHE)
+			break;
+		cache_groups = cache_get_attribute_groups(this_leaf);
+		ci_dev = cpu_device_create(parent, this_leaf, cache_groups,
+					   "index%1u", i);
+		if (IS_ERR(ci_dev)) {
+			rc = PTR_ERR(ci_dev);
+			goto err;
+		}
+		per_cache_index_dev(cpu, i) = ci_dev;
+	}
+	cpumask_set_cpu(cpu, &cache_dev_map);
+
+	return 0;
+err:
+	cpu_cache_sysfs_exit(cpu);
+	return rc;
+}
+
+=== Rust (stored) ===
+use core::ptr::{addr_of, addr_of_mut, null_mut};
+
+extern "C" {
+    static mut cache_default_groups: [u8; 16];
+    static mut cache_dev_map: [u8; 8];
+    static mut cache_private_groups: [u8; 24];
+    static mut ci_cache_dev: *mut u8;
+    static mut ci_cpu_cacheinfo: [u8; 24];
+    static mut ci_index_dev: *mut u8;
+    fn __kmalloc_noprof(a0: u64, a1: u32) -> *mut u8;
+    fn cpu_device_create(a0: *mut u8, a1: *mut u8, a2: *mut u8, a3: *mut u8, ...) -> *mut u8;
+    fn device_unregister(a0: *mut u8);
+    fn get_cpu_device(a0: u32) -> *mut u8;
+    fn kfree(a0: *mut u8);
+    fn cache_get_priv_group(this_leaf: *mut u8) -> *const u8;
+}
+
+unsafe fn is_err(p: *const u8) -> bool {
+    (p as u64) >= (-4095i64) as u64
+}
+
+unsafe fn info_list() -> *mut u8 {
+    (addr_of_mut!(ci_cpu_cacheinfo) as *mut u8 as *mut *mut u8).read()
+}
+
+unsafe fn num_leaves() -> u32 {
+    (addr_of_mut!(ci_cpu_cacheinfo) as *mut u8).add(16).cast::<u32>().read()
+}
+
+unsafe fn index_dev() -> *mut u8 {
+    addr_of!(ci_index_dev).read()
+}
+
+unsafe fn cpu_cache_sysfs_exit() {
+    if !index_dev().is_null() {
+        let mut i: i32 = 0;
+        while (i as u32) < num_leaves() {
+            let ci_dev = (index_dev() as *mut *mut u8).wrapping_offset(i as isize).read();
+            if !ci_dev.is_null() {
+                device_unregister(ci_dev);
+            }
+            i = i.wrapping_add(1);
+        }
+        kfree(index_dev());
+        addr_of_mut!(ci_index_dev).write(null_mut());
+    }
+    device_unregister(addr_of!(ci_cache_dev).read());
+    addr_of_mut!(ci_cache_dev).write(null_mut());
+}
+
+unsafe fn cpu_cache_sysfs_init(cpu: u32) -> i32 {
+    let dev = get_cpu_device(cpu);
+    if info_list().is_null() {
+        return -2;
+    }
+    let d = cpu_device_create(dev, null_mut(), null_mut(), c"cache".as_ptr() as *mut u8);
+    addr_of_mut!(ci_cache_dev).write(d);
+    let cur = addr_of!(ci_cache_dev).read();
+    if is_err(cur) {
+        return cur as i64 as i32;
+    }
+    let size = 8u64.checked_mul(num_leaves() as u64).unwrap_or(u64::MAX);
+    let p = __kmalloc_noprof(size, 0xdc0);
+    addr_of_mut!(ci_index_dev).write(p);
+    if index_dev().is_null() {
+        cpu_cache_sysfs_exit();
+        return -12;
+    }
+    0
+}
+
+unsafe fn cache_get_attribute_groups(this_leaf: *mut u8) -> *mut u8 {
+    let priv_group = cache_get_priv_group(this_leaf);
+    if priv_group.is_null() {
+        return addr_of_mut!(cache_default_groups) as *mut u8;
+    }
+    let groups = addr_of_mut!(cache_private_groups) as *mut u8 as *mut *const u8;
+    if groups.add(1).read().is_null() {
+        groups.add(1).write(priv_group);
+    }
+    groups as *mut u8
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn cache_add_dev(cpu: u32) -> i32 {
+    let rc = cpu_cache_sysfs_init(cpu);
+    if rc < 0 {
+        return rc;
+    }
+
+    let parent = addr_of!(ci_cache_dev).read();
+    let mut i: u32 = 0;
+    while i < num_leaves() {
+        let this_leaf = info_list().wrapping_add(i as usize * 72);
+        if this_leaf.add(56).read() != 0 {
+            i = i.wrapping_add(1);
+            continue;
+        }
+        if (this_leaf.add(4) as *const u32).read() == 0 {
+            break;
+        }
+        let groups = cache_get_attribute_groups(this_leaf);
+        let ci_dev = cpu_device_create(parent, this_leaf, groups, c"index%1u".as_ptr() as *mut u8, i);
+        if is_err(ci_dev) {
+            let rc = ci_dev as i64 as i32;
+            cpu_cache_sysfs_exit();
+            return rc;
+        }
+        (index_dev() as *mut *mut u8).wrapping_add(i as usize).write(ci_dev);
+        i = i.wrapping_add(1);
+    }
+
+    core::arch::asm!(
+        "btsq {nr}, ({addr})",
+        addr = in(reg) addr_of_mut!(cache_dev_map) as *mut u8,
+        nr = in(reg) cpu as u64,
+        options(att_syntax, nostack)
+    );
+
+    0
+}

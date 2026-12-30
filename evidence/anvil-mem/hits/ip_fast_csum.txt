@@ -1,0 +1,154 @@
+arch/x86/include/asm/checksum_64.h::ip_fast_csum
+outcome now: memory error   state: verified   contract: world+calm   inputs asked: 2075   differ: 115
+
+
+--- tune input 14: use-after-poison
+C:    9a6f calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1783921==ERROR: AddressSanitizer: use-after-poison on address 0x100080001400 at pc 0x00005a887fef bp 0x7ffca06644f0 sp 0x7ffca06644e8
+READ of size 4 at 0x100080001400 thread T0
+==1783921==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: ihl=10000
+  iph: {bytes=".\x90\xe77\x85q\xfeR\xfbx\xbe\x02e*yap\x19\x8ddP\x14\xc9\xe9" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 62: use-after-poison
+C:    e1e1 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1784221==ERROR: AddressSanitizer: use-after-poison on address 0x100080001400 at pc 0x00005a887fef bp 0x7ffebba62710 sp 0x7ffebba62708
+READ of size 4 at 0x100080001400 thread T0
+==1784221==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: ihl=100572
+  iph: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 4: use-after-poison
+C:    8787 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1786232==ERROR: AddressSanitizer: use-after-poison on address 0x100080001400 at pc 0x00005a88800d bp 0x7ffc2bfe8910 sp 0x7ffc2bfe8908
+READ of size 4 at 0x100080001400 thread T0
+==1786232==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: ihl=323
+  iph: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 18: use-after-poison
+C:    fcf0 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1786594==ERROR: AddressSanitizer: use-after-poison on address 0x100080001400 at pc 0x00005a88802b bp 0x7ffe6dce6c70 sp 0x7ffe6dce6c68
+READ of size 4 at 0x100080001400 thread T0
+==1786594==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: ihl=29842
+  iph: {bytes="\x0cFc\xbe\xd6\xb6`\xcb5\x89K\xca\xc8\xce\xe9\x08!,\x8f@\xb2Y\x14\x0a" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+/**
+ * ip_fast_csum - Compute the IPv4 header checksum efficiently.
+ * @iph: ipv4 header
+ * @ihl: length of header / 4
+ *
+ * Returns: header checksum
+ */
+static inline __sum16 ip_fast_csum(const void *iph, unsigned int ihl)
+{
+	unsigned int sum;
+
+	asm("  movl (%1), %0\n"
+	    "  subl $4, %2\n"
+	    "  jbe 2f\n"
+	    "  addl 4(%1), %0\n"
+	    "  adcl 8(%1), %0\n"
+	    "  adcl 12(%1), %0\n"
+	    "1: adcl 16(%1), %0\n"
+	    "  lea 4(%1), %1\n"
+	    "  decl %2\n"
+	    "  jne	1b\n"
+	    "  adcl $0, %0\n"
+	    "  movl %0, %2\n"
+	    "  shrl $16, %0\n"
+	    "  addw %w2, %w0\n"
+	    "  adcl $0, %0\n"
+	    "  notl %0\n"
+	    "2:"
+	/* Since the input registers which are loaded with iph and ihl
+	   are modified, we must also specify them as outputs, or gcc
+	   will assume they contain their original values. */
+	    : "=r" (sum), "=r" (iph), "=r" (ihl)
+	    : "1" (iph), "2" (ihl)
+	    : "memory");
+	return (__force __sum16)sum;
+}
+
+=== Rust (stored) ===
+#[no_mangle]
+pub unsafe extern "C" fn ip_fast_csum(iph: *const u8, ihl: u32) -> u16 {
+    #[inline(always)]
+    unsafe fn load(p: *const u8) -> u32 {
+        (p as *const u32).read_unaligned()
+    }
+
+    #[inline(always)]
+    fn adc(sum: u32, val: u32, carry: u32) -> (u32, u32) {
+        let t = (sum as u64) + (val as u64) + (carry as u64);
+        (t as u32, (t >> 32) as u32)
+    }
+
+    let mut p = iph;
+    let mut sum: u32 = load(p);
+
+    // subl $4; jbe: taken when ihl <= 4 (unsigned)
+    if ihl <= 4 {
+        return sum as u16;
+    }
+    let mut count: u32 = ihl.wrapping_sub(4);
+
+    let (s, c) = adc(sum, load(p.add(4)), 0);
+    sum = s;
+    let (s, c) = adc(sum, load(p.add(8)), c);
+    sum = s;
+    let (s, mut carry) = adc(sum, load(p.add(12)), c);
+    sum = s;
+
+    loop {
+        let (s, c) = adc(sum, load(p.add(16)), carry);
+        sum = s;
+        carry = c;
+        p = p.add(4);
+        count = count.wrapping_sub(1);
+        if count == 0 {
+            break;
+        }
+    }
+    sum = sum.wrapping_add(carry);
+
+    let low = sum as u16;
+    let high = (sum >> 16) as u16;
+    let (folded, overflow) = high.overflowing_add(low);
+    let result = (folded as u32).wrapping_add(overflow as u32);
+    (!result) as u16
+}

@@ -1,0 +1,255 @@
+arch/x86/lib/csum-partial_64.c::csum_partial
+outcome now: memory error   state: verified   contract: world+calm   inputs asked: 2147   differ: 88
+
+
+--- tune input 134: use-after-poison
+C:    ef67d5a7 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1797672==ERROR: AddressSanitizer: use-after-poison on address 0x100080001400 at pc 0x00005a888a58 bp 0x7ffc5b7292c0 sp 0x7ffc5b7292b8
+READ of size 8 at 0x100080001400 thread T0
+==1797672==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: len=3431 sum=8
+  buff: {bytes="_\x9e\xc2\x22]\x8c\xaf\xac[T\xa79w\x9d01\x06t*U\x0aCs\xb7" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 167: use-after-poison
+C:    63961833 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1797940==ERROR: AddressSanitizer: use-after-poison on address 0x100080001400 at pc 0x00005a888a58 bp 0x7ffcb12bdfe0 sp 0x7ffcb12bdfd8
+READ of size 8 at 0x100080001400 thread T0
+==1797940==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: len=9496258 sum=0
+  buff: {bytes="\xd7\xea\xbf\x08\x19o\xcd\x95G\xd3\xa8\xd2\x11\xa4\x893\x02\x13f7\xd9t\x09\x17" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 33: use-after-poison
+C:    f0f0f17 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1799192==ERROR: AddressSanitizer: use-after-poison on address 0x100080001400 at pc 0x00005a888a58 bp 0x7fff857730c0 sp 0x7fff857730b8
+READ of size 8 at 0x100080001400 thread T0
+==1799192==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: len=8388607 sum=8
+  buff: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 34: use-after-poison
+C:    f0f0f12 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1799488==ERROR: AddressSanitizer: use-after-poison on address 0x100080001400 at pc 0x00005a888a58 bp 0x7ffe8c71e360 sp 0x7ffe8c71e358
+READ of size 8 at 0x100080001400 thread T0
+==1799488==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: len=183511 sum=3
+  buff: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+/*
+ * Do a checksum on an arbitrary memory area.
+ * Returns a 32bit checksum.
+ *
+ * This isn't as time critical as it used to be because many NICs
+ * do hardware checksumming these days.
+ *
+ * Still, with CHECKSUM_COMPLETE this is called to compute
+ * checksums on IPv6 headers (40 bytes) and other small parts.
+ * it's best to have buff aligned on a 64-bit boundary
+ */
+__wsum csum_partial(const void *buff, int len, __wsum sum)
+{
+	u64 temp64 = (__force u64)sum;
+
+	/* Do two 40-byte chunks in parallel to get better ILP */
+	if (likely(len >= 80)) {
+		u64 temp64_2 = 0;
+		do {
+			temp64 = update_csum_40b(temp64, buff);
+			temp64_2 = update_csum_40b(temp64_2, buff + 40);
+			buff += 80;
+			len -= 80;
+		} while (len >= 80);
+
+		asm("addq %1,%0\n\t"
+		    "adcq $0,%0"
+		    :"+r" (temp64): "r" (temp64_2));
+	}
+
+	/*
+	 * len == 40 is the hot case due to IPv6 headers, so return
+	 * early for that exact case without checking the tail bytes.
+	 */
+	if (len >= 40) {
+		temp64 = update_csum_40b(temp64, buff);
+		len -= 40;
+		if (!len)
+			return csum_finalize_sum(temp64);
+		buff += 40;
+	}
+
+	if (len & 32) {
+		asm("addq 0*8(%[src]),%[res]\n\t"
+		    "adcq 1*8(%[src]),%[res]\n\t"
+		    "adcq 2*8(%[src]),%[res]\n\t"
+		    "adcq 3*8(%[src]),%[res]\n\t"
+		    "adcq $0,%[res]"
+		    : [res] "+r"(temp64)
+		    : [src] "r"(buff), "m"(*(const char(*)[32])buff));
+		buff += 32;
+	}
+	if (len & 16) {
+		asm("addq 0*8(%[src]),%[res]\n\t"
+		    "adcq 1*8(%[src]),%[res]\n\t"
+		    "adcq $0,%[res]"
+		    : [res] "+r"(temp64)
+		    : [src] "r"(buff), "m"(*(const char(*)[16])buff));
+		buff += 16;
+	}
+	if (len & 8) {
+		asm("addq 0*8(%[src]),%[res]\n\t"
+		    "adcq $0,%[res]"
+		    : [res] "+r"(temp64)
+		    : [src] "r"(buff), "m"(*(const char(*)[8])buff));
+		buff += 8;
+	}
+	if (len & 7) {
+		unsigned int shift = (-len << 3) & 63;
+		unsigned long trail;
+
+		trail = (load_unaligned_zeropad(buff) << shift) >> shift;
+
+		asm("addq %[trail],%[res]\n\t"
+		    "adcq $0,%[res]"
+		    : [res] "+r"(temp64)
+		    : [trail] "r"(trail));
+	}
+	return csum_finalize_sum(temp64);
+}
+
+=== Rust (stored) ===
+#[inline(always)]
+fn ror64(word: u64, shift: u32) -> u64 {
+    (word >> (shift & 63)) | (word << (shift.wrapping_neg() & 63))
+}
+
+#[inline(always)]
+fn csum_finalize_sum(temp64: u64) -> u32 {
+    (temp64.wrapping_add(ror64(temp64, 32)) >> 32) as u32
+}
+
+#[inline(always)]
+fn adc(a: u64, b: u64, carry: &mut u64) -> u64 {
+    let (r1, c1) = a.overflowing_add(b);
+    let (r2, c2) = r1.overflowing_add(*carry);
+    *carry = (c1 | c2) as u64;
+    r2
+}
+
+#[inline(always)]
+unsafe fn load64(p: *const u8) -> u64 {
+    (p as *const u64).read_unaligned()
+}
+
+// Adds N 64-bit words with an end-around carry (addq; adcq...; adcq $0).
+#[inline(always)]
+unsafe fn add_words(mut sum: u64, p: *const u8, n: usize) -> u64 {
+    let mut carry = 0u64;
+    let mut i = 0usize;
+    while i < n {
+        sum = adc(sum, load64(p.add(i * 8)), &mut carry);
+        i += 1;
+    }
+    sum.wrapping_add(carry)
+}
+
+#[inline(always)]
+unsafe fn update_csum_40b(sum: u64, m: *const u8) -> u64 {
+    add_words(sum, m, 5)
+}
+
+// Only the low `n` bytes (1..=7) survive the caller's shifts, so read just those
+// and leave the rest zero, never reading past the data.
+#[inline(always)]
+unsafe fn load_unaligned_zeropad(p: *const u8, n: usize) -> u64 {
+    let mut ret = 0u64;
+    let mut i = 0usize;
+    while i < n {
+        ret |= (p.add(i).read() as u64) << (i * 8);
+        i += 1;
+    }
+    ret
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn csum_partial(buff: *const u8, len: i32, sum: u32) -> u32 {
+    let mut buff = buff;
+    let mut len = len;
+    let mut temp64 = sum as u64;
+
+    if len >= 80 {
+        let mut temp64_2 = 0u64;
+        loop {
+            temp64 = update_csum_40b(temp64, buff);
+            temp64_2 = update_csum_40b(temp64_2, buff.add(40));
+            buff = buff.add(80);
+            len = len.wrapping_sub(80);
+            if !(len >= 80) {
+                break;
+            }
+        }
+        let (r, c) = temp64.overflowing_add(temp64_2);
+        temp64 = r.wrapping_add(c as u64);
+    }
+
+    if len >= 40 {
+        temp64 = update_csum_40b(temp64, buff);
+        len = len.wrapping_sub(40);
+        if len == 0 {
+            return csum_finalize_sum(temp64);
+        }
+        buff = buff.add(40);
+    }
+
+    if len & 32 != 0 {
+        temp64 = add_words(temp64, buff, 4);
+        buff = buff.add(32);
+    }
+    if len & 16 != 0 {
+        temp64 = add_words(temp64, buff, 2);
+        buff = buff.add(16);
+    }
+    if len & 8 != 0 {
+        temp64 = add_words(temp64, buff, 1);
+        buff = buff.add(8);
+    }
+    if len & 7 != 0 {
+        let shift = (len.wrapping_neg().wrapping_shl(3) & 63) as u32;
+        let raw = load_unaligned_zeropad(buff, (len & 7) as usize);
+        let trail = (raw << shift) >> shift;
+        let (r, c) = temp64.overflowing_add(trail);
+        temp64 = r.wrapping_add(c as u64);
+    }
+    csum_finalize_sum(temp64)
+}

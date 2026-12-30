@@ -1,0 +1,185 @@
+arch/x86/kernel/apic/io_apic.c::io_apic_print_entries
+outcome now: clean now   state: weak   contract: world+calm   inputs asked: 1850   differ: 0
+
+
+=== C ===
+static void io_apic_print_entries(unsigned int apic, unsigned int nr_entries)
+{
+	struct IO_APIC_route_entry entry;
+	char buf[256];
+	int i;
+
+	apic_dbg("IOAPIC %d:\n", apic);
+	for (i = 0; i <= nr_entries; i++) {
+		entry = ioapic_read_entry(apic, i);
+		snprintf(buf, sizeof(buf), " pin%02x, %s, %s, %s, V(%02X), IRR(%1d), S(%1d)",
+			 i, entry.masked ? "disabled" : "enabled ",
+			 entry.is_level ? "level" : "edge ",
+			 entry.active_low ? "low " : "high",
+			 entry.vector, entry.irr, entry.delivery_status);
+		if (entry.ir_format) {
+			apic_dbg("%s, remapped, I(%04X),  Z(%X)\n", buf,
+				 (entry.ir_index_15 << 15) | entry.ir_index_0_14, entry.ir_zero);
+		} else {
+			apic_dbg("%s, %s, D(%02X%02X), M(%1d)\n", buf,
+				 entry.dest_mode_logical ? "logical " : "physical",
+				 entry.virt_destid_8_14, entry.destid_0_7, entry.delivery_mode);
+		}
+	}
+}
+
+=== Rust (stored) ===
+use core::arch::asm;
+use core::sync::atomic::{compiler_fence, Ordering};
+
+extern "C" {
+    static mut __preempt_count: u64;
+    static mut x86_apic_ops: [u8; 16];
+    fn snprintf(a0: *mut u8, a1: u64, a2: *mut u8, ...) -> i32;
+    fn preempt_schedule_thunk();
+}
+
+type IoApicRead = Option<unsafe extern "C" fn(u32, u32) -> u32>;
+
+#[inline(always)]
+unsafe fn native_save_fl() -> u64 {
+    let flags: u64;
+    asm!("pushfq", "pop {0}", out(reg) flags, options(preserves_flags));
+    flags
+}
+
+#[inline(always)]
+unsafe fn arch_local_save_flags() -> u64 {
+    native_save_fl()
+}
+
+#[inline(always)]
+unsafe fn native_irq_disable() {
+    asm!("cli");
+}
+
+#[inline(always)]
+unsafe fn arch_local_irq_disable() {
+    native_irq_disable();
+}
+
+#[inline(always)]
+unsafe fn arch_local_irq_save() -> u64 {
+    let flags = arch_local_save_flags();
+    arch_local_irq_disable();
+    flags
+}
+
+#[inline(always)]
+unsafe fn __preempt_count_add(val: i32) {
+    let p = core::ptr::addr_of_mut!(__preempt_count);
+    p.write_volatile(p.read_volatile().wrapping_add(val as u64));
+}
+
+#[inline(always)]
+unsafe fn class_raw_spinlock_irqsave_constructor() -> u64 {
+    let flags = arch_local_irq_save();
+    __preempt_count_add(1);
+    compiler_fence(Ordering::SeqCst);
+    flags
+}
+
+#[inline(always)]
+unsafe fn class_raw_spinlock_irqsave_destructor(flags: u64) {
+    if flags & 0x200 != 0 {
+        asm!("sti");
+    }
+    compiler_fence(Ordering::SeqCst);
+    let p = core::ptr::addr_of_mut!(__preempt_count);
+    let count = p.read_volatile().wrapping_sub(1);
+    p.write_volatile(count);
+    if count == 0 {
+        preempt_schedule_thunk();
+    }
+}
+
+#[inline(always)]
+unsafe fn io_apic_read(apic: u32, reg: u32) -> u32 {
+    let ops = core::ptr::addr_of_mut!(x86_apic_ops) as *const u8;
+    let f = (ops as *const IoApicRead).read_volatile();
+    match f {
+        Some(f) => f(apic, reg),
+        None => panic!(),
+    }
+}
+
+#[inline(always)]
+unsafe fn __ioapic_read_entry(apic: i32, pin: i32) -> u64 {
+    let w1 = io_apic_read(apic as u32, 0x10i32.wrapping_add(2i32.wrapping_mul(pin)) as u32);
+    let w2 = io_apic_read(apic as u32, 0x11i32.wrapping_add(2i32.wrapping_mul(pin)) as u32);
+    (w1 as u64) | ((w2 as u64) << 32)
+}
+
+#[inline(always)]
+unsafe fn ioapic_read_entry(apic: i32, pin: i32) -> u64 {
+    let flags = class_raw_spinlock_irqsave_constructor();
+    let entry = __ioapic_read_entry(apic, pin);
+    class_raw_spinlock_irqsave_destructor(flags);
+    entry
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn io_apic_print_entries(apic: u32, nr_entries: u32) {
+    // The optimiser knows snprintf as a library function that only writes its
+    // buffer, so it may drop a plain zeroing of `buf` as a dead store. The C
+    // build keeps its memset: zero with volatile stores and let the address
+    // escape so that the zeroes are really in memory at every call.
+    let mut buf = core::mem::MaybeUninit::<[u64; 32]>::uninit();
+    let words = buf.as_mut_ptr() as *mut u64;
+    let mut k: usize = 0;
+    while k < 32 {
+        words.add(k).write_volatile(0);
+        k = k.wrapping_add(1);
+    }
+    let bufp: *mut u8 = core::hint::black_box(words as *mut u8);
+
+    let mut i: i32 = 0;
+
+    while (i as u32) <= nr_entries {
+        let entry = ioapic_read_entry(apic as i32, i);
+
+        let masked = if (entry >> 16) & 1 != 0 {
+            c"disabled".as_ptr()
+        } else {
+            c"enabled ".as_ptr()
+        };
+        let level = if (entry >> 15) & 1 != 0 {
+            c"level".as_ptr()
+        } else {
+            c"edge ".as_ptr()
+        };
+        let low = if (entry >> 13) & 1 != 0 {
+            c"low ".as_ptr()
+        } else {
+            c"high".as_ptr()
+        };
+        // 64-bit values: the whole argument slot is zero-extended, as in the
+        // compiled C.
+        let vector: u64 = entry & 0xff;
+        let irr: u64 = (entry >> 14) & 1;
+        let delivery_status: u64 = (entry >> 12) & 1;
+
+        snprintf(
+            bufp,
+            256,
+            c" pin%02x, %s, %s, %s, V(%02X), IRR(%1d), S(%1d)".as_ptr() as *mut u8,
+            i as u32 as u64,
+            masked,
+            level,
+            low,
+            vector,
+            irr,
+            delivery_status,
+        );
+        // Both ir_format branches only print `buf`, which produces no code;
+        // keep the buffer observable as it is for the C's printk.
+        core::hint::black_box(bufp);
+
+        i = i.wrapping_add(1);
+    }
+}

@@ -1,0 +1,193 @@
+fs/xattr.c::__do_sys_lgetxattr
+outcome now: memory error   state: verified   contract: world   inputs asked: 1943   differ: 1328
+
+
+--- tune input 0: use-after-poison
+C:    ffffffffffffffde calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1852081==ERROR: AddressSanitizer: use-after-poison on address 0x100080003011 at pc 0x00005a88d043 bp 0x7ffe2af08a50 sp 0x7ffe2af08a48
+READ of size 1 at 0x100080003011 thread T0
+==1852081==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: pathname="\xaf" name="\xc7" value="G" size=1
+  __kvmalloc_node_noprof(): {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  __kvmalloc_node_noprof()#2: {bytes="\xd2s\x8e\x92\x8b\xf1&Y~$\x9dY\x0a\xa3(;\xb2`2\xff\xe9\x83\xf7z" }
+  getname_flags(): {}
+  getname_flags().name: {bytes="90b _0ca\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  getname_flags()#2: {name=NULL }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 1: use-after-poison
+C:    ffffffffffffffde calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1852200==ERROR: AddressSanitizer: use-after-poison on address 0x10008000307f at pc 0x00005a88cf48 bp 0x7ffcc2462530 sp 0x7ffcc2462528
+READ of size 1 at 0x10008000307f thread T0
+==1852200==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: pathname="[\xdd\x9ev&\xafK!\x84\xda\xb6c8\x82\x14\xd8t\xb2\xc4\x05\xde\x84/\xc5\xde\x8c\x16\x97\xa9\x95\x11\x90\xc7<\xeeA7\xf98\xe1Q2m:\xd0\xd2\xed_\xfc\xb3C\x5c\xc6\xa0\xde?\x0cPc\x05\xb7,\xc6" name="[\xdd\x9ev&\xafK!\x84\xda\x96c8\x82\x14\xd8t\xb2\xc4\x05\xde\x84/\xc5\xde\x8c\x16\x97\xa9\x95\x11\x90\xc7<\xeeA7\xf98\xe1Q2m:\xd0\xd2\xed_\xfc\xb3C\x5c\xc6\xa0\xde?\x0cPc\x05\xb7,\xc6" value="%don\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" size=63
+  __kvmalloc_node_noprof(): {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  __kvmalloc_node_noprof()#2: {bytes="Z bac bcXcacaYc_- 0a90ZX" }
+  getname_flags(): {}
+  getname_flags().name: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  getname_flags()#2: {}
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 0: use-after-poison
+C:    ffffffffffffffde calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1857345==ERROR: AddressSanitizer: use-after-poison on address 0x100080003000 at pc 0x00005a88d03c bp 0x7fff0018fdf0 sp 0x7fff0018fde8
+READ of size 1 at 0x100080003000 thread T0
+==1857345==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: pathname="" name="" value="" size=0
+  __kvmalloc_node_noprof(): {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  __kvmalloc_node_noprof()#2: {bytes="Wd\xf1^(X\x1c!\xda:\x90\xba3\xb5;\x06\xf1J\x1e\x15\xfaH*S" }
+  getname_flags(): {}
+  getname_flags().name: {bytes="=\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  getname_flags()#2: {}
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 1: use-after-poison
+C:    ffffffffffffffde calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1857516==ERROR: AddressSanitizer: use-after-poison on address 0x100080003091 at pc 0x00005a88d043 bp 0x7ffc37a31910 sp 0x7ffc37a31908
+READ of size 1 at 0x100080003091 thread T0
+==1857516==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: pathname="0\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" name="Z0ZYbcbZ_a  bYbc9c0bYbb aX9cYZ_XcbbYaX1b01ac0bZ0_c0b01_1a 9Z_ba1b" value="Z0ZYbcbZ_a  bYbc9c0bYbb aX9cYZ_XcbbYaX1b01ac0bZ0_c0b01_1a 9Z_ba1b" size=65
+  __kvmalloc_node_noprof(): {bytes="e\xe4\xd1\xab\xec\xd2\xb3_\xee\xf0\x82\xc0@\xc8\xd4\xd1\xd9\xd9\xa1\x9e\x13E\xd5\xaa" }
+  __kvmalloc_node_noprof()#2: {bytes="0X1f%d\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  getname_flags(): {}
+  getname_flags().name: {bytes=" Y1_Xbbbc-- c0ZcX bb\x00\x00\x00\x00" }
+  getname_flags()#2: {}
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+SYSCALL_DEFINE4(lgetxattr, const char __user *, pathname,
+		const char __user *, name, void __user *, value, size_t, size)
+{
+	return path_getxattrat(AT_FDCWD, pathname, AT_SYMLINK_NOFOLLOW, name,
+			       value, size);
+}
+
+=== Rust (stored) ===
+extern "C" {
+    fn getname_flags(a0: *mut u8, a1: i32) -> *mut u8;
+    fn filename_getxattr(dfd: i32, filename: *mut u8, lookup_flags: u32, ctx: *mut u8) -> i64;
+    fn putname(a0: *mut u8);
+}
+
+#[repr(C)]
+struct XattrName {
+    name: [u8; 256],
+}
+
+#[repr(C)]
+struct KernelXattrCtx {
+    value: *mut u8,
+    kvalue: *mut u8,
+    size: u64,
+    kname: *mut XattrName,
+    flags: u32,
+    pad: u32,
+}
+
+unsafe fn import_xattr_name(kname: *mut XattrName, name: *const u8) -> i32 {
+    if name.is_null() {
+        return -14;
+    }
+    let dst = kname as *mut u8;
+    let mut n: usize = 0;
+    while n < 256 {
+        let c = name.add(n).read();
+        dst.add(n).write(c);
+        if c == 0 {
+            break;
+        }
+        n += 1;
+    }
+    if n == 0 || n == 256 {
+        return -34;
+    }
+    0
+}
+
+unsafe fn getname(name: *const u8) -> *mut u8 {
+    getname_flags(name as *mut u8, 0)
+}
+
+unsafe fn getname_maybe_null(name: *const u8, flags: i32) -> *mut u8 {
+    if flags & 0x1000 == 0 {
+        return getname(name);
+    }
+    if name.is_null() {
+        return core::ptr::null_mut();
+    }
+    // __getname_maybe_null is unreachable here: the only caller passes flags 0x100.
+    getname(name)
+}
+
+unsafe fn path_getxattrat(
+    dfd: i32,
+    pathname: *const u8,
+    at_flags: u32,
+    name: *const u8,
+    value: *mut u8,
+    size: u64,
+) -> i64 {
+    let mut kname = XattrName { name: [0; 256] };
+    let mut ctx = KernelXattrCtx {
+        value,
+        kvalue: core::ptr::null_mut(),
+        size,
+        kname: core::ptr::addr_of_mut!(kname),
+        flags: 0,
+        pad: 0,
+    };
+    if (at_flags & !(0x100u32 | 0x1000)) != 0 {
+        return -22;
+    }
+    let error = import_xattr_name(core::ptr::addr_of_mut!(kname), name);
+    if error != 0 {
+        return error as i64;
+    }
+    let filename = getname_maybe_null(pathname, at_flags as i32);
+    // The fd branch (!filename && dfd >= 0) is unreachable: dfd is always AT_FDCWD.
+    let mut lookup_flags: u32 = 0;
+    if at_flags & 0x100 == 0 {
+        lookup_flags = 1;
+    }
+    let ret = filename_getxattr(
+        dfd,
+        filename,
+        lookup_flags,
+        core::ptr::addr_of_mut!(ctx) as *mut u8,
+    );
+    putname(filename);
+    ret
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn __do_sys_lgetxattr(pathname: *const u8, name: *const u8, value: *mut u8, size: u64) -> i64 {
+    path_getxattrat(-100, pathname, 0x100, name, value, size)
+}

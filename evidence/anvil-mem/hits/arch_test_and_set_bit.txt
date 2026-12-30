@@ -1,0 +1,45 @@
+arch/x86/include/asm/bitops.h::arch_test_and_set_bit
+outcome now: differs without a report   state: verified   contract: strings+small   inputs asked: 4355   differ: 3
+
+
+--- tune input 1279: no sanitizer report
+C:    1 addr=8036179d41bb6689
+Rust: 0 addr=8036179d41bb6689
+
+
+
+the input in words:
+args: nr=-256 addr=" BC-2147"
+
+
+--- tune input 2179: no sanitizer report
+C:    1 addr=e44fe140353d9d98
+Rust: 0 addr=e44fe140353d9d98
+
+
+
+the input in words:
+args: nr=-256 addr="[\xe5\xb5\x0e\xc9\x9b\xd4\x1c"
+
+
+=== C ===
+static __always_inline bool
+arch_test_and_set_bit(long nr, volatile unsigned long *addr)
+{
+	return GEN_BINARY_RMWcc(LOCK_PREFIX __ASM_SIZE(bts), *addr, c, "Ir", nr);
+}
+
+=== Rust (stored) ===
+#[no_mangle]
+pub unsafe extern "C" fn arch_test_and_set_bit(nr: i64, addr: *mut u64) -> bool {
+    let c: u8;
+    core::arch::asm!(
+        "lock bts qword ptr [{addr}], {nr}",
+        "setc {c}",
+        addr = in(reg) addr,
+        nr = in(reg) nr,
+        c = out(reg_byte) c,
+        options(nostack),
+    );
+    c != 0
+}

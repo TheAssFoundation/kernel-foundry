@@ -1,0 +1,58 @@
+A-MEM1: the 104 functions the memory-error pass reported, each looked at (30 Dec 2026)
+
+How: (1) look.py rebuilt each stored Rust with rustc's AddressSanitizer against the sanitized C and kept the full report,
+the input in words, the C and the Rust (hits/<function>.txt). (2) look_c.py ran the sanitized C on the same inputs.
+(3) look_one.py put C and Rust side by side for examples of each kind, with the C's machine code (look-one-*.txt).
+(4) the C and Rust of the others were read and sorted by which of these kinds they are (reading, not a machine proof).
+
+RESULT: no report is an error of the Rust alone. In every explained case the C does the same thing and its own
+sanitizer cannot see it. 2 are open, 1 was not looked at.
+
+ 33  bit number outside the object
+     C's own (mirrored): a bit number outside the object. The C reaches the same word through inline assembly (bt/bts/btr), which its sanitizer cannot see; the kernel's own note for its sanitizer names the wrong word for a negative number (nr / 64 rounds towards 0, the instruction rounds down). The Rust reads and writes the same address.
+     __clear_bit_unlock, __node_clear, __vma_atomic_valid_flag, arch___change_bit, arch___clear_bit, arch___clear_bit_unlock, arch___test_and_change_bit, arch___test_and_clear_bit, arch___test_and_set_bit, arch_change_bit, arch_clear_bit, arch_clear_bit_unlock, arch_set_bit, arch_test_and_change_bit, arch_test_and_clear_bit, arch_test_and_set_bit, arch_test_and_set_bit_lock, cache_add_dev, cache_ap_online, clear_bit, clear_bit_unlock, clear_ti_thread_flag, clear_tsk_thread_flag, mm_flags_clear, mm_flags_test_and_clear, set_bit, set_ti_thread_flag, set_tsk_thread_flag, sock_flag, test_and_clear_bit, update_ti_thread_flag, update_tsk_thread_flag, variable_test_bit
+
+ 34  read begins inside, runs over the end
+     C's own (mirrored): a read that begins inside the object and runs over its end (a 2, 4 or 8 byte read from a pointer the test placed up to 7 bytes before the end, or a field of a record laid at an offset the input chose). The C's sanitizer checks only the 8-byte cell the read begins in; rustc's, for a read it knows may be unaligned, checks both ends.
+     alloc_single_from_partial, apply_reloc, eth_skb_pkt_type, ether_addr_equal, ether_addr_equal_64bits, ether_addr_equal_unaligned, iph_totlen, ipv6_payload_len, is_broadcast_ether_addr, is_link_local_ether_addr, is_multicast_ether_addr_64bits, is_valid_ether_addr, is_zero_ether_addr, lco_csum, netif_needs_gso, resource_or_range, send_data_chunk, skb_gso_ok, skb_has_frag_list, skb_irq_freeable, skb_is_gso, skb_is_gso_tcp, skb_is_gso_v6, skb_needs_linearize, skb_orphan_frags, skb_orphan_frags_rx, skb_warn_if_lro, skb_zcopy, snmp_get_cpu_field64, text_poke_memset, trackpoint_set_bit_attr, trackpoint_set_int_attr, udp_cmsg_recv, udp_unexpected_gso
+
+ 14  the C goes through assembly
+     C's own (mirrored): the C reads or writes through assembly (the user-copy routines, the checksum, readb/readl) with a length or offset from the input larger than the object; its sanitizer cannot see assembly. The Rust does the same copy in plain code and is seen.
+     __do_sys_lgetxattr, __do_sys_sendfile, __do_sys_sendfile64, __se_sys_setgroups, copy_iovec_from_user, csum_partial, fiemap_fill_next_extent, groups_from_user, hpet_clkevt_legacy_resume, hpet_clkevt_set_state_shutdown, iovec_from_user, ip_fast_csum, ptrace_set_syscall_info, vga_r
+
+  4  memcmp of more bytes than are there
+     neither: a comparison of N bytes where fewer are there. The C calls the kernel's own memcmp, which stops at the first differing byte; the Rust's call goes to the sanitizer's memcmp, which checks all N bytes before comparing. Same call, same arguments.
+     decompress_method, netdev_phys_item_id_same, nfs_compare_fh, strnstr
+
+  2  length from a test-answered sprintf
+     C's own (mirrored), caused by the test: sprintf is answered by the harness with a length from the input; the C then writes at prefix[len] far outside its 32-byte buffer (in unwatched stack), the Rust at the same offset from its own buffer (watched).
+     kmsg_dump_get_line, record_print_text
+
+  3  the C stops too today
+     neither: the sanitized C stops on the same inputs today; the stored inputs are older than a rule of the contract (no fault of the Rust).
+     ipv6_mc_may_pull, p4_pmu_enable_event, slab_mem_going_online_callback
+
+  5  answer depends on the allocator
+     neither: no sanitizer report; the sanitized C today gives the Rust's answer, not the stored one: the answer depends on where the sanitizer's allocator places things.
+     fault_in_subpage_writeable, fault_in_writeable, input_print_modalias_parts, oops_begin, xa_tag_pointer
+
+  6  did not repeat
+     nothing: no input differs now (the report of the first pass did not repeat).
+     calculate_count, io_apic_print_entries, kthread_cancel_delayed_work_timer, print_IO_APIC, sock_reset_flag, tick_device_uses_broadcast
+
+  3  open / not looked at
+     amd_pmu_disable_event, do_take_over_console, fsnotify_iter_step
+     amd_pmu_disable_event: OPEN: no sanitizer report; the Rust makes more calls than the C (151 against 9) and the number of inputs that differ changes from run to run (791, then 541) in the sanitized build, while the plain build agreed on every input. Suspect, not shown: the value returned by a call made through a cast function pointer. To hand to the checker as a control.
+     fsnotify_iter_step: OPEN: no sanitizer report; 496 inputs end at the one-second limit in the sanitized Rust while the sanitized C answers. Suspect, not shown: a loop bounded by a bit number outside the object, or only the slower build.
+     do_take_over_console: NOT LOOKED AT: the rebuild of this one did not finish (the job was still on it after an hour).
+
+WHAT IT MEANS FOR THE CHECKER (findings, nothing changed yet):
+ 1. The sanitized C is blind in three places: reads that begin inside an object and run over its end, anything done in
+    assembly, and negative bit numbers. Inputs of that kind are counted as inside the contract today, and the expected
+    answer then contains whatever lies behind the object (0xC3 in the plain build). A translation is asked to copy that.
+ 2. Building the Rust with its own sanitizer therefore cannot be used as a refusal as it is: all reports looked at are of this
+    kind. It could be used the other way round: an input on which the sanitized Rust stops while agreeing in the plain
+    build is an input outside the objects, and could be struck from the contract (marked "~").
+ 3. Measured by look_c.py on the 87 functions of the five mirrored kinds: 8073 inputs on which the sanitized Rust
+    differs; on 8049 of them the sanitized C gave the stored answer, on 0 it stopped too, on 24 it gave another answer.
+Files: hits.tsv (one row a function), hits/ (one file a function), look-c.json, look-one-1..5.txt.

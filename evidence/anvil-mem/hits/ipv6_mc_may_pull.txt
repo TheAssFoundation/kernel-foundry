@@ -1,0 +1,252 @@
+include/net/addrconf.h::ipv6_mc_may_pull
+outcome now: memory error   state: weak   contract: world+linked   inputs asked: 2036   differ: 12
+
+
+--- tune input 29: use-after-poison
+C:    0 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1965141==ERROR: AddressSanitizer: use-after-poison on address 0x100080003110 at pc 0x00005a88948c bp 0x7ffdcca85460 sp 0x7ffdcca85458
+READ of size 2 at 0x100080003110 thread T0
+==1965141==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: len=3
+  skb: {len=0x2 transport_header=0x3 network_header=0x3b }
+  skb.head: {bytes="`\xa6.E\xcd\xb8\xb3O\xd5#}\xc5\xf7u\xc10\xb5{=\xed\x18\xa5\xdd5" }
+  skb.data: {bytes="1G\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  __pskb_pull_tail(): {bytes="\x1c\x01\xb14;\x18b|\x99\xae\x9ek\x9b\xd1\xac\x83D\xd1\xfeA\x02o\x0c\xc0" }
+  __pskb_pull_tail()#2: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 39: use-after-poison
+C:    0 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1965314==ERROR: AddressSanitizer: use-after-poison on address 0x100080003139 at pc 0x00005a88946f bp 0x7ffc34c69dc0 sp 0x7ffc34c69db8
+READ of size 2 at 0x100080003139 thread T0
+==1965314==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: len=33
+  skb: {len=0x4 transport_header=0x1 network_header=0x65 }
+  skb.head: {bytes="-0c0\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  skb.data: {bytes="abc\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  __pskb_pull_tail(): {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  __pskb_pull_tail()#2: {bytes="\x09cX1f\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 48: use-after-poison
+C:    1 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1966159==ERROR: AddressSanitizer: use-after-poison on address 0x100080003139 at pc 0x00005a88946f bp 0x7ffcbbc352c0 sp 0x7ffcbbc352b8
+READ of size 2 at 0x100080003139 thread T0
+==1966159==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: len=17
+  skb: {data_len=0x20000000 transport_header=0x8 network_header=0x65 }
+  skb.head: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  skb.data: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  __pskb_pull_tail(): {bytes="\x88Trz\x01\xd6\xaa\xcc\x9d\xd1\xb1\x8aIp3\x96\x07\x13:\xa1`H\xf1\x04" }
+  __pskb_pull_tail()#2: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 99: use-after-poison
+C:    0 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1966313==ERROR: AddressSanitizer: use-after-poison on address 0x100080003153 at pc 0x00005a88946f bp 0x7ffe66a60f60 sp 0x7ffe66a60f58
+READ of size 2 at 0x100080003153 thread T0
+==1966313==WARNING: Can't read from symbolizer at fd 3
+==1966313==WARNING: Can't read from symbolizer at fd 3
+==1966313==WARNING: Can't read from symbolizer at fd 3
+==1966313==WARNING: Can't read from symbolizer at fd 3
+==1966313==WARNING: Can't read from symbolizer at fd 3
+==1966313==WARNING: Can't read from symbolizer at fd 3
+    #0 0x00005a88946e  (/tmp/opencode/tmpdnuixqy3/drv_ms+0x5a88946e) (BuildId: 34c54bc5eb9d9878ad1b55f379c2846fa9382f65)
+    #1 0x00005a873147  (/tmp/opencode/tmpdnuixqy3/drv_ms+0x5a873147) (BuildId: 34c54bc5eb9d9878ad1b55f379c2846fa9382f65)
+    #2 0x00005a86b497  (/tmp/opencode/tmpdnuixqy3/drv_ms+0x5a86b497) (BuildId: 34c54bc5eb9d9878ad1b55f379c2846fa9382f65)
+    #3 0x7f1693027780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #4 0x7f16930278b8  (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x00005a6447a4  (/tmp/opencode/tmpdnuixqy3/drv_ms+0x5a6447a4) (BuildId: 34c54bc5eb9d9878ad1b55f379c2846fa9382f65)
+
+Address 0x100080003153 is a wild pointer inside of access range of size 0x000000000002.
+Shadow bytes around the buggy address:
+  0x100080002e80: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080002f00: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080002f80: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080003000: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080003080: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 00 00 00 00 00 00
+=>0x100080003100: 00 00 f7 f7 f7 f7 f7 f7 f7 f7[f7]f7 f7 f7 f7 f7
+  0x100080003180: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080003200: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080003280: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080003300: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080003380: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+
+NOTE: the stack trace above identifies the code that *accessed* the poisoned memory.
+HINT: To identify the code that *poisoned* the memory, try the experimental setting ASAN_OPTIONS=poison_history_size=<size>.
+==1966313==ABORTING
+
+
+the input in words:
+args: len=7
+  skb: {len=0x1 transport_header=0x3 network_header=0x7f }
+  skb.head: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  skb.data: {bytes="{k+\x9csc\x01M\xf4\xec\xc1$\x9c\x13\xa3\x9c\xf4=\x22\xa5\xde\x08~>" }
+  __pskb_pull_tail(): {bytes="\xb3\xe0\xa6\x13,iY\xb3\x9c\xe1l\xcc\x13q\xf5H<V\x01\xc3\xb9\xaf\xf4\x80" }
+  __pskb_pull_tail()#2: {bytes="a,b,c\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+/*
+ *	multicast prototypes (mcast.c)
+ */
+static inline bool ipv6_mc_may_pull(struct sk_buff *skb,
+				    unsigned int len)
+{
+	if (skb_transport_offset(skb) + ipv6_transport_len(skb) < len)
+		return false;
+
+	return pskb_may_pull(skb, len);
+}
+
+=== Rust (stored) ===
+const SKB_LEN: usize = 104;
+const SKB_DATA_LEN: usize = 108;
+// The anonymous union (headers) starts at offset 120 in struct sk_buff.
+const SKB_TRANSPORT_HEADER: usize = 120 + 38;
+const SKB_NETWORK_HEADER: usize = 120 + 40;
+const SKB_HEAD: usize = 176;
+const SKB_DATA: usize = 184;
+
+const IPV6HDR_PAYLOAD_LEN: usize = 4;
+const IPV6HDR_SIZE: u64 = 40;
+
+const SKB_NOT_DROPPED_YET: u32 = 0;
+const SKB_DROP_REASON_PKT_TOO_SMALL: u32 = 9;
+const SKB_DROP_REASON_NOMEM: u32 = 79;
+
+extern "C" {
+    fn __pskb_pull_tail(a0: *mut u8, a1: i32) -> *mut u8;
+}
+
+#[inline]
+unsafe fn skb_len(skb: *mut u8) -> u32 {
+    (skb.add(SKB_LEN) as *const u32).read()
+}
+
+#[inline]
+unsafe fn skb_headlen(skb: *mut u8) -> u32 {
+    skb_len(skb).wrapping_sub((skb.add(SKB_DATA_LEN) as *const u32).read())
+}
+
+#[inline]
+unsafe fn skb_transport_header_raw(skb: *mut u8) -> u16 {
+    (skb.add(SKB_TRANSPORT_HEADER) as *const u16).read()
+}
+
+#[inline]
+unsafe fn skb_network_header_raw(skb: *mut u8) -> u16 {
+    (skb.add(SKB_NETWORK_HEADER) as *const u16).read()
+}
+
+#[inline]
+unsafe fn skb_head(skb: *mut u8) -> *mut u8 {
+    (skb.add(SKB_HEAD) as *const *mut u8).read()
+}
+
+#[inline]
+unsafe fn skb_transport_header(skb: *mut u8) -> *mut u8 {
+    skb_head(skb).wrapping_add(skb_transport_header_raw(skb) as usize)
+}
+
+#[inline]
+unsafe fn skb_network_header(skb: *mut u8) -> *mut u8 {
+    skb_head(skb).wrapping_add(skb_network_header_raw(skb) as usize)
+}
+
+#[inline]
+unsafe fn skb_transport_offset(skb: *mut u8) -> i32 {
+    let data = (skb.add(SKB_DATA) as *const *mut u8).read();
+    (skb_transport_header(skb) as usize).wrapping_sub(data as usize) as i32
+}
+
+#[inline]
+unsafe fn skb_network_header_len(skb: *mut u8) -> u32 {
+    (skb_transport_header_raw(skb) as i32).wrapping_sub(skb_network_header_raw(skb) as i32) as u32
+}
+
+#[inline]
+unsafe fn ipv6_hdr(skb: *mut u8) -> *mut u8 {
+    skb_network_header(skb)
+}
+
+#[inline]
+unsafe fn ipv6_transport_len(skb: *mut u8) -> u32 {
+    let raw = (ipv6_hdr(skb).wrapping_add(IPV6HDR_PAYLOAD_LEN) as *const u16).read_unaligned();
+    let payload_len = u16::from_be(raw);
+    (payload_len as u64)
+        .wrapping_add(IPV6HDR_SIZE)
+        .wrapping_sub(skb_network_header_len(skb) as u64) as u32
+}
+
+#[inline]
+unsafe fn pskb_may_pull_reason(skb: *mut u8, len: u32) -> u32 {
+    if len <= skb_headlen(skb) {
+        return SKB_NOT_DROPPED_YET;
+    }
+    if len > skb_len(skb) {
+        return SKB_DROP_REASON_PKT_TOO_SMALL;
+    }
+    if __pskb_pull_tail(skb, len.wrapping_sub(skb_headlen(skb)) as i32).is_null() {
+        return SKB_DROP_REASON_NOMEM;
+    }
+    SKB_NOT_DROPPED_YET
+}
+
+#[inline]
+unsafe fn pskb_may_pull(skb: *mut u8, len: u32) -> bool {
+    pskb_may_pull_reason(skb, len) == SKB_NOT_DROPPED_YET
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn ipv6_mc_may_pull(skb: *mut u8, len: u32) -> bool {
+    if (skb_transport_offset(skb) as u32).wrapping_add(ipv6_transport_len(skb)) < len {
+        return false;
+    }
+
+    pskb_may_pull(skb, len)
+}

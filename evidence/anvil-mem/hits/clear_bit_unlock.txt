@@ -1,0 +1,189 @@
+include/asm-generic/bitops/instrumented-lock.h::clear_bit_unlock
+outcome now: memory error   state: verified   contract: strings+small   inputs asked: 4365   differ: 7
+
+
+--- tune input 460: heap-buffer-overflow
+C:    void addr=fc892b014d5b3788
+Rust: !sig 6
+
+=================================================================
+==1844058==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7b525e7e0008 at pc 0x0000004cc714 bp 0x7fff5dcf5420 sp 0x7fff5dcf5418
+WRITE of size 8 at 0x7b525e7e0008 thread T0
+    #0 0x0000004cc713 in core::sync::atomic::atomic_and::<u64, u64> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/sync/atomic.rs:4528:23
+    #1 0x0000004cc713 in <core::sync::atomic::Atomic<u64>>::fetch_and /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/sync/atomic.rs:3612:26
+    #2 0x0000004cc713 in cand::arch_clear_bit /tmp/opencode/tmp_y3nd1ml/candidate.rs:32:35
+    #3 0x0000004cc713 in cand::arch_clear_bit_unlock /tmp/opencode/tmp_y3nd1ml/candidate.rs:38:5
+    #4 0x0000004cc713 in kr_clear_bit_unlock /tmp/opencode/tmp_y3nd1ml/candidate.rs:48:5
+    #5 0x0000004c9474 in run_one drv.c
+    #6 0x0000004c7f13 in main (/tmp/opencode/tmp_y3nd1ml/drv_ms+0x4c7f13) (BuildId: 3de9fe0663da899aec7d1625bb2e1199f6724e17)
+    #7 0x7f325f627780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #8 0x7f325f6278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #9 0x0000002a2654 in _start (/tmp/opencode/tmp_y3nd1ml/drv_ms+0x2a2654) (BuildId: 3de9fe0663da899aec7d1625bb2e1199f6724e17)
+
+0x7b525e7e0008 is located 8 bytes before 8-byte region [0x7b525e7e0010,0x7b525e7e0018)
+allocated by thread T0 here:
+    #0 0x000000489b04 in malloc (/tmp/opencode/tmp_y3nd1ml/drv_ms+0x489b04) (BuildId: 3de9fe0663da899aec7d1625bb2e1199f6724e17)
+    #1 0x0000004cc414 in balloc_at drv.c
+    #2 0x0000004cb5a6 in balloc drv.c
+    #3 0x0000004c9015 in run_one drv.c
+    #4 0x0000004c7f13 in main (/tmp/opencode/tmp_y3nd1ml/drv_ms+0x4c7f13) (BuildId: 3de9fe0663da899aec7d1625bb2e1199f6724e17)
+    #5 0x7f325f627780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f325f6278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a2654 in _start (/tmp/opencode/tmp_y3nd1ml/drv_ms+0x2a2654) (BuildId: 3de9fe0663da899aec7d1625bb2e1199f6724e17)
+
+Shadow bytes around the buggy address:
+  0x7b525e7dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b525e7dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b525e7dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b525e7dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b525e7dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7b525e7e0000: fa[fa]00 fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b525e7e0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b525e7e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b525e7e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b525e7e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b525e7e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan intern
+
+the input in words:
+args: nr=-27 addr="01\x00\x00\x00\x00\x00\x00"
+
+
+--- tune input 470: heap-buffer-overflow
+C:    void addr=b8cf1176967eb327
+Rust: !sig 6
+
+=================================================================
+==1844086==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7b9fb1fe0008 at pc 0x0000004cc714 bp 0x7ffdbe675700 sp 0x7ffdbe6756f8
+WRITE of size 8 at 0x7b9fb1fe0008 thread T0
+    #0 0x0000004cc713 in core::sync::atomic::atomic_and::<u64, u64> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/sync/atomic.rs:4528:23
+    #1 0x0000004cc713 in <core::sync::atomic::Atomic<u64>>::fetch_and /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/sync/atomic.rs:3612:26
+    #2 0x0000004cc713 in cand::arch_clear_bit /tmp/opencode/tmp_y3nd1ml/candidate.rs:32:35
+    #3 0x0000004cc713 in cand::arch_clear_bit_unlock /tmp/opencode/tmp_y3nd1ml/candidate.rs:38:5
+    #4 0x0000004cc713 in kr_clear_bit_unlock /tmp/opencode/tmp_y3nd1ml/candidate.rs:48:5
+    #5 0x0000004c9474 in run_one drv.c
+    #6 0x0000004c7f13 in main (/tmp/opencode/tmp_y3nd1ml/drv_ms+0x4c7f13) (BuildId: 3de9fe0663da899aec7d1625bb2e1199f6724e17)
+    #7 0x7f7fb2e27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #8 0x7f7fb2e278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #9 0x0000002a2654 in _start (/tmp/opencode/tmp_y3nd1ml/drv_ms+0x2a2654) (BuildId: 3de9fe0663da899aec7d1625bb2e1199f6724e17)
+
+0x7b9fb1fe0008 is located 8 bytes before 8-byte region [0x7b9fb1fe0010,0x7b9fb1fe0018)
+allocated by thread T0 here:
+    #0 0x000000489b04 in malloc (/tmp/opencode/tmp_y3nd1ml/drv_ms+0x489b04) (BuildId: 3de9fe0663da899aec7d1625bb2e1199f6724e17)
+    #1 0x0000004cc414 in balloc_at drv.c
+    #2 0x0000004cb5a6 in balloc drv.c
+    #3 0x0000004c9015 in run_one drv.c
+    #4 0x0000004c7f13 in main (/tmp/opencode/tmp_y3nd1ml/drv_ms+0x4c7f13) (BuildId: 3de9fe0663da899aec7d1625bb2e1199f6724e17)
+    #5 0x7f7fb2e27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f7fb2e278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a2654 in _start (/tmp/opencode/tmp_y3nd1ml/drv_ms+0x2a2654) (BuildId: 3de9fe0663da899aec7d1625bb2e1199f6724e17)
+
+Shadow bytes around the buggy address:
+  0x7b9fb1fdfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b9fb1fdfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b9fb1fdfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b9fb1fdff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b9fb1fdff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7b9fb1fe0000: fa[fa]00 fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b9fb1fe0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b9fb1fe0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b9fb1fe0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b9fb1fe0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b9fb1fe0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan intern
+
+the input in words:
+args: nr=-27 addr="+\xcc\xb3\xf5vx\xc7\xbe"
+
+
+=== C ===
+/**
+ * clear_bit_unlock - Clear a bit in memory, for unlock
+ * @nr: the bit to set
+ * @addr: the address to start counting from
+ *
+ * This operation is atomic and provides release barrier semantics.
+ */
+static inline void clear_bit_unlock(long nr, volatile unsigned long *addr)
+{
+	kcsan_release();
+	instrument_atomic_write(addr + BIT_WORD(nr), sizeof(long));
+	arch_clear_bit_unlock(nr, addr);
+}
+
+=== Rust (stored) ===
+use core::sync::atomic::{compiler_fence, AtomicU64, Ordering};
+
+#[inline(always)]
+fn kasan_check_write(_p: *const u8, _size: u32) -> bool {
+    true
+}
+
+#[inline(always)]
+fn kcsan_check_access(_ptr: *const u8, _size: usize, _type: i32) {}
+
+#[inline(always)]
+fn instrument_atomic_check_alignment(_v: *const u8, _size: usize) {}
+
+#[inline(always)]
+fn instrument_atomic_write(v: *const u8, size: usize) {
+    kasan_check_write(v, size as u32);
+    kcsan_check_access(v, size, (1 << 2) | (1 << 0));
+    instrument_atomic_check_alignment(v, size);
+}
+
+#[inline(always)]
+unsafe fn arch_clear_bit(nr: i64, addr: *mut u64) {
+    // btrq: the signed bit offset selects the 64-bit word relative to addr.
+    let word = addr.wrapping_offset((nr >> 6) as isize);
+    let mask = !(1u64 << ((nr & 63) as u32));
+    (*(word as *const AtomicU64)).fetch_and(mask, Ordering::SeqCst);
+}
+
+#[inline(always)]
+unsafe fn arch_clear_bit_unlock(nr: i64, addr: *mut u64) {
+    compiler_fence(Ordering::SeqCst);
+    arch_clear_bit(nr, addr);
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn clear_bit_unlock(nr: i64, addr: *mut u64) {
+    // C's signed division truncates toward zero.
+    instrument_atomic_write(
+        addr.wrapping_offset((nr / 64) as isize) as *const u8,
+        core::mem::size_of::<i64>(),
+    );
+    arch_clear_bit_unlock(nr, addr);
+}

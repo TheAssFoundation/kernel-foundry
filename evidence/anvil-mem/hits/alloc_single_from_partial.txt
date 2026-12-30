@@ -1,0 +1,196 @@
+mm/slub.c::alloc_single_from_partial
+outcome now: memory error   state: verified   contract: world+linked   inputs asked: 2101   differ: 3
+
+
+--- tune input 166: use-after-poison
+C:    slab.freelist calls=0:14650fb0739d0383 mem=28085ebb3c597bf4 slab
+Rust: !sig 6
+
+=================================================================
+==1995754==ERROR: AddressSanitizer: use-after-poison on address 0x1000800074e6 at pc 0x00005a888894 bp 0x7ffc718ff100 sp 0x7ffc718ff0f8
+READ of size 8 at 0x1000800074e6 thread T0
+==1995754==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: orig_size=3655
+  s: {offset=0x3ff inuse=0x4 }
+  n: {nr_partial=0x2 }
+  slab: {inuse=1 objects=0 }
+  slab.freelist: {bytes="C\xec\xe3#\x0b\x1d\x12\xf6\x15U\xacY[\xbd|\x1a\x7f\x07v[?\xebd\x87" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 572: use-after-poison
+C:    slab.freelist calls=0:14650fb0739d0383 mem=a72cb05454ff2bae slab
+Rust: !sig 6
+
+=================================================================
+==1995909==ERROR: AddressSanitizer: use-after-poison on address 0x1000800074e6 at pc 0x00005a888894 bp 0x7ffd128e67a0 sp 0x7ffd128e6798
+READ of size 8 at 0x1000800074e6 thread T0
+==1995909==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: orig_size=30
+  s: {flags=0x4 offset=0x3ff inuse=0x1 }
+  n: {nr_partial=0x1 }
+  slab: {flags.f=0x1869f inuse=28999 objects=0 }
+  slab.freelist: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+/*
+ * Called only for kmem_cache_debug() caches instead of remove_partial(), with a
+ * slab from the n->partial list. Remove only a single object from the slab, do
+ * the alloc_debug_processing() checks and leave the slab on the list, or move
+ * it to full list if it was the last free object.
+ */
+static void *alloc_single_from_partial(struct kmem_cache *s,
+		struct kmem_cache_node *n, struct slab *slab, int orig_size)
+{
+	void *object;
+
+	slab_lockdep_assert_held(&n->list_lock);
+
+#ifdef CONFIG_SLUB_DEBUG
+	if (s->flags & SLAB_CONSISTENCY_CHECKS) {
+		if (!validate_slab_ptr(slab)) {
+			slab_err(s, slab, "Not a valid slab page");
+			return NULL;
+		}
+	}
+#endif
+
+	object = slab->freelist;
+	slab->freelist = get_freepointer(s, object);
+	slab->inuse++;
+
+	if (!alloc_debug_processing(s, slab, object, orig_size)) {
+		remove_partial(n, slab);
+		return NULL;
+	}
+
+	if (slab->inuse == slab->objects) {
+		remove_partial(n, slab);
+		add_full(s, n, slab);
+	}
+
+	return object;
+}
+
+=== Rust (stored) ===
+unsafe fn slab_attach_kprobe_locked() {}
+
+unsafe fn kasan_reset_tag(addr: *mut u8) -> *mut u8 {
+    addr
+}
+
+unsafe fn freelist_ptr_decode(_s: *mut u8, v: u64, _ptr_addr: u64) -> *mut u8 {
+    v as usize as *mut u8
+}
+
+unsafe fn get_freepointer(s: *mut u8, object: *mut u8) -> *mut u8 {
+    let object = kasan_reset_tag(object);
+    let off = (s.add(40) as *const u32).read();
+    let ptr_addr = (object as u64).wrapping_add(off as u64);
+    let p = (ptr_addr as usize as *const u64).read_unaligned();
+    freelist_ptr_decode(s, p, ptr_addr)
+}
+
+unsafe fn alloc_debug_processing(_s: *mut u8, _slab: *mut u8, _object: *mut u8, _orig_size: i32) -> bool {
+    true
+}
+
+unsafe fn __list_del_entry_valid(_entry: *mut u8) -> bool {
+    true
+}
+
+unsafe fn __list_del(prev: *mut u8, next: *mut u8) {
+    (next.wrapping_add(8) as *mut *mut u8).write(prev);
+    (prev as *mut *mut u8).write_volatile(next);
+}
+
+unsafe fn __list_del_entry(entry: *mut u8) {
+    if !__list_del_entry_valid(entry) {
+        return;
+    }
+    let prev = (entry.add(8) as *mut *mut u8).read();
+    let next = (entry as *mut *mut u8).read();
+    __list_del(prev, next);
+}
+
+unsafe fn list_del(entry: *mut u8) {
+    __list_del_entry(entry);
+    (entry as *mut u64).write(0xdead000000000100u64);
+    (entry.add(8) as *mut u64).write(0xdead000000000122u64);
+}
+
+unsafe fn kasan_check_write(_p: *const u8, _size: u32) -> bool {
+    true
+}
+
+unsafe fn kcsan_check_access(_ptr: *const u8, _size: usize, _type: i32) {}
+
+unsafe fn instrument_atomic_check_alignment(_v: *const u8, _size: usize) {}
+
+unsafe fn instrument_atomic_write(v: *const u8, size: usize) {
+    kasan_check_write(v, size as u32);
+    kcsan_check_access(v, size, (1 << 2) | (1 << 0));
+    instrument_atomic_check_alignment(v, size);
+}
+
+unsafe fn arch_clear_bit(nr: i64, addr: *mut u8) {
+    // constant nr: byte-wide AND
+    let p = addr.offset((nr >> 3) as isize);
+    p.write_volatile(p.read_volatile() & !(1u8 << ((nr & 7) as u32)));
+}
+
+unsafe fn clear_bit(nr: i64, addr: *mut u8) {
+    instrument_atomic_write(addr.wrapping_offset((nr / 64 * 8) as isize), 8);
+    arch_clear_bit(nr, addr);
+}
+
+unsafe fn slab_clear_node_partial(slab: *mut u8) {
+    // SL_partial = PG_workingset
+    clear_bit(9, slab);
+}
+
+unsafe fn clear_node_partial_state(n: *mut u8, slab: *mut u8) {
+    slab_clear_node_partial(slab);
+    let p = n as *mut u64;
+    p.write(p.read().wrapping_sub(1));
+}
+
+unsafe fn remove_partial(n: *mut u8, slab: *mut u8) {
+    slab_attach_kprobe_locked();
+    list_del(slab.add(16));
+    clear_node_partial_state(n, slab);
+}
+
+unsafe fn add_full(_s: *mut u8, _n: *mut u8, _slab: *mut u8) {}
+
+#[no_mangle]
+pub unsafe extern "C" fn alloc_single_from_partial(s: *mut u8, n: *mut u8, slab: *mut u8, orig_size: i32) -> *mut u8 {
+    slab_attach_kprobe_locked();
+
+    let object = (slab.add(32) as *mut *mut u8).read();
+    let next = get_freepointer(s, object);
+    (slab.add(32) as *mut *mut u8).write(next);
+    let inuse = slab.add(40) as *mut u16;
+    inuse.write(inuse.read().wrapping_add(1));
+
+    if !alloc_debug_processing(s, slab, object, orig_size) {
+        remove_partial(n, slab);
+        return core::ptr::null_mut();
+    }
+
+    let objects = (slab.add(42) as *const u16).read() & 0x7fff;
+    if inuse.read() == objects {
+        remove_partial(n, slab);
+        add_full(s, n, slab);
+    }
+
+    object
+}

@@ -1,0 +1,77 @@
+include/linux/mm.h::mm_flags_test_and_clear
+outcome now: differs without a report   state: verified   contract: strings+lists   inputs asked: 1749   differ: 16
+
+
+--- tune input 348: no sanitizer report
+C:    0 mm=41cba8715ac37511 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mm_mt.ma_root>k1_0+0 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).pgd>k1_1+0 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:
+Rust: 1 mm=41cba8715ac37511 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mm_mt.ma_root>k1_0+0 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).pgd>k1_1+0 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:
+
+
+
+the input in words:
+args: flag=278 mm={struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).struct mm_struct::(anonymous struct)::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1185:3).mm_count.counter=-8193 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mm_mt.ma_flags=23 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mmap_base=4194303 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mmap_legacy_base=3287688811680154 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).task_size=8589934592 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mm_users.counter=21 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).pgtables_bytes.counter=134217727 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).map_count=-11 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mmap_lock.count.counter=-262144 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mmap_lock.owner.counter=-30 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).hiwater_rss=67108865 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).hiwater_vm=17 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).total_vm=33 struct mm_struct::(anonymous at /k/linux-7.3.8/includ
+
+--- tune input 378: no sanitizer report
+C:    0 mm=673532037d80eae5 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mm_mt.ma_root>k1_0+0 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).pgd>k1_1+0 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:
+Rust: 1 mm=673532037d80eae5 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mm_mt.ma_root>k1_0+0 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).pgd>k1_1+0 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:
+
+
+
+the input in words:
+args: flag=-100 mm={struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).struct mm_struct::(anonymous struct)::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1185:3).mm_count.counter=21517908 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mm_mt.ma_flags=4958721 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mmap_base=36 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mmap_legacy_base=1331337070820 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).task_size=140737488355329 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mm_users.counter=-10 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).pgtables_bytes.counter=-8 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).map_count=2147483647 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mmap_lock.count.counter=-1 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mmap_lock.owner.counter=-2305843009213693952 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).hiwater_rss=28458772 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).hiwater_vm=16 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).total_vm=16777216 struct mm_struct::(anonymous
+
+--- held input 289: no sanitizer report
+C:    0 mm=13f3be18faf1db6d mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mm_mt.ma_root>k1_0+0 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).pgd>k1_1+0 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:
+Rust: 1 mm=13f3be18faf1db6d mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mm_mt.ma_root>k1_0+0 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).pgd>k1_1+0 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:
+
+
+
+the input in words:
+args: flag=-99 mm={struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).struct mm_struct::(anonymous struct)::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1185:3).mm_count.counter=18590188 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mm_mt.ma_flags=8388608 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mmap_base=2097152 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mmap_legacy_base=39 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).task_size=999999999999999 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mm_users.counter=28 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).pgtables_bytes.counter=11 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).map_count=18 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mmap_lock.count.counter=53846751026584 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mmap_lock.owner.counter=-26 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).hiwater_rss=67108863 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).hiwater_vm=2097151 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).total_vm=15 struct mm_struct::(anonymous at /k/linux-7.3.8/inc
+
+--- held input 302: no sanitizer report
+C:    0 mm=726e2b80be99ed1e mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mm_mt.ma_root>k1_0+0 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).pgd>k1_1+0 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:
+Rust: 1 mm=726e2b80be99ed1e mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mm_mt.ma_root>k1_0+0 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).pgd>k1_1+0 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:
+
+
+
+the input in words:
+args: flag=-99 mm={struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).struct mm_struct::(anonymous struct)::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1185:3).mm_count.counter=47 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mm_mt.ma_flags=99999 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mmap_base=144115188075855871 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mmap_legacy_base=10000000000000001 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).task_size=15 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mm_users.counter=35 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).pgtables_bytes.counter=2231975790412654 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).map_count=134217729 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mmap_lock.count.counter=8388607 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).mmap_lock.owner.counter=-13 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).hiwater_rss=33554431 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).hiwater_vm=12411891193569 struct mm_struct::(anonymous at /k/linux-7.3.8/include/linux/mm_types.h:1180:2).total_vm=426413 struct mm_struct::(a
+
+=== C ===
+static inline bool mm_flags_test_and_clear(int flag, struct mm_struct *mm)
+{
+	return test_and_clear_bit(flag, ACCESS_PRIVATE(&mm->flags, __mm_flags));
+}
+
+=== Rust (stored) ===
+#[repr(C)]
+pub struct mm_struct {
+    _pad0: [u8; 840],
+    flags: [u64; 1],
+    _pad1: [u8; 48],
+}
+
+#[inline(always)]
+unsafe fn test_and_clear_bit(nr: i64, mm: *mut mm_struct) -> bool {
+    // btrq with a register bit index addresses the qword at floor(nr / 64)
+    // relative to the bitmap, so the word may lie before or after `flags`.
+    let offset: i64 = 840 + (nr >> 6) * 8;
+
+    // Assumption: memory outside the 896-byte record is not part of the input.
+    // It is treated as holding a clear bit and is left untouched.
+    if offset < 0 || offset >= 896 {
+        return false;
+    }
+
+    let word = (mm as *mut u8).add(offset as usize) as *mut u64;
+    let mask: u64 = 1u64 << ((nr & 63) as u32);
+    let old = core::ptr::read_volatile(word);
+    core::ptr::write_volatile(word, old & !mask);
+    (old & mask) != 0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn mm_flags_test_and_clear(flag: i32, mm: *mut mm_struct) -> bool {
+    test_and_clear_bit(flag as i64, mm)
+}

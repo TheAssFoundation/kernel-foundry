@@ -1,0 +1,2978 @@
+[
+ {
+  "key": "arch/x86/events/amd/core.c::amd_pmu_disable_event",
+  "asked": 2200,
+  "differ": 791,
+  "same": 791,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 0,
+    "exp": "void calls=9:dbea257e63e8f413 mem=0000000000000007",
+    "c": "void calls=9:dbea257e63e8f413 mem=0000000000000007",
+    "rust": "void calls=151:7f0aa42843f06126 mem=0000000000000007"
+   },
+   {
+    "set": "tune",
+    "i": 2,
+    "exp": "void calls=6:190b03e89205fbd1 mem=0000000000000007",
+    "c": "void calls=6:190b03e89205fbd1 mem=0000000000000007",
+    "rust": "void calls=15:592580bca1dec1b3 mem=0000000000000007"
+   },
+   {
+    "set": "tune",
+    "i": 4,
+    "exp": "void calls=8:06a25561b4e784a8 mem=0000000000000007",
+    "c": "void calls=8:06a25561b4e784a8 mem=0000000000000007",
+    "rust": "void calls=101:4be242f9a8302cf5 mem=0000000000000007"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/events/intel/p4.c::p4_pmu_enable_event",
+  "asked": 2200,
+  "differ": 2,
+  "same": 0,
+  "c_stops": 2,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 732,
+    "exp": "void calls=4:b68d3c0311f41789 mem=0000000000000007",
+    "c": "!sig 11",
+    "rust": "!sig 11"
+   },
+   {
+    "set": "tune",
+    "i": 1099,
+    "exp": "void calls=4:e36dedf160815f56 mem=0000000000000007",
+    "c": "!sig 11",
+    "rust": "!sig 11"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/include/asm/bitops.h::arch___change_bit",
+  "asked": 4500,
+  "differ": 14,
+  "same": 14,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 50,
+    "exp": "void addr=e7d77f74a5a999ab",
+    "c": "void addr=e7d77f74a5a999ab",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 410,
+    "exp": "void addr=58dec87e66106ceb",
+    "c": "void addr=58dec87e66106ceb",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 660,
+    "exp": "void addr=c9a915614f0a5b95",
+    "c": "void addr=c9a915614f0a5b95",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/include/asm/bitops.h::arch___clear_bit",
+  "asked": 4495,
+  "differ": 16,
+  "same": 16,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 479,
+    "exp": "void addr=41293d5487faad5d",
+    "c": "void addr=41293d5487faad5d",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 691,
+    "exp": "void addr=1bd4773d36a3038d",
+    "c": "void addr=1bd4773d36a3038d",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 1696,
+    "exp": "void addr=5fad6bf66e08c942",
+    "c": "void addr=5fad6bf66e08c942",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/include/asm/bitops.h::arch___clear_bit_unlock",
+  "asked": 4498,
+  "differ": 20,
+  "same": 20,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 51,
+    "exp": "void addr=fa25d33affa70d5f",
+    "c": "void addr=fa25d33affa70d5f",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 187,
+    "exp": "void addr=240f02d1bf61e4ff",
+    "c": "void addr=240f02d1bf61e4ff",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 330,
+    "exp": "void addr=b0feb4c099dd3479",
+    "c": "void addr=b0feb4c099dd3479",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/include/asm/bitops.h::arch___test_and_change_bit",
+  "asked": 4500,
+  "differ": 7,
+  "same": 7,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 1335,
+    "exp": "0 addr=ea554a98825415cc",
+    "c": "0 addr=ea554a98825415cc",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 2075,
+    "exp": "0 addr=b14f48d8ae62e0be",
+    "c": "0 addr=b14f48d8ae62e0be",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 2789,
+    "exp": "0 addr=a2e4fe0a8a14645b",
+    "c": "0 addr=a2e4fe0a8a14645b",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/include/asm/bitops.h::arch___test_and_clear_bit",
+  "asked": 4499,
+  "differ": 20,
+  "same": 20,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 191,
+    "exp": "0 addr=f4f0f4d998b0e7e6",
+    "c": "0 addr=f4f0f4d998b0e7e6",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 342,
+    "exp": "0 addr=4641ae15bc2f0a92",
+    "c": "0 addr=4641ae15bc2f0a92",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 581,
+    "exp": "0 addr=c567e12ec82544f2",
+    "c": "0 addr=c567e12ec82544f2",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/include/asm/bitops.h::arch___test_and_set_bit",
+  "asked": 4499,
+  "differ": 16,
+  "same": 16,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 536,
+    "exp": "0 addr=47fe0d7eaf8e51e3",
+    "c": "0 addr=47fe0d7eaf8e51e3",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 585,
+    "exp": "0 addr=ae95f8a392b1a51f",
+    "c": "0 addr=ae95f8a392b1a51f",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 633,
+    "exp": "0 addr=2270443b6a57692a",
+    "c": "0 addr=2270443b6a57692a",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/include/asm/bitops.h::arch_change_bit",
+  "asked": 4498,
+  "differ": 12,
+  "same": 12,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 417,
+    "exp": "void addr=75b442d5ec6832e5",
+    "c": "void addr=75b442d5ec6832e5",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 2344,
+    "exp": "void addr=771479f2d17546f1",
+    "c": "void addr=771479f2d17546f1",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 2350,
+    "exp": "void addr=6a7549d35bb06477",
+    "c": "void addr=6a7549d35bb06477",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/include/asm/bitops.h::arch_clear_bit",
+  "asked": 4499,
+  "differ": 29,
+  "same": 29,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 0,
+    "exp": "void addr=5aba7364736c4ac3",
+    "c": "void addr=5aba7364736c4ac3",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 189,
+    "exp": "void addr=fef3aea6cbb27f08",
+    "c": "void addr=fef3aea6cbb27f08",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 402,
+    "exp": "void addr=06d5227279447bd6",
+    "c": "void addr=06d5227279447bd6",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/include/asm/bitops.h::arch_clear_bit_unlock",
+  "asked": 4499,
+  "differ": 25,
+  "same": 25,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 17,
+    "exp": "void addr=f69af53138704fb6",
+    "c": "void addr=f69af53138704fb6",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 76,
+    "exp": "void addr=df30950b94278d37",
+    "c": "void addr=df30950b94278d37",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 623,
+    "exp": "void addr=503874c10675fb42",
+    "c": "void addr=503874c10675fb42",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/include/asm/bitops.h::arch_set_bit",
+  "asked": 4498,
+  "differ": 27,
+  "same": 27,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 68,
+    "exp": "void addr=a974fee38c68cedd",
+    "c": "void addr=a974fee38c68cedd",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 73,
+    "exp": "void addr=a0a7fdac0b9f9a9a",
+    "c": "void addr=a0a7fdac0b9f9a9a",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 278,
+    "exp": "void addr=061b84b5b85fb323",
+    "c": "void addr=061b84b5b85fb323",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/include/asm/bitops.h::arch_test_and_change_bit",
+  "asked": 4497,
+  "differ": 13,
+  "same": 13,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 135,
+    "exp": "0 addr=c1b0b076bfc3a28d",
+    "c": "0 addr=c1b0b076bfc3a28d",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 207,
+    "exp": "0 addr=06d5227279447bd6",
+    "c": "0 addr=06d5227279447bd6",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 274,
+    "exp": "0 addr=e8fd44dfedb9d472",
+    "c": "0 addr=e8fd44dfedb9d472",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/include/asm/bitops.h::arch_test_and_clear_bit",
+  "asked": 4499,
+  "differ": 35,
+  "same": 35,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 68,
+    "exp": "0 addr=f226443dc8f95aac",
+    "c": "0 addr=f226443dc8f95aac",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 237,
+    "exp": "0 addr=936527ccf947e08c",
+    "c": "0 addr=936527ccf947e08c",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 280,
+    "exp": "0 addr=fe2b31e14c9c5e34",
+    "c": "0 addr=fe2b31e14c9c5e34",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/include/asm/bitops.h::arch_test_and_set_bit",
+  "asked": 4499,
+  "differ": 3,
+  "same": 0,
+  "c_stops": 0,
+  "c_other": 3,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 1279,
+    "exp": "1 addr=8036179d41bb6689",
+    "c": "0 addr=8036179d41bb6689",
+    "rust": "0 addr=8036179d41bb6689"
+   },
+   {
+    "set": "tune",
+    "i": 2179,
+    "exp": "1 addr=e44fe140353d9d98",
+    "c": "0 addr=e44fe140353d9d98",
+    "rust": "0 addr=e44fe140353d9d98"
+   },
+   {
+    "set": "tune",
+    "i": 2811,
+    "exp": "1 addr=2756eea00d779603",
+    "c": "0 addr=2756eea00d779603",
+    "rust": "0 addr=2756eea00d779603"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/include/asm/bitops.h::arch_test_and_set_bit_lock",
+  "asked": 4499,
+  "differ": 12,
+  "same": 10,
+  "c_stops": 0,
+  "c_other": 2,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 391,
+    "exp": "0 addr=dbf8b1cd82e15b2e",
+    "c": "0 addr=dbf8b1cd82e15b2e",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 834,
+    "exp": "0 addr=a2e4fe0a8a14645b",
+    "c": "0 addr=a2e4fe0a8a14645b",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 886,
+    "exp": "0 addr=0824008381be86b0",
+    "c": "0 addr=0824008381be86b0",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/include/asm/bitops.h::variable_test_bit",
+  "asked": 4499,
+  "differ": 19,
+  "same": 19,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 52,
+    "exp": "0",
+    "c": "0",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 206,
+    "exp": "0",
+    "c": "0",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 351,
+    "exp": "0",
+    "c": "0",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/include/asm/checksum_64.h::ip_fast_csum",
+  "asked": 2200,
+  "differ": 115,
+  "same": 115,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 14,
+    "exp": "9a6f calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "9a6f calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 62,
+    "exp": "e1e1 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "e1e1 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 105,
+    "exp": "6969 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "6969 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/kernel/alternative.c::apply_reloc",
+  "asked": 4500,
+  "differ": 2,
+  "same": 2,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 2372,
+    "exp": "void ptr=b075224d8c0eb723",
+    "c": "void ptr=b075224d8c0eb723",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 2941,
+    "exp": "void ptr=44bcc9d473cc5113",
+    "c": "void ptr=44bcc9d473cc5113",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/kernel/alternative.c::text_poke_memset",
+  "asked": 4500,
+  "differ": 66,
+  "same": 66,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 6,
+    "exp": "void dst=8f1585504df3c679",
+    "c": "void dst=8f1585504df3c679",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 13,
+    "exp": "void dst=2a15df4ef350a512",
+    "c": "void dst=2a15df4ef350a512",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 48,
+    "exp": "void dst=99233300c4342cbb",
+    "c": "void dst=99233300c4342cbb",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/kernel/apic/io_apic.c::io_apic_print_entries",
+  "asked": 2020,
+  "differ": 0,
+  "same": 0,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/kernel/apic/io_apic.c::print_IO_APIC",
+  "asked": 2200,
+  "differ": 0,
+  "same": 0,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/kernel/cpu/cacheinfo.c::cache_ap_online",
+  "asked": 2200,
+  "differ": 1,
+  "same": 1,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 840,
+    "exp": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 11"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/kernel/cpu/microcode/intel.c::send_data_chunk",
+  "asked": 2200,
+  "differ": 1,
+  "same": 1,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "held",
+    "i": 185,
+    "exp": "ffffff92 calls=10000:19b5d42fdb066abe mem=1252d45be4659626 ss ss.mmio_base",
+    "c": "ffffff92 calls=10000:19b5d42fdb066abe mem=1252d45be4659626 ss ss.mmio_base",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/kernel/dumpstack.c::oops_begin",
+  "asked": 2200,
+  "differ": 1500,
+  "same": 0,
+  "c_stops": 0,
+  "c_other": 1500,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 0,
+    "exp": "202 calls=4:e4ebfd456328ac54 mem=72241fea54376d7f die_nest_count",
+    "c": "206 calls=4:e4ebfd456328ac54 mem=72241fea54376d7f die_nest_count",
+    "rust": "206 calls=4:e4ebfd456328ac54 mem=72241fea54376d7f die_nest_count"
+   },
+   {
+    "set": "tune",
+    "i": 1,
+    "exp": "202 calls=4:41488a7938c13525 mem=48d1ef74e75ddc10 die_nest_count",
+    "c": "206 calls=4:41488a7938c13525 mem=48d1ef74e75ddc10 die_nest_count",
+    "rust": "206 calls=4:41488a7938c13525 mem=48d1ef74e75ddc10 die_nest_count"
+   },
+   {
+    "set": "tune",
+    "i": 2,
+    "exp": "202 calls=4:6816b98f06cb5bd3 mem=9b11369d76aee7a2 die_nest_count die_owner",
+    "c": "206 calls=4:6816b98f06cb5bd3 mem=9b11369d76aee7a2 die_nest_count die_owner",
+    "rust": "206 calls=4:6816b98f06cb5bd3 mem=9b11369d76aee7a2 die_nest_count die_owner"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/kernel/hpet.c::hpet_clkevt_legacy_resume",
+  "asked": 2200,
+  "differ": 139,
+  "same": 139,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 6,
+    "exp": "0 calls=0:14650fb0739d0383 mem=86d47fd34a270565 hpet_virt_address.value",
+    "c": "0 calls=0:14650fb0739d0383 mem=86d47fd34a270565 hpet_virt_address.value",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 7,
+    "exp": "0 calls=0:14650fb0739d0383 mem=2c4d8df5cb5f442d hpet_virt_address.value",
+    "c": "0 calls=0:14650fb0739d0383 mem=2c4d8df5cb5f442d hpet_virt_address.value",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 15,
+    "exp": "0 calls=0:14650fb0739d0383 mem=dfe407ec9df4671a hpet_virt_address.value",
+    "c": "0 calls=0:14650fb0739d0383 mem=dfe407ec9df4671a hpet_virt_address.value",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/kernel/hpet.c::hpet_clkevt_set_state_shutdown",
+  "asked": 2200,
+  "differ": 56,
+  "same": 56,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 2,
+    "exp": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 44,
+    "exp": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 65,
+    "exp": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "arch/x86/lib/csum-partial_64.c::csum_partial",
+  "asked": 2200,
+  "differ": 88,
+  "same": 88,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 134,
+    "exp": "ef67d5a7 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "ef67d5a7 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 167,
+    "exp": "63961833 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "63961833 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 179,
+    "exp": "f0f0f11 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "f0f0f11 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "drivers/base/cacheinfo.c::cache_add_dev",
+  "asked": 2200,
+  "differ": 1,
+  "same": 1,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 1343,
+    "exp": "0 calls=3:b61e29e14f9b4906 mem=f115c325dba51e8a ci_cache_dev ci_index_dev",
+    "c": "0 calls=3:b61e29e14f9b4906 mem=f115c325dba51e8a ci_cache_dev ci_index_dev",
+    "rust": "!sig 11"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "drivers/input/input.c::input_print_modalias_parts",
+  "asked": 2200,
+  "differ": 1,
+  "same": 0,
+  "c_stops": 0,
+  "c_other": 1,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 893,
+    "exp": "c8ca88c9 calls=356:37c9798793b5c93e mem=0000000000000007",
+    "c": "c8ca88c9 calls=356:21dfbf4a8803556b mem=0000000000000007 !ptr-outside",
+    "rust": "c8ca88c9 calls=356:21dfbf4a8803556b mem=0000000000000007 !ptr-outside"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "drivers/input/mouse/trackpoint.c::trackpoint_set_bit_attr",
+  "asked": 2200,
+  "differ": 97,
+  "same": 97,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 42,
+    "exp": "ffffffffffffffea calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "ffffffffffffffea calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 64,
+    "exp": "ffffffffffffffea calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "ffffffffffffffea calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 72,
+    "exp": "ffffffffffffffea calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "ffffffffffffffea calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "drivers/input/mouse/trackpoint.c::trackpoint_set_int_attr",
+  "asked": 2200,
+  "differ": 86,
+  "same": 86,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 4,
+    "exp": "ffffffffffffffea calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "ffffffffffffffea calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 7,
+    "exp": "ffffffffffffffea calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "ffffffffffffffea calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 58,
+    "exp": "ffffffffffffffea calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "ffffffffffffffea calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "fs/ioctl.c::fiemap_fill_next_extent",
+  "asked": 4500,
+  "differ": 412,
+  "same": 412,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 1,
+    "exp": "1 fieinfo=b3a6873222209779 fieinfo.fi_extents_start>k0_0+0 k0_0=14245ec8406b6f5c",
+    "c": "1 fieinfo=b3a6873222209779 fieinfo.fi_extents_start>k0_0+0 k0_0=14245ec8406b6f5c",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 2,
+    "exp": "1 fieinfo=e72a3559bcb17c7e fieinfo.fi_extents_start>k0_0+0 k0_0=4d2f6ba91b0a8d7f",
+    "c": "1 fieinfo=e72a3559bcb17c7e fieinfo.fi_extents_start>k0_0+0 k0_0=4d2f6ba91b0a8d7f",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 14,
+    "exp": "0 fieinfo=12e48079e2b843c3 fieinfo.fi_extents_start>k0_0+0 k0_0=481a52cb06432423",
+    "c": "0 fieinfo=12e48079e2b843c3 fieinfo.fi_extents_start>k0_0+0 k0_0=481a52cb06432423",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "fs/read_write.c::__do_sys_sendfile",
+  "asked": 2200,
+  "differ": 46,
+  "same": 46,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 12,
+    "exp": "fffffffffffffff7 calls=1:d76018d7bb63b26f mem=0000000000000007",
+    "c": "fffffffffffffff7 calls=1:d76018d7bb63b26f mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 32,
+    "exp": "fffffffffffffff7 calls=1:8ff5feb636d5af07 mem=0000000000000007",
+    "c": "fffffffffffffff7 calls=1:8ff5feb636d5af07 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 61,
+    "exp": "fffffffffffffff7 calls=1:0a929c2fdc9c48f0 mem=0000000000000007",
+    "c": "fffffffffffffff7 calls=1:0a929c2fdc9c48f0 mem=0000000000000007",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "fs/read_write.c::__do_sys_sendfile64",
+  "asked": 2200,
+  "differ": 41,
+  "same": 41,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 219,
+    "exp": "fffffffffffffff7 calls=1:d7e3998be0867b59 mem=0000000000000007",
+    "c": "fffffffffffffff7 calls=1:d7e3998be0867b59 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 220,
+    "exp": "fffffffffffffff7 calls=1:37e8048afe8240cd mem=0000000000000007",
+    "c": "fffffffffffffff7 calls=1:37e8048afe8240cd mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 257,
+    "exp": "fffffffffffffff7 calls=1:c8090e8375131fd7 mem=0000000000000007",
+    "c": "fffffffffffffff7 calls=1:c8090e8375131fd7 mem=0000000000000007",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "fs/xattr.c::__do_sys_lgetxattr",
+  "asked": 2200,
+  "differ": 1328,
+  "same": 1328,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 0,
+    "exp": "ffffffffffffffde calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "ffffffffffffffde calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 1,
+    "exp": "ffffffffffffffde calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "ffffffffffffffde calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 2,
+    "exp": "ffffffffffffffde calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "ffffffffffffffde calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/asm-generic/bitops/instrumented-atomic.h::clear_bit",
+  "asked": 4500,
+  "differ": 5,
+  "same": 5,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 1136,
+    "exp": "void addr=b3816954bbc8ee18",
+    "c": "void addr=b3816954bbc8ee18",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 1921,
+    "exp": "void addr=75ad94a26438b97a",
+    "c": "void addr=75ad94a26438b97a",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 2677,
+    "exp": "void addr=a2e4fe0a8a14645b",
+    "c": "void addr=a2e4fe0a8a14645b",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/asm-generic/bitops/instrumented-atomic.h::set_bit",
+  "asked": 4498,
+  "differ": 10,
+  "same": 10,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 656,
+    "exp": "void addr=1bd4773d36a3038d",
+    "c": "void addr=1bd4773d36a3038d",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 953,
+    "exp": "void addr=25cf20e3e9cc9db2",
+    "c": "void addr=25cf20e3e9cc9db2",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 1170,
+    "exp": "void addr=58dec87e66106ceb",
+    "c": "void addr=58dec87e66106ceb",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/asm-generic/bitops/instrumented-atomic.h::test_and_clear_bit",
+  "asked": 4499,
+  "differ": 13,
+  "same": 13,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 207,
+    "exp": "0 addr=9f88811b059cf5e3",
+    "c": "0 addr=9f88811b059cf5e3",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 571,
+    "exp": "0 addr=9c157bc986c34675",
+    "c": "0 addr=9c157bc986c34675",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 931,
+    "exp": "0 addr=eaa8d6cab6a83b4f",
+    "c": "0 addr=eaa8d6cab6a83b4f",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/asm-generic/bitops/instrumented-lock.h::__clear_bit_unlock",
+  "asked": 4500,
+  "differ": 4,
+  "same": 4,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 1263,
+    "exp": "void addr=3172bf599a9bffb2",
+    "c": "void addr=3172bf599a9bffb2",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 1426,
+    "exp": "void addr=16c6a51ecaf9ae3c",
+    "c": "void addr=16c6a51ecaf9ae3c",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "held",
+    "i": 805,
+    "exp": "void addr=89c3d64b7a79728e",
+    "c": "void addr=89c3d64b7a79728e",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/asm-generic/bitops/instrumented-lock.h::clear_bit_unlock",
+  "asked": 4499,
+  "differ": 7,
+  "same": 7,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 460,
+    "exp": "void addr=fc892b014d5b3788",
+    "c": "void addr=fc892b014d5b3788",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 470,
+    "exp": "void addr=b8cf1176967eb327",
+    "c": "void addr=b8cf1176967eb327",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 1414,
+    "exp": "void addr=a482799f5166f0ee",
+    "c": "void addr=a482799f5166f0ee",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/etherdevice.h::eth_skb_pkt_type",
+  "asked": 2200,
+  "differ": 2,
+  "same": 2,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 345,
+    "exp": "void calls=0:14650fb0739d0383 mem=7283c3e30385cce4 skb",
+    "c": "void calls=0:14650fb0739d0383 mem=7283c3e30385cce4 skb",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 413,
+    "exp": "void calls=0:14650fb0739d0383 mem=bf970b409ee68c74 skb",
+    "c": "void calls=0:14650fb0739d0383 mem=bf970b409ee68c74 skb",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/etherdevice.h::ether_addr_equal",
+  "asked": 4500,
+  "differ": 14,
+  "same": 14,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 295,
+    "exp": "0",
+    "c": "0",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 990,
+    "exp": "0",
+    "c": "0",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 1203,
+    "exp": "0",
+    "c": "0",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/etherdevice.h::ether_addr_equal_64bits",
+  "asked": 4500,
+  "differ": 21,
+  "same": 21,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 369,
+    "exp": "1",
+    "c": "1",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 1056,
+    "exp": "1",
+    "c": "1",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 1270,
+    "exp": "1",
+    "c": "1",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/etherdevice.h::ether_addr_equal_unaligned",
+  "asked": 4500,
+  "differ": 1,
+  "same": 1,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 1521,
+    "exp": "1",
+    "c": "1",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/etherdevice.h::is_broadcast_ether_addr",
+  "asked": 4449,
+  "differ": 12,
+  "same": 12,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 208,
+    "exp": "0",
+    "c": "0",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 249,
+    "exp": "0",
+    "c": "0",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 700,
+    "exp": "0",
+    "c": "0",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/etherdevice.h::is_link_local_ether_addr",
+  "asked": 4458,
+  "differ": 14,
+  "same": 14,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 227,
+    "exp": "0",
+    "c": "0",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 575,
+    "exp": "0",
+    "c": "0",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 997,
+    "exp": "0",
+    "c": "0",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/etherdevice.h::is_multicast_ether_addr_64bits",
+  "asked": 4442,
+  "differ": 379,
+  "same": 379,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 10,
+    "exp": "1",
+    "c": "1",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 12,
+    "exp": "0",
+    "c": "0",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 50,
+    "exp": "1",
+    "c": "1",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/etherdevice.h::is_valid_ether_addr",
+  "asked": 4450,
+  "differ": 64,
+  "same": 64,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 115,
+    "exp": "0",
+    "c": "0",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 367,
+    "exp": "0",
+    "c": "0",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 378,
+    "exp": "0",
+    "c": "0",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/etherdevice.h::is_zero_ether_addr",
+  "asked": 4446,
+  "differ": 13,
+  "same": 13,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 225,
+    "exp": "0",
+    "c": "0",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 329,
+    "exp": "0",
+    "c": "0",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 863,
+    "exp": "0",
+    "c": "0",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/fsnotify_backend.h::fsnotify_iter_step",
+  "asked": 4500,
+  "differ": 496,
+  "same": 496,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 2310,
+    "exp": "6fc10000 iter=298e64f66f08049f iter.marks[0]>k0_0+0 iter.marks[1]>k0_1+0 iter.ma",
+    "c": "6fc10000 iter=298e64f66f08049f iter.marks[0]>k0_0+0 iter.marks[1]>k0_1+0 iter.ma",
+    "rust": "!sig 14"
+   },
+   {
+    "set": "tune",
+    "i": 2312,
+    "exp": "17 iter=f15cd63ad6fd2f46 iter.marks[0]>k0_0+0 iter.marks[1]>k0_1+0 iter.marks[2]",
+    "c": "17 iter=f15cd63ad6fd2f46 iter.marks[0]>k0_0+0 iter.marks[1]>k0_1+0 iter.marks[2]",
+    "rust": "!sig 14"
+   },
+   {
+    "set": "tune",
+    "i": 2313,
+    "exp": "2b5af001 iter=2b795cf0e26c4f12 iter.marks[0]>k0_0+0 iter.marks[1]>k0_1+0 iter.ma",
+    "c": "2b5af001 iter=2b795cf0e26c4f12 iter.marks[0]>k0_0+0 iter.marks[1]>k0_1+0 iter.ma",
+    "rust": "!sig 14"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/ip.h::iph_totlen",
+  "asked": 4411,
+  "differ": 5,
+  "same": 5,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 651,
+    "exp": "0 k0_0=46fae2eeb515da31 k0_0@256>k0_0+256 k0_0@264>k0_0+256 k0_1=d1c05a6a4e4a0e6",
+    "c": "0 k0_0=46fae2eeb515da31 k0_0@256>k0_0+256 k0_0@264>k0_0+256 k0_1=d1c05a6a4e4a0e6",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 2165,
+    "exp": "0 k0_0=a1fa940f02f1af5b k0_0@256>k0_0+256 k0_0@264>k0_0+256 k0_1=d189cf8603c863b",
+    "c": "0 k0_0=a1fa940f02f1af5b k0_0@256>k0_0+256 k0_0@264>k0_0+256 k0_1=d189cf8603c863b",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 2198,
+    "exp": "0 k0_0=becbc32c0d7b0373 k0_0@256>k0_0+256 k0_0@264>k0_0+256 k0_1=8f6eb036baea0fa",
+    "c": "0 k0_0=becbc32c0d7b0373 k0_0@256>k0_0+256 k0_0@264>k0_0+256 k0_1=8f6eb036baea0fa",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/ipv6.h::ipv6_payload_len",
+  "asked": 4326,
+  "differ": 1,
+  "same": 1,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "held",
+    "i": 508,
+    "exp": "0 k0_0=694d151b48a89850 k0_0@256>k0_0+256 k0_0@264>k0_0+256 k0_1=ab52549db2086ae",
+    "c": "0 k0_0=694d151b48a89850 k0_0@256>k0_0+256 k0_0@264>k0_0+256 k0_1=ab52549db2086ae",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/mm.h::__vma_atomic_valid_flag",
+  "asked": 3213,
+  "differ": 1,
+  "same": 1,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 525,
+    "exp": "0 vma=579324e34fe98d95 vma.vm_mm>k0_0+0 vma.anon_vma_chain.next>l0_0.0+0 vma.ano",
+    "c": "0 vma=579324e34fe98d95 vma.vm_mm>k0_0+0 vma.anon_vma_chain.next>l0_0.0+0 vma.ano",
+    "rust": "1 vma=579324e34fe98d95 vma.vm_mm>k0_0+0 vma.anon_vma_chain.next>l0_0.0+0 vma.ano"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/mm.h::mm_flags_clear",
+  "asked": 3408,
+  "differ": 15,
+  "same": 6,
+  "c_stops": 0,
+  "c_other": 9,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 407,
+    "exp": "void mm=9030738d018c4710 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/inclu",
+    "c": "void mm=9030738d018c4710 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/inclu",
+    "rust": "void mm=9030738d018c4710 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/inclu"
+   },
+   {
+    "set": "tune",
+    "i": 527,
+    "exp": "void mm=b1b3395028942bfa mm.struct mm_struct::(anonymous at /k/linux-7.3.8/inclu",
+    "c": "void mm=b1b3395028942bfa mm.struct mm_struct::(anonymous at /k/linux-7.3.8/inclu",
+    "rust": "void mm=b1b3395028942bfa mm.struct mm_struct::(anonymous at /k/linux-7.3.8/inclu"
+   },
+   {
+    "set": "tune",
+    "i": 582,
+    "exp": "void mm=7afb25d6d5c2b242 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/inclu",
+    "c": "void mm=7afb25d6d5c2b242 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/inclu",
+    "rust": "void mm=7afb25d6d5c2b242 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/inclu"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/mm.h::mm_flags_test_and_clear",
+  "asked": 3408,
+  "differ": 14,
+  "same": 5,
+  "c_stops": 0,
+  "c_other": 9,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 168,
+    "exp": "0 mm=bd926712f5bdfd26 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/",
+    "c": "1 mm=bd926712f5bdfd26 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/",
+    "rust": "1 mm=bd926712f5bdfd26 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/"
+   },
+   {
+    "set": "tune",
+    "i": 456,
+    "exp": "0 mm=f50092d606b40ccd mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/",
+    "c": "1 mm=f50092d606b40ccd mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/",
+    "rust": "1 mm=f50092d606b40ccd mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/"
+   },
+   {
+    "set": "tune",
+    "i": 1496,
+    "exp": "0 mm=a48a830d028cb474 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/",
+    "c": "0 mm=a48a830d028cb474 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/",
+    "rust": "1 mm=a48a830d028cb474 mm.struct mm_struct::(anonymous at /k/linux-7.3.8/include/"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/netdevice.h::netdev_phys_item_id_same",
+  "asked": 4500,
+  "differ": 10,
+  "same": 10,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 197,
+    "exp": "0 a=ab68e47fe85e3931 b=bf975211170b0376",
+    "c": "0 a=ab68e47fe85e3931 b=bf975211170b0376",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 1887,
+    "exp": "0 a=9875b705e63a54a3 b=b9a1591706b94585",
+    "c": "0 a=9875b705e63a54a3 b=b9a1591706b94585",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 2079,
+    "exp": "0 a=b52a3da270e2888a b=d8e6975558e81995",
+    "c": "0 a=b52a3da270e2888a b=d8e6975558e81995",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/netdevice.h::netif_needs_gso",
+  "asked": 4500,
+  "differ": 60,
+  "same": 60,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 12,
+    "exp": "1 skb=d1bd0dd015bf62b6 skb.sk>null skb.head>k0_1+0 skb.data>k0_2+0 k0_1=c788e35b",
+    "c": "1 skb=d1bd0dd015bf62b6 skb.sk>null skb.head>k0_1+0 skb.data>k0_2+0 k0_1=c788e35b",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 108,
+    "exp": "1 skb=773acd7d5b3975ad skb.sk>null skb.head>k0_1+0 skb.data>k0_2+0 k0_1=c65fd450",
+    "c": "1 skb=773acd7d5b3975ad skb.sk>null skb.head>k0_1+0 skb.data>k0_2+0 k0_1=c65fd450",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 175,
+    "exp": "1 skb=f853de2f9ef80e40 skb.sk>null skb.head>k0_1+0 skb.data>k0_2+0 k0_1=d606ed03",
+    "c": "1 skb=f853de2f9ef80e40 skb.sk>null skb.head>k0_1+0 skb.data>k0_2+0 k0_1=d606ed03",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/netdevice.h::skb_gso_ok",
+  "asked": 4500,
+  "differ": 54,
+  "same": 54,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 133,
+    "exp": "0 skb=6747ae9be8e86708 skb.sk>null skb.head>k0_1+0 skb.data>k0_2+0 k0_1=f6a063ca",
+    "c": "0 skb=6747ae9be8e86708 skb.sk>null skb.head>k0_1+0 skb.data>k0_2+0 k0_1=f6a063ca",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 223,
+    "exp": "0 skb=f7f9e047339493d8 skb.sk>null skb.head>k0_1+0 skb.data>k0_2+0 k0_1=c325c61c",
+    "c": "0 skb=f7f9e047339493d8 skb.sk>null skb.head>k0_1+0 skb.data>k0_2+0 k0_1=c325c61c",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 303,
+    "exp": "0 skb=c9f3da066e44a513 skb.sk>null skb.head>k0_1+0 skb.data>k0_2+0 k0_1=55cae35b",
+    "c": "0 skb=c9f3da066e44a513 skb.sk>null skb.head>k0_1+0 skb.data>k0_2+0 k0_1=55cae35b",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/nfs.h::nfs_compare_fh",
+  "asked": 4500,
+  "differ": 1,
+  "same": 1,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 551,
+    "exp": "1",
+    "c": "1",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/nodemask.h::__node_clear",
+  "asked": 4471,
+  "differ": 14,
+  "same": 14,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 631,
+    "exp": "void dstp=dcbd85b2f5d1972c",
+    "c": "void dstp=dcbd85b2f5d1972c",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 1129,
+    "exp": "void dstp=a4ee6299d05c3046",
+    "c": "void dstp=a4ee6299d05c3046",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 1207,
+    "exp": "void dstp=a2aefd0ebe0bba2a",
+    "c": "void dstp=a2aefd0ebe0bba2a",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/sched.h::clear_tsk_thread_flag",
+  "asked": 1341,
+  "differ": 6,
+  "same": 6,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 228,
+    "exp": "void tsk=6e1aabab16397c42 tsk.stack>k0_0+0 tsk.wake_entry.llist.next>p0+56 tsk.l",
+    "c": "void tsk=6e1aabab16397c42 tsk.stack>k0_0+0 tsk.wake_entry.llist.next>p0+56 tsk.l",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 292,
+    "exp": "void tsk=2ede71af968c0381 tsk.stack>k0_0+0 tsk.wake_entry.llist.next>p0+56 tsk.l",
+    "c": "void tsk=2ede71af968c0381 tsk.stack>k0_0+0 tsk.wake_entry.llist.next>p0+56 tsk.l",
+    "rust": "void tsk=2ede71af968c0381 tsk.stack>k0_0+0 tsk.wake_entry.llist.next>p0+56 tsk.l"
+   },
+   {
+    "set": "tune",
+    "i": 452,
+    "exp": "void tsk=1e1a55489c6746db tsk.stack>k0_0+0 tsk.wake_entry.llist.next>p0+56 tsk.l",
+    "c": "void tsk=1e1a55489c6746db tsk.stack>k0_0+0 tsk.wake_entry.llist.next>p0+56 tsk.l",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/sched.h::set_tsk_thread_flag",
+  "asked": 1341,
+  "differ": 4,
+  "same": 4,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 706,
+    "exp": "void tsk=a564fec161230c59 tsk.stack>k0_0+0 tsk.wake_entry.llist.next>p0+56 tsk.l",
+    "c": "void tsk=a564fec161230c59 tsk.stack>k0_0+0 tsk.wake_entry.llist.next>p0+56 tsk.l",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 738,
+    "exp": "void tsk=f52a3b8556e86f6c tsk.stack>k0_0+0 tsk.wake_entry.llist.next>p0+56 tsk.l",
+    "c": "void tsk=f52a3b8556e86f6c tsk.stack>k0_0+0 tsk.wake_entry.llist.next>p0+56 tsk.l",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 849,
+    "exp": "void tsk=b289a38ea416f399 tsk.stack>k0_0+0 tsk.wake_entry.llist.next>p0+56 tsk.l",
+    "c": "void tsk=b289a38ea416f399 tsk.stack>k0_0+0 tsk.wake_entry.llist.next>p0+56 tsk.l",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/sched.h::update_tsk_thread_flag",
+  "asked": 1341,
+  "differ": 5,
+  "same": 5,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 249,
+    "exp": "void tsk=d093971890563439 tsk.stack>k0_0+0 tsk.wake_entry.llist.next>p0+56 tsk.l",
+    "c": "void tsk=d093971890563439 tsk.stack>k0_0+0 tsk.wake_entry.llist.next>p0+56 tsk.l",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 302,
+    "exp": "void tsk=4e7c2cabb5aba3b4 tsk.stack>k0_0+0 tsk.wake_entry.llist.next>p0+56 tsk.l",
+    "c": "void tsk=4e7c2cabb5aba3b4 tsk.stack>k0_0+0 tsk.wake_entry.llist.next>p0+56 tsk.l",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 464,
+    "exp": "void tsk=a0367639dbf76d86 tsk.stack>k0_0+0 tsk.wake_entry.llist.next>p0+56 tsk.l",
+    "c": "void tsk=a0367639dbf76d86 tsk.stack>k0_0+0 tsk.wake_entry.llist.next>p0+56 tsk.l",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/skbuff.h::lco_csum",
+  "asked": 2200,
+  "differ": 3,
+  "same": 3,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 1013,
+    "exp": "ffff3cff calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "ffff3cff calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "held",
+    "i": 136,
+    "exp": "2391fbe3 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "2391fbe3 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "held",
+    "i": 466,
+    "exp": "ffff3cff calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "ffff3cff calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/skbuff.h::skb_has_frag_list",
+  "asked": 4500,
+  "differ": 9,
+  "same": 9,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 423,
+    "exp": "1 k0_1=153222b9766e664d k0_2=a86a4ae30e659dfe",
+    "c": "1 k0_1=153222b9766e664d k0_2=a86a4ae30e659dfe",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 796,
+    "exp": "1 k0_1=d59ce5ce0b13703c k0_2=ac6efb9a9b2fc9a2",
+    "c": "1 k0_1=d59ce5ce0b13703c k0_2=ac6efb9a9b2fc9a2",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 1291,
+    "exp": "1 k0_1=ba0002f1cd0c398c k0_2=c2d12d024f1e7935",
+    "c": "1 k0_1=ba0002f1cd0c398c k0_2=c2d12d024f1e7935",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/skbuff.h::skb_irq_freeable",
+  "asked": 4500,
+  "differ": 5,
+  "same": 5,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 19,
+    "exp": "0 k0_1=59c600f559f306ed k0_2=7898884f7b7201c3",
+    "c": "0 k0_1=59c600f559f306ed k0_2=7898884f7b7201c3",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 1699,
+    "exp": "0 k0_1=af5ca701ceaa7ef5 k0_2=a57baa4857e4ad5a",
+    "c": "0 k0_1=af5ca701ceaa7ef5 k0_2=a57baa4857e4ad5a",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 1740,
+    "exp": "0 k0_1=34c89a2ece6c4825 k0_2=e00d9874d56bbd75",
+    "c": "0 k0_1=34c89a2ece6c4825 k0_2=e00d9874d56bbd75",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/skbuff.h::skb_is_gso",
+  "asked": 4500,
+  "differ": 1,
+  "same": 1,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 1425,
+    "exp": "1 k0_1=8d3aed041259b119 k0_2=342041f868346fc5",
+    "c": "1 k0_1=8d3aed041259b119 k0_2=342041f868346fc5",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/skbuff.h::skb_is_gso_tcp",
+  "asked": 4500,
+  "differ": 112,
+  "same": 112,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 0,
+    "exp": "1 k0_1=d09ca9cc8eaeddb6 k0_2=05ab532ecb36695d",
+    "c": "1 k0_1=d09ca9cc8eaeddb6 k0_2=05ab532ecb36695d",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 17,
+    "exp": "1 k0_1=61575b20822daa0f k0_2=745988e063ec2c38",
+    "c": "1 k0_1=61575b20822daa0f k0_2=745988e063ec2c38",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 34,
+    "exp": "1 k0_1=96c381db59d4e9ac k0_2=24880bd8ab0ef42b",
+    "c": "1 k0_1=96c381db59d4e9ac k0_2=24880bd8ab0ef42b",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/skbuff.h::skb_is_gso_v6",
+  "asked": 4500,
+  "differ": 127,
+  "same": 127,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 50,
+    "exp": "0 k0_1=975148cc859fc588 k0_2=65ac6d3380b7bffb",
+    "c": "0 k0_1=975148cc859fc588 k0_2=65ac6d3380b7bffb",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 55,
+    "exp": "0 k0_1=872a6253ef4a8329 k0_2=34663a1955bb21b4",
+    "c": "0 k0_1=872a6253ef4a8329 k0_2=34663a1955bb21b4",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 108,
+    "exp": "0 k0_1=c5e0aba49ee31dbc k0_2=53df4b2a7fc18ed4",
+    "c": "0 k0_1=c5e0aba49ee31dbc k0_2=53df4b2a7fc18ed4",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/skbuff.h::skb_needs_linearize",
+  "asked": 4500,
+  "differ": 11,
+  "same": 11,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 44,
+    "exp": "0 skb=555ce2eabb9ee861 skb.sk>null skb.head>k0_1+0 skb.data>k0_2+0 k0_1=f15cf21d",
+    "c": "0 skb=555ce2eabb9ee861 skb.sk>null skb.head>k0_1+0 skb.data>k0_2+0 k0_1=f15cf21d",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 485,
+    "exp": "1 skb=6e1d62274fff1308 skb.sk>null skb.head>k0_1+0 skb.data>k0_2+0 k0_1=3098ca91",
+    "c": "1 skb=6e1d62274fff1308 skb.sk>null skb.head>k0_1+0 skb.data>k0_2+0 k0_1=3098ca91",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 744,
+    "exp": "0 skb=3be6f5d19483a6b5 skb.sk>null skb.head>k0_1+0 skb.data>k0_2+0 k0_1=fce3f22f",
+    "c": "0 skb=3be6f5d19483a6b5 skb.sk>null skb.head>k0_1+0 skb.data>k0_2+0 k0_1=fce3f22f",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/skbuff.h::skb_orphan_frags",
+  "asked": 2200,
+  "differ": 2,
+  "same": 2,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 918,
+    "exp": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "held",
+    "i": 449,
+    "exp": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/skbuff.h::skb_orphan_frags_rx",
+  "asked": 2200,
+  "differ": 8,
+  "same": 8,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 188,
+    "exp": "fffffffb calls=1:4fb134bad4a64dd3 mem=0000000000000007",
+    "c": "fffffffb calls=1:4fb134bad4a64dd3 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 517,
+    "exp": "0 calls=1:55adb198c34d4c92 mem=0000000000000007",
+    "c": "0 calls=1:55adb198c34d4c92 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 791,
+    "exp": "0 calls=1:a03f4142d75019c8 mem=0000000000000007",
+    "c": "0 calls=1:a03f4142d75019c8 mem=0000000000000007",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/skbuff.h::skb_warn_if_lro",
+  "asked": 2200,
+  "differ": 1,
+  "same": 1,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 282,
+    "exp": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/skbuff.h::skb_zcopy",
+  "asked": 2200,
+  "differ": 3,
+  "same": 3,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 413,
+    "exp": "0xc3c3c3c3c3c3c30c calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "0xc3c3c3c3c3c3c30c calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "held",
+    "i": 84,
+    "exp": "0xc3c3c32ff896797f calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "0xc3c3c32ff896797f calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "held",
+    "i": 299,
+    "exp": "0xc35645527129554c calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "0xc35645527129554c calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/thread_info.h::clear_ti_thread_flag",
+  "asked": 4499,
+  "differ": 6,
+  "same": 6,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 488,
+    "exp": "void ti=f987af2e35fa45f3",
+    "c": "void ti=f987af2e35fa45f3",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 1234,
+    "exp": "void ti=266b38bf9e18f4a3",
+    "c": "void ti=266b38bf9e18f4a3",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 1921,
+    "exp": "void ti=86931d8d928a3d04",
+    "c": "void ti=86931d8d928a3d04",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/thread_info.h::set_ti_thread_flag",
+  "asked": 4498,
+  "differ": 20,
+  "same": 20,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 297,
+    "exp": "void ti=63d88164b917319c",
+    "c": "void ti=63d88164b917319c",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 327,
+    "exp": "void ti=6c80b7a7c0cd5cf5",
+    "c": "void ti=6c80b7a7c0cd5cf5",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 396,
+    "exp": "void ti=557ed76aa864f967",
+    "c": "void ti=557ed76aa864f967",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/thread_info.h::update_ti_thread_flag",
+  "asked": 4498,
+  "differ": 12,
+  "same": 12,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 43,
+    "exp": "void ti=800d6b91f541d77a",
+    "c": "void ti=800d6b91f541d77a",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 411,
+    "exp": "void ti=be17d9c5f21dec58",
+    "c": "void ti=be17d9c5f21dec58",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 538,
+    "exp": "void ti=aa5b49f6fac6496a",
+    "c": "void ti=aa5b49f6fac6496a",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/udp.h::udp_cmsg_recv",
+  "asked": 2200,
+  "differ": 7,
+  "same": 7,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 293,
+    "exp": "void calls=1:dcde8b7bf3328b5f mem=0000000000000007",
+    "c": "void calls=1:dcde8b7bf3328b5f mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 656,
+    "exp": "void calls=1:dcde8b7bf3328b5f mem=0000000000000007",
+    "c": "void calls=1:dcde8b7bf3328b5f mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 720,
+    "exp": "void calls=1:dcde8b7bf3328b5f mem=0000000000000007",
+    "c": "void calls=1:dcde8b7bf3328b5f mem=0000000000000007",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/udp.h::udp_unexpected_gso",
+  "asked": 2200,
+  "differ": 2,
+  "same": 2,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 1215,
+    "exp": "1 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "1 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "held",
+    "i": 457,
+    "exp": "1 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "1 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/linux/xarray.h::xa_tag_pointer",
+  "asked": 4480,
+  "differ": 48,
+  "same": 0,
+  "c_stops": 0,
+  "c_other": 48,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 4,
+    "exp": "p0+60 p=911ce00cef597038",
+    "c": "p0+12 p=911ce00cef597038",
+    "rust": "p0+12 p=911ce00cef597038"
+   },
+   {
+    "set": "tune",
+    "i": 62,
+    "exp": "p0+64 p=c2686d602a167359",
+    "c": "p0+0 p=c2686d602a167359",
+    "rust": "p0+0 p=c2686d602a167359"
+   },
+   {
+    "set": "tune",
+    "i": 249,
+    "exp": "p0+80 p=f5729436b12433a7",
+    "c": "p0+0 p=f5729436b12433a7",
+    "rust": "p0+0 p=f5729436b12433a7"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/net/addrconf.h::ipv6_mc_may_pull",
+  "asked": 2200,
+  "differ": 12,
+  "same": 1,
+  "c_stops": 11,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 29,
+    "exp": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 39,
+    "exp": "0 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "!sig 6",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 125,
+    "exp": "1 calls=1:a6b3b6418a1a2f02 mem=0000000000000007",
+    "c": "!sig 6",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/net/ip.h::snmp_get_cpu_field64",
+  "asked": 2200,
+  "differ": 57,
+  "same": 57,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 97,
+    "exp": "c3c3c30000303130 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "c3c3c30000303130 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 129,
+    "exp": "c334353836333032 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "c334353836333032 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 140,
+    "exp": "c3c3c39a590a2dff calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "c3c3c39a590a2dff calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/net/sock.h::sock_flag",
+  "asked": 2521,
+  "differ": 19,
+  "same": 18,
+  "c_stops": 0,
+  "c_other": 1,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 32,
+    "exp": "0 k0_0=5c872e10da64b0ca k0_0@400>k0_0+400 k0_0@408>k0_0+400 k0_1=c4d640d4620b1fc",
+    "c": "0 k0_0=5c872e10da64b0ca k0_0@400>k0_0+400 k0_0@408>k0_0+400 k0_1=c4d640d4620b1fc",
+    "rust": "1 k0_0=5c872e10da64b0ca k0_0@400>k0_0+400 k0_0@408>k0_0+400 k0_1=c4d640d4620b1fc"
+   },
+   {
+    "set": "tune",
+    "i": 80,
+    "exp": "0 k0_0=3252c99790ae02c5 k0_0@400>k0_0+400 k0_0@408>k0_0+400 k0_1=cd105b4c1c87d84",
+    "c": "0 k0_0=3252c99790ae02c5 k0_0@400>k0_0+400 k0_0@408>k0_0+400 k0_1=cd105b4c1c87d84",
+    "rust": "1 k0_0=3252c99790ae02c5 k0_0@400>k0_0+400 k0_0@408>k0_0+400 k0_1=cd105b4c1c87d84"
+   },
+   {
+    "set": "tune",
+    "i": 265,
+    "exp": "0 k0_0=e233e02899ca31c9 k0_0@400>k0_0+400 k0_0@408>k0_0+400 k0_1=8519231391145f4",
+    "c": "0 k0_0=e233e02899ca31c9 k0_0@400>k0_0+400 k0_0@408>k0_0+400 k0_1=8519231391145f4",
+    "rust": "1 k0_0=e233e02899ca31c9 k0_0@400>k0_0+400 k0_0@408>k0_0+400 k0_1=8519231391145f4"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/net/sock.h::sock_reset_flag",
+  "asked": 2521,
+  "differ": 14,
+  "same": 14,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "held",
+    "i": 27,
+    "exp": "void sk=e4ba94e2c8a9da66 sk.__sk_common.skc_prot>k0_0+0 sk.sk_backlog.head>k0_1+",
+    "c": "void sk=e4ba94e2c8a9da66 sk.__sk_common.skc_prot>k0_0+0 sk.sk_backlog.head>k0_1+",
+    "rust": "void sk=e4ba94e2c8a9da66 sk.__sk_common.skc_prot>k0_0+0 sk.sk_backlog.head>k0_1+"
+   },
+   {
+    "set": "held",
+    "i": 90,
+    "exp": "void sk=d7955826966a35ec sk.__sk_common.skc_prot>k0_0+0 sk.sk_backlog.head>k0_1+",
+    "c": "void sk=d7955826966a35ec sk.__sk_common.skc_prot>k0_0+0 sk.sk_backlog.head>k0_1+",
+    "rust": "void sk=d7955826966a35ec sk.__sk_common.skc_prot>k0_0+0 sk.sk_backlog.head>k0_1+"
+   },
+   {
+    "set": "held",
+    "i": 135,
+    "exp": "void sk=75deb333a9f7581b sk.__sk_common.skc_prot>k0_0+0 sk.sk_backlog.head>k0_1+",
+    "c": "void sk=75deb333a9f7581b sk.__sk_common.skc_prot>k0_0+0 sk.sk_backlog.head>k0_1+",
+    "rust": "void sk=75deb333a9f7581b sk.__sk_common.skc_prot>k0_0+0 sk.sk_backlog.head>k0_1+"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "include/video/vga.h::vga_r",
+  "asked": 2200,
+  "differ": 169,
+  "same": 169,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 36,
+    "exp": "c3 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "c3 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 44,
+    "exp": "c3 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "c3 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 80,
+    "exp": "c3 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "c3 calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "kernel/groups.c::__se_sys_setgroups",
+  "asked": 2200,
+  "differ": 61,
+  "same": 61,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 1,
+    "exp": "fffffffffffffdfb calls=4:2b7dbb689928555c mem=7ed8631ad9c0fe7f __kvmalloc_node_n",
+    "c": "fffffffffffffdfb calls=4:2b7dbb689928555c mem=7ed8631ad9c0fe7f __kvmalloc_node_n",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 44,
+    "exp": "8 calls=4:a7ba19f2cc5030ea mem=11d182dcdeff18cc __kvmalloc_node_noprof() prepare",
+    "c": "8 calls=4:a7ba19f2cc5030ea mem=11d182dcdeff18cc __kvmalloc_node_noprof() prepare",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 57,
+    "exp": "0 calls=4:8622e3bac4905fdd mem=5b4f4492b18f0576 __kvmalloc_node_noprof() prepare",
+    "c": "0 calls=4:8622e3bac4905fdd mem=5b4f4492b18f0576 __kvmalloc_node_noprof() prepare",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "kernel/groups.c::groups_from_user",
+  "asked": 2200,
+  "differ": 597,
+  "same": 597,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 1,
+    "exp": "0 calls=0:14650fb0739d0383 mem=b979a73d49025c87 group_info",
+    "c": "0 calls=0:14650fb0739d0383 mem=b979a73d49025c87 group_info",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 11,
+    "exp": "0 calls=0:14650fb0739d0383 mem=59615037bf69b058 group_info",
+    "c": "0 calls=0:14650fb0739d0383 mem=59615037bf69b058 group_info",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 14,
+    "exp": "0 calls=0:14650fb0739d0383 mem=bd78d4acdadfd97f group_info",
+    "c": "0 calls=0:14650fb0739d0383 mem=bd78d4acdadfd97f group_info",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "kernel/kthread.c::kthread_cancel_delayed_work_timer",
+  "asked": 2200,
+  "differ": 0,
+  "same": 0,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [],
+  "outcome": "ok"
+ },
+ {
+  "key": "kernel/printk/printk.c::kmsg_dump_get_line",
+  "asked": 600,
+  "differ": 2,
+  "same": 2,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 226,
+    "exp": "1 calls=2:579ae3c48806f862 mem=0000000000000007 line=231641c750b59c27 len=108586",
+    "c": "1 calls=2:579ae3c48806f862 mem=0000000000000007 line=231641c750b59c27 len=108586",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 315,
+    "exp": "1 calls=2:88aacdb2cba99493 mem=0de0fc49bd88bbd6 iter line=c0dbc36c6e14e05c len=1",
+    "c": "1 calls=2:88aacdb2cba99493 mem=0de0fc49bd88bbd6 iter line=c0dbc36c6e14e05c len=1",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "kernel/printk/printk.c::record_print_text",
+  "asked": 2200,
+  "differ": 1,
+  "same": 1,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 697,
+    "exp": "0 calls=1:7e7c81d5f243a355 mem=898051fba7fd2f78 r.text_buf",
+    "c": "0 calls=1:7e7c81d5f243a355 mem=898051fba7fd2f78 r.text_buf",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "kernel/ptrace.c::ptrace_set_syscall_info",
+  "asked": 1341,
+  "differ": 757,
+  "same": 757,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 4,
+    "exp": "ffffffea child=98bc189ece224202 child.stack>k0_0+0 child.wake_entry.llist.next>p",
+    "c": "ffffffea child=98bc189ece224202 child.stack>k0_0+0 child.wake_entry.llist.next>p",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 5,
+    "exp": "ffffffea child=e949e9dc271bea5d child.stack>k0_0+0 child.wake_entry.llist.next>p",
+    "c": "ffffffea child=e949e9dc271bea5d child.stack>k0_0+0 child.wake_entry.llist.next>p",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 8,
+    "exp": "ffffffea child=bce2d44628cab6e0 child.stack>k0_0+0 child.wake_entry.llist.next>p",
+    "c": "ffffffea child=bce2d44628cab6e0 child.stack>k0_0+0 child.wake_entry.llist.next>p",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "kernel/time/tick-broadcast.c::tick_device_uses_broadcast",
+  "asked": 2200,
+  "differ": 0,
+  "same": 0,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [],
+  "outcome": "ok"
+ },
+ {
+  "key": "lib/decompress.c::decompress_method",
+  "asked": 2200,
+  "differ": 99,
+  "same": 99,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 100,
+    "exp": "NULL calls=0:14650fb0739d0383 mem=648f926c6d8da708 name",
+    "c": "NULL calls=0:14650fb0739d0383 mem=648f926c6d8da708 name",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 102,
+    "exp": "NULL calls=0:14650fb0739d0383 mem=648f926c6d8da708 name",
+    "c": "NULL calls=0:14650fb0739d0383 mem=648f926c6d8da708 name",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 132,
+    "exp": "NULL calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "NULL calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "lib/iov_iter.c::copy_iovec_from_user",
+  "asked": 2200,
+  "differ": 1889,
+  "same": 1889,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 0,
+    "exp": "ffffffea calls=0:14650fb0739d0383 mem=dd92f8f8ee34cc10 iov",
+    "c": "ffffffea calls=0:14650fb0739d0383 mem=dd92f8f8ee34cc10 iov",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 1,
+    "exp": "ffffffea calls=0:14650fb0739d0383 mem=68fe6712483efad4 iov",
+    "c": "ffffffea calls=0:14650fb0739d0383 mem=68fe6712483efad4 iov",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 4,
+    "exp": "ffffffea calls=0:14650fb0739d0383 mem=f649e319a27f99b8 iov",
+    "c": "ffffffea calls=0:14650fb0739d0383 mem=f649e319a27f99b8 iov",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "lib/iov_iter.c::iovec_from_user",
+  "asked": 2200,
+  "differ": 526,
+  "same": 526,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 2,
+    "exp": "-22 calls=0:14650fb0739d0383 mem=ade08e158348ea8a fast_iov",
+    "c": "-22 calls=0:14650fb0739d0383 mem=ade08e158348ea8a fast_iov",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 8,
+    "exp": "-22 calls=0:14650fb0739d0383 mem=b278e8a375b433c5 fast_iov",
+    "c": "-22 calls=0:14650fb0739d0383 mem=b278e8a375b433c5 fast_iov",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 31,
+    "exp": "-22 calls=0:14650fb0739d0383 mem=63225e9750d88b17 fast_iov",
+    "c": "-22 calls=0:14650fb0739d0383 mem=63225e9750d88b17 fast_iov",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "lib/radix-tree.c::calculate_count",
+  "asked": 4500,
+  "differ": 0,
+  "same": 0,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [],
+  "outcome": "ok"
+ },
+ {
+  "key": "lib/string.c::strnstr",
+  "asked": 4500,
+  "differ": 37,
+  "same": 37,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 2,
+    "exp": "null",
+    "c": "null",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 167,
+    "exp": "null",
+    "c": "null",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 171,
+    "exp": "null",
+    "c": "null",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "lib/vsprintf.c::resource_or_range",
+  "asked": 2200,
+  "differ": 31,
+  "same": 31,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 120,
+    "exp": "buf calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "buf calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 125,
+    "exp": "buf calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "buf calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 209,
+    "exp": "buf calls=0:14650fb0739d0383 mem=0000000000000007",
+    "c": "buf calls=0:14650fb0739d0383 mem=0000000000000007",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "mm/gup.c::fault_in_subpage_writeable",
+  "asked": 4483,
+  "differ": 3,
+  "same": 0,
+  "c_stops": 0,
+  "c_other": 3,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 2184,
+    "exp": "0 uaddr=549df04494ac8e89",
+    "c": "0 uaddr=0ba3887722565ab4",
+    "rust": "0 uaddr=0ba3887722565ab4"
+   },
+   {
+    "set": "held",
+    "i": 397,
+    "exp": "0 uaddr=a012a5fb782fa0d1",
+    "c": "0 uaddr=dcfc59d90a70a016",
+    "rust": "0 uaddr=dcfc59d90a70a016"
+   },
+   {
+    "set": "held",
+    "i": 912,
+    "exp": "0 uaddr=d914b691c5d9ecf5",
+    "c": "0 uaddr=481396a8b8c4af21",
+    "rust": "0 uaddr=481396a8b8c4af21"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "mm/gup.c::fault_in_writeable",
+  "asked": 4480,
+  "differ": 6,
+  "same": 0,
+  "c_stops": 0,
+  "c_other": 6,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 45,
+    "exp": "0 uaddr=5d305357d19ac59e",
+    "c": "0 uaddr=1ade39a25dcdeb46",
+    "rust": "0 uaddr=1ade39a25dcdeb46"
+   },
+   {
+    "set": "tune",
+    "i": 966,
+    "exp": "0 uaddr=5743560141b3c16d",
+    "c": "0 uaddr=57435f0141b3d0b8",
+    "rust": "0 uaddr=57435f0141b3d0b8"
+   },
+   {
+    "set": "tune",
+    "i": 1489,
+    "exp": "0 uaddr=51b30926390a22c3",
+    "c": "0 uaddr=83e0df063aca4841",
+    "rust": "0 uaddr=83e0df063aca4841"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "mm/slub.c::alloc_single_from_partial",
+  "asked": 2200,
+  "differ": 3,
+  "same": 3,
+  "c_stops": 0,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 166,
+    "exp": "slab.freelist calls=0:14650fb0739d0383 mem=28085ebb3c597bf4 slab",
+    "c": "slab.freelist calls=0:14650fb0739d0383 mem=28085ebb3c597bf4 slab",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 572,
+    "exp": "slab.freelist calls=0:14650fb0739d0383 mem=a72cb05454ff2bae slab",
+    "c": "slab.freelist calls=0:14650fb0739d0383 mem=a72cb05454ff2bae slab",
+    "rust": "!sig 6"
+   },
+   {
+    "set": "tune",
+    "i": 1315,
+    "exp": "slab.freelist calls=0:14650fb0739d0383 mem=b1965949e3553117 n slab",
+    "c": "slab.freelist calls=0:14650fb0739d0383 mem=b1965949e3553117 n slab",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ },
+ {
+  "key": "mm/slub.c::slab_mem_going_online_callback",
+  "asked": 2200,
+  "differ": 1,
+  "same": 0,
+  "c_stops": 1,
+  "c_other": 0,
+  "ex": [
+   {
+    "set": "tune",
+    "i": 1041,
+    "exp": "0 calls=2:bb19b3ed3fc38010 mem=0000000000000007",
+    "c": "!sig 6",
+    "rust": "!sig 6"
+   }
+  ],
+  "outcome": "ok"
+ }
+]

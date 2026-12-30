@@ -1,0 +1,113 @@
+arch/x86/kernel/cpu/cacheinfo.c::cache_ap_online
+outcome now: differs without a report   state: weak   contract: world+calm   inputs asked: 2005   differ: 1
+
+
+--- tune input 840: no sanitizer report
+C:    0 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 11
+
+
+
+the input in words:
+args: cpu=10001
+  __preempt_count: {value=0x3 }
+  boot_cpu_data: {x86_capability="\x03\x00\x00\x00\x01\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\xdby\x05\x00" }
+  cache_aps_delayed_init: {value=0x1 }
+  cpu_cacheinfo_mask: {[0].bits=0xce57aa2cfa8be9ac }
+  memory_caching_control: {value=0x8 }
+  saved_cr4: {}
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+static int cache_ap_online(unsigned int cpu)
+{
+	cpumask_set_cpu(cpu, cpu_cacheinfo_mask);
+
+	if (!memory_caching_control || get_cache_aps_delayed_init())
+		return 0;
+
+	/*
+	 * Ideally we should hold mtrr_mutex here to avoid MTRR entries
+	 * changed, but this routine will be called in CPU boot time,
+	 * holding the lock breaks it.
+	 *
+	 * This routine is called in two cases:
+	 *
+	 *   1. very early time of software resume, when there absolutely
+	 *      isn't MTRR entry changes;
+	 *
+	 *   2. CPU hotadd time. We let mtrr_add/del_page hold cpuhotplug
+	 *      lock to prevent MTRR entry changes
+	 */
+	stop_machine_from_inactive_cpu(cache_rendezvous_handler, NULL,
+				       cpu_cacheinfo_mask);
+
+	return 0;
+}
+
+=== Rust (stored) ===
+extern "C" {
+    static mut cpu_cacheinfo_mask: [u8; 8];
+    static mut memory_caching_control: u32;
+    fn pat_cpu_init();
+    fn get_cache_aps_delayed_init() -> bool;
+    fn cache_disable();
+    fn cache_enable();
+}
+
+#[inline(always)]
+unsafe fn arch_local_irq_save() -> u64 {
+    let flags: u64;
+    core::arch::asm!("pushfq", "pop {0}", out(reg) flags);
+    core::arch::asm!("cli");
+    flags
+}
+
+#[inline(always)]
+unsafe fn arch_local_irq_restore(flags: u64) {
+    if flags & (1u64 << 9) != 0 {
+        core::arch::asm!("sti");
+    }
+}
+
+unsafe fn cache_cpu_init() {
+    let flags = arch_local_irq_save();
+    let control = core::ptr::addr_of_mut!(memory_caching_control);
+    if control.read() & 0x01 != 0 {
+        cache_disable();
+        cache_enable();
+    }
+    if control.read() & 0x02 != 0 {
+        pat_cpu_init();
+    }
+    arch_local_irq_restore(flags);
+}
+
+unsafe fn rendezvous_handler() -> i32 {
+    if get_cache_aps_delayed_init() {
+        cache_cpu_init();
+    }
+    0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn cache_ap_online(cpu: u32) -> i32 {
+    let mask = core::ptr::addr_of_mut!(cpu_cacheinfo_mask) as *mut u64;
+    core::arch::asm!(
+        "btsq {nr}, ({addr})",
+        nr = in(reg) cpu as u64,
+        addr = in(reg) mask,
+        options(att_syntax)
+    );
+
+    if core::ptr::addr_of_mut!(memory_caching_control).read() == 0 || get_cache_aps_delayed_init() {
+        return 0;
+    }
+
+    let flags = arch_local_irq_save();
+    rendezvous_handler();
+    arch_local_irq_restore(flags);
+
+    0
+}

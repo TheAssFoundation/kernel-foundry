@@ -1,0 +1,175 @@
+arch/x86/kernel/alternative.c::apply_reloc
+outcome now: memory error   state: verified   contract: governed   inputs asked: 4484   differ: 2
+
+
+--- tune input 2372: heap-buffer-overflow
+C:    void ptr=b075224d8c0eb723
+Rust: !sig 6
+
+=================================================================
+==1828157==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7c1af71e0018 at pc 0x0000004ccbe2 bp 0x7ffe2dbd12e0 sp 0x7ffe2dbd12d8
+READ of size 4 at 0x7c1af71e0018 thread T0
+    #0 0x0000004ccbe1 in core::ptr::read::<core::ptr::Unaligned<i32>> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1754:9
+    #1 0x0000004ccbe1 in core::ptr::read_unaligned::<i32> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1849:25
+    #2 0x0000004ccbe1 in kr_apply_reloc /tmp/opencode/tmp76c7ox1s/candidate.rs:27:30
+    #3 0x0000004c983f in run_one drv.c
+    #4 0x0000004c8163 in main (/tmp/opencode/tmp76c7ox1s/drv_ms+0x4c8163) (BuildId: 8a3b15b4d7f430ce7a1a03dc6be5683a62a3e1e9)
+    #5 0x7ffaf8027780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7ffaf80278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a28a4 in _start (/tmp/opencode/tmp76c7ox1s/drv_ms+0x2a28a4) (BuildId: 8a3b15b4d7f430ce7a1a03dc6be5683a62a3e1e9)
+
+0x7c1af71e0018 is located 0 bytes after 8-byte region [0x7c1af71e0010,0x7c1af71e0018)
+allocated by thread T0 here:
+    #0 0x000000489d54 in malloc (/tmp/opencode/tmp76c7ox1s/drv_ms+0x489d54) (BuildId: 8a3b15b4d7f430ce7a1a03dc6be5683a62a3e1e9)
+    #1 0x0000004cbaa4 in balloc_at drv.c
+    #2 0x0000004c939c in run_one drv.c
+    #3 0x0000004c8163 in main (/tmp/opencode/tmp76c7ox1s/drv_ms+0x4c8163) (BuildId: 8a3b15b4d7f430ce7a1a03dc6be5683a62a3e1e9)
+    #4 0x7ffaf8027780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x7ffaf80278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x0000002a28a4 in _start (/tmp/opencode/tmp76c7ox1s/drv_ms+0x2a28a4) (BuildId: 8a3b15b4d7f430ce7a1a03dc6be5683a62a3e1e9)
+
+Shadow bytes around the buggy address:
+  0x7c1af71dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c1af71dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c1af71dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c1af71dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7c1af71dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7c1af71e0000: fa fa 00[fa]fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c1af71e0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c1af71e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c1af71e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c1af71e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c1af71e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1828157==ABORTING
+
+
+the input in words:
+args: n=4 ptr="\xa5o\xcb" diff=3
+
+
+--- tune input 2941: heap-buffer-overflow
+C:    void ptr=44bcc9d473cc5113
+Rust: !sig 6
+
+=================================================================
+==1828222==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7b7b96de001a at pc 0x0000004ccbe2 bp 0x7ffe2d9e49c0 sp 0x7ffe2d9e49b8
+READ of size 4 at 0x7b7b96de001a thread T0
+    #0 0x0000004ccbe1 in core::ptr::read::<core::ptr::Unaligned<i32>> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1754:9
+    #1 0x0000004ccbe1 in core::ptr::read_unaligned::<i32> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1849:25
+    #2 0x0000004ccbe1 in kr_apply_reloc /tmp/opencode/tmp76c7ox1s/candidate.rs:27:30
+    #3 0x0000004c983f in run_one drv.c
+    #4 0x0000004c8163 in main (/tmp/opencode/tmp76c7ox1s/drv_ms+0x4c8163) (BuildId: 8a3b15b4d7f430ce7a1a03dc6be5683a62a3e1e9)
+    #5 0x7f5b97c27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f5b97c278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a28a4 in _start (/tmp/opencode/tmp76c7ox1s/drv_ms+0x2a28a4) (BuildId: 8a3b15b4d7f430ce7a1a03dc6be5683a62a3e1e9)
+
+0x7b7b96de001a is located 2 bytes after 8-byte region [0x7b7b96de0010,0x7b7b96de0018)
+allocated by thread T0 here:
+    #0 0x000000489d54 in malloc (/tmp/opencode/tmp76c7ox1s/drv_ms+0x489d54) (BuildId: 8a3b15b4d7f430ce7a1a03dc6be5683a62a3e1e9)
+    #1 0x0000004cbaa4 in balloc_at drv.c
+    #2 0x0000004c939c in run_one drv.c
+    #3 0x0000004c8163 in main (/tmp/opencode/tmp76c7ox1s/drv_ms+0x4c8163) (BuildId: 8a3b15b4d7f430ce7a1a03dc6be5683a62a3e1e9)
+    #4 0x7f5b97c27780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x7f5b97c278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x0000002a28a4 in _start (/tmp/opencode/tmp76c7ox1s/drv_ms+0x2a28a4) (BuildId: 8a3b15b4d7f430ce7a1a03dc6be5683a62a3e1e9)
+
+Shadow bytes around the buggy address:
+  0x7b7b96ddfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b7b96ddfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b7b96ddfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b7b96ddff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7b7b96ddff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7b7b96de0000: fa fa 00[fa]fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b7b96de0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b7b96de0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b7b96de0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b7b96de0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b7b96de0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1828222==ABORTING
+
+
+the input in words:
+args: n=4 ptr="\xa1" diff=1
+
+
+=== C ===
+static __always_inline
+void apply_reloc(int n, void *ptr, uintptr_t diff)
+{
+	switch (n) {
+	case 1: apply_reloc_n(8, ptr, diff); break;
+	case 2: apply_reloc_n(16, ptr, diff); break;
+	case 4: apply_reloc_n(32, ptr, diff); break;
+	default: BUG();
+	}
+}
+
+=== Rust (stored) ===
+#[no_mangle]
+pub unsafe extern "C" fn apply_reloc(n: i32, ptr: *mut u8, diff: u64) {
+    match n {
+        1 => {
+            let mut v: i32 = core::ptr::read_unaligned(ptr as *const i8) as i32;
+            v = (v as i64 as u64).wrapping_add(diff) as i32;
+            if (v >> 31) != (v >> 7) {
+                panic!();
+            }
+            core::ptr::write_unaligned(ptr as *mut i8, v as i8);
+        }
+        2 => {
+            let mut v: i32 = core::ptr::read_unaligned(ptr as *const i16) as i32;
+            v = (v as i64 as u64).wrapping_add(diff) as i32;
+            if (v >> 31) != (v >> 15) {
+                panic!();
+            }
+            core::ptr::write_unaligned(ptr as *mut i16, v as i16);
+        }
+        4 => {
+            let mut v: i32 = core::ptr::read_unaligned(ptr as *const i32);
+            v = (v as i64 as u64).wrapping_add(diff) as i32;
+            if (v >> 31) != (v >> 31) {
+                panic!();
+            }
+            core::ptr::write_unaligned(ptr as *mut i32, v);
+        }
+        _ => panic!(),
+    }
+}

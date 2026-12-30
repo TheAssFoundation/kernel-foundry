@@ -1,0 +1,284 @@
+include/linux/etherdevice.h::is_broadcast_ether_addr
+outcome now: memory error   state: verified   contract: strings   inputs asked: 3147   differ: 12
+
+
+--- tune input 208: heap-buffer-overflow
+C:    0
+Rust: !sig 6
+
+=================================================================
+==1858210==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7b1d951ec078 at pc 0x0000004cca4a bp 0x7ffc7b6a0480 sp 0x7ffc7b6a0478
+READ of size 2 at 0x7b1d951ec078 thread T0
+    #0 0x0000004cca49 in core::ptr::read::<core::ptr::Unaligned<u16>> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1754:9
+    #1 0x0000004cca49 in core::ptr::read_unaligned::<u16> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1849:25
+    #2 0x0000004cca49 in kr_is_broadcast_ether_addr /tmp/opencode/tmpbwvdstrl/candidate.rs:11:13
+    #3 0x0000004c9831 in run_one drv.c
+    #4 0x0000004c7ed3 in main (/tmp/opencode/tmpbwvdstrl/drv_ms+0x4c7ed3) (BuildId: e34e9506d92cc418bded10458b8463ad2da96fc4)
+    #5 0x7efd96027780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7efd960278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a2614 in _start (/tmp/opencode/tmpbwvdstrl/drv_ms+0x2a2614) (BuildId: e34e9506d92cc418bded10458b8463ad2da96fc4)
+
+0x7b1d951ec078 is located 0 bytes after 8-byte region [0x7b1d951ec070,0x7b1d951ec078)
+allocated by thread T0 here:
+    #0 0x000000489ac4 in malloc (/tmp/opencode/tmpbwvdstrl/drv_ms+0x489ac4) (BuildId: e34e9506d92cc418bded10458b8463ad2da96fc4)
+    #1 0x0000004cb934 in balloc_at drv.c
+    #2 0x0000004c90ed in run_one drv.c
+    #3 0x0000004c7ed3 in main (/tmp/opencode/tmpbwvdstrl/drv_ms+0x4c7ed3) (BuildId: e34e9506d92cc418bded10458b8463ad2da96fc4)
+    #4 0x7efd96027780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x7efd960278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x0000002a2614 in _start (/tmp/opencode/tmpbwvdstrl/drv_ms+0x2a2614) (BuildId: e34e9506d92cc418bded10458b8463ad2da96fc4)
+
+Shadow bytes around the buggy address:
+  0x7b1d951ebd80: fa fa 00 06 fa fa 06 fa fa fa 00 04 fa fa 06 fa
+  0x7b1d951ebe00: fa fa 07 fa fa fa 00 06 fa fa 00 03 fa fa 07 fa
+  0x7b1d951ebe80: fa fa 05 fa fa fa 07 fa fa fa 00 fa fa fa 00 02
+  0x7b1d951ebf00: fa fa 06 fa fa fa 00 04 fa fa 04 fa fa fa 05 fa
+  0x7b1d951ebf80: fa fa 05 fa fa fa 05 fa fa fa 05 fa fa fa 00 fa
+=>0x7b1d951ec000: fa fa 00 06 fa fa 04 fa fa fa 06 fa fa fa 00[fa]
+  0x7b1d951ec080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b1d951ec100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b1d951ec180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b1d951ec200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7b1d951ec280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1858210==ABORTING
+
+
+the input in words:
+args: addr="\x1a\x7fXO"
+
+
+--- tune input 249: heap-buffer-overflow
+C:    0
+Rust: !sig 6
+
+=================================================================
+==1858285==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7bd3bc5ec078 at pc 0x0000004cca4a bp 0x7fff44bd76a0 sp 0x7fff44bd7698
+READ of size 2 at 0x7bd3bc5ec078 thread T0
+    #0 0x0000004cca49 in core::ptr::read::<core::ptr::Unaligned<u16>> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1754:9
+    #1 0x0000004cca49 in core::ptr::read_unaligned::<u16> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1849:25
+    #2 0x0000004cca49 in kr_is_broadcast_ether_addr /tmp/opencode/tmpbwvdstrl/candidate.rs:11:13
+    #3 0x0000004c9831 in run_one drv.c
+    #4 0x0000004c7ed3 in main (/tmp/opencode/tmpbwvdstrl/drv_ms+0x4c7ed3) (BuildId: e34e9506d92cc418bded10458b8463ad2da96fc4)
+    #5 0x7fb3bd427780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7fb3bd4278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a2614 in _start (/tmp/opencode/tmpbwvdstrl/drv_ms+0x2a2614) (BuildId: e34e9506d92cc418bded10458b8463ad2da96fc4)
+
+0x7bd3bc5ec078 is located 0 bytes after 8-byte region [0x7bd3bc5ec070,0x7bd3bc5ec078)
+allocated by thread T0 here:
+    #0 0x000000489ac4 in malloc (/tmp/opencode/tmpbwvdstrl/drv_ms+0x489ac4) (BuildId: e34e9506d92cc418bded10458b8463ad2da96fc4)
+    #1 0x0000004cb934 in balloc_at drv.c
+    #2 0x0000004c90ed in run_one drv.c
+    #3 0x0000004c7ed3 in main (/tmp/opencode/tmpbwvdstrl/drv_ms+0x4c7ed3) (BuildId: e34e9506d92cc418bded10458b8463ad2da96fc4)
+    #4 0x7fb3bd427780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x7fb3bd4278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x0000002a2614 in _start (/tmp/opencode/tmpbwvdstrl/drv_ms+0x2a2614) (BuildId: e34e9506d92cc418bded10458b8463ad2da96fc4)
+
+Shadow bytes around the buggy address:
+  0x7bd3bc5ebd80: fa fa 00 06 fa fa 06 fa fa fa 00 04 fa fa 06 fa
+  0x7bd3bc5ebe00: fa fa 07 fa fa fa 00 06 fa fa 00 03 fa fa 07 fa
+  0x7bd3bc5ebe80: fa fa 05 fa fa fa 07 fa fa fa 00 fa fa fa 00 02
+  0x7bd3bc5ebf00: fa fa 06 fa fa fa 00 04 fa fa 04 fa fa fa 05 fa
+  0x7bd3bc5ebf80: fa fa 05 fa fa fa 05 fa fa fa 05 fa fa fa 00 fa
+=>0x7bd3bc5ec000: fa fa 00 06 fa fa 04 fa fa fa 06 fa fa fa 00[fa]
+  0x7bd3bc5ec080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bd3bc5ec100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bd3bc5ec180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bd3bc5ec200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bd3bc5ec280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1858285==ABORTING
+
+
+the input in words:
+args: addr="0x10"
+
+
+--- held input 200: heap-buffer-overflow
+C:    0
+Rust: !sig 6
+
+=================================================================
+==1862682==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7bbdde5e5d38 at pc 0x0000004cca4a bp 0x7fffd727c9e0 sp 0x7fffd727c9d8
+READ of size 2 at 0x7bbdde5e5d38 thread T0
+    #0 0x0000004cca49 in core::ptr::read::<core::ptr::Unaligned<u16>> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1754:9
+    #1 0x0000004cca49 in core::ptr::read_unaligned::<u16> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1849:25
+    #2 0x0000004cca49 in kr_is_broadcast_ether_addr /tmp/opencode/tmpbwvdstrl/candidate.rs:11:13
+    #3 0x0000004c9831 in run_one drv.c
+    #4 0x0000004c7ed3 in main (/tmp/opencode/tmpbwvdstrl/drv_ms+0x4c7ed3) (BuildId: e34e9506d92cc418bded10458b8463ad2da96fc4)
+    #5 0x7f9ddf427780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7f9ddf4278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a2614 in _start (/tmp/opencode/tmpbwvdstrl/drv_ms+0x2a2614) (BuildId: e34e9506d92cc418bded10458b8463ad2da96fc4)
+
+0x7bbdde5e5d38 is located 0 bytes after 8-byte region [0x7bbdde5e5d30,0x7bbdde5e5d38)
+allocated by thread T0 here:
+    #0 0x000000489ac4 in malloc (/tmp/opencode/tmpbwvdstrl/drv_ms+0x489ac4) (BuildId: e34e9506d92cc418bded10458b8463ad2da96fc4)
+    #1 0x0000004cb934 in balloc_at drv.c
+    #2 0x0000004c90ed in run_one drv.c
+    #3 0x0000004c7ed3 in main (/tmp/opencode/tmpbwvdstrl/drv_ms+0x4c7ed3) (BuildId: e34e9506d92cc418bded10458b8463ad2da96fc4)
+    #4 0x7f9ddf427780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x7f9ddf4278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x0000002a2614 in _start (/tmp/opencode/tmpbwvdstrl/drv_ms+0x2a2614) (BuildId: e34e9506d92cc418bded10458b8463ad2da96fc4)
+
+Shadow bytes around the buggy address:
+  0x7bbdde5e5a80: fa fa 07 fa fa fa 06 fa fa fa 07 fa fa fa 00 02
+  0x7bbdde5e5b00: fa fa 03 fa fa fa 04 fa fa fa 06 fa fa fa 05 fa
+  0x7bbdde5e5b80: fa fa 06 fa fa fa 07 fa fa fa 04 fa fa fa 00 01
+  0x7bbdde5e5c00: fa fa 00 00 fa fa 00 04 fa fa 00 02 fa fa 07 fa
+  0x7bbdde5e5c80: fa fa 06 fa fa fa 00 fa fa fa 06 fa fa fa 04 fa
+=>0x7bbdde5e5d00: fa fa 04 fa fa fa 00[fa]fa fa fa fa fa fa fa fa
+  0x7bbdde5e5d80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bbdde5e5e00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bbdde5e5e80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bbdde5e5f00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7bbdde5e5f80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1862682==ABORTING
+
+
+the input in words:
+args: addr="0X1f"
+
+
+--- held input 488: heap-buffer-overflow
+C:    0
+Rust: !sig 6
+
+=================================================================
+==1862734==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7c09323e5d38 at pc 0x0000004cca4a bp 0x7ffd0b385240 sp 0x7ffd0b385238
+READ of size 2 at 0x7c09323e5d38 thread T0
+    #0 0x0000004cca49 in core::ptr::read::<core::ptr::Unaligned<u16>> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1754:9
+    #1 0x0000004cca49 in core::ptr::read_unaligned::<u16> /usr/src/debug/rust/rustc-1.101.0-src/library/core/src/ptr/mod.rs:1849:25
+    #2 0x0000004cca49 in kr_is_broadcast_ether_addr /tmp/opencode/tmpbwvdstrl/candidate.rs:11:13
+    #3 0x0000004c9831 in run_one drv.c
+    #4 0x0000004c7ed3 in main (/tmp/opencode/tmpbwvdstrl/drv_ms+0x4c7ed3) (BuildId: e34e9506d92cc418bded10458b8463ad2da96fc4)
+    #5 0x7fe933227780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x7fe9332278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #7 0x0000002a2614 in _start (/tmp/opencode/tmpbwvdstrl/drv_ms+0x2a2614) (BuildId: e34e9506d92cc418bded10458b8463ad2da96fc4)
+
+0x7c09323e5d38 is located 0 bytes after 8-byte region [0x7c09323e5d30,0x7c09323e5d38)
+allocated by thread T0 here:
+    #0 0x000000489ac4 in malloc (/tmp/opencode/tmpbwvdstrl/drv_ms+0x489ac4) (BuildId: e34e9506d92cc418bded10458b8463ad2da96fc4)
+    #1 0x0000004cb934 in balloc_at drv.c
+    #2 0x0000004c90ed in run_one drv.c
+    #3 0x0000004c7ed3 in main (/tmp/opencode/tmpbwvdstrl/drv_ms+0x4c7ed3) (BuildId: e34e9506d92cc418bded10458b8463ad2da96fc4)
+    #4 0x7fe933227780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x7fe9332278b8 in __libc_start_main (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #6 0x0000002a2614 in _start (/tmp/opencode/tmpbwvdstrl/drv_ms+0x2a2614) (BuildId: e34e9506d92cc418bded10458b8463ad2da96fc4)
+
+Shadow bytes around the buggy address:
+  0x7c09323e5a80: fa fa 07 fa fa fa 06 fa fa fa 07 fa fa fa 00 02
+  0x7c09323e5b00: fa fa 03 fa fa fa 04 fa fa fa 06 fa fa fa 05 fa
+  0x7c09323e5b80: fa fa 06 fa fa fa 07 fa fa fa 04 fa fa fa 00 01
+  0x7c09323e5c00: fa fa 00 00 fa fa 00 04 fa fa 00 02 fa fa 07 fa
+  0x7c09323e5c80: fa fa 06 fa fa fa 00 fa fa fa 06 fa fa fa 04 fa
+=>0x7c09323e5d00: fa fa 04 fa fa fa 00[fa]fa fa fa fa fa fa fa fa
+  0x7c09323e5d80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c09323e5e00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c09323e5e80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c09323e5f00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7c09323e5f80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1862734==ABORTING
+
+
+the input in words:
+args: addr="1aca"
+
+
+=== C ===
+/**
+ * is_broadcast_ether_addr - Determine if the Ethernet address is broadcast
+ * @addr: Pointer to a six-byte array containing the Ethernet address
+ *
+ * Return: true if the address is the broadcast address.
+ *
+ * Please note: addr must be aligned to u16.
+ */
+static inline bool is_broadcast_ether_addr(const u8 *addr)
+{
+	return (*(const u16 *)(addr + 0) &
+		*(const u16 *)(addr + 2) &
+		*(const u16 *)(addr + 4)) == 0xffff;
+}
+
+=== Rust (stored) ===
+#[no_mangle]
+pub unsafe extern "C" fn is_broadcast_ether_addr(addr: *const u8) -> bool {
+    let a = core::ptr::read_unaligned(addr as *const u16);
+    let b = core::ptr::read_unaligned(addr.add(2) as *const u16);
+    let c = core::ptr::read_unaligned(addr.add(4) as *const u16);
+    (a & b & c) == 0xffff
+}

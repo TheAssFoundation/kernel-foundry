@@ -1,0 +1,195 @@
+kernel/groups.c::__se_sys_setgroups
+outcome now: memory error   state: verified   contract: world   inputs asked: 2125   differ: 61
+
+
+--- tune input 1: use-after-poison
+C:    fffffffffffffdfb calls=4:2b7dbb689928555c mem=7ed8631ad9c0fe7f __kvmalloc_node_noprof() prepare_creds().group_info prepare_creds()#2
+Rust: !sig 6
+
+=================================================================
+==1973250==ERROR: AddressSanitizer: use-after-poison on address 0x100080001040 at pc 0x00005a88b924 bp 0x7ffcc31d4380 sp 0x7ffcc31d4378
+READ of size 4 at 0x100080001040 thread T0
+==1973250==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: gidsetsize=17
+  grouplist: {bytes="\xbc\x13\x9e\x9c\x80\x9d\x02v1\x9dd\x10\x22<\xc4F'L\xe9\xfc\x12d\xb2)" }
+  current_task: {}
+  current_task.value: {usage.refs.counter=0x2 wake_entry.a_flags.counter=0x21 restart_block.futex.val=0x1b rcu_users.refs.counter=0xb stack_refcount.refs.counter=0xffffffe6 unwind_info.unwind_mask.counter=0x38d7ea4c68000 }
+  current_task.value.cred: {usage.counter=0x65aed9a35046b818 uid.val=0x7 suid.val=0x1000000 sgid.val=0x10 euid.val=0x2 egid.val=0x107a4001 fsuid.val=0x3fffff cap_inheritable.val=0x800000001 cap_permitted.val=0x20 cap_effective.val=0x2533921a cap_bset.val=0x10 }
+  current_task.value.cred.group_info: {usage.refs.counter=0x1 }
+  init_user_ns: {owner.val=0x3e8 ns.__ns_ref.refs.counter=0x25c07a6 ns.__ns_ref_active.counter=0x4481861a work.data.counter=0x400001 }
+  __kvmalloc_node_noprof(): {bytes="\x9aHj\x1e-2n\xf0\xd4\xa5\x07n\xf5\xcc\x81Eu\xccj\xf5w\xaeA\xb2" }
+  __kvmalloc_node_noprof()#2: {bytes="V\x22\x0b\xb6\x9e\x16:\xbd\x19f\x94\x03XS~\xa5\xe5\xf6\xbd\xc1\xf30\xe9(" }
+  prepare_creds(): {usage.counter=0x26 uid.val=0x18 suid.val=0x800 sgid.val=0x24 euid.val=0x20000001 egid.val=0x100 fsuid.val=0x8000 fsgid.val=0xfc459b cap_inheritable.val=0xb cap_effective.val=0x1 cap_bset.val=0x1000000000001 cap_ambient.val=0xfb55c186 }
+  prepare_creds().group_info: {usage.refs.counter=0x4bee8 ngroups=0x22 }
+  prepare_creds()#2: {usage.counter=0x19087c0 }
+  (list cut off here: more fields are set)
+  (integer fields not listed are 0; pointers n
+
+--- tune input 44: use-after-poison
+C:    8 calls=4:a7ba19f2cc5030ea mem=11d182dcdeff18cc __kvmalloc_node_noprof() prepare_creds().group_info prepare_creds()#2
+Rust: !sig 6
+
+=================================================================
+==1973406==ERROR: AddressSanitizer: use-after-poison on address 0x100080001040 at pc 0x00005a88b924 bp 0x7ffe9adad000 sp 0x7ffe9adacff8
+READ of size 4 at 0x100080001040 thread T0
+==1973406==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: gidsetsize=27
+  grouplist: {bytes="\x92\x16}\x81T\xda\xcd\xe2m,1\x8a_WfY\xd7~\xc3\x08\x91?\xfa\xab" }
+  current_task: {}
+  current_task.value: {usage.refs.counter=0xb wake_entry.a_flags.counter=0x200001 rcu_users.refs.counter=0xf stack_refcount.refs.counter=0x2 unwind_info.unwind_mask.counter=0x16345785d89ffff }
+  current_task.value.cred: {usage.counter=0x8001 uid.val=0x143ca27 gid.val=0x40000 suid.val=0x107a4000 sgid.val=0x1c euid.val=0x20000 egid.val=0x800 fsuid.val=0x602d3 fsgid.val=0x2710 cap_inheritable.val=0x171336 cap_permitted.val=0x1e4fcc2243e3f cap_effective.val=0x15 cap_bset.val=0x200000000000001 cap_ambient.val=0x12 group_info=NULL }
+  current_task.value.cred.group_info: {usage.refs.counter=0x27 ngroups=0x3e8 }
+  init_user_ns: {owner.val=0x15 group.val=0x20000001 ns.__ns_ref.refs.counter=0x11 ns.__ns_ref_active.counter=0x7ebd work.data.counter=0x7538dcfb76180000 }
+  __kvmalloc_node_noprof(): {bytes="Q^;zIn}mO$_)Im2`EWN Xi:F" }
+  __kvmalloc_node_noprof()#2: {bytes="\x02\x13\xa2\xd0\xf3\x1e9A\x05\xe3\x7fi\xf3\x01\xe7\x97K\xa1cPZr\xda\xbf" }
+  prepare_creds(): {usage.counter=0xd636ff3b920f3db uid.val=0x7fff gid.val=0x1 sgid.val=0x153 euid.val=0x15f8 egid.val=0x1 fsuid.val=0xd cap_inheritable.val=0x3fff cap_permitted.val=0x1 cap_effective.val=0x6be63a7c7b cap_bset.val=0x200000000 }
+  (list cut off here: more fields are set)
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 1: use-after-poison
+C:    0 calls=4:59065216f6a81976 mem=726d97320c127f48 __kvmalloc_node_noprof() prepare_creds().group_info prepare_creds()#2
+Rust: !sig 6
+
+=================================================================
+==1974007==ERROR: AddressSanitizer: use-after-poison on address 0x100080001040 at pc 0x00005a88b924 bp 0x7ffc360467e0 sp 0x7ffc360467d8
+READ of size 4 at 0x100080001040 thread T0
+==1974007==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: gidsetsize=24
+  grouplist: {bytes="\xfb\xb5U\xd5i5\x0c\xd7\x1d\xf1\x88PV\xaf\x9d8\x99\xd4\xc5\x9dq+\xaa\x99" }
+  current_task: {}
+  current_task.value: {usage.refs.counter=0x9 wake_entry.a_flags.counter=0x8edb7 stack_refcount.refs.counter=0x26441a unwind_info.unwind_mask.counter=0x1569d0e04b47cf }
+  current_task.value.cred: {usage.counter=0x1b9aa9c uid.val=0x1c52d gid.val=0x4e72a000 suid.val=0x4e72a000 sgid.val=0x289b6f15 euid.val=0x80cb44 egid.val=0x1 fsuid.val=0x800001 fsgid.val=0x4876e800 cap_inheritable.val=0x10000000001 cap_permitted.val=0x3fff cap_effective.val=0x1fffffffffffff cap_bset.val=0x3fffffffffffff cap_ambient.val=0x1d }
+  current_task.value.cred.group_info: {usage.refs.counter=0xd4a51000 ngroups=0xe }
+  init_user_ns: {owner.val=0xeeff0f group.val=0x20000000 ns.__ns_ref.refs.counter=0x16 ns.__ns_ref_active.counter=0x3034 work.data.counter=0x6 }
+  __kvmalloc_node_noprof(): {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  __kvmalloc_node_noprof()#2: {bytes="La.b\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  prepare_creds(): {usage.counter=0x5 uid.val=0x2711 gid.val=0x540be400 suid.val=0x20 sgid.val=0x10000 euid.val=0x1 egid.val=0x5 fsuid.val=0x1ffffff fsgid.val=0x1 cap_inheritable.val=0x4000000001 cap_permitted.val=0x1 cap_effective.val=0x23 }
+  (list cut off here: more fields are set)
+  (integer fields not listed are 0; pointers not listed lead to the object
+
+--- held input 41: use-after-poison
+C:    689336a3 calls=4:5bc800256cbd19b8 mem=0ff31feaf850240e __kvmalloc_node_noprof() prepare_creds().group_info prepare_creds()#2
+Rust: !sig 6
+
+=================================================================
+==1974105==ERROR: AddressSanitizer: use-after-poison on address 0x100080001040 at pc 0x00005a88b924 bp 0x7ffe594072c0 sp 0x7ffe594072b8
+READ of size 4 at 0x100080001040 thread T0
+==1974105==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: gidsetsize=36
+  grouplist: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  current_task: {}
+  current_task.value: {usage.refs.counter=0x1 wake_entry.a_flags.counter=0x10000 rcu_users.refs.counter=0xe stack_refcount.refs.counter=0x1ffff unwind_info.unwind_mask.counter=0x8fe48 cred=NULL }
+  current_task.value.cred: {uid.val=0x20 gid.val=0x10 suid.val=0x1ffff sgid.val=0x10000000 euid.val=0x65 egid.val=0x1 fsuid.val=0xf4241 fsgid.val=0x1b cap_permitted.val=0x1 cap_bset.val=0xffff cap_ambient.val=0x4000000 }
+  current_task.value.cred.group_info: {ngroups=0xa1b10a }
+  init_user_ns: {owner.val=0x26 group.val=0x101 ns.__ns_ref.refs.counter=0xffffffea ns.__ns_ref_active.counter=0xffdfffff work.data.counter=0x3f26067ff9f3f9 }
+  __kvmalloc_node_noprof(): {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  __kvmalloc_node_noprof()#2: {bytes="\xcf\x8f\x89\x13V\x09\xa8\xf6\xc8\xeb\xf2\xf7\xf4\xb9\xab\x05\xc7oU\x9b\xa0\x99\x16\x97" }
+  prepare_creds(): {usage.counter=0xffffffff80000001 uid.val=0x23b1a gid.val=0x20000000 suid.val=0x1869f sgid.val=0x1fff euid.val=0x18 egid.val=0x10000 fsuid.val=0x6 fsgid.val=0x8000000 cap_permitted.val=0x6c18 cap_effective.val=0xe cap_bset.val=0x17531ac1d4a cap_ambient.val=0xc17bd }
+  prepare_creds().group_info: {ngroups=0x5d89ffff }
+  prepare_creds()#2: {usage.counter=0x9184e729fff }
+  (list cut off here: more fields are set)
+  (integ
+
+=== C ===
+SYSCALL_DEFINE2(setgroups, int, gidsetsize, gid_t __user *, grouplist)
+
+=== Rust (stored) ===
+use core::sync::atomic::{AtomicI32, Ordering};
+
+extern "C" {
+    static mut init_user_ns: [u8; 576];
+    fn may_setgroups() -> bool;
+    fn groups_alloc(gidsetsize: i32) -> *mut u8;
+    fn groups_free(group_info: *mut u8);
+    fn groups_sort(group_info: *mut u8);
+    fn set_current_groups(group_info: *mut u8) -> i32;
+    fn refcount_warn_saturate(r: *mut u8, t: i32);
+}
+
+unsafe fn current_user_ns() -> *mut u8 {
+    core::ptr::addr_of_mut!(init_user_ns) as *mut u8
+}
+
+fn make_kgid(_from: *mut u8, gid: u32) -> u32 {
+    gid
+}
+
+fn gid_valid(kgid: u32) -> bool {
+    kgid != u32::MAX
+}
+
+unsafe fn refcount_dec_and_test(r: *mut u8) -> bool {
+    let old = AtomicI32::from_ptr(r as *mut i32).fetch_sub(1, Ordering::Release);
+    if old > 0 && old == 1 {
+        core::sync::atomic::compiler_fence(Ordering::SeqCst);
+        return true;
+    }
+    if old <= 0 || old.wrapping_sub(1) < 0 {
+        refcount_warn_saturate(r, 3);
+    }
+    false
+}
+
+unsafe fn groups_from_user(group_info: *mut u8, grouplist: *const u32) -> i32 {
+    let user_ns = current_user_ns();
+    let count = (group_info.add(4) as *const i32).read() as u32;
+    let mut i: i32 = 0;
+    while (i as u32) < count {
+        let src = grouplist.wrapping_offset(i as isize);
+        if src.is_null() {
+            return -14;
+        }
+        let gid = src.read_unaligned();
+        let kgid = make_kgid(user_ns, gid);
+        if !gid_valid(kgid) {
+            return -22;
+        }
+        (group_info.add(8) as *mut u32).offset(i as isize).write(kgid);
+        i = i.wrapping_add(1);
+    }
+    0
+}
+
+unsafe fn do_sys_setgroups(gidsetsize: i32, grouplist: *const u32) -> i64 {
+    if !may_setgroups() {
+        return -1;
+    }
+    if gidsetsize as u32 > 65536 {
+        return -22;
+    }
+    let group_info = groups_alloc(gidsetsize);
+    if group_info.is_null() {
+        return -12;
+    }
+    let mut retval = groups_from_user(group_info, grouplist);
+    if retval != 0 {
+        if refcount_dec_and_test(group_info) {
+            groups_free(group_info);
+        }
+        return retval as i64;
+    }
+    groups_sort(group_info);
+    retval = set_current_groups(group_info);
+    if refcount_dec_and_test(group_info) {
+        groups_free(group_info);
+    }
+    retval as i64
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn __se_sys_setgroups(gidsetsize: i64, grouplist: *mut u8) -> i64 {
+    do_sys_setgroups(gidsetsize as i32, grouplist as *const u32)
+}

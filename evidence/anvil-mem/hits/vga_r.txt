@@ -1,0 +1,168 @@
+include/video/vga.h::vga_r
+outcome now: memory error   state: verified   contract: world   inputs asked: 2200   differ: 169
+
+
+--- tune input 36: use-after-poison
+C:    c3 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1968948==ERROR: AddressSanitizer: use-after-poison on address 0x100080001a7c at pc 0x00005a887bd0 bp 0x7ffed3e3d300 sp 0x7ffed3e3d2f8
+READ of size 1 at 0x100080001a7c thread T0
+==1968948==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: port=2684
+  regbase: {bytes="\xb1o\x5c=\x0e\xb7\x0c\x0f\xda\xc2\x0fE\x0ey\x9c\xf5\x14e]7k\xfd\xf6$" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- tune input 44: use-after-poison
+C:    c3 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1969067==ERROR: AddressSanitizer: use-after-poison on address 0x100080001fff at pc 0x00005a887bd0 bp 0x7fff03b23e80 sp 0x7fff03b23e78
+READ of size 1 at 0x100080001fff thread T0
+==1969067==WARNING: Can't read from symbolizer at fd 3
+==1969067==WARNING: Can't read from symbolizer at fd 3
+==1969067==WARNING: Can't read from symbolizer at fd 3
+==1969067==WARNING: Can't read from symbolizer at fd 3
+==1969067==WARNING: Can't read from symbolizer at fd 3
+==1969067==WARNING: Can't read from symbolizer at fd 3
+    #0 0x00005a887bcf  (/tmp/opencode/tmp22zcbb4c/drv_ms+0x5a887bcf) (BuildId: 8b37e16ce18d3652457162c435e37cc9dc4c5de7)
+    #1 0x00005a8717df  (/tmp/opencode/tmp22zcbb4c/drv_ms+0x5a8717df) (BuildId: 8b37e16ce18d3652457162c435e37cc9dc4c5de7)
+    #2 0x00005a869bb7  (/tmp/opencode/tmp22zcbb4c/drv_ms+0x5a869bb7) (BuildId: 8b37e16ce18d3652457162c435e37cc9dc4c5de7)
+    #3 0x7f0728827780  (/usr/lib/libc.so.6+0x27780) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #4 0x7f07288278b8  (/usr/lib/libc.so.6+0x278b8) (BuildId: 122fad6925810f7f91e388199f13e000112db609)
+    #5 0x00005a643fe4  (/tmp/opencode/tmp22zcbb4c/drv_ms+0x5a643fe4) (BuildId: 8b37e16ce18d3652457162c435e37cc9dc4c5de7)
+
+Address 0x100080001fff is a wild pointer inside of access range of size 0x000000000001.
+Shadow bytes around the buggy address:
+  0x100080001d00: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080001d80: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080001e00: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080001e80: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080001f00: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+=>0x100080001f80: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7[f7]
+  0x100080002000: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080002080: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080002100: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080002180: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+  0x100080002200: f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7 f7
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+
+NOTE: the stack trace above identifies the code that *accessed* the poisoned memory.
+HINT: To identify the code that *poisoned* the memory, try the experimental setting ASAN_OPTIONS=poison_history_size=<size>.
+==1969067==ABORTING
+
+
+the input in words:
+args: port=4095
+  regbase: {bytes="w\x86&\x07\x9d\xfb\xd6L_/\xbaH\xe5?\x18q\x1c\x96\x1frEN:\x11" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 1: use-after-poison
+C:    c3 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1969751==ERROR: AddressSanitizer: use-after-poison on address 0x100080001d39 at pc 0x00005a887bd0 bp 0x7ffc8f8e6000 sp 0x7ffc8f8e5ff8
+READ of size 1 at 0x100080001d39 thread T0
+==1969751==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: port=3385
+  regbase: {bytes="\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+--- held input 8: use-after-poison
+C:    c3 calls=0:14650fb0739d0383 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==1969850==ERROR: AddressSanitizer: use-after-poison on address 0x100080001897 at pc 0x00005a887bd0 bp 0x7ffece1b0640 sp 0x7ffece1b0638
+READ of size 1 at 0x100080001897 thread T0
+==1969850==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: port=2199
+  regbase: {bytes="\x8e\xc3)\x02\xc6\x8e\xfaCli\xef\xb1\x1fCWh\x07\xd1\x87\xfbE\xfb\x151" }
+  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)
+
+
+=== C ===
+static inline unsigned char vga_r (void __iomem *regbase, unsigned short port)
+{
+	if (regbase)
+		return vga_mm_r (regbase, port);
+	else
+		return vga_io_r (port);
+}
+
+=== Rust (stored) ===
+extern "C" {
+    fn native_io_delay();
+}
+
+#[inline(always)]
+unsafe fn readb(addr: *const u8) -> u8 {
+    core::ptr::read_volatile(addr)
+}
+
+#[inline(always)]
+unsafe fn __inb(port: u16) -> u8 {
+    let value: u8;
+    core::arch::asm!("in al, dx", out("al") value, in("dx") port, options(nostack, preserves_flags));
+    value
+}
+
+unsafe fn slow_down_io() {
+    native_io_delay();
+}
+
+unsafe fn inb_p(port: u16) -> u8 {
+    let value = __inb(port);
+    slow_down_io();
+    value
+}
+
+unsafe fn vga_mm_r(regbase: *mut u8, port: u16) -> u8 {
+    readb(regbase.add(port as usize))
+}
+
+unsafe fn vga_io_r(port: u16) -> u8 {
+    inb_p(port)
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn vga_r(regbase: *mut u8, port: u16) -> u8 {
+    if !regbase.is_null() {
+        vga_mm_r(regbase, port)
+    } else {
+        vga_io_r(port)
+    }
+}

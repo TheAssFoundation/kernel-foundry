@@ -1,0 +1,201 @@
+mm/slub.c::slab_mem_going_online_callback
+outcome now: memory error   state: weak   contract: world+calm   inputs asked: 1944   differ: 1
+
+
+--- tune input 1041: use-after-poison
+C:    0 calls=2:bb19b3ed3fc38010 mem=0000000000000007
+Rust: !sig 6
+
+=================================================================
+==2003016==ERROR: AddressSanitizer: use-after-poison on address 0x100080011878 at pc 0x00005a681a69 bp 0x7ffded110420 sp 0x7ffded10fbd0
+READ of size 8 at 0x100080011878 thread T0
+==2003016==WARNING: Can't read from symbolizer at fd 3
+
+
+the input in words:
+args: nid=-32768
+  __preempt_count: {value=0x4 }
+  contig_page_data: {node_zones[0].flags=0x27 node_zones[0].vm_stat[1].counter=0x4 node_zones[0].vm_stat[2].counter=0x4 node_zones[0].vm_stat[3].counter=0x1 node_zones[0].vm_stat[4].counter=0x8 node_zones[0].vm_stat[5].counter=0x8 node_zones[0].vm_stat[7].counter=0xffff node_zones[0].vm_stat[8].counter=0x1 node_zones[0].vm_stat[9].counter=0xca05ff4d node_zones[1].flags=0x2 node_zones[1].vm_stat[2].counter=0x1 node_zones[1].vm_stat[3].counter=0x3 node_zones[1].vm_stat[4].counter=0x2 node_zones[1].vm_stat[5].counter=0x2 node_zones[1].vm_stat[6].counter=0x3 node_zones[1].vm_stat[7].counter=0x154a805b676a27 node_zones[1].vm_stat[8].counter=0x1 node_zones[1].vm_stat[9].counter=0x1 node_zones[2].flags=0x4 node_zones[2].vm_stat[1].counter=0x4 node_zones[2].vm_stat[2].counter=0x1 node_zones[2].vm_stat[4].counter=0xd node_zones[2].vm_stat[5].counter=0x2 node_zones[2].vm_stat[6].counter=0x16345785d89ffff node_zones[2].vm_stat[7].counter=0x7f9425ce node_zones[2].vm_stat[9].counter=0x4 kswapd_failures.counter=0xf7ffffff __lruvec.nonresident_age.counter=0xffffffffffffffe0 flags=0x3 }
+  contig_page_data.node_zones[0].trylock_free_pages.first: {next=NULL }
+  contig_page_data.node_zones[0].trylock_free_pages.first.next: {}
+  contig_page_data.node_zones[1].trylock_free_pages.first: {}
+  contig_page_data.node_zones[1].trylock_free_pages.first.next: {}
+  contig_page_data.node_zones[2].trylock_free_pages.first: {}
+  contig_page_data.node_zones[2].
+
+=== C ===
+static int slab_mem_going_online_callback(int nid)
+{
+	struct kmem_cache_node *n;
+	struct kmem_cache *s;
+	int ret = 0;
+
+	/*
+	 * We are bringing a node online. No memory is available yet. We must
+	 * allocate a kmem_cache_node structure in order to bring the node
+	 * online.
+	 */
+	mutex_lock(&slab_mutex);
+	list_for_each_entry(s, &slab_caches, list) {
+		struct node_barn *barn = NULL;
+
+		/*
+		 * The structure may already exist if the node was previously
+		 * onlined and offlined.
+		 */
+		if (get_node(s, nid))
+			continue;
+
+		if (cache_has_sheaves(s) && !get_barn_node(s, nid)) {
+
+			barn = kmalloc_node(sizeof(*barn), GFP_KERNEL, nid);
+
+			if (!barn) {
+				ret = -ENOMEM;
+				goto out;
+			}
+		}
+
+		/*
+		 * XXX: kmem_cache_alloc_node will fallback to other nodes
+		 *      since memory is not yet available from the node that
+		 *      is brought up.
+		 */
+		n = kmem_cache_alloc(kmem_cache_node, GFP_KERNEL);
+		if (!n) {
+			kfree(barn);
+			ret = -ENOMEM;
+			goto out;
+		}
+
+		init_kmem_cache_node(n);
+		s->per_node[nid].node = n;
+
+		if (barn) {
+			barn_init(barn);
+			s->per_node[nid].barn = barn;
+		}
+	}
+	/*
+	 * Any cache created after this point will also have kmem_cache_node
+	 * and barn initialized for the new node.
+	 */
+	node_set(nid, slab_nodes);
+	node_set(nid, slab_barn_nodes);
+out:
+	mutex_unlock(&slab_mutex);
+	return ret;
+}
+
+=== Rust (stored) ===
+use core::ptr::{addr_of_mut, null_mut};
+
+extern "C" {
+    static mut kmem_cache_node: [u8; 8];
+    static mut slab_barn_nodes: [u8; 8];
+    static mut slab_caches: [u8; 16];
+    static mut slab_mutex: [u8; 16];
+    static mut slab_nodes: [u8; 8];
+    fn mutex_lock(a0: *mut u8);
+    fn mutex_unlock(a0: *mut u8);
+    fn kmem_cache_alloc_noprof(s: *mut u8, flags: u32) -> *mut u8;
+}
+
+const GFP_KERNEL: u32 = (1 << 10) | (1 << 11) | (1 << 6) | (1 << 7);
+
+unsafe fn list_is_head(list: *const u8, head: *const u8) -> bool {
+    list == head
+}
+
+unsafe fn per_node(s: *mut u8, nid: i32) -> *mut u8 {
+    s.wrapping_add(112).wrapping_offset((nid as isize).wrapping_mul(16))
+}
+
+unsafe fn get_node(s: *mut u8, nid: i32) -> *mut u8 {
+    (per_node(s, nid).wrapping_add(8) as *const *mut u8).read()
+}
+
+unsafe fn get_barn_node(s: *mut u8, nid: i32) -> *mut u8 {
+    (per_node(s, nid) as *const *mut u8).read()
+}
+
+unsafe fn cache_has_sheaves(_s: *mut u8) -> bool {
+    // !1 && s->sheaf_capacity
+    false
+}
+
+#[allow(non_snake_case)]
+unsafe fn INIT_LIST_HEAD(list: *mut u8) {
+    (list as *mut *mut u8).write_volatile(list);
+    (list.add(8) as *mut *mut u8).write_volatile(list);
+}
+
+unsafe fn init_kmem_cache_node(n: *mut u8) {
+    (n as *mut u64).write(0);
+    // spinlock initialisation writes nothing (empty lock)
+    INIT_LIST_HEAD(n.add(8));
+}
+
+unsafe fn barn_init(barn: *mut u8) {
+    INIT_LIST_HEAD(barn);
+    INIT_LIST_HEAD(barn.add(16));
+    (barn.add(32) as *mut *mut u8).write(null_mut());
+    (barn.add(40) as *mut u32).write(0);
+    (barn.add(44) as *mut u32).write(0);
+}
+
+unsafe fn set_bit(nr: i64, addr: *mut u64) {
+    core::arch::asm!("bts qword ptr [{a}], {n}", a = in(reg) addr, n = in(reg) nr);
+}
+
+unsafe fn __node_set(node: i32, dstp: *mut u8) {
+    set_bit(node as i64, dstp as *mut u64);
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn slab_mem_going_online_callback(nid: i32) -> i32 {
+    let mut ret: i32 = 0;
+    let mutex = addr_of_mut!(slab_mutex) as *mut u8;
+    let head = addr_of_mut!(slab_caches) as *mut u8;
+
+    mutex_lock(mutex);
+    'out: {
+        let mut s = (head as *const *mut u8).read().wrapping_sub(96);
+        while !list_is_head(s.wrapping_add(96), head) {
+            'cont: {
+                let barn: *mut u8 = null_mut();
+
+                if !get_node(s, nid).is_null() {
+                    break 'cont;
+                }
+
+                if cache_has_sheaves(s) && get_barn_node(s, nid).is_null() {
+                    // unreachable: cache_has_sheaves() is constant false in this build
+                    ret = -12;
+                    break 'out;
+                }
+
+                let cache = (addr_of_mut!(kmem_cache_node) as *const *mut u8).read();
+                let n = kmem_cache_alloc_noprof(cache, GFP_KERNEL);
+                if n.is_null() {
+                    // kfree(barn) is elided: barn is always NULL here
+                    ret = -12;
+                    break 'out;
+                }
+
+                init_kmem_cache_node(n);
+                (per_node(s, nid).wrapping_add(8) as *mut *mut u8).write(n);
+
+                if !barn.is_null() {
+                    barn_init(barn);
+                    (per_node(s, nid) as *mut *mut u8).write(barn);
+                }
+            }
+            s = (s.wrapping_add(96) as *const *mut u8).read().wrapping_sub(96);
+        }
+        __node_set(nid, addr_of_mut!(slab_nodes) as *mut u8);
+        __node_set(nid, addr_of_mut!(slab_barn_nodes) as *mut u8);
+    }
+    mutex_unlock(mutex);
+    ret
+}

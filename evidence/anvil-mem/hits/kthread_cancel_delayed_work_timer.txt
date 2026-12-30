@@ -1,0 +1,88 @@
+kernel/kthread.c::kthread_cancel_delayed_work_timer
+outcome now: clean now   state: weak   contract: world   inputs asked: 0   differ: 0
+
+
+=== C ===
+/*
+ * Make sure that the timer is neither set nor running and could
+ * not manipulate the work list_head any longer.
+ *
+ * The function is called under worker->lock. The lock is temporary
+ * released but the timer can't be set again in the meantime.
+ */
+static void kthread_cancel_delayed_work_timer(struct kthread_work *work,
+					      unsigned long *flags)
+{
+	struct kthread_delayed_work *dwork =
+		container_of(work, struct kthread_delayed_work, work);
+	struct kthread_worker *worker = work->worker;
+
+	/*
+	 * timer_delete_sync() must be called to make sure that the timer
+	 * callback is not running. The lock must be temporary released
+	 * to avoid a deadlock with the callback. In the meantime,
+	 * any queuing is blocked by setting the canceling counter.
+	 */
+	work->canceling++;
+	raw_spin_unlock_irqrestore(&worker->lock, *flags);
+	timer_delete_sync(&dwork->timer);
+	raw_spin_lock_irqsave(&worker->lock, *flags);
+	work->canceling--;
+}
+
+=== Rust (stored) ===
+use core::arch::asm;
+
+extern "C" {
+    static mut __preempt_count: u64;
+    fn timer_delete_sync(a0: *mut u8) -> i32;
+    fn preempt_schedule_thunk();
+}
+
+#[inline(always)]
+unsafe fn irq_restore(flags: u64) {
+    if flags & (1u64 << 9) != 0 {
+        asm!("sti");
+    }
+}
+
+#[inline(always)]
+unsafe fn irq_save_cli() -> u64 {
+    let f: u64;
+    asm!("pushfq", "pop {f}", "cli", f = lateout(reg) f);
+    f
+}
+
+#[inline(always)]
+unsafe fn preempt_dec_and_test() -> bool {
+    let p = core::ptr::addr_of_mut!(__preempt_count);
+    let v = core::ptr::read_volatile(p).wrapping_sub(1);
+    core::ptr::write_volatile(p, v);
+    v == 0
+}
+
+#[inline(always)]
+unsafe fn preempt_inc() {
+    let p = core::ptr::addr_of_mut!(__preempt_count);
+    core::ptr::write_volatile(p, core::ptr::read_volatile(p).wrapping_add(1));
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn kthread_cancel_delayed_work_timer(work: *mut u8, flags: *mut u64) {
+    let canceling = work.add(32) as *mut i32;
+
+    canceling.write_unaligned(canceling.read_unaligned().wrapping_add(1));
+
+    irq_restore(flags.read_unaligned());
+    if preempt_dec_and_test() {
+        preempt_schedule_thunk();
+    }
+
+    timer_delete_sync(work.add(40));
+
+    let saved = irq_save_cli();
+    flags.write_unaligned(saved);
+    preempt_inc();
+
+    canceling.write_unaligned(canceling.read_unaligned().wrapping_sub(1));
+}

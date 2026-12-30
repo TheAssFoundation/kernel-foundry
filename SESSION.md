@@ -611,3 +611,11 @@ Integrated CLI selection evidence and interrupted batch recovery on the 1.11.5 r
 **Done.** Workload `evidence/anvil-real/init.c` has a second part (2,987 functions called); recordings kept for 465 set-aside functions and 2,060 functions with a stored result (`out/anvil/real/`, 81 MB). Checker tier `recorded` built and measured on 350 stored results: nothing refused, no gain beyond noise, so it is off by default (`ANVIL_RECORDED=1`). Suite 148 pass. The 0.6.5 run's checks are done (verified 27,764, weak 4,039 at 15:11).
 
 **Next.** A watcher job (`AgentScratch/anvil-dev/next-run.sh`) writes `evidence/anvil-gen/moved-0.6.5.txt` and `status-after-0.6.5.json`, stops the 0.6.5 run and starts `anvil/bin/anvil run --until-idle` with 0.6.6 (log `evidence/anvil-real/run-0.6.6.log`). Owed then: the A-RUN65 report (what moved) and the count of what the set-aside pile became under 0.6.6.
+
+## 30 Dec 2026 15:44 EST: Anvil, the memory-error reports looked at one by one (A-MEM1)
+
+**Stage.** Anvil 0.6.6; its run over the set-aside pile goes on detached (scope `anvil-run-1254253`, log `evidence/anvil-real/run-0.6.6.log`; at 15:43: 1,309 not yet tried, 251 in translation, verified 27,826, weak 4,072). Nothing in `anvil/` changed in this step.
+
+**Done.** All 104 functions the memory-error pass reported were rebuilt with rustc's sanitizer (`evidence/anvil-mem/look.py`), the sanitized C was run on the same inputs (`look_c.py`), examples of each kind were put side by side with the C's machine code (`look_one.py`). Result in `evidence/anvil-mem/hits-verdict.txt`: no report is an error of the Rust alone; the C does the same and its sanitizer cannot see it (bit numbers outside the object 33, reads running over the end 34, assembly 14, memcmp 4, test-answered sprintf 2), 3 where the C stops too today, 5 that depend on the allocator, 6 that did not repeat. Open: `amd_pmu_disable_event`, `fsnotify_iter_step`; not looked at: `do_take_over_console` (rebuild did not end, job stopped).
+
+**Next.** (1) When the 0.6.6 run is idle (`python3 -B -m anvil status`, `anvil report`): the count of what the set-aside pile became, into `evidence/anvil-real/review.html` and the rows A-WORLD2, A-REAL1. (2) Owner's decision on A-MEM2 (strike inputs on which the C touches memory outside its objects unseen). (3) The two open functions of A-MEM1. (4) A-REL6.

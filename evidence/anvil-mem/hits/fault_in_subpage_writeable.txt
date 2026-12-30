@@ -1,0 +1,87 @@
+mm/gup.c::fault_in_subpage_writeable
+outcome now: differs without a report   state: verified   contract: governed   inputs asked: 4438   differ: 3
+
+
+--- tune input 2184: no sanitizer report
+C:    0 uaddr=549df04494ac8e89
+Rust: 0 uaddr=0ba3887722565ab4
+
+
+
+the input in words:
+args: uaddr="b b-aZXaaX0a01 19XZ91 1Zcab00ZcZbbY1019a1Za9_c00 cZbYcbbXXaX1-9ba" size=65
+0 uaddr=549df04494ac8e89
+after: uaddr="\x00 b-aZXaaX0a01 19XZ91 1Zcab00ZcZbbY1019a1Za9_c00 cZbYcbbXXaX1-9ba"
+
+
+--- held input 397: no sanitizer report
+C:    0 uaddr=a012a5fb782fa0d1
+Rust: 0 uaddr=dcfc59d90a70a016
+
+
+
+the input in words:
+args: uaddr="@\x9b\xd6\x90\xcc-\xfaZ\x94\x1e\x18\x18y,\xcdi\xe7\xc8I\xcaO\xfa\xda\xfe\x04\xa2wx\x9b\x85Q\x943\xbb\xfd\xf8;\xa6\x0c \xbb\xfc\xb5!\x08JG~[=\xdez\xbf`%\x84\x14\x8f.\x83\x09\xee?" size=63
+0 uaddr=a012a5fb782fa0d1
+after: uaddr="\x00\x9b\xd6\x90\xcc-\xfaZ\x94\x1e\x18\x18y,\xcdi\xe7\xc8I\xcaO\xfa\xda\xfe\x04\xa2wx\x9b\x85Q\x943\xbb\xfd\xf8;\xa6\x0c \xbb\xfc\xb5!\x08JG~[=\xdez\xbf`%\x84\x14\x8f.\x83\x09\xee?"
+
+
+--- held input 912: no sanitizer report
+C:    0 uaddr=d914b691c5d9ecf5
+Rust: 0 uaddr=481396a8b8c4af21
+
+
+
+the input in words:
+args: uaddr="\xc5\xf6\xa2\xc7\x02\x0a24\x88L\x18s\x92\x13j!|Tvoz9\x9aD(\xb8q\xbdW\xc2 \x86\x01\xdfHZ*\xc2\xceq\x89A\x9b)\x90\x18n\xcd+C\xc2\xe6$\x8aj\x92\xf4,\x9bU8\x02\xb5* " size=65
+0 uaddr=d914b691c5d9ecf5
+after: uaddr="\x00\xf6\xa2\xc7\x02\x0a24\x88L\x18s\x92\x13j!|Tvoz9\x9aD(\xb8q\xbdW\xc2 \x86\x01\xdfHZ*\xc2\xceq\x89A\x9b)\x90\x18n\xcd+C\xc2\xe6$\x8aj\x92\xf4,\x9bU8\x02\xb5* "
+
+
+=== C ===
+/**
+ * fault_in_subpage_writeable - fault in an address range for writing
+ * @uaddr: start of address range
+ * @size: size of address range
+ *
+ * Fault in a user address range for writing while checking for permissions at
+ * sub-page granularity (e.g. arm64 MTE). This function should be used when
+ * the caller cannot guarantee forward progress of a copy_to_user() loop.
+ *
+ * Returns the number of bytes not faulted in (like copy_to_user() and
+ * copy_from_user()).
+ */
+size_t fault_in_subpage_writeable(char __user *uaddr, size_t size)
+{
+	size_t faulted_in;
+
+	/*
+	 * Attempt faulting in at page granularity first for page table
+	 * permission checking. The arch-specific probe_subpage_writeable()
+	 * functions may not check for this.
+	 */
+	faulted_in = size - fault_in_writeable(uaddr, size);
+	if (faulted_in)
+		faulted_in -= probe_subpage_writeable(uaddr, faulted_in);
+
+	return size - faulted_in;
+}
+
+=== Rust (stored) ===
+extern "C" {
+    fn fault_in_writeable(uaddr: *mut u8, size: u64) -> u64;
+}
+
+#[inline]
+unsafe fn probe_subpage_writeable(_uaddr: *mut u8, _size: u64) -> u64 {
+    0
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn fault_in_subpage_writeable(uaddr: *mut u8, size: u64) -> u64 {
+    let mut faulted_in: u64 = size.wrapping_sub(fault_in_writeable(uaddr, size));
+    if faulted_in != 0 {
+        faulted_in = faulted_in.wrapping_sub(probe_subpage_writeable(uaddr, faulted_in));
+    }
+    size.wrapping_sub(faulted_in)
+}
