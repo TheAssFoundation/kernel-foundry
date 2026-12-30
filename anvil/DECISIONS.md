@@ -159,3 +159,14 @@ The database for the translator                             (the owner's fact ca
 │     wrmsr already is: the C and the Rust then get the same "random" number and can be compared   (R)
 └─ 7b leave it weak with its reason                         as it is since 0.6.2
 ```
+
+## The owner's choices (30 December 2026, 18:40, through the decision window)
+
+| Fork | Chosen | In the backlog as |
+|---|---|---|
+| The functions no test process can hold | 5a: judge inside the booted lab kernel, trial on 30 of the 211, with a longer workload (5c) | A-VM1 |
+| The fact cards | 6a: merge when the run is idle and do the handoff's steps; hold the run with an `anvil pause` and its reason so that no restart begins a 0.6.7 run before the owner says so | A-FACT5 |
+| Haiku trial of the fuller request | 6b: yes, run it | A-FACT6 |
+| Checker, reads past the end of an object | adopt `-fmax-type-align=1` with the next version, so everything is made again once | A-MEM2 |
+| Checker, second compilation of the C | as a report only, never a refusal. Owner: "something changing between compiles, something getting not desired i bet sus what goes in and out of that data point" | A-MEM3 |
+| `rdseed_long` | 7a: the test stands in for the instruction | A-OR1 |
