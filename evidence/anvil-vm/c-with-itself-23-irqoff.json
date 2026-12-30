@@ -1,0 +1,998 @@
+[
+ {
+  "name": "__alloc_empty_sheaf",
+  "args": [
+   18446612682071349376,
+   3264,
+   3,
+   3,
+   4,
+   1
+  ],
+  "called_after": 0.4,
+  "flags": "06020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   18446612682072025216,
+   18446612682072025216
+  ],
+  "same_return": true,
+  "pages_changed": 4,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "3a4fc66c00000000044a4d1000000000",
+    "afd1d87e00000000044a4d1000000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0006,
+   0.0002
+  ],
+  "secs": 0.7
+ },
+ {
+  "name": "build_detached_freelist",
+  "args": [
+   18446612682071349376,
+   6,
+   18446612682071965472,
+   18446612682071555080,
+   18446612682071434240,
+   15
+  ],
+  "called_after": 0.4,
+  "flags": "46020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.03,
+  "secs_back": 0.03,
+  "outcome": "ok",
+  "returned": [
+   0,
+   0
+  ],
+  "same_return": true,
+  "pages_changed": 3,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "c294117200000000933c5a1100000000",
+    "3c28c18900000000933c5a1100000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0008,
+   0.0002
+  ],
+  "secs": 0.8
+ },
+ {
+  "name": "mm_exit_exec_release",
+  "args": [
+   18446612682071531520,
+   0,
+   1,
+   18446612682071555328,
+   16045481047390945536,
+   65535
+  ],
+  "called_after": 0.3,
+  "flags": "82020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   0,
+   0
+  ],
+  "same_return": true,
+  "pages_changed": 2,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "c5d8615900000000c55ddf0b00000000",
+    "08c3746b00000000c55ddf0b00000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0006,
+   0.0002
+  ],
+  "secs": 0.6
+ },
+ {
+  "name": "free_pids",
+  "args": [
+   18446612682071555280,
+   18446612682072686848,
+   8,
+   0,
+   2072,
+   18446612682071343808
+  ],
+  "called_after": 0.3,
+  "flags": "82020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   18446612682071531520,
+   18446612682071531520
+  ],
+  "same_return": true,
+  "pages_changed": 10,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "85a4a5550000000065c5fe0a00000000",
+    "37fe1f680000000065c5fe0a00000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0006,
+   0.0002
+  ],
+  "secs": 0.6
+ },
+ {
+  "name": "perf_lock_task_context",
+  "args": [
+   18446612682071531520,
+   18446612682071555408,
+   576,
+   1,
+   0,
+   65535
+  ],
+  "called_after": 0.3,
+  "flags": "93020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   0,
+   0
+  ],
+  "same_return": true,
+  "pages_changed": 2,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "a97f1c5400000000dc65880a00000000",
+    "07fea66500000000dc65880a00000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0009,
+   0.0002
+  ],
+  "secs": 0.6
+ },
+ {
+  "name": "default_send_IPI_self",
+  "args": [
+   246,
+   18446744071583737048,
+   35,
+   0,
+   18446612682071555128,
+   18446612682072045824
+  ],
+  "called_after": 0.3,
+  "flags": "47020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   34,
+   34
+  ],
+  "same_return": true,
+  "pages_changed": 2,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "be046554000000000e45b80a00000000",
+    "a401b765000000000e45b80a00000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0005,
+   0.0002
+  ],
+  "secs": 0.6
+ },
+ {
+  "name": "d_lookup",
+  "args": [
+   18446612682071454656,
+   18446612682071784744,
+   393216,
+   1,
+   9259542123265392512,
+   18446612682071784448
+  ],
+  "called_after": 0.3,
+  "flags": "86020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   0,
+   0
+  ],
+  "same_return": true,
+  "pages_changed": 2,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "410f4c5000000000074da30900000000",
+    "5058b16200000000074da30900000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0005,
+   0.0002
+  ],
+  "secs": 0.6
+ },
+ {
+  "name": "mas_wmb_replace",
+  "args": [
+   18446612682071555480,
+   18446612682071554088,
+   241,
+   18446612682071368649,
+   1403138,
+   10
+  ],
+  "called_after": 0.4,
+  "flags": "02020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   18446612682071436300,
+   18446612682071436300
+  ],
+  "same_return": true,
+  "pages_changed": 6,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "346dea6b0000000007211a1000000000",
+    "921f3b7e0000000007211a1000000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0007,
+   0.0002
+  ],
+  "secs": 0.7
+ },
+ {
+  "name": "serio_driver_probe",
+  "args": [
+   18446612682071424320,
+   3,
+   18446612682071424320,
+   18446612682071719937,
+   18446744071583776296,
+   18446719884453779976
+  ],
+  "called_after": 0.3,
+  "flags": "86020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   0,
+   0
+  ],
+  "same_return": true,
+  "pages_changed": 1200,
+  "pages_differ_between_runs": 66,
+  "differ_at": [
+   237,
+   320,
+   326,
+   338,
+   342,
+   345,
+   347,
+   352
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "13102d50000000002f11e20900000000",
+    "41fc2b65000000002f11e20900000000"
+   ],
+   [
+    320,
+    96,
+    7,
+    "020000000000000090a4000000eaffff",
+    "0100000000000000d098000000eaffff"
+   ],
+   [
+    326,
+    977,
+    3,
+    "0e6a15008088ffff006086ad3b7f0000",
+    "0e9715008088ffff006086ad3b7f0000"
+   ],
+   [
+    338,
+    56,
+    6,
+    "003926008088ffff80bd16008088ffff",
+    "80b116008088ffff80bd16008088ffff"
+   ],
+   [
+    342,
+    2312,
+    618,
+    "ffff3f0000000000ff0f400000000000",
+    "086a15008088ffff0000000000000000"
+   ],
+   [
+    345,
+    385,
+    1137,
+    "0000000000000000006028008088ffff",
+    "009e15008088ffff006028008088ffff"
+   ],
+   [
+    347,
+    3304,
+    2,
+    "35330000000000000bdbfeff00000000",
+    "c93f0000000000000bdbfeff00000000"
+   ],
+   [
+    352,
+    8,
+    51,
+    "a6b4105300000000794497c8df030000",
+    "d61b926700000000794497c8df030000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.013,
+   0.0124
+  ],
+  "secs": 0.6
+ },
+ {
+  "name": "start_thread",
+  "args": [
+   18446612682071555928,
+   4198664,
+   140727513470080,
+   8388608,
+   4204625,
+   17
+  ],
+  "called_after": 0.3,
+  "flags": "86020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   0,
+   0
+  ],
+  "same_return": true,
+  "pages_changed": 2,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    3,
+    "e67dd452000000002a1a490a00000000",
+    "ce54d464000000002a1a490a00000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0007,
+   0.0002
+  ],
+  "secs": 0.6
+ },
+ {
+  "name": "__free_frozen_pages",
+  "args": [
+   18446719884453768704,
+   0,
+   0,
+   0,
+   32,
+   18446612682071343328
+  ],
+  "called_after": 0.2,
+  "flags": "46020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   2,
+   2
+  ],
+  "same_return": true,
+  "pages_changed": 6,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "ab90434e000000008606640900000000",
+    "07053560000000008606640900000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0006,
+   0.0002
+  ],
+  "secs": 0.6
+ },
+ {
+  "name": "set_memory_ro",
+  "args": [
+   18446612682070659072,
+   2,
+   0,
+   18446612682070659072,
+   4503599627366400,
+   158
+  ],
+  "called_after": 0.3,
+  "flags": "12020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "outcome": "failed: BrokenPipeError: [Errno 32] Broken pipe"
+ },
+ {
+  "name": "mas_ascend",
+  "args": [
+   18446612682071555352,
+   0,
+   0,
+   18446612682071436032,
+   18446612682071436032,
+   0
+  ],
+  "called_after": 0.4,
+  "flags": "46020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   0,
+   0
+  ],
+  "same_return": true,
+  "pages_changed": 2,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "c182076c00000000bcb3441000000000",
+    "92ea607e00000000bcb3441000000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0018,
+   0.0002
+  ],
+  "secs": 0.7
+ },
+ {
+  "name": "n_tty_open",
+  "args": [
+   18446612682072555520,
+   0,
+   0,
+   18446744069414584321,
+   0,
+   10
+  ],
+  "called_after": 0.3,
+  "flags": "82020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   0,
+   0
+  ],
+  "same_return": true,
+  "pages_changed": 18,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "0390f853000000006ba0930a00000000",
+    "15eb4566000000006ba0930a00000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0008,
+   0.0002
+  ],
+  "secs": 0.6
+ },
+ {
+  "name": "is_subdir",
+  "args": [
+   18446612682071454464,
+   18446612682071454464,
+   6,
+   18446612682071515616,
+   16045481047390945536,
+   65535
+  ],
+  "called_after": 0.4,
+  "flags": "06020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   18446612682071965953,
+   18446612682071965953
+  ],
+  "same_return": true,
+  "pages_changed": 1,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "dd4ee66b0000000066c0491000000000",
+    "e942017e0000000066c0491000000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0006,
+   0.0001
+  ],
+  "secs": 0.7
+ },
+ {
+  "name": "open_detached_copy",
+  "args": [
+   18446612682071555792,
+   1,
+   18446612682071531520,
+   0,
+   261,
+   18446612682072682713
+  ],
+  "called_after": 0.4,
+  "flags": "02020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   18446612682072543808,
+   18446612682072543808
+  ],
+  "same_return": true,
+  "pages_changed": 17,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "3b73547000000000e7f30b1100000000",
+    "1f8b8b8200000000e7f30b1100000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0006,
+   0.0002
+  ],
+  "secs": 0.7
+ },
+ {
+  "name": "kmem_cache_prefill_sheaf",
+  "args": [
+   18446612682071349376,
+   3264,
+   3,
+   3,
+   4,
+   1
+  ],
+  "called_after": 0.4,
+  "flags": "46020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   18446612682072025216,
+   18446612682072025216
+  ],
+  "same_return": true,
+  "pages_changed": 5,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "bf22ed6b00000000c2bf2b1000000000",
+    "7b1a497e00000000c2bf2b1000000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0018,
+   0.0002
+  ],
+  "secs": 0.7
+ },
+ {
+  "name": "free_sched_groups",
+  "args": [
+   18446612682071396288,
+   1,
+   1,
+   18446612682071520576,
+   0,
+   2
+  ],
+  "called_after": 0.3,
+  "flags": "46020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   70,
+   70
+  ],
+  "same_return": true,
+  "pages_changed": 10,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "a1c6245000000000e1ebdc0900000000",
+    "afdfa76200000000e1ebdc0900000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0008,
+   0.0002
+  ],
+  "secs": 0.6
+ },
+ {
+  "name": "cp_data_write",
+  "args": [
+   18446612682071554088,
+   0,
+   256,
+   0,
+   18446612682071554051,
+   18446612682071436032
+  ],
+  "called_after": 0.4,
+  "flags": "46020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   0,
+   0
+  ],
+  "same_return": true,
+  "pages_changed": 3,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "2a10c06c000000002fce2c1000000000",
+    "caa5c87f000000002fce2c1000000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0006,
+   0.0002
+  ],
+  "secs": 0.7
+ },
+ {
+  "name": "__lookup_mnt",
+  "args": [
+   18446612682071515936,
+   18446612682072537728,
+   0,
+   18446612682071966144,
+   16045481047390945536,
+   65535
+  ],
+  "called_after": 0.3,
+  "flags": "46020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   0,
+   0
+  ],
+  "same_return": true,
+  "pages_changed": 1,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "f9d9455c0000000036b78f0c00000000",
+    "c223676e0000000036b78f0c00000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0005,
+   0.0002
+  ],
+  "secs": 0.6
+ },
+ {
+  "name": "switch_fpu_return",
+  "args": [
+   18446612682071347584,
+   18446719884453779648,
+   18446612682072536192,
+   18446612682072536192,
+   96,
+   18446612682071343200
+  ],
+  "called_after": 0.3,
+  "flags": "07000000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   6375,
+   6375
+  ],
+  "same_return": true,
+  "pages_changed": 4,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "488dc352000000000fdc460a00000000",
+    "3530c864000000000fdc460a00000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0012,
+   0.0002
+  ],
+  "secs": 0.6
+ },
+ {
+  "name": "free_pid",
+  "args": [
+   18446612682072045824,
+   18446612682072686848,
+   8,
+   0,
+   2072,
+   18446612682071343808
+  ],
+  "called_after": 0.3,
+  "flags": "86020000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   18446612682071531520,
+   18446612682071531520
+  ],
+  "same_return": true,
+  "pages_changed": 10,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "2b3ac35300000000fd04980a00000000",
+    "571be26500000000fd04980a00000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0006,
+   0.0002
+  ],
+  "secs": 0.6
+ },
+ {
+  "name": "parse_args",
+  "args": [
+   18446744071581402067,
+   18446612682071839104,
+   18446744071581501008,
+   75,
+   0,
+   0
+  ],
+  "called_after": 0.2,
+  "flags": "170a0000",
+  "flags_set": "OK",
+  "secs_snapshot": 0.01,
+  "secs_back": 0.01,
+  "outcome": "ok",
+  "returned": [
+   0,
+   0
+  ],
+  "same_return": true,
+  "pages_changed": 3,
+  "pages_differ_between_runs": 1,
+  "differ_at": [
+   237
+  ],
+  "bytes_differ": [
+   [
+    237,
+    2248,
+    4,
+    "c0cbe54d00000000d08a4b0900000000",
+    "a558b65f00000000d08a4b0900000000"
+   ]
+  ],
+  "steady": false,
+  "secs_run": [
+   0.0006,
+   0.0002
+  ],
+  "secs": 0.6
+ }
+]

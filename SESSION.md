@@ -620,7 +620,7 @@ Integrated CLI selection evidence and interrupted batch recovery on the 1.11.5 r
 
 **Next.** (1) When the 0.6.6 run is idle (`python3 -B -m anvil status`, `anvil report`): the count of what the set-aside pile became, into `evidence/anvil-real/review.html` and the rows A-WORLD2, A-REAL1. (2) Owner's decision on A-MEM2 (strike inputs on which the C touches memory outside its objects unseen). (3) A-MEM3: `amd_pmu_disable_event` back to translation when the run is idle; owner's decision on the second-compilation check. (4) A-REL6.
 
-## 30 Dec 2026 18:30 EST: Anvil, two checker trials measured; the owner's logging idea as a decision tree; the fact-cards handoff looked at
+## 30 Dec 2026 18:20 EST: Anvil, two checker trials measured; the owner's logging idea as a decision tree; the fact-cards handoff looked at
 
 **Stage.** Anvil 0.6.6. The computer restarted at 16:10; the run came back by itself at 16:13 (scope `anvil-run-10749`, a copy of 5b7cbfe, log `out/anvil/run.log`). At 18:15: nothing left untried, 256 in translation, set aside 1,940, verified 28,062, weak 4,209.
 

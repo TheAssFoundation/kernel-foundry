@@ -160,7 +160,7 @@ The database for the translator                             (the owner's fact ca
 └─ 7b leave it weak with its reason                         as it is since 0.6.2
 ```
 
-## The owner's choices (30 December 2026, 18:40, through the decision window)
+## The owner's choices (30 December 2026, 18:22, through the decision window)
 
 | Fork | Chosen | In the backlog as |
 |---|---|---|

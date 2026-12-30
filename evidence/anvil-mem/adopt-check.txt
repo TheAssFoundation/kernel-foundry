@@ -1,0 +1,8 @@
+anvil 0.6.8 SAN 2
+RULE  ok  ether_addr_equal | stored oracle outdated: True | new one: False | same inputs: True | struck on the tune inputs: 9 (expected 9) | stored Rust on the new oracle: pass done strong second None
+RULE  ok  skb_is_gso | stored oracle outdated: True | new one: False | same inputs: False | struck on the tune inputs: None (expected 1) | stored Rust on the new oracle: pass done strong second None
+RULE  ok  snmp_get_cpu_field64 | stored oracle outdated: True | new one: False | same inputs: True | struck on the tune inputs: 37 (expected 37) | stored Rust on the new oracle: pass done strong second None
+REPORT (switched on by hand; expected to see the first one: True ) amd_pmu_disable_event | verdict pass | inputs that differ against the second compilation: 0
+REPORT (switched on by hand; expected to see the first one: False ) helper_unlock | verdict pass | inputs that differ against the second compilation: 0
+REPORT (switched on by hand; expected to see the first one: False ) bcj_armthumb | verdict pass | inputs that differ against the second compilation: 0
+ALL OK

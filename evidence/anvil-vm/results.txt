@@ -1,0 +1,31 @@
+A-VM1: judging inside the booted lab kernel (owner's choice of 30 Dec 2026, fork 5a). First step: the C against itself.
+judge.py, run 30 Dec 18:40-18:43 EST in the sandbox (KVM, QEMU 11.2.0, the lab kernel of A-REAL1, 256 MB, one processor).
+
+Which functions: the 211 sampled set-aside functions that 0.6.6 leaves without an input (keys-211.txt of the fact-cards
+branch). Today's workload (evidence/anvil-real/init.c) calls 23 of them at a single place in the kernel: names-30.txt.
+The other 188 are never called by it or have no single place (inlined): they need a longer workload (fork 5c).
+
+What one function costs: one boot to its first real call, a snapshot of the whole machine there, then twice from that
+snapshot: run to the return, write down the return value, save all 256 MB of the guest's memory.
+  boot to the call + snapshot + two runs + three memory dumps      0.6 to 0.8 s a function
+  snapshot 0.01 to 0.03 s, putting it back 0.01 to 0.02 s
+
+c-with-itself-23.json          interrupts as they come
+  23 of 23 are called and return within 3 s; 23 of 23 return the same value in both runs
+  pages that differ between the two runs: 1 to 49 (a timer tick lands inside one run and not the other)
+c-with-itself-23-irqoff.json   interrupts held off for the length of the call (flag IF cleared at the call)
+  22 of 23 run; 22 of 22 return the same value in both runs
+  21 of 22 differ in exactly one place: page 237, offset 2248, 4 to 8 bytes, the same place for every function
+           (a clock the host writes when the guest goes on; not written by the function)
+   1 of 22 differs in 66 pages (serio_driver_probe: it talks to a device and runs for long)
+   1 of 23 lost the machine with interrupts held off (set_memory_ro; it ran with interrupts on: 3 pages changed)
+  pages the call changes: 1 to 18 for 21 of them (1,200 for serio_driver_probe)
+
+Reading: for 21 of the 23 the booted kernel is a steady judge of the C: same state in, same return value and the same
+256 MB out, but for one clock field that can be left out by its address. These are functions for which no test process
+could be given an input at all. The cost is under a second a function.
+
+NOT DONE (the judgement itself): the Rust in place of the C from the same snapshot. Needs (1) a translation of each
+(set-aside functions never had one: they were never sent to a model), (2) the Rust compiled for the kernel, written
+into the guest and entered instead of the C. (3) more than one state per function: the first N calls. (4) a longer
+workload: only 23 of 211 are reached today.
