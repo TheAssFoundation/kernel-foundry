@@ -538,6 +538,11 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
     tiers = (augment, reshape, reach, across) if shaped else (augment, reach, across)
     if c.get('world') and os.environ.get('ANVIL_VARY', '1') != '0':      # 0.6.5, A-GEN1: after the fuzzers, whose finds it asks again
         tiers = (*tiers, vary)
+    # 0.6.6: real states on top of generated inputs, where the function was recorded. Off unless ANVIL_RECORDED=1: on 200
+    # verified and 150 weak results it refused nothing and told 3 more damaged copies of 2,403, which is noise
+    # (evidence/anvil-real/results.txt). The recordings earn their keep as the only inputs of a function (world+real).
+    if c.get('world') and not c.get('real') and os.environ.get('ANVIL_RECORDED', '0') == '1':
+        tiers = (*tiers, recorded)
     deep = {}      # what the C answered -> inputs it accepted: `vary` asks some of every answer again
     for label in ('tune', 'held'):
         for v, e in zip(oracle[label], oracle[label + '_expected']):
@@ -597,7 +602,7 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
         alive = left
     # If the C took back more than half of its answers, what is left is no evidence, however well it matches.
     settled = unstable <= counted + hcount
-    stats = dict(tune=counted, held=hcount, extra=extra.get('augment', 0), varied=extra.get('vary', 0), shaped=scount if shaped else 0, fuzzed=extra.get('reach', 0), across=extra.get('across', 0), mutants=tried, killed=killed, strong=settled and strong(killed, tried, src),
+    stats = dict(tune=counted, held=hcount, extra=extra.get('augment', 0), varied=extra.get('vary', 0), recorded=extra.get('recorded', 0), shaped=scount if shaped else 0, fuzzed=extra.get('reach', 0), across=extra.get('across', 0), mutants=tried, killed=killed, strong=settled and strong(killed, tried, src),
                  equivalent=same['translation'], duplicate=same['copy'], unstable=unstable,
                  raw_pointer_uses=len(re.findall(r'\*\s*(?:const|mut)\b', src)), lines=src.count('\n') + 1, **facts)
     if last:
@@ -675,6 +680,21 @@ def vary(oracle, units, rec, src, work, deep=()):
     contract names none; NULL for an argument itself."""
     seen = set(oracle['tune']) | set(oracle['held'])
     return _answered([v for v in vectors.varied(oracle['contract'], src, rec['key'], deep) if v.hex() not in seen], _closure(oracle, units, rec, work), work)
+
+
+def recorded(oracle, units, rec, src, work):
+    """Calls recorded in a booted kernel (0.6.6, real.py) as inputs, with the C's answers, for a function whose own inputs
+    are generated ones: real states on top of them. Nothing if it was never recorded or its objects are no longer those
+    that were read. A recording on which the C stops is an input like any the C refuses."""
+    from . import real
+    c = oracle['contract']
+    got = real.load(units.cache.parent, rec['key'])
+    images = real.images(c, got) if got else []
+    if not images:
+        return None
+    seen = set(oracle['tune']) | set(oracle['held'])
+    vs = [v for v in vectors.real(c, src, rec['key'], images, tune=24, held=0)[0] if v.hex() not in seen]
+    return _answered(vs, _closure(oracle, units, rec, work), work) if vs else None
 
 
 def reshape(oracle, units, rec, src, work):

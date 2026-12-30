@@ -13,7 +13,7 @@ keeps its kernel address, and the C stops on it if it follows it; a list with a 
 return still comes from the input. A verdict on a `world+real` contract therefore rests on a few real states of the
 function, each with many different answers of its callees, not on thousands of generated states.
 """
-import hashlib, json
+import hashlib, json, os
 from pathlib import Path
 
 REGISTERS = 6
@@ -51,7 +51,7 @@ def image(p, hit):
 
 def _path(out, key):
     h = hashlib.sha256(key.encode()).hexdigest()
-    return Path(out) / 'real' / h[:2] / (h + '.json')
+    return Path(os.environ.get('ANVIL_REAL') or Path(out) / 'real') / h[:2] / (h + '.json')      # ANVIL_REAL: another folder (tests)
 
 
 def save(out, key, p, hits):

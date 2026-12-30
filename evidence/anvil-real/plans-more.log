@@ -1,0 +1,44 @@
+1 43 drivers/tty/n_tty.c::n_tty_kick_worker | 5 objects
+2 43 fs/dcache.c::is_subdir | 6 objects
+3 43 drivers/tty/n_tty.c::n_tty_flush_buffer | 9 objects
+4 43 fs/namespace.c::dissolve_on_fput | 64 objects
+5 43 fs/namespace.c::check_for_nsfs_mounts | state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa
+6 43 fs/namespace.c::alloc_mnt_ns | state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa
+7 43 fs/namespace.c::__do_loopback | state it does not name: delayed_mntput_list, delayed_mntput_work
+8 43 fs/namespace.c::copy_tree | state it does not name: delayed_mntput_list, delayed_mntput_work
+9 43 fs/namespace.c::do_change_type | state it does not name: delayed_mntput_list, delayed_mntput_work, emptied_ns, ex_mountpoints
+10 43 fs/namespace.c::mnt_ns_loop | state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa
+11 43 fs/namespace.c::open_detached_copy | 87 objects
+12 43 fs/splice.c::wait_for_space | 3 objects
+13 43 fs/namespace.c::put_mnt_ns | state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa
+14 43 fs/splice.c::splice_file_to_pipe | 42 objects
+15 43 kernel/events/core.c::_perf_event_disable | 51 objects
+16 43 kernel/events/core.c::__perf_install_in_context | 51 objects
+17 43 kernel/events/core.c::event_function_call | 26 objects
+18 43 kernel/events/core.c::add_event_to_ctx | 49 objects
+19 43 kernel/events/core.c::perf_event_update_userpage | 11 objects
+20 43 kernel/events/core.c::visit_groups_merge | 50 objects
+21 43 kernel/events/core.c::perf_try_init_event | 32 objects
+22 43 kernel/irq_work.c::irq_work_sync | 7 objects
+23 43 kernel/events/core.c::perf_remove_from_context | 74 objects
+24 43 kernel/events/core.c::perf_install_in_context | 52 objects
+25 43 kernel/locking/rwsem.c::down_read_interruptible | 49 objects
+26 43 kernel/nstree.c::ns_cmp | 2 objects
+27 43 kernel/nstree.c::ns_cmp_owner | 2 objects
+28 43 kernel/nstree.c::ns_cmp_unified | 2 objects
+29 43 kernel/printk/printk_ringbuffer.c::prb_read_valid_info | 7 objects
+30 43 kernel/ucount.c::alloc_ucounts | arguments are not one register each: uid
+31 43 kernel/sched/syscalls.c::__sched_setaffinity | 9 objects
+32 43 kernel/signal.c::do_notify_parent_cldstop | 58 objects
+33 43 kernel/ucount.c::dec_ucount | 14 objects
+34 43 kernel/ucount.c::find_ucounts | arguments are not one register each: uid
+35 43 kernel/sched/rt.c::enqueue_task_rt | 50 objects
+36 43 kernel/sched/core.c::wake_up_q | 51 objects
+37 43 kernel/ucount.c::inc_ucount | arguments are not one register each: uid
+38 43 lib/maple_tree.c::mas_ascend | 3 objects
+39 43 lib/maple_tree.c::mas_wr_walk_index | 9 objects
+40 43 lib/maple_tree.c::mas_prev_node | 3 objects
+41 43 mm/slub.c::build_detached_freelist | 16 objects
+42 43 mm/slub.c::__kmem_cache_free_bulk | 56 objects
+43 43 kernel/sched/deadline.c::pick_task_dl | signature: parameter rf: struct rq_flags *
+32 of 43 have a plan

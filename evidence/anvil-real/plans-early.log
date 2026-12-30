@@ -1,0 +1,116 @@
+1 115 arch/x86/kernel/apic/probe_64.c::x86_64_probe_apic | 2 objects
+2 115 arch/x86/kernel/cpu/common.c::cpu_init_exception_handling | 11 objects
+3 115 arch/x86/kernel/cpu/common.c::cpu_init | 20 objects
+4 115 arch/x86/kernel/apic/io_apic.c::check_timer | 43 objects
+5 115 arch/x86/kernel/cpu/common.c::cpu_detect | 1 objects
+6 115 arch/x86/kernel/cpu/amd.c::init_amd | 11 objects
+7 115 arch/x86/kernel/cpu/common.c::arch_cpu_finalize_init | needs __start_runtime_ptr_USER_PTR_MAX (not declared in its unit)
+8 115 arch/x86/kernel/cpu/common.c::native_write_cr4 | 2 objects
+9 115 arch/x86/kernel/e820.c::cpcompare | 2 objects
+10 115 arch/x86/kernel/cpu/topology.c::topology_init_possible_cpus | 19 objects
+11 115 arch/x86/kernel/cpu/common.c::identify_boot_cpu | 26 objects
+12 115 arch/x86/kernel/ebda.c::reserve_bios_regions | 2 objects
+13 115 arch/x86/kernel/cpu/common.c::identify_cpu | 19 objects
+14 115 arch/x86/kernel/fpu/init.c::fpu__init_system | 11 objects
+15 115 arch/x86/kernel/cpu/common.c::early_cpu_init | 18 objects
+16 115 arch/x86/kernel/fpu/init.c::fpu__init_system_generic | 3 objects
+17 115 arch/x86/kernel/fpu/init.c::fpu__init_system_early_generic | 3 objects
+18 115 arch/x86/kernel/fpu/xstate.c::check_xstate_against_struct | 2 objects
+19 115 arch/x86/kernel/fpu/xstate.c::compare_xstate_offsets | 3 objects
+20 115 arch/x86/kernel/cpu/common.c::early_identify_cpu | 17 objects
+21 115 arch/x86/kernel/fpu/xstate.c::init_xstate_size | 10 objects
+22 115 arch/x86/kernel/fpu/xstate.c::paranoid_xstate_size_valid | 8 objects
+23 115 arch/x86/kernel/idt.c::idt_setup_early_pf | 2 objects
+24 115 arch/x86/kernel/fpu/xstate.c::fpu__init_system_xstate | 16 objects
+25 115 arch/x86/kernel/idt.c::idt_setup_apic_and_irq_gates | 8 objects
+26 115 arch/x86/kernel/idt.c::idt_setup_early_traps | 3 objects
+27 115 arch/x86/kernel/idt.c::load_current_idt | 2 objects
+28 115 arch/x86/kernel/mpparse.c::mpparse_find_mptable | 7 objects
+29 115 arch/x86/kernel/idt.c::idt_setup_traps | 2 objects
+30 115 arch/x86/kernel/mpparse.c::smp_scan_config | 6 objects
+31 115 arch/x86/kernel/setup.c::early_reserve_memory | 8 objects
+32 115 arch/x86/kernel/setup.c::e820_add_kernel_range | 3 objects
+33 115 arch/x86/kernel/ptrace.c::update_regset_xstate_info | calls xfpregs_get: argument struct membuf
+34 115 arch/x86/kernel/setup.c::memblock_x86_reserve_range_setup_data | 3 objects
+35 115 arch/x86/kernel/setup.c::setup_kernel_resources | 14 objects
+36 115 arch/x86/kernel/tsc.c::determine_cpu_tsc_frequencies | world does not link: kc_cpu_khz_from_msr
+37 115 arch/x86/kernel/tsc.c::tsc_early_init | world does not link: kc_cpu_khz_from_msr
+38 115 arch/x86/kernel/tsc_msr.c::cpu_khz_from_msr | 5 objects
+39 115 arch/x86/kernel/setup.c::setup_arch | 49 objects
+40 115 arch/x86/mm/init.c::arch_zone_limits_init | 1 objects
+41 115 arch/x86/mm/init.c::memory_map_top_down | 11 objects
+42 115 arch/x86/mm/init_64.c::preallocate_vmalloc_pages | 7 objects
+43 115 arch/x86/mm/init.c::init_mem_mapping | 29 objects
+44 115 arch/x86/mm/init_64.c::__set_pte_vaddr | arguments are not one register each: new_pte
+45 115 drivers/base/map.c::kobj_map_init | 6 objects
+46 115 arch/x86/mm/init_64.c::set_pte_vaddr | arguments are not one register each: pteval
+47 115 arch/x86/mm/ioremap.c::early_ioremap_init | 6 objects
+48 115 arch/x86/mm/ioremap.c::early_ioremap_pmd | 4 objects
+49 115 drivers/tty/vt/vt.c::add_softcursor | 6 objects
+50 115 drivers/tty/vt/vt.c::hide_cursor | 6 objects
+51 115 drivers/tty/vt/vt.c::do_update_region | 2 objects
+52 115 drivers/tty/vt/vt.c::redraw_screen | 12 objects
+53 115 drivers/video/console/vgacon.c::vgacon_save_screen | 7 objects
+54 115 drivers/tty/n_tty.c::n_tty_init | 15 objects
+55 115 drivers/tty/vt/vt.c::con_init | 67 objects
+56 115 drivers/video/console/vgacon.c::vgacon_register_screen | 54 objects
+57 115 fs/dcache.c::dcache_init | needs __start_runtime_ptr___dentry_cache (not declared in its unit)
+58 115 fs/dcache.c::dcache_init_early | needs __start_runtime_ptr_dentry_hashtable (not declared in its unit)
+59 115 fs/dcache.c::vfs_caches_init | needs __start_runtime_ptr___dentry_cache (not declared in its unit)
+60 115 fs/dcache.c::vfs_caches_init_early | needs __start_runtime_ptr_dentry_hashtable (not declared in its unit)
+61 115 fs/file_table.c::files_init | needs __start_runtime_ptr___bfilp_cache (not declared in its unit)
+62 115 fs/namei.c::filename_init | needs __start_runtime_ptr___names_cache (not declared in its unit)
+63 115 fs/namespace.c::knullfs_file_mount | 51 objects
+64 115 init/main.c::obsolete_checksetup | 2 objects
+65 115 init/main.c::parse_early_param | 7 objects
+66 115 fs/super.c::get_tree_single | 61 objects
+67 115 kernel/irq/irqdomain.c::__irq_domain_alloc_irqs | arguments are not one register each: count
+68 115 fs/namespace.c::lock_mount_exact | 84 objects
+69 115 fs/namespace.c::mount_rootfs_on_nullfs | 84 objects
+70 115 kernel/printk/printk_ringbuffer.c::prb_first_valid_seq | 6 objects
+71 115 kernel/nstree.c::ns_tree_node_add | 11 objects
+72 115 lib/maple_tree.c::cp_data_write | 21 objects
+73 115 lib/maple_tree.c::mas_wmb_replace | 24 objects
+74 115 lib/maple_tree.c::push_data_sib | 27 objects
+75 115 kernel/printk/printk.c::register_console | world does not link: kc_finish_wait, kc_init_wait_entry, kc_kthread_should_stop, kc_prepare_to_wait_event
+76 115 lib/maple_tree.c::node_copy | arguments are not one register each: count
+77 115 init/main.c::start_kernel | 94 objects
+78 115 lib/vdso/datastore.c::vdso_setup_data_pages | 11 objects
+79 115 mm/memblock.c::__next_mem_range_rev | arguments are not one register each: count
+80 115 mm/memblock.c::memblock_end_of_DRAM | 5 objects
+81 115 mm/mm_init.c::calc_nr_kernel_pages | 3 objects
+82 115 mm/memblock.c::memblock_remove_region | 2 objects
+83 115 mm/memblock.c::memblock_free_all | 42 objects
+84 115 mm/mm_init.c::calculate_node_totalpages | 5 objects
+85 115 mm/mm_init.c::mm_core_init | 14 objects
+86 115 mm/mm_init.c::free_area_init | 45 objects
+87 115 mm/mm_init.c::free_area_init_core | 45 objects
+88 115 mm/mm_init.c::zone_spanned_pages_in_node | 4 objects
+89 115 mm/mm_init.c::mm_core_init_early | 52 objects
+90 115 kernel/sched/deadline.c::dl_server_init | signature: parameter rq: struct rq *
+91 115 mm/page_alloc.c::__build_all_zonelists | 42 objects
+92 115 mm/page_alloc.c::__set_pfnblock_flags_mask | 6 objects
+93 115 mm/page_alloc.c::__free_pages_core | 56 objects
+94 115 mm/page_alloc.c::__free_pages_ok | 55 objects
+95 115 mm/page_alloc.c::build_all_zonelists_init | 23 objects
+96 115 mm/page_alloc.c::init_pageblock_migratetype | 8 objects
+97 115 mm/page_alloc.c::build_zonelists | 20 objects
+98 115 kernel/workqueue.c::workqueue_init_early | needs create_worker.__already_done.83 (not declared in its unit)
+99 115 mm/page_alloc.c::build_all_zonelists | 49 objects
+100 115 mm/page_alloc.c::setup_per_cpu_pageset | 27 objects
+101 115 mm/percpu.c::pcpu_dump_alloc_info | 1 objects
+102 115 mm/percpu.c::pcpu_alloc_first_chunk | 13 objects
+103 115 mm/slab_common.c::new_kmalloc_cache | 8 objects
+104 115 mm/slab_common.c::create_kmalloc_caches | world does not link: kc__printk, kc_dump_stack, kc_kfree_const, kc_kmem_cache_flags
+105 115 mm/percpu.c::pcpu_setup_first_chunk | 43 objects
+106 115 mm/slub.c::__alloc_empty_sheaf | 64 objects
+107 115 mm/slub.c::__kmem_cache_alloc_bulk | 61 objects
+108 115 mm/slub.c::bootstrap | 64 objects
+109 115 mm/sparse-vmemmap.c::vmemmap_pud_populate | 9 objects
+110 115 mm/slub.c::kmem_cache_prefill_sheaf | 64 objects
+111 115 mm/sparse.c::sparse_init | 20 objects
+112 115 mm/slub.c::kmem_cache_return_sheaf | 61 objects
+113 115 mm/slub.c::kmem_cache_init | 76 objects
+114 115 mm/vmalloc.c::vmap_init_free_space | 14 objects
+115 115 mm/vmalloc.c::vmalloc_init | 82 objects
+96 of 115 have a plan

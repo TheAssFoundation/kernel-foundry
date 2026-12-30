@@ -1,0 +1,226 @@
+200 functions with a stored result in verified and a recording
+1 200 kernel/sched/topology.c::sched_domains_mutex_unlock | off pass 1/1 2.8s | on pass 1/1 2.9s 
+2 200 drivers/tty/serial/serial_base_bus.c::serial_base_init | off pass 8/8 6.3s | on pass 8/8 6.5s 
+3 200 kernel/printk/printk.c::console_lock | off pass 6/6 7.1s | on pass 6/6 7.6s 
+4 200 kernel/sched/fair.c::rq_online_fair | off pass 7/7 7.6s | on pass 7/7 7.8s 
+5 200 lib/klist.c::klist_add_tail | off pass 7/8 9.9s | on pass 8/8 10.4s 
+6 200 kernel/events/core.c::find_lively_task_by_vpid | off pass 8/8 11.0s | on pass 8/8 10.6s 
+7 200 include/linux/fs.h::HAS_UNMAPPED_ID | off pass 8/8 12.9s | on pass 8/8 13.1s 
+8 200 mm/slub.c::free_large_kmalloc | off pass 7/8 15.6s | on pass 7/8 16.3s 
+9 200 mm/slub.c::rcu_free_slab | off pass 6/8 16.5s | on pass 6/8 17.1s 
+10 200 drivers/base/core.c::__device_links_supplier_defer_sync | off pass 8/8 9.6s | on pass 8/8 10.2s 
+11 200 kernel/softirq.c::irq_enter_rcu | off pass 8/8 9.1s | on pass 8/8 10.3s 
+12 200 fs/dcache.c::__d_free | off pass 2/2 5.3s | on pass 2/2 4.9s 
+13 200 kernel/resource.c::insert_resource | off pass 4/4 12.3s | on pass 4/4 12.7s 
+14 200 drivers/tty/serial/serial_port.c::uart_add_one_port | off pass 2/2 4.7s | on pass 2/2 5.1s 
+15 200 kernel/time/tick-common.c::tick_check_replacement | off pass 6/8 15.8s | on pass 7/8 14.1s 
+16 200 drivers/char/mem.c::mem_devnode | off pass 8/8 11.9s | on pass 8/8 10.5s 
+17 200 fs/fs-writeback.c::start_dirtytime_writeback | off pass 5/5 8.3s | on pass 5/5 8.4s 
+18 200 arch/x86/events/msr.c::test_aperfmperf | off pass 6/6 7.6s | on pass 6/6 7.3s 
+19 200 kernel/printk/nbcon.c::nbcon_irq_work | off pass 3/3 4.1s | on pass 3/3 4.2s 
+20 200 fs/namei.c::may_create_dentry | off pass 8/8 17.7s | on pass 8/8 17.1s 
+21 200 fs/exec.c::do_open_execat | off pass 8/8 17.6s | on pass 8/8 18.4s 
+22 200 drivers/input/serio/libps2.c::ps2_end_command | off pass 2/2 8.3s | on pass 2/2 7.8s 
+23 200 mm/pgtable-generic.c::__pte_offset_map | off pass 8/8 9.0s | on pass 8/8 8.9s 
+24 200 fs/namespace.c::__x64_sys_umount | off pass 7/8 55.5s | on pass 7/8 54.5s 
+25 200 drivers/input/input.c::input_open_device | off pass 8/8 11.3s | on pass 8/8 11.4s 
+26 200 drivers/base/dd.c::deferred_probe_initcall | off pass 8/8 52.6s | on pass 8/8 54.1s 
+27 200 mm/memory.c::init_mm_sysctl | off pass 2/2 3.1s | on pass 2/2 3.4s 
+28 200 drivers/input/keyboard/atkbd.c::atkbd_set_repeat_rate | off pass 8/8 20.2s | on pass 8/8 20.7s 
+29 200 fs/file_table.c::__fput | off pass 8/8 45.4s | on pass 8/8 48.7s 
+30 200 fs/inode.c::atime_needs_update | off pass 8/8 16.7s | on pass 8/8 17.6s 
+31 200 fs/namei.c::may_o_create | off pass 8/8 20.4s | on pass 8/8 21.1s 
+32 200 fs/namespace.c::cleanup_mnt | off pass 6/6 18.9s | on pass 6/6 18.8s 
+33 200 fs/open.c::ksys_fallocate | off pass 7/8 14.4s | on pass 7/8 14.1s 
+34 200 mm/mmzone.c::next_online_pgdat | off pass 0/0 3.5s | on pass 0/0 3.6s 
+35 200 kernel/reboot.c::kernel_restart_prepare | off pass 4/4 5.3s | on pass 4/4 5.5s 
+36 200 drivers/base/topology.c::cpu_capacity_sysctl_add | off pass 4/4 6.3s | on pass 4/4 6.5s 
+37 200 fs/fs_context.c::parse_monolithic_mount_data | off pass 5/5 29.0s | on pass 5/5 27.8s 
+38 200 lib/kasprintf.c::kvasprintf_const | off pass 7/8 14.3s | on pass 7/8 14.8s 
+39 200 kernel/signal.c::set_current_blocked | off pass 8/8 41.5s | on pass 8/8 41.3s 
+40 200 kernel/printk/nbcon.c::nbcon_kthread_create | off pass 7/8 50.8s | on pass 7/8 50.5s 
+41 200 kernel/sched/core.c::resched_curr_lazy | off pass 7/8 14.4s | on pass 7/8 15.8s 
+42 200 drivers/char/random.c::add_interrupt_randomness | off pass 8/8 31.9s | on pass 8/8 32.3s 
+43 200 fs/file.c::__fget_files | off pass 7/8 133.0s | on pass 7/8 130.6s 
+44 200 kernel/sys.c::__x64_sys_getrlimit | off pass 7/8 19.6s | on pass 7/8 21.0s 
+45 200 mm/vmscan.c::kswapd_init | off pass 4/4 102.0s | on pass 4/4 95.1s 
+46 200 fs/file_table.c::alloc_file_clone | off pass 8/8 26.8s | on pass 8/8 27.7s 
+47 200 kernel/sched/wait_bit.c::__wake_up_bit | off pass 5/7 13.6s | on pass 5/7 14.5s 
+48 200 arch/x86/kernel/time.c::timer_interrupt | off pass 2/2 4.7s | on pass 2/2 5.0s 
+49 200 arch/x86/events/amd/lbr.c::amd_pmu_lbr_init | off pass 8/8 6.3s | on pass 8/8 6.8s 
+50 200 fs/super.c::destroy_super_work | off pass 8/8 10.2s | on pass 8/8 10.3s 
+51 200 arch/x86/kernel/apic/hw_nmi.c::register_nmi_cpu_backtrace_handler | off pass 3/3 3.7s | on pass 3/3 3.5s 
+52 200 fs/fsopen.c::vfs_fsconfig_locked | off pass 8/8 13.5s | on pass 8/8 13.1s 
+53 200 drivers/tty/tty_jobctrl.c::proc_clear_tty | off pass 6/8 14.1s | on pass 6/8 15.3s 
+54 200 fs/namei.c::kern_path | off pass 4/4 141.9s | on pass 4/4 143.7s 
+55 200 mm/pagewalk.c::__walk_page_range | off pass 5/8 148.5s | on pass 5/8 152.6s 
+56 200 drivers/base/dd.c::__device_driver_lock | off pass 8/8 8.6s | on pass 8/8 8.9s 
+57 200 fs/ramfs/inode.c::ramfs_parse_param | off pass 8/8 9.8s | on pass 8/8 10.4s 
+58 200 fs/utimes.c::__x64_sys_utimensat | off pass 5/8 15.2s | on pass 5/8 16.6s 
+59 200 drivers/input/mouse/synaptics.c::synaptics_detect | off pass 5/8 10.8s | on pass 5/8 11.2s 
+60 200 drivers/input/keyboard/atkbd.c::atkbd_event_work | off pass 8/8 12.4s | on pass 8/8 12.8s 
+61 200 lib/maple_tree.c::mas_destroy | off pass 8/8 9.7s | on pass 8/8 10.1s 
+62 200 kernel/sched/rt.c::rq_offline_rt | off pass 8/8 9.0s | on pass 8/8 9.7s 
+63 200 drivers/base/dd.c::deferred_probe_extend_timeout | off pass 3/3 23.3s | on pass 3/3 24.2s 
+64 200 kernel/time/ntp.c::ntp_get_next_leap | off pass 8/8 8.4s | on pass 8/8 8.3s 
+65 200 mm/mmu_gather.c::tlb_finish_mmu | off pass 7/8 152.4s | on pass 7/8 157.0s 
+66 200 drivers/base/cpu.c::cpu_register_vulnerabilities | off pass 2/2 7.7s | on pass 2/2 8.2s 
+67 200 fs/inode.c::lock_two_nondirectories | off pass 5/8 7.6s | on pass 5/8 8.7s 
+68 200 drivers/base/core.c::class_dir_child_ns_type | off pass 1/1 7.7s | on pass 1/1 7.9s 
+69 200 arch/x86/kernel/cpu/cacheinfo.c::cache_ap_register | off pass 5/6 6.4s | on pass 5/6 7.0s 
+70 200 kernel/sched/core.c::sched_tick | off pass 8/8 16.9s | on pass 8/8 18.0s 
+71 200 kernel/entry/common.c::irqentry_enter | off pass 3/3 5.0s | on pass 3/3 4.9s 
+72 200 arch/x86/events/amd/ibs.c::__get_ibs_caps | off pass 8/8 6.2s | on pass 8/8 6.3s 
+73 200 kernel/events/core.c::perf_pin_task_context | off pass 8/8 11.2s | on pass 8/8 12.1s 
+74 200 fs/ramfs/inode.c::init_ramfs_fs | off pass 2/2 48.0s | on pass 2/2 47.5s 
+75 200 mm/mmap.c::special_mapping_close | off pass 1/1 6.5s | on pass 1/1 6.7s 
+76 200 fs/pidfs.c::pidfs_remove_pid | off pass 6/8 43.8s | on pass 6/8 45.6s 
+77 200 arch/x86/kernel/apic/vector.c::apic_update_irq_cfg | off pass 4/4 13.3s | on pass 4/4 14.0s 
+78 200 drivers/base/cacheinfo.c::cacheinfo_cpu_online | off pass 7/8 72.3s | on pass 7/8 80.8s 
+79 200 kernel/sched/syscalls.c::do_sched_setscheduler | off pass 7/8 73.4s | on pass 7/8 79.3s 
+80 200 fs/anon_inodes.c::__anon_inode_getfd | off pass 6/8 32.7s | on pass 6/8 35.2s 
+81 200 kernel/exit.c::delayed_put_task_struct | off pass 6/8 9.3s | on pass 6/8 10.2s 
+82 200 kernel/signal.c::kill_proc_info | off pass 8/8 91.0s | on pass 8/8 94.6s 
+83 200 fs/open.c::chown_common | off pass 8/8 10.9s | on pass 8/8 11.2s 
+84 200 kernel/time/tick-common.c::tick_setup_periodic | off pass 7/8 113.8s | on pass 7/8 118.5s 
+85 200 fs/namespace.c::mnt_put_write_access | off pass 8/8 6.7s | on pass 8/8 6.8s 
+86 200 arch/x86/kernel/apic/apic.c::lapic_next_deadline | off pass 8/8 6.5s | on pass 8/8 6.4s 
+87 200 arch/x86/events/amd/core.c::amd_pmu_addr_offset | off pass 8/8 85.7s | on pass 8/8 8.7s 
+88 200 drivers/input/mouse/psmouse-base.c::psmouse_reset | off pass 6/8 8.0s | on pass 6/8 8.5s 
+89 200 fs/pipe.c::anon_pipe_trim_and_unlock | off pass 6/8 96.7s | on pass 6/8 97.5s 
+90 200 drivers/input/keyboard/atkbd.c::atkbd_probe | off pass 6/8 12.8s | on pass 6/8 13.5s 
+91 200 arch/x86/kernel/signal.c::get_sigframe_size | off pass 2/2 3.0s | on pass 2/2 3.2s 
+92 200 kernel/sched/deadline.c::dl_server_update | off pass 6/8 79.1s | on pass 4/8 70.4s 
+93 200 drivers/input/serio/serio.c::serio_shutdown | off pass 6/6 8.2s | on pass 6/6 8.2s 
+94 200 kernel/user.c::uid_cache_init | off pass 6/8 18.6s | on pass 6/8 19.5s 
+95 200 drivers/base/cacheinfo.c::get_cpu_cacheinfo | off pass 1/1 2.7s | on pass 1/1 2.9s 
+96 200 fs/open.c::filp_flush | off pass 8/8 10.4s | on pass 8/8 10.7s 
+97 200 drivers/tty/vt/vc_screen.c::vcs_init | off pass 8/8 33.5s | on pass 8/8 33.5s 
+98 200 kernel/sched/rt.c::init_sched_rt_class | off pass 3/3 6.7s | on pass 3/3 7.0s 
+99 200 drivers/base/dd.c::__device_attach | off pass 5/8 76.7s | on pass 5/8 76.5s 
+100 200 fs/super.c::deactivate_super | off pass 7/8 68.2s | on pass 7/8 67.2s 
+101 200 arch/x86/kernel/apic/apic.c::__irq_msi_compose_msg | off pass 8/8 10.4s | on pass 8/8 10.8s 
+102 200 kernel/notifier.c::blocking_notifier_chain_register | off pass 8/8 12.1s | on pass 8/8 12.4s 
+103 200 fs/inode.c::init_once | off pass 1/1 14.1s | on pass 1/1 14.0s 
+104 200 fs/statfs.c::vfs_statfs | off pass 8/8 12.4s | on pass 8/8 12.1s 
+105 200 arch/x86/events/core.c::x86_pmu_starting_cpu | off pass 3/3 3.4s | on pass 3/3 3.6s 
+106 200 lib/iov_iter.c::import_ubuf | off pass 5/8 10.3s | on pass 5/8 10.9s 
+107 200 lib/once.c::once_deferred | off pass 8/8 17.1s | on pass 8/8 18.8s 
+108 200 arch/x86/kernel/static_call.c::arch_static_call_transform | off pass 6/8 36.6s | on pass 6/8 40.3s 
+109 200 drivers/base/bus.c::buses_init | off pass 8/8 13.2s | on pass 8/8 13.4s 
+110 200 kernel/time/hrtimer.c::hrtimer_setup | off pass 8/8 53.3s | on pass 8/8 50.3s 
+111 200 drivers/tty/serial/serial_core.c::uart_start | off pass 6/8 24.6s | on pass 6/8 26.1s 
+112 200 fs/file.c::fdget_raw | off pass 8/8 122.6s | on pass 8/8 119.8s 
+113 200 drivers/input/serio/i8042.c::i8042_enable_aux_port | off pass 8/8 52.1s | on pass 8/8 52.3s 
+114 200 drivers/base/dd.c::__device_attach_driver | off pass 8/8 63.6s | on pass 7/8 67.0s 
+115 200 kernel/fork.c::copy_oom_score_adj | off pass 8/8 13.2s | on pass 8/8 14.0s 
+116 200 kernel/exec_state.c::put_task_exec_state | off pass 6/8 11.1s | on pass 6/8 12.0s 
+117 200 mm/percpu.c::pcpu_chunk_refresh_hint | off pass 6/8 189.3s | on pass 6/8 186.4s 
+118 200 mm/vma.c::unlink_file_vma_batch_process | off pass 8/8 29.9s | on pass 8/8 30.7s 
+119 200 fs/open.c::__x64_sys_chown | off pass 3/3 11.3s | on pass 3/3 11.0s 
+120 200 fs/dcache.c::shrink_dcache_sb | off pass 7/8 111.0s | on pass 7/8 111.7s 
+121 200 drivers/tty/tty_io.c::redirected_tty_write | off pass 5/8 58.1s | on pass 5/8 60.7s 
+122 200 fs/fsopen.c::__x64_sys_fsopen | off pass 8/8 24.9s | on pass 8/8 25.9s 
+123 200 arch/x86/events/msr.c::msr_init | off pass 8/8 32.9s | on pass 8/8 31.7s 
+124 200 kernel/kthread.c::kthreads_init | off pass 2/2 28.7s | on pass 2/2 28.2s 
+125 200 arch/x86/lib/delay.c::delay_tsc | off pass 6/8 106.3s | on pass 6/8 106.5s 
+126 200 drivers/tty/serial/8250/8250_port.c::serial8250_handle_irq_locked | off pass 8/8 29.5s | on pass 8/8 27.9s 
+127 200 arch/x86/kernel/i8259.c::i8259A_irq_pending | off pass 8/8 8.9s | on pass 8/8 9.1s 
+128 200 fs/file_table.c::alloc_file_pseudo | off pass 8/8 27.3s | on pass 8/8 29.3s 
+129 200 drivers/tty/tty_io.c::tty_init_termios | off pass 7/7 17.5s | on pass 7/7 20.6s 
+130 200 kernel/events/core.c::perf_swevent_cancel_hrtimer | off pass 8/8 10.6s | on pass 8/8 12.5s 
+131 200 mm/mremap.c::vrm_set_new_addr | off pass 8/8 12.6s | on pass 8/8 13.9s 
+132 200 drivers/tty/serial/8250/8250_port.c::__serial8250_console_byte_write | off pass 8/8 11.7s | on pass 8/8 13.0s 
+133 200 fs/fsopen.c::fscontext_alloc_log | off pass 4/4 15.5s | on pass 4/4 15.4s 
+134 200 kernel/sched/fair.c::update_curr | off pass 7/8 51.2s | on pass 7/8 57.1s 
+135 200 kernel/sched/fair.c::sched_init_granularity | off pass 8/8 6.7s | on pass 8/8 6.9s 
+136 200 drivers/tty/serial/8250/8250_core.c::univ8250_console_device_unlock | off pass 7/8 52.9s | on pass 7/8 57.9s 
+137 200 kernel/async.c::async_init | off pass 5/5 8.4s | on pass 5/5 8.8s 
+138 200 kernel/up.c::smp_call_function_single | off pass 5/8 9.5s | on pass 5/8 10.4s 
+139 200 drivers/input/input.c::input_event_dispose | off pass 7/8 106.6s | on pass 7/8 107.6s 
+140 200 drivers/base/driver.c::driver_add_groups | off pass 2/2 7.3s | on pass 2/2 7.7s 
+141 200 arch/x86/kernel/apic/apic.c::lapic_shutdown | off pass 6/8 12.5s | on pass 6/8 13.1s 
+142 200 init/initramfs.c::do_skip | off pass 8/8 7.0s | on pass 8/8 7.1s 
+143 200 kernel/sched/idle.c::set_next_task_idle | off pass 8/8 10.5s | on pass 8/8 10.9s 
+144 200 mm/util.c::init_user_buckets | off pass 5/5 6.6s | on pass 5/5 6.7s 
+145 200 kernel/irq/manage.c::__synchronize_hardirq | off pass 6/8 161.4s | on pass 6/8 161.3s 
+146 200 drivers/base/dd.c::__driver_attach | off pass 7/8 71.6s | on pass 6/8 83.0s 
+147 200 kernel/pid.c::get_task_pid | off pass 7/8 14.1s | on pass 7/8 16.0s 
+148 200 arch/x86/kernel/setup.c::register_kernel_offset_dumper | off pass 3/3 4.1s | on pass 3/3 4.3s 
+149 200 fs/anon_inodes.c::anon_inodefs_init_fs_context | off pass 3/3 8.8s | on pass 3/3 9.0s 
+150 200 kernel/sched/core.c::task_sched_runtime | off pass 6/8 22.8s | on pass 6/8 24.3s 
+151 200 drivers/input/mouse/psmouse-base.c::psmouse_matches_pnp_id | off pass 7/8 17.9s | on pass 7/8 17.2s 
+152 200 mm/list_lru.c::__list_lru_init | off pass 6/6 12.0s | on pass 6/6 12.1s 
+153 200 kernel/sched/fair.c::update_curr_common | off pass 8/8 13.6s | on pass 8/8 13.7s 
+154 200 mm/mmap.c::expand_stack_locked | off pass 2/2 4.1s | on pass 2/2 4.4s 
+155 200 arch/x86/kernel/fpu/xstate.c::xfd_update_static_branch | off pass 8/8 7.0s | on pass 8/8 6.4s 
+156 200 arch/x86/kernel/reboot.c::native_machine_shutdown | off pass 4/4 5.2s | on pass 4/4 5.3s 
+157 200 arch/x86/kernel/tsc_sync.c::tsc_verify_tsc_adjust | off pass 8/8 6.9s | on pass 8/8 7.3s 
+158 200 arch/x86/mm/pgtable.c::___pud_free_tlb | off pass 6/8 7.2s | on pass 6/8 8.0s 
+159 200 lib/xarray.c::__xa_erase | off pass 5/8 14.0s | on pass 5/8 15.2s 
+160 200 drivers/tty/serial/8250/8250_port.c::serial8250_set_mctrl | off pass 3/3 5.9s | on pass 3/3 6.7s 
+161 200 fs/namespace.c::delayed_free_vfsmnt | off pass 7/7 10.6s | on pass 7/7 11.0s 
+162 200 kernel/time/sleep_timeout.c::process_timeout | off pass 1/1 5.7s | on pass 1/1 5.6s 
+163 200 arch/x86/lib/insn.c::insn_decode | off pass 8/8 12.2s | on pass 8/8 12.1s 
+164 200 lib/xarray.c::xas_set_mark | off pass 8/8 10.9s | on pass 8/8 11.0s 
+165 200 kernel/time/timer.c::mod_timer | off pass 7/8 163.5s | on pass 7/8 162.8s 
+166 200 fs/inode.c::clear_inode | off pass 7/8 36.5s | on pass 7/8 33.4s 
+167 200 kernel/signal.c::flush_sigqueue_list | off pass 8/8 18.0s | on pass 8/8 18.3s 
+168 200 fs/splice.c::do_splice_read | off pass 8/8 103.6s | on pass 8/8 102.1s 
+169 200 drivers/tty/tty_ldsem.c::ldsem_down_read | off pass 6/8 96.6s | on pass 6/8 98.6s 
+170 200 lib/idr.c::idr_remove | off pass 2/2 6.4s | on pass 2/2 6.7s 
+171 200 arch/x86/events/core.c::pmu_check_apic | off pass 5/5 27.0s | on pass 5/5 26.4s 
+172 200 fs/stat.c::generic_fillattr | off pass 8/8 13.3s | on pass 8/8 13.5s 
+173 200 kernel/sched/topology.c::free_asym_cap_entry | off pass 2/2 3.9s | on pass 2/2 4.0s 
+174 200 kernel/workqueue.c::precompute_cache_shard_ids | off pass 6/8 113.9s | on pass 6/8 114.6s 
+175 200 drivers/tty/serial/8250/8250_port.c::serial8250_fifo_wait_for_lsr_thre | off pass 8/8 24.7s | on pass 8/8 29.2s 
+176 200 kernel/workqueue.c::apply_wqattrs_cleanup | off pass 7/8 16.8s | on pass 7/8 17.3s 
+177 200 arch/x86/kernel/tsc.c::tsc_read_refs | off pass 8/8 11.1s | on pass 8/8 11.2s 
+178 200 kernel/kthread.c::kthread_affine_node | off pass 5/8 40.0s | on pass 5/8 41.3s 
+179 200 drivers/input/serio/i8042.c::i8042_toggle_aux | off pass 7/8 108.3s | on pass 7/8 107.9s 
+180 200 kernel/printk/printk_safe.c::is_printk_force_console | off pass 3/3 3.9s | on pass 3/3 3.8s 
+181 200 drivers/tty/vt/consolemap.c::con_do_clear_unimap | off pass 6/8 30.5s | on pass 7/8 30.0s 
+182 200 mm/memory.c::map_anon_folio_pte_pf | off pass 7/8 66.2s | on pass 7/8 67.1s 
+183 200 mm/backing-dev.c::bdi_init | off pass 7/8 22.8s | on pass 7/8 23.9s 
+184 200 arch/x86/kernel/process.c::arch_randomize_brk | off pass 3/3 5.2s | on pass 3/3 5.5s 
+185 200 drivers/tty/serial/serial_core.c::uart_console_device | off pass 1/1 8.2s | on pass 1/1 8.0s 
+186 200 fs/inode.c::file_remove_privs | off pass 7/8 14.9s | on pass 7/8 14.8s 
+187 200 drivers/char/random.c::get_random_bytes_user | off pass 5/8 18.5s | on pass 6/8 19.4s 
+188 200 fs/namei.c::__lookup_slow | off pass 5/8 79.8s | on pass 5/8 81.6s 
+189 200 fs/libfs.c::dcache_dir_open | off pass 4/4 8.8s | on pass 4/4 12.0s 
+190 200 kernel/rcu/tiny.c::rcu_process_callbacks | off pass 6/8 16.0s | on pass 6/8 17.5s 
+191 200 drivers/input/serio/serio.c::serio_close | off pass 8/8 9.5s | on pass 8/8 9.4s 
+192 200 kernel/sched/syscalls.c::check_same_owner | off pass 8/8 12.0s | on pass 8/8 12.5s 
+193 200 drivers/base/faux.c::faux_bus_init | off pass 7/8 15.8s | on pass 7/8 16.1s 
+194 200 drivers/tty/serial/serial_port.c::serial_base_port_startup | off pass 7/8 21.7s | on pass 7/8 22.1s 
+195 200 fs/pipe.c::pipefs_init_fs_context | off pass 3/3 10.1s | on pass 3/3 9.9s 
+196 200 drivers/input/serio/i8042.c::i8042_interrupt | off pass 8/8 18.2s | on pass 8/8 16.4s 
+197 200 fs/super.c::put_super | off pass 7/8 40.1s | on pass 7/8 40.8s 
+198 200 fs/namei.c::lookup_slow | off pass 6/8 59.2s | on pass 6/8 59.0s 
+199 200 kernel/printk/printk_ringbuffer.c::prb_commit | off pass 7/8 236.3s | on pass 8/8 231.9s 
+200 200 drivers/tty/n_tty.c::process_echoes | off pass 6/8 264.6s | on pass 6/8 295.6s 
+{
+ "functions": 200,
+ "off": {
+  "judged": 200,
+  "errors": 0,
+  "refused": 0,
+  "strong": 200,
+  "weak": 0,
+  "killed": 1210,
+  "mutants": 1333,
+  "recorded_inputs": 0,
+  "secs": 6328
+ },
+ "on": {
+  "judged": 200,
+  "errors": 0,
+  "refused": 0,
+  "strong": 199,
+  "weak": 1,
+  "killed": 1211,
+  "mutants": 1333,
+  "recorded_inputs": 13469,
+  "secs": 6385
+ }
+}

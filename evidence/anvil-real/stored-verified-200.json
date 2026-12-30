@@ -1,0 +1,7029 @@
+{
+ "summary": {
+  "functions": 200,
+  "off": {
+   "judged": 200,
+   "errors": 0,
+   "refused": 0,
+   "strong": 200,
+   "weak": 0,
+   "killed": 1210,
+   "mutants": 1333,
+   "recorded_inputs": 0,
+   "secs": 6328
+  },
+  "on": {
+   "judged": 200,
+   "errors": 0,
+   "refused": 0,
+   "strong": 199,
+   "weak": 1,
+   "killed": 1211,
+   "mutants": 1333,
+   "recorded_inputs": 13469,
+   "secs": 6385
+  }
+ },
+ "rows": [
+  {
+   "key": "kernel/sched/topology.c::sched_domains_mutex_unlock",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 1,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 1,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 2.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 1,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 2.9
+   },
+   "secs": 5.7
+  },
+  {
+   "key": "drivers/tty/serial/serial_base_bus.c::serial_base_init",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 6.5
+   },
+   "secs": 12.8
+  },
+  {
+   "key": "kernel/printk/printk.c::console_lock",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 6,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 6,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 6,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 7.6
+   },
+   "secs": 14.7
+  },
+  {
+   "key": "kernel/sched/fair.c::rq_online_fair",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 7,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 7,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 7,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 7.8
+   },
+   "secs": 15.4
+  },
+  {
+   "key": "lib/klist.c::klist_add_tail",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 120,
+    "failed": null,
+    "of": null,
+    "secs": 10.4
+   },
+   "secs": 20.3
+  },
+  {
+   "key": "kernel/events/core.c::find_lively_task_by_vpid",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 11.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 10.6
+   },
+   "secs": 21.6
+  },
+  {
+   "key": "include/linux/fs.h::HAS_UNMAPPED_ID",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 12.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 13.1
+   },
+   "secs": 26.0
+  },
+  {
+   "key": "mm/slub.c::free_large_kmalloc",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 15.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 16.3
+   },
+   "secs": 32.0
+  },
+  {
+   "key": "mm/slub.c::rcu_free_slab",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 16.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 17.1
+   },
+   "secs": 33.7
+  },
+  {
+   "key": "drivers/base/core.c::__device_links_supplier_defer_sync",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 10.2
+   },
+   "secs": 19.9
+  },
+  {
+   "key": "kernel/softirq.c::irq_enter_rcu",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 120,
+    "failed": null,
+    "of": null,
+    "secs": 10.3
+   },
+   "secs": 19.4
+  },
+  {
+   "key": "fs/dcache.c::__d_free",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 2,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 5.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 4.9
+   },
+   "secs": 10.3
+  },
+  {
+   "key": "kernel/resource.c::insert_resource",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 4,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 4,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 12.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 4,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 12.7
+   },
+   "secs": 25.0
+  },
+  {
+   "key": "drivers/tty/serial/serial_port.c::uart_add_one_port",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 2,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 4.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 96,
+    "failed": null,
+    "of": null,
+    "secs": 5.1
+   },
+   "secs": 9.7
+  },
+  {
+   "key": "kernel/time/tick-common.c::tick_check_replacement",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 15.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 48,
+    "failed": null,
+    "of": null,
+    "secs": 14.1
+   },
+   "secs": 29.9
+  },
+  {
+   "key": "drivers/char/mem.c::mem_devnode",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 11.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 10.5
+   },
+   "secs": 22.4
+  },
+  {
+   "key": "fs/fs-writeback.c::start_dirtytime_writeback",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 5,
+    "mutants": 5,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 5,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 8.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 5,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 8.4
+   },
+   "secs": 16.7
+  },
+  {
+   "key": "arch/x86/events/msr.c::test_aperfmperf",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 6,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 6,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 6,
+    "strong": true,
+    "varied": 48,
+    "failed": null,
+    "of": null,
+    "secs": 7.3
+   },
+   "secs": 14.9
+  },
+  {
+   "key": "kernel/printk/nbcon.c::nbcon_irq_work",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 3,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 4.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 4.2
+   },
+   "secs": 8.3
+  },
+  {
+   "key": "fs/namei.c::may_create_dentry",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 17.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 17.1
+   },
+   "secs": 34.8
+  },
+  {
+   "key": "fs/exec.c::do_open_execat",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 17.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 13,
+    "failed": null,
+    "of": null,
+    "secs": 18.4
+   },
+   "secs": 36.1
+  },
+  {
+   "key": "drivers/input/serio/libps2.c::ps2_end_command",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 2,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 8.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 7.8
+   },
+   "secs": 16.1
+  },
+  {
+   "key": "mm/pgtable-generic.c::__pte_offset_map",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 8.9
+   },
+   "secs": 17.8
+  },
+  {
+   "key": "fs/namespace.c::__x64_sys_umount",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 55.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 89,
+    "failed": null,
+    "of": null,
+    "secs": 54.5
+   },
+   "secs": 110.1
+  },
+  {
+   "key": "drivers/input/input.c::input_open_device",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 11.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 11.4
+   },
+   "secs": 22.7
+  },
+  {
+   "key": "drivers/base/dd.c::deferred_probe_initcall",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 52.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 54.1
+   },
+   "secs": 106.7
+  },
+  {
+   "key": "mm/memory.c::init_mm_sysctl",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 2,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 3.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 3.4
+   },
+   "secs": 6.5
+  },
+  {
+   "key": "drivers/input/keyboard/atkbd.c::atkbd_set_repeat_rate",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 20.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 20.7
+   },
+   "secs": 40.9
+  },
+  {
+   "key": "fs/file_table.c::__fput",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 45.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 48.7
+   },
+   "secs": 94.0
+  },
+  {
+   "key": "fs/inode.c::atime_needs_update",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 16.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 17.6
+   },
+   "secs": 34.4
+  },
+  {
+   "key": "fs/namei.c::may_o_create",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 20.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 120,
+    "failed": null,
+    "of": null,
+    "secs": 21.1
+   },
+   "secs": 41.5
+  },
+  {
+   "key": "fs/namespace.c::cleanup_mnt",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 6,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 6,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 18.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 6,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 18.8
+   },
+   "secs": 37.7
+  },
+  {
+   "key": "fs/open.c::ksys_fallocate",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 14.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 14,
+    "failed": null,
+    "of": null,
+    "secs": 14.1
+   },
+   "secs": 28.5
+  },
+  {
+   "key": "mm/mmzone.c::next_online_pgdat",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 0,
+    "mutants": 0,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 0,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 3.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 0,
+    "mutants": 0,
+    "strong": true,
+    "varied": 96,
+    "failed": null,
+    "of": null,
+    "secs": 3.6
+   },
+   "secs": 7.2
+  },
+  {
+   "key": "kernel/reboot.c::kernel_restart_prepare",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 4,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 4,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 5.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 4,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 5.5
+   },
+   "secs": 10.8
+  },
+  {
+   "key": "drivers/base/topology.c::cpu_capacity_sysctl_add",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 4,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 4,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 4,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 6.5
+   },
+   "secs": 12.8
+  },
+  {
+   "key": "fs/fs_context.c::parse_monolithic_mount_data",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 5,
+    "mutants": 5,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 5,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 29.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 5,
+    "strong": true,
+    "varied": 122,
+    "failed": null,
+    "of": null,
+    "secs": 27.8
+   },
+   "secs": 56.9
+  },
+  {
+   "key": "lib/kasprintf.c::kvasprintf_const",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 14.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 14.8
+   },
+   "secs": 29.1
+  },
+  {
+   "key": "kernel/signal.c::set_current_blocked",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 41.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 48,
+    "failed": null,
+    "of": null,
+    "secs": 41.3
+   },
+   "secs": 82.9
+  },
+  {
+   "key": "kernel/printk/nbcon.c::nbcon_kthread_create",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 50.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 50.5
+   },
+   "secs": 101.3
+  },
+  {
+   "key": "kernel/sched/core.c::resched_curr_lazy",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 14.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 15.8
+   },
+   "secs": 30.2
+  },
+  {
+   "key": "drivers/char/random.c::add_interrupt_randomness",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 31.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 32.3
+   },
+   "secs": 64.2
+  },
+  {
+   "key": "fs/file.c::__fget_files",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 133.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 72,
+    "failed": null,
+    "of": null,
+    "secs": 130.6
+   },
+   "secs": 263.7
+  },
+  {
+   "key": "kernel/sys.c::__x64_sys_getrlimit",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 19.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 21.0
+   },
+   "secs": 40.7
+  },
+  {
+   "key": "mm/vmscan.c::kswapd_init",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 4,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 4,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 102.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 4,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 95.1
+   },
+   "secs": 197.2
+  },
+  {
+   "key": "fs/file_table.c::alloc_file_clone",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 26.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 48,
+    "failed": null,
+    "of": null,
+    "secs": 27.7
+   },
+   "secs": 54.5
+  },
+  {
+   "key": "kernel/sched/wait_bit.c::__wake_up_bit",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 5,
+    "mutants": 7,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 7,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 13.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 7,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 14.5
+   },
+   "secs": 28.1
+  },
+  {
+   "key": "arch/x86/kernel/time.c::timer_interrupt",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 2,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 4.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 5.0
+   },
+   "secs": 9.7
+  },
+  {
+   "key": "arch/x86/events/amd/lbr.c::amd_pmu_lbr_init",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 6.8
+   },
+   "secs": 13.2
+  },
+  {
+   "key": "fs/super.c::destroy_super_work",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 10.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 96,
+    "failed": null,
+    "of": null,
+    "secs": 10.3
+   },
+   "secs": 20.5
+  },
+  {
+   "key": "arch/x86/kernel/apic/hw_nmi.c::register_nmi_cpu_backtrace_handler",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 3,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 3.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 3.5
+   },
+   "secs": 7.2
+  },
+  {
+   "key": "fs/fsopen.c::vfs_fsconfig_locked",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 13.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 23,
+    "failed": null,
+    "of": null,
+    "secs": 13.1
+   },
+   "secs": 26.7
+  },
+  {
+   "key": "drivers/tty/tty_jobctrl.c::proc_clear_tty",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 14.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 15.3
+   },
+   "secs": 29.5
+  },
+  {
+   "key": "fs/namei.c::kern_path",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 4,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 4,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 141.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 4,
+    "strong": true,
+    "varied": 115,
+    "failed": null,
+    "of": null,
+    "secs": 143.7
+   },
+   "secs": 285.7
+  },
+  {
+   "key": "mm/pagewalk.c::__walk_page_range",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 5,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 148.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 152.6
+   },
+   "secs": 301.2
+  },
+  {
+   "key": "drivers/base/dd.c::__device_driver_lock",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 8.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 96,
+    "failed": null,
+    "of": null,
+    "secs": 8.9
+   },
+   "secs": 17.6
+  },
+  {
+   "key": "fs/ramfs/inode.c::ramfs_parse_param",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 72,
+    "failed": null,
+    "of": null,
+    "secs": 10.4
+   },
+   "secs": 20.2
+  },
+  {
+   "key": "fs/utimes.c::__x64_sys_utimensat",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 5,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 15.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 15,
+    "failed": null,
+    "of": null,
+    "secs": 16.6
+   },
+   "secs": 31.9
+  },
+  {
+   "key": "drivers/input/mouse/synaptics.c::synaptics_detect",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 5,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 10.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 11.2
+   },
+   "secs": 22.0
+  },
+  {
+   "key": "drivers/input/keyboard/atkbd.c::atkbd_event_work",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 12.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 12.8
+   },
+   "secs": 25.3
+  },
+  {
+   "key": "lib/maple_tree.c::mas_destroy",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 10.1
+   },
+   "secs": 19.8
+  },
+  {
+   "key": "kernel/sched/rt.c::rq_offline_rt",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 9.7
+   },
+   "secs": 18.7
+  },
+  {
+   "key": "drivers/base/dd.c::deferred_probe_extend_timeout",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 3,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 23.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 24.2
+   },
+   "secs": 47.6
+  },
+  {
+   "key": "kernel/time/ntp.c::ntp_get_next_leap",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 8.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 8.3
+   },
+   "secs": 16.7
+  },
+  {
+   "key": "mm/mmu_gather.c::tlb_finish_mmu",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 152.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 120,
+    "failed": null,
+    "of": null,
+    "secs": 157.0
+   },
+   "secs": 309.4
+  },
+  {
+   "key": "drivers/base/cpu.c::cpu_register_vulnerabilities",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 2,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 8.2
+   },
+   "secs": 15.9
+  },
+  {
+   "key": "fs/inode.c::lock_two_nondirectories",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 5,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 8.7
+   },
+   "secs": 16.4
+  },
+  {
+   "key": "drivers/base/core.c::class_dir_child_ns_type",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 1,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 1,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 1,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 7.9
+   },
+   "secs": 15.6
+  },
+  {
+   "key": "arch/x86/kernel/cpu/cacheinfo.c::cache_ap_register",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 5,
+    "mutants": 6,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 6,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 6,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 7.0
+   },
+   "secs": 13.4
+  },
+  {
+   "key": "kernel/sched/core.c::sched_tick",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 16.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 120,
+    "failed": null,
+    "of": null,
+    "secs": 18.0
+   },
+   "secs": 34.9
+  },
+  {
+   "key": "kernel/entry/common.c::irqentry_enter",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 3,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 5.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 120,
+    "failed": null,
+    "of": null,
+    "secs": 4.9
+   },
+   "secs": 9.9
+  },
+  {
+   "key": "arch/x86/events/amd/ibs.c::__get_ibs_caps",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 6.3
+   },
+   "secs": 12.5
+  },
+  {
+   "key": "kernel/events/core.c::perf_pin_task_context",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 11.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 120,
+    "failed": null,
+    "of": null,
+    "secs": 12.1
+   },
+   "secs": 23.4
+  },
+  {
+   "key": "fs/ramfs/inode.c::init_ramfs_fs",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 2,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 48.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 47.5
+   },
+   "secs": 95.5
+  },
+  {
+   "key": "mm/mmap.c::special_mapping_close",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 1,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 1,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 1,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 6.7
+   },
+   "secs": 13.2
+  },
+  {
+   "key": "fs/pidfs.c::pidfs_remove_pid",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 43.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 45.6
+   },
+   "secs": 89.4
+  },
+  {
+   "key": "arch/x86/kernel/apic/vector.c::apic_update_irq_cfg",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 4,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 4,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 13.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 4,
+    "strong": true,
+    "varied": 96,
+    "failed": null,
+    "of": null,
+    "secs": 14.0
+   },
+   "secs": 27.3
+  },
+  {
+   "key": "drivers/base/cacheinfo.c::cacheinfo_cpu_online",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 72.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 80.8
+   },
+   "secs": 153.2
+  },
+  {
+   "key": "kernel/sched/syscalls.c::do_sched_setscheduler",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 73.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 120,
+    "failed": null,
+    "of": null,
+    "secs": 79.3
+   },
+   "secs": 152.8
+  },
+  {
+   "key": "fs/anon_inodes.c::__anon_inode_getfd",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 32.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 35.2
+   },
+   "secs": 67.9
+  },
+  {
+   "key": "kernel/exit.c::delayed_put_task_struct",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 96,
+    "failed": null,
+    "of": null,
+    "secs": 10.2
+   },
+   "secs": 19.6
+  },
+  {
+   "key": "kernel/signal.c::kill_proc_info",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 91.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 62,
+    "failed": null,
+    "of": null,
+    "secs": 94.6
+   },
+   "secs": 185.6
+  },
+  {
+   "key": "fs/open.c::chown_common",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 10.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 120,
+    "failed": null,
+    "of": null,
+    "secs": 11.2
+   },
+   "secs": 22.1
+  },
+  {
+   "key": "kernel/time/tick-common.c::tick_setup_periodic",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 113.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 118.5
+   },
+   "secs": 232.3
+  },
+  {
+   "key": "fs/namespace.c::mnt_put_write_access",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 48,
+    "failed": null,
+    "of": null,
+    "secs": 6.8
+   },
+   "secs": 13.6
+  },
+  {
+   "key": "arch/x86/kernel/apic/apic.c::lapic_next_deadline",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 6.4
+   },
+   "secs": 12.9
+  },
+  {
+   "key": "arch/x86/events/amd/core.c::amd_pmu_addr_offset",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 85.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 8.7
+   },
+   "secs": 94.4
+  },
+  {
+   "key": "drivers/input/mouse/psmouse-base.c::psmouse_reset",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 8.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 8.5
+   },
+   "secs": 16.5
+  },
+  {
+   "key": "fs/pipe.c::anon_pipe_trim_and_unlock",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 96.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 72,
+    "failed": null,
+    "of": null,
+    "secs": 97.5
+   },
+   "secs": 194.2
+  },
+  {
+   "key": "drivers/input/keyboard/atkbd.c::atkbd_probe",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 12.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 48,
+    "failed": null,
+    "of": null,
+    "secs": 13.5
+   },
+   "secs": 26.3
+  },
+  {
+   "key": "arch/x86/kernel/signal.c::get_sigframe_size",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 2,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 3.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 3.2
+   },
+   "secs": 6.2
+  },
+  {
+   "key": "kernel/sched/deadline.c::dl_server_update",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 79.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 8,
+    "strong": false,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 70.4
+   },
+   "secs": 149.6
+  },
+  {
+   "key": "drivers/input/serio/serio.c::serio_shutdown",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 6,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 6,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 8.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 6,
+    "strong": true,
+    "varied": 48,
+    "failed": null,
+    "of": null,
+    "secs": 8.2
+   },
+   "secs": 16.5
+  },
+  {
+   "key": "kernel/user.c::uid_cache_init",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 18.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 19.5
+   },
+   "secs": 38.1
+  },
+  {
+   "key": "drivers/base/cacheinfo.c::get_cpu_cacheinfo",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 1,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 1,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 2.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 1,
+    "strong": true,
+    "varied": 48,
+    "failed": null,
+    "of": null,
+    "secs": 2.9
+   },
+   "secs": 5.6
+  },
+  {
+   "key": "fs/open.c::filp_flush",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 10.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 10.7
+   },
+   "secs": 21.2
+  },
+  {
+   "key": "drivers/tty/vt/vc_screen.c::vcs_init",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 33.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 33.5
+   },
+   "secs": 67.1
+  },
+  {
+   "key": "kernel/sched/rt.c::init_sched_rt_class",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 3,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 7.0
+   },
+   "secs": 13.7
+  },
+  {
+   "key": "drivers/base/dd.c::__device_attach",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 5,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 76.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 76.5
+   },
+   "secs": 153.3
+  },
+  {
+   "key": "fs/super.c::deactivate_super",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 68.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 67.2
+   },
+   "secs": 135.4
+  },
+  {
+   "key": "arch/x86/kernel/apic/apic.c::__irq_msi_compose_msg",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 10.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 72,
+    "failed": null,
+    "of": null,
+    "secs": 10.8
+   },
+   "secs": 21.1
+  },
+  {
+   "key": "kernel/notifier.c::blocking_notifier_chain_register",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 12.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 12.4
+   },
+   "secs": 24.6
+  },
+  {
+   "key": "fs/inode.c::init_once",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 1,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 1,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 14.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 1,
+    "strong": true,
+    "varied": 120,
+    "failed": null,
+    "of": null,
+    "secs": 14.0
+   },
+   "secs": 28.1
+  },
+  {
+   "key": "fs/statfs.c::vfs_statfs",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 12.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 48,
+    "failed": null,
+    "of": null,
+    "secs": 12.1
+   },
+   "secs": 24.6
+  },
+  {
+   "key": "arch/x86/events/core.c::x86_pmu_starting_cpu",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 3,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 3.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 3.6
+   },
+   "secs": 7.0
+  },
+  {
+   "key": "lib/iov_iter.c::import_ubuf",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 5,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 10.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 10.9
+   },
+   "secs": 21.2
+  },
+  {
+   "key": "lib/once.c::once_deferred",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 17.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 48,
+    "failed": null,
+    "of": null,
+    "secs": 18.8
+   },
+   "secs": 35.9
+  },
+  {
+   "key": "arch/x86/kernel/static_call.c::arch_static_call_transform",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 36.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 48,
+    "failed": null,
+    "of": null,
+    "secs": 40.3
+   },
+   "secs": 76.9
+  },
+  {
+   "key": "drivers/base/bus.c::buses_init",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 13.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 13.4
+   },
+   "secs": 26.7
+  },
+  {
+   "key": "kernel/time/hrtimer.c::hrtimer_setup",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 53.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 96,
+    "failed": null,
+    "of": null,
+    "secs": 50.3
+   },
+   "secs": 103.6
+  },
+  {
+   "key": "drivers/tty/serial/serial_core.c::uart_start",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 24.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 71,
+    "failed": null,
+    "of": null,
+    "secs": 26.1
+   },
+   "secs": 50.7
+  },
+  {
+   "key": "fs/file.c::fdget_raw",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 122.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 119.8
+   },
+   "secs": 242.5
+  },
+  {
+   "key": "drivers/input/serio/i8042.c::i8042_enable_aux_port",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 52.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 48,
+    "failed": null,
+    "of": null,
+    "secs": 52.3
+   },
+   "secs": 104.4
+  },
+  {
+   "key": "drivers/base/dd.c::__device_attach_driver",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 63.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 134,
+    "failed": null,
+    "of": null,
+    "secs": 67.0
+   },
+   "secs": 130.6
+  },
+  {
+   "key": "kernel/fork.c::copy_oom_score_adj",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 13.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 14.0
+   },
+   "secs": 27.2
+  },
+  {
+   "key": "kernel/exec_state.c::put_task_exec_state",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 11.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 120,
+    "failed": null,
+    "of": null,
+    "secs": 12.0
+   },
+   "secs": 23.1
+  },
+  {
+   "key": "mm/percpu.c::pcpu_chunk_refresh_hint",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 189.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 186.4
+   },
+   "secs": 375.7
+  },
+  {
+   "key": "mm/vma.c::unlink_file_vma_batch_process",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 29.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 72,
+    "failed": null,
+    "of": null,
+    "secs": 30.7
+   },
+   "secs": 60.7
+  },
+  {
+   "key": "fs/open.c::__x64_sys_chown",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 3,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 11.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 23,
+    "failed": null,
+    "of": null,
+    "secs": 11.0
+   },
+   "secs": 22.4
+  },
+  {
+   "key": "fs/dcache.c::shrink_dcache_sb",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 111.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 111.7
+   },
+   "secs": 222.7
+  },
+  {
+   "key": "drivers/tty/tty_io.c::redirected_tty_write",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 5,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 58.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 22,
+    "failed": null,
+    "of": null,
+    "secs": 60.7
+   },
+   "secs": 119.0
+  },
+  {
+   "key": "fs/fsopen.c::__x64_sys_fsopen",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 24.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 23,
+    "failed": null,
+    "of": null,
+    "secs": 25.9
+   },
+   "secs": 50.9
+  },
+  {
+   "key": "arch/x86/events/msr.c::msr_init",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 32.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 31.7
+   },
+   "secs": 64.6
+  },
+  {
+   "key": "kernel/kthread.c::kthreads_init",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 2,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 28.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 28.2
+   },
+   "secs": 57.0
+  },
+  {
+   "key": "arch/x86/lib/delay.c::delay_tsc",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 106.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 48,
+    "failed": null,
+    "of": null,
+    "secs": 106.5
+   },
+   "secs": 212.8
+  },
+  {
+   "key": "drivers/tty/serial/8250/8250_port.c::serial8250_handle_irq_locked",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 29.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 27.9
+   },
+   "secs": 57.4
+  },
+  {
+   "key": "arch/x86/kernel/i8259.c::i8259A_irq_pending",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 8.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 72,
+    "failed": null,
+    "of": null,
+    "secs": 9.1
+   },
+   "secs": 18.0
+  },
+  {
+   "key": "fs/file_table.c::alloc_file_pseudo",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 27.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 93,
+    "failed": null,
+    "of": null,
+    "secs": 29.3
+   },
+   "secs": 56.7
+  },
+  {
+   "key": "drivers/tty/tty_io.c::tty_init_termios",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 7,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 7,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 17.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 7,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 20.6
+   },
+   "secs": 38.2
+  },
+  {
+   "key": "kernel/events/core.c::perf_swevent_cancel_hrtimer",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 10.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 12.5
+   },
+   "secs": 23.1
+  },
+  {
+   "key": "mm/mremap.c::vrm_set_new_addr",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 12.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 13.9
+   },
+   "secs": 26.6
+  },
+  {
+   "key": "drivers/tty/serial/8250/8250_port.c::__serial8250_console_byte_write",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 11.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 13.0
+   },
+   "secs": 24.8
+  },
+  {
+   "key": "fs/fsopen.c::fscontext_alloc_log",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 4,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 4,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 15.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 4,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 15.4
+   },
+   "secs": 30.9
+  },
+  {
+   "key": "kernel/sched/fair.c::update_curr",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 51.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 57.1
+   },
+   "secs": 108.4
+  },
+  {
+   "key": "kernel/sched/fair.c::sched_init_granularity",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 6.9
+   },
+   "secs": 13.7
+  },
+  {
+   "key": "drivers/tty/serial/8250/8250_core.c::univ8250_console_device_unlock",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 52.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 72,
+    "failed": null,
+    "of": null,
+    "secs": 57.9
+   },
+   "secs": 110.9
+  },
+  {
+   "key": "kernel/async.c::async_init",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 5,
+    "mutants": 5,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 5,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 8.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 5,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 8.8
+   },
+   "secs": 17.2
+  },
+  {
+   "key": "kernel/up.c::smp_call_function_single",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 5,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 120,
+    "failed": null,
+    "of": null,
+    "secs": 10.4
+   },
+   "secs": 20.0
+  },
+  {
+   "key": "drivers/input/input.c::input_event_dispose",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 106.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 107.6
+   },
+   "secs": 214.1
+  },
+  {
+   "key": "drivers/base/driver.c::driver_add_groups",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 2,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 7.7
+   },
+   "secs": 15.1
+  },
+  {
+   "key": "arch/x86/kernel/apic/apic.c::lapic_shutdown",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 12.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 13.1
+   },
+   "secs": 25.7
+  },
+  {
+   "key": "init/initramfs.c::do_skip",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 7.1
+   },
+   "secs": 14.1
+  },
+  {
+   "key": "kernel/sched/idle.c::set_next_task_idle",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 10.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 96,
+    "failed": null,
+    "of": null,
+    "secs": 10.9
+   },
+   "secs": 21.4
+  },
+  {
+   "key": "mm/util.c::init_user_buckets",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 5,
+    "mutants": 5,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 5,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 5,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 6.7
+   },
+   "secs": 13.3
+  },
+  {
+   "key": "kernel/irq/manage.c::__synchronize_hardirq",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 161.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 48,
+    "failed": null,
+    "of": null,
+    "secs": 161.3
+   },
+   "secs": 322.7
+  },
+  {
+   "key": "drivers/base/dd.c::__driver_attach",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 71.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 83.0
+   },
+   "secs": 154.7
+  },
+  {
+   "key": "kernel/pid.c::get_task_pid",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 14.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 16.0
+   },
+   "secs": 30.1
+  },
+  {
+   "key": "arch/x86/kernel/setup.c::register_kernel_offset_dumper",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 3,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 4.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 4.3
+   },
+   "secs": 8.4
+  },
+  {
+   "key": "fs/anon_inodes.c::anon_inodefs_init_fs_context",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 3,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 8.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 9.0
+   },
+   "secs": 17.8
+  },
+  {
+   "key": "kernel/sched/core.c::task_sched_runtime",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 22.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 48,
+    "failed": null,
+    "of": null,
+    "secs": 24.3
+   },
+   "secs": 47.1
+  },
+  {
+   "key": "drivers/input/mouse/psmouse-base.c::psmouse_matches_pnp_id",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 17.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 17.2
+   },
+   "secs": 35.2
+  },
+  {
+   "key": "mm/list_lru.c::__list_lru_init",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 6,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 6,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 12.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 6,
+    "strong": true,
+    "varied": 72,
+    "failed": null,
+    "of": null,
+    "secs": 12.1
+   },
+   "secs": 24.1
+  },
+  {
+   "key": "kernel/sched/fair.c::update_curr_common",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 13.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 13.7
+   },
+   "secs": 27.3
+  },
+  {
+   "key": "mm/mmap.c::expand_stack_locked",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 2,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 4.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 4.4
+   },
+   "secs": 8.5
+  },
+  {
+   "key": "arch/x86/kernel/fpu/xstate.c::xfd_update_static_branch",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 6.4
+   },
+   "secs": 13.4
+  },
+  {
+   "key": "arch/x86/kernel/reboot.c::native_machine_shutdown",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 4,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 4,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 5.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 4,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 5.3
+   },
+   "secs": 10.6
+  },
+  {
+   "key": "arch/x86/kernel/tsc_sync.c::tsc_verify_tsc_adjust",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 7.3
+   },
+   "secs": 14.3
+  },
+  {
+   "key": "arch/x86/mm/pgtable.c::___pud_free_tlb",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 7.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 48,
+    "failed": null,
+    "of": null,
+    "secs": 8.0
+   },
+   "secs": 15.2
+  },
+  {
+   "key": "lib/xarray.c::__xa_erase",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 5,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 14.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 96,
+    "failed": null,
+    "of": null,
+    "secs": 15.2
+   },
+   "secs": 29.3
+  },
+  {
+   "key": "drivers/tty/serial/8250/8250_port.c::serial8250_set_mctrl",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 3,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 5.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.7
+   },
+   "secs": 12.6
+  },
+  {
+   "key": "fs/namespace.c::delayed_free_vfsmnt",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 7,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 7,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 10.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 7,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 11.0
+   },
+   "secs": 21.7
+  },
+  {
+   "key": "kernel/time/sleep_timeout.c::process_timeout",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 1,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 1,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 5.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 1,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 5.6
+   },
+   "secs": 11.3
+  },
+  {
+   "key": "arch/x86/lib/insn.c::insn_decode",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 12.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 12.1
+   },
+   "secs": 24.3
+  },
+  {
+   "key": "lib/xarray.c::xas_set_mark",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 10.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 96,
+    "failed": null,
+    "of": null,
+    "secs": 11.0
+   },
+   "secs": 22.0
+  },
+  {
+   "key": "kernel/time/timer.c::mod_timer",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 163.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 162.8
+   },
+   "secs": 326.3
+  },
+  {
+   "key": "fs/inode.c::clear_inode",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 36.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 33.4
+   },
+   "secs": 69.9
+  },
+  {
+   "key": "kernel/signal.c::flush_sigqueue_list",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 18.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 120,
+    "failed": null,
+    "of": null,
+    "secs": 18.3
+   },
+   "secs": 36.3
+  },
+  {
+   "key": "fs/splice.c::do_splice_read",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 103.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 48,
+    "failed": null,
+    "of": null,
+    "secs": 102.1
+   },
+   "secs": 205.8
+  },
+  {
+   "key": "drivers/tty/tty_ldsem.c::ldsem_down_read",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 96.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 98.6
+   },
+   "secs": 195.2
+  },
+  {
+   "key": "lib/idr.c::idr_remove",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 2,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 6.4
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 96,
+    "failed": null,
+    "of": null,
+    "secs": 6.7
+   },
+   "secs": 13.2
+  },
+  {
+   "key": "arch/x86/events/core.c::pmu_check_apic",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 5,
+    "mutants": 5,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 5,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 27.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 5,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 26.4
+   },
+   "secs": 53.4
+  },
+  {
+   "key": "fs/stat.c::generic_fillattr",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 13.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 96,
+    "failed": null,
+    "of": null,
+    "secs": 13.5
+   },
+   "secs": 26.8
+  },
+  {
+   "key": "kernel/sched/topology.c::free_asym_cap_entry",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 2,
+    "mutants": 2,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 3.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 2,
+    "mutants": 2,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 4.0
+   },
+   "secs": 7.9
+  },
+  {
+   "key": "kernel/workqueue.c::precompute_cache_shard_ids",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 113.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 114.6
+   },
+   "secs": 228.5
+  },
+  {
+   "key": "drivers/tty/serial/8250/8250_port.c::serial8250_fifo_wait_for_lsr_thre",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 24.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 48,
+    "failed": null,
+    "of": null,
+    "secs": 29.2
+   },
+   "secs": 53.9
+  },
+  {
+   "key": "kernel/workqueue.c::apply_wqattrs_cleanup",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 16.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 72,
+    "failed": null,
+    "of": null,
+    "secs": 17.3
+   },
+   "secs": 34.1
+  },
+  {
+   "key": "arch/x86/kernel/tsc.c::tsc_read_refs",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 11.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 11.2
+   },
+   "secs": 22.3
+  },
+  {
+   "key": "kernel/kthread.c::kthread_affine_node",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 5,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 40.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 41.3
+   },
+   "secs": 81.3
+  },
+  {
+   "key": "drivers/input/serio/i8042.c::i8042_toggle_aux",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 108.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 47,
+    "failed": null,
+    "of": null,
+    "secs": 107.9
+   },
+   "secs": 216.2
+  },
+  {
+   "key": "kernel/printk/printk_safe.c::is_printk_force_console",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 3,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 3.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 3.8
+   },
+   "secs": 7.7
+  },
+  {
+   "key": "drivers/tty/vt/consolemap.c::con_do_clear_unimap",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 30.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 30.0
+   },
+   "secs": 60.5
+  },
+  {
+   "key": "mm/memory.c::map_anon_folio_pte_pf",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 66.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 67.1
+   },
+   "secs": 133.3
+  },
+  {
+   "key": "mm/backing-dev.c::bdi_init",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 22.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 23.9
+   },
+   "secs": 46.8
+  },
+  {
+   "key": "arch/x86/kernel/process.c::arch_randomize_brk",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 3,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 5.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 5.5
+   },
+   "secs": 10.7
+  },
+  {
+   "key": "drivers/tty/serial/serial_core.c::uart_console_device",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 1,
+    "mutants": 1,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 1,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 8.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 1,
+    "mutants": 1,
+    "strong": true,
+    "varied": 48,
+    "failed": null,
+    "of": null,
+    "secs": 8.0
+   },
+   "secs": 16.2
+  },
+  {
+   "key": "fs/inode.c::file_remove_privs",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 14.9
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 14.8
+   },
+   "secs": 29.7
+  },
+  {
+   "key": "drivers/char/random.c::get_random_bytes_user",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 5,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 18.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 19.4
+   },
+   "secs": 38.0
+  },
+  {
+   "key": "fs/namei.c::__lookup_slow",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 5,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 79.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 5,
+    "mutants": 8,
+    "strong": true,
+    "varied": 124,
+    "failed": null,
+    "of": null,
+    "secs": 81.6
+   },
+   "secs": 161.5
+  },
+  {
+   "key": "fs/libfs.c::dcache_dir_open",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 4,
+    "mutants": 4,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 4,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 8.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 4,
+    "mutants": 4,
+    "strong": true,
+    "varied": 96,
+    "failed": null,
+    "of": null,
+    "secs": 12.0
+   },
+   "secs": 20.9
+  },
+  {
+   "key": "kernel/rcu/tiny.c::rcu_process_callbacks",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 16.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 120,
+    "failed": null,
+    "of": null,
+    "secs": 17.5
+   },
+   "secs": 33.6
+  },
+  {
+   "key": "drivers/input/serio/serio.c::serio_close",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 9.5
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 9.4
+   },
+   "secs": 19.0
+  },
+  {
+   "key": "kernel/sched/syscalls.c::check_same_owner",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 12.0
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 96,
+    "failed": null,
+    "of": null,
+    "secs": 12.5
+   },
+   "secs": 24.5
+  },
+  {
+   "key": "drivers/base/faux.c::faux_bus_init",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 15.8
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 16.1
+   },
+   "secs": 31.9
+  },
+  {
+   "key": "drivers/tty/serial/serial_port.c::serial_base_port_startup",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 21.7
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 22.1
+   },
+   "secs": 43.9
+  },
+  {
+   "key": "fs/pipe.c::pipefs_init_fs_context",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 3,
+    "mutants": 3,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 10.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 3,
+    "mutants": 3,
+    "strong": true,
+    "varied": 24,
+    "failed": null,
+    "of": null,
+    "secs": 9.9
+   },
+   "secs": 20.0
+  },
+  {
+   "key": "drivers/input/serio/i8042.c::i8042_interrupt",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 18.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 144,
+    "failed": null,
+    "of": null,
+    "secs": 16.4
+   },
+   "secs": 34.6
+  },
+  {
+   "key": "fs/super.c::put_super",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 40.1
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 120,
+    "failed": null,
+    "of": null,
+    "secs": 40.8
+   },
+   "secs": 80.9
+  },
+  {
+   "key": "fs/namei.c::lookup_slow",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 6,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 59.2
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 119,
+    "failed": null,
+    "of": null,
+    "secs": 59.0
+   },
+   "secs": 118.3
+  },
+  {
+   "key": "kernel/printk/printk_ringbuffer.c::prb_commit",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 7,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 7,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 236.3
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 8,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 231.9
+   },
+   "secs": 468.3
+  },
+  {
+   "key": "drivers/tty/n_tty.c::process_echoes",
+   "state": "verified",
+   "world": true,
+   "stored": {
+    "killed": 8,
+    "mutants": 8,
+    "strong": true
+   },
+   "off": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 0,
+    "failed": null,
+    "of": null,
+    "secs": 264.6
+   },
+   "on": {
+    "passed": true,
+    "stage": "done",
+    "feedback": " [...] ",
+    "killed": 6,
+    "mutants": 8,
+    "strong": true,
+    "varied": 48,
+    "failed": null,
+    "of": null,
+    "secs": 295.6
+   },
+   "secs": 560.3
+  }
+ ]
+}

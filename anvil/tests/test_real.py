@@ -12,6 +12,17 @@ HAVE = (OUT / 'corpus/lab/census.jsonl.zst').exists()
 
 UNLOCK = 'arch/x86/kernel/apic/vector.c::unlock_vector_lock'
 SYSCORE = 'drivers/base/syscore.c::unregister_syscore'
+GOOD = '''extern "C" { static mut __preempt_count: u64; fn preempt_schedule_thunk(); }
+#[no_mangle]
+pub unsafe extern "C" fn unlock_vector_lock() {
+    let p = core::ptr::addr_of_mut!(__preempt_count);
+    let v = p.read_volatile().wrapping_sub(1);
+    p.write_volatile(v);
+    if v == 0 {
+        preempt_schedule_thunk();
+    }
+}
+'''
 
 
 @unittest.skipUnless(HAVE, 'no lab corpus on this machine')
@@ -22,6 +33,7 @@ class RealTests(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.tmp.cleanup)
         os.environ['ANVIL_KEPT'] = cls.tmp.name + '/kept'
+        os.environ['ANVIL_REAL'] = cls.tmp.name + '/real'      # the store's recordings are not the tests'
         cls.units = oracle.Units(OUT / 'corpus/lab', OUT / 'objcache')
         cls.fns = {f['key']: f for f in census.load(OUT / 'corpus/lab')}
         cls.o = {k: pool.make_oracle(cls.units, cls.fns[k], Path(cls.tmp.name) / f'o{i}', k) for i, k in enumerate((UNLOCK, SYSCORE))}
@@ -94,6 +106,28 @@ class RealTests(unittest.TestCase):
         other = dict(got, plan=dict(got['plan'], nodes=[dict(n, size=n['size'] + 8) for n in got['plan']['nodes']]))
         self.assertEqual(real.images(c, other), [], 'objects of another size: the recording does not fit')
         self.assertIsNone(real.load(out, SYSCORE))
+
+
+    def test_a_result_with_generated_inputs_is_asked_about_recorded_states_too(self):
+        from anvil import check, real
+        rec = self.fns[UNLOCK]
+        w = Path(self.tmp.name) / 'tier'
+        check.prepare(self.o[UNLOCK], self.units, rec, w)
+        self.assertIsNone(check.recorded(self.o[SYSCORE], self.units, self.fns[SYSCORE], '', w), 'never recorded: no inputs')
+        p, one = self.counter(1)
+        real.save(OUT, UNLOCK, p, [one, self.counter(5)[1]])
+        try:
+            vs, exp = check.recorded(self.o[UNLOCK], self.units, rec, GOOD, w)
+            self.assertEqual(len(vs), 48)
+            self.assertEqual(sorted({e.split(' calls=')[1][0] for e in exp}), ['0', '1'], 'the counter at 1 calls the scheduler, at 5 it does not')
+            self.assertEqual(check.check(self.o[UNLOCK], self.units, rec, GOOD, Path(self.tmp.name) / 'off')['stats']['recorded'], 0, 'the tier is off unless asked for')
+            os.environ['ANVIL_RECORDED'] = '1'
+            v = check.check(self.o[UNLOCK], self.units, rec, GOOD, Path(self.tmp.name) / 'good')
+            self.assertTrue(v.passed, v['feedback'][:800])
+            self.assertEqual(v['stats']['recorded'], 48)
+        finally:
+            os.environ.pop('ANVIL_RECORDED', None)
+            real._path(OUT, UNLOCK).unlink()
 
 
 if __name__ == '__main__':
