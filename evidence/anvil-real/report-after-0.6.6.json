@@ -1,0 +1,71 @@
+{
+ "counts": {
+  "exhausted": 2,
+  "host": 300,
+  "parked": 2,
+  "unsupported": 1940,
+  "verified": 28234,
+  "weak": 4296
+ },
+ "verified": 28234,
+ "quality": {
+  "first_attempt": 26976,
+  "needed_repair": 1258,
+  "inputs_checked": 77181479,
+  "hidden_inputs_checked": 24685047,
+  "mutants_tried": 116164,
+  "mutants_rejected": 108736,
+  "too_small_to_damage": 4377,
+  "copies_that_were_the_same_program": 52193,
+  "tokens_in": 390569775,
+  "tokens_out": 36398652,
+  "model_calls": 29871,
+  "extra_boundary_inputs": 61935753,
+  "pointer_free": 4124,
+  "can_panic": 1142,
+  "by_provider": {
+   "claude:sonnet": 27647,
+   "claude:haiku": 552,
+   "claude:opus": 20,
+   "claude:fable": 8,
+   "claude:claude-fable-5-2": 7
+  },
+  "lines": 1099684
+ },
+ "verified_inputs_from": {
+  "generated, spare bytes around objects": 415,
+  "recorded in a booted kernel": 55
+ },
+ "weak_inputs_from": {
+  "generated, spare bytes around objects": 213,
+  "recorded in a booted kernel": 42
+ },
+ "weak_why": {
+  "tests rejected only N of N damaged copies": 3707,
+  "the C is no steady judge of this function: asked again it took back N of its answers and k": 588,
+  "the C gave a different answer on a second run for N inputs and a steady one for only N; te": 1
+ },
+ "unsupported_why": {
+  "no input contract under which the C runs cleanly (best N% of inputs valid)": 1079,
+  "no input contract under which the C runs cleanly": 202,
+  "needs \u2026": 149,
+  "signature: parameter \u2026": 97,
+  "signature: variadic": 80,
+  "arch/xN/mm/extable.o does not compile for user space (plain): call to '__bad_mask' declare": 42,
+  "world does not link: kc_switch_mm": 29,
+  "signature: returns struct timespecN": 17,
+  "calls timespecN_add_safe: argument struct timespecN": 15,
+  "sanitized build does not link: kc_hid_parser_main._rs.N": 13,
+  "state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa": 12,
+  "sanitized build does not link: kc_n_tty_kick_worker._rs.N": 10,
+  "sanitized build does not link: kc_uart_sanitize_serial_rsN._rs.N, kc_uart_sanitize_serial_": 9,
+  "calls inode_set_ctime_to_ts: argument struct timespecN": 7,
+  "find_microcode_in_initrd returns struct cpio_data": 6
+ },
+ "exhausted_why": {
+  "last failure: behaviour \u00b7 attempts: behaviour, behaviour, behaviour, behaviour, behaviour,": 2
+ },
+ "parked_why": {
+  "transient: the C driver did not answer every input": 2
+ }
+}

@@ -4,12 +4,13 @@ h1,h2{color:#fff}.now{border:1px solid #4a7;background:#16221b;padding:1em 1.2em
 table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #333;padding:.3em .7em;text-align:left}th{background:#1d2026}
 code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}small{color:#9aa}.g{color:#7d9}.w{color:#db8}</style>
 <h1>Anvil 0.6.6: inputs for the functions that had none</h1>
-<div class="now"><b>Now (30 December 2026, 15:18)</b><ul>
+<div class="now"><b>Now (30 December 2026, 21:22 EST)</b><ul>
 <li><b>Installed:</b> nothing to install. Anvil 0.6.6 is in the repository (branch <code>research</code>, pushed).</li>
-<li><b>Actually running:</b> an Anvil run with 0.6.6 since 15:17 (systemd scope <code>anvil-run-1254253</code>, log <code>evidence/anvil-real/run-0.6.6.log</code>). It takes the 2,679 set-aside functions through the two new ways to an input; those that get one are translated by the models (Haiku first) and judged. After a restart of the computer: <code>anvil/bin/anvil run --until-idle</code>.</li>
+<li><b>Actually running:</b> nothing. The run with 0.6.6 finished its queue at 21:21 and ended. Anvil is paused on your word ("hold the run") while the fact cards are merged; <code>anvil/bin/anvil resume</code> lifts it.</li>
 <li><b>You must do:</b> nothing.</li>
-<li><b>Built and measured on samples, not yet counted on the real pile:</b> the numbers below are samples; what the pile really becomes is known when the run's queue is empty.</li>
-<li><b>Check:</b> <code>anvil/bin/anvil status</code></li></ul></div>
+<li><b>Counted on the real pile (no longer a projection):</b> of the 2,679 set-aside functions 739 got a test, were translated and judged: set aside 2,679 → 1,940; verified 27,770 → 28,234 (+464); weak 4,041 → 4,296 (+255). By way: spare bytes around objects 415 verified + 213 weak; recordings from the booted kernel 55 verified + 42 weak. The sample had projected "about 700".</li>
+<li><b>Still set aside, 1,940:</b> 1,281 have no input on which the C runs cleanly, 177 have arguments the test cannot pass (97 by their parameter types, 80 variadic), 149 need something the test process lacks, the rest do not compile or link there.</li>
+<li><b>Check:</b> <code>anvil/bin/anvil status</code>; the numbers: <code>evidence/anvil-real/report-after-0.6.6.json</code></li></ul></div>
 
 <h2>The question</h2>
 <p>2,666 functions are set aside. Most of them for one reason: the test could not make a single input on which the C original runs without a fault. After the trial with a model that writes inputs you chose "go deeper first". This is that step: why do they have no input, and what gives them one.</p>
