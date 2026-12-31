@@ -142,6 +142,21 @@ Varied states at the call (enter.py --vary 12 --calls 3 --plants; varied-in-kern
   Rust started from the same state each time), but those later calls are not the calls an untouched kernel makes.
   enter.py `back()` now reads the registers once after every snapshot, after which writes count.
 
+The set-aside translations again with the corrected judge and 6 varied states a call
+(setaside-in-kernel-19-fixed.json, 20:34 EST; this replaces the counts of 19:29 above, which were made before the fix)
+    same as the C on every real call and every varied state    13 of 17   (38 real calls, 214 varied states)
+    differ only in an address of their own code                  2 of 17   free_pid, n_tty_open (as before)
+    WRONG                                                        1 of 17   build_detached_freelist (as before)
+    told apart on varied states only                             1 of 17   __alloc_empty_sheaf: looked at, NOT a
+        verdict on the Rust. The source has four parameters (cache, flags, flags, capacity); the compiled kernel
+        function takes capacity in the third register: the compiler dropped a parameter of this file-private function
+        and kept its name. The Rust, written from the source, reads capacity from the fourth. On the two real calls
+        both happened to agree; with the third register varied they do not.
+  A further limit of the judge follows: for a function private to its file the compiled entry need not take its
+  arguments as the source says. Such functions can only be judged where the build kept the source's parameters,
+  which must be checked from the debug information before a result counts.
+  (4 functions lost the machine at a varied state; their real calls before that are counted.)
+
 NOT DONE: (1) a longer workload: only 23 of the 211 sampled functions are reached by today's; (2) calls that fault
-on user memory or return to user mode; (3) inputs steered at branches; (4) nothing of this is in the engine: it is a
-trial beside it.
+on user memory or return to user mode; (3) inputs steered at branches; (4) a check that the compiled function takes
+the source's parameters; (5) nothing of this is in the engine: it is a trial beside it.
