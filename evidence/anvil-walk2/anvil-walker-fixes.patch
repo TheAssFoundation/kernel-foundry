@@ -1,0 +1,468 @@
+diff --git a/anvil/walker/feed.py b/anvil/walker/feed.py
+index f2926ba..40894bb 100644
+--- a/anvil/walker/feed.py
++++ b/anvil/walker/feed.py
+@@ -26,15 +26,30 @@ def values(R, plans):
+     for p in plans:
+         for s in p:
+             if s.startswith('set '):
+-                _, o, off, n, v = s.split(' '); out[o, int(off, 16), int(n)].add(int(v, 16))
++                _, o, off, n, v = s.split(' ')[:5]
++                if v[0] != '@': out[o, int(off, 16), int(n)].add(int(v, 16))
+     return out
+ FAR = 1 << 20
+ ARGS = os.environ.get('WALK_ARGS', '1') != '0'      # 0: as the first trial was, nothing kept of what lies behind an argument
++FNAME = {}
++WIDEST = 0xe0000      # an object ends before the next one's stretch begins
++def base_glob(base): return {g['sym']: g for g in base['world']['globals']}
++def answering(base, twin):
++    """(name in the walk, objects, stand-in) of what answers with a pointer: outside functions, and those behind a pointer (`@object.offset`)."""
++    w = base['world']; out = [(s['name'], s['ret']['refs'], s) for s in w['stubs'] if s.get('ret', {}).get('refs')]
++    if twin:
++        for o in OBJS:
++            n = twin(o) if not o.startswith('ret:') else None
++            for q in (n or {}).get('ptrs', []):
++                if q.get('to') == 'fn' and w['fns'][q['ref']].get('ret', {}).get('refs'): out.append((f'@{o}.{q["off"]:x}', w['fns'][q['ref']]['ret']['refs'], w['fns'][q['ref']])); FNAME[f'@{o}.{q["off"]:x}'] = w['fns'][q['ref']]['name']
++    return out
++OBJS = []
+ def contract_of(R, base, plans, buf=4096):
+     """base: the contract Anvil made itself (its signature, stand-ins and globals). The objects come from the report."""
+     c = copy.deepcopy(base); w = c['world']; c['variant'] = 'world+walked'; c['mood'] = 'wild'
+-    old = {n['name']: n for n in w['nodes']}; nodes, idx = [], {}
++    nodes, idx = [], {}; OBJS[:] = list(R['objects'])
+     def node(name, src, size, fields, **k):
++        size = min(size, WIDEST) if not k.get('sym') else size
+         n = dict(kind='rec', fill=[[0, size]], ptrs=[], const=False, cname=(src or {}).get('cname', 'plain data'), tname=(src or {}).get('tname', 'u8'), id=len(nodes), name=name, size=size,
+                  hot=[dict(kind='int', off=o, bits=8 * f['size'], signed=False, bool=False, path='at_%x' % o) for o, f in sorted(fields.items()) if o + f['size'] <= size], **k)
+         idx[name] = n['id']; nodes.append(n); return n
+@@ -50,23 +65,47 @@ def contract_of(R, base, plans, buf=4096):
+         size = buf if o in grow else max(src['size'], (end + 63) // 64 * 64)
+         p['node'] = node(o, src, size, {k: f for k, f in F.items() if k not in kids and not any(a < k + f['size'] and k < a + 8 for a in kids) and k + f['size'] <= size})['id']
+     glob = {g['sym']: g for g in w['globals']}
++    kin = {f'arg{i}': w['nodes'][p['node']] for i, p in enumerate(base['params']) if p['role'] == 'node'} | {s: w['nodes'][g['node']] for s, g in base_glob(base).items()}
++    def twin(o):
++        if o in kin: return kin[o]
++        kin[o] = None      # while it is looked for
++        if o.startswith('ret:'):
++            m = re.match(r'ret:(@?.+)\.(\d+)$', o); s = m and next((s for s in answering(base, twin) if s[0] == m[1]), None)
++            if s: kin[o] = base['world']['nodes'][s[1][min(int(m[2]), len(s[1]) - 1)]]; return kin[o]
++        up, _, off = o.rpartition('.'); n = twin(up) if up and not o.startswith('mem:') else None
++        q = next((q for q in n['ptrs'] if q.get('to') == 'node' and '%x' % q['off'] == off), None) if n else None
++        kin[o] = base['world']['nodes'][q['ref']] if q else None
++        return kin[o]
+     objs = [o for o in R['objects'] if o not in idx and (ARGS or not o.startswith('arg'))]
+     for o in sorted(objs, key=lambda o: o.count('.')):
+         F = {k: f for k, f in R['objects'][o]['fields'].items() if k < FAR}
+         end = max([k + f['size'] for k, f in F.items()] + [b for a, b in spans(R['objects'][o]['writes']) if b < FAR] + [1])
+         sub = {q: int(q[len(o) + 1:], 16) for q in objs if q.startswith(o + '.') and '.' not in q[len(o) + 1:]}
+         src = w['nodes'][glob[o]['node']] if o in glob else None
+-        size = src['size'] if src else (max(end, 576) + 127) // 64 * 64
++        src = src or twin(o); size = src['size'] if o in glob else max((max(end, 576) + 127) // 64 * 64, (src or {}).get('size', 0))
+         node(o, src, size, {k: f for k, f in F.items() if k not in sub.values() and k + f['size'] <= size}, **(dict(sym=o) if o in glob else {}))
+     for o in [o for o in R['objects'] if o in idx]:
+         for q in objs:
+             if q.startswith(o + '.') and '.' not in q[len(o) + 1:] and int(q[len(o) + 1:], 16) + 8 <= nodes[idx[o]]['size']:
+                 nodes[idx[o]]['ptrs'].append(dict(off=int(q[len(o) + 1:], 16), path='at_' + q[len(o) + 1:], to='node', ref=idx[q], choice=False))
++    for o in [o for o in R['objects'] if o in idx]:      # pointers to functions, where Anvil's own contract has them
++        n, t = nodes[idx[o]], twin(o)
++        for q in (t or {}).get('ptrs', []):
++            if q.get('to') == 'fn' and q['off'] + 8 <= n['size'] and all(abs(q['off'] - x['off']) >= 8 for x in n['ptrs']):
++                n['ptrs'].append(dict(q, path='at_%x' % q['off'])); n['hot'] = [h for h in n['hot'] if h['off'] + h['bits'] // 8 <= q['off'] or h['off'] >= q['off'] + 8]
++        n['ptrs'].sort(key=lambda q: q['off'])
+     for s, g in glob.items():
+         if s not in idx: n = w['nodes'][g['node']]; node(s, n, n['size'], {}, sym=s)
+         g['node'] = idx[s]
+-    for s in w['stubs']:
+-        if 'refs' in s.get('ret', {}): s['ret']['refs'] = []
++    # a call that answers with an object: the one the walk handed back, or an empty one of the size Anvil knows
++    names = {nm: refs for nm, refs, _ in answering(base, twin)}
++    for s in [*w['stubs'], *w['fns']]:
++        if 'refs' not in s.get('ret', {}): continue
++        nm = next((k for k in names if k == s['name'] or s in w['fns'] and FNAME.get(k) == s['name']), s['name'])
++        got = [idx[o] for o in sorted(R['objects']) if o.startswith(f'ret:{nm}.') and o in idx and o.count('.') == nm.count('.') + 1][:2]
++        if not got and s['ret']['refs']:
++            b = base['world']['nodes'][s['ret']['refs'][0]]; got = [node(f'ret:{nm}.0', b, max(b['size'], 64), {})['id']]
++        s['ret']['refs'] = got
+     for n in nodes:      # a pointer's own eight bytes are not filled
+         for q in n['ptrs']: n['fill'] = [r for a, k in n['fill'] for r in ([a, q['off'] - a], [q['off'] + 8, a + k - q['off'] - 8]) if r[1] > 0]
+     w['nodes'] = nodes
+@@ -79,10 +118,17 @@ def contract_of(R, base, plans, buf=4096):
+         for g in sorted(w['globals'], key=lambda g: g['sym']):
+             size = (nodes[g['node']]['size'] + 4095) // 4096 * 4096
+             if g['define'] and at + size < PLACE_END: wk['placed'][g['sym']] = at; at += size + 65536
++    if 'd' in os.environ.get('WALK_GAPS', 'abcd'): wk['at'] = [[n['id'], place(n['name'])] for n in nodes if not n.get('sym') and n['id'] not in (wk.get('user') or ())]
+     c['walked'] = wk
+     return c, idx, grow
+ PLACE, PLACE_END, UBASE = 0x30000000, 0x58000000, 0x200000000000
+ AREA = 0x100080000000
++BASE, MEM, KNOWN = 0x400000000000, 0x500000000000, dict(vmemmap_base=0x400000000000, page_offset_base=0x500000000000, phys_base=0, physical_mask=2**52 - 1, sme_me_mask=0)
++_ids = {}
++def place(o):
++    """The address of an object: a page's memory (`mem:`) stands where the kernel's sum puts the memory of the page its name speaks of (harness.c, memof)."""
++    x = o[4:] if o.startswith('mem:') else o; i = _ids.setdefault(x, len(_ids) + 1); t = BASE + (i << 20) + ((i & 0x1fff) << 6)
++    return MEM + ((t - BASE) >> 6 << 12) if o.startswith('mem:') else t
+ def addresses(c):
+     at, out = 0, {}
+     wk = c.get('walked') or {}
+@@ -90,6 +136,7 @@ def addresses(c):
+         if n.get('sym'):
+             if n['sym'] in (wk.get('placed') or {}): out[n['name']] = wk['placed'][n['sym']]
+             continue
++        if n['id'] in dict(wk.get('at') or []): out[n['name']] = dict(wk['at'])[n['id']]; continue
+         if n['id'] in (wk.get('user') or ()): out[n['name']] = UBASE + (n['id'] << 26); continue      # worlddrv.py, ualloc
+         out[n['name']] = AREA + at + 4096; at += (n['size'] + 8192 + 15) // 16 * 16
+     return out
+@@ -112,12 +159,24 @@ class Walked(vectors.WorldGen):
+         self.runs, self.replay, self.arg = [], None, {id(p): i for i, p in enumerate(c['params'])}
+         try: back = json.load(open(W / 'walk.json')).get('returned', [])
+         except (OSError, ValueError): back = []
+-        for i in back if os.environ.get('WALK_REPLAY', '1') != '0' else []:
+-            run = {}
+-            for s in plans[i] if i < len(plans) else []:
++        for i in [i for i in back if set(one(plans[i])['objs']) <= set(R['objects'])][:60] if os.environ.get('WALK_REPLAY', '1') != '0' else []:
++            run, r1 = {}, one(plans[i]); at1 = [(int(l.split(' ')[2], 16), l.split(' ')[1]) for l in r1['raw'] if l.startswith('O ')]
++            def moved(x):
++                for a, q in at1:
++                    big = 26 if a >= MEM else 20
++                    if x >> big == a >> big: return addr[q] + x - a if q in addr else x
++                return x
++            how = {(t[1], int(t[2], 16)): t[4:] for t in (s.split(' ') for s in plans[i]) if t[0] == 'set' and t[4][0] == '@'}
++            for o, off, x, ip, k in r1['reads']:
++                key = o, 'at_%x' % off
++                if key in run: continue
++                if (o, off) in how:
++                    t = addr.get(f'mem:{o}.{off:x}') or place(f'mem:{o}.{off:x}'); h = how[o, off]; run[key] = t if h[0] == '@virt' else t - MEM | int(h[1], 16)
++                else: run[key] = moved(x)
++            for s in plans[i]:
+                 t = s.split(' ')
+-                if t[0] == 'set': run[t[1], 'at_%x' % int(t[2], 16)] = there(int(t[4], 16))
+-                elif t[0] == 'arg' and t[2] == '=': run['arg', int(t[1])] = there(int(t[3], 16))
++                if t[0] == 'arg' and t[2] == '=': run['arg', int(t[1])] = moved(int(t[3], 16))
++            run['calls'] = [(l.split(' ')[1], int(l.split(' ')[2])) for l in r1['raw'] if l.startswith('K ')]; run['answers'] = {(t[1], int(t[2])): t[3] for t in (s.split(' ') for s in plans[i]) if t[0] == 'ret'}
+             if run not in self.runs: self.runs.append(run)
+         # a word with a value that decides has bits that decide: single bits too
+         return self
+@@ -126,6 +185,7 @@ class Walked(vectors.WorldGen):
+         return super().integer(p, small) if small is not None else super().integer(p)
+     def value(self, bits, signed, bl=False):
+         k, rng = self.here, self.rng; m = (1 << bits) - 1
++        if k[0] in KNOWN and k[1] == 'at_0': return KNOWN[k[0]] & m
+         if self.replay is not None and k != self.other: return self.replay.get(k, 0) & m
+         if k in self.top: return rng.choice([0, 1, self.top[k], rng.randrange(self.top[k] + 1), rng.randrange(self.top[k] + 1)]) & m
+         r = rng.random()
+@@ -133,11 +193,25 @@ class Walked(vectors.WorldGen):
+         if r < .65: return 0
+         if r < .8: return 1 << rng.randrange(bits)
+         return super().value(bits, signed, bl)
++    def absent(self, n, p, share):
++        if self.replay is not None: return int(self.replay.get((n['name'], p['path']), 1) == 0)
++        return super().absent(n, p, share)
++    def tape(self, run):
++        """The answers of this run, in the order the calls came: twelve words, as Anvil's stand-ins take them."""
++        w, out = self.c['world'], []; ret = {s['name']: s.get('ret', {}) for s in w['stubs']}
++        fn = {f'@{n["name"]}.{q["off"]:x}': w['fns'][q['ref']].get('ret', {}) for n in w['nodes'] for q in n['ptrs'] if q.get('to') == 'fn'}
++        for nm, n in run['calls']:
++            k = {'kind': 'int'} if nm in ('!rdmsr', '!rdpmc') else ret.get(nm) or fn.get(nm) or {}
++            if k.get('kind') in (None, 'void'): continue
++            a = run['answers'].get((nm, n), '0')
++            out.append((0 if a == 'new' else 0x7E << 56 if int(a, 16) == 0 else (0x7D << 56) + ((2**64 - int(a, 16) - 1) << 8)) if k['kind'] == 'ptr' else 0 if a == 'new' else int(a, 16))
++        return b''.join((x & (2**64 - 1)).to_bytes(8, 'little') for x in (out + [0] * 12)[:12])
+     def vector(self):
+-        # four inputs of ten are a run of the walk on which the C returned; half of those with one field left to chance
+-        self.replay = self.rng.choice(self.runs) if self.runs and self.rng.random() < .4 else None
++        # two inputs of three are a run of the walk on which the C returned; half of those with one field left to chance
++        self.replay = self.rng.choice(self.runs) if self.runs and self.rng.random() < .65 else None
+         self.other = self.rng.choice(sorted(self.pick) or [None]) if self.replay is not None and self.rng.random() < .5 else None
+         v = super().vector()
++        if self.replay is not None and (self.other is None or self.rng.random() < .7): v = v[:-96] + self.tape(self.replay)
+         if not (self.c.get('walked') or {}).get('user'): return v
+         r, n = self.rng.random(), self.rng.randrange(8)      # the last eight bytes: which user accesses fault (bit n: the n-th); none in half of the inputs,
+         m = 0 if r < .5 else 1 << n if r < .75 else (2**64 - 1) >> n << n if r < .9 else self.rng.getrandbits(10)      # one, every one from the n-th on (a retry fails too), or a few
+@@ -148,7 +222,12 @@ def where_of(plans):
+         for l in one(p)['raw']:
+             if l.startswith('O '): _, o, x = l.split(' '); WHERE.setdefault(o, int(x, 16))
+ def setup():
+-    plans = json.load(open(W / 'plans.json')); R = build_report(EXE, plans); where_of(plans[:1] + plans)
++    plans = json.load(open(W / 'plans.json')); where_of(plans[:1] + plans)
++    # a loop that never ends touches thousands of objects, and the test program holds a few hundred: runs that returned come first, the others while there is room
++    size = [(r['end'] or 'T', set(r['objs'])) for r in map(one, plans)]; use, have = [], set()
++    for i in sorted(range(len(plans)), key=lambda i: (size[i][0][0] != 'D', size[i][0][0] == 'T', len(size[i][1]))):
++        if len(have | size[i][1]) <= 220: use.append(i); have |= size[i][1]
++    R = build_report(EXE, [plans[i] for i in sorted(use)] or plans[:1])
+     cs = json.load(open(W / 'cands.json')); base = next((c for c in cs if c['variant'] == 'world'), cs[0])
+     c, idx, grow = contract_of(R, base, plans)
+     g = {}
+diff --git a/anvil/walker/harness.c b/anvil/walker/harness.c
+index 6ff9fb9..b6153d5 100644
+--- a/anvil/walker/harness.c
++++ b/anvil/walker/harness.c
+@@ -7,6 +7,7 @@
+ #include <signal.h>
+ #include <stdint.h>
+ #include <stdio.h>
++#include <stdio_ext.h>
+ #include <stdlib.h>
+ #include <string.h>
+ #include <sys/mman.h>
+@@ -15,40 +16,52 @@
+ #include <unistd.h>
+ #include <fcntl.h>
+ typedef uint64_t u64; typedef uint8_t u8;
++static void done(int code);static FILE*L;
++#define SAY(...) do{fprintf(L,__VA_ARGS__);}while(0)
+ #define STRETCH (1ull<<20)
+ #define BASE 0x400000000000ull
+-#define TOP  0x540000000000ull
++#define TOP  0x420000000000ull
+ #define GLOB 0x10000000ull
+ #define MAXO 4096
+ #define MAXW (1<<21)
+ struct obj{u64 at;char path[120];} O[MAXO];int no;
+ static u64 *word;static u64 nw=1;                 /* number of a fresh word -> its address */
+ struct pg{u64 at;int open;u8*was;} P[8192];int np;
+-struct set{char path[120];u64 off;int size;u64 v;} S[4096];int ns;
+-struct ans{int id;int nth;u64 v;} A[512];int na;int calls[512];
+-static u64 arg[6],bad[64];static int nbad,uses,steps;static FILE*L;static int out[2];
++struct set{char path[120];u64 off;int size;u64 v;int how;} S[4096];int ns;      /* how: 0 a value, 1 the address of the memory of a page, 2 a table entry for it with these flags */
++static char made[600][120];static int nmade;      /* objects that begin here: arguments, answers */
++static u64 fresh(const char*nm){if(nmade>=600){SAY("T\n");done(6);}snprintf(made[nmade],120,"%s",nm);word[nw]=++nmade;return nw++;}
++struct ans{char name[120];int nth;u64 v;int fresh;} A[512];int na;static struct{char name[120];int n;} calls[600];static int ncalls;
++static u64 arg[6],bad[64];static int nbad,uses,steps;static int out[2];
+ extern const struct{const char*name;} STUBS[];extern const int NSTUBS;
+ extern const struct{const char*name;u64 at;} GLOBALS[];extern const int NGLOBALS;
+ extern u64 ENTRY(u64,u64,u64,u64,u64,u64);
+ extern const int32_t __start___ex_table[] __attribute__((weak)),__stop___ex_table[] __attribute__((weak));
+-#define SAY(...) do{fprintf(L,__VA_ARGS__);}while(0)
+-static u64 token(u64 id){return BASE+(id<<20)+((id&0x1fff)<<3)+0;}
+-static int inside(u64 a){return (a>=BASE&&a<TOP)||(a>=GLOB&&a<GLOB+NGLOBALS*STRETCH);}
+-static struct obj*find(u64 a){for(int i=0;i<no;i++)if((O[i].at&~(STRETCH-1))==(a&~(STRETCH-1)))return O+i;return 0;}
+-static struct obj*add(u64 at,const char*path){if(no>=MAXO)_exit(7);O[no].at=at;snprintf(O[no].path,sizeof O[no].path,"%s",path);SAY("O %s %llx\n",path,(unsigned long long)at);return O+no++;}
++/* Memory as the kernel lays it out: a stretch is also a run of `struct page`, and the pages it describes lie at MEM. So the C's own
++   sums (page to number, number to address, table entry to table) lead from one object to the next, as they do in a kernel. */
++#define MEM 0x500000000000ull
++#define MEMTOP 0x700000000000ull
++static u64 token(u64 id){return BASE+(id<<20)+((id&0x1fff)<<6);}
++static int inside(u64 a){return (a>=BASE&&a<TOP)||(a>=MEM&&a<MEMTOP)||(a>=GLOB&&a<GLOB+NGLOBALS*STRETCH);}
++static u64 low(u64 a){return a>=MEM&&a<MEMTOP?a&~((STRETCH<<6)-1):a&~(STRETCH-1);}
++static struct obj*find(u64 a){for(int i=0;i<no;i++)if(low(O[i].at)==low(a))return O+i;return 0;}
++static u64 memof(u64 id){return MEM+((token(id)-BASE)>>6<<12);}      /* the memory of the page `token(id)` is the struct of */
++static struct obj*add(u64 at,const char*path){if(no>=MAXO){SAY("T\n");done(6);}O[no].at=at;snprintf(O[no].path,sizeof O[no].path,"%s",path);SAY("O %s %llx\n",path,(unsigned long long)at);return O+no++;}
+ static struct obj*object(u64 a){
+   struct obj*o=find(a);if(o)return o;
+   if(a<BASE){int i=(a-GLOB)/STRETCH;char p[130];snprintf(p,sizeof p,"%s",GLOBALS[i].name);return add(GLOBALS[i].at,p);}
+-  u64 id=(a-BASE)>>20;if(id>=nw||!word[id])return 0;
+-  u64 from=word[id];struct obj*q=find(from);char p[300];snprintf(p,sizeof p,"%s.%llx",q?q->path:"?",(unsigned long long)(from-(q?q->at:0)));
+-  return add(token(id),p);}
++  int m=a>=MEM&&a<MEMTOP;u64 id=m?(a-MEM)>>26:(a-BASE)>>20;if(id>=nw||!word[id])return 0;
++  u64 from=word[id];struct obj*q=find(from);char p[300];const char*pre=m?"mem:":"";
++  if(from<4096)snprintf(p,sizeof p,"%s%s",pre,made[from-1]);else snprintf(p,sizeof p,"%s%s.%llx",pre,q?q->path:"?",(unsigned long long)(from-(q?q->at:0)));
++  return add(m?memof(id):token(id),p);}
++static u64 *orig;static u64 token_was(u64 a){return orig[(a&4095)/8];}
+ static void put(u64 pageat){       /* what is set for this page, over the numbers */
+   for(int i=0;i<ns;i++){struct obj*o=0;for(int k=0;k<no;k++)if(!strcmp(O[k].path,S[i].path))o=O+k;if(!o)continue;
+-    u64 a=o->at+S[i].off;for(int b=0;b<S[i].size;b++)if(((a+b)&~4095ull)==pageat)*(u8*)(a+b)=b<8?S[i].v>>(8*b):0;}}
++    u64 a=o->at+S[i].off;for(int b=0;b<S[i].size;b++)if(((a+b)&~4095ull)==pageat)*(u8*)(a+b)=b<8?S[i].v>>(8*b):0;
++    if(S[i].how&&(a&~4095ull)==pageat){u64 id=(token_was(a)-BASE)>>20,m=memof(id);*(u64*)a=S[i].how==1?m:(m-MEM)|S[i].v;}}}
+ static struct pg*page(u64 a){u64 p=a&~4095ull;for(int i=0;i<np;i++)if(P[i].at==p)return P+i;return 0;}
+-static struct pg*make(u64 a){struct pg*g=page(a);if(g)return g;u64 p=a&~4095ull;if(np>=8192)_exit(7);
++static struct pg*make(u64 a){struct pg*g=page(a);if(g)return g;u64 p=a&~4095ull;if(np>=8192){SAY("T\n");done(6);}
+   if(mmap((void*)p,4096,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED_NOREPLACE,-1,0)!=(void*)p)return 0;
+-  for(int i=0;i<512;i++){if(nw>=MAXW)_exit(7);word[nw]=p+8*i;((u64*)p)[i]=token(nw++);}
++  static u64 o_[512];orig=o_;for(int i=0;i<512;i++){if(nw>=MAXW){SAY("T\n");done(6);}word[nw]=p+8*i;o_[i]=((u64*)p)[i]=token(nw++);}
+   put(p);P[np].at=p;P[np].open=1;P[np].was=malloc(4096);return P+np++;}
+ static u64 fixup(u64 rip,int*type){for(const int32_t*e=__start___ex_table;e+2<__stop___ex_table;e+=3)if((u64)e+e[0]==rip){*type=e[2];return (u64)(e+1)+e[1];}return 0;}
+ static greg_t*reg_of(ucontext_t*u,int r){static const int m[16]={REG_RAX,REG_RCX,REG_RDX,REG_RBX,REG_RSP,REG_RBP,REG_RSI,REG_RDI,REG_R8,REG_R9,REG_R10,REG_R11,REG_R12,REG_R13,REG_R14,REG_R15};return &u->uc_mcontext.gregs[m[r&15]];}
+@@ -60,9 +73,27 @@ static void recover(ucontext_t*c,u64 fix,int type,int trap){greg_t*r=c->uc_mcont
+   else if(k==19)r[REG_RCX]=(uint64_t)imm*r[REG_RCX]+*reg_of(c,reg);
+   r[REG_RIP]=fix;}
+ static void where(char*b,u64 a){struct obj*o=find(a);if(o)sprintf(b,"%s %llx",o->path,(unsigned long long)(a-o->at));else sprintf(b,"? %llx",(unsigned long long)a);}
++static u64 answer(const char*nm,int n){for(int i=0;i<na;i++)if(!strcmp(A[i].name,nm)&&(A[i].nth==n||A[i].nth<0)){if(!A[i].fresh)return A[i].v;
++  char q[120];snprintf(q,sizeof q,"ret:%s.%d",nm,n);u64 id=fresh(q);object(token(id));return token(id);}return 0;}
++static int count(const char*nm){for(int i=0;i<ncalls;i++)if(!strcmp(calls[i].name,nm))return calls[i].n++;if(ncalls>=600){SAY("T\n");done(6);}snprintf(calls[ncalls].name,120,"%s",nm);calls[ncalls].n=1;ncalls++;return 0;}
++static u64 called(const char*nm,u64*a,int k){int n=count(nm);if((steps+=10)>25000){SAY("T\n");done(6);}for(int i=0;i<k;i++)if(inside(a[i]))object(a[i]);SAY("K %s %d",nm,n);char w[200];
++  for(int i=0;i<k;i++){if(inside(a[i])&&object(a[i])){where(w,a[i]);SAY(" [%s]",w);}else SAY(" %llx",(unsigned long long)a[i]);}SAY("\n");return answer(nm,n);}
++/* instructions a program may not use: written down, answered like a call, stepped over */
++static int privileged(greg_t*r){u8*p=(u8*)r[REG_RIP];u64 v,a[2]={(u64)r[REG_RCX],0};
++  if(*p==0xFA||*p==0xFB||*p==0xF4){called(*p==0xFA?"!cli":*p==0xFB?"!sti":"!hlt",a,0);r[REG_RIP]++;return 1;}
++  if(p[0]!=0x0f)return 0;
++  switch(p[1]){case 0x30:a[1]=((u64)r[REG_RDX]<<32)|(uint32_t)r[REG_RAX];called("!wrmsr",a,2);r[REG_RIP]+=2;return 1;
++    case 0x32:case 0x33:v=called(p[1]==0x32?"!rdmsr":"!rdpmc",a,1);r[REG_RAX]=(uint32_t)v;r[REG_RDX]=v>>32;r[REG_RIP]+=2;return 1;
++    case 0x06:case 0x08:case 0x09:called("!cache",a,0);r[REG_RIP]+=2;return 1;
++    case 0x01:if(p[2]==0xCA||p[2]==0xCB){r[REG_RIP]+=3;return 1;}return 0;}
++  return 0;}
+ static void done(int code){fflush(L);_exit(code);}
+ static void on_segv(int s,siginfo_t*si,void*uc){ucontext_t*c=uc;greg_t*r=c->uc_mcontext.gregs;u64 a=(u64)si->si_addr,rip=r[REG_RIP];char w[200];(void)s;
+   int type=0;u64 fix=fixup(rip,&type);
++  if(rip==a&&inside(a)&&object(a)){      /* a call through a pointer that lies in an object: a function we do not know */
++    u64 v[6]={(u64)r[REG_RDI],(u64)r[REG_RSI],(u64)r[REG_RDX],(u64)r[REG_RCX],(u64)r[REG_R8],(u64)r[REG_R9]};char nm[130];snprintf(nm,sizeof nm,"@%s",object(a)->path);
++    u64 back=called(nm,v,6);r[REG_RIP]=*(u64*)r[REG_RSP];r[REG_RSP]+=8;r[REG_RAX]=back;if(++steps>25000){SAY("T\n");done(6);}return;}
++  if(si->si_code==SI_KERNEL&&!a&&privileged(r))return;
+   if(si->si_code==SI_KERNEL&&!a){SAY("G %llx\n",(unsigned long long)rip);
+     if(fix){SAY("X %llx\n",(unsigned long long)rip);recover(c,fix,type,13);return;}done(3);}
+   if(!inside(a)){SAY("Z %llx %llx %d\n",(unsigned long long)rip,(unsigned long long)a,!!(r[REG_ERR]&2));if(fix){SAY("X %llx\n",(unsigned long long)rip);recover(c,fix,type,14);return;}done(4);}
+@@ -95,18 +126,24 @@ void __sanitizer_cov_trace_pc_guard(uint32_t*g){if(L)SAY("E %llx %u\n",RA,*g);}
+ CMP(cmp1,uint8_t,0) CMP(cmp2,uint16_t,0) CMP(cmp4,uint32_t,0) CMP(cmp8,uint64_t,0)
+ CMP(const_cmp1,uint8_t,1) CMP(const_cmp2,uint16_t,1) CMP(const_cmp4,uint32_t,1) CMP(const_cmp8,uint64_t,1)
+ void __sanitizer_cov_trace_switch(u64 v,u64*c){if(!L)return;SAY("V %llx %llx",RA,(unsigned long long)v);for(u64 i=0;i<c[0]&&i<200;i++)SAY(" %llx",(unsigned long long)c[2+i]);SAY("\n");}
+-u64 walk_stub(int id,u64*a){int n=calls[id]++;for(int i=0;i<6;i++)if(inside(a[i]))object(a[i]);SAY("K %s %d",STUBS[id].name,n);char w[200];for(int i=0;i<6;i++){if(inside(a[i])&&object(a[i])){where(w,a[i]);SAY(" [%s]",w);}else SAY(" %llx",(unsigned long long)a[i]);}SAY("\n");
+-  for(int i=0;i<na;i++)if(A[i].id==id&&(A[i].nth==n||A[i].nth<0))return A[i].v;return 0;}
++u64 walk_stub(int id,u64*a){return called(STUBS[id].name,a,6);}
++static void known(const char*p,u64 v){strcpy(S[ns].path,p);S[ns].off=0;S[ns].size=8;S[ns++].v=v;}
+ int main(int c,char**v){word=calloc(MAXW,8);FILE*f=fopen(v[1],"r");char l[400],p[120];unsigned long long o,x;int z,n;(void)c;
+-  L=fopen(v[2],"w");setvbuf(L,0,_IOFBF,1<<20);FILE*keep=L;
++  L=fopen(v[2],"w");__fsetlocking(L,FSETLOCKING_BYCALLER);      /* the clock may ring in the middle of a line */
++  setvbuf(L,0,_IOFBF,1<<20);FILE*keep=L;
+   for(int i=0;i<6;i++)arg[i]=0;
++  known("vmemmap_base",BASE);known("page_offset_base",MEM);known("phys_base",0);known("physical_mask",(1ull<<52)-1);known("sme_me_mask",0);
++  char k[40];
+   while(fgets(l,sizeof l,f)){
+-    if(sscanf(l,"arg %d ptr %llx",&n,&x)==2){word[nw]=0;arg[n]=token(nw++)+x;char q[20];sprintf(q,"arg%d",n);add(arg[n],q);}
++    char q[20];if(sscanf(l,"arg %d ptr %llx",&n,&x)==2){sprintf(q,"arg%d",n);u64 id=fresh(q);arg[n]=token(id)+x;add(arg[n],q);}
++    else if(sscanf(l,"arg %d mem %llx",&n,&x)==2){sprintf(q,"arg%d",n);u64 id=fresh(q);arg[n]=memof(id)+x;object(arg[n]);}
++    else if(sscanf(l,"arg %d same %d + %llx",&n,&z,&x)==3)arg[n]=arg[z]+x;
+     else if(sscanf(l,"arg %d same %d",&n,&z)==2)arg[n]=arg[z];
+     else if(sscanf(l,"arg %d = %llx",&n,&x)==2)arg[n]=x;
++    else if(sscanf(l,"set %119s %llx %d @%30[a-z] %llx",p,&o,&z,k,&x)>=4){strcpy(S[ns].path,p);S[ns].off=o;S[ns].size=8;S[ns].how=k[0]=='v'?1:2;S[ns++].v=k[0]=='v'?0:x;}
+     else if(sscanf(l,"set %119s %llx %d %llx",p,&o,&z,&x)==4){strcpy(S[ns].path,p);S[ns].off=o;S[ns].size=z;S[ns++].v=x;}
+     else if(sscanf(l,"fault %d",&n)==1)bad[nbad++]=n;
+-    else if(sscanf(l,"ret %119s %d %llx",p,&n,&x)==3){for(int i=0;i<NSTUBS;i++)if(!strcmp(STUBS[i].name,p)){A[na].id=i;A[na].nth=n;A[na++].v=x;}}}
++    else if(sscanf(l,"ret %119s %d %39s",p,&n,k)==3){strcpy(A[na].name,p);A[na].nth=n;A[na].fresh=!strcmp(k,"new");A[na].v=strtoull(k,0,16);na++;}}
+   static u8 alt[1<<17];stack_t ss={.ss_sp=alt,.ss_size=sizeof alt};sigaltstack(&ss,0);
+   struct sigaction sa;memset(&sa,0,sizeof sa);sa.sa_flags=SA_SIGINFO|SA_ONSTACK;sigfillset(&sa.sa_mask);
+   sa.sa_sigaction=on_segv;sigaction(SIGSEGV,&sa,0);sigaction(SIGBUS,&sa,0);sa.sa_sigaction=on_trap;sigaction(SIGTRAP,&sa,0);
+diff --git a/anvil/walker/push.py b/anvil/walker/push.py
+index a08f80b..a8da1bf 100644
+--- a/anvil/walker/push.py
++++ b/anvil/walker/push.py
+@@ -22,7 +22,7 @@ def static_sites(exe):
+     return {a: f for f in seen for a in site[f]}
+ def parse(L):
+     r = dict(raw=L, sites=set(), reads=[], cmps=[], stubs=[], user=[], end=None, objs=[], writes=[], line=[])
+-    for l in L:
++    for l in L[:-1] if L and L[-1][:1] not in 'DGZITBM' else L:      # a run that was killed ends in the middle of a line
+         t = l.split(' '); k = t[0]
+         if k == 'E': r['sites'].add(int(t[1], 16))
+         elif k in 'Rw' and len(t) >= 5: r['reads'].append((t[2], int(t[3], 16), int(t[4], 16), int(t[1], 16), k))
+@@ -34,13 +34,16 @@ def parse(L):
+         if k in 'DGZITBM': r['end'] = l
+     return r
+ TOKEN = 0x400000000000
++MAP = {'vmemmap_base', 'page_offset_base', 'phys_base', 'physical_mask', 'sme_me_mask'}      # where memory lies: facts of the machine, not inputs
+ LIMIT = int(os.environ.get('WALK_SECONDS', 400))
+ PROCS = int(os.environ.get('WALK_PROCS', 3))
+ def mutations(plan, r, rng):
+     """What this run looked at, set to something else. First what the lines compared: the value that makes both sides equal, and its
+     neighbours. Then single bits of what an instruction tested without a comparison we see. Then answers, faults, arguments."""
+     out, first = [], {}
+-    for o, off, v, ip, k in r['reads']: first.setdefault((o, off), v)
++    for o, off, v, ip, k in r['reads']:
++        if o not in MAP: first.setdefault((o, off), v)
++    if len(first) > 160: first = dict([*first.items()][:100] + [*first.items()][-60:])      # a long loop: how it began and where it was
+     base = lambda o, off: [p for p in plan if not p.startswith(f'set {o} {off:x} ')]
+     put = lambda o, off, size, x: out.append(base(o, off) + [f'set {o} {off:x} {size} {x & (256**size - 1):x}'])
+     known = set()
+@@ -65,35 +68,42 @@ def mutations(plan, r, rng):
+         if TOKEN <= v < TOKEN * 2 and f'{o}.{off:x}' not in where:
+             for (q, qo) in first:
+                 if q in where and (q, qo) != (o, off): put(o, off, 8, where[q] + qo)
++    # a number the C makes an address of: the address of a page's memory, or a table entry that leads to it (present, writable; the same for a large page)
++    late = {(o, off) for o, off, v, ip, k in r['reads'][-24:]} if (r['end'] or 'D')[0] in 'GZ' else set()
++    for (o, off), v in first.items():
++        if TOKEN <= v < TOKEN * 2 and off % 8 == 0 and (f'{o}.{off:x}' not in where or (o, off) in late):
++            for x in ('@virt', '@pte 67', '@pte e7'): out.append(base(o, off) + [f'set {o} {off:x} 8 {x}'])
+     for n, o, off, ip in r['user']: out.append(plan + [f'fault {n}'])
+     for s, n in dict.fromkeys(r['stubs']):
+-        for x in (0, 1, 2**64 - 1, 2**64 - 14, 2**64 - 22): out.append([p for p in plan if not p.startswith(f'ret {s} {n} ')] + [f'ret {s} {n} {x:x}'])
++        for x in ('new', *('%x' % x for x in (0, 1, 2**64 - 1, 2**64 - 14, 2**64 - 22))): out.append([p for p in plan if not p.startswith(f'ret {s} {n} ')] + [f'ret {s} {n} {x}'])
+     nums = sorted({x for a, b, s_, _ in r['cmps'] for x in (a, b) if x < 2**32})[:20]
++    sets, out = out, []
+     for i, p in enumerate(rec['params']):
+         rest = [q for q in plan if not q.startswith(f'arg {i} ')]
+         if p['kind'] == 'ptr':
+-            for x in ('ptr 0', *(f'ptr {a:x}' for a in (0x8, 0x10, 0x20, 0x28, 0x30, 0x38)), '= 0', '= ffff800000000000', *(f'same {j}' for j in range(i) if rec['params'][j]['kind'] == 'ptr')): out.append(rest + [f'arg {i} {x}'])
++            for x in ('ptr 0', *(f'ptr {a:x}' for a in (0x8, 0x10, 0x20, 0x28, 0x30, 0x38)), '= 0', '= ffff800000000000', 'mem 0', *(f'same {j}{e}' for j in range(i) if rec['params'][j]['kind'] == 'ptr' for e in ('', ' + 4', ' + 8', ' + 40'))): out.append(rest + [f'arg {i} {x}'])
+         else:
+-            for x in dict.fromkeys([0, 1, 0x7fffffff, 0xffffffff, *nums]): out.append(rest + [f'arg {i} = {x & (2**(p.get("bits") or 64) - 1):x}'])
+-    return out
++            for x in dict.fromkeys([0, 1, 0x7fffffff, 0xffffffff, *range(2, 13), 0x1000, 0x200000, *nums]): out.append(rest + [f'arg {i} = {x & (2**(p.get("bits") or 64) - 1):x}'])
++    return out + sets      # the arguments first: there are few of them
+ EXE = W / 'walk'
+ def one(plan):
+     L, rc = go(EXE, plan); r = parse(L); r['plan'] = plan
+     return r
+ def slim(plan):
+-    r = one(plan); return dict(plan=plan, sites=r['sites'], end=r['end'])
++    r = one(plan); return dict(plan=plan, sites=r['sites'], end=r['end'], objs=r['objs'])
+ if __name__ == '__main__':
+     exe, V, F = build(); S = Lines(exe); all_ = static_sites(exe); import dead; no = dead.dead(exe, all_); all_ = {a: f for a, f in all_.items() if a not in no}; print(len(no), 'places no instruction leads to'); rng = random.Random(1)
+     start = START
+     import multiprocessing as mp
+-    pool_, got, ends, runs = [], set(), {}, 0
++    pool_, got, ends, runs, pages = [], set(), {}, 0, set()
+     def keep(r):
+         global runs
+         runs += 1
+         e = (r['end'] or 'none').split()[0:2] if (r['end'] or 'D')[0] != 'D' else ['D', '%x' % (int(r['end'].split()[1], 16) & (2**rec['ret'].get('bits', 64) - 1))] if r['end'] else ['lost']
+         new = (r['sites'] & set(all_)) - got; key = tuple(e)
+-        if new or key not in ends and (key[0] != 'D' or sum(k[0] == 'D' for k in ends) < 8):      # eight different answers are enough, places are what counts
+-            got.update(new); ends.setdefault(key, r['plan']); pool_.append(one(r['plan']) if 'raw' not in r else r)
++        paged = {o for o in r['objs'] if o.startswith('mem:')} - pages      # memory behind a page or a table entry, reached for the first time: progress too
++        if new or paged and len(pages) < 40 or key not in ends and (key[0] != 'D' or sum(k[0] == 'D' for k in ends) < 8):      # eight different answers are enough, places are what counts
++            pages.update(paged); got.update(new); ends.setdefault(key, r['plan']); pool_.append(one(r['plan']) if 'raw' not in r else r)
+     keep(one(start)); print('first run:', len(got), 'of', len(all_), 'places'); k = 0; t0 = time.time(); tried = set()
+     slow = set()      # settings after which a run never ended: what holds one of them takes its turn last (handoff, step 3)
+     with mp.Pool(PROCS) as mpool:
+diff --git a/anvil/worlddrv.py b/anvil/worlddrv.py
+index 962db0e..ff9c069 100644
+--- a/anvil/worlddrv.py
++++ b/anvil/worlddrv.py
+@@ -174,6 +174,29 @@ __attribute__((constructor)) static void xs_init(void){static uint8_t fx[512] __
+ __asm__(".text\n.globl anvil_regs\nanvil_regs:\n cmpl $0,anvil_xok(%rip)\n je 1f\n push %rax\n push %rdx\n movl $0xfffffdff,%eax\n movl $-1,%edx\n xrstor64 anvil_xs(%rip)\n pop %rdx\n pop %rax\n jmp *anvil_tgt(%rip)\n1: fxrstor64 anvil_xs(%rip)\n jmp *anvil_tgt(%rip)\n");
+ extern char anvil_regs[];
+ """
++# Only in a driver with a static variable of the unit itself: the compiler may have put it into read-only memory.
++RDONLY = r"""
++/* A table nothing writes to: the compiler puts it into read-only memory, `const` or not. Its contents are the C's own and stay;
++   what the input holds for it goes to a stand-in nobody reads. */
++static int rdonly(const void*p){static struct{uint64_t a,b;}r[64];static int n=-1;
++  if(n<0){n=0;FILE*f=fopen("/proc/self/maps","r");char l[512];unsigned long long a,b;char m[8];
++    while(f&&n<64&&fgets(l,sizeof l,f))if(sscanf(l,"%llx-%llx %7s",&a,&b,m)==3&&m[1]!='w'&&m[0]=='r'){r[n].a=a;r[n++].b=b;}if(f)fclose(f);}
++  for(int i=0;i<n;i++)if((uint64_t)p>=r[i].a&&(uint64_t)p<r[i].b)return 1;return 0;}
++"""
++WALKED_AT = r"""
++static const uint64_t AT[]={%s};
++static void palloc(buf_t*b,size_t cap,uint64_t at){uint8_t*lo=(uint8_t*)((at-GUARD)&~4095ull),*hi=(uint8_t*)((at+cap+GUARD+4095)&~4095ull);
++  static uint64_t up[W_NODES];static int nu;int k=0;while(k<nu&&up[k]!=at)k++;
++  if(k==nu){if(mmap(lo,hi-lo,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED_NOREPLACE,-1,0)!=(void*)lo)_exit(97);up[nu++]=at;}
++#ifdef SAN
++  __asan_unpoison_memory_region(lo,hi-lo);
++#endif
++  b->cap=cap;b->shared=0;b->base=(uint8_t*)at;b->raw=b->base-GUARD;memset(b->raw,0xC3,GUARD);memset(b->base+cap,0xC3,GUARD);
++#ifdef SAN
++  __asan_poison_memory_region(lo,b->base-lo);__asan_poison_memory_region(b->base+cap,hi-b->base-cap);if(cap)__asan_unpoison_memory_region(b->base,cap);
++#endif
++}
++"""
+ WALKED_USER = r"""
+ static uint64_t uf;static int u_n,u_on;static uint64_t u_last;static uint8_t*u_open;
+ extern const int32_t __start___ex_table[] __attribute__((weak)),__stop___ex_table[] __attribute__((weak));
+@@ -323,6 +346,19 @@ def generate(c, symbol):
+                 raise AssertionError('worlddrv.py changed shape: ' + a)
+             runtime = runtime.replace(a, b)
+     rt = 'void' if r['kind'] == 'void' else 'void*' if r['kind'] == 'ptr' else _it(r['bits'], r['signed'], r['kind'] == 'bool')
++    if any(not g['define'] for g in w['globals']):
++        for x, y in (('if(n->sym){B[i].base=n->sym;', 'if(n->sym&&rdonly(n->sym))zone(n->sym,n->size,n->name);if(n->sym&&!rdonly(n->sym)){B[i].base=n->sym;'),
++                     ('static void prepare_nodes(void){', RDONLY + 'static void prepare_nodes(void){')):
++            if runtime.count(x) != 1:
++                raise AssertionError('worlddrv.py changed shape: ' + x)
++            runtime = runtime.replace(x, y)
++    if wk.get('at'):      # objects at the addresses they had in the walk, so that the C's own sums with addresses lead to the same objects
++        at = {int(i): x for i, x in wk['at']}
++        for x, y in (('else balloc(&B[i],(size_t)n->lead+n->size+n->room);', 'else if(AT[i])palloc(&B[i],(size_t)n->lead+n->size+n->room,AT[i]);else balloc(&B[i],(size_t)n->lead+n->size+n->room);'),
++                     ('static void prepare_nodes(void){', WALKED_AT.replace('%s', ','.join(f'{at.get(i, 0):#x}ull' for i in range(max(1, len(w['nodes']))))) + 'static void prepare_nodes(void){')):
++            if runtime.count(x) != 1:
++                raise AssertionError('worlddrv.py changed shape: ' + x)
++            runtime = runtime.replace(x, y)
+     proto = ', '.join(ctype(p) if p['role'] == 'int' else 'const void*' for p in ps) or 'void'
+     L = [_same_place(PRELUDE), '#include <sys/time.h>', f'#define W_NODES {max(1, len(w["nodes"]))}', f'#define W_TAPE {W.TAPE}',
+          '#ifdef FUZZ\n#define W_HANG SIGVTALRM\n#else\n#define W_HANG SIGALRM\n#endif', 'extern void*const FN[];', runtime,

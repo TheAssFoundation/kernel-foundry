@@ -1,0 +1,86 @@
+[
+ {
+  "key": "arch/x86/events/intel/pt.c::topa_insert_pages",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)"
+ },
+ {
+  "key": "arch/x86/kernel/i8259.c::i8259A_suspend",
+  "variant": "world",
+  "count": 1500,
+  "answers": "076972f13e49a55f"
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::__change_page_attr",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)"
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::check_conflict",
+  "why": "Unsupported: no input contract under which the C runs cleanly"
+ },
+ {
+  "key": "drivers/tty/vt/vt.c::add_softcursor",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)"
+ },
+ {
+  "key": "fs/namespace.c::commit_tree",
+  "variant": "world+deep+calm+known",
+  "count": 767,
+  "answers": "38408a17fe9e3e31"
+ },
+ {
+  "key": "fs/namespace.c::fc_mount_longterm",
+  "variant": "world+linked",
+  "count": 992,
+  "answers": "121294945624e916"
+ },
+ {
+  "key": "kernel/events/core.c::perf_remove_from_context",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)"
+ },
+ {
+  "key": "kernel/sched/core.c::pick_next_task",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)"
+ },
+ {
+  "key": "kernel/signal.c::do_notify_parent_cldstop",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)"
+ },
+ {
+  "key": "kernel/time/tick-broadcast-hrtimer.c::bc_shutdown",
+  "variant": "world",
+  "count": 1500,
+  "answers": "d23b0939d4ea14aa"
+ },
+ {
+  "key": "kernel/time/timekeeping.c::timekeeping_syscore_resume",
+  "variant": "world+linked",
+  "count": 1337,
+  "answers": "b55cb985ba390b57"
+ },
+ {
+  "key": "lib/percpu-refcount.c::__percpu_ref_switch_mode",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)"
+ },
+ {
+  "key": "mm/page_alloc.c::__free_pages_ok",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)"
+ },
+ {
+  "key": "mm/page_alloc.c::change_pageblock_range",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)"
+ },
+ {
+  "key": "mm/page_alloc.c::init_pageblock_migratetype",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)"
+ },
+ {
+  "key": "mm/page_alloc.c::unreserve_highatomic_pageblock",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)"
+ },
+ {
+  "key": "mm/slab_common.c::setup_slab_merge",
+  "variant": "world",
+  "count": 1500,
+  "answers": "08c9bbf751ac718a"
+ }
+]

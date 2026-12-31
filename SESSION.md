@@ -2,6 +2,27 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-31 17:31 EST · Anvil 0.7.5: the owner's walker fixes (A-WFIX1 to A-WFIX4)
+
+Stage: patch applied, suites pass, controls measured. Stored nothing. A run started 16:37 EST (scope `anvil-run-212673`, not by this chat) is going on the code of 0.7.4 from its own copy; it does not have these fixes.
+
+Done (handoff "why the 12 leftovers fail, and fixes for most of it", 31 Dec 16:58 EST; as sent in `evidence/anvil-walk2/`):
+- `anvil-walker-fixes.patch` applied unchanged: `anvil/worlddrv.py` (read-only tables keep their contents; objects at the walk's addresses), `anvil/walker/harness.c`, `push.py`, `feed.py`.
+- Suites: 19 pass. `test_solve` changed: its sample function gets a test from the walk alone now, so the first half switches the walk off too.
+- Test programs: 287 of 616 sampled contracts change text, exactly those with a variable of the unit itself. Their functions keep the same test (16 of 18; the two others explained).
+- Controls for the four parts: `evidence/anvil-walk2/controls.txt`.
+- Same 30 set-aside functions: a test for 7 before, 13 after (`trial-30-table.txt`). `copy_fpstate_to_sigframe` links here and keeps its test.
+
+Not done / not verified:
+- A-WFIX3: the 1,281 functions set aside with "no input contract" (`no-input-keys-1281.txt`) have not been rerun.
+- A-WFIX4: for those still set aside only the oracle's counts are known, not the crash itself.
+- Example translation: 5 of 8 planted mistakes caught (6 of 8 under 0.7.4); one run, under load, not repeated.
+- No Rust was judged with the new tests.
+
+Next steps:
+1. Owner's choice for A-WFIX3: restart the run on 0.7.5 (the set-aside pile is revived and stored), or a trial beside the run that stores nothing.
+2. Then per function still set aside: the crash (`anvil/walker/see.py`).
+
 ## 2026-12-31 14:04 EST · Anvil 0.7.4: the owner's line walker as the tier `+walked` (A-WALK1 to A-WALK6)
 
 Stage: built, measured, suites pass. Stored nothing. The run started 12:05 EST is still going on the code of 0.7.3 (scope `anvil-run-2748600`); it does not have this tier.

@@ -104,12 +104,16 @@ class LabTests(unittest.TestCase):
         fn = context.original(OUT / 'corpus/lab', rec) or ''
         with tempfile.TemporaryDirectory() as T:
             old = os.environ.get('ANVIL_KLEE'); os.environ['ANVIL_KLEE'] = '0'
+            # Since 0.7.5 the walk (tried last) gives this function a test by itself: calls through pointers are
+            # followed. The solver is what is tested here, so the walk stays out of the first half.
+            walk = os.environ.get('ANVIL_WALK'); os.environ['ANVIL_WALK'] = '0'
             try:
                 with self.assertRaises(oracle.Unsupported) as e:
                     oracle.build(rec, units, Path(T) / 'off', fn, key=DRIVERS)
                 self.assertIn(oracle.NO_INPUTS, str(e.exception)); self.assertNotIn('solver', str(e.exception))
             finally:
                 os.environ.pop('ANVIL_KLEE') if old is None else os.environ.__setitem__('ANVIL_KLEE', old)
+                os.environ.pop('ANVIL_WALK') if walk is None else os.environ.__setitem__('ANVIL_WALK', walk)
             o = oracle.build(rec, units, Path(T) / 'on', fn, key=DRIVERS)
         self.assertIn('+solved', o['contract']['variant'])
         self.assertGreaterEqual(o['stats']['tune_valid'], oracle.SOLVED_MIN)

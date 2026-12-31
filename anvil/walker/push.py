@@ -22,7 +22,7 @@ def static_sites(exe):
     return {a: f for f in seen for a in site[f]}
 def parse(L):
     r = dict(raw=L, sites=set(), reads=[], cmps=[], stubs=[], user=[], end=None, objs=[], writes=[], line=[])
-    for l in L:
+    for l in L[:-1] if L and L[-1][:1] not in 'DGZITBM' else L:      # a run that was killed ends in the middle of a line
         t = l.split(' '); k = t[0]
         if k == 'E': r['sites'].add(int(t[1], 16))
         elif k in 'Rw' and len(t) >= 5: r['reads'].append((t[2], int(t[3], 16), int(t[4], 16), int(t[1], 16), k))
@@ -34,13 +34,16 @@ def parse(L):
         if k in 'DGZITBM': r['end'] = l
     return r
 TOKEN = 0x400000000000
+MAP = {'vmemmap_base', 'page_offset_base', 'phys_base', 'physical_mask', 'sme_me_mask'}      # where memory lies: facts of the machine, not inputs
 LIMIT = int(os.environ.get('WALK_SECONDS', 400))
 PROCS = int(os.environ.get('WALK_PROCS', 3))
 def mutations(plan, r, rng):
     """What this run looked at, set to something else. First what the lines compared: the value that makes both sides equal, and its
     neighbours. Then single bits of what an instruction tested without a comparison we see. Then answers, faults, arguments."""
     out, first = [], {}
-    for o, off, v, ip, k in r['reads']: first.setdefault((o, off), v)
+    for o, off, v, ip, k in r['reads']:
+        if o not in MAP: first.setdefault((o, off), v)
+    if len(first) > 160: first = dict([*first.items()][:100] + [*first.items()][-60:])      # a long loop: how it began and where it was
     base = lambda o, off: [p for p in plan if not p.startswith(f'set {o} {off:x} ')]
     put = lambda o, off, size, x: out.append(base(o, off) + [f'set {o} {off:x} {size} {x & (256**size - 1):x}'])
     known = set()
@@ -65,35 +68,42 @@ def mutations(plan, r, rng):
         if TOKEN <= v < TOKEN * 2 and f'{o}.{off:x}' not in where:
             for (q, qo) in first:
                 if q in where and (q, qo) != (o, off): put(o, off, 8, where[q] + qo)
+    # a number the C makes an address of: the address of a page's memory, or a table entry that leads to it (present, writable; the same for a large page)
+    late = {(o, off) for o, off, v, ip, k in r['reads'][-24:]} if (r['end'] or 'D')[0] in 'GZ' else set()
+    for (o, off), v in first.items():
+        if TOKEN <= v < TOKEN * 2 and off % 8 == 0 and (f'{o}.{off:x}' not in where or (o, off) in late):
+            for x in ('@virt', '@pte 67', '@pte e7'): out.append(base(o, off) + [f'set {o} {off:x} 8 {x}'])
     for n, o, off, ip in r['user']: out.append(plan + [f'fault {n}'])
     for s, n in dict.fromkeys(r['stubs']):
-        for x in (0, 1, 2**64 - 1, 2**64 - 14, 2**64 - 22): out.append([p for p in plan if not p.startswith(f'ret {s} {n} ')] + [f'ret {s} {n} {x:x}'])
+        for x in ('new', *('%x' % x for x in (0, 1, 2**64 - 1, 2**64 - 14, 2**64 - 22))): out.append([p for p in plan if not p.startswith(f'ret {s} {n} ')] + [f'ret {s} {n} {x}'])
     nums = sorted({x for a, b, s_, _ in r['cmps'] for x in (a, b) if x < 2**32})[:20]
+    sets, out = out, []
     for i, p in enumerate(rec['params']):
         rest = [q for q in plan if not q.startswith(f'arg {i} ')]
         if p['kind'] == 'ptr':
-            for x in ('ptr 0', *(f'ptr {a:x}' for a in (0x8, 0x10, 0x20, 0x28, 0x30, 0x38)), '= 0', '= ffff800000000000', *(f'same {j}' for j in range(i) if rec['params'][j]['kind'] == 'ptr')): out.append(rest + [f'arg {i} {x}'])
+            for x in ('ptr 0', *(f'ptr {a:x}' for a in (0x8, 0x10, 0x20, 0x28, 0x30, 0x38)), '= 0', '= ffff800000000000', 'mem 0', *(f'same {j}{e}' for j in range(i) if rec['params'][j]['kind'] == 'ptr' for e in ('', ' + 4', ' + 8', ' + 40'))): out.append(rest + [f'arg {i} {x}'])
         else:
-            for x in dict.fromkeys([0, 1, 0x7fffffff, 0xffffffff, *nums]): out.append(rest + [f'arg {i} = {x & (2**(p.get("bits") or 64) - 1):x}'])
-    return out
+            for x in dict.fromkeys([0, 1, 0x7fffffff, 0xffffffff, *range(2, 13), 0x1000, 0x200000, *nums]): out.append(rest + [f'arg {i} = {x & (2**(p.get("bits") or 64) - 1):x}'])
+    return out + sets      # the arguments first: there are few of them
 EXE = W / 'walk'
 def one(plan):
     L, rc = go(EXE, plan); r = parse(L); r['plan'] = plan
     return r
 def slim(plan):
-    r = one(plan); return dict(plan=plan, sites=r['sites'], end=r['end'])
+    r = one(plan); return dict(plan=plan, sites=r['sites'], end=r['end'], objs=r['objs'])
 if __name__ == '__main__':
     exe, V, F = build(); S = Lines(exe); all_ = static_sites(exe); import dead; no = dead.dead(exe, all_); all_ = {a: f for a, f in all_.items() if a not in no}; print(len(no), 'places no instruction leads to'); rng = random.Random(1)
     start = START
     import multiprocessing as mp
-    pool_, got, ends, runs = [], set(), {}, 0
+    pool_, got, ends, runs, pages = [], set(), {}, 0, set()
     def keep(r):
         global runs
         runs += 1
         e = (r['end'] or 'none').split()[0:2] if (r['end'] or 'D')[0] != 'D' else ['D', '%x' % (int(r['end'].split()[1], 16) & (2**rec['ret'].get('bits', 64) - 1))] if r['end'] else ['lost']
         new = (r['sites'] & set(all_)) - got; key = tuple(e)
-        if new or key not in ends and (key[0] != 'D' or sum(k[0] == 'D' for k in ends) < 8):      # eight different answers are enough, places are what counts
-            got.update(new); ends.setdefault(key, r['plan']); pool_.append(one(r['plan']) if 'raw' not in r else r)
+        paged = {o for o in r['objs'] if o.startswith('mem:')} - pages      # memory behind a page or a table entry, reached for the first time: progress too
+        if new or paged and len(pages) < 40 or key not in ends and (key[0] != 'D' or sum(k[0] == 'D' for k in ends) < 8):      # eight different answers are enough, places are what counts
+            pages.update(paged); got.update(new); ends.setdefault(key, r['plan']); pool_.append(one(r['plan']) if 'raw' not in r else r)
     keep(one(start)); print('first run:', len(got), 'of', len(all_), 'places'); k = 0; t0 = time.time(); tried = set()
     slow = set()      # settings after which a run never ended: what holds one of them takes its turn last (handoff, step 3)
     with mp.Pool(PROCS) as mpool:

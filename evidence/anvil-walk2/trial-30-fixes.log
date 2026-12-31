@@ -1,0 +1,42 @@
+check_conflict | world+calm: 1463 of 1500 count, 1 answers, held 683 of 700, hints 3 | 2.5 s
+runtime_const_fixup | Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer); the walk ran 4 of 4 places; the C itself accepts too few of the inputs made from it: 48 x the sanitized C stops (!sig 6), in a first look at 48 inputs | 15.9 s
+check_for_nsfs_mounts | Unsupported: state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa | 0.9 s
+commit_tree | world+deep+calm+known: 767 of 1500 count, 767 answers, held 363 of 700, hints 4 | 16.4 s
+inode_get_ctime | Unsupported: signature: returns struct timespec64 | 0.3 s
+inode_set_mtime | Unsupported: signature: returns struct timespec64 | 0.3 s
+add_softcursor | world+solved: 415 of 1500 count, 19 answers, held 189 of 688, hints 3 | 61.0 s
+__rht_ptr | Unsupported: fs/pidfs.o does not compile for user space (plain): call to '__compiletime_assert_410' declared with 'error' attribute: BUILD_BUG_ON failed: !__builtin_constant_p(freq) | 0.5 s
+__folio_dup_file_rmap | Unsupported: fs/exec.o does not compile for user space (plain): call to '__compiletime_assert_440' declared with 'error' attribute: BUILD_BUG failed | 0.6 s
+copy_fpstate_to_sigframe | world+walked: 1307 of 1500 count, 291 answers, held 586 of 700, hints 2 | 71.6 s
+topa_insert_pages | Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x Query timed out (resolve)., 1 x memory error: out of bound pointer, 1 x unimplemented intrinsic); the walk ran 23 of 29 places; the C itself accepts too few of the inputs made from it: 47 x the sanitized C stops (!sig 11), in a first look at 48 inputs; 1 x the sanitized C stops (!sig 6), in  | 116.9 s
+get_symbol_pos | world+walked: 1348 of 1500 count, 420 answers, held 630 of 700, hints 1 | 135.1 s
+enqueue_entity | world+walked: 1500 of 1500 count, 1302 answers, held 700 of 700, hints 2 | 54.8 s
+__change_page_attr | Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x Query timed out (resolve)., 2 x Query timed out (fork)., 2 x memory error: out of bound pointer); the walk ran 206 of 327 places; the C itself accepts too few of the inputs made from it: 42 x the sanitized C stops (!sig 6), in a first look at 48 inputs; 4 x the sanitized C stops (!sig 11), i | 265.1 s
+msleep | world+solved: 1043 of 1500 count, 30 answers, held 422 of 658, hints 2 | 50.2 s
+alloc_pwq | Unsupported: needs create_worker.__already_done.83 (not declared in its unit) | 3.9 s
+find_cpio_data | Unsupported: signature: returns struct cpio_data | 0.5 s
+format_decode | Unsupported: signature: returns struct fmt | 0.8 s
+sprintf | Unsupported: signature: variadic | 1.7 s
+gup_fast_pmd_leaf | Unsupported: needs zero_page_pfn (not declared in its unit) | 0.7 s
+unmap_mapping_pages | Unsupported: needs zero_page_pfn (not declared in its unit) | 1.1 s
+pick_next_task | Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x Query timed out (bounds check)., 1 x Query timed out (fork)., 1 x memory error: out of bound pointer); the walk ran 10 of 24 places; the C itself accepts too few of the inputs made from it: 37 x the sanitized C stops (!sig 11), in a first look at 48 inputs; 11 x the sanitized C stops (!sig 6 | 210.0 s
+perf_remove_from_context | world+walked: 993 of 1442 count, 590 answers, held 473 of 671, hints 3 | 270.7 s
+__objpool_try_get_slot | Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: null page access, 1 x memory error: out of bound pointer); the walk ran 7 of 10 places; the C itself accepts too few of the inputs made from it: 885 x the C does not return in time; 295 x the C stops, also unsanitized (!sig 11) | 342.7 s
+init_pageblock_migratetype | world+walked: 1500 of 1500 count, 390 answers, held 700 of 700, hints 3 | 125.7 s
+do_notify_parent_cldstop | world+walked: 895 of 1500 count, 100 answers, held 398 of 700, hints 4 | 240.8 s
+unreserve_highatomic_pageblock | world+solved: 1005 of 1500 count, 5 answers, held 432 of 644, hints 2 | 198.4 s
+change_pageblock_range | world+walked: 1051 of 1500 count, 57 answers, held 497 of 700, hints 1 | 271.3 s
+__free_pages_ok | world+walked: 812 of 1500 count, 443 answers, held 378 of 700, hints 2 | 337.0 s
+walk_pud_range | Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x Query timed out (fork)., 1 x memory error: out of bound pointer); the walk ran 18 of 108 places; the C itself accepts too few of the inputs made from it: 48 x the sanitized C stops (!sig 11), in a first look at 48 inputs | 278.6 s
+
+30 functions: 13 get a test; through Smatch's values alone (+known) 1
+     6  Unsupported: no input contract under which the C runs cleanly (the solver walked N paths and the C returned on
+     2  Unsupported: signature: returns struct timespecN
+     2  Unsupported: needs zero_page_pfn (not declared in its unit)
+     1  Unsupported: state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa
+     1  Unsupported: fs/pidfs.o does not compile for user space (plain): call to '__compiletime_assert_N' declared wit
+     1  Unsupported: fs/exec.o does not compile for user space (plain): call to '__compiletime_assert_N' declared with
+     1  Unsupported: needs create_worker.__already_done.N (not declared in its unit)
+     1  Unsupported: signature: returns struct cpio_data
+     1  Unsupported: signature: returns struct fmt
+     1  Unsupported: signature: variadic

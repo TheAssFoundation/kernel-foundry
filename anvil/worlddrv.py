@@ -174,6 +174,29 @@ __attribute__((constructor)) static void xs_init(void){static uint8_t fx[512] __
 __asm__(".text\n.globl anvil_regs\nanvil_regs:\n cmpl $0,anvil_xok(%rip)\n je 1f\n push %rax\n push %rdx\n movl $0xfffffdff,%eax\n movl $-1,%edx\n xrstor64 anvil_xs(%rip)\n pop %rdx\n pop %rax\n jmp *anvil_tgt(%rip)\n1: fxrstor64 anvil_xs(%rip)\n jmp *anvil_tgt(%rip)\n");
 extern char anvil_regs[];
 """
+# Only in a driver with a static variable of the unit itself: the compiler may have put it into read-only memory.
+RDONLY = r"""
+/* A table nothing writes to: the compiler puts it into read-only memory, `const` or not. Its contents are the C's own and stay;
+   what the input holds for it goes to a stand-in nobody reads. */
+static int rdonly(const void*p){static struct{uint64_t a,b;}r[64];static int n=-1;
+  if(n<0){n=0;FILE*f=fopen("/proc/self/maps","r");char l[512];unsigned long long a,b;char m[8];
+    while(f&&n<64&&fgets(l,sizeof l,f))if(sscanf(l,"%llx-%llx %7s",&a,&b,m)==3&&m[1]!='w'&&m[0]=='r'){r[n].a=a;r[n++].b=b;}if(f)fclose(f);}
+  for(int i=0;i<n;i++)if((uint64_t)p>=r[i].a&&(uint64_t)p<r[i].b)return 1;return 0;}
+"""
+WALKED_AT = r"""
+static const uint64_t AT[]={%s};
+static void palloc(buf_t*b,size_t cap,uint64_t at){uint8_t*lo=(uint8_t*)((at-GUARD)&~4095ull),*hi=(uint8_t*)((at+cap+GUARD+4095)&~4095ull);
+  static uint64_t up[W_NODES];static int nu;int k=0;while(k<nu&&up[k]!=at)k++;
+  if(k==nu){if(mmap(lo,hi-lo,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED_NOREPLACE,-1,0)!=(void*)lo)_exit(97);up[nu++]=at;}
+#ifdef SAN
+  __asan_unpoison_memory_region(lo,hi-lo);
+#endif
+  b->cap=cap;b->shared=0;b->base=(uint8_t*)at;b->raw=b->base-GUARD;memset(b->raw,0xC3,GUARD);memset(b->base+cap,0xC3,GUARD);
+#ifdef SAN
+  __asan_poison_memory_region(lo,b->base-lo);__asan_poison_memory_region(b->base+cap,hi-b->base-cap);if(cap)__asan_unpoison_memory_region(b->base,cap);
+#endif
+}
+"""
 WALKED_USER = r"""
 static uint64_t uf;static int u_n,u_on;static uint64_t u_last;static uint8_t*u_open;
 extern const int32_t __start___ex_table[] __attribute__((weak)),__stop___ex_table[] __attribute__((weak));
@@ -323,6 +346,19 @@ def generate(c, symbol):
                 raise AssertionError('worlddrv.py changed shape: ' + a)
             runtime = runtime.replace(a, b)
     rt = 'void' if r['kind'] == 'void' else 'void*' if r['kind'] == 'ptr' else _it(r['bits'], r['signed'], r['kind'] == 'bool')
+    if any(not g['define'] for g in w['globals']):
+        for x, y in (('if(n->sym){B[i].base=n->sym;', 'if(n->sym&&rdonly(n->sym))zone(n->sym,n->size,n->name);if(n->sym&&!rdonly(n->sym)){B[i].base=n->sym;'),
+                     ('static void prepare_nodes(void){', RDONLY + 'static void prepare_nodes(void){')):
+            if runtime.count(x) != 1:
+                raise AssertionError('worlddrv.py changed shape: ' + x)
+            runtime = runtime.replace(x, y)
+    if wk.get('at'):      # objects at the addresses they had in the walk, so that the C's own sums with addresses lead to the same objects
+        at = {int(i): x for i, x in wk['at']}
+        for x, y in (('else balloc(&B[i],(size_t)n->lead+n->size+n->room);', 'else if(AT[i])palloc(&B[i],(size_t)n->lead+n->size+n->room,AT[i]);else balloc(&B[i],(size_t)n->lead+n->size+n->room);'),
+                     ('static void prepare_nodes(void){', WALKED_AT.replace('%s', ','.join(f'{at.get(i, 0):#x}ull' for i in range(max(1, len(w['nodes']))))) + 'static void prepare_nodes(void){')):
+            if runtime.count(x) != 1:
+                raise AssertionError('worlddrv.py changed shape: ' + x)
+            runtime = runtime.replace(x, y)
     proto = ', '.join(ctype(p) if p['role'] == 'int' else 'const void*' for p in ps) or 'void'
     L = [_same_place(PRELUDE), '#include <sys/time.h>', f'#define W_NODES {max(1, len(w["nodes"]))}', f'#define W_TAPE {W.TAPE}',
          '#ifdef FUZZ\n#define W_HANG SIGVTALRM\n#else\n#define W_HANG SIGALRM\n#endif', 'extern void*const FN[];', runtime,

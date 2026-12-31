@@ -1,0 +1,37 @@
+Controls for the four parts of anvil-walker-fixes.patch (A-WFIX2). 31 December 2026, measured on this machine while a run used it (load about 40).
+"Before" = checkout of 72c98c3 (0.7.4), "after" = 0.7.4 + the patch (0.7.5). Nothing stored.
+
+1. Read-only tables (worlddrv.py, RDONLY)            check_conflict, walk and solver OFF
+   before: set aside, "no input contract under which the C runs cleanly"
+   after : TEST world+calm, 1,463 of 1,500 inputs count, 1 answer (the function only prints)
+   rows  : answers-before.json, answers-after.json (same_answers.py)
+
+2. The walker (harness.c: cli/sti/hlt/rdmsr/wrmsr stepped over, calls through a pointer followed)
+   runtime_const_fixup       places walked: before 2 of 4, after 4 of 4 (still set aside: the contract, see the handoff)
+   perf_remove_from_context  places walked: before 1 of 345; after it has a test (993 of 1,442 inputs count)
+   platform_unregister_drivers (the solver suite's sample): before no test without the solver, after a test from the walk alone
+   rows  : ../anvil-walk/trial-30-after.json (before), trial-30-fixes.json (after)
+
+3. The memory map (harness.c, feed.py, WALKED_AT)    init_pageblock_migratetype, patched code both times
+   map off in the test (WALK_GAPS=abc): set aside, the walk ran 15 of 18 places, 48 of 48 first inputs stop (!sig 6)
+   map on  (default)                  : TEST world+walked, 1,500 of 1,500 inputs count, 390 answers
+   rows  : control-map-off.json, trial-30-fixes.json
+
+4. The hand-over (feed.py: function pointers and returned objects from Anvil's contract, replay of returning runs)
+   do_notify_parent_cldstop  before: set aside, the walk ran 16 of 225 places
+                             after : TEST world+walked, 895 of 1,500 inputs count, 100 answers
+   the replay alone is NOT what gives the test: with WALK_REPLAY=0 the patched code still gives one
+   (1,481 of 1,500 count) but with 26 different answers instead of 100. The replay makes the test richer.
+   No switch separates "function pointers and returned objects" from the rest of the patch: this control is before/after by code.
+   rows  : control-replay-off.json, trial-30-fixes.json
+
+Functions that already had a test:
+   same-drivers.txt : 616 contracts of 90 functions (60 verified, seeded, + the 30): 329 test programs unchanged, 287 changed,
+                      and exactly those 287 have a variable of the unit itself (the handoff's rule), 0 exceptions.
+   same-answers.txt : the 18 functions among them, walk and solver off: 16 the same test before and after; check_conflict
+                      gained one; timekeeping_syscore_resume differed once under load (1,335 against 1,337) and is the
+                      same in two more runs alone.
+   judge-example.txt: the example translation of copy_fpstate_to_sigframe on a fresh test: pass, strong, 5 of 8 planted
+                      mistakes caught (0.7.4: 6 of 8; the walk ran 39 of 41 places this time, 41 of 41 then).
+   suites-0.7.5.txt : 19 suites pass. test_solve failed once first: its sample function now gets a test from the walk
+                      alone, so the test's first half switches the walk off as well as the solver (test changed, said here).

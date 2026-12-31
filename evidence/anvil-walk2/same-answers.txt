@@ -1,0 +1,10 @@
+18 functions, 6 with a test
+18 functions, 7 with a test
+18 functions with a variable of the unit itself: 16 the same before and after
+  arch/x86/mm/pat/set_memory.c::check_conflict 
+    before: {'why': 'Unsupported: no input contract under which the C runs cleanly'} 
+    after:  {'variant': 'world+calm', 'count': 1463, 'answers': '3ab8dc99443ee93b'}
+  kernel/time/timekeeping.c::timekeeping_syscore_resume 
+    before: {'variant': 'world+linked', 'count': 1337, 'answers': 'b55cb985ba390b57'} 
+    after:  {'variant': 'world+linked', 'count': 1335, 'answers': '3352b27d74f91d61'}
+Run twice more alone, timekeeping_syscore_resume gives 1337 and the same answers (b55cb985ba390b57) in both checkouts: the 1335 was a run under load, not the patch.
