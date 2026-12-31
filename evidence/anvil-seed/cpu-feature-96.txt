@@ -1,0 +1,29 @@
+A-CPUF1: the 97 stored results that read a processor-feature bit and whose C gives one answer on every counted input
+  inputs struck (the C not clean or not steady on them): none in 44 | under a tenth in 26 | more in 27
+  the feature bits are among the bytes the inputs set: 69 of 97
+  answer is "void" with no call and no change: 31 | a plain 0 or 1: 31
+   weak __copy_xstate_to_uabi_buf | inputs 1500 struck 743 | bits set by inputs True | lines 205 | void calls=0:14650fb0739d0383 mem=000000
+   weak vmemmap_populate_hugepages | inputs 1500 struck 742 | bits set by inputs True | lines 161 | 0 calls=0:14650fb0739d0383 mem=000000000
+   weak apply_alternatives | inputs 1500 struck 733 | bits set by inputs True | lines 330 | !trap
+   weak analyze_patch_site | inputs 1500 struck 731 | bits set by inputs True | lines 63 | !trap
+   weak os_xrstor_booting | inputs 1500 struck 697 | bits set by inputs True | lines 55 | void calls=0:14650fb0739d0383 mem=000000
+   weak sync_global_pgds_l5 | inputs 1448 struck 685 | bits set by inputs True | lines 124 | void calls=0:14650fb0739d0383 mem=000000
+   weak arch_sync_kernel_mappings | inputs 1436 struck 681 | bits set by inputs True | lines 171 | void calls=0:14650fb0739d0383 mem=000000
+   verified __restore_fpregs_from_user | inputs 1500 struck 628 | bits set by inputs True | lines 132 | 0 calls=0:14650fb0739d0383 mem=000000000
+   weak vmalloc_to_page | inputs 1500 struck 609 | bits set by inputs True | lines 151 | NULL calls=0:14650fb0739d0383 mem=000000
+   weak restore_fpregs_from_init_fpstate | inputs 1500 struck 605 | bits set by inputs True | lines 66 | void calls=0:14650fb0739d0383 mem=000000
+   verified x86_match_cpu | inputs 1500 struck 565 | bits set by inputs True | lines 62 | NULL calls=0:14650fb0739d0383 mem=000000
+   weak lookup_pmd_address | inputs 1500 struck 556 | bits set by inputs True | lines 99 | NULL calls=0:14650fb0739d0383 mem=000000
+   verified x86_match_min_microcode_rev | inputs 1500 struck 554 | bits set by inputs True | lines 25 | 0 calls=0:14650fb0739d0383 mem=000000000
+   weak __xstate_request_perm | inputs 1500 struck 531 | bits set by inputs True | lines 161 | 0 calls=0:14650fb0739d0383 mem=000000000
+   weak mm_find_pmd | inputs 1500 struck 524 | bits set by inputs True | lines 101 | NULL calls=0:14650fb0739d0383 mem=000000
+   weak vmemmap_wrprotect_hvo | inputs 1500 struck 507 | bits set by inputs True | lines 99 | void calls=0:14650fb0739d0383 mem=000000
+   weak perf_get_pgtable_size | inputs 1500 struck 505 | bits set by inputs True | lines 241 | 0 calls=0:14650fb0739d0383 mem=000000000
+   weak memmap_init_zone_range | inputs 1500 struck 351 | bits set by inputs True | lines 216 | void calls=0:14650fb0739d0383 mem=000000
+   weak sync_core_before_usermode | inputs 1500 struck 319 | bits set by inputs True | lines 52 | void calls=0:14650fb0739d0383 mem=000000
+   weak sync_core | inputs 1500 struck 296 | bits set by inputs True | lines 47 | void calls=0:14650fb0739d0383 mem=000000
+   weak do_sync_core | inputs 1500 struck 292 | bits set by inputs True | lines 48 | void calls=0:14650fb0739d0383 mem=000000
+   weak kernel_tlb_flush_range | inputs 1500 struck 261 | bits set by inputs True | lines 73 | void calls=1:2dfda56d52fce15d mem=000000
+   weak kernel_tlb_flush_all | inputs 1500 struck 241 | bits set by inputs True | lines 63 | void calls=1:918862a3f6ff70b9 mem=000000
+   weak get_locked_pte | inputs 256 struck 235 | bits set by inputs True | lines 181 | NULL calls=1:3ba8f252a879df1a mem=000000
+   weak walk_to_pmd | inputs 256 struck 235 | bits set by inputs True | lines 128 | NULL calls=1:3ba8f252a879df1a mem=000000
