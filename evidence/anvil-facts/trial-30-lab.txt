@@ -1,0 +1,87 @@
+Fact cards, trial on the set-aside pile: 30 functions of 1281 without an input contract (seed 0)
+
+    1  now have an oracle through `+facts` (stand-ins answer only what the called function can return)
+    0  have an oracle by a contract without facts on this run: -
+   29  still set aside
+    0  not judged (a fault of a tool; listed below)
+
+What the cards of those still set aside say (one function can have several):
+   14  nothing on its card stands out
+    7  computes with real addresses or walks page tables
+    6  calls functions of other files, none of which has a rule for what it returns
+    4  calls functions of other files, some of which have a rule for what they return
+    3  talks to hardware
+    2  uses per-processor data
+    1  has inline assembly
+    1  expects from its caller
+
+Each function:
+  aside   arch/x86/include/asm/irqflags.h::native_local_irq_save  no input contract under which the C runs cleanly  [2.7 s]
+            - talks to hardware: the answers come from the test input, never from a device
+  aside   arch/x86/kernel/cpu/common.c::cpu_init_exception_handling  no input contract under which the C runs cleanly (best 0% of inputs valid)  [8.9 s]
+            - uses per-processor data (`this_cpu_ptr`, arch/x86/kernel/cpu/common.c:2421)
+            - calls 2 function(s) of other files; 0 of them have a rule for what they return
+  aside   arch/x86/kernel/head64.c::reset_early_page_tables  no input contract under which the C runs cleanly  [3.2 s]
+            - talks to hardware: the answers come from the test input, never from a device
+            - calls 1 function(s) of other files; 0 of them have a rule for what they return
+  aside   arch/x86/kernel/idt.c::idt_setup_traps  no input contract under which the C runs cleanly (best 0% of inputs valid)  [3.2 s]
+            - nothing on its card stands out: its text is plain C on its arguments
+  aside   arch/x86/kernel/process.c::stop_this_cpu  no input contract under which the C runs cleanly (best 0% of inputs valid)  [16.3 s]
+            - talks to hardware: the answers come from the test input, never from a device
+            - uses per-processor data (`this_cpu_ptr`, arch/x86/kernel/process.c:824)
+            - has inline assembly (arch/x86/kernel/process.c:841): an instruction the test does not step over stops it
+            - calls 3 function(s) of other files; 0 of them have a rule for what they return
+  aside   arch/x86/mm/pat/set_memory.c::set_memory_uc  no input contract under which the C runs cleanly (best 0% of inputs valid)  [63.9 s]
+            - computes with real addresses or walks page tables: a test process has no kernel address space
+            - calls 2 function(s) of other files; 2 of them have a rule for what they return: memtype_free, memtype_reserve
+  aside   arch/x86/mm/pat/set_memory.c::set_memory_wb  no input contract under which the C runs cleanly (best 0% of inputs valid)  [64.1 s]
+            - computes with real addresses or walks page tables: a test process has no kernel address space
+            - calls 1 function(s) of other files; 1 of them have a rule for what they return: memtype_free
+  aside   arch/x86/mm/pat/set_memory.c::unmap_pmd_range  no input contract under which the C runs cleanly (best 0% of inputs valid)  [23.0 s]
+            - computes with real addresses or walks page tables: a test process has no kernel address space
+  aside   fs/fcntl.c::f_setown_ex  no input contract under which the C runs cleanly (best 0% of inputs valid)  [11.0 s]
+            - calls 1 function(s) of other files; 0 of them have a rule for what they return
+  ORACLE  fs/splice.c::opipe_prep  world+facts+room+deep  786 of 817 inputs valid, 4 distinct answers, 1 rule(s)  [52.7 s]
+  aside   fs/xattr.c::simple_xattr_add  no input contract under which the C runs cleanly (best 0% of inputs valid)  [4.2 s]
+            - nothing on its card stands out: its text is plain C on its arguments
+  aside   include/linux/linkmode.h::linkmode_and  no input contract under which the C runs cleanly  [4.0 s]
+            - nothing on its card stands out: its text is plain C on its arguments
+  aside   include/linux/sched/task.h::__free_put_task  no input contract under which the C runs cleanly (best 40% of inputs valid)  [9.8 s]
+            - nothing on its card stands out: its text is plain C on its arguments
+  aside   include/linux/sockptr.h::copy_to_sockptr  no input contract under which the C runs cleanly  [3.4 s]
+            - nothing on its card stands out: its text is plain C on its arguments
+  aside   include/net/xdp.h::xdp_buff_add_frag  no input contract under which the C runs cleanly (best 0% of inputs valid)  [6.5 s]
+            - nothing on its card stands out: its text is plain C on its arguments
+  aside   kernel/events/ring_buffer.c::perf_output_copy_aux  no input contract under which the C runs cleanly (best 0% of inputs valid)  [10.9 s]
+            - calls 1 function(s) of other files; 0 of them have a rule for what they return
+  aside   kernel/fork.c::exit_task_stack_account  no input contract under which the C runs cleanly (best 0% of inputs valid)  [26.2 s]
+            - nothing on its card stands out: its text is plain C on its arguments
+  aside   kernel/params.c::param_get_bool  no input contract under which the C runs cleanly (best 40% of inputs valid)  [10.9 s]
+            - calls 1 function(s) of other files; 0 of them have a rule for what they return
+  aside   kernel/sched/core.c::pick_next_task  no input contract under which the C runs cleanly (best 0% of inputs valid)  [12.1 s]
+            - expects from its caller: annotation in the declaration: the lock it expects, takes or gives back (kernel/sched/core.c:6743)
+  aside   kernel/sched/rt.c::requeue_rt_entity  no input contract under which the C runs cleanly (best 0% of inputs valid)  [13.6 s]
+            - nothing on its card stands out: its text is plain C on its arguments
+  aside   lib/maple_tree.c::mas_next_slot  no input contract under which the C runs cleanly (best 0% of inputs valid)  [12.8 s]
+            - nothing on its card stands out: its text is plain C on its arguments
+  aside   lib/maple_tree.c::mas_wr_rebalance  no input contract under which the C runs cleanly (best 0% of inputs valid)  [10.3 s]
+            - nothing on its card stands out: its text is plain C on its arguments
+  aside   lib/maple_tree.c::wr_mas_ascend  no input contract under which the C runs cleanly (best 0% of inputs valid)  [9.2 s]
+            - nothing on its card stands out: its text is plain C on its arguments
+  aside   lib/vdso/gettimeofday.c::do_coarse  no input contract under which the C runs cleanly (best 12% of inputs valid)  [294.0 s]
+            - nothing on its card stands out: its text is plain C on its arguments
+  aside   lib/zstd/common/entropy_common.c::FSE_readNCount_body  no input contract under which the C runs cleanly  [21.1 s]
+            - nothing on its card stands out: its text is plain C on its arguments
+  aside   mm/gup.c::gup_folio_next  no input contract under which the C runs cleanly (best 39% of inputs valid)  [8.0 s]
+            - computes with real addresses or walks page tables: a test process has no kernel address space
+  aside   mm/page_alloc.c::__move_freepages_block  no input contract under which the C runs cleanly (best 0% of inputs valid)  [14.9 s]
+            - computes with real addresses or walks page tables: a test process has no kernel address space
+  aside   mm/slub.c::__kmalloc_cache_node_noprof  no input contract under which the C runs cleanly (best 2% of inputs valid)  [28.3 s]
+            - nothing on its card stands out: its text is plain C on its arguments
+  aside   mm/slub.c::kvrealloc_node_align_noprof  no input contract under which the C runs cleanly (best 0% of inputs valid)  [26.1 s]
+            - computes with real addresses or walks page tables: a test process has no kernel address space
+            - calls 4 function(s) of other files; 1 of them have a rule for what they return: is_vmalloc_addr
+  aside   mm/vmalloc.c::vunmap_pmd_range  no input contract under which the C runs cleanly (best 0% of inputs valid)  [12.2 s]
+            - computes with real addresses or walks page tables: a test process has no kernel address space
+            - calls 1 function(s) of other files; 1 of them have a rule for what they return: pmd_clear_huge
+

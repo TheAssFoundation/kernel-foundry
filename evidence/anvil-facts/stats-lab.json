@@ -1,0 +1,123 @@
+{
+ "functions": 35118,
+ "anvil": "0.6.7",
+ "cards_version": 1,
+ "may_sleep": {
+  "no": 16235,
+  "unknown": 17431,
+  "yes": 1452
+ },
+ "returns": {
+  "with_a_value": 21828,
+  "known": 11821,
+  "rule_for_a_stand_in": 11821
+ },
+ "takes_or_releases_a_lock": 2061,
+ "uneven_locks": 636,
+ "expects_something_from_its_caller": 822,
+ "comment": {
+  "any": 10448,
+  "kernel_doc": 5523,
+  "says_what_it_returns": 2331,
+  "says_its_context": 220,
+  "stale": 376
+ },
+ "depends_on": {
+  "inline assembly": 2008,
+  "the processor it runs on": 1191,
+  "the task that runs it": 963,
+  "where memory lies (addresses, page tables)": 573,
+  "hardware": 560,
+  "time": 241,
+  "randomness": 40
+ },
+ "shaped_by_configuration": 8585,
+ "lines_with_a_note": 16101,
+ "notes_most_used": [
+  [
+   "WARN_ON_ONCE",
+   878
+  ],
+  [
+   "READ_ONCE",
+   559
+  ],
+  [
+   "ERR_PTR",
+   549
+  ],
+  [
+   "WARN_ON",
+   456
+  ],
+  [
+   "spin_unlock",
+   442
+  ],
+  [
+   "guard",
+   418
+  ],
+  [
+   "IS_ERR",
+   402
+  ],
+  [
+   "WRITE_ONCE",
+   377
+  ],
+  [
+   "BUG_ON",
+   310
+  ],
+  [
+   "rcu_read_unlock",
+   302
+  ],
+  [
+   "this_cpu_ptr",
+   295
+  ],
+  [
+   "min",
+   287
+  ],
+  [
+   "container_of",
+   287
+  ],
+  [
+   "test_bit",
+   277
+  ],
+  [
+   "rcu_read_lock",
+   258
+  ]
+ ],
+ "written_for_several_processors": 4155,
+ "by_construct": {
+  "spinlock": 862,
+  "atomics": 747,
+  "one access": 707,
+  "per-processor data": 639,
+  "mutex": 405,
+  "ordering between processors": 298,
+  "RCU read side": 262,
+  "RCU": 252,
+  "rwsem": 197,
+  "reference counts": 169,
+  "interrupts off": 151,
+  "preemption off": 131,
+  "rwlock": 74,
+  "page lock": 54,
+  "local lock": 37,
+  "sequence lock (writer)": 36,
+  "bottom halves off": 10,
+  "semaphore": 7,
+  "SRCU read side": 6,
+  "bit lock": 6
+ },
+ "cannot_run_in_a_process": 1122,
+ "no_source_text": 93
+}

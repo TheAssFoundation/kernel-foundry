@@ -691,3 +691,11 @@ Fixed: after `loadvm` a register write is thrown away under KVM unless the regis
 Also this hour: rows A-THIN1 (102 verified results rest on a thin test: one answer and over a tenth of the inputs struck) and the correction of A-CPUF1; `evidence/anvil-facts6/trial.py` is ready for A-FACT6.
 
 Next: when the run is idle (53 translations left at 20:24): the steps of the 19:30 entry.
+
+## 30 Dec 2026 22:04 EST: Anvil 0.6.7 merged and measured on the lab; the engine is paused (A-FACT5)
+
+Stage: nothing runs. The 0.6.6 run ended 21:21 (set aside 2,679 -> 1,940; verified 28,234, weak 4,296). Anvil is PAUSED on the owner's choice ("Merge when idle, hold the run"): no run starts until `anvil/bin/anvil resume`. The checkout is 0.6.7 (merge a5c89b0 of `origin/facts-cards`).
+
+Done, the handoff's steps on the lab: `test_facts` 45 pass (3 skipped), every usual suite passes; `facts build` 46 s; stats 35,118 functions (copy 35,117), 6 of 48 counts differ a little; lint over 32,530 translations: the same 3 hits as the copy (`vga_wcrt`, `vga_wgfx`, `vga_wseq`, a harmless `nomem` mark on a port write); trial 30: 1 of 30 set-aside functions gets a test through the rules (`opipe_prep`); tests on 200 weak results: 118 comparable, 0 verdicts changed, damaged copies told 337 -> 354 of 890, strong 21 -> 24, distinct answers 50,829 -> 48,980. `fs/namei.c::filename_create` (stored weak) is refused by today's tests and by the tests with rules alike. Files: `evidence/anvil-facts/*-lab.*`, `merge-steps-lab.log`.
+
+Next: 0.6.8 from the development copy `AgentScratch/anvil-dev/kf8` into the checkout (stand-in for RDSEED/RDRAND, the declaration check, alignment in the sanitized build, `second` off), suites, commit, push; the Haiku trial of the fuller request (A-FACT6: `python3 -B evidence/anvil-facts6/trial.py OUT.json`); the owner's word for any run (0.6.8 makes all oracles anew), for `ANVIL_FACTS` and `ANVIL_TRAPS`.

@@ -1,0 +1,629 @@
+Fact cards, tests with and without the rules: 200 stored translations (seed 0) of the 422 whose function calls something with a rule (4296 looked at)
+
+  118  judged on both kinds of test      82 had no stand-in with a rule in the end, 0 could not be built
+  117  pass both
+    0  refused only on the tests with rules   <- look at each: a wrong translation newly found, or a false refusal
+    0  refused only on today's tests
+    1  refused by both
+
+Of those that pass both, today -> with rules:
+  inputs the C accepts           150883 -> 148075 (of 171941)
+  distinct answers of the C      50829 -> 48980   more for 33 functions, fewer for 48
+  functions with one answer only 19 -> 19
+  damaged copies                 337 of 890 told -> 354 of 890 told
+  strong (tests tell the copies) 21 -> 24   gained 4, lost 1
+
+Refused by both:
+  fs/namei.c::filename_create
+
+Strong only with rules:
+  drivers/input/keyboard/atkbd.c::atkbd_set_softrepeat
+  drivers/tty/tty_io.c::alloc_tty_struct
+  kernel/printk/printk.c::vprintk_emit
+  kernel/sched/deadline.c::update_curr_dl_se
+
+Strong only without:
+  fs/remap_range.c::vfs_clone_file_range
+
+Each function (inputs valid / distinct answers / copies told):
+  arch/x86/events/amd/core.c::amd_core_pmu_init
+      today: world 1465/194/8 of 8
+      rules: world+facts 1465/192/8 of 8
+  arch/x86/events/intel/bts.c::bts_buffer_reset
+      today: world 780/34/2 of 8
+      rules: world+facts 776/30/2 of 8
+  arch/x86/events/intel/core.c::handle_pmi_common
+      today: world+small 774/708/2 of 8
+      rules: world+facts+small 784/722/2 of 8
+  arch/x86/events/intel/core.c::intel_pmu_hw_config
+      today: world 1253/634/8 of 8
+      rules: world+facts 1027/572/8 of 8
+  arch/x86/events/intel/core.c::x86_pmu_handle_guest_pebs
+      today: strings+kids 3000/3000/0 of 0
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  arch/x86/events/intel/ds.c::intel_pmu_drain_pebs_nhm
+      today: world+calm 937/161/0 of 8
+      rules: world+facts+calm 944/168/0 of 8
+  arch/x86/events/intel/ds.c::intel_pmu_pebs_fixup_ip
+      today: world 1500/2/2 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  arch/x86/events/intel/knc.c::knc_pmu_handle_irq
+      today: world+calm 1140/764/6 of 8
+      rules: world+facts+calm 1100/784/6 of 8
+  arch/x86/events/intel/p4.c::p4_pmu_handle_irq
+      today: world+calm 1133/219/3 of 8
+      rules: world+facts+calm 1159/212/3 of 8
+  arch/x86/events/intel/pt.c::pt_event_init
+      today: world 1498/3/1 of 8
+      rules: world+facts 1498/2/1 of 8
+  arch/x86/events/utils.c::get_branch_type
+      today: world 1490/33/3 of 8
+      rules: world+facts 1495/21/3 of 8
+  arch/x86/events/zhaoxin/core.c::zhaoxin_pmu_handle_irq
+      today: world+calm 1139/547/7 of 8
+      rules: world+facts+calm 1096/547/7 of 8
+  arch/x86/include/asm/insn.h::insn_is_evex
+      today: strings+kids 3000/3000/3 of 6
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  arch/x86/kernel/alternative.c::__apply_relocation
+      today: governed 1920/1212/3 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  arch/x86/kernel/apic/io_apic.c::mp_unregister_ioapic
+      today: world+calm 1315/1/1 of 8
+      rules: world+facts+calm 1296/1/1 of 8
+  arch/x86/kernel/apic/vector.c::x86_fwspec_is_ioapic
+      today: strings+kids 3000/2797/3 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  arch/x86/kernel/cpu/common.c::get_cpu_vendor
+      today: world 1500/1457/3 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  arch/x86/kernel/cpu/microcode/core.c::early_parse_cmdline
+      today: world 1500/1/1 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  arch/x86/kernel/dumpstack_64.c::get_stack_info_noinstr
+      today: world 913/2/1 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  arch/x86/kernel/e820.c::e820__memblock_setup
+      today: world+linked 1373/1/4 of 8
+      rules: world+facts+linked 1350/1/4 of 8
+  arch/x86/kernel/e820.c::e820__reserve_resources
+      today: world+small 1021/4/3 of 8
+      rules: world+facts+small 1029/4/3 of 8
+  arch/x86/kernel/e820.c::parse_memmap_one
+      today: world 1500/1132/3 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  arch/x86/kernel/irq.c::reevaluate_vector
+      today: world+calm 1301/1/1 of 5
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  arch/x86/kernel/nmi.c::nmi_check_duration
+      today: world 1500/84/3 of 7
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  arch/x86/kernel/probe_roms.c::probe_list
+      today: world 1500/1/1 of 8
+      rules: world+facts 1500/1/1 of 8
+  arch/x86/kernel/probe_roms.c::probe_roms
+      today: world+small 1500/46/0 of 8
+      rules: world+facts+small 1494/48/0 of 8
+  arch/x86/kernel/ptrace.c::ptrace_fill_bp_fields
+      today: strings+kids 3000/2744/4 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  arch/x86/kernel/ptrace.c::ptrace_modify_breakpoint
+      today: world 1500/1500/4 of 8
+      rules: world+facts 1500/1498/4 of 8
+  arch/x86/kernel/setup.c::setup_arch
+      today: world+real 13/1/4 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  arch/x86/kernel/traps.c::get_kernel_gp_address
+      today: world 1500/844/6 of 8
+      rules: world+facts 1500/943/6 of 8
+  arch/x86/lib/insn-eval.c::get_addr_ref_16
+      today: world 1500/10/4 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  arch/x86/mm/extable.c::ex_handler_zeropad
+      today: strings+kids 3000/2757/0 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  arch/x86/mm/fault.c::bad_address
+      today: world 1500/384/0 of 1
+      rules: world+facts 1500/154/0 of 1
+  arch/x86/mm/fault.c::page_fault_oops
+      today: world+linked 1299/782/3 of 8
+      rules: world+facts+linked 1259/727/3 of 8
+  arch/x86/mm/pat/set_memory.c::collapse_pud_page
+      today: world+small 752/1/0 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  drivers/base/attribute_container.c::attribute_container_add_class_device
+      today: world 1000/375/3 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  drivers/base/bus.c::bus_add_driver
+      today: world+room 444/2/3 of 8
+      rules: world+facts+room 444/2/3 of 8
+  drivers/base/bus.c::bus_register
+      today: world 1378/1054/3 of 8
+      rules: world+facts 1079/759/3 of 8
+  drivers/base/bus.c::bus_register_notifier
+      today: world+room 1500/2/4 of 8
+      rules: world+facts+room 1500/2/4 of 8
+  drivers/base/bus.c::bus_unregister_notifier
+      today: world+room 1500/2/3 of 8
+      rules: world+facts+room 1500/2/3 of 8
+  drivers/base/swnode.c::software_node_add_links
+      today: world 1500/1/0 of 8
+      rules: world+facts 1500/1/0 of 8
+  drivers/base/swnode.c::software_node_notify
+      today: world+linked 1468/1/0 of 8
+      rules: world+facts 1343/1/0 of 8
+  drivers/base/swnode.c::swnode_graph_find_next_port
+      today: world 1500/2/2 of 8
+      rules: world+facts 1500/2/2 of 8
+  drivers/char/random.c::random_ioctl
+      today: world 1500/1/1 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  drivers/char/random.c::try_to_generate_entropy
+      today: world 1491/254/4 of 8
+      rules: world+facts 1492/253/4 of 8
+  drivers/hid/hid-core.c::hid_report_raw_event
+      today: world+small 1456/2/1 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  drivers/hid/hid-input.c::hidinput_allocate
+      today: world 1496/1232/7 of 8
+      rules: world+facts 1498/1213/7 of 8
+  drivers/hid/hid-input.c::hidinput_locate_usage
+      today: world+small 751/2/2 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  drivers/hid/hid-quirks.c::hid_ignore
+      today: world 1500/4/3 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  drivers/input/keyboard/atkbd.c::atkbd_set_softrepeat
+      today: world 1463/8/1 of 8
+      rules: world+facts 1455/10/5 of 8
+  drivers/input/mouse/focaltech.c::focaltech_detect
+      today: strings+lists 2118/2118/2 of 6
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  drivers/input/mouse/psmouse-base.c::psmouse_attr_set_resolution
+      today: governed+lists 2041/2041/2 of 6
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  drivers/input/mouse/psmouse-base.c::psmouse_connect
+      today: world 814/536/2 of 8
+      rules: world+facts+calm 798/500/2 of 8
+  drivers/input/mouse/psmouse-base.c::psmouse_extensions
+      today: world+linked 1500/767/4 of 8
+      rules: world+facts+linked 1500/730/4 of 8
+  drivers/input/mouse/psmouse-base.c::psmouse_set_int_attr
+      today: governed+lists 2045/2044/2 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  drivers/input/serio/serio.c::serio_set_bind_mode
+      today: governed+lists 2887/2887/3 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  drivers/input/serio/serport.c::serport_ldisc_read
+      today: world 1375/796/8 of 8
+      rules: world+facts 1364/780/8 of 8
+  drivers/tty/pty.c::unix98_pty_init
+      today: world+linked 1427/188/8 of 8
+      rules: world+facts+linked 1422/440/8 of 8
+  drivers/tty/serial/8250/8250_core.c::serial8250_register_8250_port
+      today: world+calm 1341/917/8 of 8
+      rules: world+facts+calm 1348/907/8 of 8
+  drivers/tty/serial/8250/8250_core.c::serial8250_unregister_port
+      today: world+small 1467/1461/2 of 8
+      rules: world+facts+small 1470/1463/2 of 8
+  drivers/tty/serial/8250/8250_port.c::serial8250_do_startup
+      today: world+linked 1250/1250/7 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  drivers/tty/tty_io.c::alloc_tty_struct
+      today: world 892/476/1 of 8
+      rules: world+facts+room 350/273/8 of 8
+  drivers/tty/tty_io.c::send_break
+      today: world+deep+linked 1499/622/4 of 8
+      rules: world+facts+deep+linked 1499/709/4 of 8
+  drivers/tty/tty_jobctrl.c::disassociate_ctty
+      today: world+small 1120/435/6 of 8
+      rules: world+facts+small 1121/396/6 of 8
+  drivers/tty/tty_port.c::tty_port_block_til_ready
+      today: world 1456/1120/8 of 8
+      rules: world+facts 1448/1111/8 of 8
+  drivers/tty/vt/keyboard.c::vt_do_kdgkb_ioctl
+      today: world 1498/12/4 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  drivers/tty/vt/vt.c::con_install
+      today: world 1156/4/1 of 8
+      rules: world+facts 1184/3/1 of 8
+  drivers/tty/vt/vt.c::do_blank_screen
+      today: world+calm 854/2/1 of 8
+      rules: world+facts+calm 859/2/1 of 8
+  drivers/tty/vt/vt.c::hide_cursor
+      today: world+real 32/2/3 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  drivers/tty/vt/vt.c::set_cursor
+      today: world 1499/1/1 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  drivers/tty/vt/vt.c::tioclinux
+      today: world+linked 1500/2/0 of 8
+      rules: world+facts+linked 1500/2/0 of 8
+  drivers/tty/vt/vt_ioctl.c::vt_ioctl
+      today: world+linked 1497/10/2 of 8
+      rules: world+facts+linked 1499/5/1 of 8
+  drivers/tty/vt/vt_ioctl.c::vt_reldisp
+      today: world 1477/65/2 of 8
+      rules: world+facts 1458/44/2 of 8
+  drivers/tty/vt/vt_ioctl.c::vt_setactivate
+      today: world 1472/52/4 of 8
+      rules: world+facts 1444/24/4 of 8
+  fs/char_dev.c::__register_chrdev
+      today: world 1295/330/3 of 8
+      rules: world+facts 1240/280/3 of 8
+  fs/dcache.c::d_lru_add
+      today: world 1379/1350/8 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  fs/dcache.c::d_lru_del
+      today: world 1374/1336/8 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  fs/dcache.c::d_splice_alias_ops
+      today: world+deep 1400/1/0 of 8
+      rules: world+facts+deep 1376/1/0 of 8
+  fs/dcache.c::dget_parent
+      today: world+room+small 214/108/2 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  fs/exec.c::begin_new_exec
+      today: world 1419/32/1 of 8
+      rules: world+facts 1435/50/1 of 8
+  fs/fcntl.c::fcntl_set_rw_hint
+      today: world+linked 1217/2/3 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  fs/file_table.c::alloc_empty_file
+      today: world 1500/1022/7 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  fs/file_table.c::flush_delayed_fput
+      today: world+room 774/441/3 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  fs/fs-writeback.c::__writeback_inodes_wb
+      today: world 1500/1/0 of 8
+      rules: world+facts 1500/1/0 of 8
+  fs/fs-writeback.c::inode_wait_for_writeback
+      today: world+real 128/1/1 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  fs/fs_parser.c::__lookup_constant
+      today: strings+ring 3000/1/2 of 6
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  fs/fs_parser.c::fs_lookup_key
+      today: strings+ring 2985/2703/1 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  fs/fsopen.c::__do_sys_fspick
+      today: world 1409/34/2 of 8
+      rules: world+facts 1398/32/2 of 8
+  fs/init.c::init_chroot
+      today: world 966/934/2 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  fs/inode.c::dump_mapping
+      today: world 1500/2/2 of 8
+      rules: world+facts 1500/2/2 of 8
+  fs/ioctl.c::ioctl_file_dedupe_range
+      today: world 1181/493/6 of 8
+      rules: world+facts 1024/353/6 of 8
+  fs/namei.c::filename_create
+      today: world+deep+linked 776/776/None of None REFUSED at behaviour
+      rules: world+facts+deep+linked 790/789/None of None REFUSED at behaviour
+  fs/namei.c::filename_renameat2
+      today: world 1397/33/4 of 8
+      rules: world+facts 1403/23/4 of 8
+  fs/namespace.c::__do_sys_fsmount
+      today: world 1433/4/0 of 8
+      rules: world+facts 1435/4/0 of 8
+  fs/namespace.c::__do_sys_statmount
+      today: world 1500/2/1 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  fs/namespace.c::do_listmount
+      today: world+room+deep+linked 245/1/1 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  fs/namespace.c::do_new_mount
+      today: world+linked 1333/1326/1 of 8
+      rules: world+facts+linked 1346/1340/1 of 8
+  fs/namespace.c::mark_mounts_for_expiry
+      today: world 1500/346/0 of 8
+      rules: world+facts 1500/312/0 of 8
+  fs/namespace.c::vfs_open_tree
+      today: world 1414/64/3 of 8
+      rules: world+facts 1424/73/3 of 8
+  fs/pipe.c::alloc_pipe_info
+      today: world+linked 1500/1496/7 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  fs/pipe.c::anon_pipe_read
+      today: world+small 1080/96/3 of 8
+      rules: world+facts+small 1063/58/3 of 8
+  fs/pipe.c::anon_pipe_write
+      today: world+small 792/204/4 of 8
+      rules: world+facts+small 852/218/4 of 8
+  fs/pnode.c::propagate_mnt
+      today: world 1500/1/1 of 8
+      rules: world+facts 1500/1/1 of 8
+  fs/remap_range.c::vfs_clone_file_range
+      today: world+linked 1500/1/5 of 8
+      rules: world+facts+linked 1500/1/4 of 8
+  fs/super.c::super_dev_next
+      today: world 820/820/2 of 8
+      rules: world+facts 803/803/2 of 8
+  fs/xattr.c::filename_removexattr
+      today: world 1322/1321/4 of 8
+      rules: world+facts 1164/1163/4 of 8
+  fs/xattr.c::filename_setxattr
+      today: world 1324/1322/3 of 8
+      rules: world+facts 1178/1177/3 of 8
+  fs/xattr.c::xattr_resolve_name
+      today: world+linked 1290/2/3 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  fs/xattr.c::xattr_supports_user_prefix
+      today: world+calm 1207/3/3 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  include/linux/bpfptr.h::copy_from_bpfptr_offset
+      today: world 866/846/4 of 8
+      rules: world+facts 866/835/4 of 8
+  kernel/dma/mapping.c::dma_can_mmap
+      today: strings+lists 3000/3000/2 of 3
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/dma/swiotlb.c::swiotlb_tbl_map_single
+      today: world+calm 782/64/4 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/events/core.c::__perf_event_overflow
+      today: world 1295/1255/5 of 8
+      rules: world+facts 1296/1273/5 of 8
+  kernel/events/core.c::cpu_function_call
+      today: world 1500/591/4 of 7
+      rules: world+facts 1500/584/4 of 7
+  kernel/events/core.c::perf_event_alloc
+      today: world 1475/3/0 of 8
+      rules: world+facts 1469/3/0 of 8
+  kernel/events/core.c::perf_event_comm_output
+      today: world 1149/607/1 of 8
+      rules: world+facts 933/330/1 of 8
+  kernel/events/core.c::perf_event_exit_task_context
+      today: world 1500/2/1 of 8
+      rules: world+facts 1500/2/1 of 8
+  kernel/events/core.c::perf_event_mmap_event
+      today: world+deep+linked 1383/1383/2 of 8
+      rules: world+facts+deep+linked 1392/1392/2 of 8
+  kernel/events/core.c::perf_fill_ns_link_info
+      today: world 983/1/1 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/events/core.c::perf_mmap_close
+      today: world+deep 1105/1105/6 of 8
+      rules: world+facts+deep 1132/1132/6 of 8
+  kernel/exit.c::forget_original_parent
+      today: world 1351/1/1 of 8
+      rules: world+facts 1356/1/1 of 8
+  kernel/irq/devres.c::devm_free_irq
+      today: world 1500/1/0 of 2
+      rules: world+facts 1500/1/0 of 2
+  kernel/irq/handle.c::irqhandler_duration_check
+      today: world 1500/1/0 of 0
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/irq/irqdomain.c::irq_domain_set_name
+      today: world 1500/531/4 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/irq/manage.c::request_percpu_nmi
+      today: world+linked 1463/187/2 of 8
+      rules: world+facts 1351/427/3 of 8
+  kernel/irq/manage.c::request_threaded_irq
+      today: world+linked 1196/1131/6 of 8
+      rules: world+facts+linked 1159/1095/6 of 8
+  kernel/irq/manage.c::wake_up_and_wait_for_irq_thread_ready
+      today: world+real 34/1/4 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/kthread.c::kthread
+      today: world+deep+linked 1258/1/0 of 8
+      rules: world+facts+deep+linked 1249/1/0 of 8
+  kernel/kthread.c::kthread_cancel_delayed_work_timer
+      today: world 1365/1336/0 of 0
+      rules: world+facts 1395/1376/0 of 0
+  kernel/nstree.c::do_listns_userns
+      today: world 1500/20/3 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/pid.c::alloc_pid
+      today: world 1390/822/8 of 8
+      rules: world+facts 1395/836/8 of 8
+  kernel/printk/nbcon.c::nbcon_device_release
+      today: world 759/25/1 of 8
+      rules: world+facts 759/19/1 of 8
+  kernel/printk/nbcon.c::nbcon_emit_next_record
+      today: world 1382/823/4 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/printk/nbcon.c::nbcon_kthreads_wake
+      today: world 1145/14/4 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/printk/printk.c::add_to_rb
+      today: world+linked 1178/80/2 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/printk/printk.c::find_first_fitting_seq
+      today: world+calm 339/100/4 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/printk/printk.c::kmsg_dump_get_line
+      today: world 372/372/3 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/printk/printk.c::syslog_print_all
+      today: world+calm 332/166/5 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/printk/printk.c::vprintk_emit
+      today: world 382/6/4 of 8
+      rules: world+facts 388/5/6 of 8
+  kernel/ptrace.c::exit_ptrace
+      today: world 1500/1/0 of 8
+      rules: world+facts 1500/1/0 of 8
+  kernel/rcu/srcutiny.c::cleanup_srcu_struct
+      today: world 1500/1/2 of 4
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/rcu/srcutiny.c::srcu_drive_gp
+      today: world+deep 1303/6/4 of 8
+      rules: world+facts+deep+small 774/75/4 of 8
+  kernel/resource.c::devm_release_resource
+      today: world 1500/1/0 of 0
+      rules: world+facts 1500/1/0 of 0
+  kernel/sched/core.c::affine_move_task
+      today: world 1091/1080/3 of 8
+      rules: world+facts 1094/1085/3 of 8
+  kernel/sched/core.c::force_compatible_cpus_allowed_ptr
+      today: world 1218/1156/3 of 8
+      rules: world+facts 1231/1152/3 of 8
+  kernel/sched/core.c::sched_init
+      today: world 1500/1/0 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/sched/deadline.c::dl_server_stop
+      today: world 953/1/3 of 8
+      rules: world+facts 968/1/3 of 8
+  kernel/sched/deadline.c::update_curr_dl_se
+      today: world+deep+linked 774/478/2 of 8
+      rules: world+facts+room+deep+linked 263/191/6 of 8
+  kernel/sched/debug.c::print_task
+      today: world 1500/1/3 of 8
+      rules: world+facts 1500/1/3 of 8
+  kernel/sched/debug.c::sched_fair_server_period_open
+      today: world 1500/410/0 of 0
+      rules: world+facts 1500/164/0 of 0
+  kernel/sched/debug.c::sched_feat_set
+      today: world 1500/1/1 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/sched/fair.c::update_cfs_rq_load_avg
+      today: world 1499/1497/8 of 8
+      rules: world+facts 1500/1500/8 of 8
+  kernel/sched/rt.c::check_preempt_equal_prio
+      today: world+deep+linked 1264/5/4 of 8
+      rules: world+facts+deep+linked 1329/5/4 of 8
+  kernel/signal.c::do_sigtimedwait
+      today: world 960/1/0 of 8
+      rules: world+facts 956/1/0 of 8
+  kernel/static_call_inline.c::__static_call_update
+      today: world+calm 979/85/2 of 8
+      rules: world+facts+calm 992/82/2 of 8
+  kernel/sys.c::__do_sys_prctl
+      today: world 1499/1499/0 of 8
+      rules: world+facts 1499/1499/1 of 8
+  kernel/sys.c::prctl_set_mm_exe_file
+      today: world+deep+linked 781/138/4 of 8
+      rules: world+facts+linked 774/146/4 of 8
+  kernel/time/hrtimer.c::__do_sys_nanosleep
+      today: world 923/1/2 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/time/hrtimer.c::__hrtimer_start_range_ns
+      today: world+linked 881/881/4 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/time/jiffies.c::proc_doulongvec_ms_jiffies_minmax
+      today: strings+kids 3000/3000/0 of 1
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/unwind/deferred.c::unwind_deferred_task_exit
+      today: world 1376/422/4 of 8
+      rules: world+facts 1403/438/4 of 8
+  kernel/workqueue.c::__flush_work
+      today: world+calm 1392/2/0 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  kernel/workqueue.c::flush_delayed_work
+      today: world+calm 815/21/1 of 8
+      rules: world+facts+linked 1110/8/1 of 8
+  kernel/workqueue.c::pool_mayday_timeout
+      today: world 1497/1402/4 of 8
+      rules: world+facts 1493/1407/4 of 8
+  kernel/workqueue.c::put_unbound_pool
+      today: world 1488/1488/1 of 8
+      rules: world+facts 1491/1491/1 of 8
+  lib/iov_iter.c::iov_iter_extract_kvec_pages
+      today: world+calm 1359/908/8 of 8
+      rules: world+facts+calm 1385/912/8 of 8
+  lib/kobject_uevent.c::kobject_action_args
+      today: world 1497/3/2 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  lib/zlib_inflate/inflate.c::zlib_inflate
+      today: strings+kids 3000/3000/1 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  lib/zstd/decompress/zstd_decompress.c::ZSTD_decompressContinue
+      today: world 925/8/6 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  lib/zstd/zstd_decompress_module.c::zstd_reset_dstream
+      today: world 1500/1/2 of 3
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  mm/dmapool.c::dmam_pool_destroy
+      today: world 1500/2/0 of 0
+      rules: world+facts 1500/2/0 of 0
+  mm/filemap.c::__filemap_add_folio
+      today: world 1401/1343/7 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  mm/gup.c::writable_file_mapping_allowed
+      today: world 1500/1/3 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  mm/memblock.c::memblock_double_array
+      today: world+calm 894/92/4 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  mm/memblock.c::memblock_find_in_range
+      today: world+small 1074/2/4 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  mm/memory.c::__wp_page_copy_user
+      today: world 1393/1367/1 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  mm/memory.c::pfnmap_track_ctx_alloc
+      today: world 1500/1477/4 of 8
+      rules: world+facts 1500/1491/4 of 8
+  mm/memory.c::remap_pte_range
+      today: world 1452/119/1 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  mm/mlock.c::do_mlock
+      today: world+linked 1500/10/3 of 8
+      rules: world+facts+linked 1500/15/3 of 8
+  mm/mmap.c::do_mmap
+      today: world+linked 1500/765/6 of 8
+      rules: world+facts+linked 1500/768/6 of 8
+  mm/mmap.c::dup_mmap
+      today: world 1347/731/7 of 8
+      rules: world+facts 1345/746/7 of 8
+  mm/mmap.c::expand_stack
+      today: world 1500/2/3 of 8
+      rules: world+facts 1500/2/3 of 8
+  mm/mremap.c::move_page_tables
+      today: world+linked 1211/203/3 of 8
+      rules: world+facts+linked 1242/244/3 of 8
+  mm/oom_kill.c::oom_kill_process
+      today: world+linked 1500/1500/2 of 8
+      rules: world+facts+linked 1500/1500/2 of 8
+  mm/oom_kill.c::pagefault_out_of_memory
+      today: world 1375/1/0 of 2
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  mm/page_alloc.c::percpu_pagelist_high_fraction_sysctl_handler
+      today: world 1500/1191/2 of 8
+      rules: world+facts 1499/930/2 of 8
+  mm/pagewalk.c::walk_p4d_range
+      today: world 859/836/4 of 8
+      rules: world+facts 776/745/4 of 8
+  mm/pagewalk.c::walk_pgd_range
+      today: world+small 757/571/2 of 8
+      rules: world+facts+small 751/557/2 of 8
+  mm/rmap.c::folio_referenced_one
+      today: world+calm 1477/576/6 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  mm/rmap.c::try_to_migrate_one
+      today: world+calm 1149/598/1 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  mm/slub.c::kvfree_rcu_cb
+      today: world+real 10/1/0 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  mm/sparse-vmemmap.c::__populate_section_memmap
+      today: world 1484/17/1 of 8
+      rules: world+facts 1487/6/1 of 8
+  mm/util.c::mem_dump_obj
+      today: world 1500/4/0 of 0
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  mm/vma.c::copy_vma
+      today: world+linked 1283/215/3 of 8
+      rules: world+facts+linked 1297/213/3 of 8
+  mm/vmalloc.c::alloc_vmap_area
+      today: world 1488/4/1 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  mm/vmalloc.c::remap_vmalloc_range_partial
+      today: world 1454/1/2 of 8
+      rules: world+facts 1449/1/2 of 8
+  mm/vmalloc.c::vmap_pages_pte_range
+      today: world+small 872/103/1 of 8
+      rules: world+facts+small 839/134/1 of 8
+  mm/vmalloc.c::vmap_try_huge_pmd
+      today: world 1500/1/1 of 8
+      rules: world+facts 1500/1/1 of 8
+  mm/vmscan.c::compaction_ready
+      today: strings+lists 1943/1943/0 of 0
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+  security/commoncap.c::get_file_caps
+      today: world+linked 1500/1081/2 of 8
+      rules: no stand-in of its test has a rule (what it calls with a rule is linked in for real, or inlined)
+

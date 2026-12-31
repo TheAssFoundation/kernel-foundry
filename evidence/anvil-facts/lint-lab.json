@@ -1,0 +1,43 @@
+{
+ "by_check": {
+  "asm": 3
+ },
+ "cards": true,
+ "hit": 3,
+ "read": 32530,
+ "rows": [
+  {
+   "by": "sonnet",
+   "checks": [
+    "asm"
+   ],
+   "key": "include/video/vga.h::vga_wcrt",
+   "said": [
+    "An `asm!` block with an instruction the kernel's state depends on (`out`) is marked nomem: the compiler may then move memory accesses across it or drop it. Leave those options out."
+   ],
+   "state": "verified"
+  },
+  {
+   "by": "sonnet",
+   "checks": [
+    "asm"
+   ],
+   "key": "include/video/vga.h::vga_wgfx",
+   "said": [
+    "An `asm!` block with an instruction the kernel's state depends on (`out`) is marked nomem: the compiler may then move memory accesses across it or drop it. Leave those options out."
+   ],
+   "state": "verified"
+  },
+  {
+   "by": "sonnet",
+   "checks": [
+    "asm"
+   ],
+   "key": "include/video/vga.h::vga_wseq",
+   "said": [
+    "An `asm!` block with an instruction the kernel's state depends on (`out`) is marked nomem: the compiler may then move memory accesses across it or drop it. Leave those options out."
+   ],
+   "state": "verified"
+  }
+ ]
+}
