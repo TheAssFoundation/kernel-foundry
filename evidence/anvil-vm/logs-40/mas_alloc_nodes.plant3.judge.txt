@@ -1,0 +1,18 @@
+Your earlier answer was run inside the booted kernel in the place of the C function, from the state of real call 1, and compared with the C run from the same state.
+What differs: 9 bytes of memory differ afterwards.
+
+The log of the C function for that call (every conditional jump of the machine code and the way it went, every call that leaves the function with its argument registers and result, every store to memory outside the function's own stack frame with the bytes before and after, the return value). Your translation must do the same stores with the same values and make the same calls in the same order:
+enter   with the six argument registers 0xffff888000173dc8, 0xcc0, 0x0, 0x1, 0x1, 0xffff888000278000   (stack pointer 0xffff888000173d40: addresses just above it are the caller's variables)
+branch  mas_alloc_nodes+0x7: je     ffffffff811abe3f  -> goes on
+branch  mas_alloc_nodes+0x1c: jne    ffffffff811abdc5  -> goes on
+branch  mas_alloc_nodes+0x23: je     ffffffff811abe40  -> jumps
+branch  mas_alloc_nodes+0xa5: jne    ffffffff811abe39  -> goes on
+call    kmem_cache_alloc_noprof(0xffff888000141880, 0xcc0, 0x0, 0x1, 0x1, 0xffff888000278000) = 0xffff888000159100
+write   [0xffff888000173e00] 8 bytes: 0x0 -> 0xffff888000159100   (at mas_alloc_nodes+0xb5)
+branch  mas_alloc_nodes+0x8f: je     ffffffff811abe07  -> goes on
+write   [0xffff888000173e08] 8 bytes: 0x1 -> 0x0   (at mas_alloc_nodes+0x91)
+return  0xffff888000159100
+
+The same log of your earlier answer:
+enter   with the six argument registers 0xffff888000173dc8, 0xcc0, 0x0, 0x1, 0x1, 0xffff888000278000   (stack pointer 0xffff888000173d40: addresses just above it are the caller's variables)
+return  0x1

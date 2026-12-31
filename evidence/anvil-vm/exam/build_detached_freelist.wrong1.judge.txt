@@ -1,0 +1,80 @@
+Your earlier answer was run inside the booted kernel in the place of the C function, from the state of real call 1, and compared with the C run from the same state.
+What differs: 5 bytes of memory differ afterwards.
+
+The log of the C function for that call (every conditional jump of the machine code and the way it went, every call that leaves the function with its argument registers and result, every store to memory outside the function's own stack frame with the bytes before and after, the return value). Your translation must do the same stores with the same values and make the same calls in the same order:
+enter   with the six argument registers 0xffff888000141880, 0x6, 0xffff8880001d7f20, 0xffff888000173c08, 0xffff888000159900, 0xf   (stack pointer 0xffff888000173c00: addresses just above it are the caller's variables)
+branch  build_detached_freelist+0x2a: jb     ffffffff810da205  -> jumps
+branch  build_detached_freelist+0x80: je     ffffffff810da257  -> goes on
+write   [0xffff888000173c08] 8 bytes: 0xffff8880001463c8 -> 0xffffea0000005640   (at build_detached_freelist+0x82)
+write   [0xffff888000173c28] 8 bytes: 0x0 -> 0xffff888000141880   (at build_detached_freelist+0x97)
+write   [0xffff888000173c10] 8 bytes: 0x0 -> 0xffff888000159800   (at build_detached_freelist+0x9b)
+write   [0xffff888000173c18] 8 bytes: 0x0 -> 0xffff888000159800   (at build_detached_freelist+0x9f)
+write   [0xffff888000173c20] 4 bytes: 0x0 -> 0x1   (at build_detached_freelist+0xa3)
+write   [0xffff888000159880] 8 bytes: 0xffff888000159900 -> 0x0   (at build_detached_freelist+0xad)
+branch  build_detached_freelist+0xb8: je     ffffffff810da391  -> goes on
+branch  build_detached_freelist+0x115: ja     ffffffff810da2ea  -> goes on
+branch  build_detached_freelist+0x14f: je     ffffffff810da323  -> jumps
+branch  build_detached_freelist+0x15d: je     ffffffff810da343  -> jumps
+write   [0xffff888000159780] 8 bytes: 0xffff888000159800 -> 0xffff888000159800   (at build_detached_freelist+0x17e)
+write   [0xffff888000173c18] 8 bytes: 0xffff888000159800 -> 0xffff888000159700   (at build_detached_freelist+0x182)
+write   [0xffff888000173c20] 4 bytes: 0x1 -> 0x2   (at build_detached_freelist+0x186)
+branch  build_detached_freelist+0x193: je     ffffffff810da379  -> jumps
+branch  build_detached_freelist+0x1b4: jne    ffffffff810da2ad  -> jumps
+branch  build_detached_freelist+0x115: ja     ffffffff810da2ea  -> goes on
+branch  build_detached_freelist+0x14f: je     ffffffff810da323  -> jumps
+branch  build_detached_freelist+0x15d: je     ffffffff810da343  -> jumps
+write   [0xffff888000159680] 8 bytes: 0xffff888000159700 -> 0xffff888000159700   (at build_detached_freelist+0x17e)
+write   [0xffff888000173c18] 8 bytes: 0xffff888000159700 -> 0xffff888000159600   (at build_detached_freelist+0x182)
+write   [0xffff888000173c20] 4 bytes: 0x2 -> 0x3   (at build_detached_freelist+0x186)
+branch  build_detached_freelist+0x193: je     ffffffff810da379  -> jumps
+branch  build_detached_freelist+0x1b4: jne    ffffffff810da2ad  -> jumps
+branch  build_detached_freelist+0x115: ja     ffffffff810da2ea  -> goes on
+branch  build_detached_freelist+0x14f: je     ffffffff810da323  -> jumps
+branch  build_detached_freelist+0x15d: je     ffffffff810da343  -> jumps
+write   [0xffff888000159580] 8 bytes: 0xffff888000159600 -> 0xffff888000159600   (at build_detached_freelist+0x17e)
+write   [0xffff888000173c18] 8 bytes: 0xffff888000159600 -> 0xffff888000159500   (at build_detached_freelist+0x182)
+write   [0xffff888000173c20] 4 bytes: 0x3 -> 0x4   (at build_detached_freelist+0x186)
+branch  build_detached_freelist+0x193: je     ffffffff810da379  -> jumps
+branch  build_detached_freelist+0x1b4: jne    ffffffff810da2ad  -> jumps
+branch  build_detached_freelist+0x115: ja     ffffffff810da2ea  -> goes on
+branch  build_detached_freelist+0x14f: je     ffffffff810da323  -> jumps
+branch  build_detached_freelist+0x15d: je     ffffffff810da343  -> jumps
+write   [0xffff888000159480] 8 bytes: 0xffff888000159500 -> 0xffff888000159500   (at build_detached_freelist+0x17e)
+write   [0xffff888000173c18] 8 bytes: 0xffff888000159500 -> 0xffff888000159400   (at build_detached_freelist+0x182)
+write   [0xffff888000173c20] 4 bytes: 0x4 -> 0x5   (at build_detached_freelist+0x186)
+branch  build_detached_freelist+0x193: je     ffffffff810da379  -> jumps
+branch  build_detached_freelist+0x1b4: jne    ffffffff810da2ad  -> jumps
+branch  build_detached_freelist+0x115: ja     ffffffff810da2ea  -> goes on
+branch  build_detached_freelist+0x14f: je     ffffffff810da323  -> jumps
+branch  build_detached_freelist+0x15d: je     ffffffff810da343  -> jumps
+write   [0xffff888000159180] 8 bytes: 0xffff888000159400 -> 0xffff888000159400   (at build_detached_freelist+0x17e)
+write   [0xffff888000173c18] 8 bytes: 0xffff888000159400 -> 0xffff888000159100   (at build_detached_freelist+0x182)
+write   [0xffff888000173c20] 4 bytes: 0x5 -> 0x6   (at build_detached_freelist+0x186)
+branch  build_detached_freelist+0x193: je     ffffffff810da379  -> jumps
+branch  build_detached_freelist+0x1b4: jne    ffffffff810da2ad  -> goes on
+return  0x0
+
+The same log of your earlier answer:
+enter   with the six argument registers 0xffff888000141880, 0x6, 0xffff8880001d7f20, 0xffff888000173c08, 0xffff888000159900, 0xf   (stack pointer 0xffff888000173c00: addresses just above it are the caller's variables)
+write   [0xffff888000173c08] 8 bytes: 0xffff8880001463c8 -> 0x0   (at OWN)
+write   [0xffff888000173c28] 8 bytes: 0x0 -> 0xffff888000141880   (at OWN)
+write   [0xffff888000173c10] 8 bytes: 0x0 -> 0xffff888000159800   (at OWN)
+write   [0xffff888000173c18] 8 bytes: 0x0 -> 0xffff888000159800   (at OWN)
+write   [0xffff888000173c20] 4 bytes: 0x0 -> 0x1   (at OWN)
+write   [0xffff888000159880] 8 bytes: 0xffff888000159900 -> 0x0   (at OWN)
+write   [0xffff888000159780] 8 bytes: 0xffff888000159800 -> 0xffff888000159800   (at OWN)
+write   [0xffff888000173c18] 8 bytes: 0xffff888000159800 -> 0xffff888000159700   (at OWN)
+write   [0xffff888000173c20] 4 bytes: 0x1 -> 0x2   (at OWN)
+write   [0xffff888000159680] 8 bytes: 0xffff888000159700 -> 0xffff888000159700   (at OWN)
+write   [0xffff888000173c18] 8 bytes: 0xffff888000159700 -> 0xffff888000159600   (at OWN)
+write   [0xffff888000173c20] 4 bytes: 0x2 -> 0x3   (at OWN)
+write   [0xffff888000159580] 8 bytes: 0xffff888000159600 -> 0xffff888000159600   (at OWN)
+write   [0xffff888000173c18] 8 bytes: 0xffff888000159600 -> 0xffff888000159500   (at OWN)
+write   [0xffff888000173c20] 4 bytes: 0x3 -> 0x4   (at OWN)
+write   [0xffff888000159480] 8 bytes: 0xffff888000159500 -> 0xffff888000159500   (at OWN)
+write   [0xffff888000173c18] 8 bytes: 0xffff888000159500 -> 0xffff888000159400   (at OWN)
+write   [0xffff888000173c20] 4 bytes: 0x4 -> 0x5   (at OWN)
+write   [0xffff888000159180] 8 bytes: 0xffff888000159400 -> 0xffff888000159400   (at OWN)
+write   [0xffff888000173c18] 8 bytes: 0xffff888000159400 -> 0xffff888000159100   (at OWN)
+write   [0xffff888000173c20] 4 bytes: 0x5 -> 0x6   (at OWN)
+return  0x0

@@ -1,0 +1,305 @@
+{
+ "rustc": [
+  "rustc",
+  "--edition",
+  "2021",
+  "--crate-type",
+  "staticlib",
+  "--crate-name",
+  "cand",
+  "-C",
+  "panic=abort",
+  "-C",
+  "opt-level=2",
+  "-C",
+  "overflow-checks=on",
+  "-C",
+  "debug-assertions=off",
+  "-C",
+  "codegen-units=1",
+  "--cap-lints",
+  "allow"
+ ],
+ "functions": [
+  {
+   "name": "free_kthread_struct",
+   "key": "kernel/kthread.c::free_kthread_struct",
+   "strong": true,
+   "plant": "one element further",
+   "lines": 21
+  },
+  {
+   "name": "generic_file_mmap_prepare",
+   "key": "mm/filemap.c::generic_file_mmap_prepare",
+   "strong": true,
+   "plant": "other error number",
+   "lines": 24
+  },
+  {
+   "name": "smp_text_poke_single",
+   "key": "arch/x86/kernel/alternative.c::smp_text_poke_single",
+   "strong": true,
+   "plant": null,
+   "lines": 10
+  },
+  {
+   "name": "task_work_match",
+   "key": "kernel/task_work.c::task_work_match",
+   "strong": true,
+   "plant": null,
+   "lines": 10
+  },
+  {
+   "name": "timer_interrupt",
+   "key": "arch/x86/kernel/time.c::timer_interrupt",
+   "strong": true,
+   "plant": null,
+   "lines": 16
+  },
+  {
+   "name": "__device_driver_lock",
+   "key": "drivers/base/dd.c::__device_driver_lock",
+   "strong": true,
+   "plant": "saturates",
+   "lines": 16
+  },
+  {
+   "name": "ramfs_symlink",
+   "key": "fs/ramfs/inode.c::ramfs_symlink",
+   "strong": true,
+   "plant": "saturates",
+   "lines": 64
+  },
+  {
+   "name": "exact_lock",
+   "key": "fs/char_dev.c::exact_lock",
+   "strong": true,
+   "plant": "one element further",
+   "lines": 32
+  },
+  {
+   "name": "workingset_activation",
+   "key": "mm/workingset.c::workingset_activation",
+   "strong": true,
+   "plant": "cut to 32 bits",
+   "lines": 133
+  },
+  {
+   "name": "__perf_event_read",
+   "key": "kernel/events/core.c::__perf_event_read",
+   "strong": true,
+   "plant": "cut to 32 bits",
+   "lines": 221
+  },
+  {
+   "name": "irq_activate",
+   "key": "kernel/irq/chip.c::irq_activate",
+   "strong": true,
+   "plant": "one element further",
+   "lines": 24
+  },
+  {
+   "name": "tty_unthrottle",
+   "key": "drivers/tty/tty_ioctl.c::tty_unthrottle",
+   "strong": true,
+   "plant": "one element further",
+   "lines": 56
+  },
+  {
+   "name": "__x64_sys_getrusage",
+   "key": "kernel/sys.c::__x64_sys_getrusage",
+   "strong": true,
+   "plant": "cut to 32 bits",
+   "lines": 66
+  },
+  {
+   "name": "mm_sysfs_init",
+   "key": "mm/mm_init.c::mm_sysfs_init",
+   "strong": true,
+   "plant": "other error number",
+   "lines": 18
+  },
+  {
+   "name": "irq_work_single",
+   "key": "kernel/irq_work.c::irq_work_single",
+   "strong": true,
+   "plant": "one element further",
+   "lines": 53
+  },
+  {
+   "name": "mas_alloc_nodes",
+   "key": "lib/maple_tree.c::mas_alloc_nodes",
+   "strong": true,
+   "plant": "cut to 32 bits",
+   "lines": 98
+  },
+  {
+   "name": "serio_uevent",
+   "key": "drivers/input/serio/serio.c::serio_uevent",
+   "strong": true,
+   "plant": "saturates",
+   "lines": 55
+  },
+  {
+   "name": "prb_commit",
+   "key": "kernel/printk/printk_ringbuffer.c::prb_commit",
+   "strong": true,
+   "plant": "cut to 32 bits",
+   "lines": 215
+  },
+  {
+   "name": "cpu_clock_event_init",
+   "key": "kernel/events/core.c::cpu_clock_event_init",
+   "strong": true,
+   "plant": "cut to 32 bits",
+   "lines": 57
+  },
+  {
+   "name": "free_pgtables",
+   "key": "mm/memory.c::free_pgtables",
+   "strong": true,
+   "plant": "saturates",
+   "lines": 181
+  },
+  {
+   "name": "i8042_aux_write",
+   "key": "drivers/input/serio/i8042.c::i8042_aux_write",
+   "strong": true,
+   "plant": "saturates",
+   "lines": 18
+  },
+  {
+   "name": "async_schedule_node_domain",
+   "key": "kernel/async.c::async_schedule_node_domain",
+   "strong": true,
+   "plant": "saturates",
+   "lines": 94
+  },
+  {
+   "name": "init_sigframe_size",
+   "key": "arch/x86/kernel/signal.c::init_sigframe_size",
+   "strong": true,
+   "plant": "cut to 32 bits",
+   "lines": 22
+  },
+  {
+   "name": "x86_vector_activate",
+   "key": "arch/x86/kernel/apic/vector.c::x86_vector_activate",
+   "strong": true,
+   "plant": "field moved",
+   "lines": 247
+  },
+  {
+   "name": "__xa_alloc",
+   "key": "lib/xarray.c::__xa_alloc",
+   "strong": true,
+   "plant": "cut to 32 bits",
+   "lines": 159
+  },
+  {
+   "name": "pmd_install",
+   "key": "mm/memory.c::pmd_install",
+   "strong": true,
+   "plant": "cut to 32 bits",
+   "lines": 81
+  },
+  {
+   "name": "select_collect_umount",
+   "key": "fs/dcache.c::select_collect_umount",
+   "strong": true,
+   "plant": "saturates",
+   "lines": 57
+  },
+  {
+   "name": "page_put_link",
+   "key": "fs/namei.c::page_put_link",
+   "strong": true,
+   "plant": "saturates",
+   "lines": 32
+  },
+  {
+   "name": "jiffies_to_timespec64",
+   "key": "kernel/time/time.c::jiffies_to_timespec64",
+   "strong": true,
+   "plant": "cut to 32 bits",
+   "lines": 24
+  },
+  {
+   "name": "cpupri_set",
+   "key": "kernel/sched/cpupri.c::cpupri_set",
+   "strong": true,
+   "plant": "cut to 32 bits",
+   "lines": 62
+  },
+  {
+   "name": "__ns_common_free",
+   "key": "kernel/nscommon.c::__ns_common_free",
+   "strong": true,
+   "plant": null,
+   "lines": 21
+  },
+  {
+   "name": "dput_to_list",
+   "key": "fs/dcache.c::dput_to_list",
+   "strong": true,
+   "plant": "cut to 32 bits",
+   "lines": 179
+  },
+  {
+   "name": "__msecs_to_jiffies",
+   "key": "kernel/time/time.c::__msecs_to_jiffies",
+   "strong": true,
+   "plant": "cut to 32 bits",
+   "lines": 13
+  },
+  {
+   "name": "detach_entity_load_avg",
+   "key": "kernel/sched/fair.c::detach_entity_load_avg",
+   "strong": true,
+   "plant": "cut to 32 bits",
+   "lines": 104
+  },
+  {
+   "name": "irq_to_desc",
+   "key": "kernel/irq/irqdesc.c::irq_to_desc",
+   "strong": true,
+   "plant": "cut to 32 bits",
+   "lines": 9
+  },
+  {
+   "name": "i8042_aux_test_irq",
+   "key": "drivers/input/serio/i8042.c::i8042_aux_test_irq",
+   "strong": true,
+   "plant": "cut to 32 bits",
+   "lines": 112
+  },
+  {
+   "name": "sync_lazytime",
+   "key": "fs/fs-writeback.c::sync_lazytime",
+   "strong": true,
+   "plant": "cut to 32 bits",
+   "lines": 99
+  },
+  {
+   "name": "klist_iter_init_node",
+   "key": "lib/klist.c::klist_iter_init_node",
+   "strong": true,
+   "plant": "saturates",
+   "lines": 122
+  },
+  {
+   "name": "fs_context_for_reconfigure",
+   "key": "fs/fs_context.c::fs_context_for_reconfigure",
+   "strong": true,
+   "plant": "cut to 32 bits",
+   "lines": 113
+  },
+  {
+   "name": "init_mm_internals",
+   "key": "mm/vmstat.c::init_mm_internals",
+   "strong": true,
+   "plant": null,
+   "lines": 30
+  }
+ ]
+}

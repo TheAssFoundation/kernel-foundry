@@ -1,0 +1,13 @@
+== select_collect_umount: the C from real call 1 ==
+enter   with the six argument registers 0xffff888000173dd0, 0xffff888000263480, 0xffffffff810f67e0, 0xffff888000247458, 0x0, 0xffff888000140080   (stack pointer 0xffff888000173d80: addresses just above it are the caller's variables)
+branch  select_collect_umount+0x6: jae    ffffffff810f6800  -> jumps
+branch  select_collect+0x8: je     ffffffff810f6852  -> jumps
+return  0x0
+
+== select_collect_umount: the C from real call 1 with [0xffff888000263480] 4 bytes = 0xffffffff (was 0x100080) ==
+enter   with the six argument registers 0xffff888000173dd0, 0xffff888000263480, 0xffffffff810f67e0, 0xffff888000247458, 0x0, 0xffff888000140080   (stack pointer 0xffff888000173d80: addresses just above it are the caller's variables)
+branch  select_collect_umount+0x6: jae    ffffffff810f6800  -> goes on
+write   [0xffff888000263480] 4 bytes: 0xffffffff -> 0xf7ffffff   (at select_collect_umount+0xd)
+write   [0xffff888000263500] 4 bytes: 0x1 -> 0x0   (at select_collect_umount+0xf)
+branch  select_collect+0x8: je     ffffffff810f6852  -> jumps
+return  0x0

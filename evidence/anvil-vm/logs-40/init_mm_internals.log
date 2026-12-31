@@ -1,0 +1,5 @@
+== init_mm_internals: the C from real call 1 ==
+enter   with the six argument registers 0x100000, 0xfffffffffffaae60, 0x0, 0xfffffffffff00000, 0x200000, 0x100000   (stack pointer 0xffff888000173f18: addresses just above it are the caller's variables)
+call    alloc_workqueue_noprof(0xffffffff81273790, 0x108, 0x0, 0xfffffffffff00000, 0x200000, 0x100000) = 0xffff888000158c00
+write   [hid_generic_exit+0x2f9c8] 8 bytes: 0x0 -> 0xffff888000158c00   (at init_mm_internals+0x13)
+return  0xffff888000158c00

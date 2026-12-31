@@ -1,0 +1,10 @@
+Your earlier answer was run inside the booted kernel in the place of the C function, from the state of real call 1, and compared with the C run from the same state.
+What differs: the Rust went into exc_general_protection, the C returned.
+
+The log of the C function for that call (every conditional jump of the machine code and the way it went, every call that leaves the function with its argument registers and result, every store to memory outside the function's own stack frame with the bytes before and after, the return value). Your translation must do the same stores with the same values and make the same calls in the same order:
+enter   with the six argument registers 0xffff8880001be000, 0xffffea0000005e00, 0xffff8880001402e8, 0xffffea0000005e10, 0x158, 0xffff8880001402e0   (stack pointer 0xffff8880001b7e40: addresses just above it are the caller's variables)
+branch  free_kthread_struct+0xb: je     ffffffff8104f4ca  -> goes on
+write   [0xffff8880001be4e0] 8 bytes: 0xffff888000143f00 -> 0x0   (at free_kthread_struct+0xd)
+call    kfree(0xffff88800014b090, 0xffffea0000005e00, 0xffff8880001402e8, 0xffffea0000005e10, 0x158, 0xffff8880001402e0) = 0x46
+call    kfree(0xffff888000143f00, 0xffffea00000052c0, 0xffff88800014b090, 0xffff88800014b090, 0x8, 0xffff8880001400a0) = 0x46   [tail call]
+return  0x46

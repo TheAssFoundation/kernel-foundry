@@ -1,0 +1,7 @@
+== init_sigframe_size: the C from real call 1 ==
+enter   with the six argument registers 0xffffffff814c5ad0, 0x0, 0x0, 0x0, 0xffffffff814b9260, 0x9a   (stack pointer 0xffff888000173e88: addresses just above it are the caller's variables)
+call    fpu__get_fpstate_size(0xffffffff814c5ad0, 0x0, 0x0, 0x0, 0xffffffff814b9260, 0x9a) = 0x984
+write   [_etext+0xb9e20] 4 bytes: 0x0 -> 0x984   (at init_sigframe_size+0x5)
+write   [_etext+0xb9e18] 8 bytes: 0x0 -> 0xb90   (at init_sigframe_size+0x1b)
+call    _printk(0xffffffff81265818, 0xb90, 0x0, 0x0, 0xffffffff814b9260, 0x9a) = 0x1f
+return  0x0

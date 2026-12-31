@@ -1,0 +1,41 @@
+1 free_kthread_struct ok | calls 1 kept 8 thrown 0 | branches 2 of 2 | rust:0/8 plant1:7/8 | 3.7 s
+2 generic_file_mmap_prepare ok | calls 3 kept 22 thrown 0 | branches 3 of 4 | rust:0/22 plant1:0/22 plant2:22/22 | 9.7 s
+3 smp_text_poke_single ok | calls 8 kept 34 thrown 22 | branches 0 of 0 | rust:0/34 | 10.6 s
+4 task_work_match ok | calls 1 kept 7 thrown 0 | branches 0 of 0 | rust:0/7 | 2.5 s
+5 timer_interrupt ok | calls 1 kept 5 thrown 0 | branches 0 of 0 | rust:0/5 | 1.8 s
+6 __device_driver_lock ok | calls 4 kept 27 thrown 13 | branches 1 of 6 | rust:0/27 plant1:0/0 plant2:0/27 | 11.6 s
+7 ramfs_symlink ok | calls 1 kept 7 thrown 0 | branches 2 of 4 | rust:0/7 plant1:0/7 plant2:0/7 plant3:0/7 | 13.6 s
+8 exact_lock ok | calls 1 kept 7 thrown 0 | branches 0 of 0 | rust:0/7 plant1:0/7 | 3.2 s
+9 workingset_activation ok | calls 1 kept 9 thrown 0 | branches 4 of 4 | rust:0/9 plant1:0/9 plant2:0/9 plant3:9/9 | 17.3 s
+10 __perf_event_read ok | calls 1 kept 12 thrown 0 | branches 12 of 26 | rust:0/12 plant1:0/12 plant2:0/12 plant3:0/12 | 8.8 s
+11 irq_activate ok | calls 4 kept 29 thrown 0 | branches 2 of 2 | rust:0/29 plant1:29/29 | 9.6 s
+12 tty_unthrottle ok | calls 1 kept 8 thrown 0 | branches 3 of 4 | rust:0/8 plant1:1/8 | 3.7 s
+13 __x64_sys_getrusage ok | calls 1 kept 6 thrown 1 | branches 1 of 2 | rust:0/6 plant1:0/6 plant2:0/6 plant3:0/6 | 4.6 s
+14 mm_sysfs_init ok | calls 1 kept 1 thrown 0 | branches 0 of 0 | rust:1/1 plant1:1/1 | 3.2 s
+15 irq_work_single ok | calls 1 kept 8 thrown 0 | branches 2 of 2 | rust:0/8 plant1:8/8 | 13.6 s
+16 mas_alloc_nodes ok | calls 8 kept 53 thrown 3 | branches 5 of 18 | rust:0/53 plant1:0/53 plant2:0/53 plant3:53/53 | 100.5 s
+17 serio_uevent ok | calls 1 kept 9 thrown 0 | branches 10 of 16 | rust:0/9 plant1:0/0 plant2:1/9 | 4.2 s
+18 prb_commit ok | calls 3 kept 22 thrown 0 | branches 2 of 2 | rust:0/22 plant1:0/22 plant2:0/22 plant3:0/22 plant4:1/22 | 20.2 s
+19 cpu_clock_event_init ok | calls 1 kept 10 thrown 0 | branches 6 of 6 | rust:0/10 plant1:0/10 plant2:1/10 plant3:0/10 | 7.1 s
+20 free_pgtables ok | calls 1 kept 7 thrown 0 | branches 2 of 18 | rust:0/7 plant1:0/7 | 3.5 s
+21 i8042_aux_write ok | calls 1 kept 7 thrown 0 | branches 0 of 0 | rust:0/7 plant1:0/7 plant2:7/7 | 4.1 s
+22 async_schedule_node_domain ok | calls 1 kept 9 thrown 0 | branches 6 of 8 | rust:0/9 plant1:0/9 plant2:7/9 | 14.4 s
+23 init_sigframe_size ok | calls 1 kept 1 thrown 0 | branches 0 of 0 | rust:0/1 plant1:0/1 plant2:0/1 | 0.9 s
+24 x86_vector_activate ok | calls 4 kept 39 thrown 36 | branches 30 of 38 | rust:0/39 plant1:0/39 plant2:0/39 plant3:0/39 plant4:1/39 plant5:33/39 | 34.0 s
+25 __xa_alloc ok | calls 3 kept 22 thrown 0 | branches 6 of 8 | rust:0/22 plant1:0/22 plant2:0/22 plant3:0/22 plant4:0/22 | 18.2 s
+26 pmd_install ok | calls 2 kept 16 thrown 0 | branches 4 of 4 | rust:0/16 plant1:0/16 plant2:0/16 | 8.9 s
+27 select_collect_umount ok | calls 1 kept 8 thrown 0 | branches 2 of 2 | rust:0/8 plant1:0/0 plant2:0/8 plant3:1/8 | 6.1 s
+28 page_put_link ok | calls 1 kept 8 thrown 0 | branches 2 of 2 | rust:0/8 plant1:0/8 plant2:8/8 | 14.5 s
+29 jiffies_to_timespec64 ok | calls 1 kept 7 thrown 0 | branches 0 of 0 | rust:0/7 plant1:0/7 plant2:2/7 | 6.6 s
+30 cpupri_set ok | calls 2 kept 17 thrown 3 | branches 12 of 12 | rust:0/17 plant1:0/17 plant2:0/17 | 9.6 s
+31 __ns_common_free ok | calls 1 kept 7 thrown 0 | branches 0 of 0 | rust:0/7 | 2.5 s
+32 dput_to_list ok | calls 2 kept 14 thrown 0 | branches 1 of 14 | rust:0/14 plant1:0/14 plant2:0/14 plant3:0/14 plant4:0/14 | 11.4 s
+33 __msecs_to_jiffies ok | calls 8 kept 56 thrown 0 | branches 0 of 0 | rust:0/56 plant1:16/56 plant2:0/56 | 30.0 s
+34 detach_entity_load_avg ok | calls 1 kept 7 thrown 0 | branches 0 of 0 | rust:0/7 plant1:0/7 plant2:0/7 plant3:0/7 | 5.3 s
+35 irq_to_desc ok | calls 6 kept 42 thrown 0 | branches 0 of 0 | rust:0/42 plant1:0/42 | 17.7 s
+36 i8042_aux_test_irq ok | calls 2 kept 17 thrown 0 | branches 11 of 14 | rust:0/0 plant1:0/0 plant2:0/0 | 3.7 s
+37 sync_lazytime ok | calls 1 kept 8 thrown 0 | branches 3 of 10 | rust:0/8 plant1:0/8 plant2:0/8 | 4.7 s
+38 klist_iter_init_node ok | calls 8 kept 56 thrown 24 | branches 1 of 12 | rust:0/56 plant1:0/56 | 23.6 s
+39 fs_context_for_reconfigure ok | calls 1 kept 8 thrown 0 | branches 2 of 2 | rust:0/8 plant1:0/8 plant2:0/8 plant3:0/8 plant4:7/8 | 15.8 s
+40 init_mm_internals ok | calls 1 kept 1 thrown 0 | branches 0 of 0 | rust:0/1 | 0.6 s
+exit 0

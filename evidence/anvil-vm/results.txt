@@ -160,3 +160,107 @@ The set-aside translations again with the corrected judge and 6 varied states a 
 NOT DONE: (1) a longer workload: only 23 of the 211 sampled functions are reached by today's; (2) calls that fault
 on user memory or return to user mode; (3) inputs steered at branches; (4) a check that the compiled function takes
 the source's parameters; (5) nothing of this is in the engine: it is a trial beside it.
+
+
+==============================================================================================================
+THE LOG AS THE JUDGE (A-LOG1 to A-LOG6), 30 December 22:55 to 31 December 00:02 EST. The owner's order: log what the
+C does and where it reaches (writes, calls in order, return, branches), push simulated calls until every branch has
+run, check the Rust against the log. Tools: trace.py (the log), walk.py (states, judge), exam/ (the judge's exam).
+
+KCOV first (A-LOG1): NOT used, for these reasons.
+  - It is not in the lab kernel (`# CONFIG_KCOV is not set`). Switching it on compiles a call into every basic block:
+    another kernel than the one Anvil translates from, all addresses and recordings new.
+  - It collects for one task that asked through /sys/kernel/debug/kcov, not in interrupts, and by its own
+    documentation leaves out "inherently non-deterministic parts of the kernel (e.g. scheduler, locking)"
+    (docs.kernel.org/dev-tools/kcov.html, read 30 Dec). The calls judged here come from any context.
+  - It records addresses of blocks, or comparison operands, never both at once; no writes, no values, no calls.
+  What is used instead: the debugger port the judge already has. The unchanged machine code is stepped one
+  instruction at a time; every conditional jump, call, store and the return are read off the processor. Cost
+  measured: 40 functions with all their states in 8 minutes; the longest single call 193 steps.
+
+What a log holds (trace.py; examples in logs-40/NAME.log, the first 6 states of each function):
+  enter    the six argument registers, the stack pointer
+  branch   each conditional jump of the function and which way it went
+  call     each call that leaves the code: name, argument registers, both return registers. Calls the source does
+           not show are there like any other (unlock, cleanup at the end of a guard, tail calls). File-private
+           functions are stepped through, not logged as calls.
+  write    each store outside the function's own stack frame: address, bytes before, bytes after (a preempt count
+           kept in a per-processor variable is such a store)
+  return   the value
+
+States pushed (walk.py, A-LOG3). For a conditional jump that has gone only one way, the comparison in front of it is
+read from the log, the memory cell or argument it looked at is found by walking back through the log, and the cell is
+set to the values at which the comparison turns. A state is a real call with such cells changed. Plus 6 plain
+variations at each real call (other argument values, other numbers behind pointers), up to 8 real calls a function.
+    states tried                                698
+    thrown out because the C itself broke       102   (page fault 81, general protection 13, BUG/warning trap 7,
+                                                      double fault 1)
+    kept (the C ran, twice the same)            641
+    conditional jumps, both ways counted        242 in 27 functions; 137 have run; 105 are UNKNOWN
+    functions with every branch run             11 of 27 (13 more functions have no conditional jump at all)
+  The UNKNOWN branches are listed per function in logged-in-kernel-40.json (`unknown`: place, instruction, which way
+  never ran). Mostly: the comparison looks at what a called function returned (nothing to set), or at an address
+  (only "no object" is tried, and the C then faults: thrown out).
+
+The Rust against the log (A-LOG4). From every kept state, the same snapshot and the same changed cells: the Rust is
+stepped in the place of the C and compared in four ways: return value; all 256 MB of memory afterwards; the calls
+that leave the code, in order, with their arguments; the bytes written so far at each such call.
+  THE DONE-CHECK (A-LOG6): the planted defects again
+    planted files 80; 5 do not compile; 75 ran                 TOLD APART: 19 of 75
+        (the judge of this afternoon: 10 of 56 as reported then, 11 of 55 with varied states; by its own result file
+         it ran 62 and flagged 11, of which 4 only where the right Rust was flagged too. On those same 62 the new
+         judge tells 14.)
+    first told on a real call 11, only on a pushed or varied state 8
+    by: memory afterwards 7, the Rust breaks where the C returns 6, return value 4, arguments of a call 1,
+        writes before a call 1
+    by kind of defect: one element further 14 of 22; other error number 3 of 14; saturates 1 of 20;
+        cut to 32 bits 1 of 18; field moved 0 of 1
+    the right translations: 39 ran over 624 states; 38 never flagged; 1 flagged (mm_sysfs_init, known: the trial
+        puts the Rust's text constant outside the kernel's read-only data, so the kernel copies the name)
+  For scale: the checker's own tests tell 153 of 182 planted defects. So: nearly twice this afternoon's judge, still
+  far from the checker. A PASS OF THIS JUDGE STAYS "WEAK".
+  Why "saturates" and "cut to 32 bits" stay unseen: they differ from the C only for values near the top of the
+  number range, and neither real calls nor the pushed states carry such values to that spot. Pushing aims at the
+  function's jumps, not at arithmetic without a jump.
+
+build_detached_freelist (A-LOG5). The wrong Haiku translation is the first case of the judge's exam
+(exam/build_detached_freelist.wrong1.rs): refused on 6 of 7 states. Its log shows the store: the C writes the slab's
+address to the caller's record, the Rust writes 0. Sent back to Haiku with the judge's words and the C's log
+(exam/build_detached_freelist.wrong1.judge.txt) and the fact card: translated at the first attempt (30,670 tokens in,
+15,684 out). The model found the cause itself: it had taken `struct page` as 56 bytes, it is 64. The new translation
+(exam/build_detached_freelist.rs): same as the C on all 7 states (1 real call; 13 of 22 branches run, 9 UNKNOWN;
+10 states thrown out). Result exam/result.json. It is a weak pass, not stored anywhere.
+
+Faults of the judge found on the way, each fixed and the reason written in the code:
+  1. KVM arms a single step for the instruction pointer it knows at that moment; after the debugger moved the pointer
+     into the Rust the first "step" ran off at full speed. A stop set on the entry and one "continue" first.
+  2. The kernel keeps its stack at multiples of 8, the Rust of this trial expects 16 and faulted on half of all
+     calls (free_pgtables). A second way in that shifts the stack by 8. This also explains Rust runs this
+     afternoon's judge lost.
+  3. One side calls a public function the other has built in (workingset_age_nonresident, xas_destroy, __folio_put):
+     that function is then stepped through on both sides.
+  4. Time: the machine's clock runs on while the debugger works. A state where a called function answers the C and
+     the Rust differently is marked "reads a clock"; the line-by-line comparison stops there, and where the C a
+     moment later differs from the C now, those bytes are left out (71 of 624 states of right translations).
+  5. An address of a local variable left behind in kernel memory differs rightly (other stack layout): left out.
+  6. Where the C writes to the kernel log (6 states) all of memory is not compared: a translation may leave the
+     message out (rule 6).
+  7. The cut of the session at 23:11 cost one run of 6 minutes and one edit made inside a job, re-applied.
+
+WHAT THIS CANNOT SEE, plainly:
+  - Races. It is one call at a time on one processor with interrupts held off. Two processors in the same data, an
+    interrupt in the middle, a lock taken in the wrong order that only deadlocks under contention: invisible.
+  - A branch that never ran. 105 of 242 here. A defect there passes.
+  - A choice made without a jump (conditional move, arithmetic, a table): not a branch for this, not pushed.
+  - Values the states do not carry (the two arithmetic kinds above).
+  - Whether a pushed state can really occur. Rule 2 is kept as far as a machine can: real call, cells changed, thrown
+    out when the C breaks. A state the C survives although the kernel can never be in it still counts.
+  - Time and log messages: left out as said under 4 and 6. A defect only in a time value or only in a log line passes.
+  - Calls that touch user memory or sleep: the C faults or does not return with interrupts off; thrown out.
+  - Functions the workload never calls: today's reaches 40 of these 40, but only 23 of 211 sampled set-aside ones.
+  - What the compiler did to a file-private function's parameters (__alloc_empty_sheaf): still unchecked.
+  - The Rust of this trial is built for user space (it may use vector registers the kernel does not save).
+NOT DONE: none of this is in the engine; the log is not yet part of the engine's request to the translator (only of
+translate_setaside.py); the 17 set-aside translations of this afternoon were not judged again with it, except
+build_detached_freelist; a longer workload.
+

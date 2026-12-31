@@ -1,0 +1,10 @@
+Your earlier answer was run inside the booted kernel in the place of the C function, from the state of real call 1, and compared with the C run from the same state.
+What differs: the Rust went into exc_general_protection, the C returned.
+
+The log of the C function for that call (every conditional jump of the machine code and the way it went, every call that leaves the function with its argument registers and result, every store to memory outside the function's own stack frame with the bytes before and after, the return value). Your translation must do the same stores with the same values and make the same calls in the same order:
+enter   with the six argument registers 0xffff888000173b98, 0x8000000000000025, 0x71, 0x0, 0xfffffffffffff, 0x1   (stack pointer 0xffff888000173958: addresses just above it are the caller's variables)
+branch  generic_file_mmap_prepare+0x14: je     ffffffff810a0191  -> goes on
+branch  generic_file_mmap_prepare+0x1a: jne    ffffffff810a0185  -> goes on
+call    touch_atime(0xffff888000265100, 0x8000000000000025, 0x71, 0x0, 0xfffffffffffff, 0x1) = 0x0
+write   [0xffff888000173bd8] 8 bytes: 0xffffffff8120e898 -> 0xffffffff8120c8c8   (at generic_file_mmap_prepare+0x25)
+return  0x0

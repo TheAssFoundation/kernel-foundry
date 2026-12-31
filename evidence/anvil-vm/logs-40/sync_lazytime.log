@@ -1,0 +1,11 @@
+== sync_lazytime: the C from real call 1 ==
+enter   with the six argument registers 0xffff8880002663d0, 0x0, 0x7fffffffffffffff, 0x0, 0x0, 0x0   (stack pointer 0xffff888000173ee0: addresses just above it are the caller's variables)
+branch  sync_lazytime+0x5: jae    ffffffff8110abae  -> jumps
+return  0x0
+
+== sync_lazytime: the C from real call 1 with [0xffff888000266448] 4 bytes = 0xffffffff (was 0x70) ==
+enter   with the six argument registers 0xffff8880002663d0, 0x0, 0x7fffffffffffffff, 0x0, 0x0, 0x0   (stack pointer 0xffff888000173ee0: addresses just above it are the caller's variables)
+branch  sync_lazytime+0x5: jae    ffffffff8110abae  -> goes on
+branch  sync_lazytime+0x13: je     ffffffff8110abb1  -> jumps
+call    __mark_inode_dirty(0xffff8880002663d0, 0x10, 0x7fffffffffffffff, 0x0, 0x0, 0x0) = 0x1000
+return  0x1001

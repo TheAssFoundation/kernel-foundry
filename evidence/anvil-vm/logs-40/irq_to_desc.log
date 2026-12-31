@@ -1,0 +1,29 @@
+== irq_to_desc: the C from real call 1 ==
+enter   with the six argument registers 0xc, 0xffffffff81188aa0, 0x80, 0x200000, 0xffffffff8126bdb6, 0xffff888000264400   (stack pointer 0xffff888000173c28: addresses just above it are the caller's variables)
+call    mtree_load(0xffffffff814a8378, 0xc, 0x80, 0x200000, 0xffffffff8126bdb6, 0xffff888000264400) = 0xffff888000157e00   [tail call]
+return  0xffff888000157e00
+
+== irq_to_desc: the C from real call 2 ==
+enter   with the six argument registers 0xc, 0xffff888000264400, 0x0, 0x0, 0x0, 0xffffffffff7fc000   (stack pointer 0xffff888000173c28: addresses just above it are the caller's variables)
+call    mtree_load(0xffffffff814a8378, 0xc, 0x0, 0x0, 0x0, 0xffffffffff7fc000) = 0xffff888000157e00   [tail call]
+return  0xffff888000157e00
+
+== irq_to_desc: the C from real call 3 ==
+enter   with the six argument registers 0xc, 0xffffffff81188970, 0x80, 0x200000, 0xffffffff8126bdb6, 0xffff888000264400   (stack pointer 0xffff888000173c28: addresses just above it are the caller's variables)
+call    mtree_load(0xffffffff814a8378, 0xc, 0x80, 0x200000, 0xffffffff8126bdb6, 0xffff888000264400) = 0xffff888000157e00   [tail call]
+return  0xffff888000157e00
+
+== irq_to_desc: the C from real call 4 ==
+enter   with the six argument registers 0x1, 0xffffffff81188970, 0x80, 0x200000, 0xffffffff8126bdb6, 0xffff888000264400   (stack pointer 0xffff888000173c28: addresses just above it are the caller's variables)
+call    mtree_load(0xffffffff814a8378, 0x1, 0x80, 0x200000, 0xffffffff8126bdb6, 0xffff888000264400) = 0xffff888000155800   [tail call]
+return  0xffff888000155800
+
+== irq_to_desc: the C from real call 5 ==
+enter   with the six argument registers 0x4, 0xffffffff81171190, 0x0, 0x200000, 0xffff8880002473c0, 0xffff888000151920   (stack pointer 0xffff888000173b88: addresses just above it are the caller's variables)
+call    mtree_load(0xffffffff814a8378, 0x4, 0x0, 0x200000, 0xffff8880002473c0, 0xffff888000151920) = 0xffff888000155e00   [tail call]
+return  0xffff888000155e00
+
+== irq_to_desc: the C from real call 6 ==
+enter   with the six argument registers 0x4, 0x246, 0x1, 0x0, 0xffff888000155e00, 0xffff888000156e00   (stack pointer 0xffff888000173bd8: addresses just above it are the caller's variables)
+call    mtree_load(0xffffffff814a8378, 0x4, 0x1, 0x0, 0xffff888000155e00, 0xffff888000156e00) = 0xffff888000155e00   [tail call]
+return  0xffff888000155e00

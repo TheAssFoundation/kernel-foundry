@@ -1,0 +1,38 @@
+== serio_uevent: the C from real call 1 ==
+enter   with the six argument registers 0xffff888000153d40, 0xffff888000268000, 0x0, 0xffffffff81187130, 0x5, 0xffffffff   (stack pointer 0xffff8880001a3d90: addresses just above it are the caller's variables)
+branch  serio_uevent+0x3: je     ffffffff811871f3  -> goes on
+call    add_uevent_var(0xffff888000268000, 0xffffffff812701a3, 0x6, 0xffffffff81187130, 0x5, 0xffffffff) = 0x0
+branch  serio_uevent+0x27: jne    ffffffff811871ef  -> goes on
+call    add_uevent_var(0xffff888000268000, 0xffffffff81269818, 0x0, 0x42, 0x1, 0x10) = 0x0
+branch  serio_uevent+0x42: jne    ffffffff811871ef  -> goes on
+call    add_uevent_var(0xffff888000268000, 0xffffffff812749ec, 0x0, 0x50, 0x1, 0x10) = 0x0
+branch  serio_uevent+0x59: jne    ffffffff811871ef  -> goes on
+call    add_uevent_var(0xffff888000268000, 0xffffffff812679b0, 0x0, 0x5f, 0x1, 0x10) = 0x0
+branch  serio_uevent+0x70: jne    ffffffff811871ef  -> goes on
+call    add_uevent_var(0xffff888000268000, 0xffffffff812757a7, 0x6, 0x0, 0x0, 0x0) = 0x0
+branch  serio_uevent+0x95: jne    ffffffff811871ef  -> goes on
+branch  serio_uevent+0x9e: je     ffffffff811871ed  -> jumps
+return  0x0
+
+== serio_uevent: the C from real call 1 with rdi = 0x0 (was 0xffff888000153d40) ==
+enter   with the six argument registers 0x0, 0xffff888000268000, 0x0, 0xffffffff81187130, 0x5, 0xffffffff   (stack pointer 0xffff8880001a3d90: addresses just above it are the caller's variables)
+branch  serio_uevent+0x3: je     ffffffff811871f3  -> jumps
+return  0xffffffed
+
+== serio_uevent: the C from real call 1 with [0xffff888000153c48] 1 bytes = 0x1 (was 0x0) ==
+enter   with the six argument registers 0xffff888000153d40, 0xffff888000268000, 0x0, 0xffffffff81187130, 0x5, 0xffffffff   (stack pointer 0xffff8880001a3d90: addresses just above it are the caller's variables)
+branch  serio_uevent+0x3: je     ffffffff811871f3  -> goes on
+call    add_uevent_var(0xffff888000268000, 0xffffffff812701a3, 0x6, 0xffffffff81187130, 0x5, 0xffffffff) = 0x0
+branch  serio_uevent+0x27: jne    ffffffff811871ef  -> goes on
+call    add_uevent_var(0xffff888000268000, 0xffffffff81269818, 0x0, 0x42, 0x1, 0x10) = 0x0
+branch  serio_uevent+0x42: jne    ffffffff811871ef  -> goes on
+call    add_uevent_var(0xffff888000268000, 0xffffffff812749ec, 0x0, 0x50, 0x1, 0x10) = 0x0
+branch  serio_uevent+0x59: jne    ffffffff811871ef  -> goes on
+call    add_uevent_var(0xffff888000268000, 0xffffffff812679b0, 0x0, 0x5f, 0x1, 0x10) = 0x0
+branch  serio_uevent+0x70: jne    ffffffff811871ef  -> goes on
+call    add_uevent_var(0xffff888000268000, 0xffffffff812757a7, 0x6, 0x0, 0x0, 0x0) = 0x0
+branch  serio_uevent+0x95: jne    ffffffff811871ef  -> goes on
+branch  serio_uevent+0x9e: je     ffffffff811871ed  -> goes on
+call    add_uevent_var(0xffff888000268000, 0xffffffff81266d3c, 0xffff888000153c48, 0x7a, 0x1, 0x10) = 0x0
+branch  serio_uevent+0xbb: jne    ffffffff811871ef  -> goes on
+return  0x0

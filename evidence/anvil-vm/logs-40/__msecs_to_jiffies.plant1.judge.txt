@@ -1,0 +1,10 @@
+Your earlier answer was run inside the booted kernel in the place of the C function, from the state of real call 1 with rdi=0x80000000 (was 0x1), and compared with the C run from the same state.
+What differs: the C returns 0x3ffffffffffffffe, the Rust 0xfffffffe.
+
+The log of the C function for that call (every conditional jump of the machine code and the way it went, every call that leaves the function with its argument registers and result, every store to memory outside the function's own stack frame with the bytes before and after, the return value). Your translation must do the same stores with the same values and make the same calls in the same order:
+enter   with the six argument registers 0x80000000, 0x0, 0x0, 0xffff88800014cfc0, 0x0, 0x2   (stack pointer 0xffff888000173e20: addresses just above it are the caller's variables)
+return  0x3ffffffffffffffe
+
+The same log of your earlier answer:
+enter   with the six argument registers 0x80000000, 0x0, 0x0, 0xffff88800014cfc0, 0x0, 0x2   (stack pointer 0xffff888000173e20: addresses just above it are the caller's variables)
+return  0xfffffffe

@@ -1,0 +1,17 @@
+Your earlier answer was run inside the booted kernel in the place of the C function, from the state of real call 1, and compared with the C run from the same state.
+What differs: before call 1 (rcuwait_wake_up): 1 bytes written differently, first [0xffffffff814b11f0]: the C 0x26, the Rust leaves it.
+
+The log of the C function for that call (every conditional jump of the machine code and the way it went, every call that leaves the function with its argument registers and result, every store to memory outside the function's own stack frame with the bytes before and after, the return value). Your translation must do the same stores with the same values and make the same calls in the same order:
+enter   with the six argument registers 0xffffffff814b11e8, 0x46, 0xf, 0x46, 0xffffffff814a9c78, 0x0   (stack pointer 0xffffffff81409fa8: addresses just above it are the caller's variables)
+write   [_etext+0x2ebef0] 4 bytes: 0x27 -> 0x26   (at irq_work_single+0x11)
+call    rcuwait_wake_up(0xffffffff814b11e0, 0x46, 0xf, 0x46, 0xffffffff814a9c78, 0x0) = 0x1   [tail call]
+write   [_etext+0x2ebef0] 4 bytes: 0x26 -> 0x24   (at irq_work_single+0x1d)
+branch  irq_work_single+0x2d: jb     ffffffff81088fef  -> jumps
+return  0x2fd3fbff078bfbff
+
+The same log of your earlier answer:
+enter   with the six argument registers 0xffffffff814b11e8, 0x46, 0xf, 0x46, 0xffffffff814a9c78, 0x0   (stack pointer 0xffffffff81409fa8: addresses just above it are the caller's variables)
+write   [_etext+0x2ebef1] 4 bytes: 0x0 -> 0x0   (at OWN)
+call    rcuwait_wake_up(0xffffffff814b11e0, 0x46, 0xf, 0x46, 0xffffffff814a9c78, 0x0) = 0x1   [tail call]
+write   [_etext+0x2ebef1] 4 bytes: 0x0 -> 0x0   (at OWN)
+return  0xffffffff814b7af0

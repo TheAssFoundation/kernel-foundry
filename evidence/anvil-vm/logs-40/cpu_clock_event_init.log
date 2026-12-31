@@ -1,0 +1,25 @@
+== cpu_clock_event_init: the C from real call 1 ==
+enter   with the six argument registers 0xffff88800029c000, 0xffff88800029c000, 0x0, 0xffff88800014e270, 0x0, 0xffffffff814aac38   (stack pointer 0xffff888000173d78: addresses just above it are the caller's variables)
+branch  cpu_clock_event_init+0x11: jne    ffffffff81098bad  -> goes on
+branch  cpu_clock_event_init+0x1b: je     ffffffff81098bae  -> jumps
+branch  cpu_clock_event_init+0x2a: jne    ffffffff81098bad  -> goes on
+branch  perf_swevent_init_hrtimer+0x8: je     ffffffff81098d1c  -> jumps
+return  0x0
+
+== cpu_clock_event_init: the C from real call 1 with [0xffffffff814aac88] 4 bytes = 0x0 (was 0x6) ==
+enter   with the six argument registers 0xffff88800029c000, 0xffff88800029c000, 0x0, 0xffff88800014e270, 0x0, 0xffffffff814aac38   (stack pointer 0xffff888000173d78: addresses just above it are the caller's variables)
+branch  cpu_clock_event_init+0x11: jne    ffffffff81098bad  -> jumps
+return  0xfffffffe
+
+== cpu_clock_event_init: the C from real call 1 with [0xffff88800029c0e0] 8 bytes = 0x1 (was 0x0) ==
+enter   with the six argument registers 0xffff88800029c000, 0xffff88800029c000, 0x0, 0xffff88800014e270, 0x0, 0xffffffff814aac38   (stack pointer 0xffff888000173d78: addresses just above it are the caller's variables)
+branch  cpu_clock_event_init+0x11: jne    ffffffff81098bad  -> goes on
+branch  cpu_clock_event_init+0x1b: je     ffffffff81098bae  -> goes on
+return  0xfffffffe
+
+== cpu_clock_event_init: the C from real call 1 with [0xffff88800029c0f1] 1 bytes = 0x8 (was 0x0) ==
+enter   with the six argument registers 0xffff88800029c000, 0xffff88800029c000, 0x0, 0xffff88800014e270, 0x0, 0xffffffff814aac38   (stack pointer 0xffff888000173d78: addresses just above it are the caller's variables)
+branch  cpu_clock_event_init+0x11: jne    ffffffff81098bad  -> goes on
+branch  cpu_clock_event_init+0x1b: je     ffffffff81098bae  -> jumps
+branch  cpu_clock_event_init+0x2a: jne    ffffffff81098bad  -> jumps
+return  0xffffffa1

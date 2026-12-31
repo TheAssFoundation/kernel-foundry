@@ -1,0 +1,11 @@
+== page_put_link: the C from real call 1 ==
+enter   with the six argument registers 0xffffea000000a100, 0xffff888000284004, 0x7ffffffff000, 0x0, 0x100cc0, 0xffff88800026349b   (stack pointer 0xffff888000173e98: addresses just above it are the caller's variables)
+write   [0xffffea000000a134] 4 bytes: 0x3 -> 0x2   (at page_put_link)
+branch  page_put_link+0x3: je     ffffffff810a58b0  -> goes on
+return  0xffffffff810ede60
+
+== page_put_link: the C from real call 1 with [0xffffea000000a134] 4 bytes = 0x1 (was 0x3) ==
+enter   with the six argument registers 0xffffea000000a100, 0xffff888000284004, 0x7ffffffff000, 0x0, 0x100cc0, 0xffff88800026349b   (stack pointer 0xffff888000173e98: addresses just above it are the caller's variables)
+write   [0xffffea000000a134] 4 bytes: 0x1 -> 0x0   (at page_put_link)
+branch  page_put_link+0x3: je     ffffffff810a58b0  -> jumps
+return  0x4

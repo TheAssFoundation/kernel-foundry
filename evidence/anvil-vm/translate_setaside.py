@@ -2,19 +2,24 @@
 The request is the engine's own (translate.build_prompt) under the first contract the function would get, taken before
 the step that runs the C on inputs (that step is why they are set aside). Haiku, up to 3 attempts, the compiler's words
 fed back. Nothing is written to the store. Run from the checkout:
-    python3 -B evidence/anvil-vm/translate_setaside.py NAMES.txt OUTDIR
+    python3 -B evidence/anvil-vm/translate_setaside.py NAMES.txt OUTDIR [AGAIN]
+AGAIN (A-LOG5): a folder with NAME.rs, an earlier translation the in-kernel judge refused, and NAME.judge.txt, the
+judge's words with the C's log of the call (walk.py). Both go into the first request as "your earlier answer" and
+"what was wrong with it": the translation is still made from the C, the log is extra information.
 Written with AI assistance (Claude)."""
 import sys, os, json, tempfile, shutil, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, os.getcwd()); os.environ['RUSTC_BOOTSTRAP'] = '1'
-from anvil import check, oracle as O, census, context, translate, VERSION
+from anvil import check, oracle as O, census, context, translate, facts, VERSION
 from anvil.pipeline import load_config
 from anvil.store import Store
 
 OUT = Path('out/anvil'); cfg = load_config(OUT); corpus = OUT / 'corpus' / cfg['corpus']
 units = O.Units(corpus, OUT / 'objcache'); store = Store(OUT / 'state'); fns = {f['key']: f for f in census.load(corpus)}
 names, dest = Path(sys.argv[1]).read_text().split(), Path(sys.argv[2]); dest.mkdir(parents=True, exist_ok=True)
+AGAIN = Path(sys.argv[3]) if len(sys.argv) > 3 else None
+CARDS = facts.load(corpus) or {}
 claude = translate.PROVIDERS['claude'](**{k: v for k, v in cfg['providers'].get('claude', {}).items() if k != 'concurrency'})
 
 
@@ -51,8 +56,12 @@ def one(name):
             return dict(r, key=key, outcome='no contract: ' + why)
         ctx = context.gather(corpus, units.rows[rec['tu']], rec); original = context.original(corpus, rec)
         prev = feedback = None; tokens = [0, 0]
+        c = CARDS.get(key)      # what the tree says about the function (comments, locks, may it sleep), when the cards are built
+        card = facts.render(c, CARDS, most=14_000, helpers=ctx['helpers']) if c else ''
+        if AGAIN and (AGAIN / f'{name}.rs').exists() and (AGAIN / f'{name}.judge.txt').exists():
+            prev = (AGAIN / f'{name}.rs').read_text().replace(check.PRELUDE, ''); feedback = (AGAIN / f'{name}.judge.txt').read_text()[:12000]
         for attempt in (1, 2, 3):
-            prompt = translate.build_prompt(rec, o, ctx, original, prev, feedback)
+            prompt = translate.build_prompt(rec, o, ctx, original, prev, feedback, card=card)
             w = work / f'ask{attempt}'; w.mkdir()
             meta = dict(key=key, attempt=attempt, work=str(w), research=False, lookup=False)
             try:

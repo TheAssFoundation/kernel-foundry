@@ -1,0 +1,12 @@
+== ramfs_symlink: the C from real call 1 ==
+enter   with the six argument registers 0xffffffff814ac778, 0xffff8880002661e8, 0xffff888000263e40, 0xffff888000263498, 0xdead000000000100, 0xffff   (stack pointer 0xffff888000173eb0: addresses just above it are the caller's variables)
+call    ramfs_get_inode(0xffff888000169000, 0xffff8880002661e8, 0xa1ff, 0x0, 0xdead000000000100, 0xffff) = 0xffff8880002665b8
+branch  ramfs_symlink+0x24: je     ffffffff8111968f  -> goes on
+call    strlen(0xffff888000263498, 0x6b35df42, 0xf42400, 0x6b35df42, 0x1, 0xffff) = 0x4
+call    page_symlink(0xffff8880002665b8, 0xffff888000263498, 0x5, 0x6b35df42, 0x1, 0xffff) = 0x0
+branch  ramfs_symlink+0x41: je     ffffffff81119696  -> jumps
+call    d_make_persistent(0xffff888000263e40, 0xffff8880002665b8, 0x0, 0xffffffff81210040, 0x4, 0xffffea000000a100) = 0xffff888000263e40
+call    inode_set_ctime_current(0xffff8880002661e8, 0x0, 0xffff8880002666b0, 0x300080, 0x4, 0xffffea000000a100) = 0x6b35df42
+write   [0xffff888000266230] 8 bytes: 0x6b35df42 -> 0x6b35df42   (at ramfs_symlink+0x69)
+write   [0xffff888000266244] 4 bytes: 0xf42400 -> 0x2625a00   (at ramfs_symlink+0x6d)
+return  0x0

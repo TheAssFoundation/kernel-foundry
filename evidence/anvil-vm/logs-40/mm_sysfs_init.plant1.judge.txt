@@ -1,0 +1,14 @@
+Your earlier answer was run inside the booted kernel in the place of the C function, from the state of real call 1, and compared with the C run from the same state.
+What differs: 11 bytes of memory differ afterwards.
+
+The log of the C function for that call (every conditional jump of the machine code and the way it went, every call that leaves the function with its argument registers and result, every store to memory outside the function's own stack frame with the bytes before and after, the return value). Your translation must do the same stores with the same values and make the same calls in the same order:
+enter   with the six argument registers 0xffffffff814d82b0, 0x0, 0x0, 0x0, 0xffffffff814b3de0, 0xffffea0000006f88   (stack pointer 0xffff888000173e58: addresses just above it are the caller's variables)
+call    kobject_create_and_add(0xffffffff8127abaa, 0xffff8880001b9000, 0x0, 0x0, 0xffffffff814b3de0, 0xffffea0000006f88) = 0xffff8880001b91c0
+write   [hid_generic_exit+0x2fc98] 8 bytes: 0x0 -> 0xffff8880001b91c0   (at mm_sysfs_init+0x13)
+return  0x0
+
+The same log of your earlier answer:
+enter   with the six argument registers 0xffffffff814d82b0, 0x0, 0x0, 0x0, 0xffffffff814b3de0, 0xffffea0000006f88   (stack pointer 0xffff888000173e58: addresses just above it are the caller's variables)
+call    kobject_create_and_add(0xffffffff811a1981, 0xffff8880001b9000, 0x0, 0x0, 0xffffffff814b3de0, 0xffffea0000006f88) = 0xffff8880001b91c0
+write   [hid_generic_exit+0x2fc98] 8 bytes: 0x0 -> 0xffff8880001b91c0   (at OWN)
+return  0x0

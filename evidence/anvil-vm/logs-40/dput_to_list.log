@@ -1,0 +1,33 @@
+== dput_to_list: the C from real call 1 ==
+enter   with the six argument registers 0xffff888000263480, 0xffffffff814ac4c0, 0x1, 0xffff8880001e6918, 0x0, 0x1   (stack pointer 0xffff888000173dd0: addresses just above it are the caller's variables)
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000002   (at fast_dput+0x7)
+call    lockref_put_return(0xffff888000263500, 0xffffffff814ac4c0, 0x1, 0xffff8880001e6918, 0x0, 0x1) = 0xffffffff
+branch  fast_dput+0x1f: js     ffffffff810f38bd  -> jumps
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000002 -> 0x8000000000000003   (at fast_dput+0xcd)
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000003 -> 0x8000000000000002   (at fast_dput+0xd4)
+branch  fast_dput+0xdb: je     ffffffff810f3915  -> goes on
+branch  fast_dput+0xe2: je     ffffffff810f38d9  -> goes on
+branch  fast_dput+0xe7: jne    ffffffff810f3901  -> jumps
+write   [0xffff888000263500] 4 bytes: 0x4 -> 0x3   (at fast_dput+0x113)
+branch  fast_dput+0x80: jne    ffffffff810f38ab  -> jumps
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000002 -> 0x8000000000000001   (at fast_dput+0xbb)
+branch  fast_dput+0xc4: jne    ffffffff810f3852  -> jumps
+branch  dput_to_list+0x10: je     ffffffff810f3ae6  -> goes on
+return  0x1
+
+== dput_to_list: the C from real call 2 ==
+enter   with the six argument registers 0xffff888000263a80, 0xffffffff814ac4c0, 0x0, 0x0, 0x0, 0xffff888000140060   (stack pointer 0xffff888000173e70: addresses just above it are the caller's variables)
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000002   (at fast_dput+0x7)
+call    lockref_put_return(0xffff888000263b00, 0xffffffff814ac4c0, 0x0, 0x0, 0x0, 0xffff888000140060) = 0xffffffff
+branch  fast_dput+0x1f: js     ffffffff810f38bd  -> jumps
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000002 -> 0x8000000000000003   (at fast_dput+0xcd)
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000003 -> 0x8000000000000002   (at fast_dput+0xd4)
+branch  fast_dput+0xdb: je     ffffffff810f3915  -> goes on
+branch  fast_dput+0xe2: je     ffffffff810f38d9  -> goes on
+branch  fast_dput+0xe7: jne    ffffffff810f3901  -> jumps
+write   [0xffff888000263b00] 4 bytes: 0x3 -> 0x2   (at fast_dput+0x113)
+branch  fast_dput+0x80: jne    ffffffff810f38ab  -> jumps
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000002 -> 0x8000000000000001   (at fast_dput+0xbb)
+branch  fast_dput+0xc4: jne    ffffffff810f3852  -> jumps
+branch  dput_to_list+0x10: je     ffffffff810f3ae6  -> goes on
+return  0x1

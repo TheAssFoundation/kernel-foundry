@@ -1,0 +1,30 @@
+== generic_file_mmap_prepare: the C from real call 1 ==
+enter   with the six argument registers 0xffff888000173b98, 0x8000000000000025, 0x71, 0x0, 0xfffffffffffff, 0x1   (stack pointer 0xffff888000173958: addresses just above it are the caller's variables)
+branch  generic_file_mmap_prepare+0x14: je     ffffffff810a0191  -> goes on
+branch  generic_file_mmap_prepare+0x1a: jne    ffffffff810a0185  -> goes on
+call    touch_atime(0xffff888000265100, 0x8000000000000025, 0x71, 0x0, 0xfffffffffffff, 0x1) = 0x0
+write   [0xffff888000173bd8] 8 bytes: 0xffffffff8120e898 -> 0xffffffff8120c8c8   (at generic_file_mmap_prepare+0x25)
+return  0x0
+
+== generic_file_mmap_prepare: the C from real call 1 with [0xffff8880002650ea] 1 bytes = 0x4 (was 0x0) ==
+enter   with the six argument registers 0xffff888000173b98, 0x8000000000000025, 0x71, 0x0, 0xfffffffffffff, 0x1   (stack pointer 0xffff888000173958: addresses just above it are the caller's variables)
+branch  generic_file_mmap_prepare+0x14: je     ffffffff810a0191  -> goes on
+branch  generic_file_mmap_prepare+0x1a: jne    ffffffff810a0185  -> jumps
+write   [0xffff888000173bd8] 8 bytes: 0xffffffff8120e898 -> 0xffffffff8120c8c8   (at generic_file_mmap_prepare+0x25)
+return  0x0
+
+== generic_file_mmap_prepare: the C from real call 2 ==
+enter   with the six argument registers 0xffff888000173b98, 0x25, 0x75, 0x1, 0xfffffffffffff, 0x1   (stack pointer 0xffff888000173958: addresses just above it are the caller's variables)
+branch  generic_file_mmap_prepare+0x14: je     ffffffff810a0191  -> goes on
+branch  generic_file_mmap_prepare+0x1a: jne    ffffffff810a0185  -> goes on
+call    touch_atime(0xffff888000265100, 0x25, 0x75, 0x1, 0xfffffffffffff, 0x1) = 0x0
+write   [0xffff888000173bd8] 8 bytes: 0xffffffff8120e898 -> 0xffffffff8120c8c8   (at generic_file_mmap_prepare+0x25)
+return  0x0
+
+== generic_file_mmap_prepare: the C from real call 3 ==
+enter   with the six argument registers 0xffff888000173b98, 0x8000000000000025, 0x71, 0x3, 0xfffffffffffff, 0x1   (stack pointer 0xffff888000173958: addresses just above it are the caller's variables)
+branch  generic_file_mmap_prepare+0x14: je     ffffffff810a0191  -> goes on
+branch  generic_file_mmap_prepare+0x1a: jne    ffffffff810a0185  -> goes on
+call    touch_atime(0xffff888000265100, 0x8000000000000025, 0x71, 0x3, 0xfffffffffffff, 0x1) = 0x0
+write   [0xffff888000173bd8] 8 bytes: 0xffffffff8120e898 -> 0xffffffff8120c8c8   (at generic_file_mmap_prepare+0x25)
+return  0x0

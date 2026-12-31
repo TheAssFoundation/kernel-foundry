@@ -1,0 +1,35 @@
+== smp_text_poke_single: the C from real call 1 ==
+enter   with the six argument registers 0xffffffff811c5230, 0xffffffff815516d4, 0x5, 0x0, 0xdb, 0xffff888000173af8   (stack pointer 0xffff888000173d90: addresses just above it are the caller's variables)
+call    smp_text_poke_batch_add(0xffffffff811c5230, 0xffffffff815516d4, 0x5, 0x0, 0xdb, 0xffff888000173af8) = 0xffffffff815506ac
+call    smp_text_poke_batch_finish(0xffff888000173ce8, 0x14000000001, 0x16000000000, 0xffe465db, 0xf, 0xffff888000173a01) = 0x10   [tail call]
+return  0x10
+
+== smp_text_poke_single: the C from real call 2 ==
+enter   with the six argument registers 0xffffffff8100b2eb, 0xffffffff815516d4, 0x5, 0x0, 0x20, 0x3   (stack pointer 0xffff888000173d90: addresses just above it are the caller's variables)
+call    smp_text_poke_batch_add(0xffffffff8100b2eb, 0xffffffff815516d4, 0x5, 0x0, 0x20, 0x3) = 0xffffffff815506ac
+call    smp_text_poke_batch_finish(0xffff888000173ce8, 0x14000000001, 0x16000000000, 0x520, 0xf, 0x1) = 0x10   [tail call]
+return  0x10
+
+== smp_text_poke_single: the C from real call 3 ==
+enter   with the six argument registers 0xffffffff811c5220, 0xffffffff815516d4, 0x5, 0x0, 0x6b, 0xffff888000173ae8   (stack pointer 0xffff888000173d90: addresses just above it are the caller's variables)
+call    smp_text_poke_batch_add(0xffffffff811c5220, 0xffffffff815516d4, 0x5, 0x0, 0x6b, 0xffff888000173ae8) = 0xffffffff815506ac
+call    smp_text_poke_batch_finish(0xffff888000173ce8, 0x14000000001, 0x16000000000, 0xffe4696b, 0xf, 0xffff888000173a01) = 0x10   [tail call]
+return  0x10
+
+== smp_text_poke_single: the C from real call 4 ==
+enter   with the six argument registers 0xffffffff8100ae33, 0xffffffff815516d4, 0x5, 0x0, 0x58, 0x9   (stack pointer 0xffff888000173d90: addresses just above it are the caller's variables)
+call    smp_text_poke_batch_add(0xffffffff8100ae33, 0xffffffff815516d4, 0x5, 0x0, 0x58, 0x9) = 0xffffffff815506ac
+call    smp_text_poke_batch_finish(0xffff888000173ce8, 0x14000000001, 0x16000000000, 0xd58, 0xf, 0x1) = 0x10   [tail call]
+return  0x10
+
+== smp_text_poke_single: the C from real call 5 ==
+enter   with the six argument registers 0xffffffff811c5228, 0xffffffff815516d4, 0x5, 0x0, 0xe9, 0xc   (stack pointer 0xffff888000173d90: addresses just above it are the caller's variables)
+call    smp_text_poke_batch_add(0xffffffff811c5228, 0xffffffff815516d4, 0x5, 0x0, 0xe9, 0xc) = 0xffffffff815506ac
+call    smp_text_poke_batch_finish(0xffff888000173ce8, 0x14000000001, 0x16000000000, 0xffe46973, 0xf, 0x1) = 0x10   [tail call]
+return  0x10
+
+== smp_text_poke_single: the C from real call 6 ==
+enter   with the six argument registers 0xffffffff8100b1aa, 0xffffffff815516d4, 0x5, 0x0, 0xe8, 0xf   (stack pointer 0xffff888000173d90: addresses just above it are the caller's variables)
+call    smp_text_poke_batch_add(0xffffffff8100b1aa, 0xffffffff815516d4, 0x5, 0x0, 0xe8, 0xf) = 0xffffffff815506ac
+call    smp_text_poke_batch_finish(0xffff888000173ce8, 0x14000000001, 0x16000000000, 0x9f1, 0xf, 0x1) = 0x10   [tail call]
+return  0x10

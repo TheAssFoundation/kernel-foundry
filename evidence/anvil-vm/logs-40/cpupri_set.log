@@ -1,0 +1,60 @@
+== cpupri_set: the C from real call 1 ==
+enter   with the six argument registers 0xffffffff81557a70, 0x0, 0xffffffff, 0xffff88800014b000, 0xffffffffffc2f700, 0x2   (stack pointer 0xffff888000173db8: addresses just above it are the caller's variables)
+branch  cpupri_set+0x11: je     ffffffff8106a80a  -> jumps
+branch  cpupri_set+0x2e: je     ffffffff8106a85a  -> goes on
+write   [hid_generic_exit+0xcae0] 4 bytes: 0x1 -> 0x0   (at cpupri_set+0x6c)
+write   [hid_generic_exit+0xcae8] 1 bytes: 0x1 -> 0x0   (at cpupri_set+0x70)
+write   [0xffff888000144008] 4 bytes: 0x0 -> 0xffffffff   (at cpupri_set+0x76)
+return  0xffff888000144008
+
+== cpupri_set: the C from real call 1 with rdx = 0x100000000 (was 0xffffffff) ==
+enter   with the six argument registers 0xffffffff81557a70, 0x0, 0x100000000, 0xffff88800014b000, 0xffffffffffc2f700, 0x2   (stack pointer 0xffff888000173db8: addresses just above it are the caller's variables)
+branch  cpupri_set+0x11: je     ffffffff8106a80a  -> goes on
+branch  cpupri_set+0x16: je     ffffffff8106a805  -> goes on
+branch  cpupri_set+0x1b: jne    ffffffff8106a81a  -> jumps
+branch  cpupri_set+0x4d: je     ffffffff8106a85a  -> goes on
+write   [hid_generic_exit+0xd118] 1 bytes: 0x0 -> 0x1   (at cpupri_set+0x58)
+write   [hid_generic_exit+0xd110] 4 bytes: 0x0 -> 0x1   (at cpupri_set+0x5e)
+branch  cpupri_set+0x66: je     ffffffff8106a856  -> goes on
+write   [hid_generic_exit+0xcae0] 4 bytes: 0x1 -> 0x0   (at cpupri_set+0x6c)
+write   [hid_generic_exit+0xcae8] 1 bytes: 0x1 -> 0x0   (at cpupri_set+0x70)
+write   [0xffff888000144008] 4 bytes: 0x0 -> 0x63   (at cpupri_set+0x76)
+return  0xffff888000144008
+
+== cpupri_set: the C from real call 1 with rdx = 0x100000000 (was 0xffffffff); rdx = 0x63 (was 0x100000000) ==
+enter   with the six argument registers 0xffffffff81557a70, 0x0, 0x63, 0xffff88800014b000, 0xffffffffffc2f700, 0x2   (stack pointer 0xffff888000173db8: addresses just above it are the caller's variables)
+branch  cpupri_set+0x11: je     ffffffff8106a80a  -> goes on
+branch  cpupri_set+0x16: je     ffffffff8106a805  -> jumps
+branch  cpupri_set+0x4d: je     ffffffff8106a85a  -> jumps
+return  0xffff888000144008
+
+== cpupri_set: the C from real call 1 with rdx = 0x100000000 (was 0xffffffff); rdx = 0x64 (was 0x100000000) ==
+enter   with the six argument registers 0xffffffff81557a70, 0x0, 0x64, 0xffff88800014b000, 0xffffffffffc2f700, 0x2   (stack pointer 0xffff888000173db8: addresses just above it are the caller's variables)
+branch  cpupri_set+0x11: je     ffffffff8106a80a  -> goes on
+branch  cpupri_set+0x16: je     ffffffff8106a805  -> goes on
+branch  cpupri_set+0x1b: jne    ffffffff8106a81a  -> goes on
+branch  cpupri_set+0x4d: je     ffffffff8106a85a  -> goes on
+write   [hid_generic_exit+0xd128] 1 bytes: 0x0 -> 0x1   (at cpupri_set+0x58)
+write   [hid_generic_exit+0xd120] 4 bytes: 0x0 -> 0x1   (at cpupri_set+0x5e)
+branch  cpupri_set+0x66: je     ffffffff8106a856  -> goes on
+write   [hid_generic_exit+0xcae0] 4 bytes: 0x1 -> 0x0   (at cpupri_set+0x6c)
+write   [hid_generic_exit+0xcae8] 1 bytes: 0x1 -> 0x0   (at cpupri_set+0x70)
+write   [0xffff888000144008] 4 bytes: 0x0 -> 0x64   (at cpupri_set+0x76)
+return  0xffff888000144008
+
+== cpupri_set: the C from real call 1 with [0xffff888000144008] 4 bytes = 0xffffffff (was 0x0) ==
+enter   with the six argument registers 0xffffffff81557a70, 0x0, 0xffffffff, 0xffff88800014b000, 0xffffffffffc2f700, 0x2   (stack pointer 0xffff888000173db8: addresses just above it are the caller's variables)
+branch  cpupri_set+0x11: je     ffffffff8106a80a  -> jumps
+branch  cpupri_set+0x2e: je     ffffffff8106a85a  -> jumps
+return  0xffff888000144008
+
+== cpupri_set: the C from real call 1 with rdx = 0x100000000 (was 0xffffffff); rdx = 0x63 (was 0x100000000); [0xffff888000144008] 4 bytes = 0xffffffff (was 0x0) ==
+enter   with the six argument registers 0xffffffff81557a70, 0x0, 0x63, 0xffff88800014b000, 0xffffffffffc2f700, 0x2   (stack pointer 0xffff888000173db8: addresses just above it are the caller's variables)
+branch  cpupri_set+0x11: je     ffffffff8106a80a  -> goes on
+branch  cpupri_set+0x16: je     ffffffff8106a805  -> jumps
+branch  cpupri_set+0x4d: je     ffffffff8106a85a  -> goes on
+write   [hid_generic_exit+0xcae8] 1 bytes: 0x1 -> 0x1   (at cpupri_set+0x58)
+write   [hid_generic_exit+0xcae0] 4 bytes: 0x1 -> 0x2   (at cpupri_set+0x5e)
+branch  cpupri_set+0x66: je     ffffffff8106a856  -> jumps
+write   [0xffff888000144008] 4 bytes: 0xffffffff -> 0x0   (at cpupri_set+0x76)
+return  0xffff888000144008

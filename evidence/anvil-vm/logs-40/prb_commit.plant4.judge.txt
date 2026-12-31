@@ -1,0 +1,41 @@
+Your earlier answer was run inside the booted kernel in the place of the C function, from the state of real call 1 with [0xffffffff814502c8] 8 bytes = 0x0 (was 0x3ffffffffffff069), and compared with the C run from the same state.
+What differs: the Rust too long to follow, the C returned.
+
+The log of the C function for that call (every conditional jump of the machine code and the way it went, every call that leaves the function with its argument registers and result, every store to memory outside the function's own stack frame with the bytes before and after, the return value). Your translation must do the same stores with the same values and make the same calls in the same order:
+enter   with the six argument registers 0xffff888000173d30, 0x0, 0xc0, 0x1, 0xffffffff81272000, 0xffff888000173e00   (stack pointer 0xffff888000173cd8: addresses just above it are the caller's variables)
+write   [_etext+0x273988] 8 bytes: 0x3ffffffffffff069 -> 0x7ffffffffffff069   (at _prb_commit+0x28)
+branch  _prb_commit+0x31: je     ffffffff810729b4  -> jumps
+branch  prb_commit+0x1e: jne    ffffffff81072624  -> jumps
+write   [_etext+0x273988] 8 bytes: 0x7ffffffffffff069 -> 0xbffffffffffff069   (at desc_make_final+0x27)
+branch  desc_make_final+0x2c: je     ffffffff810729e0  -> jumps
+branch  desc_read+0x51: jle    ffffffff81072b7a  -> goes on
+branch  desc_read+0x5a: je     ffffffff81072b4c  -> goes on
+branch  desc_read+0x6f: je     ffffffff81072b57  -> goes on
+branch  desc_read+0x7a: je     ffffffff81072b62  -> jumps
+branch  desc_read+0x9d: je     ffffffff81072b82  -> goes on
+branch  desc_read_finalized_seq+0x29: jl     ffffffff81072c9b  -> goes on
+branch  desc_read_finalized_seq+0x2f: jne    ffffffff81072c9b  -> goes on
+branch  desc_read_finalized_seq+0x39: je     ffffffff81072c9b  -> goes on
+branch  desc_read_finalized_seq+0x40: jne    ffffffff81072c99  -> jumps
+branch  _prb_read_valid+0x87: je     ffffffff81072e7b  -> jumps
+branch  _prb_read_valid+0x1ae: je     ffffffff81072ee2  -> jumps
+branch  desc_update_last_finalized+0x24: je     ffffffff81072a55  -> goes on
+branch  desc_read+0x51: jle    ffffffff81072b7a  -> jumps
+branch  desc_read+0x9d: je     ffffffff81072b82  -> goes on
+branch  desc_read_finalized_seq+0x29: jl     ffffffff81072c9b  -> jumps
+branch  _prb_read_valid+0x87: je     ffffffff81072e7b  -> jumps
+branch  _prb_read_valid+0x1ae: je     ffffffff81072ee2  -> goes on
+branch  desc_read+0x51: jle    ffffffff81072b7a  -> goes on
+branch  desc_read+0x5a: je     ffffffff81072b4c  -> goes on
+branch  desc_read+0x6f: je     ffffffff81072b57  -> goes on
+branch  desc_read+0x7a: je     ffffffff81072b62  -> jumps
+branch  desc_read+0x9d: je     ffffffff81072b82  -> goes on
+branch  prb_first_seq+0x36: je     ffffffff81072acd  -> jumps
+branch  _prb_read_valid+0x1c6: jb     ffffffff81072eda  -> goes on
+branch  _prb_read_valid+0x1cc: jne    ffffffff81072ea6  -> jumps
+branch  _prb_read_valid+0x1dd: je     ffffffff81072ee6  -> jumps
+branch  desc_update_last_finalized+0x47: jne    ffffffff81072a09  -> goes on
+branch  desc_update_last_finalized+0x4c: je     ffffffff81072a55  -> goes on
+write   [_etext+0x28afd8] 8 bytes: 0x68 -> 0x69   (at desc_update_last_finalized+0x51)
+branch  desc_update_last_finalized+0x56: je     ffffffff81072a55  -> jumps
+return  0x68

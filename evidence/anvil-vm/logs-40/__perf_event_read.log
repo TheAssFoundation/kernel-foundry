@@ -1,0 +1,130 @@
+== __perf_event_read: the C from real call 1 ==
+enter   with the six argument registers 0xffff888000173d60, 0xffffffff81093dc0, 0xffff888000173d60, 0x1, 0x0, 0x0   (stack pointer 0xffff888000173d48: addresses just above it are the caller's variables)
+branch  __perf_event_read+0x19: je     ffffffff81093de8  -> goes on
+branch  __perf_event_read+0x22: jne    ffffffff81093eb6  -> goes on
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000002   (at __perf_event_read+0x28)
+branch  __perf_event_read+0x39: jne    ffffffff81093e29  -> goes on
+call    local_clock(0xffff888000173d60, 0xffffffff81093dc0, 0xffff888000173d60, 0x1, 0x0, 0x0) = 0xd6ad859
+write   [0xffff888000262e78] 8 bytes: 0x7a8 -> 0x1381b02   (at __perf_event_read+0x54)
+write   [0xffff888000262e80] 8 bytes: 0xc32c4ff -> 0xd6ad859   (at __perf_event_read+0x58)
+write   [0xffff888000262e88] 8 bytes: 0xfffffffff3cd42a9 -> 0xfffffffff3cd42a9   (at __perf_event_read+0x62)
+branch  perf_event_update_time+0xa: je     ffffffff81091716  -> goes on
+branch  perf_event_update_time+0x17: je     ffffffff810916d0  -> jumps
+branch  perf_event_update_time+0x2f: js     ffffffff810916e7  -> goes on
+write   [0xffff88800029c0c0] 8 bytes: 0x0 -> 0x138135a   (at perf_event_update_time+0x50)
+write   [0xffff88800029c0c8] 8 bytes: 0x0 -> 0x138135a   (at perf_event_update_time+0x57)
+write   [0xffff88800029c0d0] 8 bytes: 0x7a8 -> 0x1381b02   (at perf_event_update_time+0x5e)
+branch  __perf_event_read+0x75: jne    ffffffff81093e40  -> jumps
+branch  __perf_event_read+0x88: jne    ffffffff81093ead  -> goes on
+branch  __perf_event_read+0x8e: je     ffffffff81093e98  -> jumps
+call    local_clock(0xffff88800029c000, 0x0, 0x138135a, 0x138135a, 0x2, 0x2) = 0xe88f96b
+write   [0xffff88800029c220] 8 bytes: 0xc32c7cf -> 0xe88f96b   (at cpu_clock_event_update+0x16)
+branch  cpu_clock_event_update+0x1e: jne    ffffffff81098f1c  -> goes on
+write   [0xffff88800029c0b0] 8 bytes: 0x0 -> 0x256319c   (at cpu_clock_event_update+0x23)
+write   [0xffff888000173d6c] 4 bytes: 0x0 -> 0x0   (at __perf_event_read+0xea)
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000002 -> 0x8000000000000001   (at __perf_event_read+0xed)
+branch  __perf_event_read+0xf4: je     ffffffff81093f10  -> goes on
+return  0x0
+
+== __perf_event_read: the C from real call 1 with [0xffff888000262e70] 8 bytes = 0x0 (was 0xffff88800016e000) ==
+enter   with the six argument registers 0xffff888000173d60, 0xffffffff81093dc0, 0xffff888000173d60, 0x1, 0x0, 0x0   (stack pointer 0xffff888000173d48: addresses just above it are the caller's variables)
+branch  __perf_event_read+0x19: je     ffffffff81093de8  -> jumps
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000002   (at __perf_event_read+0x28)
+branch  __perf_event_read+0x39: jne    ffffffff81093e29  -> goes on
+call    local_clock(0xffff888000173d60, 0xffffffff81093dc0, 0xffff888000173d60, 0x1, 0x0, 0x0) = 0x3952aa40
+write   [0xffff888000262e78] 8 bytes: 0x7a8 -> 0x2d1fece9   (at __perf_event_read+0x54)
+write   [0xffff888000262e80] 8 bytes: 0xc32c4ff -> 0x3952aa40   (at __perf_event_read+0x58)
+write   [0xffff888000262e88] 8 bytes: 0xfffffffff3cd42a9 -> 0xfffffffff3cd42a9   (at __perf_event_read+0x62)
+branch  perf_event_update_time+0xa: je     ffffffff81091716  -> goes on
+branch  perf_event_update_time+0x17: je     ffffffff810916d0  -> jumps
+branch  perf_event_update_time+0x2f: js     ffffffff810916e7  -> goes on
+write   [0xffff88800029c0c0] 8 bytes: 0x0 -> 0x2d1fe541   (at perf_event_update_time+0x50)
+write   [0xffff88800029c0c8] 8 bytes: 0x0 -> 0x2d1fe541   (at perf_event_update_time+0x57)
+write   [0xffff88800029c0d0] 8 bytes: 0x7a8 -> 0x2d1fece9   (at perf_event_update_time+0x5e)
+branch  __perf_event_read+0x75: jne    ffffffff81093e40  -> jumps
+branch  __perf_event_read+0x88: jne    ffffffff81093ead  -> goes on
+branch  __perf_event_read+0x8e: je     ffffffff81093e98  -> jumps
+call    local_clock(0xffff88800029c000, 0x0, 0x2d1fe541, 0x2d1fe541, 0x2, 0x2) = 0x399148bc
+write   [0xffff88800029c220] 8 bytes: 0xc32c7cf -> 0x399148bc   (at cpu_clock_event_update+0x16)
+branch  cpu_clock_event_update+0x1e: jne    ffffffff81098f1c  -> goes on
+write   [0xffff88800029c0b0] 8 bytes: 0x0 -> 0x2d5e80ed   (at cpu_clock_event_update+0x23)
+write   [0xffff888000173d6c] 4 bytes: 0x0 -> 0x0   (at __perf_event_read+0xea)
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000002 -> 0x8000000000000001   (at __perf_event_read+0xed)
+branch  __perf_event_read+0xf4: je     ffffffff81093f10  -> goes on
+return  0x0
+
+== __perf_event_read: the C from real call 1 with [0xffffffff814aa5d0] 8 bytes = 0x0 (was 0xffff888000262e00) ==
+enter   with the six argument registers 0xffff888000173d60, 0xffffffff81093dc0, 0xffff888000173d60, 0x1, 0x0, 0x0   (stack pointer 0xffff888000173d48: addresses just above it are the caller's variables)
+branch  __perf_event_read+0x19: je     ffffffff81093de8  -> goes on
+branch  __perf_event_read+0x22: jne    ffffffff81093eb6  -> jumps
+return  0xfffffffa
+
+== __perf_event_read: the C from real call 1 with [0xffff888000262e58] 4 bytes = 0x3 (was 0x7) ==
+enter   with the six argument registers 0xffff888000173d60, 0xffffffff81093dc0, 0xffff888000173d60, 0x1, 0x0, 0x0   (stack pointer 0xffff888000173d48: addresses just above it are the caller's variables)
+branch  __perf_event_read+0x19: je     ffffffff81093de8  -> goes on
+branch  __perf_event_read+0x22: jne    ffffffff81093eb6  -> goes on
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000002   (at __perf_event_read+0x28)
+branch  __perf_event_read+0x39: jne    ffffffff81093e29  -> jumps
+branch  perf_event_update_time+0xa: je     ffffffff81091716  -> goes on
+branch  perf_event_update_time+0x17: je     ffffffff810916d0  -> jumps
+branch  perf_event_update_time+0x2f: js     ffffffff810916e7  -> goes on
+write   [0xffff88800029c0c0] 8 bytes: 0x0 -> 0x0   (at perf_event_update_time+0x50)
+write   [0xffff88800029c0c8] 8 bytes: 0x0 -> 0x0   (at perf_event_update_time+0x57)
+write   [0xffff88800029c0d0] 8 bytes: 0x7a8 -> 0x7a8   (at perf_event_update_time+0x5e)
+branch  __perf_event_read+0x75: jne    ffffffff81093e40  -> jumps
+branch  __perf_event_read+0x88: jne    ffffffff81093ead  -> goes on
+branch  __perf_event_read+0x8e: je     ffffffff81093e98  -> jumps
+call    local_clock(0xffff88800029c000, 0x0, 0x0, 0x0, 0x0, 0x0) = 0x890f84dd
+write   [0xffff88800029c220] 8 bytes: 0xc32c7cf -> 0x890f84dd   (at cpu_clock_event_update+0x16)
+branch  cpu_clock_event_update+0x1e: jne    ffffffff81098f1c  -> goes on
+write   [0xffff88800029c0b0] 8 bytes: 0x0 -> 0x7cdcbd0e   (at cpu_clock_event_update+0x23)
+write   [0xffff888000173d6c] 4 bytes: 0x0 -> 0x0   (at __perf_event_read+0xea)
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000002 -> 0x8000000000000001   (at __perf_event_read+0xed)
+branch  __perf_event_read+0xf4: je     ffffffff81093f10  -> goes on
+return  0x0
+
+== __perf_event_read: the C from real call 1 with [0xffff888000262e70] 8 bytes = 0x0 (was 0xffff88800016e000); [0xffff88800029c0a8] 4 bytes = 0x2 (was 0x1) ==
+enter   with the six argument registers 0xffff888000173d60, 0xffffffff81093dc0, 0xffff888000173d60, 0x1, 0x0, 0x0   (stack pointer 0xffff888000173d48: addresses just above it are the caller's variables)
+branch  __perf_event_read+0x19: je     ffffffff81093de8  -> jumps
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000002   (at __perf_event_read+0x28)
+branch  __perf_event_read+0x39: jne    ffffffff81093e29  -> goes on
+call    local_clock(0xffff888000173d60, 0xffffffff81093dc0, 0xffff888000173d60, 0x1, 0x0, 0x0) = 0xb00439f3
+write   [0xffff888000262e78] 8 bytes: 0x7a8 -> 0xa3d17c9c   (at __perf_event_read+0x54)
+write   [0xffff888000262e80] 8 bytes: 0xc32c4ff -> 0xb00439f3   (at __perf_event_read+0x58)
+write   [0xffff888000262e88] 8 bytes: 0xfffffffff3cd42a9 -> 0xfffffffff3cd42a9   (at __perf_event_read+0x62)
+branch  perf_event_update_time+0xa: je     ffffffff81091716  -> goes on
+branch  perf_event_update_time+0x17: je     ffffffff810916d0  -> jumps
+branch  perf_event_update_time+0x2f: js     ffffffff810916e7  -> goes on
+write   [0xffff88800029c0c0] 8 bytes: 0x0 -> 0xa3d174f4   (at perf_event_update_time+0x50)
+write   [0xffff88800029c0c8] 8 bytes: 0x0 -> 0xa3d174f4   (at perf_event_update_time+0x57)
+write   [0xffff88800029c0d0] 8 bytes: 0x7a8 -> 0xa3d17c9c   (at perf_event_update_time+0x5e)
+branch  __perf_event_read+0x75: jne    ffffffff81093e40  -> jumps
+branch  __perf_event_read+0x88: jne    ffffffff81093ead  -> jumps
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000002 -> 0x8000000000000001   (at __perf_event_read+0xed)
+branch  __perf_event_read+0xf4: je     ffffffff81093f10  -> goes on
+return  0xa3d17c9c
+
+== __perf_event_read: the C from real call 1 with [0xffff888000262e58] 4 bytes = 0x3 (was 0x7); [0xffffffff81419010] 8 bytes = 0x0 (was 0x8000000000000002) ==
+enter   with the six argument registers 0xffff888000173d60, 0xffffffff81093dc0, 0xffff888000173d60, 0x1, 0x0, 0x0   (stack pointer 0xffff888000173d48: addresses just above it are the caller's variables)
+branch  __perf_event_read+0x19: je     ffffffff81093de8  -> goes on
+branch  __perf_event_read+0x22: jne    ffffffff81093eb6  -> goes on
+write   [_etext+0x253d10] 8 bytes: 0x0 -> 0x1   (at __perf_event_read+0x28)
+branch  __perf_event_read+0x39: jne    ffffffff81093e29  -> jumps
+branch  perf_event_update_time+0xa: je     ffffffff81091716  -> goes on
+branch  perf_event_update_time+0x17: je     ffffffff810916d0  -> jumps
+branch  perf_event_update_time+0x2f: js     ffffffff810916e7  -> goes on
+write   [0xffff88800029c0c0] 8 bytes: 0x0 -> 0x0   (at perf_event_update_time+0x50)
+write   [0xffff88800029c0c8] 8 bytes: 0x0 -> 0x0   (at perf_event_update_time+0x57)
+write   [0xffff88800029c0d0] 8 bytes: 0x7a8 -> 0x7a8   (at perf_event_update_time+0x5e)
+branch  __perf_event_read+0x75: jne    ffffffff81093e40  -> jumps
+branch  __perf_event_read+0x88: jne    ffffffff81093ead  -> goes on
+branch  __perf_event_read+0x8e: je     ffffffff81093e98  -> jumps
+call    local_clock(0xffff88800029c000, 0x0, 0x0, 0x0, 0x0, 0x0) = 0xd7a21bed
+write   [0xffff88800029c220] 8 bytes: 0xc32c7cf -> 0xd7a21bed   (at cpu_clock_event_update+0x16)
+branch  cpu_clock_event_update+0x1e: jne    ffffffff81098f1c  -> goes on
+write   [0xffff88800029c0b0] 8 bytes: 0x0 -> 0xcb6f541e   (at cpu_clock_event_update+0x23)
+write   [0xffff888000173d6c] 4 bytes: 0x0 -> 0x0   (at __perf_event_read+0xea)
+write   [_etext+0x253d10] 8 bytes: 0x1 -> 0x0   (at __perf_event_read+0xed)
+branch  __perf_event_read+0xf4: je     ffffffff81093f10  -> jumps
+call    preempt_schedule_thunk(0x0, 0xd7a21bed, 0xc32c7cf, 0xcb6f541e, 0x2, 0x2) = 0x0
+return  0x0

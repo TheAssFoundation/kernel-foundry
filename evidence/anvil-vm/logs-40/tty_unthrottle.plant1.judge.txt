@@ -1,0 +1,21 @@
+Your earlier answer was run inside the booted kernel in the place of the C function, from the state of real call 1 with [0xffff888000268150] 8 bytes = 0x1 (was 0x420), and compared with the C run from the same state.
+What differs: the Rust went into exc_general_protection, the C returned.
+
+The log of the C function for that call (every conditional jump of the machine code and the way it went, every call that leaves the function with its argument registers and result, every store to memory outside the function's own stack frame with the bytes before and after, the return value). Your translation must do the same stores with the same values and make the same calls in the same order:
+enter   with the six argument registers 0xffff888000268000, 0x1, 0x1, 0x0, 0x0, 0xffffc90000001060   (stack pointer 0xffff888000173c28: addresses just above it are the caller's variables)
+call    down_write(0xffff888000268090, 0x1, 0x1, 0x0, 0x0, 0xffffc90000001060) = 0xffff88800016e000
+write   [0xffff888000268150] 8 bytes: 0x1 -> 0x0   (at tty_unthrottle+0x15)
+branch  tty_unthrottle+0x1e: jae    ffffffff81158855  -> goes on
+branch  tty_unthrottle+0x2e: je     ffffffff81158855  -> goes on
+branch  uart_unthrottle+0x13: je     ffffffff8116d325  -> goes on
+write   [0xffff88800025e13c] 4 bytes: 0x1 -> 0x2   (at uart_unthrottle+0x1f)
+branch  uart_unthrottle+0x26: je     ffffffff8116d281  -> jumps
+branch  uart_unthrottle+0x3b: je     ffffffff8116d325  -> goes on
+branch  uart_unthrottle+0x61: je     ffffffff8116d2cb  -> jumps
+branch  uart_unthrottle+0x7f: je     ffffffff8116d2e0  -> jumps
+branch  uart_unthrottle+0x94: je     ffffffff8116d2f5  -> jumps
+write   [0xffff88800025e13c] 4 bytes: 0x2 -> 0x1   (at uart_unthrottle+0xac)
+branch  uart_unthrottle+0xb2: jne    ffffffff8116d325  -> jumps
+write   [0xffff88800026818c] 4 bytes: 0x0 -> 0x0   (at tty_unthrottle+0x35)
+call    up_write(0xffff888000268090, 0x1, 0x2, 0x0, 0x0, 0xffffc90000001060) = 0x1   [tail call]
+return  0x1

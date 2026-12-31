@@ -1,0 +1,41 @@
+== pmd_install: the C from real call 1 ==
+enter   with the six argument registers 0xffff8880001463c0, 0xffff88800027aff8, 0xffff888000173c58, 0xff000000, 0xdead000000000122, 0xffffffff814b3d98   (stack pointer 0xffff888000173c50: addresses just above it are the caller's variables)
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000000 -> 0x8000000000000001   (at pmd_install+0x1)
+branch  pmd_install+0xf: jne    ffffffff810b49ad  -> goes on
+write   [0xffff888000146408] 8 bytes: 0x2000 -> 0x3000   (at pmd_install+0x11)
+write   [0xffff88800027aff8] 8 bytes: 0x0 -> 0x27b067   (at pmd_install+0x33)
+write   [0xffff888000173c58] 8 bytes: 0xffffea0000009ec0 -> 0x0   (at pmd_install+0x36)
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000000   (at pmd_install+0x3d)
+branch  pmd_install+0x44: je     ffffffff810b49b8  -> goes on
+return  0x27b067
+
+== pmd_install: the C from real call 1 with [0xffff88800027aff8] 8 bytes = 0xffffffffffffff9f (was 0x0) ==
+enter   with the six argument registers 0xffff8880001463c0, 0xffff88800027aff8, 0xffff888000173c58, 0xff000000, 0xdead000000000122, 0xffffffff814b3d98   (stack pointer 0xffff888000173c50: addresses just above it are the caller's variables)
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000000 -> 0x8000000000000001   (at pmd_install+0x1)
+branch  pmd_install+0xf: jne    ffffffff810b49ad  -> jumps
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000000   (at pmd_install+0x3d)
+branch  pmd_install+0x44: je     ffffffff810b49b8  -> goes on
+return  0xffffea0000009ec0
+
+== pmd_install: the C from real call 1 with [0xffffffff81419010] 8 bytes = 0x0 (was 0x8000000000000001) ==
+enter   with the six argument registers 0xffff8880001463c0, 0xffff88800027aff8, 0xffff888000173c58, 0xff000000, 0xdead000000000122, 0xffffffff814b3d98   (stack pointer 0xffff888000173c50: addresses just above it are the caller's variables)
+write   [_etext+0x253d10] 8 bytes: 0x0 -> 0x1   (at pmd_install+0x1)
+branch  pmd_install+0xf: jne    ffffffff810b49ad  -> goes on
+write   [0xffff888000146408] 8 bytes: 0x2000 -> 0x3000   (at pmd_install+0x11)
+write   [0xffff88800027aff8] 8 bytes: 0x0 -> 0x27b067   (at pmd_install+0x33)
+write   [0xffff888000173c58] 8 bytes: 0xffffea0000009ec0 -> 0x0   (at pmd_install+0x36)
+write   [_etext+0x253d10] 8 bytes: 0x1 -> 0x0   (at pmd_install+0x3d)
+branch  pmd_install+0x44: je     ffffffff810b49b8  -> jumps
+call    preempt_schedule_thunk(0xffff8880001463c0, 0xffff88800027aff8, 0xffff888000173c58, 0xff000000, 0xdead000000000122, 0xffffffff814b3d98) = 0x27b067
+return  0x27b067
+
+== pmd_install: the C from real call 2 ==
+enter   with the six argument registers 0xffff8880001463c0, 0xffff88800027d390, 0xffff888000173a08, 0xff000000, 0xff000000, 0xffffffff814b3d98   (stack pointer 0xffff888000173a00: addresses just above it are the caller's variables)
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000000 -> 0x8000000000000001   (at pmd_install+0x1)
+branch  pmd_install+0xf: jne    ffffffff810b49ad  -> goes on
+write   [0xffff888000146408] 8 bytes: 0x4000 -> 0x5000   (at pmd_install+0x11)
+write   [0xffff88800027d390] 8 bytes: 0x0 -> 0x27e067   (at pmd_install+0x33)
+write   [0xffff888000173a08] 8 bytes: 0xffffea0000009f80 -> 0x0   (at pmd_install+0x36)
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000000   (at pmd_install+0x3d)
+branch  pmd_install+0x44: je     ffffffff810b49b8  -> goes on
+return  0x27e067

@@ -1,0 +1,23 @@
+== __device_driver_lock: the C from real call 1 ==
+enter   with the six argument registers 0xffff888000153410, 0xffffffff814b19d0, 0x0, 0x0, 0xffffffff812653b2, 0xffff888000263000   (stack pointer 0xffff888000173d98: addresses just above it are the caller's variables)
+branch  __device_driver_lock+0xb: je     ffffffff8117ebb7  -> jumps
+call    mutex_lock(0xffff888000153498, 0xffffffff814b19d0, 0x0, 0x0, 0xffffffff812653b2, 0xffff888000263000) = 0x0   [tail call]
+return  0x0
+
+== __device_driver_lock: the C from real call 2 ==
+enter   with the six argument registers 0xffff888000153d40, 0xffff888000268410, 0x0, 0xff, 0x20, 0xffff8880001400e0   (stack pointer 0xffff8880001a3e00: addresses just above it are the caller's variables)
+branch  __device_driver_lock+0xb: je     ffffffff8117ebb7  -> jumps
+call    mutex_lock(0xffff888000153dc8, 0xffff888000268410, 0x0, 0xff, 0x20, 0xffff8880001400e0) = 0x0   [tail call]
+return  0x0
+
+== __device_driver_lock: the C from real call 3 ==
+enter   with the six argument registers 0xffff888000153940, 0xffff888000268410, 0x0, 0xff, 0x0, 0xffff8880001400e0   (stack pointer 0xffff8880001a3e00: addresses just above it are the caller's variables)
+branch  __device_driver_lock+0xb: je     ffffffff8117ebb7  -> jumps
+call    mutex_lock(0xffff8880001539c8, 0xffff888000268410, 0x0, 0xff, 0x0, 0xffff8880001400e0) = 0x0   [tail call]
+return  0x0
+
+== __device_driver_lock: the C from real call 4 ==
+enter   with the six argument registers 0xffff888000153940, 0xffff888000268410, 0x0, 0xff, 0x20, 0xffff8880001400e0   (stack pointer 0xffff8880001a3e00: addresses just above it are the caller's variables)
+branch  __device_driver_lock+0xb: je     ffffffff8117ebb7  -> jumps
+call    mutex_lock(0xffff8880001539c8, 0xffff888000268410, 0x0, 0xff, 0x20, 0xffff8880001400e0) = 0x0   [tail call]
+return  0x0

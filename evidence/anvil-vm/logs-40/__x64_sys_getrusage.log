@@ -1,0 +1,6 @@
+== __x64_sys_getrusage: the C from real call 1 ==
+enter   with the six argument registers 0xffff888000173f58, 0x62, 0x0, 0x0, 0x0, 0x0   (stack pointer 0xffff888000173f30: addresses just above it are the caller's variables)
+branch  __x64_sys_getrusage+0x10: jb     ffffffff81046e7d  -> goes on
+call    getrusage(0xffff88800016e000, 0x0, 0xffff888000173e90, 0xfffffffe, 0x0, 0x0) = 0x0
+call    _copy_to_user(0x404000, 0xffff888000173e90, 0x90, 0x0, 0xffff888000173e50, 0x86) = 0x0
+return  0x0

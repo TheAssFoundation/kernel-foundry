@@ -1,0 +1,71 @@
+== mas_alloc_nodes: the C from real call 1 ==
+enter   with the six argument registers 0xffff888000173dc8, 0xcc0, 0x0, 0x1, 0x1, 0xffff888000278000   (stack pointer 0xffff888000173d40: addresses just above it are the caller's variables)
+branch  mas_alloc_nodes+0x7: je     ffffffff811abe3f  -> goes on
+branch  mas_alloc_nodes+0x1c: jne    ffffffff811abdc5  -> goes on
+branch  mas_alloc_nodes+0x23: je     ffffffff811abe40  -> jumps
+branch  mas_alloc_nodes+0xa5: jne    ffffffff811abe39  -> goes on
+call    kmem_cache_alloc_noprof(0xffff888000141880, 0xcc0, 0x0, 0x1, 0x1, 0xffff888000278000) = 0xffff888000159100
+write   [0xffff888000173e00] 8 bytes: 0x0 -> 0xffff888000159100   (at mas_alloc_nodes+0xb5)
+branch  mas_alloc_nodes+0x8f: je     ffffffff811abe07  -> goes on
+write   [0xffff888000173e08] 8 bytes: 0x1 -> 0x0   (at mas_alloc_nodes+0x91)
+return  0xffff888000159100
+
+== mas_alloc_nodes: the C from real call 2 ==
+enter   with the six argument registers 0xffff888000173b88, 0xcc0, 0x1, 0x1, 0x7, 0xffff888000159100   (stack pointer 0xffff888000173990: addresses just above it are the caller's variables)
+branch  mas_alloc_nodes+0x7: je     ffffffff811abe3f  -> goes on
+branch  mas_alloc_nodes+0x1c: jne    ffffffff811abdc5  -> goes on
+branch  mas_alloc_nodes+0x23: je     ffffffff811abe40  -> jumps
+branch  mas_alloc_nodes+0xa5: jne    ffffffff811abe39  -> goes on
+call    kmem_cache_alloc_noprof(0xffff888000141880, 0xcc0, 0x1, 0x1, 0x7, 0xffff888000159100) = 0xffff888000159200
+write   [0xffff888000173bc0] 8 bytes: 0x0 -> 0xffff888000159200   (at mas_alloc_nodes+0xb5)
+branch  mas_alloc_nodes+0x8f: je     ffffffff811abe07  -> goes on
+write   [0xffff888000173bc8] 8 bytes: 0x1 -> 0x0   (at mas_alloc_nodes+0x91)
+return  0xffff888000159200
+
+== mas_alloc_nodes: the C from real call 3 ==
+enter   with the six argument registers 0xffff888000173b88, 0xcc0, 0x1, 0x1, 0x7, 0xffff888000159200   (stack pointer 0xffff8880001739b8: addresses just above it are the caller's variables)
+branch  mas_alloc_nodes+0x7: je     ffffffff811abe3f  -> goes on
+branch  mas_alloc_nodes+0x1c: jne    ffffffff811abdc5  -> goes on
+branch  mas_alloc_nodes+0x23: je     ffffffff811abe40  -> jumps
+branch  mas_alloc_nodes+0xa5: jne    ffffffff811abe39  -> goes on
+call    kmem_cache_alloc_noprof(0xffff888000141880, 0xcc0, 0x1, 0x1, 0x7, 0xffff888000159200) = 0xffff888000159300
+write   [0xffff888000173bc0] 8 bytes: 0x0 -> 0xffff888000159300   (at mas_alloc_nodes+0xb5)
+branch  mas_alloc_nodes+0x8f: je     ffffffff811abe07  -> goes on
+write   [0xffff888000173bc8] 8 bytes: 0x1 -> 0x0   (at mas_alloc_nodes+0x91)
+return  0xffff888000159300
+
+== mas_alloc_nodes: the C from real call 4 ==
+enter   with the six argument registers 0xffff888000173c08, 0xcc0, 0x1, 0x1, 0x7, 0xffff888000159300   (stack pointer 0xffff888000173b70: addresses just above it are the caller's variables)
+branch  mas_alloc_nodes+0x7: je     ffffffff811abe3f  -> goes on
+branch  mas_alloc_nodes+0x1c: jne    ffffffff811abdc5  -> goes on
+branch  mas_alloc_nodes+0x23: je     ffffffff811abe40  -> jumps
+branch  mas_alloc_nodes+0xa5: jne    ffffffff811abe39  -> goes on
+call    kmem_cache_alloc_noprof(0xffff888000141880, 0xcc0, 0x1, 0x1, 0x7, 0xffff888000159300) = 0xffff888000159400
+write   [0xffff888000173c40] 8 bytes: 0x0 -> 0xffff888000159400   (at mas_alloc_nodes+0xb5)
+branch  mas_alloc_nodes+0x8f: je     ffffffff811abe07  -> goes on
+write   [0xffff888000173c48] 8 bytes: 0x1 -> 0x0   (at mas_alloc_nodes+0x91)
+return  0xffff888000159400
+
+== mas_alloc_nodes: the C from real call 5 ==
+enter   with the six argument registers 0xffff888000173c18, 0xcc0, 0x1, 0x1, 0x7, 0xffff888000159200   (stack pointer 0xffff8880001738d8: addresses just above it are the caller's variables)
+branch  mas_alloc_nodes+0x7: je     ffffffff811abe3f  -> goes on
+branch  mas_alloc_nodes+0x1c: jne    ffffffff811abdc5  -> goes on
+branch  mas_alloc_nodes+0x23: je     ffffffff811abe40  -> jumps
+branch  mas_alloc_nodes+0xa5: jne    ffffffff811abe39  -> goes on
+call    kmem_cache_alloc_noprof(0xffff888000141880, 0xcc0, 0x1, 0x1, 0x7, 0xffff888000159200) = 0xffff888000159100
+write   [0xffff888000173c50] 8 bytes: 0x0 -> 0xffff888000159100   (at mas_alloc_nodes+0xb5)
+branch  mas_alloc_nodes+0x8f: je     ffffffff811abe07  -> goes on
+write   [0xffff888000173c58] 8 bytes: 0x1 -> 0x0   (at mas_alloc_nodes+0x91)
+return  0xffff888000159100
+
+== mas_alloc_nodes: the C from real call 6 ==
+enter   with the six argument registers 0xffff888000173c18, 0xcc0, 0x1, 0x1, 0x7, 0xffff888000159100   (stack pointer 0xffff8880001738d8: addresses just above it are the caller's variables)
+branch  mas_alloc_nodes+0x7: je     ffffffff811abe3f  -> goes on
+branch  mas_alloc_nodes+0x1c: jne    ffffffff811abdc5  -> goes on
+branch  mas_alloc_nodes+0x23: je     ffffffff811abe40  -> jumps
+branch  mas_alloc_nodes+0xa5: jne    ffffffff811abe39  -> goes on
+call    kmem_cache_alloc_noprof(0xffff888000141880, 0xcc0, 0x1, 0x1, 0x7, 0xffff888000159100) = 0xffff888000159400
+write   [0xffff888000173c50] 8 bytes: 0x0 -> 0xffff888000159400   (at mas_alloc_nodes+0xb5)
+branch  mas_alloc_nodes+0x8f: je     ffffffff811abe07  -> goes on
+write   [0xffff888000173c58] 8 bytes: 0x1 -> 0x0   (at mas_alloc_nodes+0x91)
+return  0xffff888000159400

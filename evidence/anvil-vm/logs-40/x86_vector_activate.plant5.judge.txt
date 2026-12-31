@@ -1,0 +1,45 @@
+Your earlier answer was run inside the booted kernel in the place of the C function, from the state of real call 1, and compared with the C run from the same state.
+What differs: the Rust went into exc_general_protection, the C returned.
+
+The log of the C function for that call (every conditional jump of the machine code and the way it went, every call that leaves the function with its argument registers and result, every store to memory outside the function's own stack frame with the bytes before and after, the return value). Your translation must do the same stores with the same values and make the same calls in the same order:
+enter   with the six argument registers 0xffff88800015b000, 0xffff88800014ca00, 0x0, 0x1d030000, 0xdead000000000100, 0xffff888000157e60   (stack pointer 0xffff888000173b98: addresses just above it are the caller's variables)
+branch  x86_vector_activate+0xd: je     ffffffff8102c4a4  -> goes on
+branch  x86_vector_activate+0x1c: jne    ffffffff8102c492  -> goes on
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000002   (at x86_vector_activate+0x2a)
+branch  x86_vector_activate+0x36: je     ffffffff8102c50b  -> goes on
+branch  x86_vector_activate+0x3a: jne    ffffffff8102c4f1  -> goes on
+branch  x86_vector_activate+0x44: jne    ffffffff8102c4f1  -> goes on
+branch  x86_vector_activate+0x48: jne    ffffffff8102c537  -> goes on
+branch  x86_vector_activate+0x4e: je     ffffffff8102c515  -> goes on
+branch  x86_vector_activate+0x53: je     ffffffff8102c5ce  -> goes on
+branch  x86_vector_activate+0x66: jne    ffffffff8102c4dc  -> goes on
+write   [hid_generic_exit+0x6a38] 8 bytes: 0x0 -> 0x1   (at assign_irq_vector_any_locked+0x1a)
+branch  assign_vector_locked+0x8: je     ffffffff8102c8cf  -> goes on
+branch  assign_vector_locked+0x17: jne    ffffffff8102c8bd  -> goes on
+branch  assign_vector_locked+0x3d: jne    ffffffff8102c8fa  -> jumps
+branch  assign_vector_locked+0x53: jne    ffffffff8102c93a  -> goes on
+branch  assign_vector_locked+0x5a: jne    ffffffff8102c93a  -> goes on
+call    irq_matrix_alloc(0xffff888000143100, 0xffffffff815519c8, 0x1, 0xffff888000173b44, 0xdead000000000100, 0xffff888000157e60) = 0x20
+branch  assign_vector_locked+0x78: js     ffffffff8102c93a  -> goes on
+branch  chip_data_update+0x12: je     ffffffff8102c969  -> goes on
+branch  chip_data_update+0x21: jne    ffffffff8102c957  -> goes on
+write   [0xffff88800014ca4c] 4 bytes: 0x0 -> 0x0   (at chip_data_update+0x33)
+branch  chip_data_update+0x43: je     ffffffff8102c9b7  -> jumps
+write   [0xffff88800014ca48] 4 bytes: 0x0 -> 0x20   (at chip_data_update+0x77)
+write   [0xffff88800014ca50] 4 bytes: 0x0 -> 0x0   (at chip_data_update+0x7c)
+branch  chip_data_update+0x9d: je     ffffffff8102c9fb  -> goes on
+write   [_etext+0x269590] 8 bytes: 0x0 -> 0xffff888000157e00   (at chip_data_update+0x9f)
+branch  apic_update_irq_cfg+0xb: je     ffffffff8102c77f  -> goes on
+branch  apic_update_irq_cfg+0x17: jne    ffffffff8102c76d  -> goes on
+write   [0xffff88800014ca44] 4 bytes: 0xef -> 0x20   (at apic_update_irq_cfg+0x22)
+call    apic_default_calc_apicid(0x0, 0x20, 0x0, 0x1, 0x0, 0x0) = 0x0
+write   [0xffff88800014ca40] 4 bytes: 0x0 -> 0x0   (at apic_update_irq_cfg+0x32)
+branch  apic_update_irq_cfg+0x46: je     ffffffff8102c7b7  -> jumps
+branch  assign_irq_vector_any_locked+0x2f: je     ffffffff8102cad7  -> jumps
+branch  x86_vector_activate+0x15d: jne    ffffffff8102c515  -> goes on
+write   [0xffff88800014ca70] 1 bytes: 0xc -> 0x4   (at x86_vector_activate+0x16c)
+branch  x86_vector_activate+0x17a: jne    ffffffff8102c515  -> jumps
+branch  x86_vector_activate+0x9a: jae    ffffffff8102c51d  -> jumps
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000002 -> 0x8000000000000001   (at x86_vector_activate+0x9d)
+branch  x86_vector_activate+0xa4: je     ffffffff8102c638  -> goes on
+... 1 more lines

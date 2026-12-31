@@ -1,0 +1,85 @@
+== async_schedule_node_domain: the C from real call 1 ==
+enter   with the six argument registers 0xffffffff814bcce0, 0x0, 0xffffffff, 0xffffffff8141b530, 0x40, 0xffff   (stack pointer 0xffff888000173e50: addresses just above it are the caller's variables)
+call    __kmalloc_cache_noprof(0xffff888000141100, 0x920, 0x60, 0xffffffff8141b530, 0x40, 0xffff) = 0xffff8880001d77e0
+branch  async_schedule_node_domain+0x2a: je     ffffffff8105452a  -> goes on
+branch  async_schedule_node_domain+0x38: jl     ffffffff81054570  -> jumps
+write   [0xffff8880001d77e0] 8 bytes: 0x0 -> 0xffff8880001d77e0   (at __async_schedule_node_domain+0x1)
+write   [0xffff8880001d77e8] 8 bytes: 0x0 -> 0xffff8880001d77e0   (at __async_schedule_node_domain+0x4)
+write   [0xffff8880001d77f0] 8 bytes: 0x0 -> 0xffff8880001d77f0   (at __async_schedule_node_domain+0xc)
+write   [0xffff8880001d77f8] 8 bytes: 0x0 -> 0xffff8880001d77f0   (at __async_schedule_node_domain+0x10)
+write   [0xffff8880001d7800] 8 bytes: 0x0 -> 0xfffffffe00000   (at __async_schedule_node_domain+0x1e)
+write   [0xffff8880001d7808] 8 bytes: 0x0 -> 0xffff8880001d7808   (at __async_schedule_node_domain+0x26)
+write   [0xffff8880001d7810] 8 bytes: 0x0 -> 0xffff8880001d7808   (at __async_schedule_node_domain+0x2a)
+write   [0xffff8880001d7818] 8 bytes: 0x0 -> 0xffffffff81054830   (at __async_schedule_node_domain+0x2e)
+write   [0xffff8880001d7828] 8 bytes: 0x0 -> 0xffffffff814bcce0   (at __async_schedule_node_domain+0x36)
+write   [0xffff8880001d7830] 8 bytes: 0x0 -> 0x0   (at __async_schedule_node_domain+0x3a)
+write   [0xffff8880001d7838] 8 bytes: 0x0 -> 0xffffffff8141b530   (at __async_schedule_node_domain+0x3e)
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000000 -> 0x8000000000000001   (at __async_schedule_node_domain+0x45)
+write   [_etext+0x26fec0] 8 bytes: 0x1 -> 0x2   (at __async_schedule_node_domain+0x57)
+write   [0xffff8880001d7820] 8 bytes: 0x0 -> 0x1   (at __async_schedule_node_domain+0x5e)
+write   [_etext+0x256238] 8 bytes: 0xffffffff8141b530 -> 0xffff8880001d77e0   (at __async_schedule_node_domain+0x66)
+write   [0xffff8880001d77e0] 8 bytes: 0xffff8880001d77e0 -> 0xffffffff8141b530   (at __async_schedule_node_domain+0x6a)
+write   [0xffff8880001d77e8] 8 bytes: 0xffff8880001d77e0 -> 0xffffffff8141b530   (at __async_schedule_node_domain+0x6d)
+write   [_etext+0x256230] 8 bytes: 0xffffffff8141b530 -> 0xffff8880001d77e0   (at __async_schedule_node_domain+0x71)
+branch  __async_schedule_node_domain+0x78: je     ffffffff81054627  -> jumps
+write   [hid_generic_exit+0xc930] 4 bytes: 0x0 -> 0x1   (at __async_schedule_node_domain+0x97)
+branch  __async_schedule_node_domain+0xa1: jae    ffffffff81054634  -> jumps
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000000   (at __async_schedule_node_domain+0xa8)
+branch  __async_schedule_node_domain+0xaf: je     ffffffff81054657  -> goes on
+call    queue_work_node(0xffffffff, 0xffff8880001b8000, 0xffff8880001d7800, 0xffffffff8141b530, 0xffff8880001d7800, 0xffff8880001d7808) = 0x1
+return  0x1
+
+== async_schedule_node_domain: the C from real call 1 with [0xffffffff815578c0] 4 bytes = 0x8001 (was 0x0) ==
+enter   with the six argument registers 0xffffffff814bcce0, 0x0, 0xffffffff, 0xffffffff8141b530, 0x40, 0xffff   (stack pointer 0xffff888000173e50: addresses just above it are the caller's variables)
+call    __kmalloc_cache_noprof(0xffff888000141100, 0x920, 0x60, 0xffffffff8141b530, 0x40, 0xffff) = 0xffff8880001d77e0
+branch  async_schedule_node_domain+0x2a: je     ffffffff8105452a  -> goes on
+branch  async_schedule_node_domain+0x38: jl     ffffffff81054570  -> goes on
+call    kfree(0xffff8880001d77e0, 0x0, 0x60, 0x8001, 0xdead000000000100, 0xffff8880001d77e0) = 0x46
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000000 -> 0x8000000000000001   (at async_schedule_node_domain+0x45)
+write   [_etext+0x26fec0] 8 bytes: 0x1 -> 0x2   (at async_schedule_node_domain+0x57)
+branch  async_schedule_node_domain+0x62: jae    ffffffff81054555  -> jumps
+write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000000   (at async_schedule_node_domain+0x65)
+branch  async_schedule_node_domain+0x6c: je     ffffffff81054586  -> goes on
+write   [0xffff88800016e578] 8 bytes: 0xffff88800014ce40 -> 0xffff88800014ce40   (at do_populate_rootfs+0x18)
+call    unpack_to_rootfs(0xffffffff81544a24, 0x200, 0xffff8880001d77e0, 0x2, 0x30, 0xffff888000140040) = 0x0
+branch  unpack_initramfs+0x17: jne    ffffffff814bcddc  -> goes on
+branch  unpack_initramfs+0x21: jne    ffffffff814bcda5  -> jumps
+call    _printk(0xffffffff81271fd6, 0xffffffff814b3eb8, 0xffffffff814b3cf0, 0x4, 0xffffffff814b3eb8, 0xffffea0000007c08) = 0x16
+call    unpack_to_rootfs(0xffff88800ffdc000, 0x3c00, 0xffff888000173b90, 0x1, 0x0, 0xffff888000173b88) = 0x0
+branch  unpack_initramfs+0x4a: je     ffffffff814bcda3  -> jumps
+write   [0xffff88800016e578] 8 bytes: 0xffff88800014ce40 -> 0xffff88800014ce40   (at do_populate_rootfs+0x24)
+branch  do_populate_rootfs+0x43: je     ffffffff814bcd66  -> jumps
+call    free_initrd_mem(0xffff88800ffdc000, 0xffff88800ffdfc00, 0xffffffff814b3cf0, 0x0, 0xffffffff814b3e28, 0xffffea0000007c08) = 0x4
+write   [hid_generic_exit+0x30a8] 8 bytes: 0xffff88800ffdc000 -> 0x0   (at do_populate_rootfs+0x6b)
+write   [hid_generic_exit+0x30b0] 8 bytes: 0xffff88800ffdfc00 -> 0x0   (at do_populate_rootfs+0x72)
+call    flush_delayed_fput(0x1, 0x0, 0x27, 0x1, 0x0, 0xffff888000173b88) = 0x0
+call    task_work_run(0xffffffff814ac0a8, 0x0, 0x1, 0x200000, 0x0, 0xffff888000173b88) = 0xffff88800016e000   [tail call]
+return  0x1
+
+== async_schedule_node_domain: the C from real call 1 with [0xffffffff815578c0] 4 bytes = 0x8001 (was 0x0); [0xffffffff81419010] 8 bytes = 0x0 (was 0x8000000000000001) ==
+enter   with the six argument registers 0xffffffff814bcce0, 0x0, 0xffffffff, 0xffffffff8141b530, 0x40, 0xffff   (stack pointer 0xffff888000173e50: addresses just above it are the caller's variables)
+call    __kmalloc_cache_noprof(0xffff888000141100, 0x920, 0x60, 0xffffffff8141b530, 0x40, 0xffff) = 0xffff8880001d77e0
+branch  async_schedule_node_domain+0x2a: je     ffffffff8105452a  -> goes on
+branch  async_schedule_node_domain+0x38: jl     ffffffff81054570  -> goes on
+call    kfree(0xffff8880001d77e0, 0x0, 0x60, 0x8001, 0xdead000000000100, 0xffff8880001d77e0) = 0x46
+write   [_etext+0x253d10] 8 bytes: 0x0 -> 0x1   (at async_schedule_node_domain+0x45)
+write   [_etext+0x26fec0] 8 bytes: 0x1 -> 0x2   (at async_schedule_node_domain+0x57)
+branch  async_schedule_node_domain+0x62: jae    ffffffff81054555  -> jumps
+write   [_etext+0x253d10] 8 bytes: 0x1 -> 0x0   (at async_schedule_node_domain+0x65)
+branch  async_schedule_node_domain+0x6c: je     ffffffff81054586  -> jumps
+call    preempt_schedule_thunk(0xffff888000141100, 0xffffea00000075c0, 0xffff8880001d77e0, 0x2, 0x30, 0xffff888000140040) = 0x146
+write   [0xffff88800016e578] 8 bytes: 0xffff88800014ce40 -> 0xffff88800014ce40   (at do_populate_rootfs+0x18)
+call    unpack_to_rootfs(0xffffffff81544a24, 0x200, 0xffff8880001d77e0, 0x2, 0x30, 0xffff888000140040) = 0x0
+branch  unpack_initramfs+0x17: jne    ffffffff814bcddc  -> goes on
+branch  unpack_initramfs+0x21: jne    ffffffff814bcda5  -> jumps
+call    _printk(0xffffffff81271fd6, 0xffffffff814b3eb8, 0xffffffff814b3cf0, 0x4, 0xffffffff814b3eb8, 0xffffea0000007c08) = 0x16
+call    unpack_to_rootfs(0xffff88800ffdc000, 0x3c00, 0xffff888000173b90, 0x1, 0x0, 0xffff888000173b88) = 0x0
+branch  unpack_initramfs+0x4a: je     ffffffff814bcda3  -> jumps
+write   [0xffff88800016e578] 8 bytes: 0xffff88800014ce40 -> 0xffff88800014ce40   (at do_populate_rootfs+0x24)
+branch  do_populate_rootfs+0x43: je     ffffffff814bcd66  -> jumps
+call    free_initrd_mem(0xffff88800ffdc000, 0xffff88800ffdfc00, 0xffffffff814b3cf0, 0x0, 0xffffffff814b3e28, 0xffffea0000007c08) = 0x4
+write   [hid_generic_exit+0x30a8] 8 bytes: 0xffff88800ffdc000 -> 0x0   (at do_populate_rootfs+0x6b)
+write   [hid_generic_exit+0x30b0] 8 bytes: 0xffff88800ffdfc00 -> 0x0   (at do_populate_rootfs+0x72)
+call    flush_delayed_fput(0x1, 0x0, 0x27, 0x1, 0x0, 0xffff888000173b88) = 0x0
+call    task_work_run(0xffffffff814ac0a8, 0x0, 0x1, 0x200000, 0x0, 0xffff888000173b88) = 0xffff88800016e000   [tail call]
+return  0x1

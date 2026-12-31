@@ -1,0 +1,14 @@
+Your earlier answer was run inside the booted kernel in the place of the C function, from the state of real call 1 with rdi=0x8000000000000000 (was 0x0), and compared with the C run from the same state.
+What differs: 9 bytes of memory differ afterwards.
+
+The log of the C function for that call (every conditional jump of the machine code and the way it went, every call that leaves the function with its argument registers and result, every store to memory outside the function's own stack frame with the bytes before and after, the return value). Your translation must do the same stores with the same values and make the same calls in the same order:
+enter   with the six argument registers 0x8000000000000000, 0xffff888000173ee0, 0x2cccc, 0xffffffff8105bd10, 0x0, 0x0   (stack pointer 0xffff888000173ed8: addresses just above it are the caller's variables)
+write   [0xffff888000173ee0] 8 bytes: 0x0 -> 0x0   (at jiffies_to_timespec64+0x29)
+write   [0xffff888000173ee8] 8 bytes: 0x0 -> 0x0   (at jiffies_to_timespec64+0x2c)
+return  0x0
+
+The same log of your earlier answer:
+enter   with the six argument registers 0x8000000000000000, 0xffff888000173ee0, 0x2cccc, 0xffffffff8105bd10, 0x0, 0x0   (stack pointer 0xffff888000173ed8: addresses just above it are the caller's variables)
+write   [0xffff888000173ee0] 8 bytes: 0x0 -> 0x44b82fa09   (at OWN)
+write   [0xffff888000173ee8] 8 bytes: 0x0 -> 0x2a4ae5ff   (at OWN)
+return  0xffffffffd5b51a00

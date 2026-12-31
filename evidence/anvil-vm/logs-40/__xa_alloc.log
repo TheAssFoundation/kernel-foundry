@@ -1,0 +1,47 @@
+== __xa_alloc: the C from real call 1 ==
+enter   with the six argument registers 0xffffffff814ac620, 0xffff88800016ad0c, 0xffff88800016ac00, 0x7fffffff, 0xcc0, 0xffff8880001b9300   (stack pointer 0xffff888000173db8: addresses just above it are the caller's variables)
+branch  __xa_alloc+0x56: jne    ffffffff811bbb61  -> goes on
+branch  __xa_alloc+0x5f: je     ffffffff811bbb61  -> goes on
+call    xas_find_marked(0xffff888000173d50, 0x7fffffff, 0x0, 0x7fffffff, 0xc00, 0xffff8880001b9300) = 0x0
+branch  __xa_alloc+0x97: je     ffffffff811bbb12  -> goes on
+write   [0xffff88800016ad0c] 4 bytes: 0x0 -> 0x8   (at __xa_alloc+0x9d)
+call    xas_store(0xffff888000173d50, 0xffff88800016ac00, 0x0, 0x7, 0x8, 0xffff88800014e6d8) = 0x0
+call    xas_clear_mark(0xffff888000173d50, 0x0, 0xffff88800014e740, 0x0, 0xffff888000173d50, 0xfffffffe) = 0xffff88800014e6d8
+branch  __xas_nomem+0xc: je     ffffffff811bb719  -> goes on
+branch  __xas_nomem+0x15: je     ffffffff811bb807  -> jumps
+branch  __xa_alloc+0xcc: jne    ffffffff811bbaef  -> goes on
+return  0x0
+
+== __xa_alloc: the C from real call 1 with [0xffffffff814ac620] 1 bytes = 0x3 (was 0x4) ==
+enter   with the six argument registers 0xffffffff814ac620, 0xffff88800016ad0c, 0xffff88800016ac00, 0x7fffffff, 0xcc0, 0xffff8880001b9300   (stack pointer 0xffff888000173db8: addresses just above it are the caller's variables)
+branch  __xa_alloc+0x56: jne    ffffffff811bbb61  -> goes on
+branch  __xa_alloc+0x5f: je     ffffffff811bbb61  -> jumps
+return  0xffffffea
+
+== __xa_alloc: the C from real call 2 ==
+enter   with the six argument registers 0xffffffff814ac620, 0xffff88800016ae8c, 0xffff88800016ad80, 0x7fffffff, 0xcc0, 0xffff8880001b9340   (stack pointer 0xffff888000173dd0: addresses just above it are the caller's variables)
+branch  __xa_alloc+0x56: jne    ffffffff811bbb61  -> goes on
+branch  __xa_alloc+0x5f: je     ffffffff811bbb61  -> goes on
+call    xas_find_marked(0xffff888000173d68, 0x7fffffff, 0x0, 0x7fffffff, 0xc00, 0xffff8880001b9340) = 0x0
+branch  __xa_alloc+0x97: je     ffffffff811bbb12  -> goes on
+write   [0xffff88800016ae8c] 4 bytes: 0x0 -> 0x9   (at __xa_alloc+0x9d)
+call    xas_store(0xffff888000173d68, 0xffff88800016ad80, 0x0, 0x8, 0x9, 0xffff88800014e6d8) = 0x0
+call    xas_clear_mark(0xffff888000173d68, 0x0, 0xffff88800014e748, 0x0, 0xffff888000173d68, 0xfffffffe) = 0xffff88800014e6d8
+branch  __xas_nomem+0xc: je     ffffffff811bb719  -> goes on
+branch  __xas_nomem+0x15: je     ffffffff811bb807  -> jumps
+branch  __xa_alloc+0xcc: jne    ffffffff811bbaef  -> goes on
+return  0x0
+
+== __xa_alloc: the C from real call 3 ==
+enter   with the six argument registers 0xffffffff814ac620, 0xffff8880001d810c, 0xffff8880001d8000, 0x7fffffff, 0xcc0, 0xffff8880001b9380   (stack pointer 0xffff888000173dd8: addresses just above it are the caller's variables)
+branch  __xa_alloc+0x56: jne    ffffffff811bbb61  -> goes on
+branch  __xa_alloc+0x5f: je     ffffffff811bbb61  -> goes on
+call    xas_find_marked(0xffff888000173d70, 0x7fffffff, 0x0, 0x7fffffff, 0xc00, 0xffff8880001b9380) = 0x0
+branch  __xa_alloc+0x97: je     ffffffff811bbb12  -> goes on
+write   [0xffff8880001d810c] 4 bytes: 0x0 -> 0xa   (at __xa_alloc+0x9d)
+call    xas_store(0xffff888000173d70, 0xffff8880001d8000, 0x0, 0x9, 0xa, 0xffff88800014e6d8) = 0x0
+call    xas_clear_mark(0xffff888000173d70, 0x0, 0xffff88800014e750, 0x0, 0xffff888000173d70, 0xfffffffe) = 0xffff88800014e6d8
+branch  __xas_nomem+0xc: je     ffffffff811bb719  -> goes on
+branch  __xas_nomem+0x15: je     ffffffff811bb807  -> jumps
+branch  __xa_alloc+0xcc: jne    ffffffff811bbaef  -> goes on
+return  0x0

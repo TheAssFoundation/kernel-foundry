@@ -4,13 +4,37 @@ h1,h2{color:#fff}.now{border:1px solid #4a7;background:#16221b;padding:1em 1.2em
 table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #333;padding:.3em .7em;text-align:left;vertical-align:top}th{background:#1d2026}
 code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}small{color:#9aa}.g{color:#7d9}.w{color:#db8}.r{color:#e88}</style>
 <h1>Anvil, 30 December evening: your six choices, measured</h1>
-<div class="now"><b>Now (30 December 2026, 22:50 EST)</b><ul>
-<li><b>Installed:</b> nothing to install. The repository (branch <code>research</code>) holds Anvil <b>0.6.8</b>: your fact cards (0.6.7, merged) plus this evening's changes.</li>
-<li><b>Actually running:</b> nothing. The 0.6.6 run ended at 21:21. Anvil is <b>paused</b> as you chose ("merge when idle, hold the run"): no run starts by itself, not after a restart either.</li>
-<li><b>You must do:</b> decide when the next run starts. It makes every test anew (stricter memory check) and judges the random-number functions. Start: <code>cd ~/Documents/kernel-foundry &amp;&amp; anvil/bin/anvil resume &amp;&amp; anvil/bin/anvil recheck --rebuild &amp;&amp; anvil/bin/anvil run --until-idle</code></li>
-<li><b>Built and measured, not yet through a run:</b> the stand-in for the random-number instruction, the stricter memory check, the check of return types. No stored result has been judged with them.</li>
-<li><b>Measured tonight:</b> your handoff's steps on the lab (section 6), the Haiku trial of the card in the request (section 7), what the set-aside pile became (section 5).</li>
-<li><b>Check:</b> <code>cd ~/Documents/kernel-foundry &amp;&amp; python3 -B -m anvil status</code> (says "paused" and why)</li></ul></div>
+<div class="now"><b>Now (31 December 2026, 00:02 EST)</b><ul>
+<li><b>Your message of 22:55 arrived</b> (yes, I got it) and is done as far as its done-check: the planted defects were rerun with the log as the judge. <b>19 of 75 told apart</b> (this afternoon: 10 of 56). Section 0 below.</li>
+<li><b>Installed:</b> nothing to install. The repository (branch <code>research</code>) holds Anvil 0.6.8 and the new trial tools in <code>evidence/anvil-vm/</code>.</li>
+<li><b>Actually running:</b> nothing. Anvil is <b>paused</b> as you chose; no run and no batch starts before your handoff.</li>
+<li><b>You must do:</b> send the handoff when it is ready. Nothing else.</li>
+<li><b>Built and measured, not in the engine:</b> the logger and the judge on the log are trial tools beside Anvil. A pass of this judge is <b>weak</b>, as you said.</li>
+<li><b>Check:</b> <code>cd ~/Documents/kernel-foundry &amp;&amp; python3 -B -m anvil status</code> (says "paused" and why); the numbers: <code>evidence/anvil-vm/logged-in-kernel-40.txt</code></li></ul></div>
+
+<h2>0. Your logging idea, built: the log is the judge</h2>
+<p><b>KCOV first, as you asked:</b> not used. It is not in the lab kernel; switching it on compiles a call into every block, so it would be another kernel than the one Anvil translates; it follows one task only, not interrupts, and leaves out locking and the scheduler by design; it records block addresses, no values, no writes. Instead the judge's debugger port steps the unchanged machine code one instruction at a time and reads everything off the processor. 40 functions with all their states take 8 minutes.</p>
+<p><b>What one log looks like</b> (the C, one real call of <code>cpupri_set</code> with one argument changed):</p>
+<pre style="background:#1d2026;padding:.6em;overflow:auto">enter   with the six argument registers ...
+branch  cpupri_set+0x11: je  -> goes on
+branch  cpupri_set+0x16: je  -> goes on
+branch  cpupri_set+0x1b: jne -> jumps
+write   [hid_generic_exit+0xd118] 1 bytes: 0x0 -> 0x1
+write   [hid_generic_exit+0xd110] 4 bytes: 0x0 -> 0x1
+write   [0xffff888000144008] 4 bytes: 0x0 -> 0x63
+return  0xffff888000144008</pre>
+<p>Calls that the source does not show (unlock, cleanup at the end of a guard, tail calls) are in the log like any other call.</p>
+<table><tr><th>Your rule</th><th>What was built</th><th>Measured</th></tr>
+<tr><td>1. Same start for C and Rust</td><td>one snapshot of the machine at a real call; both start from it, with the same cells changed</td><td class="g">yes, by construction</td></tr>
+<tr><td>2. Only states the kernel could be in; throw out where the C breaks</td><td>a real call with one or more cells changed; the cell is found by reading the comparison in front of a branch that went only one way</td><td>698 states tried, <b>102 thrown out</b> because the C faulted or hit a BUG, 641 kept</td></tr>
+<tr><td>3. A branch that never ran is UNKNOWN</td><td>listed per function with place and instruction</td><td class="w">137 of 242 branch directions ran; 105 UNKNOWN; all branches ran in 11 of 27 functions</td></tr>
+<tr><td>The log is the judge</td><td>the Rust is stepped from the same state and compared: return, all memory, calls in order with arguments, bytes written at each call</td><td class="g">right translations: 38 of 39 never flagged over 624 states (the one is a known artefact of the trial)</td></tr>
+<tr><td><b>Done-check: planted defects</b></td><td>80 files, 5 do not compile, 75 ran</td><td><b>19 of 75 told apart</b> (this afternoon 10 of 56; on the same 62 files the old judge ran: 14 against 7 clean ones)</td></tr></table>
+<p>By kind of defect: "one element further" 14 of 22, "other error number" 3 of 14, "saturates" 1 of 20, "cut to 32 bits" 1 of 18. The two arithmetic kinds only show for values near the top of the number range, which neither real calls nor pushed states carry there. The normal test tells 153 of 182, so <b>a kernel pass stays weak</b>.</p>
+<p><b><code>build_detached_freelist</code>:</b> the wrong translation is now the first case of this judge's exam and is refused (6 of 7 states). It went back to Haiku with the log of the store (the C writes the slab's address, the Rust wrote 0). Translated at the first attempt: the model saw from the log that it had taken <code>struct page</code> as 56 bytes; it is 64. The new translation leaves the kernel exactly as the C on all 7 states (13 of 22 branches ran, 9 UNKNOWN).</p>
+<p class="w"><b>What this cannot see, plainly:</b> races (it is one call at a time, one processor, interrupts held off); a branch that never ran (105 here); a choice the machine code makes without a jump; values the states do not carry; time values and log messages (left out, because they differ between two runs of the C itself); calls that touch user memory or sleep; functions the workload never calls; and whether a pushed state the C survives can really occur in a running kernel.</p>
+<p>Seven faults of the judge itself were found and fixed on the way (list in <code>evidence/anvil-vm/results.txt</code>); two of them (single step after moving the instruction pointer under KVM; the kernel's stack kept at 8 bytes where the Rust expects 16) also explain Rust runs this afternoon's judge lost.</p>
+
 
 <h2>1. Your seed question</h2>
 <p>"one was a seed and it set aside cause it gives diff values, isnt that what a seed does". <b>Yes.</b> <code>rdseed_long</code> asks the processor for a fresh random number; being different every time is its whole job. Nothing was wrong with it or with its Rust. Anvil's test compares the C's answer with the Rust's answer, and here the C does not even agree with itself, so there was nothing to compare. It cost 27 model calls.</p>
@@ -86,5 +110,5 @@ code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}
 <tr><td>Rules in the stand-ins, trap checks switched on</td><td>your handoff leaves both to you</td></tr></table>
 
 <h2>Files</h2>
-<p><code>evidence/anvil-vm/results.txt</code> (kernel judge), <code>evidence/anvil-seed/results.txt</code> (seed), <code>evidence/anvil-decl/results.txt</code> (declarations), <code>evidence/anvil-mem/hits-verdict.txt</code> and <code>trial2-result.txt</code> (memory reports and the two checker trials), <code>anvil/DECISIONS.md</code> (the decision tree and your choices), <code>evidence/anvil-facts/*-lab.*</code> (the handoff on the lab), <code>evidence/anvil-facts6/trial-lab.txt</code> (Haiku trial), <code>evidence/anvil-seed/suites-0.6.8.txt</code> (test suites).</p>
+<p><code>evidence/anvil-vm/results.txt</code> (kernel judge; last section: the log as the judge), <code>evidence/anvil-vm/logs-40/</code> (the logs), <code>evidence/anvil-vm/exam/</code> (build_detached_freelist), <code>evidence/anvil-seed/results.txt</code> (seed), <code>evidence/anvil-decl/results.txt</code> (declarations), <code>evidence/anvil-mem/hits-verdict.txt</code> and <code>trial2-result.txt</code> (memory reports and the two checker trials), <code>anvil/DECISIONS.md</code> (the decision tree and your choices), <code>evidence/anvil-facts/*-lab.*</code> (the handoff on the lab), <code>evidence/anvil-facts6/trial-lab.txt</code> (Haiku trial), <code>evidence/anvil-seed/suites-0.6.8.txt</code> (test suites).</p>
 <small>Written with AI assistance (Claude). Every number on this page comes from a file named above.</small>

@@ -1,0 +1,13 @@
+Your earlier answer was run inside the booted kernel in the place of the C function, from the state of real call 1, and compared with the C run from the same state.
+What differs: 5 bytes of memory differ afterwards.
+
+The log of the C function for that call (every conditional jump of the machine code and the way it went, every call that leaves the function with its argument registers and result, every store to memory outside the function's own stack frame with the bytes before and after, the return value). Your translation must do the same stores with the same values and make the same calls in the same order:
+enter   with the six argument registers 0xffffea000000a100, 0xffff888000284004, 0x7ffffffff000, 0x0, 0x100cc0, 0xffff88800026349b   (stack pointer 0xffff888000173e98: addresses just above it are the caller's variables)
+write   [0xffffea000000a134] 4 bytes: 0x3 -> 0x2   (at page_put_link)
+branch  page_put_link+0x3: je     ffffffff810a58b0  -> goes on
+return  0xffffffff810ede60
+
+The same log of your earlier answer:
+enter   with the six argument registers 0xffffea000000a100, 0xffff888000284004, 0x7ffffffff000, 0x0, 0x100cc0, 0xffff88800026349b   (stack pointer 0xffff888000173e98: addresses just above it are the caller's variables)
+write   [0xffffea000000a135] 4 bytes: 0x0 -> 0xffffffff   (at OWN)
+return  0xffffffff810ede60

@@ -1,0 +1,213 @@
+[
+ {
+  "name": "build_detached_freelist",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   294
+  ],
+  "unread": 0,
+  "tried": 16,
+  "real_calls": 1,
+  "states_kept": 7,
+  "thrown_out": {
+   "went into exc_page_fault": 9,
+   "went into exc_general_protection": 1
+  },
+  "branches": 22,
+  "branches_run": 13,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "build_detached_freelist+0x2a",
+    "text": "jb     ffffffff810da205",
+    "never": "went on"
+   },
+   {
+    "at": "build_detached_freelist+0x8a",
+    "text": "je     ffffffff810da396",
+    "never": "jumped"
+   },
+   {
+    "at": "build_detached_freelist+0x115",
+    "text": "ja     ffffffff810da2ea",
+    "never": "jumped"
+   },
+   {
+    "at": "build_detached_freelist+0x15d",
+    "text": "je     ffffffff810da343",
+    "never": "went on"
+   },
+   {
+    "at": "build_detached_freelist+0x162",
+    "text": "je     ffffffff810da38c",
+    "never": "went on"
+   },
+   {
+    "at": "build_detached_freelist+0x162",
+    "text": "je     ffffffff810da38c",
+    "never": "jumped"
+   },
+   {
+    "at": "build_detached_freelist+0x16f",
+    "text": "jne    ffffffff810da2db",
+    "never": "went on"
+   },
+   {
+    "at": "build_detached_freelist+0x16f",
+    "text": "jne    ffffffff810da2db",
+    "never": "jumped"
+   },
+   {
+    "at": "build_detached_freelist+0x193",
+    "text": "je     ffffffff810da379",
+    "never": "went on"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "wrong1": {
+    "states": 7,
+    "told": 6,
+    "first": {
+     "by": "memory",
+     "said": "5 bytes of memory differ afterwards",
+     "where": [
+      [
+       371,
+       3080,
+       5,
+       "8055000000eaffff006515008088ffff006a15008088ffff",
+       "0000000000000000006515008088ffff006a15008088ffff"
+      ]
+     ],
+     "state": "real call 1",
+     "c_log": [
+      "enter   with the six argument registers 0xffff888000141880, 0x6, 0xffff8880001d7f20, 0xffff888000173c08, 0xffff888000156400, 0xf   (stack pointer 0xffff888000173c00: addresses just above it are the caller's variables)",
+      "branch  build_detached_freelist+0x2a: jb     ffffffff810da205  -> jumps",
+      "branch  build_detached_freelist+0x80: je     ffffffff810da257  -> goes on",
+      "write   [0xffff888000173c08] 8 bytes: 0xffff8880001463c8 -> 0xffffea0000005580   (at build_detached_freelist+0x82)",
+      "write   [0xffff888000173c28] 8 bytes: 0x0 -> 0xffff888000141880   (at build_detached_freelist+0x97)",
+      "write   [0xffff888000173c10] 8 bytes: 0x0 -> 0xffff888000156500   (at build_detached_freelist+0x9b)",
+      "write   [0xffff888000173c18] 8 bytes: 0x0 -> 0xffff888000156500   (at build_detached_freelist+0x9f)",
+      "write   [0xffff888000173c20] 4 bytes: 0x0 -> 0x1   (at build_detached_freelist+0xa3)",
+      "write   [0xffff888000156580] 8 bytes: 0xffff888000156400 -> 0x0   (at build_detached_freelist+0xad)",
+      "branch  build_detached_freelist+0xb8: je     ffffffff810da391  -> goes on",
+      "branch  build_detached_freelist+0x115: ja     ffffffff810da2ea  -> goes on",
+      "branch  build_detached_freelist+0x14f: je     ffffffff810da323  -> jumps",
+      "branch  build_detached_freelist+0x15d: je     ffffffff810da343  -> jumps",
+      "write   [0xffff888000156680] 8 bytes: 0xffff888000156500 -> 0xffff888000156500   (at build_detached_freelist+0x17e)",
+      "write   [0xffff888000173c18] 8 bytes: 0xffff888000156500 -> 0xffff888000156600   (at build_detached_freelist+0x182)",
+      "write   [0xffff888000173c20] 4 bytes: 0x1 -> 0x2   (at build_detached_freelist+0x186)",
+      "branch  build_detached_freelist+0x193: je     ffffffff810da379  -> jumps",
+      "branch  build_detached_freelist+0x1b4: jne    ffffffff810da2ad  -> jumps",
+      "branch  build_detached_freelist+0x115: ja     ffffffff810da2ea  -> goes on",
+      "branch  build_detached_freelist+0x14f: je     ffffffff810da323  -> jumps",
+      "branch  build_detached_freelist+0x15d: je     ffffffff810da343  -> jumps",
+      "write   [0xffff888000156780] 8 bytes: 0xffff888000156600 -> 0xffff888000156600   (at build_detached_freelist+0x17e)",
+      "write   [0xffff888000173c18] 8 bytes: 0xffff888000156600 -> 0xffff888000156700   (at build_detached_freelist+0x182)",
+      "write   [0xffff888000173c20] 4 bytes: 0x2 -> 0x3   (at build_detached_freelist+0x186)",
+      "branch  build_detached_freelist+0x193: je     ffffffff810da379  -> jumps",
+      "branch  build_detached_freelist+0x1b4: jne    ffffffff810da2ad  -> jumps",
+      "branch  build_detached_freelist+0x115: ja     ffffffff810da2ea  -> goes on",
+      "branch  build_detached_freelist+0x14f: je     ffffffff810da323  -> jumps",
+      "branch  build_detached_freelist+0x15d: je     ffffffff810da343  -> jumps",
+      "write   [0xffff888000156880] 8 bytes: 0xffff888000156700 -> 0xffff888000156700   (at build_detached_freelist+0x17e)",
+      "write   [0xffff888000173c18] 8 bytes: 0xffff888000156700 -> 0xffff888000156800   (at build_detached_freelist+0x182)",
+      "write   [0xffff888000173c20] 4 bytes: 0x3 -> 0x4   (at build_detached_freelist+0x186)",
+      "branch  build_detached_freelist+0x193: je     ffffffff810da379  -> jumps",
+      "branch  build_detached_freelist+0x1b4: jne    ffffffff810da2ad  -> jumps",
+      "branch  build_detached_freelist+0x115: ja     ffffffff810da2ea  -> goes on",
+      "branch  build_detached_freelist+0x14f: je     ffffffff810da323  -> jumps",
+      "branch  build_detached_freelist+0x15d: je     ffffffff810da343  -> jumps",
+      "write   [0xffff888000156d80] 8 bytes: 0xffff888000156800 -> 0xffff888000156800   (at build_detached_freelist+0x17e)",
+      "write   [0xffff888000173c18] 8 bytes: 0xffff888000156800 -> 0xffff888000156d00   (at build_detached_freelist+0x182)",
+      "write   [0xffff888000173c20] 4 bytes: 0x4 -> 0x5   (at build_detached_freelist+0x186)",
+      "branch  build_detached_freelist+0x193: je     ffffffff810da379  -> jumps",
+      "branch  build_detached_freelist+0x1b4: jne    ffffffff810da2ad  -> jumps",
+      "branch  build_detached_freelist+0x115: ja     ffffffff810da2ea  -> goes on",
+      "branch  build_detached_freelist+0x14f: je     ffffffff810da323  -> jumps",
+      "branch  build_detached_freelist+0x15d: je     ffffffff810da343  -> jumps",
+      "write   [0xffff888000156a80] 8 bytes: 0xffff888000156d00 -> 0xffff888000156d00   (at build_detached_freelist+0x17e)",
+      "write   [0xffff888000173c18] 8 bytes: 0xffff888000156d00 -> 0xffff888000156a00   (at build_detached_freelist+0x182)",
+      "write   [0xffff888000173c20] 4 bytes: 0x5 -> 0x6   (at build_detached_freelist+0x186)",
+      "branch  build_detached_freelist+0x193: je     ffffffff810da379  -> jumps",
+      "branch  build_detached_freelist+0x1b4: jne    ffffffff810da2ad  -> goes on",
+      "return  0x0"
+     ],
+     "rust_log": [
+      "enter   with the six argument registers 0xffff888000141880, 0x6, 0xffff8880001d7f20, 0xffff888000173c08, 0xffff888000156400, 0xf   (stack pointer 0xffff888000173c00: addresses just above it are the caller's variables)",
+      "branch  OWN: jbe    ffffffff811a1980  -> jumps",
+      "branch  OWN: jne    ffffffff811a19f7  -> jumps",
+      "branch  OWN: je     ffffffff811a1b54  -> goes on",
+      "write   [0xffff888000173c08] 8 bytes: 0xffff8880001463c8 -> 0x0   (at OWN)",
+      "write   [0xffff888000173c28] 8 bytes: 0x0 -> 0xffff888000141880   (at OWN)",
+      "write   [0xffff888000173c10] 8 bytes: 0x0 -> 0xffff888000156500   (at OWN)",
+      "write   [0xffff888000173c18] 8 bytes: 0x0 -> 0xffff888000156500   (at OWN)",
+      "write   [0xffff888000173c20] 4 bytes: 0x0 -> 0x1   (at OWN)",
+      "write   [0xffff888000156580] 8 bytes: 0xffff888000156400 -> 0x0   (at OWN)",
+      "branch  OWN: je     ffffffff811a1b4d  -> goes on",
+      "branch  OWN: jbe    ffffffff811a1a80  -> jumps",
+      "branch  OWN: je     ffffffff811a1ac4  -> goes on",
+      "branch  OWN: je     ffffffff811a1af0  -> jumps",
+      "write   [0xffff888000156680] 8 bytes: 0xffff888000156500 -> 0xffff888000156500   (at OWN)",
+      "write   [0xffff888000173c18] 8 bytes: 0xffff888000156500 -> 0xffff888000156600   (at OWN)",
+      "write   [0xffff888000173c20] 4 bytes: 0x1 -> 0x2   (at OWN)",
+      "branch  OWN: je     ffffffff811a1b28  -> jumps",
+      "branch  OWN: jne    ffffffff811a1a51  -> jumps",
+      "branch  OWN: jbe    ffffffff811a1a80  -> jumps",
+      "branch  OWN: je     ffffffff811a1ac4  -> goes on",
+      "branch  OWN: je     ffffffff811a1af0  -> jumps",
+      "write   [0xffff888000156780] 8 bytes: 0xffff888000156600 -> 0xffff888000156600   (at OWN)",
+      "write   [0xffff888000173c18] 8 bytes: 0xffff888000156600 -> 0xffff888000156700   (at OWN)",
+      "write   [0xffff888000173c20] 4 bytes: 0x2 -> 0x3   (at OWN)",
+      "branch  OWN: je     ffffffff811a1b28  -> jumps",
+      "branch  OWN: jne    ffffffff811a1a51  -> jumps",
+      "branch  OWN: jbe    ffffffff811a1a80  -> jumps",
+      "branch  OWN: je     ffffffff811a1ac4  -> goes on",
+      "branch  OWN: je     ffffffff811a1af0  -> jumps",
+      "write   [0xffff888000156880] 8 bytes: 0xffff888000156700 -> 0xffff888000156700   (at OWN)",
+      "write   [0xffff888000173c18] 8 bytes: 0xffff888000156700 -> 0xffff888000156800   (at OWN)",
+      "write   [0xffff888000173c20] 4 bytes: 0x3 -> 0x4   (at OWN)",
+      "branch  OWN: je     ffffffff811a1b28  -> jumps",
+      "branch  OWN: jne    ffffffff811a1a51  -> jumps",
+      "branch  OWN: jbe    ffffffff811a1a80  -> jumps",
+      "branch  OWN: je     ffffffff811a1ac4  -> goes on",
+      "branch  OWN: je     ffffffff811a1af0  -> jumps",
+      "write   [0xffff888000156d80] 8 bytes: 0xffff888000156800 -> 0xffff888000156800   (at OWN)",
+      "write   [0xffff888000173c18] 8 bytes: 0xffff888000156800 -> 0xffff888000156d00   (at OWN)",
+      "write   [0xffff888000173c20] 4 bytes: 0x4 -> 0x5   (at OWN)",
+      "branch  OWN: je     ffffffff811a1b28  -> jumps",
+      "branch  OWN: jne    ffffffff811a1a51  -> jumps",
+      "branch  OWN: jbe    ffffffff811a1a80  -> jumps",
+      "branch  OWN: je     ffffffff811a1ac4  -> goes on",
+      "branch  OWN: je     ffffffff811a1af0  -> jumps",
+      "write   [0xffff888000156a80] 8 bytes: 0xffff888000156d00 -> 0xffff888000156d00   (at OWN)",
+      "write   [0xffff888000173c18] 8 bytes: 0xffff888000156d00 -> 0xffff888000156a00   (at OWN)",
+      "write   [0xffff888000173c20] 4 bytes: 0x5 -> 0x6   (at OWN)",
+      "branch  OWN: je     ffffffff811a1b28  -> jumps",
+      "branch  OWN: jne    ffffffff811a1a51  -> goes on",
+      "return  0x0"
+     ]
+    },
+    "by": {
+     "memory": 5,
+     "return": 1
+    }
+   }
+  },
+  "ret_bits": 32,
+  "secs": 11.8
+ }
+]

@@ -1,0 +1,28 @@
+== irq_activate: the C from real call 1 ==
+enter   with the six argument registers 0xffff888000157e00, 0xffff888000157e00, 0x0, 0xffff88800016e000, 0xdead000000000100, 0xffff888000157e60   (stack pointer 0xffff888000173be8: addresses just above it are the caller's variables)
+branch  irq_activate+0x8: jne    ffffffff810769c5  -> goes on
+call    irq_domain_activate_irq(0xffff888000157e18, 0x0, 0x0, 0xffff88800016e000, 0xdead000000000100, 0xffff888000157e60) = 0x0   [tail call]
+return  0x0
+
+== irq_activate: the C from real call 1 with [0xffff888000157e02] 1 bytes = 0x20 (was 0x3) ==
+enter   with the six argument registers 0xffff888000157e00, 0xffff888000157e00, 0x0, 0xffff88800016e000, 0xdead000000000100, 0xffff888000157e60   (stack pointer 0xffff888000173be8: addresses just above it are the caller's variables)
+branch  irq_activate+0x8: jne    ffffffff810769c5  -> jumps
+return  0x0
+
+== irq_activate: the C from real call 2 ==
+enter   with the six argument registers 0xffff888000157e00, 0xffff888000157e00, 0x0, 0xffff88800016e000, 0xdead000000000100, 0xffff888000157e60   (stack pointer 0xffff888000173be8: addresses just above it are the caller's variables)
+branch  irq_activate+0x8: jne    ffffffff810769c5  -> goes on
+call    irq_domain_activate_irq(0xffff888000157e18, 0x0, 0x0, 0xffff88800016e000, 0xdead000000000100, 0xffff888000157e60) = 0x0   [tail call]
+return  0x0
+
+== irq_activate: the C from real call 3 ==
+enter   with the six argument registers 0xffff888000155800, 0xffff888000155800, 0x0, 0xffff88800016e000, 0xdead000000000100, 0xffff888000155860   (stack pointer 0xffff888000173be8: addresses just above it are the caller's variables)
+branch  irq_activate+0x8: jne    ffffffff810769c5  -> goes on
+call    irq_domain_activate_irq(0xffff888000155818, 0x0, 0x0, 0xffff88800016e000, 0xdead000000000100, 0xffff888000155860) = 0x0   [tail call]
+return  0x0
+
+== irq_activate: the C from real call 4 ==
+enter   with the six argument registers 0xffff888000155e00, 0xffff888000155e00, 0x0, 0xffff88800016e000, 0xdead000000000100, 0xffff888000155e60   (stack pointer 0xffff888000173b48: addresses just above it are the caller's variables)
+branch  irq_activate+0x8: jne    ffffffff810769c5  -> goes on
+call    irq_domain_activate_irq(0xffff888000155e18, 0x0, 0x0, 0xffff88800016e000, 0xdead000000000100, 0xffff888000155e60) = 0x0   [tail call]
+return  0x0

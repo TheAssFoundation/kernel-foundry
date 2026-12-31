@@ -1,0 +1,52 @@
+Your earlier answer was run inside the booted kernel in the place of the C function, from the state of real call 1, and compared with the C run from the same state.
+What differs: 7 bytes of memory differ afterwards.
+
+The log of the C function for that call (every conditional jump of the machine code and the way it went, every call that leaves the function with its argument registers and result, every store to memory outside the function's own stack frame with the bytes before and after, the return value). Your translation must do the same stores with the same values and make the same calls in the same order:
+enter   with the six argument registers 0xffff888000289780, 0x1, 0x2800051, 0x0, 0x0, 0xffff888000140060   (stack pointer 0xffff888000173e40: addresses just above it are the caller's variables)
+branch  fs_context_for_reconfigure+0x8: jne    ffffffff81112a50  -> goes on
+call    __kmalloc_cache_noprof(0xffff888000141180, 0x400dc0, 0x88, 0x2800051, 0x2, 0xffff888000140060) = 0xffff8880002890c0
+branch  alloc_fs_context+0x32: je     ffffffff811129d6  -> goes on
+write   [0xffff888000289144] 4 bytes: 0x0 -> 0x2   (at alloc_fs_context+0x48)
+write   [0xffff888000289138] 4 bytes: 0x0 -> 0x1   (at alloc_fs_context+0x4e)
+write   [0xffff88800028913c] 4 bytes: 0x0 -> 0x2800051   (at alloc_fs_context+0x52)
+call    get_filesystem(0xffffffff814ab668, 0x0, 0xc0, 0x0, 0xdead000000000100, 0xffff8880002890c0) = 0xffffffff814ab668
+write   [0xffff8880002890d8] 8 bytes: 0x0 -> 0xffffffff814ab668   (at alloc_fs_context+0x5e)
+branch  alloc_fs_context+0x73: je     ffffffff81112980  -> goes on
+write   [0xffff888000263438] 4 bytes: 0x0 -> 0x0   (at alloc_fs_context+0x75)
+write   [0xffff8880002633c0] 8 bytes: 0x3 -> 0x4   (at alloc_fs_context+0x7c)
+write   [0xffff888000289108] 8 bytes: 0x0 -> 0xffff8880002633c0   (at alloc_fs_context+0x80)
+write   [0xffff888000289100] 8 bytes: 0x0 -> 0x0   (at alloc_fs_context+0x8f)
+write   [0xffff888000289110] 8 bytes: 0x0 -> 0xffffffff8126f16a   (at alloc_fs_context+0x96)
+call    mutex_init_generic(0xffff8880002890c8, 0x0, 0xc0, 0xffff8880002633c0, 0xdead000000000100, 0xffff8880002890c0) = 0x0
+branch  alloc_fs_context+0xa9: jne    ffffffff811129df  -> goes on
+write   [0xffff88800028c0b4] 4 bytes: 0x2 -> 0x3   (at alloc_fs_context+0xaf)
+write   [0xffff8880002890f8] 8 bytes: 0x0 -> 0xffffffff81433ca8   (at alloc_fs_context+0xb5)
+branch  alloc_fs_context+0xc6: je     ffffffff811129ec  -> goes on
+call    lockref_get(0xffff888000289800, 0x0, 0xc0, 0xffff8880002633c0, 0xdead000000000100, 0xffff8880002890c0) = 0xffff88800028c000
+write   [0xffff8880002890f0] 8 bytes: 0x0 -> 0xffff888000289780   (at alloc_fs_context+0xec)
+call    ramfs_init_fs_context(0xffff8880002890c0, 0x0, 0xc0, 0xffff8880002633c0, 0xdead000000000100, 0xffff8880002890c0) = 0x0
+branch  alloc_fs_context+0xfc: js     ffffffff81112a07  -> goes on
+write   [0xffff888000289146] 1 bytes: 0x0 -> 0x1   (at alloc_fs_context+0xfe)
+return  0xffff8880002890c0
+
+The same log of your earlier answer:
+enter   with the six argument registers 0xffff888000289780, 0x1, 0x2800051, 0x0, 0x0, 0xffff888000140060   (stack pointer 0xffff888000173e40: addresses just above it are the caller's variables)
+call    __kmalloc_cache_noprof(0xffff888000141180, 0x400dc0, 0x88, 0x0, 0x0, 0xffff888000140060) = 0xffff8880002890c0
+write   [0xffff888000289144] 1 bytes: 0x0 -> 0x2   (at OWN)
+write   [0xffff888000289138] 4 bytes: 0x0 -> 0x1   (at OWN)
+write   [0xffff88800028913c] 4 bytes: 0x0 -> 0x2800051   (at OWN)
+call    get_filesystem(0xffffffff814ab668, 0x0, 0xc0, 0x0, 0xdead000000000100, 0xffff8880002890c0) = 0xffffffff814ab668
+write   [0xffff8880002890d8] 8 bytes: 0x0 -> 0xffffffff814ab668   (at OWN)
+write   [0xffff888000263438] 4 bytes: 0x0 -> 0x0   (at OWN)
+write   [0xffff8880002633c0] 8 bytes: 0x3 -> 0x4   (at OWN)
+write   [0xffff888000289109] 8 bytes: 0x0 -> 0xffff8880002633c0   (at OWN)
+write   [0xffff888000289100] 8 bytes: 0x0 -> 0x0   (at OWN)
+write   [0xffff888000289110] 8 bytes: 0xff -> 0xffffffff8126f16a   (at OWN)
+call    mutex_init_generic(0xffff8880002890c8, 0x0, 0xffffffff81419008, 0xffff88800016e000, 0xdead000000000100, 0xffff8880002890c0) = 0x0
+write   [0xffff88800028c0b4] 4 bytes: 0x2 -> 0x3   (at OWN)
+write   [0xffff8880002890f8] 8 bytes: 0x0 -> 0xffffffff81433ca8   (at OWN)
+call    lockref_get(0xffff888000289800, 0x0, 0xffffffff81419008, 0xffff88800016e000, 0xdead000000000100, 0xffff8880002890c0) = 0xffffffff81433ca8
+write   [0xffff8880002890f0] 8 bytes: 0x0 -> 0xffff888000289780   (at OWN)
+call    ramfs_init_fs_context(0xffff8880002890c0, 0x0, 0xffffffff81419008, 0xffff88800016e000, 0xdead000000000100, 0xffff8880002890c0) = 0x0
+write   [0xffff888000289146] 1 bytes: 0x0 -> 0x1   (at OWN)
+return  0xffff8880002890c0

@@ -1,0 +1,16 @@
+== irq_work_single: the C from real call 1 ==
+enter   with the six argument registers 0xffffffff814b11e8, 0x46, 0xf, 0x46, 0xffffffff814a9c78, 0x0   (stack pointer 0xffffffff81409fa8: addresses just above it are the caller's variables)
+write   [_etext+0x2ebef0] 4 bytes: 0x27 -> 0x26   (at irq_work_single+0x11)
+call    rcuwait_wake_up(0xffffffff814b11e0, 0x46, 0xf, 0x46, 0xffffffff814a9c78, 0x0) = 0x1   [tail call]
+write   [_etext+0x2ebef0] 4 bytes: 0x26 -> 0x24   (at irq_work_single+0x1d)
+branch  irq_work_single+0x2d: jb     ffffffff81088fef  -> jumps
+return  0x2fd3fbff078bfbff
+
+== irq_work_single: the C from real call 1 with [0xffffffff814b7b20] 8 bytes = 0x9 (was 0x2fd3fbff078bfbff) ==
+enter   with the six argument registers 0xffffffff814b11e8, 0x46, 0xf, 0x46, 0xffffffff814a9c78, 0x0   (stack pointer 0xffffffff81409fa8: addresses just above it are the caller's variables)
+write   [_etext+0x2ebef0] 4 bytes: 0x27 -> 0x26   (at irq_work_single+0x11)
+call    rcuwait_wake_up(0xffffffff814b11e0, 0x46, 0xf, 0x46, 0xffffffff814a9c78, 0x0) = 0x1   [tail call]
+write   [_etext+0x2ebef0] 4 bytes: 0x26 -> 0x24   (at irq_work_single+0x1d)
+branch  irq_work_single+0x2d: jb     ffffffff81088fef  -> goes on
+call    rcuwait_wake_up(0xffffffff814b1200, 0xfffffffffffaae60, 0x300000, 0x19af6011, 0x5aae400, 0x100000) = 0x0   [tail call]
+return  0x0
