@@ -1,0 +1,20 @@
+anvil 0.6.8
+== rdseed_long | stored: exhausted | last failure: behaviour · attempts: behaviour, behaviour, be
+   new oracle: inputs 3000 | count 3000 | distinct answers 2225 | most common [('0 v=47fe0d7eaf8e51e3', 776), ('1 v=f5a6bccaed4d2923', 1)]
+   stored Rust: pass done | unsteady: None | took back: 0 | strong: True | killed 3 of 3 | 
+   Rust without the instruction: fail behaviour | 
+== rdrand_long | stored: unsupported | no input contract under which the C runs cleanly
+   new oracle: inputs 3000 | count 3000 | distinct answers 3000 | most common [('1 v=ff15b1b3f393b925', 1), ('1 v=c63f2f9355ca1f5f', 1)]
+   no stored Rust
+== arch_get_random_seed_longs | stored: weak | tests rejected only 4 of 8 damaged copies
+   new oracle: inputs 1500 | count 1500 | distinct answers 221 | most common [('0 calls=0:14650fb0739d0383 mem=0000000000000007', 1276), ('1 calls=1:3b7ccc7cbc7cf22f mem=0000000000000007 v=108586450e5e8f93', 2)]
+   stored Rust: pass done | unsteady: None | took back: 0 | strong: True | killed 8 of 8 | 
+   Rust without the instruction: fail behaviour | 
+== arch_get_random_longs | stored: verified | 
+   new oracle: inputs 1500 | count 1500 | distinct answers 151 | most common [('0 calls=0:14650fb0739d0383 mem=0000000000000007', 1350), ('1 calls=1:fcc0ac393c9153a4 mem=0000000000000007 v=7d5af895d7bdbd63', 1)]
+   stored Rust: pass done | unsteady: None | took back: 0 | strong: True | killed 8 of 8 | 
+   Rust without the instruction: fail behaviour | 
+== x86_init_rdrand | stored: weak | tests rejected only 1 of 8 damaged copies
+   new oracle: inputs 1500 | count 1500 | distinct answers 10 | most common [('void calls=0:14650fb0739d0383 mem=0000000000000007', 1334), ('void calls=8:6a788c798e072f1f mem=0000000000000007', 51)]
+   stored Rust: pass done | unsteady: None | took back: 0 | strong: True | killed 7 of 8 | 
+   Rust without the instruction: fail behaviour | 

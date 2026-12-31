@@ -4,7 +4,7 @@ h1,h2{color:#fff}.now{border:1px solid #4a7;background:#16221b;padding:1em 1.2em
 table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #333;padding:.3em .7em;text-align:left;vertical-align:top}th{background:#1d2026}
 code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}small{color:#9aa}.g{color:#7d9}.w{color:#db8}.r{color:#e88}</style>
 <h1>Anvil, 30 December evening: your six choices, measured</h1>
-<div class="now"><b>Now (30 December 2026, 19:30 EST)</b><ul>
+<div class="now"><b>Now (30 December 2026, 19:37 EST)</b><ul>
 <li><b>Installed:</b> nothing to install. Everything measured is in the repository (branch <code>research</code>, pushed). The code changes for the next version (0.6.8) are NOT in the repository yet: they sit in a development copy (<code>AgentScratch/anvil-dev/kf8</code>) until the fact cards are merged.</li>
 <li><b>Actually running:</b> the Anvil run with 0.6.6 (systemd scope <code>anvil-run-10749</code>), still translating the set-aside pile: 131 translations left at 19:29, about one a minute. Nothing else runs.</li>
 <li><b>You must do:</b> nothing now.</li>
@@ -18,7 +18,11 @@ code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}
 <table><tr><th>Function</th><th>Before</th><th>With the stand-in</th></tr>
 <tr><td><code>rdseed_long</code></td><td>gave up after 27 attempts</td><td class="g">3,000 of 3,000 inputs count, 2,225 different answers; the stored Rust passes, strong; a Rust with the instruction taken out is refused</td></tr>
 <tr><td><code>rdrand_long</code></td><td>set aside, no test</td><td class="g">has a test now (3,000 inputs); not translated yet</td></tr>
-<tr><td>three functions that call them</td><td>1 verified, 2 weak</td><td class="w">unchanged: no input ever reaches the instruction (it sits behind a processor-feature test that is always false). A gap of its own, written down as A-CPUF1 (processor-feature tests never true in the inputs)</td></tr></table>
+<tr><td><code>arch_get_random_seed_longs</code></td><td>weak (4 of 8 damaged copies refused)</td><td class="g">strong (8 of 8); 221 different answers instead of 1</td></tr>
+<tr><td><code>arch_get_random_longs</code></td><td>verified, but the inputs that reach the instruction never counted</td><td class="g">151 different answers instead of 1; a Rust without the instruction is refused now</td></tr>
+<tr><td><code>x86_init_rdrand</code></td><td>weak (1 of 8)</td><td class="g">strong (7 of 8)</td></tr></table>
+
+<p class="w">A first form of this page said the three callers were unchanged because "no input reaches the instruction". That was wrong: my stand-in had a fault (it missed the instruction in the sanitized test program). Found by running one input by hand, fixed, measured again; the table above is the measurement after the fix.</p>
 
 <h2>2. "something changing between compiles": you were right</h2>
 <p>Of the 104 functions the memory pass reported, one is a real fault in a result stored as verified: <code>amd_pmu_disable_event</code>. Its Rust calls a C function that returns a yes/no (8 bits of the return register) and reads 32 bits. What lies in the other 24 bits is whatever the compiler left there. With one compilation of the C they happened to be zero and every test passed; with another, 541 of 1,500 answers were wrong. So the second compilation as a general check is an accident detector: with the new build it no longer sees even this one. It is switched off (this departs from "as a report only", for that reason).</p>

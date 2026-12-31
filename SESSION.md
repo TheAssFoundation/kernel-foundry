@@ -661,3 +661,7 @@ Done: `evidence/anvil-vm/translate_setaside.py` builds the engine's request for 
 State of A-VM1: the trial the owner ordered is answered (numbers in `evidence/anvil-vm/results.txt`). Going further (varied states, longer workload, into the engine) is the owner's choice.
 
 Next: unchanged, when the run is idle (138 translations left at 19:23).
+
+## 30 Dec 2026 19:37 EST: correction to the 19:12 entry (A-OR1) and to row A-CPUF1
+
+The 19:12 entry said three callers of the random-number instructions never reach it in any input. Wrong: the stand-in missed the instruction in the sanitized test program (its disassembly is 33 MB, more than `run` reads back), so those inputs were struck. Fixed in kf8 `anvil/oracle.py` (`standin` disassembles only the functions holding the byte pattern) and the unit test builds sanitized too. After the fix all five functions are tested through the instruction (`evidence/anvil-seed/seed-check-2.txt`). Row A-CPUF1 is corrected: only an unexplained count is left of it.

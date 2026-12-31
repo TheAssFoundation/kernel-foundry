@@ -26,12 +26,24 @@ On the real functions (seed_check.py, seed-check.txt; new oracles made, the stor
                                the same Rust with the instruction replaced by a fixed number is REFUSED
   rdrand_long                  before: set aside ("no input contract under which the C runs cleanly")
                                now: an oracle with 3,000 inputs, 3,000 different answers; no Rust yet (never sent)
-  arch_get_random_seed_longs   unchanged: weak, 1 answer over 1,419 inputs
-  arch_get_random_longs        unchanged: verified, 1 answer over 1,350 inputs
-  x86_init_rdrand              unchanged: weak, 1 answer over 1,421 inputs
-    In these three no input ever reaches the instruction: it sits behind a processor-feature test that is false in
-    every input, and a copy of the Rust WITHOUT the instruction passes too. That is not the seed's doing; it is a
-    gap of its own (the feature test is never true in the tests) and is written down as A-CPUF1.
+  arch_get_random_seed_longs   before: weak (4 of 8 damaged copies refused), 1 answer over 1,419 inputs
+                               now: 1,500 of 1,500 inputs count, 221 different answers; the stored Rust passes,
+                               strong (8 of 8); the Rust without the instruction is REFUSED
+  arch_get_random_longs        before: verified, 1 answer over 1,350 inputs
+                               now: 1,500 inputs count, 151 different answers; stored Rust passes, strong (8 of 8);
+                               the Rust without the instruction is REFUSED (before, it would have passed)
+  x86_init_rdrand              before: weak (1 of 8), 1 answer
+                               now: 1,500 inputs count, 10 different answers; stored Rust passes, strong (7 of 8);
+                               the Rust without the instruction is REFUSED
+
+CORRECTION (19:36 EST). The first form of this file (seed-check.txt, 19:05) said that in these three callers "no
+input ever reaches the instruction" and opened a row A-CPUF1 for it. That was wrong, and the cause was a fault in
+the stand-in itself: it found the instruction by disassembling the whole test program, and the sanitized program is
+33 MB of disassembly, more than is read back, so there the instruction was left as it was. The sanitized C then gave
+real random numbers, disagreed with the plain C, and exactly the inputs that reach the instruction were struck (150
+of 1,500). Found by running one struck input by hand. Fixed: only the functions that hold the byte pattern are
+disassembled; the unit test now builds its program sanitized too. seed-check-2.txt is the measurement after the fix.
+What was true before the stand-in stays true: those inputs never counted, because the C's two builds disagreed.
 
 Not done: the change is in the development copy (AgentScratch/anvil-dev/kf8) and goes into the checkout with the rest
 of 0.6.8 after the merge of the fact cards. `rdseed_long` and `rdrand_long` move in the store only when a run under
