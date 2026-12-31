@@ -1,0 +1,115 @@
+<!doctype html><meta charset="utf-8"><title>Anvil 0.7.5: the walker fixes</title>
+<style>body{background:#0b0b0d;color:#eee;font:16px/1.5 system-ui;max-width:1100px;margin:2em auto;padding:0 1em}pre{background:#151518;padding:1em;overflow:auto;font-size:13px}.now{border:1px solid #4a8;padding:1em;border-radius:8px}h2{margin-top:2em}</style>
+<h1>Anvil 0.7.5: the owner's walker fixes</h1>
+<div class="now"><b>Now</b> (31 Dec 2026, 17:36 EST)<ul>
+<li><b>In the code:</b> anvil-walker-fixes.patch applied unchanged, pushed (afa75cd).</li>
+<li><b>Running:</b> the run on 0.7.5, scope anvil-run-1868034, started 17:35 EST on your choice. It redoes the set-aside pile with the fixes.</li>
+<li><b>You must do:</b> nothing.</li>
+<li><b>Measured:</b> the same 30 set-aside functions: a test for 7 before, 13 after. 19 suites pass.</li>
+<li><b>Not yet known:</b> how many of the 1,281 "no input contract" functions get a test (counted when the run is idle); the crash itself for those still set aside; no Rust judged with the new tests except the one example.</li>
+<li><b>Check:</b> <code>cd ~/Documents/kernel-foundry &amp;&amp; anvil/bin/anvil status</code></li></ul></div>
+<h2>The same 30 functions, before and after</h2><pre>The same 30 set-aside functions (evidence/anvil-smatch/trial-keys-30.txt) through Anvil 0.7.4 (before: evidence/anvil-walk/trial-30-after.json, 31 Dec 14:00 EST)
+and through 0.7.5 = 0.7.4 + the owner&#x27;s anvil-walker-fixes.patch (after: trial-30-fixes.json, 31 Dec 17:00 to 17:13 EST, 5 at once, while a run used the machine: load about 40).
+
+get a test: before 7 of 30, after 13 of 30
+
+arch/x86/include/asm/runtime-const.h::runtime_const_fixup
+   before: set aside, no input contract; the walk ran 2 of 4 places
+   after : set aside, no input contract; the walk ran 4 of 4 places
+   stops : the C itself accepts too few of the inputs made from it: 48 x the sanitized C stops (!sig 6), in a first look at 48 inputs
+arch/x86/mm/pat/set_memory.c::check_conflict
+   before: set aside, no input contract; the walk ran 4 of 5 places
+   after : TEST world+calm: 1463 of 1500 inputs count, 1 answers
+drivers/tty/vt/vt.c::add_softcursor
+   before: TEST world+solved: 677 of 1500 inputs count, 19 answers
+   after : TEST world+solved: 415 of 1500 inputs count, 19 answers
+arch/x86/kernel/fpu/signal.c::copy_fpstate_to_sigframe
+   before: TEST world+walked: 1411 of 1500 inputs count, 606 answers
+   after : TEST world+walked: 1307 of 1500 inputs count, 291 answers
+arch/x86/events/intel/pt.c::topa_insert_pages
+   before: set aside, no input contract; the walk ran 17 of 29 places
+   after : set aside, no input contract; the walk ran 23 of 29 places
+   stops : the C itself accepts too few of the inputs made from it: 47 x the sanitized C stops (!sig 11), in a first look at 48 inputs; 1 x the sanitized C stops (!sig 6), in 
+kernel/sched/core.c::pick_next_task
+   before: set aside, no input contract; the walk ran 13 of 24 places
+   after : set aside, no input contract; the walk ran 10 of 24 places
+   stops : the C itself accepts too few of the inputs made from it: 37 x the sanitized C stops (!sig 11), in a first look at 48 inputs; 11 x the sanitized C stops (!sig 6
+kernel/kallsyms.c::get_symbol_pos
+   before: TEST world+walked: 1306 of 1500 inputs count, 628 answers
+   after : TEST world+walked: 1348 of 1500 inputs count, 420 answers
+arch/x86/mm/pat/set_memory.c::__change_page_attr
+   before: set aside, no input contract; the walk ran 234 of 327 places
+   after : set aside, no input contract; the walk ran 206 of 327 places
+   stops : the C itself accepts too few of the inputs made from it: 42 x the sanitized C stops (!sig 6), in a first look at 48 inputs; 4 x the sanitized C stops (!sig 11), i
+kernel/sched/fair.c::enqueue_entity
+   before: TEST world+walked: 1500 of 1500 inputs count, 1369 answers
+   after : TEST world+walked: 1500 of 1500 inputs count, 1302 answers
+kernel/events/core.c::perf_remove_from_context
+   before: set aside, no input contract; the walk ran 1 of 345 places
+   after : TEST world+walked: 993 of 1442 inputs count, 590 answers
+include/linux/objpool.h::__objpool_try_get_slot
+   before: set aside, no input contract; the walk ran 7 of 10 places
+   after : set aside, no input contract; the walk ran 7 of 10 places
+   stops : the C itself accepts too few of the inputs made from it: 885 x the C does not return in time; 295 x the C stops, also unsanitized (!sig 11)
+kernel/signal.c::do_notify_parent_cldstop
+   before: set aside, no input contract; the walk ran 16 of 225 places
+   after : TEST world+walked: 895 of 1500 inputs count, 100 answers
+mm/page_alloc.c::init_pageblock_migratetype
+   before: set aside, no input contract; the walk ran 15 of 18 places
+   after : TEST world+walked: 1500 of 1500 inputs count, 390 answers
+mm/page_alloc.c::unreserve_highatomic_pageblock
+   before: TEST world+solved: 1005 of 1500 inputs count, 4 answers
+   after : TEST world+solved: 1005 of 1500 inputs count, 5 answers
+mm/page_alloc.c::change_pageblock_range
+   before: set aside, no input contract; the walk ran 16 of 22 places
+   after : TEST world+walked: 1051 of 1500 inputs count, 57 answers
+mm/pagewalk.c::walk_pud_range
+   before: set aside, no input contract; the walk ran 23 of 108 places
+   after : set aside, no input contract; the walk ran 18 of 108 places
+   stops : the C itself accepts too few of the inputs made from it: 48 x the sanitized C stops (!sig 11), in a first look at 48 inputs
+mm/page_alloc.c::__free_pages_ok
+   before: set aside, no input contract; the walk ran 77 of 166 places
+   after : TEST world+walked: 812 of 1500 inputs count, 443 answers
+
+The other rows are the same before and after (signature, does not compile for user space, state it does not name, missing declaration; commit_tree and msleep keep their test).
+copy_fpstate_to_sigframe links on this machine and keeps its test (the handoff could not check it).
+perf_remove_from_context got a test here; the handoff lists it as still set aside (a loop waiting for another CPU): one run, not repeated.
+</pre>
+<h2>Controls for the four parts, and functions that already had a test</h2><pre>Controls for the four parts of anvil-walker-fixes.patch (A-WFIX2). 31 December 2026, measured on this machine while a run used it (load about 40).
+&quot;Before&quot; = checkout of 72c98c3 (0.7.4), &quot;after&quot; = 0.7.4 + the patch (0.7.5). Nothing stored.
+
+1. Read-only tables (worlddrv.py, RDONLY)            check_conflict, walk and solver OFF
+   before: set aside, &quot;no input contract under which the C runs cleanly&quot;
+   after : TEST world+calm, 1,463 of 1,500 inputs count, 1 answer (the function only prints)
+   rows  : answers-before.json, answers-after.json (same_answers.py)
+
+2. The walker (harness.c: cli/sti/hlt/rdmsr/wrmsr stepped over, calls through a pointer followed)
+   runtime_const_fixup       places walked: before 2 of 4, after 4 of 4 (still set aside: the contract, see the handoff)
+   perf_remove_from_context  places walked: before 1 of 345; after it has a test (993 of 1,442 inputs count)
+   platform_unregister_drivers (the solver suite&#x27;s sample): before no test without the solver, after a test from the walk alone
+   rows  : ../anvil-walk/trial-30-after.json (before), trial-30-fixes.json (after)
+
+3. The memory map (harness.c, feed.py, WALKED_AT)    init_pageblock_migratetype, patched code both times
+   map off in the test (WALK_GAPS=abc): set aside, the walk ran 15 of 18 places, 48 of 48 first inputs stop (!sig 6)
+   map on  (default)                  : TEST world+walked, 1,500 of 1,500 inputs count, 390 answers
+   rows  : control-map-off.json, trial-30-fixes.json
+
+4. The hand-over (feed.py: function pointers and returned objects from Anvil&#x27;s contract, replay of returning runs)
+   do_notify_parent_cldstop  before: set aside, the walk ran 16 of 225 places
+                             after : TEST world+walked, 895 of 1,500 inputs count, 100 answers
+   the replay alone is NOT what gives the test: with WALK_REPLAY=0 the patched code still gives one
+   (1,481 of 1,500 count) but with 26 different answers instead of 100. The replay makes the test richer.
+   No switch separates &quot;function pointers and returned objects&quot; from the rest of the patch: this control is before/after by code.
+   rows  : control-replay-off.json, trial-30-fixes.json
+
+Functions that already had a test:
+   same-drivers.txt : 616 contracts of 90 functions (60 verified, seeded, + the 30): 329 test programs unchanged, 287 changed,
+                      and exactly those 287 have a variable of the unit itself (the handoff&#x27;s rule), 0 exceptions.
+   same-answers.txt : the 18 functions among them, walk and solver off: 16 the same test before and after; check_conflict
+                      gained one; timekeeping_syscore_resume differed once under load (1,335 against 1,337) and is the
+                      same in two more runs alone.
+   judge-example.txt: the example translation of copy_fpstate_to_sigframe on a fresh test: pass, strong, 5 of 8 planted
+                      mistakes caught (0.7.4: 6 of 8; the walk ran 39 of 41 places this time, 41 of 41 then).
+   suites-0.7.5.txt : 19 suites pass. test_solve failed once first: its sample function now gets a test from the walk
+                      alone, so the test&#x27;s first half switches the walk off as well as the solver (test changed, said here).
+</pre>
