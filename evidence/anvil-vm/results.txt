@@ -111,6 +111,14 @@ Reading: for functions that no test process can hold, this gives the first evide
 translations that leave the kernel exactly as the C does on every real call seen, and one caught wrong. By the
 measurement above (10 of 56 planted defects told) that evidence is of the "weak" kind, not "verified".
 
+The lost machines, looked at (19:35 EST; enter.py now keeps the machine's last words)
+  mas_wmb_replace, switch_fpu_return: the guest kernel panics ("init exited with irqs disabled", "Attempted to kill
+  init") and the machine ends, which shows as a broken connection. The judge holds interrupts off for the length of
+  the call so that a timer tick cannot land in one run and not the other. A call during which the kernel takes a
+  page fault on user memory (CR2 = 0x405000, an address of the test program) or goes back to user mode cannot be held
+  that way. So this is a limit of the judge, not a fault of the function: such calls would need another way to keep
+  the two runs alike (a fixed count of instructions instead of interrupts held off).
+
 NOT DONE: (1) varied states at the call (the way to make this judge sharper); (2) a longer workload: only 23 of the
-211 sampled functions are reached by today's; (3) the lost machines (2 here, 3 to 5 of 40 before) not looked at;
+211 sampled functions are reached by today's; (3) calls that fault on user memory or return to user mode (above);
 (4) nothing of this is in the engine: it is a trial beside it.

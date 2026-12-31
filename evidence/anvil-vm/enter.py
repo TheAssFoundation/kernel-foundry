@@ -174,9 +174,14 @@ def one(a, name, addr, start, victim, work, rustc):
         r['secs'] = round(time.time() - t0, 1)
         return r
     except Exception as e:
-        return dict(r, outcome=f'failed: {type(e).__name__}: {e}'[:300])
+        q.kill(); said = (q.communicate()[0] or b'').decode('utf8', 'replace').strip()      # what the machine said when it went
+        log = Path(work / 'serial.log'); tail = log.read_text(errors='replace')[-400:] if log.exists() else ''
+        return dict(r, outcome=f'failed: {type(e).__name__}: {e}'[:300], machine=said[-400:], serial=tail)
     finally:
-        q.kill(); q.communicate()
+        q.kill()
+        if q.stdout and not q.stdout.closed:
+            q.communicate()
+        q.wait()
         for p in work.iterdir():
             p.unlink()
 
