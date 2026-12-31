@@ -716,7 +716,7 @@ The owner answered three questions at 22:53: (1) the run: "Keep it paused", and 
 
 Next: read the owner's message and handoff when they arrive, record them in BACKLOG.md, reconcile them with the rows A-VM1 (in-kernel judge), A-MEM3 (the four functions), A-THIN1, A-CPUF1, and only then start anything. Do not start a run, a batch or the build of the judge before that.
 
-## 31 Dec 2026 00:02 EST: Anvil, the log as the judge inside the booted kernel (A-LOG1 to A-LOG6)
+## 31 Dec 2026 00:00 EST: Anvil, the log as the judge inside the booted kernel (A-LOG1 to A-LOG6)
 
 Stage: nothing runs. Anvil stays PAUSED (owner: keep it paused, wait for the handoff before the next batch). The work below is trial tooling in `evidence/anvil-vm/`, nothing of it is in the engine, the store is untouched.
 
