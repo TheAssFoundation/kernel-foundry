@@ -40,6 +40,12 @@ def summary(store):
         kinds.pop('', None)
         if kinds:
             out[state + '_inputs_from'] = dict(kinds)
+    # 0.6.8 (A-MEM3): results that answer differently when the C around them is the same C compiled another way, with
+    # the number of inputs. A report for a look, never a refusal (check.second says why).
+    odd = {i['key']: (i['data'].get('result') or {}).get('second') for state in ('verified', 'weak') for i in store.select(state=state)
+           if (i['data'].get('result') or {}).get('second')}
+    if odd:
+        out['second_compilation_differs'] = odd
     for state in ('weak', 'unsupported', 'exhausted', 'parked'):
         items = store.select(state=state)
         if items:

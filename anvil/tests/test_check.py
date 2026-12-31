@@ -340,7 +340,8 @@ class Outdated(unittest.TestCase):
     prints, the C seems to take its answers back, and a good result is filed as weak."""
     def oracle(self, line, **contract):
         from anvil import contract as contracts
-        return dict(contract=dict(dict(inputs=contracts.INPUTS), **contract), tune_expected=['0', line], held_expected=['~'])
+        from anvil.oracle import SAN
+        return dict(san=SAN, contract=dict(dict(inputs=contracts.INPUTS), **contract), tune_expected=['0', line], held_expected=['~'])
 
     def test_a_function_folded_into_the_original_is_not_offered_and_is_named(self):
         """27 December 2026: `__x64_sys_stat` was refused at the link step 9 times by three models. They called
@@ -416,11 +417,56 @@ class Outdated(unittest.TestCase):
         held = self.oracle('0'); held['held_expected'] = ['x' * 3790]
         self.assertTrue(commands.outdated(held), 'the hidden inputs count as well')
 
+    def test_inputs_judged_by_the_older_sanitized_build_are_made_anew(self):
+        """30 December 2026 (A-MEM2): `*(u32 *)p` at the last three bytes of an object ran over its end, the C's sanitizer
+        checked only the cell the read begins in, and 1,618 such inputs in 37 functions counted as inside the contract."""
+        from anvil import commands, oracle
+        self.assertIn('-fmax-type-align=1', oracle.VARIANT['san'])
+        self.assertNotIn('-fmax-type-align=1', oracle.VARIANT['plain'])
+        old = self.oracle('0 a=1'); del old['san']
+        self.assertTrue(commands.outdated(old), 'made before the rule')
+        self.assertTrue(commands.outdated(dict(self.oracle('0 a=1'), san=oracle.SAN - 1)))
+        self.assertFalse(commands.outdated(self.oracle('0 a=1')))
+
     def test_a_world_of_an_older_version_is_made_anew(self):
         from anvil import commands, world
         self.assertTrue(commands.outdated(self.oracle('0', world=dict(version=world.VERSION - 1))))
         self.assertTrue(commands.outdated(self.oracle('0', world=dict(roots=[]))), 'no version recorded: version 1')
         self.assertFalse(commands.outdated(self.oracle('0', world=dict(version=world.VERSION))))
+
+
+
+class StandIn(unittest.TestCase):
+    """RDSEED and RDRAND answer from the input (A-OR1): the same program run twice says the same."""
+
+    def test_a_random_number_instruction_is_answered_the_same_twice(self):
+        import os, subprocess
+        quiet = dict(os.environ, ASAN_OPTIONS='detect_leaks=0')      # the leak check needs ptrace, which a sandbox may not give
+        from anvil import oracle, driver
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / 'p.c').write_text(driver.PRELUDE.split('#define GUARD')[0] + driver.RD + r"""
+static void on(int s,siginfo_t*si,void*uc){(void)si;if(s==SIGILL&&rd_is(uc)&&rd_put(uc,rd_next()))return;_exit(9);}
+__attribute__((noinline)) static int seed(unsigned long*v){_Bool ok;__asm__ volatile("rdseed %[o]":"=@ccc"(ok),[o]"=r"(*v));return ok;}
+__attribute__((noinline)) static int rnd32(unsigned*v){_Bool ok;__asm__ volatile("rdrand %[o]":"=@ccc"(ok),[o]"=r"(*v));return ok;}
+int main(int c,char**a){struct sigaction sa;memset(&sa,0,sizeof sa);sa.sa_sigaction=on;sa.sa_flags=SA_SIGINFO;sigaction(SIGILL,&sa,0);
+  blob=(const uint8_t*)a[1];blen=strlen(a[1]);unsigned long v=0;unsigned w=0;
+  for(int i=0;i<12;i++){int ok=seed(&v);printf("%d %lx ",ok,v);ok=rnd32(&w);printf("%d %x\\n",ok,w);}return 0;}
+""")
+            # plain, and sanitized: there the program is 33 MB of disassembly and a first form found nothing in it
+            for flags in ([], ['-fsanitize=address']):
+                subprocess.run(['clang', '-O2', *flags, '-o', str(d / 'p'), str(d / 'p.c')], check=True)
+                first = subprocess.run([str(d / 'p'), 'abc'], capture_output=True, text=True, env=quiet).stdout
+                self.assertNotEqual(first, subprocess.run([str(d / 'p'), 'abc'], capture_output=True, text=True, env=quiet).stdout, 'the processor gave the same numbers twice')
+                self.assertEqual(oracle.standin(d / 'p'), 2)
+                runs = [subprocess.run([str(d / 'p'), x], capture_output=True, text=True, env=quiet) for x in ('abc', 'abc', 'abd')]
+                self.assertEqual([r.returncode for r in runs], [0, 0, 0])
+                self.assertEqual(runs[0].stdout, runs[1].stdout)
+                self.assertNotEqual(runs[0].stdout, runs[2].stdout)
+                oks = [l.split()[0] for l in runs[0].stdout.splitlines()] + [l.split()[0] for l in runs[2].stdout.splitlines()]
+                self.assertIn('1', oks)
+                self.assertTrue(all(l.split()[1] == '0' for r in runs for l in r.stdout.splitlines() if l.split()[0] == '0'), 'no number: the register is 0')
+                self.assertEqual(oracle.standin(d / 'p'), 0)
 
 
 if __name__ == '__main__':

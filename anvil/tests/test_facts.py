@@ -382,6 +382,21 @@ class Lint(unittest.TestCase):
         self.assertEqual(self.codes(trap_card('copy_from_user'), WRONG_COPY, 'void f(void *p, const void *u) { copy_from_user(p, u, 8); }'), [], 'the C drops it too')
         self.assertEqual(self.codes(trap_card(), WRONG_COPY, C_COPY), [], 'no card says the C copies from user space: nothing to hold against it')
 
+    def test_a_declaration_wider_than_the_c(self):
+        card = dict(trap_card(), rets=dict(is_set=8, count=32, name_of=64, flush=0, less=8))
+        self.assertEqual(self.codes(card, 'extern "C" { fn is_set(a: i32) -> i32; }\nunsafe fn f() -> i32 { is_set(1) }'), ['decl'], 'a bool read as 32 bits')
+        self.assertEqual(self.codes(card, 'extern "C" { fn is_set(a: i32) -> bool; fn count() -> i32; fn name_of() -> *const u8; fn flush(); }'), [])
+        self.assertEqual(self.codes(card, 'extern "C" { fn count() -> u64; }'), ['decl'], 'an int read as 64 bits')
+        self.assertEqual(self.codes(card, 'extern "C" { fn flush() -> i32; }'), ['decl'], 'a value from a function that returns none')
+        self.assertEqual(self.codes(card, 'extern "C" { fn count() -> u8; fn unknown_to_the_table() -> u64; }'), [], 'narrower is the Rust\'s own business; an unknown name refuses nothing')
+        self.assertEqual(self.codes(dict(trap_card()), 'extern "C" { fn is_set(a: i32) -> i32; }'), [], 'no table: nothing to hold against it')
+        # through a pointer (`amd_pmu_disable_event`, stored verified until 30 December 2026)
+        self.assertEqual(self.codes(card, 'extern "C" { fn less(); }\nunsafe fn g(i: i32) -> i32 {\n    let target = less as unsafe extern "C" fn();\n'
+                                          '    let t: unsafe extern "C" fn(i32) -> i32 =\n        core::mem::transmute(target as *const ());\n    t(i)\n}'), ['decl'])
+        # `ctx_resched`: the call is typed rightly, another pointer type in the file returns i32. A first form refused it.
+        self.assertEqual(self.codes(card, 'extern "C" { fn less(); }\nunsafe fn g(a: *const u8, o: usize) -> bool {\n    let other: unsafe extern "C" fn(*const u8) -> i32 = core::mem::transmute(o);\n'
+                                          '    let f: unsafe extern "C" fn(*const u8) -> bool =\n        core::mem::transmute(less as unsafe extern "C" fn());\n    other(a); f(a)\n}'), [])
+
     def test_unfinished_code(self):
         self.assertEqual(self.codes(trap_card(), 'fn f() { todo!() }'), ['unfinished'])
         self.assertEqual(self.codes(trap_card(), 'fn f() { /* todo!() */ }'), [], 'a comment is no code')

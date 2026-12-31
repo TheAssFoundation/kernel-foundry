@@ -24,6 +24,7 @@ PRELUDE = r'''
 #include <fcntl.h>
 static const uint8_t *blob; static size_t blen, pos;
 static uint64_t take(int n){uint64_t v=0;for(int i=0;i<n;i++){uint64_t b=pos<blen?blob[pos]:0;pos++;v|=b<<(8*i);}return v;}
+static uint64_t rd_s;static unsigned rd_k;      /* the stand-in for RDSEED/RDRAND (below): one row of numbers per input */
 static uint64_t fnv(const uint8_t*p,size_t n){uint64_t h=1469598103934665603ull;for(size_t i=0;i<n;i++){h^=p[i];h*=1099511628211ull;}return h;}
 #define GUARD 4096
 /* A long answer keeps its first FOLD bytes; the rest becomes one hash, so that nothing goes uncompared. Marks (" !...") stay
@@ -81,6 +82,21 @@ static void setp(uint8_t*b,size_t off,const uint8_t*v){memcpy(b+off,&v,8);}
 static unsigned long long leaf(const uint8_t*b,size_t off,int n){unsigned long long v=0;memcpy(&v,b+off,n);return v;}
 static void show(FILE*o,const uint8_t*p,size_t n){size_t m=n<96?n:96;fputc('"',o);for(size_t i=0;i<m;i++){uint8_t c=p[i];
   if(c>=32&&c<127&&c!='"'&&c!='\\')fputc(c,o);else fprintf(o,"\\x%02x",c);}fputc('"',o);if(n>m)fprintf(o,"...(%zu bytes)",n);}
+'''
+
+# RDSEED and RDRAND, rewritten at link time to an instruction that faults (oracle.standin). The answer is a number made
+# from the input's bytes and the count of such instructions so far in this call, so the C and the Rust get the same one.
+# One answer in four says "no number yet" (carry clear, register 0), as the processor may: the retry loops are walked too.
+RD = r'''
+#include <ucontext.h>
+static uint64_t rd_next(void){if(!rd_k)rd_s=fnv(blob,blen);rd_k++;uint64_t z=(rd_s+=0x9E3779B97F4A7C15ull);z=(z^(z>>30))*0xBF58476D1CE4E5B9ull;z=(z^(z>>27))*0x94D049BB133111EBull;return z^(z>>31);}
+static int rd_put(void*uc,uint64_t v){ucontext_t*u=uc;uint8_t*p=(uint8_t*)u->uc_mcontext.gregs[REG_RIP];int o16=0,rex=0;
+  if(*p==0x66){o16=1;p++;}if((*p&0xF0)==0x40)rex=*p++;if(p[0]!=0x0f||p[1]!=0xb9||(p[2]&0xF0)!=0xF0)return 0;
+  static const int m[16]={REG_RAX,REG_RCX,REG_RDX,REG_RBX,REG_RSP,REG_RBP,REG_RSI,REG_RDI,REG_R8,REG_R9,REG_R10,REG_R11,REG_R12,REG_R13,REG_R14,REG_R15};
+  uint64_t*g=(uint64_t*)&u->uc_mcontext.gregs[m[(p[2]&7)|((rex&1)<<3)]];int ok=((v>>56)&3)!=1;if(!ok)v=0;
+  if(rex&8)*g=v;else if(o16)*g=(*g&~0xffffull)|(v&0xffff);else *g=v&0xffffffffull;
+  u->uc_mcontext.gregs[REG_EFL]=(u->uc_mcontext.gregs[REG_EFL]&~0x8d5ll)|ok;u->uc_mcontext.gregs[REG_RIP]=(greg_t)(p+3);return 1;}
+static int rd_is(void*uc){ucontext_t*u=uc;const uint8_t*p=(const uint8_t*)u->uc_mcontext.gregs[REG_RIP];if(*p==0x66)p++;if((*p&0xF0)==0x40)p++;return p[0]==0x0f&&p[1]==0xb9&&(p[2]&0xF0)==0xF0;}
 '''
 
 FUZZ_MAIN = r'''
@@ -187,7 +203,7 @@ def generate(c, symbol):
     rt = 'void' if r['kind'] == 'void' else 'void*' if r['kind'] == 'ptr' else '_Bool' if r['kind'] == 'bool' else ('int' if r['signed'] else 'uint') + str(r['bits']) + '_t'
     proto = ', '.join('void*' if p['role'] in ('buf', 'rec') else ctype(p) for p in ps) or 'void'
     L = [PRELUDE, f'typedef {rt} target_fn({proto});', f'extern target_fn *const {symbol};',
-         'static void run_one(const uint8_t*b,size_t n,FILE*o,int verbose){', '  blob=b;blen=n;pos=0;static char line[LINE];int w=0;', '#ifndef SAN', '  area_at=0;', '#endif']
+         'static void run_one(const uint8_t*b,size_t n,FILE*o,int verbose){', '  blob=b;blen=n;pos=0;rd_k=0;static char line[LINE];int w=0;', '#ifndef SAN', '  area_at=0;', '#endif']
     ints = [i for i, p in enumerate(ps) if p['role'] == 'int']
     bufs = [i for i, p in enumerate(ps) if p['role'] == 'buf']
     recs = [i for i, p in enumerate(ps) if p['role'] == 'rec']
@@ -364,5 +380,11 @@ def generate(c, symbol):
         for n, off in enumerate(ps[i].get('lists', [])):
             L.append(f'  for(int k=0;k<n{i}_{n};k++)bfree(l{i}_{n}[k].raw);')
     L.append('}')
-    L.append('#ifdef FUZZ' + FUZZ_MAIN + '#else' + MAIN + '#endif')
+    guard = 'if(s==SIGILL&&rd_is(uc)&&rd_put(uc,rd_next()))return;'
+    main = MAIN.replace('{(void)uc;char m[16];', '{' + guard + 'char m[16];')
+    fuzz = FUZZ_MAIN.replace('static void on_fz(int s){(void)s;', 'static void on_fz(int s,siginfo_t*si,void*uc){(void)si;' + guard).replace(
+        'sa.sa_handler=on_fz;sa.sa_flags=SA_ONSTACK;', 'sa.sa_sigaction=on_fz;sa.sa_flags=SA_ONSTACK|SA_SIGINFO;')
+    if guard not in main or guard not in fuzz or 'sa.sa_sigaction=on_fz' not in fuzz:
+        raise AssertionError('driver.py changed shape: the stand-in for RDSEED is not in the handlers')
+    L.append(RD + '#ifdef FUZZ' + fuzz + '#else' + main + '#endif')
     return '\n'.join(L)

@@ -4,13 +4,13 @@ h1,h2{color:#fff}.now{border:1px solid #4a7;background:#16221b;padding:1em 1.2em
 table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #333;padding:.3em .7em;text-align:left;vertical-align:top}th{background:#1d2026}
 code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}small{color:#9aa}.g{color:#7d9}.w{color:#db8}.r{color:#e88}</style>
 <h1>Anvil, 30 December evening: your six choices, measured</h1>
-<div class="now"><b>Now (30 December 2026, 20:27 EST)</b><ul>
-<li><b>Installed:</b> nothing to install. Everything measured is in the repository (branch <code>research</code>, pushed). The code changes for the next version (0.6.8) are NOT in the repository yet: they sit in a development copy (<code>AgentScratch/anvil-dev/kf8</code>) until the fact cards are merged.</li>
-<li><b>Actually running:</b> the Anvil run with 0.6.6 (systemd scope <code>anvil-run-10749</code>), still translating the set-aside pile: 49 translations left at 20:27, about one a minute. Nothing else runs.</li>
-<li><b>You must do:</b> nothing now.</li>
-<li><b>Waits for that run to be idle (you chose "merge when idle, hold the run"):</b> the merge of your fact cards branch with the commands of your handoff, version 0.6.8 into the repository, the count of what the set-aside pile became, and the Haiku trial of the fuller request. A trial merge in RAM went through: one conflict (SESSION.md, both sides kept), all test suites pass with 0.6.8 on top.</li>
-<li><b>Built and measured, not yet in a run:</b> the stand-in for the random-number instruction, the stricter memory check, the check of return types. No stored result has been judged with them.</li>
-<li><b>Check:</b> <code>cd ~/Documents/kernel-foundry &amp;&amp; python3 -B -m anvil status</code></li></ul></div>
+<div class="now"><b>Now (30 December 2026, 22:50 EST)</b><ul>
+<li><b>Installed:</b> nothing to install. The repository (branch <code>research</code>) holds Anvil <b>0.6.8</b>: your fact cards (0.6.7, merged) plus this evening's changes.</li>
+<li><b>Actually running:</b> nothing. The 0.6.6 run ended at 21:21. Anvil is <b>paused</b> as you chose ("merge when idle, hold the run"): no run starts by itself, not after a restart either.</li>
+<li><b>You must do:</b> decide when the next run starts. It makes every test anew (stricter memory check) and judges the random-number functions. Start: <code>cd ~/Documents/kernel-foundry &amp;&amp; anvil/bin/anvil resume &amp;&amp; anvil/bin/anvil recheck --rebuild &amp;&amp; anvil/bin/anvil run --until-idle</code></li>
+<li><b>Built and measured, not yet through a run:</b> the stand-in for the random-number instruction, the stricter memory check, the check of return types. No stored result has been judged with them.</li>
+<li><b>Measured tonight:</b> your handoff's steps on the lab (section 6), the Haiku trial of the card in the request (section 7), what the set-aside pile became (section 5).</li>
+<li><b>Check:</b> <code>cd ~/Documents/kernel-foundry &amp;&amp; python3 -B -m anvil status</code> (says "paused" and why)</li></ul></div>
 
 <h2>1. Your seed question</h2>
 <p>"one was a seed and it set aside cause it gives diff values, isnt that what a seed does". <b>Yes.</b> <code>rdseed_long</code> asks the processor for a fresh random number; being different every time is its whole job. Nothing was wrong with it or with its Rust. Anvil's test compares the C's answer with the Rust's answer, and here the C does not even agree with itself, so there was nothing to compare. It cost 27 model calls.</p>
@@ -53,13 +53,38 @@ code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}
 <tr><td>No verdict possible</td><td class="w">1 of 17: the compiler dropped a parameter of <code>__alloc_empty_sheaf</code>, so the compiled function does not take the arguments the source names</td></tr></table>
 <p><b>Plainly:</b> it works, under a second a function, and it is the first evidence there has ever been for functions of this kind. It is evidence of the "weak" kind: real calls of one boot seldom go down the path a defect sits on. Varying the state at the call was tried and helps little (8 → 11 of 55): to be sharp it would need inputs steered at the function's own branches, as the normal test has. Calls that touch user memory cannot be judged this way at all (the machine is lost). Today's workload reaches only 23 of the 211 sampled functions.</p>
 
-<h2>5. Not started or waiting</h2>
-<table><tr><th>What</th><th>Why</th></tr>
-<tr><td>Merge of your fact cards (handoff) and its commands</td><td>you chose: when the run is idle, and hold the next run</td></tr>
-<tr><td>Haiku trial of the fuller request (cards in the request)</td><td>needs the cards built, so after the merge</td></tr>
-<tr><td>Count of what the set-aside pile became under 0.6.6</td><td>the run still translates. So far: set aside 2,679 → 1,940; verified 27,770 → 28,150; weak 4,041 → 4,246</td></tr>
-<tr><td>The four wrongly declared functions back to translation</td><td>the run must be idle</td></tr></table>
+<h2>5. The set-aside pile after the 0.6.6 run (ended 21:21)</h2>
+<table><tr><th></th><th>Before</th><th>After</th></tr>
+<tr><td>Set aside (no test possible)</td><td class="n">2,679</td><td class="n g">1,940</td></tr>
+<tr><td>Verified</td><td class="n">27,770</td><td class="n">28,234</td></tr>
+<tr><td>Weak</td><td class="n">4,041</td><td class="n">4,296</td></tr></table>
+<p>739 functions got a test: 628 through spare bytes around objects (415 verified, 213 weak), 97 through recordings from the booted kernel (55 verified, 42 weak). Still set aside: 1,281 without a clean input, 97 for parameter types, 80 variadic, 149 that need something the test lacks.</p>
+
+<h2>6. Your fact cards handoff, on the lab</h2>
+<table><tr><th>Step</th><th>Your copy</th><th>The lab</th></tr>
+<tr><td>Merge, 45 tests, the usual suites</td><td></td><td class="g">all pass; one conflict (SESSION.md), both sides kept</td></tr>
+<tr><td><code>facts build</code>, functions with a card</td><td class="n">35,117</td><td class="n">35,118 (46 s); 42 of 48 counts equal, 6 differ a little (other clang version)</td></tr>
+<tr><td><code>facts lint</code> over 32,530 translations</td><td>3 hits</td><td>the same 3: <code>vga_wcrt</code>, <code>vga_wgfx</code>, <code>vga_wseq</code>. Looked at each: a port write marked "touches no memory"; the translation behaves as the C</td></tr>
+<tr><td><code>facts trial 30</code> (set-aside functions that get a test through the rules)</td><td>0 of 30</td><td>1 of 30 (<code>opipe_prep</code>)</td></tr>
+<tr><td><code>facts tests 200</code> weak results: verdicts changed</td><td></td><td>0 of 118 comparable (82 had no stand-in with a rule)</td></tr>
+<tr><td>damaged copies told</td><td></td><td>337 → 354 of 890</td></tr>
+<tr><td>strong</td><td></td><td>21 → 24 (4 gained, 1 lost)</td></tr>
+<tr><td>distinct answers of the C</td><td></td><td class="w">50,829 → 48,980 (more for 33 functions, fewer for 48)</td></tr></table>
+<p>Nothing failed. The rules in the stand-ins give a small gain on weak results and change no verdict; they stay off, as you left them. One side find: <code>filename_create</code> (stored as weak) is refused by today's tests and by the tests with rules alike; a run will judge it again.</p>
+
+<h2>7. Does the card in the request help the first answer? (Haiku, you chose "run it")</h2>
+<table><tr><th>25 functions whose earlier failures named a missed convention</th><th>Pass</th><th>of them strong</th><th>Refused</th></tr>
+<tr><td>Request without the card</td><td class="n">24</td><td class="n">19</td><td class="n">1 (does not compile)</td></tr>
+<tr><td>Request with the card</td><td class="n w">20</td><td class="n">14</td><td class="n">5 (4 behave differently, 1 does not compile)</td></tr></table>
+<p><b>Plainly:</b> no sign that the card helps the first answer; on this sample it did worse. One answer per arm on 25 functions, so 24 against 20 is within what chance gives. Both requests already show the function that ends a guard (your fix in 0.6.7); only the card differs. That 24 of 25 pass without a card, where the 0.6.3 run failed on them, points at that fix more than at the card. My trial did not keep the Rust of the answers, so why four behave differently is not known. About 1.46 million tokens in, 1.78 million out, Haiku, inside the plan.</p>
+
+<h2>8. Waiting for your word</h2>
+<table><tr><th>What</th><th>Why it waits</th></tr>
+<tr><td>A run under 0.6.8</td><td>you chose to hold it; it makes all 32,530 tests anew</td></tr>
+<tr><td>The four wrongly declared functions back to translation</td><td>it changes the store and queues work for a run</td></tr>
+<tr><td>The in-kernel judge taken further (section 4)</td><td>works at "weak" strength; whether it is worth more is your choice</td></tr>
+<tr><td>Rules in the stand-ins, trap checks switched on</td><td>your handoff leaves both to you</td></tr></table>
 
 <h2>Files</h2>
-<p><code>evidence/anvil-vm/results.txt</code> (kernel judge), <code>evidence/anvil-seed/results.txt</code> (seed), <code>evidence/anvil-decl/results.txt</code> (declarations), <code>evidence/anvil-mem/hits-verdict.txt</code> and <code>trial2-result.txt</code> (memory reports and the two checker trials), <code>anvil/DECISIONS.md</code> (the decision tree and your choices).</p>
+<p><code>evidence/anvil-vm/results.txt</code> (kernel judge), <code>evidence/anvil-seed/results.txt</code> (seed), <code>evidence/anvil-decl/results.txt</code> (declarations), <code>evidence/anvil-mem/hits-verdict.txt</code> and <code>trial2-result.txt</code> (memory reports and the two checker trials), <code>anvil/DECISIONS.md</code> (the decision tree and your choices), <code>evidence/anvil-facts/*-lab.*</code> (the handoff on the lab), <code>evidence/anvil-facts6/trial-lab.txt</code> (Haiku trial), <code>evidence/anvil-seed/suites-0.6.8.txt</code> (test suites).</p>
 <small>Written with AI assistance (Claude). Every number on this page comes from a file named above.</small>

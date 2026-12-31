@@ -268,6 +268,7 @@ def lint(store, corpus, fns, units, states=('verified', 'weak'), limit=None, pro
     """Read stored translations against their cards. Returns dict(read, hit, by_check, rows)."""
     from . import census, facts
     cards = facts.load(corpus)
+    table = facts.rets(corpus) or facts.ret_table(fns.values())
     rows, by, read = [], collections.Counter(), 0
     texts = {}
     for state in states:
@@ -289,7 +290,7 @@ def lint(store, corpus, fns, units, states=('verified', 'weak'), limit=None, pro
             except Exception:
                 continue
             read += 1
-            found = facts.lint(card, rust, pre)
+            found = facts.lint(dict(card, rets=table), rust, pre)
             if found:
                 for code, _ in found:
                     by[code] += 1

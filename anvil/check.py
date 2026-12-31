@@ -142,7 +142,7 @@ def _how(line):
             '!sig 14': 'did not return within 1 second', '!sig 4': 'executed an illegal instruction / unreachable', '!lost': 'never returned'}.get(line, 'ended with ' + line)
 
 
-def build_candidate(oracle, units, rec, src, work, name='cand', seen=None, role='copy', flags=(), fuzzer=None):
+def build_candidate(oracle, units, rec, src, work, name='cand', seen=None, role='copy', flags=(), fuzzer=None, variant='plain'):
     """Compile and link the candidate's driver. Returns (exe, Verdict-or-None, facts).
 
     `seen` maps object fingerprints to the role of the candidate that had them ('translation' or 'copy'). A candidate
@@ -196,12 +196,14 @@ def build_candidate(oracle, units, rec, src, work, name='cand', seen=None, role=
     entry = work / f'{name}_entry.c'
     entry.write_text(f"extern void kr_{c['name']}(void);\nvoid *const kc_{ENTRY}{c['name']} = (void*)kr_{c['name']};\n"
                      "void rust_eh_personality(void) {}\n")
+    # `variant` 'san': the C around the candidate is the sanitized build, whose driver puts every object between guard
+    # zones (with rustc's own AddressSanitizer in `flags` the candidate's reads and writes are then watched too).
     if oracle.get('expose'):
-        objs = _closure(oracle, units, rec, work).objects('plain')
+        objs = _closure(oracle, units, rec, work).objects(variant)
     else:
-        objs = [units.obj(n, 'plain', work=work) for n in oracle['units']]
+        objs = [units.obj(n, variant, work=work) for n in oracle['units']]
     exe = work / f'drv_{name}'
-    ok, undef, lerr = link(units, [lib2, *objs], [*linkflags(c), fuzzer or work / 'drv.c', entry, work / 'shim.c'], exe, work, 'fuzz' if fuzzer else 'plain')
+    ok, undef, lerr = link(units, [lib2, *objs], [*(['-DSAN'] if variant == 'san' else []), *linkflags(c), fuzzer or work / 'drv.c', entry, work / 'shim.c'], exe, work, 'fuzz' if fuzzer else variant)
     if not ok:
         if undef:
             # Most often the translation itself never named these: it called a kernel function that the compiler folded
@@ -627,7 +629,47 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
                  raw_pointer_uses=len(re.findall(r'\*\s*(?:const|mut)\b', src)), lines=src.count('\n') + 1, **facts)
     if last:
         stats.update(last=extra.get(last.__name__, 0), last_before=before_last)
+    if os.environ.get('ANVIL_SECOND', '0') == '1':      # off: see `second`
+        stats['second'] = second(oracle, units, rec, src, work)
     return Verdict(verdict='pass', stage='done', feedback='', stats=stats)
+
+
+def second(oracle, units, rec, src, work):
+    """A report, never a refusal (0.6.8, A-MEM3): on how many of its inputs does the translation answer differently when
+    the C around it is the same C compiled another way (the sanitized build)? Counted only where it differs in two runs
+    while that C alone gives the stored answer in two runs. `amd_pmu_disable_event` read a C `bool` (one byte of the
+    register) as 32 bits and agreed with the C as long as the compiler happened to clear the rest: 541 of 1,500 here.
+    Not a refusal because the C itself reaches outside its objects in ways no build of it shows (a bit number outside
+    the bitmap, memcmp of more bytes than are there): 7 right translations of 32,499 differ here too
+    (evidence/anvil-mem/trial2-result.txt). None when it cannot be built.
+    OFF unless ANVIL_SECOND=1: what it saw was an accident of one compilation. Since the sanitized build got
+    -fmax-type-align=1 (A-MEM2) that build clears the register too, and the one real case counts 0
+    (evidence/anvil-mem/adopt-check.txt). The fault itself (a C `bool` read as 32 bits) has to be found by reading the
+    Rust's declarations against the C's, not by hoping a compiler leaves something behind."""
+    from .oracle import SAN_ENV
+    try:
+        cl = _closure(oracle, units, rec, work)
+        ok, _, _ = link(units, cl.objects('san'), ['-DSAN', *linkflags(oracle['contract']), work / 'drv.c', work / 'shim.c'], work / 'drv_second', work, 'san')
+        if not ok:
+            return None
+        exe, verdict, _ = build_candidate(oracle, units, rec, src, work, 'second', variant='san')
+        if verdict is not None:
+            return None
+        n = 0
+        for label in ('tune', 'held'):
+            exp = oracle[label + '_expected']; vec = work / f'{label}.bin'
+            if not vec.exists() or not exp:
+                continue
+            ask = lambda e, tag: run_driver(e, vec, work / f'{label}.{tag}.out', len(exp), timeout=300, env=SAN_ENV)
+            g1 = ask(exe, 's1')
+            bad = [i for i, e in enumerate(exp) if e != '~' and g1[i] != e]
+            if not bad:
+                continue
+            g2, c1, c2 = ask(exe, 's2'), ask(work / 'drv_second', 'c1'), ask(work / 'drv_second', 'c2')
+            n += sum(g2[i] != exp[i] and c1[i] == exp[i] and c2[i] == exp[i] for i in bad)
+        return n
+    except Exception:
+        return None
 
 
 def strong(killed, tried, src):

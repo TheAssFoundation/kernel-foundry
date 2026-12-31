@@ -8,6 +8,7 @@ in its own section, linked with garbage collection, and whatever the linker
 still asks for is fetched from the unit that defines it. A function whose
 closure needs hardware, writable kernel state or anything else that cannot be
 honest in user space is reported as such and set aside."""
+import bisect
 import hashlib, json, os, re, threading
 from pathlib import Path
 from . import census, contract as contracts, driver, vectors
@@ -23,8 +24,11 @@ BASE = ['-x', 'cpp-output', '-c', '-w', '-fno-pic', '-fno-stack-protector', '-fn
         '-fdata-sections', '-mno-red-zone', '-fcf-protection=none']
 VARIANT = {
     'plain': ['-O2'],
+    # -fmax-type-align=1 (0.6.8, A-MEM2): the sanitizer checks only the 8-byte cell a read begins in when the type promises
+    # an alignment; `*(u32 *)p` at the last three bytes of an object ran over its end unseen, and the answer the test then
+    # expected held whatever lay behind the object. With every pointer read taken as possibly unaligned both ends are checked.
     'san': ['-O1', '-fno-omit-frame-pointer', '-fsanitize=address,bounds,shift,integer-divide-by-zero,unreachable,null,return,vla-bound,bool',
-            '-fno-sanitize-recover=all'],
+            '-fno-sanitize-recover=all', '-fmax-type-align=1'],
     'fuzz': ['-O1', '-fsanitize=fuzzer-no-link'],
     'cov': ['-O1', '-fprofile-instr-generate', '-fcoverage-mapping'],
 }
@@ -51,6 +55,7 @@ HOOK_BODY = (rb'\1{ extern void *__asan_region_is_poisoned(void *, unsigned long
 # Code and data marked for a named section (.init.text, .data..read_mostly) share it with the rest of the file, and the linker
 # keeps or drops a section as a whole. Without the mark every function and variable stands alone.
 SECTION = re.compile(rb'\b(?:__section__|section)\s*\(\s*(?:"[^"\n]*"\s*)+\)')
+SAN = 2      # the sanitized build of the C: 2 (0.6.8) sees reads that run over the end of an object; oracles made with 1 are outdated
 VALID_SHARE, VALID_MIN = 0.5, 150
 REAL_MIN = 8      # inputs from recordings (real.py) that must run cleanly
 
@@ -83,7 +88,7 @@ class Units:
         symbols to make visible): for a function with a world (world.py)."""
         row = self.rows[name]
         tail = ''.join(f'\n__typeof__({e}) *const {ENTRY}{e} __attribute__((used)) = {e};' for e in entries)
-        what = [row['i'], variant, flags(row), tail, 4 if variant == 'san' else 3]
+        what = [row['i'], variant, flags(row), tail, 3 + SAN if variant == 'san' else 3]
         if expose:
             what += [*expose, 'world 3']; tail += expose[0]
         body = bool(entries) and os.environ.get('ANVIL_GIVE_BODY') == '1'
@@ -152,6 +157,55 @@ UNDEF = re.compile(r'undefined (?:hidden |protected |internal )?symbol: (\S+)')
 DUP = re.compile(r'duplicate symbol: (\S+)')
 
 
+_RD = re.compile(rb'\x0f\xc7[\xf0-\xff]')
+_RD_LINE = re.compile(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2} )+)\s*(rdseed|rdrand)\b', re.M)
+
+
+def standin(exe):
+    """RDSEED and RDRAND give a new number at every execution, so a function that uses one is never the same twice and
+    the C cannot judge its translation (`rdseed_long` cost 27 model calls; A-OR1, the owner's choice of 30 December 2026).
+    A process cannot make them fault, so in the linked test program, in the C and in the Rust alike, the instruction
+    `0f c7 /6|/7 reg` is rewritten to `0f b9 /6|/7 reg` (ud1 with the same register byte, the same length). That one
+    faults, and the driver answers it from the input as it answers rdtsc: the same number for the C and for the Rust.
+    Only places the disassembler reads as that instruction are touched. Returns how many."""
+    exe = Path(exe)
+    data = exe.read_bytes()
+    raw = [m.start() for m in _RD.finditer(data)]
+    if not raw:
+        return 0
+    b = bytearray(data)
+    phoff, phentsize, phnum = int.from_bytes(b[0x20:0x28], 'little'), int.from_bytes(b[0x36:0x38], 'little'), int.from_bytes(b[0x38:0x3a], 'little')
+    loads = []
+    for i in range(phnum):
+        h = b[phoff + i * phentsize:phoff + (i + 1) * phentsize]
+        if int.from_bytes(h[0:4], 'little') == 1 and int.from_bytes(h[4:8], 'little') & 1:      # loaded and executable
+            loads.append((int.from_bytes(h[16:24], 'little'), int.from_bytes(h[8:16], 'little'), int.from_bytes(h[32:40], 'little')))
+    at = sorted({v + off - o for off in raw for v, o, size in loads if o <= off < o + size})
+    if not at:
+        return 0
+    # Only the functions the pattern lies in are disassembled: the whole of a sanitized program is 33 MB of text, more
+    # than is read back, and the first form of this found nothing there.
+    names = run(['nm', '-n', '--defined-only', str(exe)], timeout=120)
+    starts = sorted({int(l.split()[0], 16) for l in names.out.splitlines() if len(l.split()) == 3 and l.split()[1] in 'tTwW'}) if names.ok else []
+    spans = set()
+    for a in at:
+        i = bisect.bisect_right(starts, a) - 1
+        if i >= 0:
+            spans.add((starts[i], starts[i + 1] if i + 1 < len(starts) else a + 16))
+    n = 0
+    for lo, hi in sorted(spans):
+        r = run(['objdump', '-d', f'--start-address={lo:#x}', f'--stop-address={hi:#x}', str(exe)], timeout=120)
+        for m in _RD_LINE.finditer(r.out if r.ok else ''):
+            code = bytes.fromhex(m.group(2)); k = code.find(b'\x0f\xc7'); va = int(m.group(1), 16)
+            off = next((o + va - v for v, o, size in loads if v <= va < v + size), None)
+            if k < 0 or off is None or b[off + k:off + k + 2] != b'\x0f\xc7' or b[off + k + 2] < 0xf0:
+                continue
+            b[off + k + 1] = 0xb9; n += 1
+    if n:
+        exe.write_bytes(bytes(b))
+    return n
+
+
 def link(units, objs, extra, out, work, variant, map_file=None):
     """Link driver + objects. Returns (ok, undefined symbols, raw error text)."""
     args = ['clang', '-fuse-ld=lld', '-no-pie', '-Wl,--gc-sections', '-Wl,--error-limit=0', '-Wl,-z,nostart-stop-gc', '-o', out,
@@ -167,6 +221,8 @@ def link(units, objs, extra, out, work, variant, map_file=None):
         args.append(f'-Wl,-Map={map_file}')
     r = run(args, timeout=300, cwd=work)
     undef = sorted(set(UNDEF.findall(r.err)))
+    if r.ok:
+        standin(Path(work) / out if not Path(out).is_absolute() else Path(out))
     return r.ok, undef, r.err
 
 
@@ -572,7 +628,7 @@ def _vote(cands, closure, live, rec, units, work, fn_text, key, sym, given=None)
         raise Unsupported(NO_INPUTS + (f" (best {best['share']:.0%} of inputs valid)" if best else ''))
     held_valid = sum(e != '~' for e in best['res']['held'][1])
     distinct = len(set(e for e in best['res']['tune'][1] if e != '~'))
-    return dict(**({'expose': closure.expose} if closure.expose else {}), contract=best['contract'], units=closure.names, shims=closure.shims, traps=closure.traps, live=live,
+    return dict(**({'expose': closure.expose} if closure.expose else {}), san=SAN, contract=best['contract'], units=closure.names, shims=closure.shims, traps=closure.traps, live=live,
                 tune=[v.hex() for v in best['res']['tune'][0]], tune_expected=best['res']['tune'][1],
                 held=[v.hex() for v in best['res']['held'][0]], held_expected=best['res']['held'][1],
                 stats=dict(tune=len(best['res']['tune'][0]), tune_valid=best['valid'], held=len(best['res']['held'][0]), held_valid=held_valid,

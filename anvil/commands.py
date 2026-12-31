@@ -535,6 +535,9 @@ def outdated(oracle):
     """Were these inputs made by an older driver or sanitizer build than today's?"""
     from . import contract as contracts, world
     c = oracle['contract']
+    from .oracle import SAN
+    if oracle.get('san', 1) < SAN:      # 0.6.8: the sanitized C now sees reads past the end of an object
+        return True
     if c.get('inputs', 1) < contracts.INPUTS or bool(c.get('world')) and c['world'].get('version', 1) < world.VERSION:
         return True
     # Until 0.5.1 driver.py cut an answer near 3,800 bytes; now it folds what is past FOLD into ` rest=<hash>`. A stored

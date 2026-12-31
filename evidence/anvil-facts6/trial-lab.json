@@ -1,0 +1,831 @@
+{
+ "anvil": "0.6.7",
+ "model": "haiku",
+ "rows": [
+  {
+   "key": "kernel/sched/core.c::migrate_enable",
+   "state": "verified",
+   "card_chars": 1571,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 42866,
+     "tokens": [
+      22138,
+      4036
+     ],
+     "secs": 17,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 44439,
+     "tokens": [
+      22725,
+      3285
+     ],
+     "secs": 14,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    }
+   ]
+  },
+  {
+   "key": "kernel/sched/syscalls.c::__x64_sys_sched_setattr",
+   "state": "verified",
+   "card_chars": 4397,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 37363,
+     "tokens": [
+      18931,
+      27297
+     ],
+     "secs": 106,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 41762,
+     "tokens": [
+      20734,
+      28806
+     ],
+     "secs": 108,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    }
+   ]
+  },
+  {
+   "key": "fs/namespace.c::__x64_sys_statmount",
+   "state": "weak",
+   "card_chars": 4216,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 89643,
+     "tokens": [
+      46947,
+      110667
+     ],
+     "secs": 396,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": false,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 93861,
+     "tokens": [
+      48673,
+      104440
+     ],
+     "secs": 384,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": false,
+     "said": ""
+    }
+   ]
+  },
+  {
+   "key": "drivers/tty/vt/keyboard.c::k_deadunicode",
+   "state": "verified",
+   "card_chars": 1944,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 27417,
+     "tokens": [
+      13784,
+      13605
+     ],
+     "secs": 52,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 29363,
+     "tokens": [
+      14543,
+      14949
+     ],
+     "secs": 59,
+     "outcome": "fail",
+     "stage": "compile",
+     "strong": false,
+     "said": "rustc rejected the translation:\nerror: invalid instruction mnemonic 'incq'\n  --> candidate.rs:60:11\n   |\n60 |     asm!(\"incq qword ptr [{p}]\", p = in(reg) p);\n   |           ^^^^^^^^^^^^^^^^^^^^\n   |\nnote: instantiated into assembly here\n  "
+    }
+   ]
+  },
+  {
+   "key": "drivers/tty/vt/keyboard.c::k_unicode",
+   "state": "verified",
+   "card_chars": 1796,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 27591,
+     "tokens": [
+      13872,
+      17665
+     ],
+     "secs": 67,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 29389,
+     "tokens": [
+      14569,
+      21459
+     ],
+     "secs": 81,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    }
+   ]
+  },
+  {
+   "key": "arch/x86/include/asm/bitops.h::arch_test_bit_acquire",
+   "state": "verified",
+   "card_chars": 989,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 3447,
+     "tokens": [
+      2097,
+      2363
+     ],
+     "secs": 11,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 4438,
+     "tokens": [
+      2476,
+      1818
+     ],
+     "secs": 9,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    }
+   ]
+  },
+  {
+   "key": "kernel/time/clocksource.c::watchdog_check_cpu_skew",
+   "state": "verified",
+   "card_chars": 4458,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 39099,
+     "tokens": [
+      19621,
+      34915
+     ],
+     "secs": 129,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 43559,
+     "tokens": [
+      21427,
+      43585
+     ],
+     "secs": 166,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    }
+   ]
+  },
+  {
+   "key": "drivers/tty/n_tty.c::n_tty_receive_buf_raw",
+   "state": "verified",
+   "card_chars": 2196,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 53840,
+     "tokens": [
+      27015,
+      30415
+     ],
+     "secs": 112,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 56038,
+     "tokens": [
+      27882,
+      27851
+     ],
+     "secs": 105,
+     "outcome": "fail",
+     "stage": "behaviour",
+     "strong": false,
+     "said": "1317 of 1414 test inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: cp=\"D5vXy?FK.L+Tl8zE7\\x22iQ`17/lO\\x5cCRQ@kvX&i^\\x5cr`ahOZ~7zF$ZsXu.]n[~BrDR;\" fp=\"D5vXy?FK.L+Tl8zE7\\x22iQ`07/lO\\x5cCRQ@kvX&i^\\x5cr`ahOZ~7"
+    }
+   ]
+  },
+  {
+   "key": "drivers/tty/vt/keyboard.c::k_brlcommit",
+   "state": "verified",
+   "card_chars": 1885,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 28232,
+     "tokens": [
+      14173,
+      18971
+     ],
+     "secs": 69,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 30119,
+     "tokens": [
+      14903,
+      21022
+     ],
+     "secs": 80,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    }
+   ]
+  },
+  {
+   "key": "kernel/events/core.c::perf_read",
+   "state": "verified",
+   "card_chars": 4423,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 132192,
+     "tokens": [
+      68214,
+      53423
+     ],
+     "secs": 201,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 136617,
+     "tokens": [
+      70011,
+      61848
+     ],
+     "secs": 230,
+     "outcome": "fail",
+     "stage": "behaviour",
+     "strong": false,
+     "said": "5 of 104 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: buf=\"trze\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\" count=32 ppo"
+    }
+   ]
+  },
+  {
+   "key": "drivers/tty/n_tty.c::n_tty_receive_char_flagged",
+   "state": "verified",
+   "card_chars": 2117,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 53382,
+     "tokens": [
+      26773,
+      20138
+     ],
+     "secs": 75,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 55501,
+     "tokens": [
+      27602,
+      33167
+     ],
+     "secs": 123,
+     "outcome": "fail",
+     "stage": "behaviour",
+     "strong": false,
+     "said": "1182 of 1486 test inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: c=60 flag=8\n      tty: {termios.c_iflag=0x8000001 termios.c_lflag=0x21 termios_locked.c_iflag=0x21 termios_locked.c_lflag=0x3 flags=0x186"
+    }
+   ]
+  },
+  {
+   "key": "drivers/input/input.c::inhibited_store",
+   "state": "verified",
+   "card_chars": 3737,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 52733,
+     "tokens": [
+      26259,
+      28399
+     ],
+     "secs": 107,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 56472,
+     "tokens": [
+      27714,
+      31555
+     ],
+     "secs": 121,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    }
+   ]
+  },
+  {
+   "key": "fs/namei.c::step_into",
+   "state": "weak",
+   "card_chars": 4103,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 90109,
+     "tokens": [
+      46989,
+      79343
+     ],
+     "secs": 282,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": false,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 94214,
+     "tokens": [
+      48641,
+      87969
+     ],
+     "secs": 310,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": false,
+     "said": ""
+    }
+   ]
+  },
+  {
+   "key": "drivers/tty/vt/vt.c::handle_esc",
+   "state": "verified",
+   "card_chars": 2613,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 72688,
+     "tokens": [
+      37395,
+      86150
+     ],
+     "secs": 306,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 75303,
+     "tokens": [
+      38413,
+      63613
+     ],
+     "secs": 240,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": false,
+     "said": ""
+    }
+   ]
+  },
+  {
+   "key": "drivers/input/serio/libps2.c::ps2_adjust_timeout",
+   "state": "verified",
+   "card_chars": 2444,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 22731,
+     "tokens": [
+      11122,
+      13658
+     ],
+     "secs": 55,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 25177,
+     "tokens": [
+      12055,
+      9894
+     ],
+     "secs": 41,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    }
+   ]
+  },
+  {
+   "key": "kernel/events/core.c::__free_event",
+   "state": "verified",
+   "card_chars": 5081,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 102057,
+     "tokens": [
+      52792,
+      31113
+     ],
+     "secs": 118,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": false,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 107140,
+     "tokens": [
+      54813,
+      50222
+     ],
+     "secs": 186,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": false,
+     "said": ""
+    }
+   ]
+  },
+  {
+   "key": "kernel/irq/spurious.c::poll_spurious_irqs",
+   "state": "verified",
+   "card_chars": 3433,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 47237,
+     "tokens": [
+      24703,
+      18955
+     ],
+     "secs": 73,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 50672,
+     "tokens": [
+      26012,
+      19702
+     ],
+     "secs": 73,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    }
+   ]
+  },
+  {
+   "key": "drivers/tty/vt/keyboard.c::k_pad",
+   "state": "verified",
+   "card_chars": 1959,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 32256,
+     "tokens": [
+      16426,
+      26371
+     ],
+     "secs": 101,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 34217,
+     "tokens": [
+      17206,
+      32046
+     ],
+     "secs": 125,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    }
+   ]
+  },
+  {
+   "key": "kernel/sched/syscalls.c::__se_sys_sched_setattr",
+   "state": "verified",
+   "card_chars": 4274,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 50093,
+     "tokens": [
+      25501,
+      20251
+     ],
+     "secs": 77,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 54369,
+     "tokens": [
+      27259,
+      37686
+     ],
+     "secs": 147,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    }
+   ]
+  },
+  {
+   "key": "kernel/sched/debug.c::sched_server_write_common",
+   "state": "verified",
+   "card_chars": 2762,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 56404,
+     "tokens": [
+      28882,
+      15397
+     ],
+     "secs": 61,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 59168,
+     "tokens": [
+      30018,
+      26110
+     ],
+     "secs": 102,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    }
+   ]
+  },
+  {
+   "key": "fs/namei.c::filename_renameat2",
+   "state": "weak",
+   "card_chars": 5784,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 108310,
+     "tokens": [
+      55949,
+      124715
+     ],
+     "secs": 438,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": false,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 114096,
+     "tokens": [
+      58350,
+      30864
+     ],
+     "secs": 116,
+     "outcome": "fail",
+     "stage": "behaviour",
+     "strong": false,
+     "said": "24 of 1417 additional inputs give a different result than the C original.\ninput 1:\n  C original:\n    args: olddfd=95314264 newdfd=278579711 flags=0\n      from: {}\n      from.name: {bytes=\"\\xf7\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\xdd\\xd3\\xe8\\x06\\x00"
+    }
+   ]
+  },
+  {
+   "key": "fs/nsfs.c::nsfs_fh_to_dentry",
+   "state": "verified",
+   "card_chars": 5375,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 74067,
+     "tokens": [
+      38264,
+      27713
+     ],
+     "secs": 108,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": false,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 79444,
+     "tokens": [
+      40403,
+      38073
+     ],
+     "secs": 145,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": false,
+     "said": ""
+    }
+   ]
+  },
+  {
+   "key": "kernel/kthread.c::kthread_affine_preferred",
+   "state": "weak",
+   "card_chars": 5041,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 68866,
+     "tokens": [
+      35374,
+      33292
+     ],
+     "secs": 124,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 73909,
+     "tokens": [
+      37458,
+      39193
+     ],
+     "secs": 146,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    }
+   ]
+  },
+  {
+   "key": "kernel/fork.c::ksys_unshare",
+   "state": "verified",
+   "card_chars": 4769,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 43553,
+     "tokens": [
+      21939,
+      26438
+     ],
+     "secs": 97,
+     "outcome": "fail",
+     "stage": "compile",
+     "strong": false,
+     "said": "rustc rejected the translation:\nerror[E0308]: mismatched types\n   --> candidate.rs:219:9\n    |\n217 |     err = unshare_nsproxy_namespaces(\n    |           -------------------------- arguments to this function are incorrect\n218 |         uns"
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 48324,
+     "tokens": [
+      23857,
+      32109
+     ],
+     "secs": 113,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    }
+   ]
+  },
+  {
+   "key": "drivers/tty/vt/keyboard.c::vt_do_kdgkb_ioctl",
+   "state": "weak",
+   "card_chars": 5303,
+   "arms": [
+    {
+     "arm": "without the card",
+     "prompt_chars": 31106,
+     "tokens": [
+      15858,
+      25226
+     ],
+     "secs": 102,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": true,
+     "said": ""
+    },
+    {
+     "arm": "with the card",
+     "prompt_chars": 36411,
+     "tokens": [
+      18019,
+      29988
+     ],
+     "secs": 119,
+     "outcome": "pass",
+     "stage": "done",
+     "strong": false,
+     "said": ""
+    }
+   ]
+  }
+ ]
+}

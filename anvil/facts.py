@@ -38,6 +38,7 @@ from pathlib import Path
 VERSION = 1       # of the cards: a corpus whose cards were made by another version is made again by `facts build`
 FILE = 'facts.jsonl.zst'      # every card, one line each: for the main process and the command line
 RULES = 'facts-rules.json'    # only what a stand-in may answer, by function name: all a helper process that makes inputs needs
+RETS = 'facts-rets.json'      # how many bits each function returns, by name: what a declaration in the Rust is held against
 TRAPS = 'facts-traps.json'    # only what the trap checks read, by key: all a helper process that judges needs
 
 # ---- the tables: names as the kernel's developers write them ------------------------------------------------------
@@ -1526,6 +1527,7 @@ def build(corpus, jobs=8, only=None, progress=None):
         if not c.get('static') and c['returns'].get('kind') != 'void':
             rules.setdefault(c['name'], []).append([c['file'], convention(c)])
     (corpus / RULES).write_text(json.dumps(dict(v=VERSION, rules=rules), sort_keys=True, separators=(',', ':')))
+    (corpus / RETS).write_text(json.dumps(dict(v=VERSION, rets=ret_table(fns)), sort_keys=True, separators=(',', ':')))
     (corpus / TRAPS).write_text(json.dumps(dict(v=VERSION, cards={k: lint_part(c) for k, c in cards.items() if c['traps']}),
                                            sort_keys=True, separators=(',', ':')))
     meta = dict(counts, v=VERSION, unit_errors=len(errors), with_text=sum(not c.get('no_text') for c in cards.values()), with_tree=len(asts),
@@ -1623,6 +1625,21 @@ def conventions(corpus, names, own_file=''):
     return out
 
 
+def ret_table(fns):
+    """{function name: bits its C returns} (0 for void, 8 for bool), only for names whose functions all return the same width."""
+    seen = {}
+    for f in fns:
+        r = f.get('ret') or {}
+        k = r.get('kind')
+        seen.setdefault(f['name'], set()).add(0 if k == 'void' else 64 if k == 'ptr' else 8 if k == 'bool' or r.get('bool') else r.get('bits', 64) if k == 'int' else -1)
+    return {n: next(iter(w)) for n, w in seen.items() if len(w) == 1 and -1 not in w}
+
+
+def rets(corpus):
+    """The table of return widths of a corpus (the small file), {} without cards."""
+    return _small(corpus, RETS).get('rets') or {}
+
+
 def lint_part(c):
     """What the trap checks read of a card."""
     return dict(traps=[dict(name=t['name'], proof=t['proof'][:2] + ['']) for t in c['traps']])
@@ -1633,7 +1650,7 @@ def lint_card(corpus, key):
     d = _small(corpus, TRAPS)
     if not d:
         return None
-    return d.get('cards', {}).get(key) or dict(traps=[])
+    return dict(d.get('cards', {}).get(key) or dict(traps=[]), rets=rets(corpus))
 
 
 def narrow(corpus, contract, own_file=''):
@@ -1851,6 +1868,49 @@ def _check_asm(c, rust, src, pre):
                     + ', '.join(re.findall(r'\b(pure|nomem|readonly)\b', opts.group(1))) + ': the compiler may then move memory accesses across it or drop it. Leave those options out.')
 
 
+_RUST_BITS = dict(bool=8, i8=8, u8=8, i16=16, u16=16, i32=32, u32=32, i64=64, u64=64, isize=64, usize=64, c_int=32, c_uint=32, c_long=64, c_ulong=64, c_char=8, c_uchar=8)
+_DECL = re.compile(r'\bfn\s+(\w+)\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*(?:->\s*([^;{]+?))?\s*;')
+_THROUGH = re.compile(r'\blet\s+\w+\s*:\s*(?:unsafe\s+)?(?:extern\s+"[^"]*"\s+)?fn\s*\([^()]*\)\s*->\s*([\w:]+)\s*=\s*(?:\w+::)*transmute(?:::<[^;]*?>)?\s*\(([^;]*)\)\s*;')
+
+
+def _rust_bits(t):
+    t = (t or '').strip()
+    if not t:
+        return 0
+    if t[0] in '*&' or t.startswith('Option<'):
+        return 64
+    return _RUST_BITS.get(t.split('::')[-1])
+
+
+def _check_decl(c, rust, src, pre):
+    """A C function is declared, or called through a function pointer, with a return type wider than the C gives it. The
+    Rust then reads bits of the return register that the C never set: a C `bool` fills 8 bits, an `int` 32, and what
+    lies above them is whatever was there. `amd_pmu_disable_event` read a `bool` as i32; with one compilation of the C
+    the upper bits happened to be zero and it passed every test, with another 541 of 1,500 answers were wrong (A-MEM3)."""
+    table = c.get('rets') or {}
+    if not table:
+        return None
+    text = re.sub(r'//[^\n]*', '', rust)
+    for block in re.findall(r'extern\s+"C"\s*\{([^}]*)\}', text):
+        for name, args, ret in _DECL.findall(block):
+            cb, rb = table.get(name), _rust_bits(ret)
+            if cb is None or rb is None or (ret or '').strip() == '!':
+                continue
+            if rb > cb:
+                return (f"`{name}` is declared `-> {ret.strip()}` ({rb} bits), but the C function returns " + ('nothing' if not cb else f'{cb} bits' + (' (a bool or a char)' if cb == 8 else ''))
+                        + (". The bits above that are not set by the C. Declare it with the C's own return type and widen the value in the Rust." if cb else
+                           ": what the Rust reads as its value is whatever was in the register. Declare it without a return type."))
+            if not args.strip() and not ret:
+                # declared bare and then called through a pointer type: the type of that pointer is the declaration
+                for m in _THROUGH.finditer(text):
+                    via = m.group(2)
+                    names = {name} | {v for v in re.findall(r'\blet\s+(\w+)\s*=\s*' + re.escape(name) + r'\s+as\b', text)}
+                    tb = _rust_bits(m.group(1))
+                    if tb is not None and tb > cb and any(re.search(r'\b' + re.escape(n) + r'\b', via) for n in names):
+                        return (f"`{name}` is called through a function pointer that returns `{m.group(1)}` ({tb} bits), but the C function returns "
+                                + ('nothing' if not cb else f'{cb} bits' + (' (a bool or a char)' if cb == 8 else '')) + ". The bits above that are not set by the C. Give the pointer the C's own return type.")
+
+
 # The checks in force. To add one for a mistake translators keep making: write `_check_NAME(card, rust, rust without
 # comments and text, C after preprocessing)` that returns the words for the translator or None; give it one translation
 # it must refuse and one it must let through in anvil/tests/test_facts.py (class Lint); then read it over the verified
@@ -1864,7 +1924,12 @@ def _check_asm(c, rust, src, pre):
 #   "the C tests IS_ERR and the Rust never compares with 4095": 3 hits, all right (helpers that return a Rust `Result`
 #       where the C returns ERR_PTR; a test whose only use is a message). Error pointers are judged by running.
 #   "i8 where the C has char": 19 hits, all `s8` fields of structs, which the function's own text does not show.
-CHECKS = [('usercopy', _check_usercopy), ('unfinished', _check_unfinished), ('asm', _check_asm)]
+#
+# Added 30 December 2026: "declared with a wider return type than the C has" (`decl`). Read over the 32,380 stored
+# translations of the lab (evidence/anvil-decl): 34,130 declarations compared, 4 hits, every one a wrong declaration
+# (one of them a proven wrong result, A-MEM3; in three the extra bits are dropped again or never used). A first form
+# that looked at any function pointer type in the file also hit `ctx_resched`, whose call was typed rightly: taken out.
+CHECKS = [('usercopy', _check_usercopy), ('unfinished', _check_unfinished), ('asm', _check_asm), ('decl', _check_decl)]
 
 
 def lint(c, rust, pre=''):
