@@ -18,7 +18,7 @@ Done:
 Learned (cost two wrong measurements): `anvil controls` judges with the STORED tests, so it cannot measure a change to test making: use `evidence/anvil-smatch/controls_fresh.py`. The checker's kept telling inputs live in a file named after the contract: any new key in a contract renames it and the function loses them (`check._kept_file` now leaves `known` out). A trial must set `ANVIL_KEPT` to its own folder; my first trials did not, so `out/anvil/kept-inputs/` got some true telling inputs from them (harmless: they only make verdicts stricter) and a few orphan files.
 
 Open / next:
-1. The run (A-RUN70) waits for the owner's word; the owner is writing "a real manual" and said to stop and readjust with it in place.
+1. The run (A-RUN70): the owner chose "Wait for my manual" (09:03 EST), and "Not now" for a model trial of the card. Nothing starts until the manual arrives.
 2. Whether the Smatch block on the card helps the translator: needs a model trial (owner's word).
 3. From 0.7.0, unchanged: the wrong translations waiting for a run (22 refused, `d_alloc_parallel`, `unwind_deferred_cancel`, `filename_create`, `amd_pmu_disable_event`, `fs_umode_to_dtype`, `tty_get_frame_size`, `do_take_over_console`, `build_detached_freelist`); `ntp_drain_time_offset`; `ntp_adjtimex`; not faked: popf, rdfsbase/rdgsbase, xgetbv, rdpkru, sgdt/sidt/str, segment loads (`ex_handler_clear_fs`); recorded-call variation into the engine; A-CPUF1.
 
