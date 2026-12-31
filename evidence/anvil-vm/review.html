@@ -1,0 +1,59 @@
+<!doctype html><meta charset="utf-8"><title>Anvil, 30 December evening: your six choices, measured</title>
+<style>body{background:#14161a;color:#d8dbe0;font:16px/1.5 system-ui,sans-serif;max-width:980px;margin:2em auto;padding:0 1em}
+h1,h2{color:#fff}.now{border:1px solid #4a7;background:#16221b;padding:1em 1.2em;border-radius:8px}
+table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #333;padding:.3em .7em;text-align:left;vertical-align:top}th{background:#1d2026}
+code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}small{color:#9aa}.g{color:#7d9}.w{color:#db8}.r{color:#e88}</style>
+<h1>Anvil, 30 December evening: your six choices, measured</h1>
+<div class="now"><b>Now (30 December 2026, 19:30 EST)</b><ul>
+<li><b>Installed:</b> nothing to install. Everything measured is in the repository (branch <code>research</code>, pushed). The code changes for the next version (0.6.8) are NOT in the repository yet: they sit in a development copy (<code>AgentScratch/anvil-dev/kf8</code>) until the fact cards are merged.</li>
+<li><b>Actually running:</b> the Anvil run with 0.6.6 (systemd scope <code>anvil-run-10749</code>), still translating the set-aside pile: 131 translations left at 19:29, about one a minute. Nothing else runs.</li>
+<li><b>You must do:</b> nothing now.</li>
+<li><b>Waits for that run to be idle (you chose "merge when idle, hold the run"):</b> the merge of your fact cards branch with the commands of your handoff, version 0.6.8 into the repository, the count of what the set-aside pile became, and the Haiku trial of the fuller request. A trial merge in RAM went through: one conflict (SESSION.md, both sides kept), all test suites pass with 0.6.8 on top.</li>
+<li><b>Built and measured, not yet in a run:</b> the stand-in for the random-number instruction, the stricter memory check, the check of return types. No stored result has been judged with them.</li>
+<li><b>Check:</b> <code>cd ~/Documents/kernel-foundry &amp;&amp; python3 -B -m anvil status</code></li></ul></div>
+
+<h2>1. Your seed question</h2>
+<p>"one was a seed and it set aside cause it gives diff values, isnt that what a seed does". <b>Yes.</b> <code>rdseed_long</code> asks the processor for a fresh random number; being different every time is its whole job. Nothing was wrong with it or with its Rust. Anvil's test compares the C's answer with the Rust's answer, and here the C does not even agree with itself, so there was nothing to compare. It cost 27 model calls.</p>
+<p>You chose the stand-in. Built: in every test program the instruction is swapped for one the test answers itself, with the same number for the C and for the Rust and another number for the next input. One answer in four says "no number yet", as the real processor may.</p>
+<table><tr><th>Function</th><th>Before</th><th>With the stand-in</th></tr>
+<tr><td><code>rdseed_long</code></td><td>gave up after 27 attempts</td><td class="g">3,000 of 3,000 inputs count, 2,225 different answers; the stored Rust passes, strong; a Rust with the instruction taken out is refused</td></tr>
+<tr><td><code>rdrand_long</code></td><td>set aside, no test</td><td class="g">has a test now (3,000 inputs); not translated yet</td></tr>
+<tr><td>three functions that call them</td><td>1 verified, 2 weak</td><td class="w">unchanged: no input ever reaches the instruction (it sits behind a processor-feature test that is always false). A gap of its own, written down as A-CPUF1 (processor-feature tests never true in the inputs)</td></tr></table>
+
+<h2>2. "something changing between compiles": you were right</h2>
+<p>Of the 104 functions the memory pass reported, one is a real fault in a result stored as verified: <code>amd_pmu_disable_event</code>. Its Rust calls a C function that returns a yes/no (8 bits of the return register) and reads 32 bits. What lies in the other 24 bits is whatever the compiler left there. With one compilation of the C they happened to be zero and every test passed; with another, 541 of 1,500 answers were wrong. So the second compilation as a general check is an accident detector: with the new build it no longer sees even this one. It is switched off (this departs from "as a report only", for that reason).</p>
+<p>What catches the cause for certain is reading the declarations. Built as a check and read over all 32,382 stored translations:</p>
+<table><tr><th>Function</th><th>State</th><th>What it declares wrongly</th><th>Effect</th></tr>
+<tr><td><code>amd_pmu_disable_event</code></td><td>verified</td><td>a yes/no read as 32 bits, through a pointer</td><td class="r">wrong results shown</td></tr>
+<tr><td><code>fs_umode_to_dtype</code></td><td>verified</td><td>a byte read as 32 bits and passed on</td><td class="w">can be wrong; tests never showed it</td></tr>
+<tr><td><code>tty_get_frame_size</code></td><td>verified</td><td>a byte read as 32 bits, cut back to 8</td><td>harmless by luck</td></tr>
+<tr><td><code>do_take_over_console</code></td><td>weak</td><td>a value read from a function that returns none; not used</td><td>harmless</td></tr></table>
+<p>4 hits in 34,130 declarations, all wrong declarations, no right translation refused.</p>
+
+<h2>3. The stricter memory check (your choice: with the next version)</h2>
+<p>The C's sanitizer looked only at where a read begins. A read that begins inside an object and runs over its end went unseen, while the Rust side saw it. Fixed with one compiler option. On the 103 reported functions it strikes 1,618 of 283,471 inputs in 37 functions (exactly the reported ones where checked); on 300 verified results, 274 planted faults and 181 known-wrong answers nothing changes. It takes effect when the tests are made anew, which waits for your word.</p>
+
+<h2>4. Your logging idea, made stronger: judging inside the booted kernel</h2>
+<p>For about 1,780 set-aside functions no test process can hold an input at all. You chose the trial: stop the real kernel at a real call, run the C from a snapshot, put the snapshot back, run the Rust in the C's place, and compare the return value and all 256 MB of memory.</p>
+<table><tr><th>Step</th><th>Result</th></tr>
+<tr><td>Is the C a steady judge there? (23 of the sample that today's workload reaches)</td><td class="g">21 of 23 give the same result twice, but for one clock field</td></tr>
+<tr><td>Does it see a replacement that does nothing?</td><td>18 of 21</td></tr>
+<tr><td>34 verified translations run in the kernel, up to 8 real calls each</td><td class="g">same as the C on 131 of 133 calls; the 2 others explained (a log message the Rust leaves out by rule; a name copied because of where the trial puts the code)</td></tr>
+<tr><td>How sharp is it? 56 planted defects</td><td class="w">10 told apart (the normal test tells 153 of 182)</td></tr>
+<tr><td><b>The set-aside functions themselves:</b> Haiku asked for 21</td><td>19 translated (18 at the first attempt)</td></tr>
+<tr><td>Those run in the kernel</td><td>17 (2 lost the machine)</td></tr>
+<tr><td>Leave the kernel exactly as the C, on every real call</td><td class="g">14 of 17 (59 calls), among them 680 lines of page freeing</td></tr>
+<tr><td>Differ only in an address of their own code</td><td>2 of 17</td></tr>
+<tr><td>Wrong</td><td class="r">1 of 17: <code>build_detached_freelist</code> stores 0 where the C stores a pointer</td></tr></table>
+<p><b>Plainly:</b> it works, under a second a function, and it is the first evidence there has ever been for functions of this kind. It is evidence of the "weak" kind: real calls of one boot seldom go down the path a defect sits on. To make it sharper the state at the call must be varied before both runs. Today's workload reaches only 23 of the 211 sampled functions.</p>
+
+<h2>5. Not started or waiting</h2>
+<table><tr><th>What</th><th>Why</th></tr>
+<tr><td>Merge of your fact cards (handoff) and its commands</td><td>you chose: when the run is idle, and hold the next run</td></tr>
+<tr><td>Haiku trial of the fuller request (cards in the request)</td><td>needs the cards built, so after the merge</td></tr>
+<tr><td>Count of what the set-aside pile became under 0.6.6</td><td>the run still translates. So far: set aside 2,679 → 1,940; verified 27,770 → 28,150; weak 4,041 → 4,246</td></tr>
+<tr><td>The four wrongly declared functions back to translation</td><td>the run must be idle</td></tr></table>
+
+<h2>Files</h2>
+<p><code>evidence/anvil-vm/results.txt</code> (kernel judge), <code>evidence/anvil-seed/results.txt</code> (seed), <code>evidence/anvil-decl/results.txt</code> (declarations), <code>evidence/anvil-mem/hits-verdict.txt</code> and <code>trial2-result.txt</code> (memory reports and the two checker trials), <code>anvil/DECISIONS.md</code> (the decision tree and your choices).</p>
+<small>Written with AI assistance (Claude). Every number on this page comes from a file named above.</small>
