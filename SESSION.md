@@ -620,6 +620,22 @@ Integrated CLI selection evidence and interrupted batch recovery on the 1.11.5 r
 
 **Next.** (1) When the 0.6.6 run is idle (`python3 -B -m anvil status`, `anvil report`): the count of what the set-aside pile became, into `evidence/anvil-real/review.html` and the rows A-WORLD2, A-REAL1. (2) Owner's decision on A-MEM2 (strike inputs on which the C touches memory outside its objects unseen). (3) A-MEM3: `amd_pmu_disable_event` back to translation when the run is idle; owner's decision on the second-compilation check. (4) A-REL6.
 
+## 30 Dec 2026 17:05 EST: Anvil 0.6.7 on the branch `facts-cards`: fact cards, what the request never showed (A-FACT1 to A-FACT4)
+
+**Stage.** A browser session (Claude, Fable) built this on the branch `facts-cards`, from `research` at fd9e40c. It is NOT merged and nothing of it ran on the lab: the session has no reach to the store. It built its own copy of the lab (Linux 7.3.8, the `lab` options, clang 20.1.2; 593 units and 16,982 functions in .c files, as the lab) and measured there; the translations are the release archive of 26 December. No model was called. The 0.6.6 run is untouched.
+
+**Done.**
+- `anvil/facts.py`, `anvil facts build`: one card per function without a model (may it sleep, locks, every returned value, what it changes and depends on, configuration, lines that are easy to translate wrongly), each answer with a file and a line, "unknown" where nothing proves it. In the request and the folder (request version 9). Without `anvil facts build` the engine is what it was.
+- `anvil/context.py`: the function behind `__attribute__((cleanup(fn)))` is shown (it never was: every guard's ending had to be guessed), helpers nine calls deep instead of six.
+- Stand-ins that answer only what the called function can return (`+facts`) and trap checks that read a translation (`facts.lint`): built, tested, measured, **off** (`ANVIL_FACTS`, `ANVIL_TRAPS`).
+- `anvil facts trial N`, `tests N`, `lint`: the three measurements on the real store, none changes it.
+
+**Measured (all in `evidence/anvil-facts/results.txt`).** The kernel's comments say what a function returns for 7 % and its context for 0.6 %. Of 30 set-aside functions 0 get an input through `+facts`. Of 24 verified ones 13 had a ruled stand-in: no verdict changed, the tests said less for 11. Three of six trap checks refused only right translations and are out; the three left find 3 of 25,637 (`vga_wcrt`, `vga_wgfx`, `vga_wseq`). Suites with the changed code on the copy: facts 45, engine 19, store 3, cpus 6, doubles 7, qualify 9, pool 1, written 6, world 10, room 4, vary 6, real 6, check 45, pipeline 26 pass.
+
+**Learned.** 25 of the 61 accounts of wrong translations of the 0.6.3 run name preempt_enable, a guard, spin_unlock or rcu_read_unlock, and the code that does it was not in the request. A fact that is true along a call chain ("something it calls may sleep") is not true of the function: printk made 669 functions "sleep". What a check finds on 25,000 verified translations is mostly its own mistakes: measure a check there before it may refuse.
+
+**Next (for the agent on the lab; `HANDOFF Anvil Fact Cards.md` has the commands).** (1) When the 0.6.6 run is idle: merge `facts-cards` into `research`, run the suites. (2) `anvil/bin/anvil facts build`, then `facts stats`, `facts trial 30`, `facts tests 200 --states weak`, `facts lint`, each with `--out` into `evidence/anvil-facts/` under a name ending in `-lab`. (3) Report to the owner. Open decisions: a Haiku trial of the fuller request on the functions of the 25 accounts (model calls); whether to start a run under 0.6.7 (it tries the set-aside again and gives the exhausted a new chance).
+
 ## 30 Dec 2026 18:20 EST: Anvil, two checker trials measured; the owner's logging idea as a decision tree; the fact-cards handoff looked at
 
 **Stage.** Anvil 0.6.6. The computer restarted at 16:10; the run came back by itself at 16:13 (scope `anvil-run-10749`, a copy of 5b7cbfe, log `out/anvil/run.log`). At 18:15: nothing left untried, 256 in translation, set aside 1,940, verified 28,062, weak 4,209.

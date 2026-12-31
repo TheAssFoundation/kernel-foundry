@@ -294,6 +294,114 @@ def cmd_index(a):
     print(json.dumps(index.build(_store(), fns, Path(a.dest) if a.dest else _out() / 'index', VERSION), indent=1))
 
 
+def cmd_facts(a):
+    """Fact cards (facts.py): build them for the corpus, show one, count them, try them on the set-aside pile, read the
+    stored translations against them. `build` writes beside the census; nothing here changes the store."""
+    from . import census, facts, VERSION
+    from .pipeline import load_config
+    from .cli import corpus_dir
+    cfg = load_config(_out())
+    corpus = corpus_dir(a.corpus or cfg['corpus'])
+    what = a.what
+    if what == 'build':
+        t = time.time()
+        jobs = a.jobs or 8      # as the census: each helper holds one parsed unit, and 28 of them at once do not fit the scope's memory
+        meta = facts.build(corpus, jobs=jobs, only=a.match, progress=lambda n, of: print(f'  units read: {n} of {of}', file=sys.stderr, flush=True))
+        print(json.dumps(dict(meta, seconds=round(time.time() - t), to=str(corpus / facts.FILE)), indent=1))
+        return
+    cards = facts.load(corpus)
+    if not cards:
+        sys.exit(f'no fact cards for {corpus.name}. Make them with: anvil/bin/anvil facts build')
+    if what == 'show':
+        if not a.arg:
+            sys.exit('usage: anvil facts show KEY   (a key of the census, or a function name)')
+        hits = [a.arg] if a.arg in cards else sorted(k for k in cards if k.endswith('::' + a.arg))
+        if not hits:
+            sys.exit('no such function: ' + a.arg)
+        for k in hits[:5]:
+            print(json.dumps(cards[k], indent=1, sort_keys=True) if a.json else facts.render(cards[k], cards, most=10 ** 9))
+            print()
+        return
+    if what == 'stats':
+        n = len(cards)
+        cnt = lambda f: sum(1 for c in cards.values() if f(c))
+        ret = [c for c in cards.values() if c['returns'].get('kind') != 'void']
+        print(json.dumps(dict(
+            functions=n, anvil=VERSION, cards_version=facts.VERSION,
+            may_sleep=dict(collections.Counter(c['sleeps']['answer'] for c in cards.values())),
+            returns=dict(with_a_value=len(ret), known=sum(bool(c['returns'].get('known')) for c in ret), rule_for_a_stand_in=cnt(lambda c: facts.convention(c) is not None)),
+            takes_or_releases_a_lock=cnt(lambda c: c['locks']), uneven_locks=cnt(lambda c: 'unevenly' in c['leaves_locked']['why']),
+            expects_something_from_its_caller=cnt(lambda c: c['expects']),
+            comment=dict(any=cnt(lambda c: c.get('doc')), kernel_doc=cnt(lambda c: (c.get('doc') or {}).get('kind') == 'kernel-doc'),
+                         says_what_it_returns=cnt(lambda c: 'Return' in ((c.get('doc') or {}).get('sections') or {})),
+                         says_its_context=cnt(lambda c: 'Context' in ((c.get('doc') or {}).get('sections') or {})), stale=cnt(lambda c: (c.get('doc') or {}).get('stale'))),
+            depends_on=dict(collections.Counter(k for c in cards.values() for k in c['depends']).most_common()),
+            shaped_by_configuration=cnt(lambda c: c['config']), lines_with_a_note=sum(len(c['traps']) for c in cards.values()),
+            notes_most_used=collections.Counter(t['name'] for c in cards.values() for t in c['traps']).most_common(15),
+            written_for_several_processors=cnt(lambda c: c['concurrent']), by_construct=dict(collections.Counter(k for c in cards.values() for k in c['concurrent']).most_common()),
+            cannot_run_in_a_process=cnt(lambda c: c['blockers']), no_source_text=cnt(lambda c: c.get('no_text'))), indent=1))
+        return
+    fns = {f['key']: f for f in census.load(corpus)}
+    if what == 'trial':
+        from . import cpus, factsrun
+        if a.keys:
+            keys = [l.strip() for l in Path(a.keys).read_text().splitlines() if l.strip() and not l.startswith('#')]
+        else:
+            keys = factsrun.pile(_store())
+        jobs = a.jobs or max(1, cpus.workers() // 2)
+        rep = factsrun.trial(_out(), corpus, _out() / 'objcache', fns, keys, n=int(a.arg or 30), seed=a.seed, jobs=jobs, scratch=os.environ.get('ANVIL_SCRATCH'),
+                             progress=lambda i, of, r: print(f"  {i}/{of} {'ORACLE ' + r['variant'] if r.get('oracle') else 'fault' if 'error' in r else 'aside'}  {r['key']}  [{r['secs']} s]", file=sys.stderr, flush=True))
+        if a.out:
+            Path(a.out).write_text(json.dumps(rep, indent=1, sort_keys=True) + '\n')
+        print(factsrun.trial_text(rep))
+        return
+    if what == 'tests':
+        from . import cpus, factsrun
+        if a.dir:      # an exported folder (`anvil export`, the release archive): DIR/<source file>/<function>.rs
+            root = Path(a.dir)
+            keys = sorted(f"{p.parent.relative_to(root)}::{p.stem}" for p in root.rglob('*.rs'))
+            source = lambda k: (root / k.partition('::')[0] / (k.partition('::')[2] + '.rs')).read_text()
+        else:
+            store, rust = _store(), {}
+            for state in a.states.split(','):
+                for it in store.select(state=state, limit=10 ** 9):
+                    r = (it.get('data') or {}).get('result') or {}
+                    if r.get('rust'):
+                        rust[it['key']] = r['rust']
+            keys = sorted(rust)
+            source = lambda k: store.get(rust[k]).decode()
+        if a.keys:
+            want = {l.strip() for l in Path(a.keys).read_text().splitlines() if l.strip() and not l.startswith('#')}
+            keys = [k for k in keys if k in want]
+        jobs = a.jobs or max(1, cpus.workers() // 2)
+        def said(i, of, r):
+            print(f"  {i}/{of} {r['key']}", file=sys.stderr, flush=True)
+            if a.out:      # every finished row at once: a run that is cut short has not been for nothing
+                with open(a.out + '.rows.jsonl', 'a') as fh:
+                    fh.write(json.dumps(r, sort_keys=True) + '\n')
+        rep = factsrun.tests(corpus, _out() / 'objcache', fns, source, keys, n=int(a.arg or 40), seed=a.seed, jobs=jobs, scratch=os.environ.get('ANVIL_SCRATCH'), progress=said)
+        if a.out:
+            Path(a.out + '.rows.jsonl').unlink(missing_ok=True)
+        if a.out:
+            Path(a.out).write_text(json.dumps(rep, indent=1, sort_keys=True) + '\n')
+        print(factsrun.tests_text(rep))
+        return
+    if what == 'lint':
+        from . import factsrun, oracle
+        units = oracle.Units(corpus, _out() / 'objcache')
+        rep = factsrun.lint(_store(), corpus, fns, units, states=tuple(a.states.split(',')), limit=a.limit,
+                            progress=lambda n, hit: print(f'  read {n}, {hit} with a finding', file=sys.stderr, flush=True))
+        if a.out:
+            Path(a.out).write_text(json.dumps(rep, indent=1, sort_keys=True) + '\n')
+        print(json.dumps({k: v for k, v in rep.items() if k != 'rows'}, indent=1))
+        for r in rep['rows'][:40]:
+            print(f"{r['state']:9} {r['key']}  [{', '.join(r['checks'])}]  by {r['by']}")
+        if len(rep['rows']) > 40:
+            print(f"... {len(rep['rows']) - 40} more" + (f' in {a.out}' if a.out else ' (give --out FILE for all of them)'))
+        return
+    sys.exit('usage: anvil facts build | show KEY | stats | trial [N] | tests [N] | lint')
+
+
 def cmd_controls(a):
     """Feed the checker known-wrong translations and say how many it refuses (controls.py). Reads the store, changes nothing."""
     from . import controls, cpus, VERSION
@@ -614,6 +722,13 @@ def register(sub):
         (('--seed',), dict(type=int, default=1229)), (('--jobs',), dict(type=int, default=0, help='helper processes (default: one per processor the run may use)')), (('--out',), dict(help='write every row to this file')))
     add('explain', cmd_explain, 'a model says what exactly was wrong: once per result shown wrong and per exhausted function', (('--model',), dict(default='sonnet')),
         (('--limit',), dict(type=int)), (('--list',), dict(action='store_true', help='only list what has no account yet')))
+    add('facts', cmd_facts, 'fact cards: what each function does that its signature does not say, each answer with its proof (build | show KEY | stats | trial [N] | tests [N] | lint)',
+        (('what',), dict(choices=('build', 'show', 'stats', 'trial', 'tests', 'lint'))), (('arg',), dict(nargs='?', help='show: a key or a function name; trial: how many (30); tests: how many (40)')),
+        (('--dir',), dict(help='tests: take the translations from this exported folder instead of the store')),
+        (('--corpus',), dict(help='another corpus than the configured one')), (('--jobs',), dict(type=int, default=0)), (('--match',), dict(help='build: only keys matching this pattern (a trial; the cards of the rest are lost)')),
+        (('--json',), dict(action='store_true', help='show: the card as stored')), (('--keys',), dict(help='trial: a file of keys instead of the set-aside pile of the store; tests: only these keys')),
+        (('--seed',), dict(type=int, default=0)), (('--out',), dict(help='trial, tests, lint: write every row to this file')),
+        (('--states',), dict(default='verified,weak', help='lint, tests: which stored results')), (('--limit',), dict(type=int, help='lint: at most this many')))
     add('index', cmd_index, 'write the reference index: every function, pointer argument and mismatch as plain files', (('--dest',), {}))
     add('export', cmd_export, 'write verified translations as files', (('--dest',), {}), (('--weak',), dict(action='store_true')))
     add('gc', cmd_gc, 'delete unreferenced stored blobs', (('--dry-run',), dict(action='store_true')))

@@ -337,16 +337,44 @@ class _Impure(Exception):
 NO_INPUTS = 'no input contract under which the C runs cleanly'
 
 
-def build_world(rec, units, work, fn_text, key=None):
+def build_world(rec, units, work, fn_text, key=None, facts=None):
+    """`facts`: whether and when the contracts `+facts` are tried (facts.py: stand-ins for functions of other files answer,
+    in two inputs of three, only what the function they stand for can return by its own code).
+
+    'off' is the default: measured on 30 December 2026 they gave no set-aside function an input (none of 30 sampled,
+    none of the 14 that call something with a rule) and, tried first on 13 verified ones, changed no verdict and made
+    the C give fewer distinct answers for 11 of them (a stand-in that answers anything tests more of a translation
+    than one that answers 0 or -EINVAL): evidence/anvil-facts/results.txt.
+    'last' (ANVIL_FACTS=last): after every contract without that knowledge and before recordings, so no stored oracle
+    changes; `anvil facts trial` runs so. 'first' (ANVIL_FACTS=first): before the others; `anvil facts tests` measures so."""
     from . import real, world
     work = Path(work); work.mkdir(parents=True, exist_ok=True)
     reach = world.Reach(units.corpus, units.rows[rec['tu']], rec)
+    facts = facts or {'0': 'off', '': 'off', '1': 'last'}.get(os.environ.get('ANVIL_FACTS', '0'), os.environ.get('ANVIL_FACTS', '0'))
 
-    def attempt(deep, recorded=None, room=False):
+    def attempt(deep, recorded=None, room=False, narrowed=False):
         try:
-            return _world(rec, units, work, fn_text, key, reach, True, deep, recorded, room)
+            return _world(rec, units, work, fn_text, key, reach, True, deep, recorded, room, narrowed)
         except _Impure:
-            return _world(rec, units, work, fn_text, key, reach, False, deep, recorded, room)      # then those calls are recorded ones too
+            return _world(rec, units, work, fn_text, key, reach, False, deep, recorded, room, narrowed)      # then those calls are recorded ones too
+
+    def ruled():
+        """An oracle under a contract `+facts`, or (None, the last "no input" refusal)."""
+        last = None
+        for deep, room in ((False, False), (True, False), (False, True), (True, True)):
+            try:
+                return attempt(deep, room=room, narrowed=True), None
+            except _NoRule:
+                break      # no called function has a rule: the other shapes call the same functions
+            except Unsupported as e:
+                if not str(e).startswith(NO_INPUTS):
+                    break      # it does not link or cannot be expressed: the contracts without facts say why
+                last = e
+        return None, last
+    if facts == 'first':
+        o, _ = ruled()
+        if o:
+            return o
     try:
         return attempt(False)
     except Unsupported as e:
@@ -359,6 +387,13 @@ def build_world(rec, units, work, fn_text, key=None):
             return attempt(deep, room=room)
         except Unsupported as e:
             last = e if str(e).startswith(NO_INPUTS) else last
+    # 0.6.7 (facts.py), only when asked for: the same contracts once more, with stand-ins that know what the function they
+    # stand for can return (never NULL where it returns an address, only the error numbers it has).
+    if facts == 'last':
+        o, e = ruled()
+        if o:
+            return o
+        last = e or last
     # No generated input runs cleanly. If the function was recorded in a booted kernel (real.py), those are its inputs.
     got = real.load(units.cache.parent, key or rec['key'])
     if not got:
@@ -366,7 +401,11 @@ def build_world(rec, units, work, fn_text, key=None):
     return attempt(False, got)
 
 
-def _world(rec, units, work, fn_text, key, reach, libraries, deep=False, recorded=None, room=False):
+class _NoRule(Exception):
+    """No function this one calls in another file has a rule for its answers (facts.narrow): nothing new to try."""
+
+
+def _world(rec, units, work, fn_text, key, reach, libraries, deep=False, recorded=None, room=False, narrowed=False):
     from . import world
     closure = Closure(units, rec, work)
     closure.expose = world.exposed(reach)
@@ -412,6 +451,11 @@ def _world(rec, units, work, fn_text, key, reach, libraries, deep=False, recorde
         cands = [r for r in map(world.roomy, cands) if r]
         if not cands:
             raise Unsupported(NO_INPUTS)
+    if narrowed:
+        from . import facts
+        cands = [n for n in (facts.narrow(units.corpus, c, rec['file']) for c in cands) if n]
+        if not cands:
+            raise _NoRule()
     modelled = {g['sym'] for g in cands[0]['world']['globals']} | {k['sym'] for k in cands[0]['world']['consts']}
     sym = 'kc_' + ENTRY + rec['name']
     (work / 'drv.c').write_text(generate(cands[0], sym))
@@ -540,4 +584,6 @@ def _inputs_from(c):
     v = c.get('variant', '')
     if c.get('real'):
         return dict(inputs_from=f"recorded in a booted kernel ({c['real']} calls)")
+    if c.get('facts'):
+        return dict(inputs_from=f"generated; {c['facts']} called function(s) answer only what their own code can return" + (', spare bytes around objects' if '+room' in v else ''))
     return dict(inputs_from='generated, spare bytes around objects') if '+room' in v else {}

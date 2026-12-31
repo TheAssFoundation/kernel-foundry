@@ -25,7 +25,7 @@ To look up a **function**, a **pointer argument** or **what did not match**, do 
 | `bin/anvil` | Runs any Anvil command in a capped systemd scope with RAM scratch. Always start Anvil through this |
 | `bin/corpus` | Builds one kernel configuration with LLVM in RAM; keeps each preprocessed unit and its command |
 | `__init__.py`, `__main__.py`, `cli.py` | Version, entry point, `census` and `srcpack` commands, where a corpus lives |
-| `commands.py` | Every other command: add, run, status, watch, dash, show, index, report, export, recheck, retry, prio, pause, resume, faults, gc |
+| `commands.py` | Every other command: add, run, status, watch, dash, show, index, facts, report, export, recheck, retry, prio, pause, resume, faults, gc |
 | `engine.py` | Supervisor: fault classes, breakers, backoff, parking, leases; set-aside functions come back when the capability name changes |
 | `store.py` | SQLite items, events, fault ledger, content-addressed blobs (`out/anvil/state/`) |
 | `pipeline.py` | The life of one function: free step, the ladder of routes, checker; default config; "a new version tries the set-aside again" |
@@ -40,6 +40,8 @@ To look up a **function**, a **pointer argument** or **what did not match**, do 
 | `check.py` | Judge a Rust candidate: compile, ABI, link, behaviour, hidden inputs, damaged copies, extra inputs |
 | `pool.py`, `proc.py` | Helper processes for input making and checking; every external program with a time limit and its own process group |
 | `index.py` | The reference index for models and people (`anvil index`) |
+| `facts.py` | Fact cards (0.6.7): what a function does that its signature does not say, each answer with the file and line that proves it; the notes on kernel interfaces; rules for stand-ins (`+facts`); the trap checks (`lint`) |
+| `factsrun.py` | The measurements that go with the cards: `anvil facts trial` (set-aside pile), `tests` (today's tests against tests with rules), `lint` (stored translations against the trap checks) |
 | `qualify.py` | Many verified functions in one kernel image, bisecting to the guilty one (simulated backend) |
 | `report.py` | Totals and quality numbers |
 | `results/lab-7.3.8/` | 95 verified Rust functions of 22 December, each with its evidence |
@@ -78,6 +80,7 @@ To look up a **function**, a **pointer argument** or **what did not match**, do 
 | `evidence/anvil-written/` | A-WKIN2: `results.txt`, `trial.py` (a model writes whole inputs against surviving damaged copies, with a control arm), `weak-haiku-1`, `weak-sonnet-1`, `pilot-1` |
 | `evidence/anvil-world2/` | A-WORLD2: `results.txt`, `causes.py` (why a set-aside function has no input: oracle rebuilt, failing inputs run alone with the sanitizer's report; trials ROOM, FRONT, NOLIB), `causes-400`, `no-input-316`, `room-*`, `nolib-null`, `final-316` (0.6.6 on the sample), `judge-room-30` (translations with spare bytes), `verified-066` (300 stored results with the changed driver) (json + log), key lists, `piles-1055.tsv` (key and pile at 10:55) |
 | `evidence/anvil-real/` | A-REAL1: `results.txt`, `init.c` (workload run as init in the lab kernel), `record.py` (boots it under QEMU, breakpoints through the debugger port, arguments and object bytes), `replay.py` (plan of objects; recorded bytes laid over the test driver's objects; the C run on them), `stored.py` (plans for functions with a stored result), `stored_trial.py` (the tier `recorded` without and with), `stored-verified-200`, `stored-weak-150`, `plans-early`, `plans-more`, `recorded-early`, `recorded-more`, `boot-all-4`, `engine.py` (0.6.6: recordings into the store's folder, oracle as the engine makes it, model translation and check), `review.html` (evidence page for 0.6.6), `plans.json`, `recorded-1.json.gz`, `recorded-8.json.gz`, `replay-50`, `replay-348`, `oracle-8`, `room-153`, `final-451`, `judge-50`, `boot-*` (which functions are called), `kernel.sha256` |
+| `evidence/anvil-facts/` | A-FACT1 to A-FACT4: `results.txt` (what was built, every number, what it does not show), `stats.json` (the cards of the lab corpus counted), `trial-30.*` and `trial-with-rule.*` (the set-aside pile with `+facts`), `six-with-a-pointer-rule.json`, `tests-24.*` (verified translations judged on today's tests and on tests with rules), `lint-archive.json` and `lint_archive.py` (the trap checks read over the 25,643 translations of the release of 26 December), `request-150.txt` (what the two fixes of the request add), `cards/` (five cards as the translator reads them), `keys-211.txt` |
 | `evidence/anvil-cpu/` | A-CPU28: `measure.sh`, the four control runs with 6 and 28 helpers, `README.md` with the figures |
 | `anvil/pause.py` | 29 December, A-PAUSE1: the pause as a record (when, why, how, who, calling programs) and the log of every pause and resume |
 | `anvil/explain.py` | 29 December, A-LOG1: the log of results shown wrong (`shown-wrong.jsonl`) and a model's account of each fault (`anvil explain`, `explained.jsonl`) |
@@ -291,6 +294,8 @@ foundry-lab/research/tractor/
 - `anvil/tests/test_room.py` — spare bytes around objects (`world+room`): a function that had no input gets one, an offset into the spare bytes is judged, the room is bounded
 - `anvil/tests/test_real.py` — recorded inputs (`world+real`): the recorded bytes are what the C sees, an end piece may follow, a damaged recording stops nothing, kept and found again
 - `anvil/tests/test_written.py` — inputs in words and back; the tier in which a model writes inputs, with a stand-in for the model.
+- `anvil/facts.py`, `anvil/factsrun.py` — fact cards and their measurements (0.6.7); written by `anvil facts build` beside the census: `facts.jsonl.zst` (every card), `facts-rules.json` and `facts-traps.json` (the small parts the helper processes read), `facts-meta.json` (counts).
+- `anvil/tests/test_facts.py` — the cards: text reader, reader of return values (needs libclang), what spreads along calls, stand-ins by rule (compiles and runs the generated C), every trap check with a translation it refuses and one it lets through, the request for a function with a guard (needs the lab corpus).
 - `anvil/real.py` — inputs recorded in a booted kernel (0.6.6): what to read at a call (`plan`), one call packed for the driver (`image`), kept beside the store (`save`, `load`, `images`)
 - `anvil/written.py` — an input as named parts (`parts`, `edit`, `describe`): the written form a model or a person can change (A-WKIN2).
 - `evidence/anvil-t3/` — review page; `sample.py`, `gain.py` (coverage), `look.py`, `crash.py` (why inputs fail), `audit.py` (uncompared data), `same.py` (old benches, new driver), `prompt.py`, `trial.py` and trial results.

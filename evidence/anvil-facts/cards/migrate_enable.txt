@@ -1,0 +1,11 @@
+## Facts about `migrate_enable` (kernel/sched/core.c:2508)
+Read from this build without a model: the function as written, the syntax tree of its unit, and the comment above it. Each fact names the line that proves it. "unknown" means nothing proved it either way: assume nothing there. Where a fact and the preprocessed code above disagree, the code is right.
+- May sleep: unknown (it calls `__migrate_enable`, of which it is not known (it contains inline assembly, which can call or wait unseen), line 2510)
+- Changes: nothing its own text shows, besides what the functions it calls change
+- In the helpers you translate with it, the same kind of lines:
+  - in `__migrate_enable` (include/linux/sched.h:2486) `guard`: the cleanup runs by itself when the variable leaves its scope, in the reverse order of the declarations; no_free_ptr() and return_ptr() cancel it
+  - in `__migrate_enable` (include/linux/sched.h:2494) `barrier`: orders memory accesses as other processors see them: a test on one thread cannot see whether it is there
+  - in `class_preempt_constructor` (include/linux/preempt.h:496) `preempt_disable`: raises the preempt count (where the kernel is built with one, CONFIG_PREEMPT_COUNT)
+  - in `class_preempt_constructor` (include/linux/preempt.h:496) `preempt_enable`: TWO steps on a preemptible build (CONFIG_PREEMPTION): it lowers the preempt count and, when the count is then zero, calls the scheduler (`__preempt_schedule()`, in the compiled code a call of `preempt_schedule_thunk`). A bare decrement is not the same
+- Not proven either way: may sleep
+

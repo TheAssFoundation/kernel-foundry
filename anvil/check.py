@@ -476,12 +476,32 @@ def offset_problem(c, src, work):
             + '\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields.')
 
 
+def trap_problem(units, rec, src):
+    """What the trap checks say to this translation, as one message for the translator, or None. Never a reason to fail the check itself."""
+    try:
+        from . import census, facts
+        card = facts.lint_card(units.corpus, rec.get('key'))
+        if card is None:
+            return None
+        pre = census.load_i(units.corpus, units.rows[rec['tu']]['i'])[rec['start']:rec['stop']].decode('utf8', 'replace')
+        found = facts.lint(card, src, pre)
+    except Exception:
+        return None
+    return ('The translation breaks a rule that the tests may not show:\n- ' + '\n- '.join(m for _, m in found)) if found else None
+
+
 def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fuzz_always=True, last=None):
     work = Path(work)
     c = oracle['contract']
     problem = contracts.abi_problem(c, src)
     if problem:
         return fail('abi', problem + f"\nRequired signature:\n{contracts.rust_signature(c)}")
+    if os.environ.get('ANVIL_TRAPS', '0') == '1':
+        # Trap checks (facts.py, lint): read from the Rust against the function's fact card, without running it. Off
+        # until measured on the stored results (`anvil facts lint`): a false refusal costs model calls.
+        problem = trap_problem(units, rec, src)
+        if problem:
+            return fail('trap', problem)
     prepare(oracle, units, rec, work)
     before = oracle
     moved = lambda: elsewhere(before, units, rec, work)

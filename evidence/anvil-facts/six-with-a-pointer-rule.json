@@ -1,0 +1,140 @@
+[
+ {
+  "key": "kernel/ptrace.c::ptrace_regset",
+  "plain": {
+   "variant": "world+small",
+   "valid": 1006,
+   "of": 1500,
+   "answers": 43,
+   "rules": 0,
+   "ruled": [],
+   "secs": 14.4
+  },
+  "facts": {
+   "variant": "world+facts+small",
+   "valid": 1127,
+   "of": 1500,
+   "answers": 44,
+   "rules": 1,
+   "ruled": [
+    "task_user_regset_view"
+   ],
+   "secs": 11.6
+  }
+ },
+ {
+  "key": "drivers/tty/serial/8250/8250_platform.c::serial8250_resume",
+  "plain": {
+   "variant": "world+linked",
+   "valid": 1357,
+   "of": 1500,
+   "answers": 1,
+   "rules": 0,
+   "ruled": [],
+   "secs": 9.0
+  },
+  "facts": {
+   "variant": "world+facts",
+   "valid": 1500,
+   "of": 1500,
+   "answers": 1,
+   "rules": 1,
+   "ruled": [
+    "serial8250_get_port"
+   ],
+   "secs": 1.2
+  }
+ },
+ {
+  "key": "kernel/time/timer_list.c::timer_list_show_tickdevices_header",
+  "plain": {
+   "variant": "world+linked",
+   "valid": 1385,
+   "of": 1500,
+   "answers": 1,
+   "rules": 0,
+   "ruled": [],
+   "secs": 12.0
+  },
+  "facts": {
+   "variant": "world+facts",
+   "valid": 1500,
+   "of": 1500,
+   "answers": 23,
+   "rules": 3,
+   "ruled": [
+    "tick_get_broadcast_device",
+    "tick_get_broadcast_mask",
+    "tick_get_broadcast_oneshot_mask"
+   ],
+   "secs": 3.4
+  }
+ },
+ {
+  "key": "kernel/sched/syscalls.c::__sched_setscheduler",
+  "plain": {
+   "variant": "world",
+   "valid": 1497,
+   "of": 1500,
+   "answers": 5,
+   "rules": 0,
+   "ruled": [],
+   "secs": 44.3
+  },
+  "facts": {
+   "variant": "world+facts",
+   "valid": 1498,
+   "of": 1500,
+   "answers": 7,
+   "rules": 3,
+   "ruled": [
+    "__setscheduler_class",
+    "cap_task_setscheduler",
+    "hrtimer_try_to_cancel"
+   ],
+   "secs": 39.1
+  }
+ },
+ {
+  "key": "kernel/time/clocksource.c::clocksource_done_booting",
+  "plain": {
+   "variant": "world",
+   "valid": 1462,
+   "of": 1500,
+   "answers": 1157,
+   "rules": 0,
+   "ruled": [],
+   "secs": 4.5
+  },
+  "facts": {
+   "variant": "world+facts",
+   "valid": 1434,
+   "of": 1500,
+   "answers": 1148,
+   "rules": 4,
+   "ruled": [
+    "clocksource_default_clock",
+    "tick_oneshot_mode_active",
+    "timekeeping_notify",
+    "timer_delete"
+   ],
+   "secs": 3.4
+  }
+ },
+ {
+  "key": "arch/x86/events/intel/core.c::intel_pmu_cpu_dead",
+  "plain": {
+   "variant": "world+room+calm",
+   "valid": 1423,
+   "of": 1500,
+   "answers": 1423,
+   "rules": 0,
+   "ruled": [],
+   "secs": 42.8
+  },
+  "facts": {
+   "aside": "no input contract under which the C runs cleanly (best 47% of inputs valid)",
+   "secs": 14.3
+  }
+ }
+]

@@ -19,6 +19,9 @@ BUDGET = 160_000     # characters of declarations
 HELPERS = 120_000    # characters of helper functions: counted apart, or one huge struct hides what the code calls
 BIG_DECL = 40_000    # a single declaration larger than this is summarised by its first line
 EVERYTHING = 10 ** 9
+HELPER_DEPTH = 9     # helpers of helpers shown whole, this many calls deep (6 until 0.6.7: a system call's two wrappers and a guard's
+                     # constructor used up five, and `__rcu_read_lock`, the one line that raises the preempt count, was a bare prototype)
+CLEANUP = re.compile(rb'\b_{0,2}cleanup_{0,2}\s*\(\s*([A-Za-z_]\w*)\s*\)')      # __attribute__((__cleanup__(fn)))
 
 
 def build_srcpack(corpus, tarball):
@@ -101,6 +104,14 @@ def gather(corpus, row, rec, budget=None, helpers_budget=None, big=None):
     if target is None:
         raise LookupError('function not found in its unit: ' + rec['key'])
     order, seen, helpers, externs = [], set(), [], []
+    by_name = {}
+
+    def functions():
+        if not by_name:
+            for c in tu.cursor.get_children():
+                if c.kind == K.FUNCTION_DECL and (c.is_definition() or c.spelling not in by_name):
+                    by_name[c.spelling] = c
+        return by_name
     big = BIG_DECL if big is None else big
     budget, bodies = [BUDGET if budget is None else budget], [HELPERS if helpers_budget is None else helpers_budget]
     fields = {}                 # 'struct x' -> {member: (byte, bit or None)}: every member the code names, laid out by the compiler
@@ -127,7 +138,7 @@ def gather(corpus, row, rec, budget=None, helpers_budget=None, big=None):
                     return
                 seen.add(key)
                 body = _text(src, d)
-                if len(body) <= bodies[0] and depth < 6:
+                if len(body) <= bodies[0] and depth < HELPER_DEPTH:
                     bodies[0] -= len(body)
                     walk(d, depth + 1)           # what the helper needs comes first
                     order.append((d.extent.start.offset, body)); helpers.append(name)
@@ -168,6 +179,17 @@ def gather(corpus, row, rec, budget=None, helpers_budget=None, big=None):
             fields.setdefault(re.sub(r' at /k/[^)]*', '', name), {})[expr.spelling] = (bits // 8, bits % 8 or None)
 
     def walk(cur, depth):
+        # A function named only in `__attribute__((cleanup(fn)))` is called when the variable leaves its scope: guard(),
+        # scoped_guard(), __free(), CLASS(). The tree has no reference for it, so until 0.6.7 its body was never shown:
+        # the translator saw `class_preempt_constructor` whole and had to guess what the destructor does. It is
+        # preempt_enable(): lower the count and call the scheduler at zero. 21 of the 61 accounts of wrong translations
+        # of the 0.6.3 run name it (evidence/anvil-address/accounts-0.6.3-run.txt, evidence/anvil-facts/results.txt).
+        body = src[cur.extent.start.offset:cur.extent.end.offset]
+        if b'cleanup' in body and CLEANUP is not None:
+            for name in dict.fromkeys(CLEANUP.findall(body)):
+                d = functions().get(name.decode())
+                if d is not None and d != cur:
+                    add(d, depth)
         for c in cur.walk_preorder():
             if c.kind == K.MEMBER_REF_EXPR:
                 place(c)

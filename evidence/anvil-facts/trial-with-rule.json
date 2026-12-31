@@ -1,0 +1,165 @@
+{
+ "another_way": {},
+ "cards": true,
+ "faults": 0,
+ "from_pile": 14,
+ "rows": [
+  {
+   "card_says": [
+    "calls through a pointer (arch/x86/kernel/apic/io_apic.c:1894): the test has to guess what stands behind it",
+    "calls 4 function(s) of other files; 1 of them have a rule for what they return: irq_set_chip"
+   ],
+   "key": "arch/x86/kernel/apic/io_apic.c::init_IO_APIC_traps",
+   "oracle": false,
+   "secs": 22.9,
+   "why": "no input contract under which the C runs cleanly (best 18% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "computes with real addresses or walks page tables: a test process has no kernel address space",
+    "walks or changes a list (`list_add`, arch/x86/mm/pat/set_memory.c:1327): every entry has to be a whole structure of the right kind",
+    "calls 2 function(s) of other files; 2 of them have a rule for what they return: __virt_addr_valid, pfn_range_is_mapped"
+   ],
+   "key": "arch/x86/mm/pat/set_memory.c::collapse_pmd_page",
+   "oracle": false,
+   "secs": 18.4,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "computes with real addresses or walks page tables: a test process has no kernel address space",
+    "calls 2 function(s) of other files; 2 of them have a rule for what they return: memtype_free, memtype_reserve"
+   ],
+   "key": "arch/x86/mm/pat/set_memory.c::set_memory_wc",
+   "oracle": false,
+   "secs": 82.8,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "calls 1 function(s) of other files; 1 of them have a rule for what they return: strcmp"
+   ],
+   "key": "drivers/base/swnode.c::software_node_graph_get_port_parent",
+   "oracle": false,
+   "secs": 16.6,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "calls 3 function(s) of other files; 1 of them have a rule for what they return: strncmp"
+   ],
+   "key": "drivers/input/serio/serio.c::drvctl_store",
+   "oracle": false,
+   "secs": 21.1,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "calls 1 function(s) of other files; 1 of them have a rule for what they return: vc_cons_allocated"
+   ],
+   "key": "drivers/tty/vt/consolemap.c::update_user_maps",
+   "oracle": false,
+   "secs": 26.7,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "calls through a pointer (drivers/tty/vt/keyboard.c:1580): the test has to guess what stands behind it",
+    "calls 6 function(s) of other files; 1 of them have a rule for what they return: __printk_ratelimit"
+   ],
+   "key": "drivers/tty/vt/keyboard.c::kbd_keycode",
+   "oracle": false,
+   "secs": 29.1,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "calls 2 function(s) of other files; 1 of them have a rule for what they return: delay_read_timer"
+   ],
+   "key": "init/calibrate.c::calibrate_delay_direct",
+   "oracle": false,
+   "secs": 12.1,
+   "why": "no input contract under which the C runs cleanly"
+  },
+  {
+   "card_says": [
+    "calls through a pointer (init/main.c:222): the test has to guess what stands behind it",
+    "calls 3 function(s) of other files; 1 of them have a rule for what they return: parameqn"
+   ],
+   "key": "init/main.c::obsolete_checksetup",
+   "oracle": false,
+   "secs": 9.3,
+   "why": "no input contract under which the C runs cleanly"
+  },
+  {
+   "card_says": [
+    "calls 2 function(s) of other files; 1 of them have a rule for what they return: debug_locks_off"
+   ],
+   "key": "kernel/panic.c::oops_enter",
+   "oracle": false,
+   "secs": 12.5,
+   "why": "no input contract under which the C runs cleanly"
+  },
+  {
+   "card_says": [
+    "calls 4 function(s) of other files; 1 of them have a rule for what they return: strcmp"
+   ],
+   "key": "kernel/params.c::parse_args",
+   "oracle": false,
+   "secs": 15.8,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "calls 3 function(s) of other files; 1 of them have a rule for what they return: irq_fpu_usable"
+   ],
+   "key": "lib/crypto/x86/sha256.h::sha256_blocks_avx2",
+   "oracle": false,
+   "secs": 14.4,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "calls 4 function(s) of other files; 1 of them have a rule for what they return: first_online_pgdat"
+   ],
+   "key": "mm/show_mem.c::si_mem_available",
+   "oracle": false,
+   "secs": 245.8,
+   "why": "no input contract under which the C runs cleanly (best 2% of inputs valid)"
+  },
+  {
+   "card_says": [
+    "computes with real addresses or walks page tables: a test process has no kernel address space",
+    "calls 4 function(s) of other files; 1 of them have a rule for what they return: is_vmalloc_addr"
+   ],
+   "key": "mm/slub.c::kvrealloc_node_align_noprof",
+   "oracle": false,
+   "secs": 63.6,
+   "why": "no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  }
+ ],
+ "seconds": 591,
+ "seed": 0,
+ "still_set_aside": 14,
+ "testable_another_way": 0,
+ "testable_through_facts": 0,
+ "tried": 14,
+ "why_not": [
+  [
+   "calls functions of other files, some of which have a rule for what they return",
+   14
+  ],
+  [
+   "calls through a pointer",
+   3
+  ],
+  [
+   "computes with real addresses or walks page tables",
+   3
+  ],
+  [
+   "walks or changes a list",
+   1
+  ]
+ ]
+}

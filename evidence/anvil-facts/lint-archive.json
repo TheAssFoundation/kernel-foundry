@@ -1,0 +1,38 @@
+{
+ "by_check": {
+  "asm": 3
+ },
+ "folder": "the release archive anvil-verified-20261226.tar.zst, unpacked",
+ "not_in_this_census": 6,
+ "read": 25637,
+ "rows": [
+  {
+   "checks": [
+    "asm"
+   ],
+   "key": "include/video/vga.h::vga_wcrt",
+   "said": [
+    "An `asm!` block with an instruction the kernel's state depends on (`out`) is marked nomem: the compiler may then move memory accesses across it or drop it. Leave those options out."
+   ]
+  },
+  {
+   "checks": [
+    "asm"
+   ],
+   "key": "include/video/vga.h::vga_wgfx",
+   "said": [
+    "An `asm!` block with an instruction the kernel's state depends on (`out`) is marked nomem: the compiler may then move memory accesses across it or drop it. Leave those options out."
+   ]
+  },
+  {
+   "checks": [
+    "asm"
+   ],
+   "key": "include/video/vga.h::vga_wseq",
+   "said": [
+    "An `asm!` block with an instruction the kernel's state depends on (`out`) is marked nomem: the compiler may then move memory accesses across it or drop it. Leave those options out."
+   ]
+  }
+ ],
+ "with_a_finding": 3
+}

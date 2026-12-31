@@ -1,0 +1,15 @@
+## Facts about `kstrtol_from_user` (lib/kstrtox.c:535)
+Read from this build without a model: the function as written, the syntax tree of its unit, and the comment above it. Each fact names the line that proves it. "unknown" means nothing proved it either way: assume nothing there. Where a fact and the preprocessed code above disagree, the code is right.
+- May sleep: unknown (it calls `copy_from_user`, whose own text may sleep (`copy_from_user`: touches user memory, which may have to be paged in); whether that path is taken here was not followed, line 535)
+- Returns: -ERANGE (-34), -EINVAL (-22), -EFAULT (-14), 0
+  - -EFAULT at line 535; what `kstrtol` returns at line 535
+- Changes: nothing its own text shows, besides what the functions it calls change
+- In the helpers you translate with it, the same kind of lines:
+  - in `copy_from_user` (include/linux/uaccess.h:218) `copy_from_user`: returns the number of bytes that could NOT be copied (0 is success, never a negative error number); the part of the destination that was not copied is filled with zeros
+  - in `copy_from_user` (include/linux/uaccess.h:222) `_copy_from_user`: returns the number of bytes that could NOT be copied (0 is success, never a negative error number); the part of the destination that was not copied is filled with zeros
+  - in `kstrtol` (include/linux/kstrtox.h:66) `kstrtoll`: returns 0, -EINVAL (no number) or -ERANGE (too large); the result is written only on success
+  - in `check_copy_size` (include/linux/ucopysize.h:57) `WARN_ON_ONCE`: has the value of its condition, and the code after it still runs
+- What the functions it calls say about themselves:
+  - `copy_from_user` (include/linux/uaccess.h:217): may sleep
+- Not proven either way: may sleep
+

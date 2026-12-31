@@ -1,0 +1,9 @@
+## Facts about `k_deadunicode` (drivers/tty/vt/keyboard.c:694)
+Read from this build without a model: the function as written, the syntax tree of its unit, and the comment above it. Each fact names the line that proves it. "unknown" means nothing proved it either way: assume nothing there. Where a fact and the preprocessed code above disagree, the code is right.
+- May sleep: unknown (it calls `handle_diacr`, of which it is not known (it calls `put_queue_utf8`, of which it is not known (it calls `put_queue`, of which it is not known (it calls `class_spinlock_irqsave_constructor`, of which it is not known (it contains inline assembly, which can call or wait unseen)))), line 699)
+- Changes: the kernel variables `diacr`
+- In the helpers you translate with it, the same kind of lines:
+  - in `put_queue` (drivers/tty/vt/keyboard.c:331) `guard`: the cleanup runs by itself when the variable leaves its scope, in the reverse order of the declarations; no_free_ptr() and return_ptr() cancel it
+- Its comment (comment, drivers/tty/vt/keyboard.c:689): "Handle dead key. Note that we now may have several"
+- Not proven either way: may sleep
+

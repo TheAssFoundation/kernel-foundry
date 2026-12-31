@@ -1,0 +1,19 @@
+## Facts about `mutex_lock` (kernel/locking/mutex.c:314)
+Read from this build without a model: the function as written, the syntax tree of its unit, and the comment above it. Each fact names the line that proves it. "unknown" means nothing proved it either way: assume nothing there. Where a fact and the preprocessed code above disagree, the code is right.
+- May sleep: yes (`might_sleep`: the function says itself that it may sleep, line 316)
+- Changes: nothing its own text shows, besides what the functions it calls change
+- Shaped by the configuration: `CONFIG_PREEMPT_RT` (here: not set) the function stands inside #ifndef CONFIG_PREEMPT_RT, line 37; `CONFIG_DEBUG_LOCK_ALLOC` (here: not set) the function stands inside #ifndef CONFIG_DEBUG_LOCK_ALLOC, line 283
+- In the helpers you translate with it, the same kind of lines:
+  - in `__mutex_trylock_fast` (kernel/locking/mutex.c:161) `atomic_long_try_cmpxchg_acquire`: true if the exchange happened; if not, the value found is written into the variable that held the expected one
+  - in `__mutex_lock_common` (kernel/locking/mutex.c:627) `container_of`: computes the address of the structure that contains this member by subtracting the member's offset: the result is only a valid object if the pointer really points at that member
+  - in `__mutex_lock_common` (kernel/locking/mutex.c:629) `READ_ONCE`: exactly one access of the object's own size: it may not be repeated, merged with another or split (in Rust: read_volatile / write_volatile)
+  - in `__mutex_lock_common` (kernel/locking/mutex.c:645) `preempt_disable`: raises the preempt count (where the kernel is built with one, CONFIG_PREEMPT_COUNT)
+  - in `__mutex_lock_common` (kernel/locking/mutex.c:656) `preempt_enable`: TWO steps on a preemptible build (CONFIG_PREEMPTION): it lowers the preempt count and, when the count is then zero, calls the scheduler (`__preempt_schedule()`, in the compiled code a call of `preempt_schedule_thunk`). A bare decrement is not the same
+  - in `__mutex_lock_common` (kernel/locking/mutex.c:660) `raw_spin_lock_irqsave`: a macro that WRITES its `flags` argument (the interrupt state to restore later)
+  - in `__mutex_lock_common` (kernel/locking/mutex.c:707) `raw_spin_unlock`: ends in preempt_enable(): after giving the lock back it lowers the preempt count and, on a preemptible build, calls the scheduler when the count is then zero. On a kernel for one processor that is all an unlock does
+  - in `__mutex_lock_common` (kernel/locking/mutex.c:758) `raw_spin_unlock_irqrestore`: ends in preempt_enable(): after giving the lock back it lowers the preempt count and, on a preemptible build, calls the scheduler when the count is then zero. On a kernel for one processor that is all an unlock does
+  - in `__mutex_lock_common` (kernel/locking/mutex.c:807) `WARN_ON`: has the value of its condition, and the code after it still runs
+- Its comment (kernel-doc, kernel/locking/mutex.c:293): "acquire the mutex"
+- What the functions it calls say about themselves:
+  - `__mutex_trylock_fast` (kernel/locking/mutex.c:153): returns 0, 1
+

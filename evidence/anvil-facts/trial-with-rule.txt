@@ -1,0 +1,49 @@
+Fact cards, trial on the set-aside pile: 14 functions of 14 without an input contract (seed 0)
+
+    0  now have an oracle through `+facts` (stand-ins answer only what the called function can return)
+    0  have an oracle by a contract without facts on this run: -
+   14  still set aside
+    0  not judged (a fault of a tool; listed below)
+
+What the cards of those still set aside say (one function can have several):
+   14  calls functions of other files, some of which have a rule for what they return
+    3  calls through a pointer
+    3  computes with real addresses or walks page tables
+    1  walks or changes a list
+
+Each function:
+  aside   arch/x86/kernel/apic/io_apic.c::init_IO_APIC_traps  no input contract under which the C runs cleanly (best 18% of inputs valid)  [22.9 s]
+            - calls through a pointer (arch/x86/kernel/apic/io_apic.c:1894): the test has to guess what stands behind it
+            - calls 4 function(s) of other files; 1 of them have a rule for what they return: irq_set_chip
+  aside   arch/x86/mm/pat/set_memory.c::collapse_pmd_page  no input contract under which the C runs cleanly (best 0% of inputs valid)  [18.4 s]
+            - computes with real addresses or walks page tables: a test process has no kernel address space
+            - walks or changes a list (`list_add`, arch/x86/mm/pat/set_memory.c:1327): every entry has to be a whole structure of the right kind
+            - calls 2 function(s) of other files; 2 of them have a rule for what they return: __virt_addr_valid, pfn_range_is_mapped
+  aside   arch/x86/mm/pat/set_memory.c::set_memory_wc  no input contract under which the C runs cleanly (best 0% of inputs valid)  [82.8 s]
+            - computes with real addresses or walks page tables: a test process has no kernel address space
+            - calls 2 function(s) of other files; 2 of them have a rule for what they return: memtype_free, memtype_reserve
+  aside   drivers/base/swnode.c::software_node_graph_get_port_parent  no input contract under which the C runs cleanly (best 0% of inputs valid)  [16.6 s]
+            - calls 1 function(s) of other files; 1 of them have a rule for what they return: strcmp
+  aside   drivers/input/serio/serio.c::drvctl_store  no input contract under which the C runs cleanly (best 0% of inputs valid)  [21.1 s]
+            - calls 3 function(s) of other files; 1 of them have a rule for what they return: strncmp
+  aside   drivers/tty/vt/consolemap.c::update_user_maps  no input contract under which the C runs cleanly (best 0% of inputs valid)  [26.7 s]
+            - calls 1 function(s) of other files; 1 of them have a rule for what they return: vc_cons_allocated
+  aside   drivers/tty/vt/keyboard.c::kbd_keycode  no input contract under which the C runs cleanly (best 0% of inputs valid)  [29.1 s]
+            - calls through a pointer (drivers/tty/vt/keyboard.c:1580): the test has to guess what stands behind it
+            - calls 6 function(s) of other files; 1 of them have a rule for what they return: __printk_ratelimit
+  aside   init/calibrate.c::calibrate_delay_direct  no input contract under which the C runs cleanly  [12.1 s]
+            - calls 2 function(s) of other files; 1 of them have a rule for what they return: delay_read_timer
+  aside   init/main.c::obsolete_checksetup  no input contract under which the C runs cleanly  [9.3 s]
+            - calls through a pointer (init/main.c:222): the test has to guess what stands behind it
+            - calls 3 function(s) of other files; 1 of them have a rule for what they return: parameqn
+  aside   kernel/panic.c::oops_enter  no input contract under which the C runs cleanly  [12.5 s]
+            - calls 2 function(s) of other files; 1 of them have a rule for what they return: debug_locks_off
+  aside   kernel/params.c::parse_args  no input contract under which the C runs cleanly (best 0% of inputs valid)  [15.8 s]
+            - calls 4 function(s) of other files; 1 of them have a rule for what they return: strcmp
+  aside   lib/crypto/x86/sha256.h::sha256_blocks_avx2  no input contract under which the C runs cleanly (best 0% of inputs valid)  [14.4 s]
+            - calls 3 function(s) of other files; 1 of them have a rule for what they return: irq_fpu_usable
+  aside   mm/show_mem.c::si_mem_available  no input contract under which the C runs cleanly (best 2% of inputs valid)  [245.8 s]
+            - calls 4 function(s) of other files; 1 of them have a rule for what they return: first_online_pgdat
+  aside   mm/slub.c::kvrealloc_node_align_noprof  no input contract under which the C runs cleanly (best 0% of inputs valid)  [63.6 s]
+            - computes with real addresses or walks page tables: a test process has no kernel address space
+            - calls 4 function(s) of other files; 1 of them have a rule for what they return: is_vmalloc_addr

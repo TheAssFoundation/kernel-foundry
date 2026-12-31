@@ -1,0 +1,19 @@
+## Facts about `memdup_user` (mm/util.c:217)
+Read from this build without a model: the function as written, the syntax tree of its unit, and the comment above it. Each fact names the line that proves it. "unknown" means nothing proved it either way: assume nothing there. Where a fact and the preprocessed code above disagree, the code is right.
+- May sleep: yes (`copy_from_user`: touches user memory, which may have to be paged in, line 225)
+- Returns: an error pointer, and what could not be followed: a computed value  [not all of it is known]
+  - not followed (a computed value) at line 230; an error pointer at line 223, line 227
+- Changes: nothing its own text shows, besides what the functions it calls change
+- Lines that are easy to translate wrongly (the notes are written by hand; the code wins):
+  - `ERR_PTR` at line 223, line 227: an error number stored in a pointer: not NULL, and not to be followed [defined include/linux/err.h:31]
+  - `copy_from_user` at line 225: returns the number of bytes that could NOT be copied (0 is success, never a negative error number); the part of the destination that was not copied is filled with zeros [defined include/linux/uaccess.h:217]
+- In the helpers you translate with it, the same kind of lines:
+  - in `copy_from_user` (include/linux/uaccess.h:222) `_copy_from_user`: returns the number of bytes that could NOT be copied (0 is success, never a negative error number); the part of the destination that was not copied is filled with zeros
+  - in `check_copy_size` (include/linux/ucopysize.h:57) `WARN_ON_ONCE`: has the value of its condition, and the code after it still runs
+- Its comment (kernel-doc, mm/util.c:208): "duplicate memory region from user space"
+  - Return (line 214): an ERR_PTR() on failure.  Result is physically contiguous, to be freed by kfree().
+- What the functions it calls say about themselves:
+  - `copy_from_user` (include/linux/uaccess.h:217): may sleep
+  - `mem_alloc_profiling_enabled` (include/linux/alloc_tag.h:243): returns 0
+- Not proven either way: what it returns
+

@@ -1,0 +1,148 @@
+A-FACT1 to A-FACT4: fact cards, what the request did not show, stand-ins by rule, trap checks
+30 Dec 2026, Anvil 0.6.7 (branch `facts-cards`). Written by Claude (Fable) in a browser session.
+
+WHERE THIS WAS MEASURED. Not on the owner's machine: the store and the lab live there. A copy of the lab was built in
+the session's own workspace: Linux 7.3.8 (github.com/gregkh/linux, tag v7.3.8, commit 5c986616), the options of
+`anvil/bin/corpus lab`, clang 20.1.2 (the lab: 23.1.7), 2 processors. It has 593 units and 16,982 functions in the
+kernel's .c files, as the lab has; 35,117 functions in all. No model was called. Every number below is from that copy
+and has to be seen again on the lab (commands at the end). The translations are the 25,643 of the release archive of
+26 December (`anvil-verified-20261226.tar.zst`).
+
+---------------------------------------------------------------------------------------------------------------------
+1. Do we have the manual? Partly. What the kernel's own comments say (stats.json)
+
+   35,117 functions      10,461 have any comment above them (30 %)
+                          5,523 have a kernel-doc comment (16 %)
+                          2,331 say what the function returns (7 %)
+                            220 say in which context it may be called (0.6 %)
+                            376 comments name another function, or parameters the function does not have (stale)
+
+   So the comments answer "what does it return" for one function in fourteen and "may it sleep, which lock" for one in
+   a hundred and sixty. The rest has to come from the code. That is what the cards do.
+
+2. The cards (anvil/facts.py; `anvil facts build`: 155 s on 2 processes; 3.3 MB beside the census)
+
+   One per function, no model. Every answer carries a file and a line; what nothing proves is "unknown".
+     may sleep                 yes 1,452 (its own text: a sleeping lock, might_sleep(), GFP_KERNEL, a user copy)
+                               no 16,257 (every function it calls is in the build, none is yes or unknown, no call
+                                          through a pointer, no inline assembly)
+                               unknown 17,408 (with the reason: which call, which pointer, which assembly)
+     what it returns           21,827 return a value; for 11,821 every value is known (numbers, NULL, error pointer,
+                               the address of a kernel object, 0 or 1), read from the syntax tree and followed
+                               through `return f(...)`
+     locks                     2,061 take or release one in their own text; 636 unevenly (said, never called balanced)
+     expects from its caller   822 (lockdep_assert_held and the like, annotations, a `Context:` line)
+     depends on                the processor 1,191, the running task 963, addresses and page tables 573,
+                               hardware 560, time 241, randomness 40, inline assembly 2,008
+     configuration             8,585 stand under or contain a conditional; each option with its value in this build
+     lines with a note         16,101 uses of 664 interfaces that are easy to translate wrongly (copy_from_user returns
+                               the bytes NOT copied; down_trylock is 0 on success; preempt_enable is two steps ...).
+                               The notes are written by hand. 651 of them point at the definition this build compiles
+                               (preempt_enable() has three; static_branch_likely() two)
+     written for several processors   4,155 (atomics, READ_ONCE, RCU, per-processor data, barriers, locks):
+                               the exact rule for step 6.4a, "verified, single-threaded"
+     cannot run in a process   1,122 (addresses and page tables, hardware)
+
+   Corrected on the way, each from a wrong answer the first form gave on real functions:
+     "may sleep: yes because something it calls may sleep" said yes for 9,774 functions, 669 of them through printk
+        (printk reaches cond_resched(), and is called with interrupts off all over the kernel). A yes now needs the
+        function's own text; a sleeping callee is the reason of an unknown, with both lines.
+     Text under a conditional that is off in this build was read as the function's (`check_acl`: fifteen lines with
+        IS_ERR() as written, `return -EAGAIN;` as compiled). Such lines are skipped; the conditional stays, as a fact.
+     A macro call on the line above was taken for the start of the declaration (DEFINE_FREE(kfree, ...) above
+        DEFINE_FREE(kfree_sensitive, ...)).
+   Five cards as the translator reads them: cards/.
+
+3. What the request never showed (anvil/context.py; request-150.txt)
+
+   Found while reading the card of `migrate_enable`, which was empty where its fault lies. The function that ends a
+   guard is named only in `__attribute__((cleanup(fn)))`. The syntax tree has no reference for that, so the request
+   showed `class_preempt_constructor` whole and never `class_preempt_destructor`. The destructor is preempt_enable():
+       if (__preempt_count_dec_and_test()) asm("call preempt_schedule_thunk")
+   The translator had to guess it, and guessed a bare decrement. Of the 61 accounts of wrong translations in
+   evidence/anvil-address/accounts-0.6.3-run.txt, 21 name preempt_enable, 12 a guard, 7 a spin_unlock and 6
+   rcu_read_unlock: 25 of the 61 name at least one of them.
+   Second: helpers were shown whole six calls deep. A system call's two wrappers and a guard's constructor use up five;
+   `__rcu_read_lock`, the line that raises the preempt count, was a bare prototype (`__x64_sys_statmount`: "never
+   touches __preempt_count").
+   Fixed: cleanup functions are followed, helpers nine deep. On 150 random functions: 1 % more text, 1,790 -> 2,003
+   helpers shown whole, and for 4 of the 150 the request now holds the scheduler call that was nowhere in it.
+   NOT shown: that translators now get these right. That takes model calls (step 3 below).
+
+4. Stand-ins by rule, the contracts `+facts` (anvil/oracle.py, worlddrv.py): measured, no gain, OFF by default
+
+   A function of another file is a stand-in in the test and answers anything. Where its own code settles what it can
+   return (1,831 names; 24 of them pointers, 16 never NULL), the stand-in can answer only that.
+
+   a) The set-aside pile. keys-211.txt: the 211 of the 316 sampled on 30 Dec that 0.6.6 left without an input.
+        trial-30          30 at random (seed 0)        0 get an oracle through `+facts`
+                                                       1 gets one without (`serialize`, plain `world`, on this compiler)
+                                                       29 still set aside
+        trial-with-rule   the 14 of the 211 that call something with a rule      0
+      Why not: 197 of the 211 call nothing with a rule. What stops these functions is not what a called function
+      answers but an object the test cannot build (evidence/anvil-world2/results.txt says the same from the
+      sanitizer's side). What the cards of the 29 say: 13 nothing (plain C on its arguments), 4 inline assembly,
+      3 addresses or page tables, 2 lists, 1 a call through a pointer, 1 the running task, 1 waits for another thread.
+      (These two runs had stand-ins that follow the rule in every input, the form most favourable to them.)
+
+   b) It does work where it applies. six-with-a-pointer-rule.json: six functions that follow a pointer a called
+      function returns, the `+facts` contract forced, rule in every input. Inputs the C accepts / distinct answers:
+        ptrace_regset                         1,006 -> 1,127 of 1,500
+        serial8250_resume                     1,357 -> 1,500
+        timer_list_show_tickdevices_header    1,385 -> 1,500, answers 1 -> 23
+        __sched_setscheduler                  answers 5 -> 7
+        clocksource_done_booting              1,462 -> 1,434
+        intel_pmu_cpu_dead                    needs spare bytes around objects; the plain shape alone has no input
+
+   c) Tried first, on verified translations at random. tests-24: 824 of the 25,643 call something with a rule (3.2 %);
+      24 of them (seed 0), each judged on today's tests and on tests with rules (rule in two inputs of three):
+        13 had a stand-in with a rule in the end (for the other 11 the called function is linked in for real)
+        13 pass both; none refused by either; damaged copies told 59 of 59 -> 59 of 59; strong 13 -> 13
+        inputs the C accepts 19,465 -> 18,743; distinct answers of the C 8,307 -> 6,826: fewer for 11, more for 2
+      A stand-in that answers anything makes the function return more different things than one that answers 0 or
+      -EINVAL, and a translation that cuts a 64-bit answer to 32 bits shows only on the first kind.
+
+   Reading: no function rescued, no verdict changed, and on average the tests say less. So `+facts` is in no run
+   unless asked for (ANVIL_FACTS=last or first), like the tier `recorded` of A-REAL2. The rules stay on the cards: a
+   translator is told what each called function can return.
+
+5. Trap checks: reading a translation without running it (facts.lint; lint_archive.py, 10 s for the whole archive)
+
+   Each check was read over the 25,637 verified translations of the archive that are in this census, and every hit
+   looked at. A check that refused a right translation was changed or taken out.
+     in force     an instruction the test writes down like a call (in, out, cli, wrmsr, mov to a control register)
+                  in an `asm!` marked nomem, readonly or pure                               3 hits: vga_wcrt, vga_wgfx,
+                  vga_wseq (`out dx, ax` with `nomem`). First form: 5, two of them right (`setc {out}`: an operand
+                  named out); two more right ones before that (`lea`, a plain load with `readonly`)
+                  the C uses what a user copy returns, the Rust drops it                    0 hits
+                  todo!() or unimplemented!()                                               0 hits
+     taken out    READ_ONCE in the C, no read_volatile in the Rust           26, then 2 hits, all right (the read is
+                  configured out, or stands behind `if (!schedstat_enabled()) return;`, which is constant here).
+                  4,118 of the translations use volatile accesses
+                  IS_ERR in the C, no comparison with 4095 in the Rust       5, then 3 hits, all right (helpers that
+                  return a Rust Result; a test whose only use is a message)
+                  i8 where the C has char                                    19 hits, all `s8` fields of structs
+   Reading: read statically, verified translations break almost nothing that can be checked for certain; what these
+   checks looked for the running judge already catches. They are off (ANVIL_TRAPS=1 makes the checker refuse on them).
+   What is worth keeping is the loop: a new check costs one function, two examples in the tests and ten seconds over
+   the archive, and the wrong ones are found before they refuse anything.
+
+6. Tests
+   anvil/tests/test_facts.py: 45 pass here (text reader; reader of return values on a unit made for it; what spreads
+   along calls; stand-ins by rule, with the generated C compiled and run; every trap check with a translation it
+   refuses and one it lets through, and the right ones the removed checks refused; the request for functions with a
+   guard; the cards of the lab). The suites that were there, with the changed code on this copy: engine 19, store 3,
+   cpus 6, doubles 7, qualify 9, pool 1, written 6, world 10, room 4, vary 6, real 6, check 45, pipeline 26 pass
+   (the pipeline suite ran with the cards built, so its requests carried them).
+   A contract without rules makes the driver it always made, byte for byte (test), so no stored oracle is outdated.
+
+---------------------------------------------------------------------------------------------------------------------
+NOT DONE, in the order it should be done on the lab (HANDOFF Anvil Fact Cards.md has the commands)
+  1. `anvil facts build` on the lab's corpus; `anvil facts stats`. The counts should be close to the ones above.
+  2. `anvil facts trial 30`, `anvil facts tests 200 --states weak`, `anvil facts lint` on the real store. Section 4 and
+     5 again, with the lab's compiler and the real piles (weak results were not in the archive).
+  3. What the cards and the fuller request are for: fewer wrong first answers. Not measured. The way of A-INFO1:
+     one first answer each from Haiku for the same functions, with the request of 0.6.6 and with 0.6.7; first the
+     functions of the 61 accounts that name preempt_enable, rcu_read_unlock, spin_unlock or guard.
+  4. The owner's decision about a run under 0.6.7: a new version tries the set-aside again (A-SA1) and request
+     version 9 gives the exhausted a new chance.
