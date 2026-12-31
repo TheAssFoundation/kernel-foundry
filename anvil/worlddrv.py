@@ -153,6 +153,56 @@ WILD = 'static int wild_(void){unsigned h=7;for(int i=0;i<W_TAPE*8;i++)h=h*31+ta
 
 RUNTIME = RUNTIME.replace('/* ---- instructions a process may not use: written down, answered from the input, stepped over ---- */', RD + '/* ---- instructions a process may not use: written down, answered from the input, stepped over ---- */')      # the stand-in for RDSEED/RDRAND, answered from the tape
 
+
+# 0.7.4, the owner's handoff "walk the C line by line" (31 Dec 2026), three gaps of the driver. All of it is in a driver
+# only when its contract has `walked` (walked.py): every other driver is the text it was.
+#   regs     the x87 and vector registers hold a fixed pattern at the call. FXSAVE and XSAVE store whatever is in them, and
+#            the plain and the sanitized C left different things there: every such input was struck.
+#   user     objects that are the user's memory (the walk saw an instruction with an exception-table entry touch them).
+#            The input's last eight bytes say which of the user accesses fault (bit n: the n-th). Then those objects are
+#            closed for the call; an instruction with an entry that touches one is counted and either recovers as the
+#            kernel's table says or is let through for that one step. Any real fault at such an instruction recovers too.
+#   placed   kernel variables the driver defines stand at the same address in every build (linker --defsym), so a
+#            function that computes with such an address answers the same in the plain C, the sanitized C and the Rust.
+WALKED_REGS = r"""
+uint8_t anvil_xs[16384] __attribute__((aligned(64),used));void*anvil_tgt __attribute__((used));int anvil_xok __attribute__((used));
+__attribute__((constructor)) static void xs_init(void){static uint8_t fx[512] __attribute__((aligned(16)));__asm__ volatile("fninit");__asm__ volatile("fxsave64 %0":"=m"(fx));
+  for(int i=0;i<256;i++)fx[160+i]=0xd0+(i>>4);memcpy(anvil_xs,fx,512);uint64_t bv=3;memcpy(anvil_xs+512,&bv,8);
+  unsigned a=1,b=0,cx=0,d=0;__asm__ volatile("cpuid":"+a"(a),"=b"(b),"+c"(cx),"=d"(d));(void)b;(void)d;anvil_xok=(cx>>27)&1;}
+/* every state component the processor keeps for a process: x87 and SSE from the pattern, all others (the upper halves of
+   the vector registers, mask registers) to their initial state. Not the protection keys (bit 9). */
+__asm__(".text\n.globl anvil_regs\nanvil_regs:\n cmpl $0,anvil_xok(%rip)\n je 1f\n push %rax\n push %rdx\n movl $0xfffffdff,%eax\n movl $-1,%edx\n xrstor64 anvil_xs(%rip)\n pop %rdx\n pop %rax\n jmp *anvil_tgt(%rip)\n1: fxrstor64 anvil_xs(%rip)\n jmp *anvil_tgt(%rip)\n");
+extern char anvil_regs[];
+"""
+WALKED_USER = r"""
+static uint64_t uf;static int u_n,u_on;static uint64_t u_last;static uint8_t*u_open;
+extern const int32_t __start___ex_table[] __attribute__((weak)),__stop___ex_table[] __attribute__((weak));
+static const int UN[]={%(ids)s-1};
+#define UBASE 0x200000000000ull
+static int u_is(int i){for(const int*p=UN;*p>=0;p++)if(*p==i)return 1;return 0;}
+static size_t u_len(int i){return ((size_t)N[i].lead+N[i].size+N[i].room+4095)&~(size_t)4095;}
+static void ualloc(int i){uint8_t*p=(uint8_t*)(UBASE+((uint64_t)i<<26));if(mmap(p,u_len(i),PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED,-1,0)!=(void*)p)_exit(97);
+  B[i].base=B[i].raw=p;B[i].cap=(size_t)N[i].lead+N[i].size+N[i].room;B[i].shared=1;}
+static void u_prot(int p){for(const int*q=UN;*q>=0;q++)mprotect(B[*q].base,u_len(*q),p);}
+static void u_begin(void){u_n=0;u_last=0;u_open=0;u_on=uf!=0;if(u_on)u_prot(PROT_NONE);}
+static void u_end(void){if(u_on){u_on=0;u_prot(PROT_READ|PROT_WRITE);}}
+static int u_user(uint64_t a){for(const int*q=UN;*q>=0;q++){uint64_t b=(uint64_t)B[*q].base;if(b&&a>=b&&a<b+u_len(*q))return 1;}return 0;}
+static uint64_t ex_fix(uint64_t rip,int*type){for(const int32_t*e=__start___ex_table;e&&e+2<__stop___ex_table;e+=3)if((uint64_t)e+e[0]==rip){*type=e[2];return (uint64_t)(e+1)+e[1];}return 0;}
+/* what the kernel does when a marked instruction faults (arch/x86/mm/extable.c) */
+static void ex_recover(ucontext_t*c,uint64_t fix,int type,int trap){greg_t*r=c->uc_mcontext.gregs;int k=type&0xff,imm=type>>16,reg=(type>>8)&15,fl=(type>>12)&15;
+  if(fl&1)r[REG_RAX]=0;if(fl&2)r[REG_RDX]=0;
+  if(k==2||k==15||k==18)r[REG_RAX]=trap;else if(k==17)*rg(c,reg)=(uint64_t)(int64_t)imm;else if(k==19)r[REG_RCX]=(uint64_t)imm*r[REG_RCX]+*rg(c,reg);
+  r[REG_RIP]=fix;}
+static int u_sig(int s,siginfo_t*si,void*uc){ucontext_t*c=uc;greg_t*r=c->uc_mcontext.gregs;
+  if(s==SIGTRAP){if(!u_open)return 0;if(u_on)mprotect(u_open,4096,PROT_NONE);u_open=0;r[REG_EFL]&=~0x100ll;return 1;}
+  if((s!=SIGSEGV&&s!=SIGBUS)||!si)return 0;uint64_t rip=r[REG_RIP],a=(uint64_t)si->si_addr;int type=0;uint64_t fix=ex_fix(rip,&type),sf=fix?0:fixup(rip);
+  if(u_on&&si->si_code!=SI_KERNEL&&u_user(a)){
+    if((fix||sf)&&rip!=u_last){u_last=rip;int n=u_n++;if(n<64&&((uf>>n)&1)){u_last=0;if(fix)ex_recover(c,fix,type,14);else r[REG_RIP]=sf;return 1;}}
+    uint8_t*pg=(uint8_t*)(a&~4095ull);mprotect(pg,4096,PROT_READ|PROT_WRITE);if(fix||sf){u_open=pg;r[REG_EFL]|=0x100;}return 1;}
+  if(fix){ex_recover(c,fix,type,si->si_code==SI_KERNEL&&!a?13:14);return 1;}
+  return 0;}
+"""
+
 THUNK_ASM = r'''
 void anvil_thunk_%(id)s(void){ev_open("%(n)s");ev_close();}
 __asm__(".text\n.globl kc_%(n)s\nkc_%(n)s:\n push %%rbp\n mov %%rsp,%%rbp\n push %%rax\n push %%rcx\n push %%rdx\n push %%rsi\n push %%rdi\n push %%r8\n push %%r9\n push %%r10\n push %%r11\n"
@@ -260,16 +310,31 @@ static void bfree(void*p){(void)p;}
 
 def generate(c, symbol):
     w, ps, r = c['world'], c['params'], c['ret']
+    wk = c.get('walked') or {}
+    placed, user = wk.get('placed') or {}, wk.get('user') or []
+    runtime = RUNTIME
+    if wk.get('regs'):
+        runtime += WALKED_REGS
+    if user:
+        for a, b in (('/* ---- one call ---- */', WALKED_USER % dict(ids=''.join(f'{i},' for i in user)) + '/* ---- one call ---- */'),
+                     ('else balloc(&B[i],(size_t)n->lead+n->size+n->room);', 'else if(u_is(i))ualloc(i);else balloc(&B[i],(size_t)n->lead+n->size+n->room);'),
+                     ('for(int i=0;i<W_TAPE*8;i++)tape[i]=take(1);tp=0;}', 'for(int i=0;i<W_TAPE*8;i++)tape[i]=take(1);tp=0;uf=take(8);}')):
+            if runtime.count(a) != 1:
+                raise AssertionError('worlddrv.py changed shape: ' + a)
+            runtime = runtime.replace(a, b)
     rt = 'void' if r['kind'] == 'void' else 'void*' if r['kind'] == 'ptr' else _it(r['bits'], r['signed'], r['kind'] == 'bool')
     proto = ', '.join(ctype(p) if p['role'] == 'int' else 'const void*' for p in ps) or 'void'
     L = [_same_place(PRELUDE), '#include <sys/time.h>', f'#define W_NODES {max(1, len(w["nodes"]))}', f'#define W_TAPE {W.TAPE}',
-         '#ifdef FUZZ\n#define W_HANG SIGVTALRM\n#else\n#define W_HANG SIGALRM\n#endif', 'extern void*const FN[];', RUNTIME,
+         '#ifdef FUZZ\n#define W_HANG SIGVTALRM\n#else\n#define W_HANG SIGALRM\n#endif', 'extern void*const FN[];', runtime,
          f'typedef {rt} target_fn({proto});', f'extern target_fn *const {symbol};']
     # kernel state: the unit's own variables through the pointers world.exposed() added, the others defined here
     syms = {}
     for i, g in enumerate(w['globals']):
         n = w['nodes'][g['node']]
-        if g['define']:
+        if g['define'] and g['sym'] in placed:      # at its fixed address (oracle.linkflags), mapped before anything runs
+            L.append(f'extern char g_{i}[] __asm__("kc_{g["sym"]}");__attribute__((constructor)) static void place_{i}(void){{'
+                     f'if(mmap((void*){placed[g["sym"]]:#x}ull,{(n["size"] + 4095) // 4096 * 4096},PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED_NOREPLACE,-1,0)!=(void*){placed[g["sym"]]:#x}ull)_exit(97);}}')
+        elif g['define']:
             L.append(f'char g_{i}[{n["size"]}] __asm__("kc_{g["sym"]}") __attribute__((aligned(64),used));')
         else:
             L.append(f'extern char g_{i}[] __asm__("kc_{g["sym"]}");')
@@ -374,13 +439,15 @@ def generate(c, symbol):
       for(int k=0;k<n->np;k++){uint64_t v;memcpy(&v,OB(i)+n->ptr[k].off,8);if(!v)fprintf(o,"%s=NULL ",n->ptr[k].path);}
       fprintf(o,"}\\n");}fprintf(o,left>0?"":"  (list cut off here: more fields are set)\\n");fprintf(o,"  (integer fields not listed are 0; pointers not listed lead to the objects described in the task)\\n");fflush(o);}''')
     args = ', '.join(f'({ctype(p)})i{i}' if p['role'] == 'int' else f'(gv[NN+{i}]==1?(uint8_t*)0:b{i}.base)' if p['role'] == 'buf' else f'(gv[NN+{i}]==1?(uint8_t*)0:OB({p["node"]})+{p.get("at", 0)})' if p['role'] == 'node' else f'(const void*)f_{p["fn"]}' for i, p in enumerate(ps))
+    pre, post = ('u_begin();' if user else '') + 'tsc(0);', 'tsc(1);' + ('u_end();' if user else '')
+    call = f'(anvil_tgt=(void*){symbol},(target_fn*)(void*)anvil_regs)' if wk.get('regs') else symbol
     if r['kind'] == 'void':
-        L.append(f'  tsc(0);{symbol}({args});tsc(1);w+=snprintf(line+w,sizeof line-w,"void");')
+        L.append(f'  {pre}{call}({args});{post}w+=snprintf(line+w,sizeof line-w,"void");')
     elif r['kind'] == 'ptr':
-        L.append(f'  tsc(0);uint64_t r=(uint64_t){symbol}({args});tsc(1);{{size_t m=tn;uint64_t h=th;if(tn>sizeof tr-600)m=tn=0;say_word(r,1);w+=snprintf(line+w,sizeof line-w,"%.*s",(int)(tn-m),tr+m);tn=m;th=h;}}')
+        L.append(f'  {pre}uint64_t r=(uint64_t){call}({args});{post}{{size_t m=tn;uint64_t h=th;if(tn>sizeof tr-600)m=tn=0;say_word(r,1);w+=snprintf(line+w,sizeof line-w,"%.*s",(int)(tn-m),tr+m);tn=m;th=h;}}')
     else:
         bits = 8 if r['kind'] == 'bool' else r['bits']
-        L.append(f'  tsc(0);uint64_t r=(uint64_t)(uint{bits}_t){symbol}({args});tsc(1);')
+        L.append(f'  {pre}uint64_t r=(uint64_t)(uint{bits}_t){call}({args});{post}')
         L.append(f'  {{size_t q;if({int(bits == 64)}&&zfind(r,&q)!=-1){{size_t m=tn;uint64_t h=th;if(tn>sizeof tr-600)m=tn=0;say_word(r,1);w+=snprintf(line+w,sizeof line-w,"%.*s",(int)(tn-m),tr+m);tn=m;th=h;}}else w+=snprintf(line+w,sizeof line-w,"%llx",(unsigned long long)r);}}')
     L.append('  {uint64_t h=memory(1);w+=snprintf(line+w,sizeof line-w," calls=%u:%016llx mem=%016llx",events,(unsigned long long)th,(unsigned long long)h);}')
     L.append('  for(int i=0;i<NN&&w<3300;i++)if(!N[i].quiet&&changed(i))w+=snprintf(line+w,sizeof line-w," %.60s",N[i].name);')
@@ -396,6 +463,8 @@ def generate(c, symbol):
         L.append(f'  bfree(b{i}.raw);')
     L += ['  finish_nodes();', '}']
     guard = 'em_sig=s;if((s==SIGSEGV||s==SIGILL||s==SIGTRAP)&&emulate(uc))return;'
+    if user:
+        guard = 'if(u_sig(s,si,uc))return;' + guard
     main = MAIN.replace('{(void)uc;char m[16];', '{' + guard + 'tsc(1);char m[16];')      # leaving runs the sanitizer, which reads the counter
     main = main.replace('alarm(2);run_one(v[i],l[i],stdout,1)', '''static char alt[1<<16];stack_t ss={.ss_sp=alt,.ss_size=sizeof alt};sigaltstack(&ss,0);
     struct sigaction sa;memset(&sa,0,sizeof sa);sa.sa_sigaction=on_show;sa.sa_flags=SA_ONSTACK|SA_SIGINFO;sigaction(SIGSEGV,&sa,0);sigaction(SIGILL,&sa,0);sigaction(SIGTRAP,&sa,0);alarm(2);run_one(v[i],l[i],stdout,1)''')

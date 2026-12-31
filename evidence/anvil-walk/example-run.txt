@@ -1,0 +1,117 @@
+== Anvil as it is
+SET ASIDE: no input contract under which the C runs cleanly (best 0% of inputs valid)
+41 s; contracts tried: ['strings', 'strings+small', 'strings+long', 'world', 'world+calm', 'world+linked', 'world+small', 'world+deep', 'world+deep+calm', 'world+deep+linked', 'world+deep+small', 'world+room', 'world+room+calm', 'world+room+linked', 'world+room+small', 'world+room+deep', 'world+room+deep+calm', 'world+room+deep+linked', 'world+room+deep+small']
+wk2/walk0.cc_hd3ov
+== walking the C
+3 places no instruction leads to
+first run: 18 of 41 places
+from run 1 of 9 : 29 of 41 places after 1479 runs, 14 s
+from run 2 of 9 : 29 of 41 places after 1529 runs, 14 s
+from run 3 of 12 : 30 of 41 places after 1687 runs, 15 s
+from run 4 of 12 : 30 of 41 places after 3095 runs, 32 s
+from run 5 of 13 : 35 of 41 places after 4556 runs, 47 s
+from run 6 of 14 : 37 of 41 places after 4620 runs, 53 s
+from run 7 of 17 : 39 of 41 places after 9152 runs, 84 s
+from run 8 of 18 : 40 of 41 places after 10783 runs, 101 s
+from run 9 of 18 : 40 of 41 places after 15071 runs, 136 s
+from run 10 of 19 : 41 of 41 places after 16698 runs, 155 s
+never reached:
+ends:
+   ('D', '1')  ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0']
+   ('Z', '203fa2') copy_fpstate_to_sigframe:183 ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set __preempt_count 0 8 400000100008']
+   ('Z', '20481b') save_sw_bytes:109 ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set current_task.0 810 4 0']
+   ('G', '203fa2') copy_fpstate_to_sigframe:183 ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set current_task 0 8 123456789abcdef']
+   ('G', '20481b') save_sw_bytes:109 ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set current_task.0 810 8 123456789abcdef']
+   ('T',)  ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set boot_cpu_data 43 8 123456789abcdef']
+   ('D', '0')  ['arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'arg 0 = ffff800000000000']
+   ('G', '204070') copy_fpstate_to_sigframe:228 ['arg 0 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'arg 1 = 0', 'set current_task.0 810 8 123456789abcdef']
+   ('Z', '204070') copy_fpstate_to_sigframe:228 ['arg 0 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'arg 1 = 0', 'set current_task.0 810 4 0']
+   ('G', '204740') xsave_to_user_sigframe:303 ['arg 0 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set boot_cpu_data 43 8 123456789abcdef', 'arg 1 ptr 30', 'set current_task.0 810 8 123456789abcdef']
+   ('Z', '204740') xsave_to_user_sigframe:303 ['arg 0 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set boot_cpu_data 43 8 123456789abcdef', 'arg 1 ptr 30', 'set current_task.0 810 8 0']
+== the report
+OBJECT arg0
+   bytes changed: []
+OBJECT arg1
+   bytes changed: [('0x0', '0x1a4'), ('0x1a5', '0x1a6'), ('0x1a8', '0x1ac'), ('0x1ad', '0x1ae'), ('0x1b0', '0x1b4'), ('0x1b5', '0x1b6'), ('0x1b8', '0x1bc'), ('0x1bd', '0x1be'), ('0x1c0', '0x1c4'), ('0x1c5', '0x1c6'), ('0x1c8', '0x1cc'), ('0x1cd', '0x1ce')]
+OBJECT current_task
+   +0x0  8 bytes read by ['copy_fpstate_to_sigframe:182', 'fpregs_restore_userregs:56', 'pagefault_disabled_dec:253', 'pagefault_disabled_inc:248', 'xsave_to_user_sigframe:302'] | written by -
+   bytes changed: []
+OBJECT current_task.0
+   +0x0  8 bytes read by ['arch_test_bit:232'] | written by -
+   +0x2  1 bytes read by - | written by ['arch_clear_bit:75']
+   +0x2c  4 bytes read by ['fpregs_restore_userregs:59'] | written by -
+   +0x6ec  4 bytes read by - | written by ['pagefault_disabled_dec:253', 'pagefault_disabled_inc:248']
+   +0x800  4 bytes read by ['fpregs_state_valid:38'] | written by ['fpregs_restore_userregs:77']
+   +0x810  8 bytes read by ['copy_fpstate_to_sigframe:183', 'fpregs_restore_userregs:74', 'xsave_to_user_sigframe:302'] | written by -
+   bytes changed: [('0x2', '0x3'), ('0x6ec', '0x6ed'), ('0x800', '0x804')]
+OBJECT boot_cpu_data
+   +0x43  1 bytes read by ['?'] | written by -
+   bytes changed: []
+OBJECT __preempt_count
+   +0x0  8 bytes read by - | written by ['__local_bh_disable_ip:13']
+   bytes changed: [('0x1', '0x2')]
+OBJECT current_task.0.810
+   +0x4  4 bytes read by ['copy_fpstate_to_sigframe:228', 'save_sw_bytes:109', 'save_sw_bytes:111', 'save_xstate_epilog:131'] | written by -
+   +0x10  8 bytes read by ['save_sw_bytes:110', 'xsave_to_user_sigframe:303'] | written by -
+   bytes changed: []
+OBJECT __fpu_state_size_dynamic
+   +0x0  4 bytes read by ['raw_atomic_read:457'] | written by -
+   bytes changed: []
+OBJECT fpu_fpregs_owner_ctx
+   +0x0  8 bytes read by ['fpregs_state_valid:38'] | written by ['fpregs_activate:49']
+   bytes changed: [('0x1', '0x4')]
+DECIDES
+   __access_ok:105 [('400000100008', '123456789abcdef', 8), ('400000100008', '400000100008', 8), ('ffff800000000000', '123456789abcdef', 8), ('ffff800000000000', 'ffff800000000000', 8)]
+   copy_fpstate_to_sigframe:219 [('0', '0', 4), ('0', '1', 4)]
+   copy_fpstate_to_sigframe:227 [('0', '0', 4), ('0', 'd', 4), ('0', 'e', 4)]
+   save_xstate_epilog:129 [('0', '0', 8)]
+   fpregs_restore_userregs:59 [('0', '0', 4), ('0', '4000', 4)]
+   copy_fpstate_to_sigframe:208 [('0', '0', 8), ('0', '40', 8)]
+   fpu_state_size_dynamic:125 [('0', '40', 4), ('0', 'c0306018', 4)]
+   save_xstate_epilog:147 [('0', '1d04f490', 4), ('0', '3ce1e490', 4)]
+   fpregs_restore_userregs:62 [('0', '0', 4), ('0', '1', 4)]
+   fpregs_state_valid:38 [('0', '0', 4), ('0', '30601830', 4)]
+CALLS
+   __local_bh_enable_ip ['200 0 0 75 0']
+   __put_user_nocheck_4 ['1d04f490 0 [arg1 4000] 75 0', '3ce1e490 0 [arg1 4000] 75 0']
+   __get_user_nocheck_8 ['1d04f490 0 0 75 0', '3ce1e490 0 0 75 0']
+   __put_user_nocheck_8 ['0 1d0500dd [arg1 200] 78 0', '0 3ce1f0e3 [arg1 200] 78 0']
+   restore_fpregs_from_fpstate ['0] e1cff 0 0 75 0']
+FAULTS
+   X fxsave_to_user_sigframe:60 fxsave64
+   X copy_fpstate_to_sigframe:228 rep
+   X copy_fpstate_to_sigframe:208 rep
+   G copy_fpstate_to_sigframe:183 movq
+   G save_sw_bytes:109 movl
+   G xsave_to_user_sigframe:317 xsave64
+   X xsave_to_user_sigframe:317 xsave64
+   G copy_fpstate_to_sigframe:228 movl
+   G xsave_to_user_sigframe:303 movq
+ENDS
+   returns 1 ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0']
+   returns 0 ['arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'arg 0 = ffff800000000000']
+   stops: bad address at save_sw_bytes:109 ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set current_task.0 810 4 0']
+   stops: not an address at copy_fpstate_to_sigframe:183 ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set current_task 0 8 123456789abcdef']
+   stops: not an address at save_sw_bytes:109 ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set current_task.0 810 8 123456789abcdef']
+   never ends ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set boot_cpu_data 43 8 123456789abcdef']
+   stops: not an address at copy_fpstate_to_sigframe:228 ['arg 0 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'arg 1 = 0', 'set current_task.0 810 8 123456789abcdef']
+   stops: bad address at copy_fpstate_to_sigframe:228 ['arg 0 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'arg 1 = 0', 'set current_task.0 810 4 0']
+   stops: not an address at xsave_to_user_sigframe:303 ['arg 0 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set boot_cpu_data 43 8 123456789abcdef', 'arg 1 ptr 30', 'set current_task.0 810 8 123456789abcdef']
+   stops: bad address at xsave_to_user_sigframe:303 ['arg 0 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set boot_cpu_data 43 8 123456789abcdef', 'arg 1 ptr 30', 'set current_task.0 810 8 0']
+== the report fed to Anvil
+offsets that come from a field: {'arg1': ('current_task.0.810', 4, 4)}
+0 arg0 1024 [] []
+1 arg1 4096 [] []
+2 current_task 8 [] [('at_0', 7)] current_task
+3 boot_cpu_data 376 [('at_43', 8)] [] boot_cpu_data
+4 __preempt_count 8 [('at_0', 64)] [] __preempt_count
+5 __fpu_state_size_dynamic 4 [('at_0', 32)] [] __fpu_state_size_dynamic
+6 fpu_fpregs_owner_ctx 8 [('at_0', 64)] [] fpu_fpregs_owner_ctx
+7 current_task.0 2176 [('at_0', 64), ('at_2', 8), ('at_2c', 32), ('at_6ec', 32), ('at_800', 32)] [('at_810', 8)]
+8 current_task.0.810 640 [('at_4', 32), ('at_10', 64)] []
+values: {('__preempt_count', 'at_0'): ['100080001000'], ('current_task.0', 'at_0'): ['123456789abcdef'], ('boot_cpu_data', 'at_43'): ['123456789abcdef'], ('current_task.0', 'at_2c'): ['0'], ('__fpu_state_size_dynamic', 'at_0'): ['40'], ('fpu_fpregs_owner_ctx', 'at_0'): ['100080006c00'], ('current_task.0', 'at_810'): ['0', '123456789abcdef'], ('current_task', 'at_0'): ['123456789abcdef'], ('current_task.0', 'at_800'): ['0']} limits {('current_task.0.810', 'at_4'): 4088}
+ORACLE world+walked {'tune': 1500, 'tune_valid': 987, 'held': 700, 'held_valid': 479, 'distinct_outputs': 485, 'traps': 0} 2 s wk2/walk1.v842t531
+[('1 calls=1 mem= arg1 __preempt_count', 527), ('~', 513), ('0 calls=0 mem=', 412), ('1 calls=2 mem= arg1 __preempt_count fpu_fpregs_owner_ctx current_task.0', 28), ('1 calls=1 mem= arg1 __preempt_count current_task.0', 14), ('1 calls=2 mem= arg1 __preempt_count current_task.0', 6)]
+== places the test runs
+all inputs 1500 : 38 of 41 places; not run: ['?:0', 'copy_fpstate_to_sigframe:228', 'copy_fpstate_to_sigframe:228']
+only inputs that count 987 : 34 of 41 places; not run: ['?:0', '__static_cpu_has:101', 'copy_fpregs_to_sigframe:156', 'copy_fpstate_to_sigframe:228', 'copy_fpstate_to_sigframe:228', 'fxsave_to_user_sigframe:56', 'save_xstate_epilog:129']

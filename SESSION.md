@@ -2,6 +2,29 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-31 14:04 EST · Anvil 0.7.4: the owner's line walker as the tier `+walked` (A-WALK1 to A-WALK6)
+
+Stage: built, measured, suites pass. Stored nothing. The run started 12:05 EST is still going on the code of 0.7.3 (scope `anvil-run-2748600`); it does not have this tier.
+
+Done (handoff "walk the C line by line to find its inputs", 31 Dec 12:17 EST):
+- The owner's patch is in `evidence/anvil-walk/` as sent. The engine's copy is `anvil/walker/`, run by `anvil/walked.py` as a separate process, last in `oracle.build_world`. `ANVIL_WALK=0` switches it off.
+- Three gaps of the test program (`worlddrv.py`, only for contracts with `walked`): CPU registers set before the call, user memory an input can make fault (the kernel's exception table is followed), kernel variables at one address in every build. Each has a before/after control: `evidence/anvil-walk/gap-controls.txt`.
+- Loops: a batch ends at the time limit. `change_pageblock_range`: 16 places and never ending -> 18 of 22, ends at 120 s.
+- Found by measuring, beyond the handoff: objects behind an argument keep what the walk saw; returning runs are replayed; negative offsets left out.
+- 30 set-aside functions: a test for 3 before, 7 after (3 through the walk). Table with every failure named: `evidence/anvil-walk/trial-30-table.txt`.
+- Example translation of `copy_fpstate_to_sigframe`: passes the unchanged checker, strong (6 of 8 planted mistakes).
+- Suites: 19 pass (`evidence/anvil-walk/suites-0.7.4.txt`).
+
+Not done / not verified:
+- The tier has not gone over the set-aside pile (1,940 before the run): that needs a run with 0.7.4, on the owner's word.
+- Page-address arithmetic (4 of the 12 that still fail) and walks on which the C never returns (3) are not solved. Line 228 of the example function is run by no input.
+- `check_conflict` and `__change_page_attr`: why every input stops was not looked into.
+
+Next steps:
+1. When the run is idle: counts per pile against `evidence/anvil-run73/counts-before.json` (A-RUN70).
+2. Owner's word: run the set-aside pile again under 0.7.4 (`anvil/bin/anvil recheck --rebuild` remakes everything; a narrower way is to revive only the set-aside ones).
+3. Page addresses as objects of the test (vmemmap_base, mem_section): the largest named class.
+
 ## 2026-12-31 12:03 EST · Anvil 0.7.3: wrongly declared returns caught two ways, the 8 looked at, the judge's linker fixed (A-DECL1, A-JUDGE2)
 
 Stage: the run under 0.7.3 was started 31 Dec 12:05 EST on the owner's word (see below). The checks of this entry stored nothing.

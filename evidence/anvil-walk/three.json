@@ -1,0 +1,67 @@
+[
+ {
+  "key": "arch/x86/kernel/fpu/signal.c::copy_fpstate_to_sigframe",
+  "variant": "world+walked",
+  "inputs": 1500,
+  "count": 1418,
+  "distinct": 805,
+  "held": 700,
+  "held_count": 656,
+  "known": [
+   [
+    "int",
+    "pkru",
+    [
+     [
+      0,
+      0
+     ]
+    ]
+   ],
+   [
+    "ans",
+    [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   ]
+  ],
+  "secs": 102.6
+ },
+ {
+  "key": "kernel/kallsyms.c::get_symbol_pos",
+  "variant": "world+walked",
+  "inputs": 1500,
+  "count": 1237,
+  "distinct": 918,
+  "held": 700,
+  "held_count": 551,
+  "known": [
+   [
+    "ans",
+    [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   ]
+  ],
+  "secs": 195.1
+ },
+ {
+  "key": "mm/page_alloc.c::change_pageblock_range",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 2 inputs; the C itself accepts too few of them and of those near them: 1500 x the C stops, also unsanitized (!sig 11)); the walk ran 16 of 22 places; the C itself accepts too few of the inputs made from it: 48 x the sanitized C stops (!sig 6), in a first look at 48 inputs",
+  "secs": 253.4
+ }
+]

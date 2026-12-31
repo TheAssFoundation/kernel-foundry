@@ -1,0 +1,1110 @@
+diff --git a/evidence/anvil-walk/README.md b/evidence/anvil-walk/README.md
+new file mode 100644
+index 0000000..16147d9
+--- /dev/null
++++ b/evidence/anvil-walk/README.md
+@@ -0,0 +1,91 @@
++# HANDOFF: walk the C line by line to find its inputs
++
++For the agent working on kernel-foundry / Anvil. Tried on 0.7.1 (`5a3b994`) and again on 0.7.2 (`74427a3`).
++Code: `anvil-walk.patch`, adds only `evidence/anvil-walk/`. No file of Anvil is changed.
++
++## The idea (owner's)
++
++Do not guess what a function needs and do not look it up. Run the C on nothing, one line at a time, and write down what
++each line reads, writes, compares, calls, and where each pointer goes. That log is the manual. Then set whatever a line
++looked at to something else, until every line has run.
++
++## What was tried
++
++One function, drawn by lottery from the set-aside ones in the 30-function trial:
++`arch/x86/kernel/fpu/signal.c::copy_fpstate_to_sigframe`.
++
++| | inputs that count | places in the C the test runs |
++|---|---|---|
++| 0.7.1 as it is (19 contracts) | 0 % | 0 of 41 |
++| 0.7.2 with the facts of the upgraded Smatch (your `trial-30-facts.txt`) | 0 % | 0 of 41 |
++| walker's objects, Anvil's own values | 41 % (still set aside) | |
++| walker's objects and values | 62 to 66 % (four runs) | 33 or 34 of 41 |
++
++- The walk alone ran all 41 places of the C, in about 155 s on 2 cores. Three more places exist that no instruction leads to.
++- A Rust translation passes the unchanged `check.check` on both versions.
++- Of every mistake `mutants_of` can plant, 64 of 82 are caught (78 %). The usual draw of 8 catches 4, so Anvil itself
++  would file this one as weak.
++- Why Anvil could not do it: `x86_task_fpu()` is the memory directly BEHIND `task_struct`, and a pointer sits there at
++  0x810. Anvil's object ends at 0x800. `+room` puts plain bytes there, not a pointer. No list of values fixes that.
++  The walker saw it on its first run.
++
++## Two more functions, to see if it is a one-off
++
++- `kernel/kallsyms.c::get_symbol_pos`: 19 of 20 places in 7 s, report correct. Feeding it to Anvil still gives 0 %, see gap 3.
++- `mm/page_alloc.c::change_pageblock_range`: 16 of 22 places in 12 s, then its long loops ate the time limit. Not solved.
++
++So on three functions: the walk ran everything on one, nearly everything on the second, and stalled on the third. The step
++from report to Anvil worked on one of two. That is all that is proven.
++
++## Run it
++
++```
++git apply anvil-walk.patch
++WALK_KEY='arch/x86/kernel/fpu/signal.c::copy_fpstate_to_sigframe' \
++WALK_CORPUS=out/anvil/corpus/lab WALK_OBJ=out/anvil/objcache WALK_OUT=/tmp/walk/one \
++sh evidence/anvil-walk/run.sh
++```
++
++`WALK_SECONDS` limits the walk (400). The whole run takes about 4 minutes on 2 cores.
++Compare with `example-report.txt`, `example-run.txt`, `example-planted.txt`.
++
++| file | does |
++|---|---|
++| `harness.c` | runs the C; first touch of any address is caught, logged, then given memory. Every fresh word is a number of its own that is also the address of a new empty object, so followed pointers build objects by themselves |
++| `walk.py`, `see.py` | builds it; shows one run line by line |
++| `push.py` | changes what the lines looked at until every place ran |
++| `dead.py` | places no instruction leads to, so nobody hunts them |
++| `report.py` | the report: objects, offsets, sizes, what decides, calls, faults, ends |
++| `feed.py` | report to contract and inputs, handed to `oracle._vote(given=...)` |
++| `cover.py` | which places the resulting test runs |
++
++## Build this, in this order
++
++1. **Three gaps in the driver.** They stop good inputs from counting, whoever finds them.
++   1. *User memory that faults.* Only `get_user`/`put_user` calls are recovered. A fault in `__clear_user`, `copy_to_user`
++      or XSAVE kills the run. Every inline fault site has an `__ex_table` entry: `recover()` in `harness.c` follows it.
++      Let an input say "the n-th user access faults". Missing here: clearing the frame after a failed save, the retry, and its `return false`.
++   2. *CPU registers are an input.* FXSAVE/XSAVE store whatever the registers hold, so the two C builds differ. All
++      513 inputs struck in the last run were struck for this: every FXSAVE run and the XSAVE runs that save vector
++      registers. None crashed, and every XSAVE run without them counts. Set the x87 and vector registers to a fixed pattern right before the call.
++   3. *Kernel variables sit at different addresses in the two C builds.* A function that computes with the address of a
++      table (`get_symbol_pos`, all relative pointers) can never agree. Give them the same address in every build, Rust included.
++2. **A new tier `+walked`**, tried only when everything else gave no input. Object sizes, pointers inside objects, and one
++   pointer to the middle of another object (`fpu_fpregs_owner_ctx` = task + 0x800; today only possible as a plain number).
++3. **Loops in the walk.** Stop a batch at the time limit, and give long-running settings a lower turn.
++4. **Then measure on the same 30 functions**, 18 of which fail with "no input contract". Report how many get a test, before and after.
++
++## Rules that stay
++
++- The original C is the only judge. The walker finds inputs, it never decides a verdict.
++- It only ADDS inputs. Never drop or narrow what Anvil already tries.
++- Judge and planted mistakes run unchanged.
++
++## Done when
++
++- [ ] `run.sh` on the function above gives an oracle, and the example translation passes
++- [ ] each of the three gaps has a control that fails before and passes after
++- [ ] the full suites give the same results as before for functions that already had a test
++- [ ] the 30-function table exists, with the failures named
++
++Written with AI assistance (Claude).
+diff --git a/evidence/anvil-walk/base.py b/evidence/anvil-walk/base.py
+new file mode 100644
+index 0000000..a17880b
+--- /dev/null
++++ b/evidence/anvil-walk/base.py
+@@ -0,0 +1,19 @@
++# SPDX-License-Identifier: GPL-2.0-only
++"""What every step needs: which function, which corpus. All from the environment:
++
++    WALK_KEY      path/file.c::function
++    WALK_CORPUS   the corpus folder (out/anvil/corpus/<name>)
++    WALK_OBJ      the folder of compiled units (out/anvil/objcache)
++    WALK_OUT      where the results go; one folder for each function
++"""
++import sys, os, json, tempfile, time
++from pathlib import Path
++sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
++from anvil import census, oracle, pool, vectors, check, contract as contracts
++from anvil.engine import Unsupported
++from anvil.proc import run
++KEY, C = os.environ['WALK_KEY'], Path(os.environ['WALK_CORPUS'])
++W = Path(os.environ['WALK_OUT']); W.mkdir(parents=True, exist_ok=True)
++fns = {f['key']: f for f in census.load(C)}; rec = fns[KEY]
++U = oracle.Units(C, os.environ['WALK_OBJ'])
++text = census.load_i(C, U.rows[rec['tu']]['i'])[rec['start']:rec['stop']].decode('utf8', 'replace')
+diff --git a/evidence/anvil-walk/cover.py b/evidence/anvil-walk/cover.py
+new file mode 100644
+index 0000000..90464d0
+--- /dev/null
++++ b/evidence/anvil-walk/cover.py
+@@ -0,0 +1,35 @@
++# SPDX-License-Identifier: GPL-2.0-only
++"""Which places of the function a set of Anvil inputs runs, counted with the same probes the walker used."""
++from push import *
++import dead
++COV = r'''
++#include <stdint.h>
++#include <sys/mman.h>
++#include <fcntl.h>
++#include <unistd.h>
++#include <stdlib.h>
++static uint64_t*m;
++__attribute__((constructor)) static void up(void){int f=open(getenv("SEEN"),O_RDWR|O_CREAT,0644);(void)!ftruncate(f,1<<16);m=mmap(0,1<<16,3,MAP_SHARED,f,0);}
++void __sanitizer_cov_trace_pc_guard_init(uint32_t*a,uint32_t*b){uint32_t n=0;for(;a<b;a++)*a=++n;}
++void __sanitizer_cov_trace_pc_guard(uint32_t*g){if(*g&&m&&*g<8192)m[*g]=(uint64_t)__builtin_return_address(0);}
++void __sanitizer_cov_trace_cmp1(uint8_t a,uint8_t b){} void __sanitizer_cov_trace_cmp2(uint16_t a,uint16_t b){} void __sanitizer_cov_trace_cmp4(uint32_t a,uint32_t b){} void __sanitizer_cov_trace_cmp8(uint64_t a,uint64_t b){}
++void __sanitizer_cov_trace_const_cmp1(uint8_t a,uint8_t b){} void __sanitizer_cov_trace_const_cmp2(uint16_t a,uint16_t b){} void __sanitizer_cov_trace_const_cmp4(uint32_t a,uint32_t b){} void __sanitizer_cov_trace_const_cmp8(uint64_t a,uint64_t b){}
++void __sanitizer_cov_trace_switch(uint64_t a,uint64_t*b){}
++'''
++def cover(o, w, vs):
++    w = Path(w); (w / 'cov.c').write_text(COV); drv = w / 'drv_cover.c'; drv.write_text(oracle.generate(o['contract'], 'kc_' + oracle.ENTRY + FN))
++    cl = oracle.Closure(U, rec, w); cl.names, cl.shims, cl.traps = list(o['units']), list(o['shims']), list(o['traps']); cl.expose = tuple(o['expose']) if o.get('expose') else None
++    if cl.expose and isinstance(cl.expose[1], list): cl.expose = (cl.expose[0], cl.expose[1])
++    ok, und, err = oracle.link(U, cl.objects('walk'), [*oracle.linkflags(o['contract']), '-Wl,-z,start-stop-gc', '-Wl,--unresolved-symbols=ignore-all', drv, w / 'cov.c', w / 'shim.c'], w / 'drv_cover', w, 'plain')
++    if not ok: sys.exit(err[-800:])
++    vec = w / 'cover.bin'; vec.write_bytes(vectors.pack(vs)); seen = w / 'seen.bin'; seen.unlink(missing_ok=True)
++    out = oracle.run_driver(w / 'drv_cover', vec, w / 'cover.out', len(vs), env=dict(os.environ, SEEN=str(seen)))
++    hit = {x for x in __import__('array').array('Q', seen.read_bytes()) if x}
++    st = static_sites(w / 'drv_cover'); d = dead.dead(w / 'drv_cover', st); st = {a: f for a, f in st.items() if a not in d}
++    S = Lines(w / 'drv_cover'); tag = lambda a: '%s:%d' % next(((f[0], f[2]) for f in S(a, True) if f[2]), ('?', 0))
++    return sorted(tag(a) for a in st if a in hit), sorted(tag(a) for a in st if a not in hit), out
++if __name__ == '__main__':
++    o = json.load(open(W / 'oracle.json')); w = sorted(W.glob('walk1.*'), key=lambda p: p.stat().st_mtime)[-1]
++    allv = [bytes.fromhex(v) for v in o['tune']]; good = [v for v, e in zip(allv, o['tune_expected']) if e != '~']
++    for name, vs in (('all inputs', allv), ('only inputs that count', good)):
++        h, m, out = cover(o, w, vs); print(name, len(vs), ':', len(h), 'of', len(h) + len(m), 'places; not run:', m)
+diff --git a/evidence/anvil-walk/dead.py b/evidence/anvil-walk/dead.py
+new file mode 100644
+index 0000000..cdde2fc
+--- /dev/null
++++ b/evidence/anvil-walk/dead.py
+@@ -0,0 +1,16 @@
++# SPDX-License-Identifier: GPL-2.0-only
++from push import *
++def dead(exe, sites):
++    """Places no instruction leads to: the one before always jumps away or returns, and nothing jumps in."""
++    d = [l for l in run(['llvm-objdump', '-d', '--no-show-raw-insn', exe], timeout=60).out.splitlines() if re.match(r'\s*[0-9a-f]+:\s', l)]
++    at = [int(re.match(r'\s*([0-9a-f]+):', l)[1], 16) for l in d]
++    into = {int(m[1], 16) for l in d for m in [re.search(r'\bj\w+\s+0x([0-9a-f]+)', l)] if m}
++    out = set()
++    for a in sites:                       # a = the address after the guard call; the block starts at the mov before it
++        i = at.index(a) - 2
++        while at[i] not in into and not re.search(r':\s+(jmp|retq|int3)', d[i - 1]) and not re.match(r'.*(push|sub).*rsp', d[i]) and i > 0 and not re.search(r':\s+j', d[i - 1]): i -= 1
++        if at[i] not in into and re.search(r':\s+(jmp|retq)', d[i - 1]): out.add(a)
++    return out
++if __name__ == '__main__':
++    S = Lines(EXE); all_ = static_sites(EXE); x = dead(EXE, all_)
++    for a in sorted(x): print(hex(a), ' < '.join('%s:%d' % (f[0], f[2]) for f in S(a, True)[:3]))
+diff --git a/evidence/anvil-walk/example-planted.txt b/evidence/anvil-walk/example-planted.txt
+new file mode 100644
+index 0000000..014b79d
+--- /dev/null
++++ b/evidence/anvil-walk/example-planted.txt
+@@ -0,0 +1,20 @@
++translation itself, differences: 0
++caught 64 of 82 same code {'translation': 3, 'copy': 10}
++   alive: 26 (addr_of_mut!(boot_cpu_data) as *mut u8).add(0x43).read_volatile() & 4 != 0   =>   (addr_of_mut!(boot_cpu_data) as *mut u8).add(0x43).read_volatile() | 4 != 0
++   alive: 63 sum <= user_max && sum >= p as u64   =>   sum < user_max && sum >= p as u64
++   alive: 109 return err == 0;   =>   return Default::default();
++   alive: 86 mask &= (lo as u64 | (hi as u64) << 32) | 0x802ff;   =>   mask &= (lo as u64 & (hi as u64) << 32) | 0x802ff;
++   alive: 83 if addr_of_mut!(__fpu_state_size_dynamic).read_volatile() > 0 {   =>   if addr_of_mut!(__fpu_state_size_dynamic).read_volatile() >= 0 {
++   alive: 86 mask &= (lo as u64 | (hi as u64) << 32) | 0x802ff;   =>
++   alive: 114 err |= e | e2;   =>   err &= e | e2;
++   alive: 114 err |= e | e2;   =>
++   alive: 86 mask &= (lo as u64 | (hi as u64) << 32) | 0x802ff;   =>   mask &= (lo as u64 | (hi as u64) >> 32) | 0x802ff;
++   alive: 83 if addr_of_mut!(__fpu_state_size_dynamic).read_volatile() > 0 {   =>   if addr_of_mut!(__fpu_state_size_dynamic).read_volatile() > 1 {
++   alive: 91 return err;   =>   return Default::default();
++   alive: 109 return err == 0;   =>   return err == 1;
++   alive: 90 b = in(reg) buf, inout("eax") mask as u32 => err, in("edx") (mask >> 32) as u32);   =>   b = in(reg) buf, inout("eax") mask as u32 => err, in("edx") (mask << 32) as u32);
++   alive: 109 return err == 0;   =>   return err != 0;
++   alive: 114 err |= e | e2;   =>   err |= e & e2;
++   alive: 111 err |= put_user_4(buf.wrapping_add((fpstate.add(4) as *mut u32).read() as usize), 0x4650_5845);   =>   err &= put_user_4(buf.wrapping_add((fpstate.add(4) as *mut u32).read() as usize), 0x4650_5845);
++   alive: 144 if clear_user(buf_fx, (fpstate.add(4) as *mut u32).read() as u64) != 0 {   =>   if clear_user(buf_fx, (fpstate.add(4) as *mut u32).read() as u64) == 0 {
++   alive: 144 if clear_user(buf_fx, (fpstate.add(4) as *mut u32).read() as u64) != 0 {   =>   if clear_user(buf_fx, (fpstate.add(4) as *mut u32).read() as u64) != 1 {
+diff --git a/evidence/anvil-walk/example-report.txt b/evidence/anvil-walk/example-report.txt
+new file mode 100644
+index 0000000..3b74c53
+--- /dev/null
++++ b/evidence/anvil-walk/example-report.txt
+@@ -0,0 +1,69 @@
++OBJECT arg0
++   bytes changed: []
++OBJECT arg1
++   bytes changed: [('0x0', '0x1a4'), ('0x1a5', '0x1a6'), ('0x1a8', '0x1ac'), ('0x1ad', '0x1ae'), ('0x1b0', '0x1b4'), ('0x1b5', '0x1b6'), ('0x1b8', '0x1bc'), ('0x1bd', '0x1be'), ('0x1c0', '0x1c4'), ('0x1c5', '0x1c6'), ('0x1c8', '0x1cc'), ('0x1cd', '0x1ce')]
++OBJECT current_task
++   +0x0  8 bytes read by ['copy_fpstate_to_sigframe:182', 'fpregs_restore_userregs:56', 'pagefault_disabled_dec:253', 'pagefault_disabled_inc:248', 'xsave_to_user_sigframe:302'] | written by -
++   bytes changed: []
++OBJECT current_task.0
++   +0x0  8 bytes read by ['arch_test_bit:232'] | written by -
++   +0x2  1 bytes read by - | written by ['arch_clear_bit:75']
++   +0x2c  4 bytes read by ['fpregs_restore_userregs:59'] | written by -
++   +0x6ec  4 bytes read by - | written by ['pagefault_disabled_dec:253', 'pagefault_disabled_inc:248']
++   +0x800  4 bytes read by ['fpregs_state_valid:38'] | written by ['fpregs_restore_userregs:77']
++   +0x810  8 bytes read by ['copy_fpstate_to_sigframe:183', 'fpregs_restore_userregs:74', 'xsave_to_user_sigframe:302'] | written by -
++   bytes changed: [('0x2', '0x3'), ('0x6ec', '0x6ed'), ('0x800', '0x804')]
++OBJECT boot_cpu_data
++   +0x43  1 bytes read by ['?'] | written by -
++   bytes changed: []
++OBJECT __preempt_count
++   +0x0  8 bytes read by - | written by ['__local_bh_disable_ip:13']
++   bytes changed: [('0x1', '0x2')]
++OBJECT current_task.0.810
++   +0x4  4 bytes read by ['copy_fpstate_to_sigframe:228', 'save_sw_bytes:109', 'save_sw_bytes:111', 'save_xstate_epilog:131'] | written by -
++   +0x10  8 bytes read by ['save_sw_bytes:110', 'xsave_to_user_sigframe:303'] | written by -
++   bytes changed: []
++OBJECT __fpu_state_size_dynamic
++   +0x0  4 bytes read by ['raw_atomic_read:457'] | written by -
++   bytes changed: []
++OBJECT fpu_fpregs_owner_ctx
++   +0x0  8 bytes read by ['fpregs_state_valid:38'] | written by ['fpregs_activate:49']
++   bytes changed: [('0x1', '0x4')]
++DECIDES
++   __access_ok:105 [('400000100008', '123456789abcdef', 8), ('400000100008', '400000100008', 8), ('ffff800000000000', '123456789abcdef', 8), ('ffff800000000000', 'ffff800000000000', 8)]
++   copy_fpstate_to_sigframe:219 [('0', '0', 4), ('0', '1', 4)]
++   copy_fpstate_to_sigframe:227 [('0', '0', 4), ('0', 'd', 4), ('0', 'e', 4)]
++   save_xstate_epilog:129 [('0', '0', 8)]
++   fpregs_restore_userregs:59 [('0', '0', 4), ('0', '4000', 4)]
++   copy_fpstate_to_sigframe:208 [('0', '0', 8), ('0', '40', 8)]
++   fpu_state_size_dynamic:125 [('0', '40', 4), ('0', 'c0306018', 4)]
++   save_xstate_epilog:147 [('0', '1d04f490', 4), ('0', '3ce1e490', 4)]
++   fpregs_restore_userregs:62 [('0', '0', 4), ('0', '1', 4)]
++   fpregs_state_valid:38 [('0', '0', 4), ('0', '30601830', 4)]
++CALLS
++   __local_bh_enable_ip ['200 0 0 75 0']
++   __put_user_nocheck_4 ['1d04f490 0 [arg1 4000] 75 0', '3ce1e490 0 [arg1 4000] 75 0']
++   __get_user_nocheck_8 ['1d04f490 0 0 75 0', '3ce1e490 0 0 75 0']
++   __put_user_nocheck_8 ['0 1d0500dd [arg1 200] 78 0', '0 3ce1f0e3 [arg1 200] 78 0']
++   restore_fpregs_from_fpstate ['0] e1cff 0 0 75 0']
++FAULTS
++   X fxsave_to_user_sigframe:60 fxsave64
++   X copy_fpstate_to_sigframe:228 rep
++   X copy_fpstate_to_sigframe:208 rep
++   G copy_fpstate_to_sigframe:183 movq
++   G save_sw_bytes:109 movl
++   G xsave_to_user_sigframe:317 xsave64
++   X xsave_to_user_sigframe:317 xsave64
++   G copy_fpstate_to_sigframe:228 movl
++   G xsave_to_user_sigframe:303 movq
++ENDS
++   returns 1 ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0']
++   returns 0 ['arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'arg 0 = ffff800000000000']
++   stops: bad address at save_sw_bytes:109 ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set current_task.0 810 4 0']
++   stops: not an address at copy_fpstate_to_sigframe:183 ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set current_task 0 8 123456789abcdef']
++   stops: not an address at save_sw_bytes:109 ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set current_task.0 810 8 123456789abcdef']
++   never ends ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set boot_cpu_data 43 8 123456789abcdef']
++   stops: not an address at copy_fpstate_to_sigframe:228 ['arg 0 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'arg 1 = 0', 'set current_task.0 810 8 123456789abcdef']
++   stops: bad address at copy_fpstate_to_sigframe:228 ['arg 0 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'arg 1 = 0', 'set current_task.0 810 4 0']
++   stops: not an address at xsave_to_user_sigframe:303 ['arg 0 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set boot_cpu_data 43 8 123456789abcdef', 'arg 1 ptr 30', 'set current_task.0 810 8 123456789abcdef']
++   stops: bad address at xsave_to_user_sigframe:303 ['arg 0 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set boot_cpu_data 43 8 123456789abcdef', 'arg 1 ptr 30', 'set current_task.0 810 8 0']
+diff --git a/evidence/anvil-walk/example-run.txt b/evidence/anvil-walk/example-run.txt
+new file mode 100644
+index 0000000..ee9c157
+--- /dev/null
++++ b/evidence/anvil-walk/example-run.txt
+@@ -0,0 +1,117 @@
++== Anvil as it is
++SET ASIDE: no input contract under which the C runs cleanly (best 0% of inputs valid)
++41 s; contracts tried: ['strings', 'strings+small', 'strings+long', 'world', 'world+calm', 'world+linked', 'world+small', 'world+deep', 'world+deep+calm', 'world+deep+linked', 'world+deep+small', 'world+room', 'world+room+calm', 'world+room+linked', 'world+room+small', 'world+room+deep', 'world+room+deep+calm', 'world+room+deep+linked', 'world+room+deep+small']
++wk2/walk0.cc_hd3ov
++== walking the C
++3 places no instruction leads to
++first run: 18 of 41 places
++from run 1 of 9 : 29 of 41 places after 1479 runs, 14 s
++from run 2 of 9 : 29 of 41 places after 1529 runs, 14 s
++from run 3 of 12 : 30 of 41 places after 1687 runs, 15 s
++from run 4 of 12 : 30 of 41 places after 3095 runs, 32 s
++from run 5 of 13 : 35 of 41 places after 4556 runs, 47 s
++from run 6 of 14 : 37 of 41 places after 4620 runs, 53 s
++from run 7 of 17 : 39 of 41 places after 9152 runs, 84 s
++from run 8 of 18 : 40 of 41 places after 10783 runs, 101 s
++from run 9 of 18 : 40 of 41 places after 15071 runs, 136 s
++from run 10 of 19 : 41 of 41 places after 16698 runs, 155 s
++never reached:
++ends:
++   ('D', '1')  ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0']
++   ('Z', '203fa2') copy_fpstate_to_sigframe:183 ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set __preempt_count 0 8 400000100008']
++   ('Z', '20481b') save_sw_bytes:109 ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set current_task.0 810 4 0']
++   ('G', '203fa2') copy_fpstate_to_sigframe:183 ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set current_task 0 8 123456789abcdef']
++   ('G', '20481b') save_sw_bytes:109 ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set current_task.0 810 8 123456789abcdef']
++   ('T',)  ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set boot_cpu_data 43 8 123456789abcdef']
++   ('D', '0')  ['arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'arg 0 = ffff800000000000']
++   ('G', '204070') copy_fpstate_to_sigframe:228 ['arg 0 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'arg 1 = 0', 'set current_task.0 810 8 123456789abcdef']
++   ('Z', '204070') copy_fpstate_to_sigframe:228 ['arg 0 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'arg 1 = 0', 'set current_task.0 810 4 0']
++   ('G', '204740') xsave_to_user_sigframe:303 ['arg 0 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set boot_cpu_data 43 8 123456789abcdef', 'arg 1 ptr 30', 'set current_task.0 810 8 123456789abcdef']
++   ('Z', '204740') xsave_to_user_sigframe:303 ['arg 0 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set boot_cpu_data 43 8 123456789abcdef', 'arg 1 ptr 30', 'set current_task.0 810 8 0']
++== the report
++OBJECT arg0
++   bytes changed: []
++OBJECT arg1
++   bytes changed: [('0x0', '0x1a4'), ('0x1a5', '0x1a6'), ('0x1a8', '0x1ac'), ('0x1ad', '0x1ae'), ('0x1b0', '0x1b4'), ('0x1b5', '0x1b6'), ('0x1b8', '0x1bc'), ('0x1bd', '0x1be'), ('0x1c0', '0x1c4'), ('0x1c5', '0x1c6'), ('0x1c8', '0x1cc'), ('0x1cd', '0x1ce')]
++OBJECT current_task
++   +0x0  8 bytes read by ['copy_fpstate_to_sigframe:182', 'fpregs_restore_userregs:56', 'pagefault_disabled_dec:253', 'pagefault_disabled_inc:248', 'xsave_to_user_sigframe:302'] | written by -
++   bytes changed: []
++OBJECT current_task.0
++   +0x0  8 bytes read by ['arch_test_bit:232'] | written by -
++   +0x2  1 bytes read by - | written by ['arch_clear_bit:75']
++   +0x2c  4 bytes read by ['fpregs_restore_userregs:59'] | written by -
++   +0x6ec  4 bytes read by - | written by ['pagefault_disabled_dec:253', 'pagefault_disabled_inc:248']
++   +0x800  4 bytes read by ['fpregs_state_valid:38'] | written by ['fpregs_restore_userregs:77']
++   +0x810  8 bytes read by ['copy_fpstate_to_sigframe:183', 'fpregs_restore_userregs:74', 'xsave_to_user_sigframe:302'] | written by -
++   bytes changed: [('0x2', '0x3'), ('0x6ec', '0x6ed'), ('0x800', '0x804')]
++OBJECT boot_cpu_data
++   +0x43  1 bytes read by ['?'] | written by -
++   bytes changed: []
++OBJECT __preempt_count
++   +0x0  8 bytes read by - | written by ['__local_bh_disable_ip:13']
++   bytes changed: [('0x1', '0x2')]
++OBJECT current_task.0.810
++   +0x4  4 bytes read by ['copy_fpstate_to_sigframe:228', 'save_sw_bytes:109', 'save_sw_bytes:111', 'save_xstate_epilog:131'] | written by -
++   +0x10  8 bytes read by ['save_sw_bytes:110', 'xsave_to_user_sigframe:303'] | written by -
++   bytes changed: []
++OBJECT __fpu_state_size_dynamic
++   +0x0  4 bytes read by ['raw_atomic_read:457'] | written by -
++   bytes changed: []
++OBJECT fpu_fpregs_owner_ctx
++   +0x0  8 bytes read by ['fpregs_state_valid:38'] | written by ['fpregs_activate:49']
++   bytes changed: [('0x1', '0x4')]
++DECIDES
++   __access_ok:105 [('400000100008', '123456789abcdef', 8), ('400000100008', '400000100008', 8), ('ffff800000000000', '123456789abcdef', 8), ('ffff800000000000', 'ffff800000000000', 8)]
++   copy_fpstate_to_sigframe:219 [('0', '0', 4), ('0', '1', 4)]
++   copy_fpstate_to_sigframe:227 [('0', '0', 4), ('0', 'd', 4), ('0', 'e', 4)]
++   save_xstate_epilog:129 [('0', '0', 8)]
++   fpregs_restore_userregs:59 [('0', '0', 4), ('0', '4000', 4)]
++   copy_fpstate_to_sigframe:208 [('0', '0', 8), ('0', '40', 8)]
++   fpu_state_size_dynamic:125 [('0', '40', 4), ('0', 'c0306018', 4)]
++   save_xstate_epilog:147 [('0', '1d04f490', 4), ('0', '3ce1e490', 4)]
++   fpregs_restore_userregs:62 [('0', '0', 4), ('0', '1', 4)]
++   fpregs_state_valid:38 [('0', '0', 4), ('0', '30601830', 4)]
++CALLS
++   __local_bh_enable_ip ['200 0 0 75 0']
++   __put_user_nocheck_4 ['1d04f490 0 [arg1 4000] 75 0', '3ce1e490 0 [arg1 4000] 75 0']
++   __get_user_nocheck_8 ['1d04f490 0 0 75 0', '3ce1e490 0 0 75 0']
++   __put_user_nocheck_8 ['0 1d0500dd [arg1 200] 78 0', '0 3ce1f0e3 [arg1 200] 78 0']
++   restore_fpregs_from_fpstate ['0] e1cff 0 0 75 0']
++FAULTS
++   X fxsave_to_user_sigframe:60 fxsave64
++   X copy_fpstate_to_sigframe:228 rep
++   X copy_fpstate_to_sigframe:208 rep
++   G copy_fpstate_to_sigframe:183 movq
++   G save_sw_bytes:109 movl
++   G xsave_to_user_sigframe:317 xsave64
++   X xsave_to_user_sigframe:317 xsave64
++   G copy_fpstate_to_sigframe:228 movl
++   G xsave_to_user_sigframe:303 movq
++ENDS
++   returns 1 ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0']
++   returns 0 ['arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'arg 0 = ffff800000000000']
++   stops: bad address at save_sw_bytes:109 ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set current_task.0 810 4 0']
++   stops: not an address at copy_fpstate_to_sigframe:183 ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set current_task 0 8 123456789abcdef']
++   stops: not an address at save_sw_bytes:109 ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set current_task.0 810 8 123456789abcdef']
++   never ends ['arg 0 ptr 0', 'arg 1 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set boot_cpu_data 43 8 123456789abcdef']
++   stops: not an address at copy_fpstate_to_sigframe:228 ['arg 0 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'arg 1 = 0', 'set current_task.0 810 8 123456789abcdef']
++   stops: bad address at copy_fpstate_to_sigframe:228 ['arg 0 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'arg 1 = 0', 'set current_task.0 810 4 0']
++   stops: not an address at xsave_to_user_sigframe:303 ['arg 0 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set boot_cpu_data 43 8 123456789abcdef', 'arg 1 ptr 30', 'set current_task.0 810 8 123456789abcdef']
++   stops: bad address at xsave_to_user_sigframe:303 ['arg 0 ptr 0', 'arg 2 = 0', 'arg 3 = 0', 'set boot_cpu_data 43 8 123456789abcdef', 'arg 1 ptr 30', 'set current_task.0 810 8 0']
++== the report fed to Anvil
++offsets that come from a field: {'arg1': ('current_task.0.810', 4, 4)}
++0 arg0 1024 [] []
++1 arg1 4096 [] []
++2 current_task 8 [] [('at_0', 7)] current_task
++3 boot_cpu_data 376 [('at_43', 8)] [] boot_cpu_data
++4 __preempt_count 8 [('at_0', 64)] [] __preempt_count
++5 __fpu_state_size_dynamic 4 [('at_0', 32)] [] __fpu_state_size_dynamic
++6 fpu_fpregs_owner_ctx 8 [('at_0', 64)] [] fpu_fpregs_owner_ctx
++7 current_task.0 2176 [('at_0', 64), ('at_2', 8), ('at_2c', 32), ('at_6ec', 32), ('at_800', 32)] [('at_810', 8)]
++8 current_task.0.810 640 [('at_4', 32), ('at_10', 64)] []
++values: {('__preempt_count', 'at_0'): ['100080001000'], ('current_task.0', 'at_0'): ['123456789abcdef'], ('boot_cpu_data', 'at_43'): ['123456789abcdef'], ('current_task.0', 'at_2c'): ['0'], ('__fpu_state_size_dynamic', 'at_0'): ['40'], ('fpu_fpregs_owner_ctx', 'at_0'): ['100080006c00'], ('current_task.0', 'at_810'): ['0', '123456789abcdef'], ('current_task', 'at_0'): ['123456789abcdef'], ('current_task.0', 'at_800'): ['0']} limits {('current_task.0.810', 'at_4'): 4088}
++ORACLE world+walked {'tune': 1500, 'tune_valid': 987, 'held': 700, 'held_valid': 479, 'distinct_outputs': 485, 'traps': 0} 2 s wk2/walk1.v842t531
++[('1 calls=1 mem= arg1 __preempt_count', 527), ('~', 513), ('0 calls=0 mem=', 412), ('1 calls=2 mem= arg1 __preempt_count fpu_fpregs_owner_ctx current_task.0', 28), ('1 calls=1 mem= arg1 __preempt_count current_task.0', 14), ('1 calls=2 mem= arg1 __preempt_count current_task.0', 6)]
++== places the test runs
++all inputs 1500 : 38 of 41 places; not run: ['?:0', 'copy_fpstate_to_sigframe:228', 'copy_fpstate_to_sigframe:228']
++only inputs that count 987 : 34 of 41 places; not run: ['?:0', '__static_cpu_has:101', 'copy_fpregs_to_sigframe:156', 'copy_fpstate_to_sigframe:228', 'copy_fpstate_to_sigframe:228', 'fxsave_to_user_sigframe:56', 'save_xstate_epilog:129']
+diff --git a/evidence/anvil-walk/example-translation.rs b/evidence/anvil-walk/example-translation.rs
+new file mode 100644
+index 0000000..c841ee7
+--- /dev/null
++++ b/evidence/anvil-walk/example-translation.rs
+@@ -0,0 +1,151 @@
++// SPDX-License-Identifier: GPL-2.0-only
++// Written to try the test, not to ship: stac/clac and the `rep` alternatives are left out.
++use core::arch::asm;
++use core::ptr::addr_of_mut;
++
++extern "C" {
++    static mut current_task: *mut u8;
++    static mut boot_cpu_data: [u8; 376];
++    static mut __preempt_count: u64;
++    static mut __fpu_state_size_dynamic: i32;
++    static mut fpu_fpregs_owner_ctx: *mut u8;
++    fn __local_bh_enable_ip(ip: u64, cnt: u32);
++    fn restore_fpregs_from_fpstate(fpstate: *mut u8, mask: u64);
++    fn __get_user_nocheck_8();
++    fn __put_user_nocheck_4();
++    fn __put_user_nocheck_8();
++}
++
++const FPU: usize = 0x800;
++const FPU_FPSTATE: usize = 0x810;
++const HEADER: usize = 512;
++const SW_RESERVED: usize = 464;
++
++unsafe fn current() -> *mut u8 {
++    addr_of_mut!(current_task).read_volatile()
++}
++unsafe fn use_xsave() -> bool {
++    (addr_of_mut!(boot_cpu_data) as *mut u8).add(0x43).read_volatile() & 4 != 0
++}
++unsafe fn clear_user(mut to: *mut u8, n: u64) -> u64 {
++    let mut left = n;
++    asm!("2: rep stosb", "3:",
++        ".pushsection __ex_table,\"a\"", ".balign 4", ".long 2b - .", ".long 3b - .", ".long 3", ".popsection",
++        inout("rcx") left, inout("rdi") to, in("rax") 0u64, options(nostack));
++    let _ = to;
++    left
++}
++unsafe fn copy_to_user(mut to: *mut u8, mut from: *const u8, n: u64) -> u64 {
++    let mut left = n;
++    asm!("2: rep movsb", "3:",
++        ".pushsection __ex_table,\"a\"", ".balign 4", ".long 2b - .", ".long 3b - .", ".long 3", ".popsection",
++        inout("rcx") left, inout("rdi") to, inout("rsi") from, options(nostack));
++    let _ = (to, from);
++    left
++}
++unsafe fn get_user_8(p: *mut u8) -> (i32, u64) {
++    let (e, v): (u64, u64);
++    asm!("call {f}", f = sym __get_user_nocheck_8, inout("rax") p as u64 => e, out("rdx") v);
++    (e as i32, v)
++}
++unsafe fn put_user_8(p: *mut u8, v: u64) -> i32 {
++    let e: u64;
++    asm!("call {f}", f = sym __put_user_nocheck_8, inout("rcx") p as u64 => e, inout("rax") v => _);
++    e as i32
++}
++unsafe fn put_user_4(p: *mut u8, v: u32) -> i32 {
++    let e: u64;
++    asm!("call {f}", f = sym __put_user_nocheck_4, inout("rcx") p as u64 => e, inout("eax") v => _);
++    e as i32
++}
++unsafe fn access_ok(p: *mut u8, size: u64) -> bool {
++    let user_max: u64;
++    asm!("movabs {r}, 0x0123456789abcdef", "2:", ".pushsection runtime_ptr_USER_PTR_MAX,\"a\"", ".long 2b - 8 - .", ".popsection", r = out(reg) user_max);
++    let sum = (p as u64).wrapping_add(size);
++    sum <= user_max && sum >= p as u64
++}
++unsafe fn restore_userregs() {
++    let task = current();
++    if (task.add(0x2c) as *mut u32).read() & 0x0020_4000 != 0 {
++        return;
++    }
++    let fpu = task.add(FPU);
++    if !(fpu == addr_of_mut!(fpu_fpregs_owner_ctx).read_volatile() && (fpu as *mut u32).read() == 0) {
++        restore_fpregs_from_fpstate((task.add(FPU_FPSTATE) as *mut *mut u8).read(), 0xe1cff);
++        addr_of_mut!(fpu_fpregs_owner_ctx).write_volatile(fpu);
++        (fpu as *mut u32).write(0);
++    }
++    asm!("lock and byte ptr [{t} + 2], 0xf7", t = in(reg) task);
++}
++unsafe fn fpregs_to_sigframe(buf: *mut u8) -> i32 {
++    let mut err: i32;
++    if use_xsave() {
++        let fpstate = (current().add(FPU_FPSTATE) as *mut *mut u8).read();
++        let mut mask = (fpstate.add(0x10) as *mut u64).read();
++        if addr_of_mut!(__fpu_state_size_dynamic).read_volatile() > 0 {
++            let (lo, hi): (u32, u32);
++            asm!("xgetbv", in("ecx") 1u32, out("eax") lo, out("edx") hi);
++            mask &= (lo as u64 | (hi as u64) << 32) | 0x802ff;
++        }
++        asm!("2: xsave64 [{b}]", "xor eax, eax", "3:",
++            ".pushsection __ex_table,\"a\"", ".balign 4", ".long 2b - .", ".long 3b - .", ".long 15", ".popsection",
++            b = in(reg) buf, inout("eax") mask as u32 => err, in("edx") (mask >> 32) as u32);
++        return err;
++    }
++    asm!("2: fxsave64 [{b}]", "3:",
++        ".pushsection __ex_table,\"a\"", ".balign 4", ".long 2b - .", ".long 3b - .", ".long 15", ".popsection",
++        b = in(reg) buf, inout("eax") 0 => err);
++    err
++}
++unsafe fn epilog(buf: *mut u8, fpstate: *mut u8) -> bool {
++    let user_size = (fpstate.add(4) as *mut u32).read();
++    let mut sw = [0u32; 12];
++    sw[0] = 0x4650_5853;
++    sw[1] = user_size.wrapping_add(4);
++    let xf = (fpstate.add(0x10) as *mut u64).read();
++    sw[2] = xf as u32;
++    sw[3] = (xf >> 32) as u32;
++    sw[4] = user_size;
++    let mut err = copy_to_user(buf.add(SW_RESERVED), sw.as_ptr() as *const u8, 48) as i32;
++    if !use_xsave() {
++        return err == 0;
++    }
++    err |= put_user_4(buf.wrapping_add((fpstate.add(4) as *mut u32).read() as usize), 0x4650_5845);
++    let (e, xfeatures) = get_user_8(buf.add(HEADER));
++    let e2 = put_user_8(buf.add(HEADER), xfeatures | 3);
++    err |= e | e2;
++    err == 0
++}
++
++#[no_mangle]
++pub unsafe extern "C" fn copy_fpstate_to_sigframe(buf: *mut u8, buf_fx: *mut u8, size: i32, pkru: u32) -> bool {
++    let (buf, buf_fx) = (buf as *mut u8, buf_fx as *mut u8);
++    let tsk = current();
++    let fpstate = (tsk.add(FPU_FPSTATE) as *mut *mut u8).read();
++    let _ = pkru;
++    if !access_ok(buf, size as i64 as u64) {
++        return false;
++    }
++    if use_xsave() && clear_user(buf_fx.add(HEADER), 64) != 0 {
++        return false;
++    }
++    loop {
++        asm!("add qword ptr [{p}], 0x200", p = in(reg) addr_of_mut!(__preempt_count));
++        if (tsk as *mut u64).read_volatile() & (1 << 19) != 0 {
++            restore_userregs();
++        }
++        let p = current().add(0x6ec) as *mut u32;
++        p.write_volatile(p.read_volatile().wrapping_add(1));
++        let ret = fpregs_to_sigframe(buf_fx);
++        let p = current().add(0x6ec) as *mut u32;
++        p.write_volatile(p.read_volatile().wrapping_sub(1));
++        __local_bh_enable_ip(copy_fpstate_to_sigframe as usize as u64, 0x200);
++        if ret == 0 {
++            break;
++        }
++        if clear_user(buf_fx, (fpstate.add(4) as *mut u32).read() as u64) != 0 {
++            return false;
++        }
++    }
++    epilog(buf_fx, fpstate)
++}
+diff --git a/evidence/anvil-walk/feed.py b/evidence/anvil-walk/feed.py
+new file mode 100644
+index 0000000..fdb53b6
+--- /dev/null
++++ b/evidence/anvil-walk/feed.py
+@@ -0,0 +1,124 @@
++# SPDX-License-Identifier: GPL-2.0-only
++"""The report turned into a setup for Anvil as it is (0.7.1, 0.7.2): nothing in Anvil is changed, only `given` inputs and a contract."""
++from report import *
++import copy
++def reach_rule(plans):
++    """Places written at an offset that was read from a field: `object + field`. (object, width) -> field."""
++    out = {}
++    for plan in plans:
++        r = one(plan); seen = {}
++        for l in r['raw']:
++            t = l.split(' ')
++            if t[0] in 'Rw' and len(t) >= 5:
++                o, off, v = t[2], int(t[3], 16), int(t[4], 16)
++                if off >= 0x100 and off in seen and seen[off][0] != o: out.setdefault((o, *seen[off]), set()).add(off)
++                if t[0] == 'R':
++                    for n in (4, 8):
++                        x = v & (256**n - 1)
++                        if 0x100 <= x < 2**20: seen.setdefault(x, (o, off, n))
++            if t[0] == 'K':
++                for o, off in re.findall(r'\[(\S+) ([0-9a-f]+)\]', l):
++                    if int(off, 16) in seen and seen[int(off, 16)][0] != o: out.setdefault((o, *seen[int(off, 16)]), set()).add(int(off, 16))
++    return out
++def values(R, plans):
++    """What each field was set to in the runs that got further, and what lines compared."""
++    out = collections.defaultdict(set)
++    for p in plans:
++        for s in p:
++            if s.startswith('set '):
++                _, o, off, n, v = s.split(' '); out[o, int(off, 16), int(n)].add(int(v, 16))
++    return out
++def contract_of(R, base, plans, buf=4096):
++    """base: the contract Anvil made itself (its signature, stand-ins and globals). The objects come from the report."""
++    c = copy.deepcopy(base); w = c['world']; c['variant'] = 'world+walked'; c['mood'] = 'wild'
++    old = {n['name']: n for n in w['nodes']}; nodes, idx = [], {}
++    def node(name, src, size, fields, **k):
++        n = dict(kind='rec', fill=[[0, size]], ptrs=[], const=False, cname=(src or {}).get('cname', 'plain data'), tname=(src or {}).get('tname', 'u8'), id=len(nodes), name=name, size=size,
++                 hot=[dict(kind='int', off=o, bits=8 * f['size'], signed=False, bool=False, path='at_%x' % o) for o, f in sorted(fields.items())], **k)
++        idx[name] = n['id']; nodes.append(n); return n
++    grow = {k[0]: k[1:] for k in reach_rule(plans)}
++    for i, p in enumerate(c['params']):
++        if p['role'] != 'node': continue
++        src = w['nodes'][p['node']]; o = f'arg{i}'
++        p['node'] = node(o, src, buf if o in grow else src['size'], {})['id']
++    glob = {g['sym']: g for g in w['globals']}
++    objs = [o for o in R['objects'] if not o.startswith('arg')]
++    for o in sorted(objs, key=lambda o: o.count('.')):
++        F = {k: f for k, f in R['objects'][o]['fields'].items()}
++        end = max([k + f['size'] for k, f in F.items()] + [b for a, b in spans(R['objects'][o]['writes'])] + [1])
++        sub = {q: int(q[len(o) + 1:], 16) for q in objs if q.startswith(o + '.') and '.' not in q[len(o) + 1:]}
++        src = w['nodes'][glob[o]['node']] if o in glob else None
++        size = src['size'] if src else (max(end, 576) + 127) // 64 * 64
++        node(o, src, size, {k: f for k, f in F.items() if k not in sub.values() and k + f['size'] <= size}, **(dict(sym=o) if o in glob else {}))
++    for o in objs:
++        for q in objs:
++            if q.startswith(o + '.') and '.' not in q[len(o) + 1:]:
++                nodes[idx[o]]['ptrs'].append(dict(off=int(q[len(o) + 1:], 16), path='at_' + q[len(o) + 1:], to='node', ref=idx[q], choice=False))
++    for s, g in glob.items():
++        if s not in idx: n = w['nodes'][g['node']]; node(s, n, n['size'], {}, sym=s)
++        g['node'] = idx[s]
++    for s in w['stubs']:
++        if 'refs' in s.get('ret', {}): s['ret']['refs'] = []
++    for n in nodes:      # a pointer's own eight bytes are not filled
++        for q in n['ptrs']: n['fill'] = [r for a, k in n['fill'] for r in ([a, q['off'] - a], [q['off'] + 8, a + k - q['off'] - 8]) if r[1] > 0]
++    w['nodes'] = nodes
++    return c, idx, grow
++AREA = 0x100080000000
++def addresses(c):
++    at, out = 0, {}
++    for n in c['world']['nodes']:
++        if n.get('sym'): continue
++        out[n['name']] = AREA + at + 4096; at += (n['size'] + 8192 + 15) // 16 * 16
++    return out
++class Walked(vectors.WorldGen):
++    """Anvil's own generator, except that a field takes what the report says decides something, half the time."""
++    def setup(self, R, plans, c, grow):
++        v = values(R, plans); addr = addresses(c); self.pick, self.top = {}, {}
++        n = {x['name']: x for x in c['world']['nodes']}
++        for (o, off, size), xs in v.items():
++            ys = set()
++            for x in xs:
++                hit = [q for q, a in WHERE.items() if a <= x < a + 2**20]      # an address in the walk: the same object's address in the test
++                ys.add(addr[hit[0]] + x - WHERE[hit[0]] if hit and hit[0] in addr else x)
++            self.pick.setdefault((o, 'at_%x' % off), set()).update(ys)
++        for o, (fo, foff, fn) in grow.items(): self.top[fo, 'at_%x' % foff] = n[o]['size'] - 8
++        # a word with a value that decides has bits that decide: single bits too
++        return self
++    def value(self, bits, signed, bl=False):
++        k, rng = self.here, self.rng; m = (1 << bits) - 1
++        if k in self.top: return rng.choice([0, 1, self.top[k], rng.randrange(self.top[k] + 1), rng.randrange(self.top[k] + 1)]) & m
++        r = rng.random()
++        if k in self.pick and r < .5: return rng.choice(sorted(self.pick[k])) & m
++        if r < .65: return 0
++        if r < .8: return 1 << rng.randrange(bits)
++        return super().value(bits, signed, bl)
++WHERE = {}
++def where_of(plans):
++    for p in plans:
++        for l in one(p)['raw']:
++            if l.startswith('O '): _, o, x = l.split(' '); WHERE.setdefault(o, int(x, 16))
++def setup():
++    plans = json.load(open(W / 'plans.json')); R = build_report(EXE, plans); where_of(plans[:1] + plans)
++    base = next(c for c in json.load(open(W / 'cands.json')) if c['variant'] == 'world')
++    c, idx, grow = contract_of(R, base, plans)
++    g = {}
++    for label in ('tune', 'held'): g[label] = Walked(c, text, KEY + ':walked:' + os.environ.get('SEED', '') + label).setup(R, plans, c, grow)
++    tune = list(dict.fromkeys(g['tune'].vector() for _ in range(1500))); held = [v for v in dict.fromkeys(g['held'].vector() for _ in range(700)) if v not in set(tune)]
++    if os.environ.get('PLAIN'):      # only the objects of the report; the values are Anvil's own
++        for label, n in (('tune', 1500), ('held', 700)): q = vectors.WorldGen(c, text, KEY + ':plain:' + label); g[label + 'v'] = list(dict.fromkeys(q.vector() for _ in range(n)))
++        tune, held = g['tunev'], [v for v in g['heldv'] if v not in set(g['tunev'])]
++    return c, tune, held, grow, g['tune']
++if __name__ == '__main__':
++    c, tune, held, grow, g = setup()
++    print('offsets that come from a field:', grow)
++    for n in c['world']['nodes']: print(n['id'], n['name'], n['size'], [(h['path'], h['bits']) for h in n['hot']], [(q['path'], q['ref']) for q in n['ptrs']], n.get('sym', ''))
++    print('values:', {k: ['%x' % x for x in sorted(v)] for k, v in g.pick.items()}, 'limits', g.top)
++    real = oracle._vote
++    def vote(cands, *a, **k):
++        return real([c], *a, given=(tune, held))
++    oracle._vote = vote
++    w = Path(tempfile.mkdtemp(dir=W, prefix='walk1.')); t = time.time()
++    try: o = pool.make_oracle(U, rec, w, KEY)
++    except Unsupported as e: print('SET ASIDE:', e, getattr(e, 'struck', None)); print(w); sys.exit()
++    print('ORACLE', o['contract']['variant'], o['stats'], round(time.time() - t), 's', w)
++    json.dump(o, open(W / os.environ.get('SAVE', 'oracle.json'), 'w')); ex = collections.Counter(re.sub(r':?[0-9a-f]{16}', '', e) for e in o['tune_expected']); print(ex.most_common(12))
+diff --git a/evidence/anvil-walk/harness.c b/evidence/anvil-walk/harness.c
+new file mode 100644
+index 0000000..6ff9fb9
+--- /dev/null
++++ b/evidence/anvil-walk/harness.c
+@@ -0,0 +1,116 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++/* Runs one C function that knows nothing about its surroundings, one instruction at a time where it touches memory.
++   Every object is a stretch of addresses nothing lies at. The first touch of a page is caught, written down and only then
++   given memory; each word of fresh memory holds a number of its own that is also the address of a further empty stretch,
++   so a pointer that is followed leads to a new object, and a value that is compared says where it was read. */
++#define _GNU_SOURCE
++#include <signal.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/mman.h>
++#include <sys/time.h>
++#include <ucontext.h>
++#include <unistd.h>
++#include <fcntl.h>
++typedef uint64_t u64; typedef uint8_t u8;
++#define STRETCH (1ull<<20)
++#define BASE 0x400000000000ull
++#define TOP  0x540000000000ull
++#define GLOB 0x10000000ull
++#define MAXO 4096
++#define MAXW (1<<21)
++struct obj{u64 at;char path[120];} O[MAXO];int no;
++static u64 *word;static u64 nw=1;                 /* number of a fresh word -> its address */
++struct pg{u64 at;int open;u8*was;} P[8192];int np;
++struct set{char path[120];u64 off;int size;u64 v;} S[4096];int ns;
++struct ans{int id;int nth;u64 v;} A[512];int na;int calls[512];
++static u64 arg[6],bad[64];static int nbad,uses,steps;static FILE*L;static int out[2];
++extern const struct{const char*name;} STUBS[];extern const int NSTUBS;
++extern const struct{const char*name;u64 at;} GLOBALS[];extern const int NGLOBALS;
++extern u64 ENTRY(u64,u64,u64,u64,u64,u64);
++extern const int32_t __start___ex_table[] __attribute__((weak)),__stop___ex_table[] __attribute__((weak));
++#define SAY(...) do{fprintf(L,__VA_ARGS__);}while(0)
++static u64 token(u64 id){return BASE+(id<<20)+((id&0x1fff)<<3)+0;}
++static int inside(u64 a){return (a>=BASE&&a<TOP)||(a>=GLOB&&a<GLOB+NGLOBALS*STRETCH);}
++static struct obj*find(u64 a){for(int i=0;i<no;i++)if((O[i].at&~(STRETCH-1))==(a&~(STRETCH-1)))return O+i;return 0;}
++static struct obj*add(u64 at,const char*path){if(no>=MAXO)_exit(7);O[no].at=at;snprintf(O[no].path,sizeof O[no].path,"%s",path);SAY("O %s %llx\n",path,(unsigned long long)at);return O+no++;}
++static struct obj*object(u64 a){
++  struct obj*o=find(a);if(o)return o;
++  if(a<BASE){int i=(a-GLOB)/STRETCH;char p[130];snprintf(p,sizeof p,"%s",GLOBALS[i].name);return add(GLOBALS[i].at,p);}
++  u64 id=(a-BASE)>>20;if(id>=nw||!word[id])return 0;
++  u64 from=word[id];struct obj*q=find(from);char p[300];snprintf(p,sizeof p,"%s.%llx",q?q->path:"?",(unsigned long long)(from-(q?q->at:0)));
++  return add(token(id),p);}
++static void put(u64 pageat){       /* what is set for this page, over the numbers */
++  for(int i=0;i<ns;i++){struct obj*o=0;for(int k=0;k<no;k++)if(!strcmp(O[k].path,S[i].path))o=O+k;if(!o)continue;
++    u64 a=o->at+S[i].off;for(int b=0;b<S[i].size;b++)if(((a+b)&~4095ull)==pageat)*(u8*)(a+b)=b<8?S[i].v>>(8*b):0;}}
++static struct pg*page(u64 a){u64 p=a&~4095ull;for(int i=0;i<np;i++)if(P[i].at==p)return P+i;return 0;}
++static struct pg*make(u64 a){struct pg*g=page(a);if(g)return g;u64 p=a&~4095ull;if(np>=8192)_exit(7);
++  if(mmap((void*)p,4096,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED_NOREPLACE,-1,0)!=(void*)p)return 0;
++  for(int i=0;i<512;i++){if(nw>=MAXW)_exit(7);word[nw]=p+8*i;((u64*)p)[i]=token(nw++);}
++  put(p);P[np].at=p;P[np].open=1;P[np].was=malloc(4096);return P+np++;}
++static u64 fixup(u64 rip,int*type){for(const int32_t*e=__start___ex_table;e+2<__stop___ex_table;e+=3)if((u64)e+e[0]==rip){*type=e[2];return (u64)(e+1)+e[1];}return 0;}
++static greg_t*reg_of(ucontext_t*u,int r){static const int m[16]={REG_RAX,REG_RCX,REG_RDX,REG_RBX,REG_RSP,REG_RBP,REG_RSI,REG_RDI,REG_R8,REG_R9,REG_R10,REG_R11,REG_R12,REG_R13,REG_R14,REG_R15};return &u->uc_mcontext.gregs[m[r&15]];}
++/* what the kernel does when a marked instruction faults (arch/x86/mm/extable.c) */
++static void recover(ucontext_t*c,u64 fix,int type,int trap){greg_t*r=c->uc_mcontext.gregs;int k=type&0xff,imm=type>>16,reg=(type>>8)&15,fl=(type>>12)&15;
++  if(fl&1)r[REG_RAX]=0;if(fl&2)r[REG_RDX]=0;
++  if(k==2||k==15||k==18)r[REG_RAX]=trap;
++  else if(k==17)*reg_of(c,reg)=(int64_t)imm;
++  else if(k==19)r[REG_RCX]=(uint64_t)imm*r[REG_RCX]+*reg_of(c,reg);
++  r[REG_RIP]=fix;}
++static void where(char*b,u64 a){struct obj*o=find(a);if(o)sprintf(b,"%s %llx",o->path,(unsigned long long)(a-o->at));else sprintf(b,"? %llx",(unsigned long long)a);}
++static void done(int code){fflush(L);_exit(code);}
++static void on_segv(int s,siginfo_t*si,void*uc){ucontext_t*c=uc;greg_t*r=c->uc_mcontext.gregs;u64 a=(u64)si->si_addr,rip=r[REG_RIP];char w[200];(void)s;
++  int type=0;u64 fix=fixup(rip,&type);
++  if(si->si_code==SI_KERNEL&&!a){SAY("G %llx\n",(unsigned long long)rip);
++    if(fix){SAY("X %llx\n",(unsigned long long)rip);recover(c,fix,type,13);return;}done(3);}
++  if(!inside(a)){SAY("Z %llx %llx %d\n",(unsigned long long)rip,(unsigned long long)a,!!(r[REG_ERR]&2));if(fix){SAY("X %llx\n",(unsigned long long)rip);recover(c,fix,type,14);return;}done(4);}
++  if(!object(a)){SAY("Z %llx %llx %d\n",(unsigned long long)rip,(unsigned long long)a,!!(r[REG_ERR]&2));done(4);}
++  where(w,a);
++  static u64 last;static int same;if(rip!=last){last=rip;same=0;}
++  if(fix&&!same){      /* a line that may fault on user memory: the plan says which one does */
++    int n=uses++;SAY("U %llx %s %d %d\n",(unsigned long long)rip,w,!!(r[REG_ERR]&2),n);
++    for(int i=0;i<nbad;i++)if(bad[i]==(u64)n){SAY("X %llx\n",(unsigned long long)rip);last=0;
++      recover(c,fix,type,14);return;}
++    same=1;}
++  struct pg*g=make(a);if(!g){SAY("M %llx\n",(unsigned long long)a);done(5);}
++  mprotect((void*)g->at,4096,PROT_READ|PROT_WRITE);g->open=2;memcpy(g->was,(void*)g->at,4096);
++  SAY("%c %llx %s %llx\n",r[REG_ERR]&2?'w':'R',(unsigned long long)rip,w,(unsigned long long)*(u64*)(a>g->at+4088?g->at+4088:a));
++  r[REG_EFL]|=0x100;if(++steps>25000){SAY("T\n");done(6);}}
++static void on_trap(int s,siginfo_t*si,void*uc){ucontext_t*c=uc;greg_t*r=c->uc_mcontext.gregs;(void)s;(void)si;
++  for(int i=0;i<np;i++)if(P[i].open==2){u8*n=(u8*)P[i].at;
++    for(int k=0;k<4096;){if(n[k]==P[i].was[k]){k++;continue;}int e=k,gap=0;for(int j=k;j<4096&&gap<8;j++)if(n[j]!=P[i].was[j]){e=j;gap=0;}else gap++;
++      char w[200];where(w,P[i].at+k);SAY("W %s %d ",w,e-k+1);for(int j=k;j<=e&&j<k+64;j++)SAY("%02x",n[j]);SAY("\n");k=e+1;}
++    P[i].open=1;mprotect(n,4096,PROT_NONE);}
++  r[REG_EFL]&=~0x100ull;}
++static void on_ill(int s,siginfo_t*si,void*uc){(void)si;ucontext_t*c=uc;u64 rip=c->uc_mcontext.gregs[REG_RIP];u8*p=(u8*)rip;
++  if(s==SIGILL&&p[0]==0x0f&&p[1]==0x0b){SAY("B %llx\n",(unsigned long long)rip);done(8);}
++  SAY("I %llx %d\n",(unsigned long long)rip,s);done(9);}
++static void on_alrm(int s){(void)s;SAY("T\n");done(6);}
++#define RA (unsigned long long)__builtin_return_address(0)
++void __sanitizer_cov_trace_pc_guard_init(uint32_t*a,uint32_t*b){static uint32_t n;if(a==b||*a)return;for(uint32_t*x=a;x<b;x++)*x=++n;}
++void __sanitizer_cov_trace_pc_guard(uint32_t*g){if(L)SAY("E %llx %u\n",RA,*g);}
++#define CMP(n,t,k) void __sanitizer_cov_trace_##n(t a,t b){if(L)SAY("C %llx %llx %llx %d %d\n",RA,(unsigned long long)a,(unsigned long long)b,(int)sizeof(t),k);}
++CMP(cmp1,uint8_t,0) CMP(cmp2,uint16_t,0) CMP(cmp4,uint32_t,0) CMP(cmp8,uint64_t,0)
++CMP(const_cmp1,uint8_t,1) CMP(const_cmp2,uint16_t,1) CMP(const_cmp4,uint32_t,1) CMP(const_cmp8,uint64_t,1)
++void __sanitizer_cov_trace_switch(u64 v,u64*c){if(!L)return;SAY("V %llx %llx",RA,(unsigned long long)v);for(u64 i=0;i<c[0]&&i<200;i++)SAY(" %llx",(unsigned long long)c[2+i]);SAY("\n");}
++u64 walk_stub(int id,u64*a){int n=calls[id]++;for(int i=0;i<6;i++)if(inside(a[i]))object(a[i]);SAY("K %s %d",STUBS[id].name,n);char w[200];for(int i=0;i<6;i++){if(inside(a[i])&&object(a[i])){where(w,a[i]);SAY(" [%s]",w);}else SAY(" %llx",(unsigned long long)a[i]);}SAY("\n");
++  for(int i=0;i<na;i++)if(A[i].id==id&&(A[i].nth==n||A[i].nth<0))return A[i].v;return 0;}
++int main(int c,char**v){word=calloc(MAXW,8);FILE*f=fopen(v[1],"r");char l[400],p[120];unsigned long long o,x;int z,n;(void)c;
++  L=fopen(v[2],"w");setvbuf(L,0,_IOFBF,1<<20);FILE*keep=L;
++  for(int i=0;i<6;i++)arg[i]=0;
++  while(fgets(l,sizeof l,f)){
++    if(sscanf(l,"arg %d ptr %llx",&n,&x)==2){word[nw]=0;arg[n]=token(nw++)+x;char q[20];sprintf(q,"arg%d",n);add(arg[n],q);}
++    else if(sscanf(l,"arg %d same %d",&n,&z)==2)arg[n]=arg[z];
++    else if(sscanf(l,"arg %d = %llx",&n,&x)==2)arg[n]=x;
++    else if(sscanf(l,"set %119s %llx %d %llx",p,&o,&z,&x)==4){strcpy(S[ns].path,p);S[ns].off=o;S[ns].size=z;S[ns++].v=x;}
++    else if(sscanf(l,"fault %d",&n)==1)bad[nbad++]=n;
++    else if(sscanf(l,"ret %119s %d %llx",p,&n,&x)==3){for(int i=0;i<NSTUBS;i++)if(!strcmp(STUBS[i].name,p)){A[na].id=i;A[na].nth=n;A[na++].v=x;}}}
++  static u8 alt[1<<17];stack_t ss={.ss_sp=alt,.ss_size=sizeof alt};sigaltstack(&ss,0);
++  struct sigaction sa;memset(&sa,0,sizeof sa);sa.sa_flags=SA_SIGINFO|SA_ONSTACK;sigfillset(&sa.sa_mask);
++  sa.sa_sigaction=on_segv;sigaction(SIGSEGV,&sa,0);sigaction(SIGBUS,&sa,0);sa.sa_sigaction=on_trap;sigaction(SIGTRAP,&sa,0);
++  sa.sa_sigaction=on_ill;sigaction(SIGILL,&sa,0);sigaction(SIGFPE,&sa,0);sigaction(SIGABRT,&sa,0);sa.sa_handler=on_alrm;sa.sa_flags=SA_ONSTACK;sigaction(SIGALRM,&sa,0);alarm(1);
++  static u8 fx[512] __attribute__((aligned(16)));__asm__ volatile("fninit");__asm__ volatile("fxsave %0":"=m"(fx));for(int i=0;i<256;i++)fx[160+i]=0xd0+(i>>4);__asm__ volatile("fxrstor %0"::"m"(fx));
++  L=keep;u64 r=ENTRY(arg[0],arg[1],arg[2],arg[3],arg[4],arg[5]);
++  SAY("D %llx\n",(unsigned long long)r);done(0);}
+diff --git a/evidence/anvil-walk/now.py b/evidence/anvil-walk/now.py
+new file mode 100644
+index 0000000..418e1f4
+--- /dev/null
++++ b/evidence/anvil-walk/now.py
+@@ -0,0 +1,13 @@
++# SPDX-License-Identifier: GPL-2.0-only
++from base import *
++seen = []
++real = oracle._vote
++def spy(cands, closure, live, *a, **k):
++    for c in cands: seen.append(c)
++    return real(cands, closure, live, *a, **k)
++oracle._vote = spy
++w = Path(tempfile.mkdtemp(dir=W, prefix='walk0.')); t = time.time()
++try: o = pool.make_oracle(U, rec, w, KEY); print('ORACLE', o['contract']['variant'], o['stats'])
++except Unsupported as e: print('SET ASIDE:', e)
++print(round(time.time() - t), 's; contracts tried:', [c['variant'] for c in seen]); print(w)
++json.dump(seen, open(W / 'cands.json', 'w'))
+diff --git a/evidence/anvil-walk/push.py b/evidence/anvil-walk/push.py
+new file mode 100644
+index 0000000..e25a820
+--- /dev/null
++++ b/evidence/anvil-walk/push.py
+@@ -0,0 +1,111 @@
++# SPDX-License-Identifier: GPL-2.0-only
++from walk import *
++def static_sites(exe):
++    """Every place in the function, and in what it calls inside its unit, that says `I was here`."""
++    out = run(['llvm-objdump', '-d', '--no-show-raw-insn', exe], timeout=120).out
++    cur, site, call = None, collections.defaultdict(list), collections.defaultdict(set)
++    lines = out.splitlines()
++    for i, l in enumerate(lines):
++        m = re.match(r'^[0-9a-f]+ <(.+)>:', l)
++        if m: cur = m[1]; continue
++        m = re.match(r'\s*([0-9a-f]+):\s+(call|jmp)\w*\s+0x[0-9a-f]+ <([^>+]+)(?:\+0x[0-9a-f]+)?>', l)
++        if m and cur:
++            if m[3] == '__sanitizer_cov_trace_pc_guard':
++                nxt = next((re.match(r'\s*([0-9a-f]+):', x) for x in lines[i + 1:i + 4] if re.match(r'\s*([0-9a-f]+):', x)), None)
++                site[cur].append(int(nxt[1], 16))
++            elif m[3] != cur: call[cur].add(m[3])
++    todo, seen = ['kc_' + FN], set()
++    while todo:
++        f = todo.pop()
++        if f in seen or f not in site and f != 'kc_' + FN: continue
++        seen.add(f); todo += call[f]
++    return {a: f for f in seen for a in site[f]}
++def parse(L):
++    r = dict(raw=L, sites=set(), reads=[], cmps=[], stubs=[], user=[], end=None, objs=[], writes=[], line=[])
++    for l in L:
++        t = l.split(' '); k = t[0]
++        if k == 'E': r['sites'].add(int(t[1], 16))
++        elif k in 'Rw' and len(t) >= 5: r['reads'].append((t[2], int(t[3], 16), int(t[4], 16), int(t[1], 16), k))
++        elif k == 'C': r['cmps'].append((int(t[2], 16), int(t[3], 16), int(t[4]), int(t[1], 16)))
++        elif k == 'V': r['cmps'] += [(int(t[2], 16), int(x, 16), 8, int(t[1], 16)) for x in t[3:]]
++        elif k == 'K': r['stubs'].append((t[1], int(t[2])))
++        elif k == 'U': r['user'].append((int(t[-1]), t[2], int(t[3], 16), int(t[1], 16)))
++        elif k == 'O': r['objs'].append(t[1])
++        if k in 'DGZITBM': r['end'] = l
++    return r
++TOKEN = 0x400000000000
++LIMIT = int(os.environ.get('WALK_SECONDS', 400))
++def mutations(plan, r, rng):
++    """What this run looked at, set to something else. First what the lines compared: the value that makes both sides equal, and its
++    neighbours. Then single bits of what an instruction tested without a comparison we see. Then answers, faults, arguments."""
++    out, first = [], {}
++    for o, off, v, ip, k in r['reads']: first.setdefault((o, off), v)
++    base = lambda o, off: [p for p in plan if not p.startswith(f'set {o} {off:x} ')]
++    put = lambda o, off, size, x: out.append(base(o, off) + [f'set {o} {off:x} {size} {x & (256**size - 1):x}'])
++    known = set()
++    for a, b, size, ip in r['cmps']:
++        for x, y in ((a, b), (b, a)):
++            for (o, off), v in first.items():
++                if v & (256**size - 1) == x and (x > 255 or size == 1 or v == x):
++                    known.add((o, off))
++                    for z in (y, y + 1, y - 1): put(o, off, size, z)
++    for a, b, size, ip in r['cmps']:      # a comparison of something calculated: any input of the function may be behind it
++        for (o, off), v in first.items():
++            if (o, off) not in known and size >= 4: put(o, off, size, b); put(o, off, size, a)
++    for (o, off), v in first.items():
++        for x in (0, 0xff, 1, 2, 4, 8, 16, 32, 64, 128): put(o, off, 1, x)
++        for x in (0, 1, 64, 2**32 - 1): put(o, off, 4, x)
++        put(o, off, 8, 0)
++    # a pointer that was read and never followed is only compared: give it the address of every place this run touched
++    where = {}
++    for l in r['raw']:
++        if l.startswith('O '): _, o, x = l.split(' '); where[o] = int(x, 16)
++    for (o, off), v in first.items():
++        if TOKEN <= v < TOKEN * 2 and f'{o}.{off:x}' not in where:
++            for (q, qo) in first:
++                if q in where and (q, qo) != (o, off): put(o, off, 8, where[q] + qo)
++    for n, o, off, ip in r['user']: out.append(plan + [f'fault {n}'])
++    for s, n in dict.fromkeys(r['stubs']):
++        for x in (0, 1, 2**64 - 1, 2**64 - 14, 2**64 - 22): out.append([p for p in plan if not p.startswith(f'ret {s} {n} ')] + [f'ret {s} {n} {x:x}'])
++    nums = sorted({x for a, b, s_, _ in r['cmps'] for x in (a, b) if x < 2**32})[:20]
++    for i, p in enumerate(rec['params']):
++        rest = [q for q in plan if not q.startswith(f'arg {i} ')]
++        if p['kind'] == 'ptr':
++            for x in ('ptr 0', *(f'ptr {a:x}' for a in (0x8, 0x10, 0x20, 0x28, 0x30, 0x38)), '= 0', '= ffff800000000000', *(f'same {j}' for j in range(i) if rec['params'][j]['kind'] == 'ptr')): out.append(rest + [f'arg {i} {x}'])
++        else:
++            for x in dict.fromkeys([0, 1, 0x7fffffff, 0xffffffff, *nums]): out.append(rest + [f'arg {i} = {x & (2**p["bits"] - 1):x}'])
++    return out
++EXE = W / 'walk'
++def one(plan):
++    L, rc = go(EXE, plan); r = parse(L); r['plan'] = plan
++    return r
++def slim(plan):
++    r = one(plan); return dict(plan=plan, sites=r['sites'], end=r['end'])
++if __name__ == '__main__':
++    exe, V, F = build(); S = Lines(exe); all_ = static_sites(exe); import dead; no = dead.dead(exe, all_); all_ = {a: f for a, f in all_.items() if a not in no}; print(len(no), 'places no instruction leads to'); rng = random.Random(1)
++    start = START
++    import multiprocessing as mp
++    pool_, got, ends, runs = [], set(), {}, 0
++    def keep(r):
++        global runs
++        runs += 1
++        e = (r['end'] or 'none').split()[0:2] if (r['end'] or 'D')[0] != 'D' else ['D', '%x' % (int(r['end'].split()[1], 16) & (2**rec['ret'].get('bits', 64) - 1))] if r['end'] else ['lost']
++        new = (r['sites'] & set(all_)) - got; key = tuple(e)
++        if new or key not in ends and (key[0] != 'D' or sum(k[0] == 'D' for k in ends) < 8):      # eight different answers are enough, places are what counts
++            got.update(new); ends.setdefault(key, r['plan']); pool_.append(one(r['plan']) if 'raw' not in r else r)
++    keep(one(start)); print('first run:', len(got), 'of', len(all_), 'places'); k = 0; t0 = time.time(); tried = set()
++    with mp.Pool(3) as mpool:
++        last = 0
++        while k < len(pool_) and time.time() - t0 < LIMIT and len(got) < len(all_) and k - last < 12:      # twelve in a row without a new place: enough
++            before = len(got)
++            # first what reached the newest places; a run that ended in a fault or a loop teaches less
++            pool_[k:] = sorted(pool_[k:], key=lambda r: ((r['end'] or 'T')[0] in 'TZGI', len(r['plan'])))
++            r = pool_[k]; k += 1
++            ms = [m for m in mutations(r['plan'], r, rng) if (tuple(sorted(m)) not in tried and not tried.add(tuple(sorted(m))))]
++            for x in mpool.imap_unordered(slim, ms, chunksize=20): keep(x)
++            if len(got) > before: last = k
++            print('from run', k, 'of', len(pool_), ':', len(got), 'of', len(all_), 'places after', runs, 'runs,', round(time.time() - t0), 's', flush=True)
++    left = sorted(set(all_) - got)
++    print('never reached:'); [print('  ', ' < '.join('%s:%d' % (f[0], f[2]) for f in S(a, True)[:4])) for a in left]
++    print('ends:'); [print('  ', e, ' '.join('%s:%d' % (f[0], f[2]) for f in S(int(e[1], 16))[:2]) if e[0] in 'GZB' and len(e) > 1 else '', p) for e, p in ends.items()]
++    json.dump([r['plan'] for r in pool_], open(W / 'plans.json', 'w'))
+diff --git a/evidence/anvil-walk/report.py b/evidence/anvil-walk/report.py
+new file mode 100644
+index 0000000..be40c92
+--- /dev/null
++++ b/evidence/anvil-walk/report.py
+@@ -0,0 +1,51 @@
++# SPDX-License-Identifier: GPL-2.0-only
++"""The report: everything the runs saw, put together per object and per line. Nothing here comes from the C text."""
++from push import *
++def widths(exe):
++    out = {}
++    for l in run(['llvm-objdump', '-d', '--no-show-raw-insn', exe], timeout=60).out.splitlines():
++        m = re.match(r'\s*([0-9a-f]+):\s+(\S+)\s*(.*)', l)
++        if m: out[int(m[1], 16)] = (m[2], m[3])
++    return out
++def width(ins):
++    op, args = ins
++    if op.startswith(('xsave', 'fxsave', 'xrstor')): return 0
++    m = re.match(r'(?:mov|cmp|test|add|sub|inc|dec|or|and|xor|bt|btr|bts|xchg|rep|stos)\w*?([bwlq])$', op)
++    if op.startswith('rep') or 'stos' in args: return 1
++    return {'b': 1, 'w': 2, 'l': 4, 'q': 8}.get(m[1] if m else '', 8)
++def build_report(exe, plans):
++    S, wd = Lines(exe), widths(exe)
++    at = lambda ip, ret=False: next((f'{f[0]}:{f[2]}' for f in S(ip, ret)[::1] if f[2] and f[0] not in ('get_current', 'constant_test_bit', 'arch_atomic_read', '__clear_user', '__preempt_count_add')), '?')
++    objs, decide, calls, ends, faults, edges = {}, {}, {}, {}, {}, collections.defaultdict(set)
++    for plan in plans:
++        r = one(plan); where = {}; follow = {}
++        for l in r['raw']:
++            if l.startswith('O '): _, o, x = l.split(' '); where.setdefault(o, int(x, 16)); objs.setdefault(o, dict(at=[], fields={}, writes=set(), align=1))
++        for o, off, v, ip, k in r['reads']:
++            f = objs.setdefault(o, dict(at=[], fields={}, writes=set(), align=1))['fields'].setdefault(off, dict(size=0, read=set(), write=set()))
++            f['size'] = max(f['size'], width(wd.get(ip, ('', '')))); f['write' if k == 'w' else 'read'].add(at(ip))
++        for l in r['raw']:
++            t = l.split(' ')
++            if t[0] == 'W': objs.setdefault(t[1], dict(at=[], fields={}, writes=set(), align=1))['writes'].add((int(t[2], 16), int(t[3])))
++            if t[0] in 'GX' and len(t) > 1: faults.setdefault((t[0], at(int(t[1], 16)), wd[int(t[1], 16)][0]), plan)
++            if t[0] == 'K': calls.setdefault(t[1], set()).add(' '.join(t[4:])[:60])
++        for a, b, size, ip in r['cmps']: decide.setdefault(at(ip, True), set()).add((a, b, size))
++        e = r['end'] or ''; ends.setdefault(('returns %x' % (int(e.split()[1], 16) & 255)) if e.startswith('D') else {'Z': 'stops: bad address at ', 'G': 'stops: not an address at ', 'T': 'never ends'}.get(e[:1], e[:1]) + (at(int(e.split()[1], 16)) if len(e.split()) > 1 and e[0] in 'ZG' else ''), plan)
++    return dict(objects=objs, decide=decide, calls=calls, ends=ends, faults=faults)
++def spans(xs):
++    out = []
++    for a, n in sorted(xs):
++        if out and a <= out[-1][1]: out[-1][1] = max(out[-1][1], a + n)
++        else: out.append([a, a + n])
++    return out
++if __name__ == '__main__':
++    R = build_report(EXE, json.load(open(W / 'plans.json')))
++    for o, x in R['objects'].items():
++        print('OBJECT', o)
++        small = {k: f for k, f in x['fields'].items() if f['read'] or len(x['fields']) < 40}
++        for off, f in sorted(small.items())[:14]: print('   +0x%x  %d bytes' % (off, f['size']), 'read by', sorted(f['read']) if f['read'] else '-', '| written by', sorted(f['write']) if f['write'] else '-')
++        print('   bytes changed:', [('0x%x' % a, '0x%x' % b) for a, b in spans(x['writes'])][:12])
++    print('DECIDES'); [print('  ', k, sorted(('%x' % a, '%x' % b, s) for a, b, s in v)[:6]) for k, v in R['decide'].items()]
++    print('CALLS'); [print('  ', k, sorted(v)[:3]) for k, v in R['calls'].items()]
++    print('FAULTS'); [print('  ', *k) for k in R['faults']]
++    print('ENDS'); [print('  ', k, v) for k, v in R['ends'].items()]
+diff --git a/evidence/anvil-walk/run.sh b/evidence/anvil-walk/run.sh
+new file mode 100644
+index 0000000..e383882
+--- /dev/null
++++ b/evidence/anvil-walk/run.sh
+@@ -0,0 +1,12 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-2.0-only
++# One function, start to finish. Needs clang, lld and llvm tools of the version the corpus was built with, on PATH.
++#   WALK_KEY='arch/x86/kernel/fpu/signal.c::copy_fpstate_to_sigframe' WALK_CORPUS=out/anvil/corpus/lab WALK_OBJ=out/anvil/objcache WALK_OUT=/tmp/walk/one sh evidence/anvil-walk/run.sh
++set -e
++mkdir -p "$WALK_OUT"; WALK_CORPUS=$(realpath "$WALK_CORPUS"); WALK_OBJ=$(realpath "$WALK_OBJ"); WALK_OUT=$(realpath "$WALK_OUT"); export WALK_KEY WALK_CORPUS WALK_OBJ WALK_OUT
++cd "$(dirname "$0")"; : "${PYTHON:=python3}"
++echo '== Anvil as it is';            $PYTHON -B now.py
++echo '== walking the C';             $PYTHON -B push.py
++echo '== the report';                $PYTHON -B report.py > "$WALK_OUT/report.txt"; head -c 6000 "$WALK_OUT/report.txt"
++echo '== the report fed to Anvil';   $PYTHON -B feed.py
++echo '== places the test runs';      $PYTHON -B cover.py
+diff --git a/evidence/anvil-walk/see.py b/evidence/anvil-walk/see.py
+new file mode 100644
+index 0000000..15024c1
+--- /dev/null
++++ b/evidence/anvil-walk/see.py
+@@ -0,0 +1,10 @@
++# SPDX-License-Identifier: GPL-2.0-only
++from push import *
++def show(plan, only=None):
++    L, rc = go(EXE, plan); S = Lines(EXE)
++    for l in L:
++        t = l.split(); k = t[0]
++        fr = S(int(t[1], 16), ret=k in 'CEV') if k in 'RwUGXZCEVBI' and len(t) > 1 else []
++        s = ' < '.join('%s:%d' % (f[0], f[2]) for f in fr[:4])
++        if only is None or re.search(only, s) or k in 'DGZT': print(l[:140], '   <-', s)
++if __name__ == '__main__': show(eval(sys.argv[1]), sys.argv[2] if len(sys.argv) > 2 else None)
+diff --git a/evidence/anvil-walk/walk.py b/evidence/anvil-walk/walk.py
+new file mode 100644
+index 0000000..8240d7d
+--- /dev/null
++++ b/evidence/anvil-walk/walk.py
+@@ -0,0 +1,59 @@
++# SPDX-License-Identifier: GPL-2.0-only
++"""Line by line: run one C function on nothing, let every line say what it needs, and push until every branch has gone both ways."""
++import sys, os, re, json, subprocess, collections, tempfile, itertools, random
++from pathlib import Path
++from base import *
++import clang.cindex as ci
++oracle.VARIANT['walk'] = ['-O1', '-g', '-fsanitize-coverage=trace-pc-guard,trace-cmp', '-fno-inline-functions']
++FN = rec['name']
++START = [f'arg {i} ptr 0' if p['kind'] == 'ptr' else f'arg {i} = 0' for i, p in enumerate(rec['params'])]      # knows nothing: every pointer a fresh empty object, every number 0
++def build():
++    exe = W / 'walk'
++    obj = U.obj(rec['tu'], 'walk', (FN,), W, ('\n', ()))
++    und = sorted({l.split()[-1] for l in run(['llvm-nm', '-u', obj], timeout=60).out.splitlines()})
++    und = [u for u in und if u.startswith('kc_')]
++    src = census.load_i(C, U.rows[rec['tu']]['i'])
++    tu = ci.Index.create().parse('u.i', args=['-x', 'cpp-output', *census.parse_flags(U.rows[rec['tu']]['flags']), '-Wno-everything'], unsaved_files=[('u.i', src.decode('utf8', 'surrogateescape'))])
++    kind = {}
++    for c in tu.cursor.get_children():
++        if c.kind == ci.CursorKind.FUNCTION_DECL: kind['kc_' + c.spelling] = ('f', None)
++        elif c.kind == ci.CursorKind.VAR_DECL: kind['kc_' + c.spelling] = ('v', c.type.spelling)
++    fns_, vars_ = [], []
++    for u in und: (vars_ if kind.get(u, ('f',))[0] == 'v' else fns_).append(u)
++    at = {v: 0x10000000 + (i << 20) for i, v in enumerate(vars_)}
++    T = '#include <stdint.h>\ntypedef uint64_t u64;u64 walk_stub(int,u64*);\n'
++    T += 'const struct{const char*name;} STUBS[]={' + ''.join('{"%s"},' % f[3:] for f in fns_) + '{0}};const int NSTUBS=%d;\n' % len(fns_)
++    T += 'const struct{const char*name;u64 at;} GLOBALS[]={' + ''.join('{"%s",%dull},' % (v[3:], a) for v, a in at.items()) + '{0,0}};const int NGLOBALS=%d;\n' % len(vars_)
++    for i, f in enumerate(fns_): T += 'u64 %s(u64 a,u64 b,u64 c,u64 d,u64 e,u64 f){u64 v[6]={a,b,c,d,e,f};return walk_stub(%d,v);}\n' % (f, i)
++    T += 'extern u64(*const kc_%s%s)(u64,u64,u64,u64,u64,u64);u64 ENTRY(u64 a,u64 b,u64 c,u64 d,u64 e,u64 f){return (*kc_%s%s)(a,b,c,d,e,f);}\n' % (oracle.ENTRY, FN, oracle.ENTRY, FN)
++    (W / 'glue.c').write_text(T)
++    r = run(['clang', '-fuse-ld=lld', '-no-pie', '-O1', '-g', '-w', '-o', exe, Path(__file__).parent / 'harness.c', W / 'glue.c', obj, *(f'-Wl,--defsym={v}={a}' for v, a in at.items())], timeout=200)
++    if not r.ok: sys.exit('link: ' + r.err[-1500:])
++    return exe, {v[3:]: kind[v][1] for v in vars_}, [f[3:] for f in fns_]
++class Lines:
++    def __init__(self, exe):
++        self.exe, self.memo = exe, {}
++        self.p = subprocess.Popen(['llvm-symbolizer', f'--obj={exe}', '--output-style=JSON'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
++    def __call__(self, a, ret=False):
++        a = a - 1 if ret else a
++        if a not in self.memo:
++            self.p.stdin.write(hex(a) + '\n'); self.p.stdin.flush()
++            fr = json.loads(self.p.stdout.readline()).get('Symbol', [])
++            self.memo[a] = [(f['FunctionName'].replace('kc_', ''), re.sub(r'^/k/[^/]+/', '', f['FileName']).replace('./', ''), f['Line']) for f in fr]
++        return self.memo[a]
++def go(exe, plan):
++    a, b = W / f'plan.{os.getpid()}', W / f'log.{os.getpid()}'
++    a.write_text('\n'.join(plan) + '\n'); b.unlink(missing_ok=True)
++    r = subprocess.run(['timeout', '-s', 'KILL', '3', str(exe), str(a), str(b)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++    L = b.read_text(errors='replace').splitlines() if b.exists() else []
++    return L, r.returncode
++if __name__ == '__main__':
++    exe, V, F = build(); print('globals', len(V), 'called functions outside', len(F)); json.dump([V, F], open(W / 'names.json', 'w'))
++    L, rc = go(exe, START); S = Lines(exe)
++    print('exit', rc, 'lines', len(L))
++    for l in L[:80]:
++        t = l.split(); k = t[0]
++        if k in 'RwUGXZCEVBI' and len(t) > 1:
++            fr = S(int(t[1], 16), ret=k in 'CEV')
++            print(l[:150], '   <-', ' < '.join('%s:%d' % (f[0], f[2]) for f in fr[:4]))
++        else: print(l[:150])

@@ -1,0 +1,71 @@
+<!doctype html><meta charset="utf-8"><title>Anvil 0.7.4: the line walker</title>
+<style>body{background:#14161a;color:#d8dbe0;font:16px/1.5 system-ui,sans-serif;max-width:1040px;margin:2em auto;padding:0 1em}
+h1,h2{color:#fff}.now{border:1px solid #4a7;background:#16221b;padding:1em 1.2em;border-radius:8px}
+table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #333;padding:.3em .7em;text-align:left;vertical-align:top}th{background:#1d2026}
+code{background:#1d2026;padding:.1em .3em;border-radius:3px}small{color:#9aa}.g{color:#7d9}.w{color:#db8}.r{color:#e88}</style>
+<h1>Anvil 0.7.4: your line walker, built into the engine</h1>
+<div class="now"><b>Now (31 December 2026, 14:04 EST)</b><ul>
+<li><b>Your walker is a tier of the engine</b>, called <code>+walked</code>, tried last, when everything else gave no input. It only finds inputs. The original C still decides which of them count and judges every translation.</li>
+<li><b>On your 30 set-aside functions: 3 had a test before, 7 have one now.</b> Three of the four new ones come from the walk. The fourth came from the solver, by chance of its time limit.</li>
+<li><b>Your function</b> (<code>copy_fpstate_to_sigframe</code>): walk 41 of 41 places, 1,411 of 1,500 inputs count, your example translation passes the unchanged checker and 6 of 8 planted mistakes are caught (before the three gaps were closed: 3 of 8).</li>
+<li><b>All four "done when" points are met.</b> 19 test suites pass.</li>
+<li><b>Installed:</b> nothing on the system. Repository (branch <code>research</code>): Anvil <b>0.7.4</b>.</li>
+<li><b>Actually running:</b> the run you started at 12:05 EST, on the code of 0.7.3. It does <b>not</b> have this tier.</li>
+<li><b>You must do:</b> nothing now. To let the walker go over the set-aside pile, a run under 0.7.4 is needed: your word.</li>
+<li><b>Built, not yet seen working:</b> the tier on the whole set-aside pile (1,940 functions before the run). Only the 30 and three more were measured.</li>
+<li><b>Check:</b> <code>cd ~/Documents/kernel-foundry &amp;&amp; RUSTC_BOOTSTRAP=1 python3 -B anvil/tests/test_walked.py</code> (about 2 minutes)</li></ul></div>
+
+<h2>1. The three gaps in the test program, each with a control</h2>
+<p>Same walk, same inputs; only the named gap is closed. Function: yours, 1,500 inputs, 41 places.</p>
+<table><tr><th>Gap</th><th>Before</th><th>After</th></tr>
+<tr><td>CPU registers are an input (x87 and vector registers set to a fixed pattern before the call)</td><td class="r">984 inputs count; 516 struck because the two C builds gave different answers</td><td class="g">1,478 count; 22 struck</td></tr>
+<tr><td>User memory that faults (an input says which access faults; the kernel's exception table is followed)</td><td class="r">38 of 41 places run</td><td class="g">40 of 41: the clearing of the frame after a failed save, and the second try</td></tr>
+<tr><td>Kernel variables at the same address in every build (control on <code>get_symbol_pos</code>)</td><td class="r">set aside: 0 % of inputs count</td><td class="g">a test: 1,221 of 1,500 count</td></tr></table>
+<p><small>Not run by any input: line 228 of your function. The walk reaches it only in a run that stops on a NULL user buffer. Limit of the third gap: only variables the test program itself defines can be placed, not those inside the compiled file.</small></p>
+
+<h2>2. Loops in the walk</h2>
+<table><tr><th><code>change_pageblock_range</code>, limit 120 s</th><th>Places</th><th>Ends?</th></tr>
+<tr><td>Walker as sent</td><td>16 of 22</td><td class="r">no: still going after 16 minutes, stopped from outside</td></tr>
+<tr><td>Now: a batch ends at the limit, never-ending settings go last</td><td>18 of 22</td><td class="g">yes, at 120 s</td></tr></table>
+<p>The function still gets no test, for another reason (page addresses, below).</p>
+
+<h2>3. The 30 functions</h2>
+<p>19 of the 30 reach the point where inputs are tried (the other 11 fail earlier: return a struct, do not compile outside the kernel, and so on; the walker is not tried for those).</p>
+<table><tr><th>Function</th><th>Before</th><th>After</th><th>Why it still fails</th></tr>
+<tr><td>topa_insert_pages</td><td>set aside</td><td><span class="r">set aside</span>; walk ran 17 of 29 places</td><td><small>page addresses: the C turns a page pointer into a page number through vmemmap_base, and the page it then reads is not an object of the test</small></td></tr>
+<tr><td>runtime_const_fixup</td><td>set aside</td><td><span class="r">set aside</span>; walk ran 2 of 4 places</td><td><small>a table walked from a start to an end pointer: the walk never found an end that lies inside the start&#x27;s object (2 of 4 places)</small></td></tr>
+<tr><td>copy_fpstate_to_sigframe</td><td>set aside</td><td><span class="g">test</span> (the walk): 1,411 of 1,500 inputs count</td><td><small></small></td></tr>
+<tr><td>__change_page_attr</td><td>set aside</td><td><span class="r">set aside</span>; walk ran 234 of 327 places</td><td><small>234 of 327 places walked, 23 runs returned, yet every test input stops with a bad address; why was not looked into (page tables are the guess)</small></td></tr>
+<tr><td>check_conflict</td><td>set aside</td><td><span class="r">set aside</span>; walk ran 4 of 5 places</td><td><small>every input stops in both builds with a bad address; why was not looked into</small></td></tr>
+<tr><td>add_softcursor</td><td>set aside</td><td><span class="g">test</span> (the solver): 677 of 1,500 inputs count</td><td><small></small></td></tr>
+<tr><td>commit_tree</td><td><span class="g">test</span></td><td><span class="g">test</span> (as before): 767 of 1,500 inputs count</td><td><small></small></td></tr>
+<tr><td>__objpool_try_get_slot</td><td>set aside</td><td><span class="r">set aside</span>; walk ran 7 of 10 places</td><td><small>a slot array indexed by fields (head, tail, mask): inputs read past it or spin; the solver gave a test in one of three runs, not in this one</small></td></tr>
+<tr><td>perf_remove_from_context</td><td>set aside</td><td><span class="r">set aside</span>; walk ran 1 of 345 places</td><td><small>the walk does not get past the first place (1 of 345): a pointer taken from the event is NULL in every run</small></td></tr>
+<tr><td>get_symbol_pos</td><td>set aside</td><td><span class="g">test</span> (the walk): 1,306 of 1,500 inputs count</td><td><small></small></td></tr>
+<tr><td>pick_next_task</td><td>set aside</td><td><span class="r">set aside</span>; walk ran 13 of 24 places</td><td><small>no run of the walk returned (13 of 24 places): the task the scheduler class hands back is NULL</small></td></tr>
+<tr><td>enqueue_entity</td><td>set aside</td><td><span class="g">test</span> (the walk): 1,500 of 1,500 inputs count</td><td><small></small></td></tr>
+<tr><td>do_notify_parent_cldstop</td><td>set aside</td><td><span class="r">set aside</span>; walk ran 16 of 225 places</td><td><small>no run of the walk returned (16 of 225 places): parent-&gt;real_cred is NULL; 13 of 48 inputs reach BUG()</small></td></tr>
+<tr><td>msleep</td><td><span class="g">test</span></td><td><span class="g">test</span> (the solver): 1,043 of 1,500 inputs count</td><td><small></small></td></tr>
+<tr><td>__free_pages_ok</td><td>set aside</td><td><span class="r">set aside</span>; walk ran 77 of 166 places</td><td><small>page addresses: the page&#x27;s section entry (mem_section) is NULL; 6 of 48 inputs run</small></td></tr>
+<tr><td>change_pageblock_range</td><td>set aside</td><td><span class="r">set aside</span>; walk ran 16 of 22 places</td><td><small>page addresses: the page is worked back to its section; a shift by 118 in the plain C, a read outside the objects in the sanitized one</small></td></tr>
+<tr><td>init_pageblock_migratetype</td><td>set aside</td><td><span class="r">set aside</span>; walk ran 15 of 18 places</td><td><small>page addresses: the page&#x27;s section entry (mem_section) is NULL</small></td></tr>
+<tr><td>unreserve_highatomic_pageblock</td><td><span class="g">test</span></td><td><span class="g">test</span> (the solver): 1,005 of 1,500 inputs count</td><td><small></small></td></tr>
+<tr><td>walk_pud_range</td><td>set aside</td><td><span class="r">set aside</span>; walk ran 23 of 108 places</td><td><small>page tables: reads the last byte of a page-table page next to the object; walk-&gt;ops NULL in others</small></td></tr>
+</table>
+<p><b>The failures by kind:</b> page addresses worked out by arithmetic: 4. A page-table page read at its edge: 1. No run of the walk returns (a pointer the walk cannot set is NULL): 3. A table walked up to an end pointer: 1. A slot array: 1. Not looked into: 2.</p>
+
+<h2>4. Three things found by measuring, beyond the handoff</h2>
+<ul>
+<li><b>The first converter dropped everything behind an argument.</b> The walk's report knew the fields and pointers of, say, <code>arg0.10.2c0.28</code>, but the test was built without them, so those pointers were empty. Kept now: <code>enqueue_entity</code> went from 0 to 1,500 of 1,500 inputs.</li>
+<li><b>Runs of the walk on which the C returned are replayed as inputs</b> (four inputs of ten). Alone this changed no result on the 30; it stays because it is what the log says.</li>
+<li><b>Two faults of mine, found by the table:</b> the walk crashed on an argument passed as a small struct; a read before an object (a negative offset) made a test program that did not compile. Both fixed; a test program that does not build is now a named refusal.</li></ul>
+
+<h2>5. Nothing else changed</h2>
+<ul><li>69 of 69 contracts Anvil makes itself give, byte for byte, the same test program and link flags as before the walker.</li>
+<li>The three functions of the 30 that had a test before have the same one after.</li>
+<li>19 suites pass. <small><code>test_check</code> skips 2 tests: the run in progress took away the stored translation of <code>amd_pmu_disable_event</code>, which it now refuses, as intended.</small></li>
+<li>Switch: <code>ANVIL_WALK=0</code>.</li></ul>
+
+<h2>Files</h2>
+<p><code>evidence/anvil-walk/</code>: <code>gap-controls.txt</code>, <code>loops-before.txt</code>, <code>loops-after.txt</code>, <code>trial-30-table.txt</code>, <code>judge-example.txt</code>, <code>suites-0.7.4.txt</code>, <code>same_drivers.py</code>. Your patch is there as sent; the engine's copy is <code>anvil/walker/</code>.</p>
+<h2>History</h2><p>First round.</p>

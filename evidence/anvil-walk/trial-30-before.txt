@@ -1,0 +1,46 @@
+runtime_const_fixup | Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer) | 21.3 s
+copy_fpstate_to_sigframe | Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer) | 61.3 s
+check_for_nsfs_mounts | Unsupported: state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa | 1.8 s
+check_conflict | Unsupported: no input contract under which the C runs cleanly (the solver walked 905 paths and the C returned on none) | 86.5 s
+inode_get_ctime | Unsupported: signature: returns struct timespec64 | 0.8 s
+inode_set_mtime | Unsupported: signature: returns struct timespec64 | 0.6 s
+commit_tree | world+deep+calm+known: 767 of 1500 count, 767 answers, held 363 of 700, hints 4 | 34.1 s
+__rht_ptr | Unsupported: fs/pidfs.o does not compile for user space (plain): call to '__compiletime_assert_410' declared with 'error' attribute: BUILD_BUG_ON failed: !__builtin_constant_p(freq) | 0.8 s
+__folio_dup_file_rmap | Unsupported: fs/exec.o does not compile for user space (plain): call to '__compiletime_assert_440' declared with 'error' attribute: BUILD_BUG failed | 0.9 s
+topa_insert_pages | Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x Query timed out (resolve)., 1 x memory error: out of bound pointer, 1 x unimplemented intrinsic) | 130.8 s
+add_softcursor | Unsupported: no input contract under which the C runs cleanly (the solver gave 14 inputs; the C itself accepts too few of them and of those near them: 1500 x the sanitizer stops the C (a read or write outside an object, or undefined behaviour)) | 130.6 s
+__change_page_attr | Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x Query timed out (fork)., 2 x Query timed out (resolve)., 2 x memory error: out of bound pointer) | 216.4 s
+pick_next_task | Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x Query timed out (fork)., 1 x memory error: out of bound pointer) | 104.6 s
+__objpool_try_get_slot | Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: null page access, 1 x memory error: out of bound pointer) | 172.2 s
+enqueue_entity | Unsupported: no input contract under which the C runs cleanly (the solver walked 2 paths and the C returned on none: 1 x memory error: null page access, 1 x Query timed out (fork).) | 62.2 s
+alloc_pwq | Unsupported: needs create_worker.__already_done.83 (not declared in its unit) | 3.9 s
+find_cpio_data | Unsupported: signature: returns struct cpio_data | 0.5 s
+format_decode | Unsupported: signature: returns struct fmt | 0.8 s
+sprintf | Unsupported: signature: variadic | 1.7 s
+gup_fast_pmd_leaf | Unsupported: needs zero_page_pfn (not declared in its unit) | 0.7 s
+unmap_mapping_pages | Unsupported: needs zero_page_pfn (not declared in its unit) | 1.1 s
+get_symbol_pos | Unsupported: no input contract under which the C runs cleanly (the solver gave 2 inputs; the C itself accepts too few of them and of those near them: 1500 x the plain and the sanitized C differ in their calls) | 174.8 s
+perf_remove_from_context | Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: null page access) | 235.2 s
+msleep | world+solved: 1043 of 1500 count, 30 answers, held 422 of 658, hints 2 | 79.9 s
+do_notify_parent_cldstop | Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x memory error: null page access) | 118.9 s
+change_pageblock_range | Unsupported: no input contract under which the C runs cleanly (the solver gave 2 inputs; the C itself accepts too few of them and of those near them: 1500 x the C stops, also unsanitized (!sig 11)) | 129.5 s
+__free_pages_ok | Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: KLEE did not run it: lib/libc.so.6+0x27829)
+ #9 0x0000557345a9c2f5 _start (/mnt/3cf44198-70dd-40b7-9bf2-47ee244f4c4f/AgentScratch/helpers/klee-3.2/build3/bin/klee+0x1bb2f5)
+KLEE: WARNING: KLEE: watchdog exiting (no child)) | 149.9 s
+init_pageblock_migratetype | Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x Query timed out (fork)., 1 x memory error: out of bound pointer, 1 x memory error: null page access) | 116.0 s
+walk_pud_range | Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x Query timed out (fork)., 1 x memory error: out of bound pointer) | 119.4 s
+unreserve_highatomic_pageblock | world+solved: 1005 of 1500 count, 4 answers, held 432 of 644, hints 2 | 190.3 s
+
+30 functions: 3 get a test; through Smatch's values alone (+known) 1
+    12  Unsupported: no input contract under which the C runs cleanly (the solver walked N paths and the C returned on
+     3  Unsupported: no input contract under which the C runs cleanly (the solver gave N inputs; the C itself accepts 
+     2  Unsupported: signature: returns struct timespecN
+     2  Unsupported: needs zero_page_pfn (not declared in its unit)
+     1  Unsupported: state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa
+     1  Unsupported: fs/pidfs.o does not compile for user space (plain): call to '__compiletime_assert_N' declared wit
+     1  Unsupported: fs/exec.o does not compile for user space (plain): call to '__compiletime_assert_N' declared with
+     1  Unsupported: needs create_worker.__already_done.N (not declared in its unit)
+     1  Unsupported: signature: returns struct cpio_data
+     1  Unsupported: signature: returns struct fmt
+     1  Unsupported: signature: variadic
+     1  Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: KLEE did not run

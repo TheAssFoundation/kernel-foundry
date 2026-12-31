@@ -1,0 +1,20 @@
+translation itself, differences: 0
+caught 64 of 82 same code {'translation': 3, 'copy': 10}
+   alive: 26 (addr_of_mut!(boot_cpu_data) as *mut u8).add(0x43).read_volatile() & 4 != 0   =>   (addr_of_mut!(boot_cpu_data) as *mut u8).add(0x43).read_volatile() | 4 != 0
+   alive: 63 sum <= user_max && sum >= p as u64   =>   sum < user_max && sum >= p as u64
+   alive: 109 return err == 0;   =>   return Default::default();
+   alive: 86 mask &= (lo as u64 | (hi as u64) << 32) | 0x802ff;   =>   mask &= (lo as u64 & (hi as u64) << 32) | 0x802ff;
+   alive: 83 if addr_of_mut!(__fpu_state_size_dynamic).read_volatile() > 0 {   =>   if addr_of_mut!(__fpu_state_size_dynamic).read_volatile() >= 0 {
+   alive: 86 mask &= (lo as u64 | (hi as u64) << 32) | 0x802ff;   =>
+   alive: 114 err |= e | e2;   =>   err &= e | e2;
+   alive: 114 err |= e | e2;   =>
+   alive: 86 mask &= (lo as u64 | (hi as u64) << 32) | 0x802ff;   =>   mask &= (lo as u64 | (hi as u64) >> 32) | 0x802ff;
+   alive: 83 if addr_of_mut!(__fpu_state_size_dynamic).read_volatile() > 0 {   =>   if addr_of_mut!(__fpu_state_size_dynamic).read_volatile() > 1 {
+   alive: 91 return err;   =>   return Default::default();
+   alive: 109 return err == 0;   =>   return err == 1;
+   alive: 90 b = in(reg) buf, inout("eax") mask as u32 => err, in("edx") (mask >> 32) as u32);   =>   b = in(reg) buf, inout("eax") mask as u32 => err, in("edx") (mask << 32) as u32);
+   alive: 109 return err == 0;   =>   return err != 0;
+   alive: 114 err |= e | e2;   =>   err |= e & e2;
+   alive: 111 err |= put_user_4(buf.wrapping_add((fpstate.add(4) as *mut u32).read() as usize), 0x4650_5845);   =>   err &= put_user_4(buf.wrapping_add((fpstate.add(4) as *mut u32).read() as usize), 0x4650_5845);
+   alive: 144 if clear_user(buf_fx, (fpstate.add(4) as *mut u32).read() as u64) != 0 {   =>   if clear_user(buf_fx, (fpstate.add(4) as *mut u32).read() as u64) == 0 {
+   alive: 144 if clear_user(buf_fx, (fpstate.add(4) as *mut u32).read() as u64) != 0 {   =>   if clear_user(buf_fx, (fpstate.add(4) as *mut u32).read() as u64) != 1 {

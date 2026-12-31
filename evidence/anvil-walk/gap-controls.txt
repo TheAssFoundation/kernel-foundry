@@ -1,0 +1,27 @@
+Gap controls (handoff step 1). Same walk, same generator; only the named gaps closed (WALK_GAPS). 31 Dec 2026.
+a = user memory that faults, b = CPU registers are an input, c = kernel variables at one address in every build
+
+arch/x86/kernel/fpu/signal.c::copy_fpstate_to_sigframe  (1,500 inputs)
+  gaps closed none  :   984 inputs count,  516 struck (plain and sanitized C differ), answers with a second try (2 calls)  35, distinct answers 467
+  gaps closed b     :  1478 inputs count,   22 struck (plain and sanitized C differ), answers with a second try (2 calls)  34, distinct answers 893
+  gaps closed a+b   :  1421 inputs count,   79 struck (plain and sanitized C differ), answers with a second try (2 calls)  73, distinct answers 809
+  gaps closed a+b+c :  1427 inputs count,   73 struck (plain and sanitized C differ), answers with a second try (2 calls)  56, distinct answers 814
+
+kernel/kallsyms.c::get_symbol_pos  (1,500 inputs)
+  gaps closed none  : SET ASIDE: no input contract under which the C runs cleanly (best 0% of inputs valid)
+  gaps closed a+b   : SET ASIDE: no input contract under which the C runs cleanly (best 0% of inputs valid)
+  gaps closed a+b+c : oracle: {'tune': 1500, 'tune_valid': 1221, 'held': 700, 'held_valid': 569, 'distinct_outputs': 928, 'traps': 0}
+
+mm/page_alloc.c::change_pageblock_range  (loops in the walk, handoff step 3; limit 120 s)
+  owner's push.py : from run 2 of 3 : 16 of 22 places after 95 runs, 4 s; then did not end: stopped from outside after 16 minutes
+  anvil/walker    : from run 3 of 7 : 18 of 22 places after 1929 runs, 120 s; ended at the limit
+
+Places of copy_fpstate_to_sigframe run by inputs that count (of 41), same walk:
+  gaps closed none : 34      b : 38      a+b : 40      a+b+c : 40
+  The two places gap (a) adds are the clearing of the frame after a failed save and the second try.
+  Not run in any: line 228 (the walk reaches it only in a run that stops on a NULL user buffer).
+  The count of "2 calls" above is not the control for (a): two calls also happen without a fault. The places are.
+
+Final code (with the walk's returning runs replayed and the objects behind arguments kept):
+  copy_fpstate_to_sigframe: 1,411 of 1,500 inputs count; the example translation passes the unchanged checker,
+  6 of 8 planted mistakes caught (strong): judge-example.txt

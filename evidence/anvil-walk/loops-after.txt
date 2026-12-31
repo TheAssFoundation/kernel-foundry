@@ -1,0 +1,15 @@
+1 places no instruction leads to
+first run: 11 of 22 places
+from run 1 of 3 : 16 of 22 places after 65 runs, 2 s
+from run 2 of 3 : 16 of 22 places after 108 runs, 3 s
+from run 3 of 7 : 18 of 22 places after 1929 runs, 120 s
+never reached:
+   __set_pfnblock_flags_mask:478
+   __set_pfnblock_flags_mask:478
+   change_pageblock_range:927
+   set_pageblock_migratetype:531
+ends:
+   ('Z', '20b9ce') section_to_usemap:2059 ['arg 0 ptr 0', 'arg 1 = 0', 'arg 2 = 0']
+   ('T',)  ['arg 0 ptr 0', 'arg 1 = 0', 'arg 2 = 0', 'set vmemmap_base 0 4 0']
+   ('Z', '205543') __set_pfnblock_flags_mask:476 ['arg 0 ptr 0', 'arg 1 = 0', 'arg 2 = 0', 'set vmemmap_base 0 4 0', 'set mem_section.0.0 8 4 0']
+   ('Z', '20ba4a') __nr_to_section:2070 ['arg 0 ptr 0', 'arg 1 = 0', 'arg 2 = 0', 'set vmemmap_base 0 4 0', 'set mem_section 0 4 0']

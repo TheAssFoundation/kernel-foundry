@@ -1,0 +1,111 @@
+The same 30 set-aside functions (evidence/anvil-smatch/trial-keys-30.txt, 18 of them "no input contract" in the handoff), Anvil without the walk (ANVIL_WALK=0) and with it.
+31 December 2026. Same code both times, 5 at once, solver (KLEE) on in both. Rows: trial-30-before.json, trial-30-after.json.
+
+get a test: before 3 of 30, after 7 of 30
+  through the walk (contract world+walked): 3: copy_fpstate_to_sigframe, get_symbol_pos, enqueue_entity
+  not the walk: add_softcursor got its test from the solver this time (before: the solver's 14 inputs were all struck); the solver has a time limit and its result differs from run to run
+fail with 'no input contract': before 16, after 12
+never reach the inputs (signature, does not compile for user space, state it does not name, missing declaration): 11, the walk is not tried for them
+
+arch/x86/events/intel/pt.c::topa_insert_pages
+   before: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x Query timed out (resolve)., 1 x memory err
+   after : still set aside; the walk ran 17 of 29 places
+   why   : page addresses: the C turns a page pointer into a page number through vmemmap_base, and the page it then reads is not an object of the test
+arch/x86/include/asm/runtime-const.h::runtime_const_fixup
+   before: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer)
+   after : still set aside; the walk ran 2 of 4 places
+   why   : a table walked from a start to an end pointer: the walk never found an end that lies inside the start's object (2 of 4 places)
+arch/x86/kernel/fpu/signal.c::copy_fpstate_to_sigframe
+   before: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer)
+   after : TEST world+walked: 1411 of 1500 inputs count, 606 answers
+arch/x86/mm/pat/set_memory.c::__change_page_attr
+   before: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x Query timed out (fork)., 2 x Query timed o
+   after : still set aside; the walk ran 234 of 327 places
+   why   : 234 of 327 places walked, 23 runs returned, yet every test input stops with a bad address; why was not looked into (page tables are the guess)
+arch/x86/mm/pat/set_memory.c::check_conflict
+   before: no input contract under which the C runs cleanly (the solver walked 905 paths and the C returned on none)
+   after : still set aside; the walk ran 4 of 5 places
+   why   : every input stops in both builds with a bad address; why was not looked into
+drivers/tty/vt/vt.c::add_softcursor
+   before: no input contract under which the C runs cleanly (the solver gave 14 inputs; the C itself accepts too few of them and of those near them: 1500 x the s
+   after : TEST world+solved: 677 of 1500 inputs count, 19 answers
+fs/namespace.c::check_for_nsfs_mounts
+   before: state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa
+   after : same (never reaches the inputs)
+fs/namespace.c::commit_tree
+   before: TEST world+deep+calm+known: 767 of 1500 inputs count, 767 answers
+   after : TEST world+deep+calm+known: 767 of 1500 inputs count, 767 answers
+include/linux/fs.h::inode_get_ctime
+   before: signature: returns struct timespec64
+   after : same (never reaches the inputs)
+include/linux/fs.h::inode_set_mtime
+   before: signature: returns struct timespec64
+   after : same (never reaches the inputs)
+include/linux/objpool.h::__objpool_try_get_slot
+   before: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: null page access, 1 x memory
+   after : still set aside; the walk ran 7 of 10 places
+   why   : a slot array indexed by fields (head, tail, mask): inputs read past it or spin; the solver gave a test in one of three runs, not in this one
+include/linux/rhashtable.h::__rht_ptr
+   before: fs/pidfs.o does not compile for user space (plain): call to '__compiletime_assert_410' declared with 'error' attribute: BUILD_BUG_ON failed: !__builti
+   after : same (never reaches the inputs)
+include/linux/rmap.h::__folio_dup_file_rmap
+   before: fs/exec.o does not compile for user space (plain): call to '__compiletime_assert_440' declared with 'error' attribute: BUILD_BUG failed
+   after : same (never reaches the inputs)
+kernel/events/core.c::perf_remove_from_context
+   before: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: null page access)
+   after : still set aside; the walk ran 1 of 345 places
+   why   : the walk does not get past the first place (1 of 345): a pointer taken from the event is NULL in every run
+kernel/kallsyms.c::get_symbol_pos
+   before: no input contract under which the C runs cleanly (the solver gave 2 inputs; the C itself accepts too few of them and of those near them: 1500 x the pl
+   after : TEST world+walked: 1306 of 1500 inputs count, 628 answers
+kernel/sched/core.c::pick_next_task
+   before: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x Query timed out (fork)., 1 x memory error:
+   after : still set aside; the walk ran 13 of 24 places
+   why   : no run of the walk returned (13 of 24 places): the task the scheduler class hands back is NULL
+kernel/sched/fair.c::enqueue_entity
+   before: no input contract under which the C runs cleanly (the solver walked 2 paths and the C returned on none: 1 x memory error: null page access, 1 x Query 
+   after : TEST world+walked: 1500 of 1500 inputs count, 1369 answers
+kernel/signal.c::do_notify_parent_cldstop
+   before: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x memory error: null page access)
+   after : still set aside; the walk ran 16 of 225 places
+   why   : no run of the walk returned (16 of 225 places): parent->real_cred is NULL; 13 of 48 inputs reach BUG()
+kernel/time/sleep_timeout.c::msleep
+   before: TEST world+solved: 1043 of 1500 inputs count, 30 answers
+   after : TEST world+solved: 1043 of 1500 inputs count, 30 answers
+kernel/workqueue.c::alloc_pwq
+   before: needs create_worker.__already_done.83 (not declared in its unit)
+   after : same (never reaches the inputs)
+lib/earlycpio.c::find_cpio_data
+   before: signature: returns struct cpio_data
+   after : same (never reaches the inputs)
+lib/vsprintf.c::format_decode
+   before: signature: returns struct fmt
+   after : same (never reaches the inputs)
+lib/vsprintf.c::sprintf
+   before: signature: variadic
+   after : same (never reaches the inputs)
+mm/gup.c::gup_fast_pmd_leaf
+   before: needs zero_page_pfn (not declared in its unit)
+   after : same (never reaches the inputs)
+mm/memory.c::unmap_mapping_pages
+   before: needs zero_page_pfn (not declared in its unit)
+   after : same (never reaches the inputs)
+mm/page_alloc.c::__free_pages_ok
+   before: no input contract under which the C runs cleanly (the solver could not be asked: KLEE did not run it: lib/libc.so.6+0x27829) #9 0x0000557345a9c2f5 _st
+   after : still set aside; the walk ran 77 of 166 places
+   why   : page addresses: the page's section entry (mem_section) is NULL; 6 of 48 inputs run
+mm/page_alloc.c::change_pageblock_range
+   before: no input contract under which the C runs cleanly (the solver gave 2 inputs; the C itself accepts too few of them and of those near them: 1500 x the C 
+   after : still set aside; the walk ran 16 of 22 places
+   why   : page addresses: the page is worked back to its section; a shift by 118 in the plain C, a read outside the objects in the sanitized one
+mm/page_alloc.c::init_pageblock_migratetype
+   before: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x Query timed out (fork)., 1 x memory error:
+   after : still set aside; the walk ran 15 of 18 places
+   why   : page addresses: the page's section entry (mem_section) is NULL
+mm/page_alloc.c::unreserve_highatomic_pageblock
+   before: TEST world+solved: 1005 of 1500 inputs count, 4 answers
+   after : TEST world+solved: 1005 of 1500 inputs count, 4 answers
+mm/pagewalk.c::walk_pud_range
+   before: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x Query timed out (fork)., 1 x memory error:
+   after : still set aside; the walk ran 23 of 108 places
+   why   : page tables: reads the last byte of a page-table page next to the object; walk->ops NULL in others

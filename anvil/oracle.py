@@ -403,7 +403,13 @@ def generate(c, sym):
 
 def linkflags(c):
     """A world compares pointers with the addresses of the program: they must not look like ordinary small numbers."""
-    return ['-Wl,--image-base=0x5a5a0000'] if c.get('world') else []
+    wk = c.get('walked') or {}
+    placed = wk.get('placed') or {}      # 0.7.4: kernel variables at the same address in every build
+    # With user memory that faults the driver reads the exception table (worlddrv.py, ex_fix). Naming the table keeps every
+    # entry of the unit in the program, and with it code the function never reaches, which names things nobody defines:
+    # those stay unresolved (the link without the table, made first in `_world`, has shown that the reachable code is whole).
+    user = ['-Wl,--unresolved-symbols=ignore-all'] if wk.get('user') else []
+    return (['-Wl,--image-base=0x5a5a0000'] if c.get('world') else []) + [f'-Wl,--defsym=kc_{s}={a:#x}' for s, a in sorted(placed.items())] + user
 
 
 def build(rec, units, work, fn_text, key=None, layouts=None):
@@ -492,11 +498,11 @@ def build_world(rec, units, work, fn_text, key=None, facts=None, only_room=False
     reach = world.Reach(units.corpus, units.rows[rec['tu']], rec)
     facts = facts or {'0': 'off', '': 'off', '1': 'last'}.get(os.environ.get('ANVIL_FACTS', '0'), os.environ.get('ANVIL_FACTS', '0'))
 
-    def attempt(deep, recorded=None, room=False, narrowed=False, solved=False, known=False):
+    def attempt(deep, recorded=None, room=False, narrowed=False, solved=False, known=False, walked=False):
         try:
-            return _world(rec, units, work, fn_text, key, reach, True, deep, recorded, room, narrowed, solved, known)
+            return _world(rec, units, work, fn_text, key, reach, True, deep, recorded, room, narrowed, solved, known, walked)
         except _Impure:
-            return _world(rec, units, work, fn_text, key, reach, False, deep, recorded, room, narrowed, solved, known)      # then those calls are recorded ones too
+            return _world(rec, units, work, fn_text, key, reach, False, deep, recorded, room, narrowed, solved, known, walked)      # then those calls are recorded ones too
 
     def ruled():
         """An oracle under a contract `+facts`, or (None, the last "no input" refusal)."""
@@ -563,24 +569,38 @@ def build_world(rec, units, work, fn_text, key=None, facts=None, only_room=False
             last = e
     # 0.7.1 (solve.py): a solver walks the paths of the driver and the C and gives the bytes of an input for each path on
     # which the C returns. Only where KLEE is installed; the inputs count only if the ordinary runs accept them.
-    from . import solve
-    if solve.home(units.cache.parent) is None:
-        raise last
-    for room in (False, True):
+    from . import solve, walked
+    for room in (False, True) if solve.home(units.cache.parent) is not None else ():
         try:
             return attempt(False, room=room, solved=True)
         except Unsupported as e:
             if not str(e).startswith(NO_INPUTS):
                 break
             last = e if 'solver' in str(e) or 'solver' not in str(last) else last
+    # 0.7.4 (walked.py, the owner's line walker): everything else gave no input. The C is run on nothing and whatever a
+    # line looked at is set to something else until every place has run; the report of that is one more contract and its
+    # inputs. Tried last and only added: which of the inputs count is for the plain and the sanitized C to say, as ever.
+    if walked.on():
+        try:
+            return attempt(False, walked=True)
+        except Unsupported as e:
+            if str(e).startswith(NO_INPUTS) and 'walk' in str(e):
+                last = e if str(last) == NO_INPUTS else _both(last, e)
     raise last
+
+
+def _both(last, e):
+    """The refusal that was there, with what the walk said after it (and the first one's counts of struck inputs kept)."""
+    both = Unsupported(str(last) + '; ' + str(e)[len(NO_INPUTS) + 2:-1] if str(last).startswith(NO_INPUTS) else str(last))
+    both.struck = getattr(last, 'struck', None) or getattr(e, 'struck', None)
+    return both
 
 
 class _NoRule(Exception):
     """No function this one calls in another file has a rule for its answers (facts.narrow): nothing new to try."""
 
 
-def _world(rec, units, work, fn_text, key, reach, libraries, deep=False, recorded=None, room=False, narrowed=False, solved=False, known=False):
+def _world(rec, units, work, fn_text, key, reach, libraries, deep=False, recorded=None, room=False, narrowed=False, solved=False, known=False, walked=False):
     from . import world
     closure = Closure(units, rec, work)
     closure.expose = world.exposed(reach)
@@ -678,6 +698,28 @@ def _world(rec, units, work, fn_text, key, reach, libraries, deep=False, recorde
                 raise Unsupported(NO_INPUTS + f" (the solver gave {len(found)} inputs; the C itself accepts too few of them and of those near them" + (': ' + why if why else '') + ')')
             raise
         o['stats']['solver'] = dict(inputs=len(found), paths=facts['paths'], assembly_guessed=sum(facts['assembly_guessed'].values()))
+        return o
+    if walked:      # nothing else gave an input: the C is walked line by line and its log is the manual (walked.py)
+        from . import walked as walker
+        try:
+            c, given, facts = walker.inputs(cands[0], units, rec, work)
+        except walker.Stop as e:
+            raise Unsupported(NO_INPUTS + f' (the walk could not be made: {e})')
+        said = f"the walk ran {facts['reached']} of {facts['places']} places"
+        try:
+            o = _vote([c], closure, live, rec, units, work, fn_text, key or rec['key'], sym, given)
+        except Unsupported as e:
+            if str(e).startswith(NO_INPUTS):
+                why = '; '.join(f'{n} x {k}' for k, n in (getattr(e, 'struck', None) or [])[:2])
+                x = Unsupported(NO_INPUTS + f' ({said}; the C itself accepts too few of the inputs made from it' + (': ' + why if why else '') + ')')
+                x.struck = getattr(e, 'struck', None)
+                raise x
+            raise Unsupported(f'{e} (with the objects of the walk)')
+        except Transient as e:      # the walk's own test program: a fault in it is a reason this tier gave nothing, not one to come back for
+            if 'does not link' not in str(e):
+                raise
+            raise Unsupported(NO_INPUTS + f" ({said}; the test program made from it does not build: {' '.join(str(e).split())[:300]})")
+        o['stats']['walked'] = dict(places=facts['places'], reached=facts['reached'], runs=facts['runs'], seconds=facts['seconds'])
         return o
     return _vote(cands, closure, live, rec, units, work, fn_text, key or rec['key'], sym)
 
@@ -804,6 +846,10 @@ def _inputs_from(c):
         return dict(inputs_from=f"recorded in a booted kernel ({c['real']} calls)")
     if v.endswith('+known'):
         return dict(inputs_from='generated with the values a checker (Smatch) saw callers pass in ' + str(len(c.get('known', []))) + ' named integers and fields; unproven hints, the rest generated' + (', spare bytes around objects' if '+room' in v else ''))
+    if v.endswith('+walked'):
+        w = c.get('walked') or {}
+        more = [t for t, k in (('CPU registers set before the call', 'regs'), ('user memory that can fault', 'user'), ('kernel variables at one address in every build', 'placed')) if w.get(k)]
+        return dict(inputs_from=f"made from a walk of the C line by line ({w.get('reached', '?')} of {w.get('places', '?')} places ran)" + ''.join('; ' + t for t in more))
     if c.get('solved'):
         return dict(inputs_from=f"found by a solver (KLEE: {c['solved']} paths on which the C returns), then varied" + (', spare bytes around objects' if '+room' in v else ''))
     if c.get('facts'):
