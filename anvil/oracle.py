@@ -739,7 +739,7 @@ def _vote(cands, closure, live, rec, units, work, fn_text, key, sym, given=None)
             tune, held = given
         elif c['variant'].endswith('+known'):
             from . import smatch
-            tune, held = smatch.only(c, fn_text, key + ':' + c['variant'])
+            tune, held = smatch.only(c, fn_text, key + ':' + c['variant'], share=1.0)      # nothing generated ran here: every input takes the values
         else:
             tune, held = vectors.make(c, fn_text, key + ':' + c['variant'])      # hints of Smatch add inputs in the checker (check.known), not here
         # A quick look before the full run: a function that mostly hangs, traps or faults under this contract is not worth minutes.

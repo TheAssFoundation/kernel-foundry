@@ -1,0 +1,89 @@
+/home/gamer/Documents/kernel-foundry/evidence/anvil-smatch/smatch-facts.patch:1951: trailing whitespace.
+FACT sm_facts.c	23	24	decides	0	return	-9					1	1	
+/home/gamer/Documents/kernel-foundry/evidence/anvil-smatch/smatch-facts.patch:1952: trailing whitespace.
+FACT sm_facts.c	23	24	decides	0	return-value	-9				=	1		
+/home/gamer/Documents/kernel-foundry/evidence/anvil-smatch/smatch-facts.patch:1953: trailing whitespace.
+FACT sm_facts.c	24	22	decides	0	mask	0	$->flags	(struct thing)->flags	&8	&	8		
+/home/gamer/Documents/kernel-foundry/evidence/anvil-smatch/smatch-facts.patch:1954: trailing whitespace.
+FACT sm_facts.c	24	22	decides	0	truth	0	$->flags	(struct thing)->flags	&8	!=	0	0,8	
+/home/gamer/Documents/kernel-foundry/evidence/anvil-smatch/smatch-facts.patch:1955: trailing whitespace.
+FACT sm_facts.c	25	24	decides	0	return	-9					-16	(-16)	
+warning: squelched 30 whitespace errors
+warning: 35 lines add whitespace errors.
+ 8 files changed, 50 insertions(+)
+  TEST    smatch: --facts (sm_facts.c)
+sm_facts.c passed !
+facts pass: CHECK lines 574, .smatch.facts files in source 570, in build 4, header claims 17603, 33 s
+smatch_db.sqlite: not written
+575 files, 517292 lines, 399687 different facts, 0 lines that could not be read -> /scratch/smatch/out/smatch_facts.sqlite
+functions 34483
+    89213 call   (3125 never reached by Smatch itself)
+    40446 function
+    39933 return   (170 never reached by Smatch itself)
+    36391 read
+    34594 truth   (140 never reached by Smatch itself)
+    33893 followed
+    26707 write   (633 never reached by Smatch itself)
+    17421 return-value   (48 never reached by Smatch itself)
+    16802 table
+    15760 versus   (44 never reached by Smatch itself)
+    13590 compare   (2893 never reached by Smatch itself)
+    10267 mask   (2005 never reached by Smatch itself)
+     9875 null-check   (397 never reached by Smatch itself)
+     4688 asm   (462 never reached by Smatch itself)
+     4063 case
+     2438 index   (26 never reached by Smatch itself)
+     1831 call-pointer   (10 never reached by Smatch itself)
+     1697 asm-write
+       78 asm-goto
+files not under the source|1
+/tmp/kf-smatch.dzCfks/tmp.qLeRRRRNh3
+/tmp/kf-smatch.dzCfks/tmp.qLeRRRRNh3
+/tmp/kf-smatch.dzCfks/tmp.qLeRRRRNh3
+== inputs ___ratelimit
+parameter 0 $
+parameter 0 $->interval   (struct ratelimit_state)->interval
+    <= 0   lib/ratelimit.c:42   
+    < 0   lib/ratelimit.c:43   always-false name=WARN_ONCE
+    only zero or not zero   lib/ratelimit.c:44   
+    == 0   lib/ratelimit.c:44   unseen
+    only zero or not zero   lib/ratelimit.c:45   
+parameter 0 $->burst   (struct ratelimit_state)->burst
+    <= 0   lib/ratelimit.c:42   
+    < 0   lib/ratelimit.c:43   always-false name=WARN_ONCE
+    > 0   lib/ratelimit.c:44   always-false
+    only zero or not zero   lib/ratelimit.c:45   
+parameter 0 $->flags   (struct ratelimit_state)->flags
+    &2 & 2   lib/ratelimit.c:45   
+    &2 only zero or not zero   lib/ratelimit.c:45   
+    &2 only zero or not zero   lib/ratelimit.c:61   
+    &2 only zero or not zero   lib/ratelimit.c:67   
+    &1 & 1   lib/ratelimit.c:83   
+    &1 only zero or not zero   lib/ratelimit.c:83   
+answer of _raw_spin_trylock_irqsave
+    only zero or not zero   lib/ratelimit.c:46   always-true
+    only zero or not zero   lib/ratelimit.c:60   always-true
+parameter 0 $->rs_n_left   (struct ratelimit_state)->rs_n_left
+    > 0   lib/ratelimit.c:62   
+    > 0   lib/ratelimit.c:93   
+answer of atomic_dec_return
+    >= 0   lib/ratelimit.c:62   
+    >= 0   lib/ratelimit.c:93   
+global jiffies
+    read (ulong), nothing in this function decides on it   lib/ratelimit.c:68
+== returns folio_referenced
+mm/rmap.c:1106: return        0   here: 0
+mm/rmap.c:1106: return-value  0
+mm/rmap.c:1109: return        0   here: 0
+mm/rmap.c:1114: return        1   here: 1
+mm/rmap.c:1114: return-value  1
+mm/rmap.c:1123: return        (rwc.contended) ?-1:pra.referenced   here: (-1)-0
+mm/rmap.c:1123: return-value  (-1)
+== returns copy_from_kernel_nofault
+mm/maccess.c:37: return        -34   here: (-34)
+mm/maccess.c:37: return-value  (-34)
+mm/maccess.c:48: return        0   here: 0
+mm/maccess.c:48: return-value  0
+mm/maccess.c:51: return        -14   here: (-14)
+mm/maccess.c:51: return-value  (-14)
+-rw-r--r-- 1 user user 107872256 Dec 31 15:21 /scratch/smatch/out/smatch_facts.sqlite

@@ -3,16 +3,43 @@
 h1,h2{color:#fff}.now{border:1px solid #4a7;background:#16221b;padding:1em 1.2em;border-radius:8px}
 table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #333;padding:.3em .7em;text-align:left;vertical-align:top}th{background:#1d2026}
 code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}small{color:#9aa}.g{color:#7d9}.w{color:#db8}.r{color:#e88}</style>
-<h1>Anvil 0.7.1: Smatch's values and the solver, measured</h1>
-<div class="now"><b>Now (31 December 2026, 08:59 EST)</b><ul>
-<li><b>Your Smatch handoff is worked through</b>, all five steps plus the smaller sources. Short answer: it works, it is safe, and <b>it moves little</b>: 1 of 30 set-aside functions became testable, and no planted defect more is caught.</li>
-<li><b>Installed:</b> nothing on the system. The repository (branch <code>research</code>) holds Anvil <b>0.7.1</b>. Smatch's database is at <code>out/anvil/smatch/smatch_db.sqlite</code>.</li>
+<h1>Anvil 0.7.2: Smatch, upgraded Smatch, the solver and the kernel judge, measured</h1>
+<div class="now"><b>Now (31 December 2026, 10:58 EST)</b><ul>
+<li><b>Your upgraded Smatch (<code>--facts</code>) is built, run and wired into Anvil</b> (section F). Its counts match your handoff: 399,687 facts, 0 unreadable lines.</li>
+<li><b>What it changed, measured:</b> set-aside functions that became testable: 1 of 30, the same as stock. Planted defects told apart in the booted kernel: <b>13 of 62</b> (stock 11). Known-wrong translations in the checker: <b>1 more refused</b> of 251, none lost.</li>
+<li><b>The kernel judge, eased in</b> (section J): 60 weak results asked in the booted kernel: 29 agree, <b>8 differ from the C</b>, 23 could not be judged.</li>
+<li><b>Installed:</b> nothing on the system. Repository (branch <code>research</code>): Anvil <b>0.7.2</b>.</li>
 <li><b>Actually running:</b> nothing. Anvil is <b>paused</b>.</li>
-<li><b>You must do:</b> say whether the run may start now, or waits for your manual.</li>
-<li><b>Built but not yet seen working on the real pile:</b> the solver (KLEE) fallback and the Smatch fallback: both only act in a run.</li>
-<li><b>Not measured:</b> whether the Smatch block on the fact card helps the translating model (that needs model calls).</li>
-<li><b>Check:</b> <code>cd ~/Documents/kernel-foundry &amp;&amp; anvil/bin/anvil smatch show ___ratelimit</code> (the card's block) and <code>anvil/bin/anvil smatch stats</code></li></ul></div>
+<li><b>You must do:</b> say when the run may start; choose how the four wrongly declared functions are to be caught.</li>
+<li><b>Built, not yet seen working:</b> the card's new block has not been read by a translating model; the fallbacks have not gone over the real pile.</li>
+<li><b>Check:</b> <code>cd ~/Documents/kernel-foundry &amp;&amp; anvil/bin/anvil smatch show lib/ratelimit.c::___ratelimit</code></li></ul></div>
 
+<h2>F. Your handoff: the upgraded Smatch (<code>--facts</code>)</h2>
+<table>
+<tr><th>Your step</th><th>What was done</th><th>Result</th></tr>
+<tr><td>1. Build and run, compare counts</td><td>Smatch 5189e3f plus your patch, in the RAM sandbox; its own test passes; stock database untouched (same hash before and after).</td><td>399,687 facts (yours: about 399,000), 0 lines unreadable, 34,483 functions (yours: 34,435). 30,832 of Anvil's 35,118 functions have facts; 15,734 decide on something.</td></tr>
+<tr><td>2. On the fact card, with file and line</td><td>A block per function: what it decides on (with the constant's name), what it writes, what it calls with which arguments, each with its line. Lines Smatch never walked are marked.</td><td class="w">On the card. Not yet read by a model.</td></tr>
+<tr><td>3. Feed the test inputs</td><td>Per argument, field and kernel variable: each compared value, one less, one more; each flag bit alone; NULL where the code asks. Also for what called functions answer (your "next thing to work on"): those values now go to the stand-ins.</td><td>175 of 272 sampled functions get values this way (stock: 68).</td></tr>
+<tr><td>4. Add only</td><td>The function's own test is unchanged; the values go into an added checker stage (in about half of its 800 inputs) and into the fallback for functions nothing else ran on. "Always true" drops nothing.</td><td>0 known-wrong translations lost. <span class="w">One difference to your wording:</span> I add inputs beside the test and do not replace half of the test's own, because changing those renames the function's kept inputs.</td></tr>
+<tr><td>5. Same 30, then the planted defects</td><td>Same 30 by the same seed. Planted defects in the booted kernel with the values as extra states; known-wrong translations in the checker with fresh tests.</td><td>30 set-aside: <b>stock 1, upgraded 1</b>. Planted in the kernel: <b>13 of 62</b> (stock 11, without Smatch 12; older count: 10 of 56). In the checker: <b>1 more refused</b> of 251, each time on three runs.</td></tr>
+</table>
+<p><b>What still blocks the rest of the 30:</b> the same as before. 11 never reach a test (signature, missing symbol, do not compile outside the kernel). The others walk page tables, the page array, run queues: they need whole kernel structures that fit together. Decision values do not build those.</p>
+<p><b>Where the facts did help:</b> one planted defect is caught only by a single flag bit your facts name (<code>select_collect_umount</code>), and one stored wrong translation is refused only with them (<code>n_tty_receive_char_lnext</code>). Small, real, and nothing lost.</p>
+<p><b>Not measured:</b> your 28 % to 84 % and 96.2 % to 97.0 % (they need your second reader); branches run per function; whether the card helps the translator.</p>
+
+<h2>J. The kernel judge, eased in</h2>
+<p>You said: "do just normal, ease it in and see if anything changes". The judge as it stands, on 60 weak results drawn by seed from the 643 that the booted kernel really calls. Nothing stored; a pass stays weak.</p>
+<table>
+<tr><th class="n">Of 60</th><th>Outcome</th></tr>
+<tr><td class="n">29</td><td>agree with the C on the paths that ran</td></tr>
+<tr><td class="n r">8</td><td>differ from the C: <code>build_sched_domains</code>, <code>wait_consider_task</code>, <code>__kmalloc_noprof</code>, <code>perf_copy_attr</code>, <code>setup_APIC_timer</code>, <code>inode_init_always_gfp</code>, <code>__radix_tree_preload</code>, <code>rhashtable_rehash_alloc</code>. Not yet looked at one by one; at least two look like the judge being too strict, two fault where the C returns.</td></tr>
+<tr><td class="n">17</td><td>the Rust could not be built for the kernel (13 times a linker problem of the tool itself)</td></tr>
+<tr><td class="n">6</td><td>the C itself could not be asked at that call</td></tr>
+</table>
+<p>509 of 1,352 branch directions ran. So something does change: about one weak result in five that it can judge is flagged. Next would be to look at the 8 and fix the tool's linker problem.</p>
+
+<h2>History</h2>
+<p><small>Round of 08:59 EST: stock Smatch and the solver.</small></p>
 <h2>S. Your handoff: input and return values from Smatch</h2>
 <table>
 <tr><th>Your step</th><th>What was done</th><th>Result</th></tr>

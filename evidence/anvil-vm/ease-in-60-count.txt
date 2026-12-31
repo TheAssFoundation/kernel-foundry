@@ -1,0 +1,20 @@
+60 weak results asked in the booted kernel
+   29  agrees on the paths that ran
+   17  the Rust was not built for the kernel
+    8  DIFFERS from the C
+    6  the C could not be asked
+        13  Rust: ld: 3900.gimli.1750ba8dbc72a7cf-cgu.0.rcgu.o):(.text._RINvMs
+         3  C: the C went into exc_page_fault
+         2  Rust: needs a symbol the kernel does not have by that name
+         2  C: the C stepped and the C at full speed differ
+         1  C: the C did not return at full speed
+         1  Rust: 6432 bytes do not fit into the 4576 borrowed
+         1  Rust: ld: /usr/bin/ld: warning: /tmp/anvil-walk.d97y6wo8/rust/cand
+  differs: build_sched_domains on 10 of 11 states {'memory': 10} | {'by': 'memory', 'said': '226 bytes of memory differ afterwards', 'where': [[320, 233, 2, '1053000000eaffff1053000000eaffff58f15972b55b0638', '106e000000eaffff106e000000eaffff58f15972b55b0638'], [324,
+  differs: wait_consider_task on 2 of 20 states {'memory': 2} | {'by': 'memory', 'said': '5 bytes of memory differ afterwards', 'where': [[366, 1265, 2, '00093d000000000000000000000000000000000000000000', '00127a000000000000000000000000000000000000000000'], [446, 
+  differs: __kmalloc_noprof on 10 of 17 states {'memory': 9, 'calls': 1} | {'by': 'memory', 'said': '507 bytes of memory differ afterwards', 'where': [[344, 3072, 507, '000000000000000000000000000000000000000000000000', '3f08feb678515e9026780fb72857ae3ba3ae63f60e583ac7']], '
+  differs: perf_copy_attr on 7 of 7 states {'breaks': 7} | {'by': 'breaks', 'said': 'the Rust went into exc_page_fault, the C returned', 'state': 'real call 1', 'c_log': ["enter   with the six argument registers 0x7ffd75b28ac0, 0xffff888000173e50, 0xb0, 0x0, 
+  differs: setup_APIC_timer on 2 of 3 states {'writes before a call': 2} | {'by': 'writes before a call', 'said': 'before call 2 (clockevents_config_and_register): 3 bytes written differently, first [0xffffffff81430fa8]: the C 0x21, the Rust 0x2f', 'state': 'real call 1', 'c
+  differs: inode_init_always_gfp on 16 of 16 states {'arguments': 16} | {'by': 'arguments', 'said': 'call 1, __init_rwsem: the C passes (0xffff8880001d6080, 0xffffffff8126ae71, 0xffffffff8157f824), the Rust (0xffff8880001d6080, OWN, 0x0)', 'state': 'real call 1', 'c_log':
+  differs: __radix_tree_preload on 1 of 12 states {'memory': 1} | {'by': 'memory', 'said': '846 bytes of memory differ afterwards', 'where': [[357, 40, 1, '207461696e74656420372e332e3820233120505245454d50', '007461696e74656420372e332e3820233120505245454d50'], [5176,
+  differs: rhashtable_rehash_alloc on 7 of 7 states {'breaks': 5, 'return': 2} | {'by': 'breaks', 'said': 'the Rust went into exc_page_fault, the C returned', 'state': 'real call 1', 'c_log': ['write   [0xffff888000264aa8] 8 bytes: 0x0 -> 0x0   (at bucket_table_alloc+0x94)', 'bran

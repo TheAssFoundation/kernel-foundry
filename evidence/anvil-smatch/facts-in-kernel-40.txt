@@ -1,0 +1,11 @@
+functions: {'never called by the workload': 1, 'failed': 5, 'ok': 34}
+states: {'smatch (ran)': 23, 'varied (did not return)': 1, 'varied (ran)': 644}
+planted defects that ran: 62
+  told on a real call                      9
+  told on a real call or a nudged state    12
+  ... or on a state from Smatch's values   13
+  told on a Smatch state at all            5
+right translations: 33; told apart on a real call 2, on a nudged state 0, on a Smatch state 0
+  told only by a Smatch state: select_collect_umount plant3 smatch [rsi+0]=0x8000000 (4 bytes)
+  told only by a Smatch state: select_collect_umount plant3 smatch [rsi+0]=0x8000000 (4 bytes)
+  told only by a Smatch state: select_collect_umount plant3 smatch [rsi+0]=0x8000000 (4 bytes)

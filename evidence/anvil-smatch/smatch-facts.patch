@@ -1,0 +1,1995 @@
+From d260eb0a9302b85df503953e512cda98aac804c9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 09:53:24 -0500
+Subject: [PATCH] facts: write down what a function decides on, touches and
+ gives back
+
+--facts logs one line for every comparison, case, mask, NULL check, write,
+read, call, array index, followed pointer, inline assembly and return, with
+the file and line that proves it and the name a constant has in the source.
+What the flow never reached is read from the source tree afterwards and marked
+"unseen". --facts-headers=DIR adds the inline functions of headers that Smatch
+leaves out, each once for a whole run.
+
+It only listens. The lines go to a file of their own and
+smatch_data/db/facts_db.py makes a database of its own out of them. Hooks save
+and restore what asking Smatch a question leaves behind (the value cache, the
+"parameter used" marks), so the other output does not change with it.
+
+Written with AI assistance (Claude).
+---
+ Documentation/facts.rst       |   68 ++
+ Documentation/index.rst       |    1 +
+ Makefile                      |    1 +
+ check_list.h                  |    1 +
+ smatch.c                      |    7 +
+ smatch.h                      |    5 +
+ smatch_data/db/facts_db.py    |  156 ++++
+ smatch_facts.c                | 1436 +++++++++++++++++++++++++++++++++
+ smatch_flow.c                 |    7 +
+ smatch_math.c                 |   21 +
+ smatch_scripts/test_kernel.sh |    7 +
+ validation/sm_facts.c         |  112 +++
+ 12 files changed, 1822 insertions(+)
+ create mode 100644 Documentation/facts.rst
+ create mode 100755 smatch_data/db/facts_db.py
+ create mode 100644 smatch_facts.c
+ create mode 100644 validation/sm_facts.c
+
+diff --git a/Documentation/facts.rst b/Documentation/facts.rst
+new file mode 100644
+index 0000000..85575d2
+--- /dev/null
++++ b/Documentation/facts.rst
+@@ -0,0 +1,68 @@
++--facts: what a function decides on, touches and gives back
++===========================================================
++
++``smatch --facts`` writes down one line for every decision, write, call, array
++index, followed pointer, piece of inline assembly and return of a function, with
++the file and line that proves it. It only listens: no state is set, no warning
++is printed, and the cross function database stays what it was. With
++``--file-output`` the lines go to ``<file>.c.smatch.facts``.
++
++A whole kernel::
++
++	mkdir /tmp/claims
++	smatch_scripts/test_kernel.sh --facts --facts-headers=/tmp/claims
++	smatch_data/db/facts_db.py stats
++
++That builds ``smatch_facts.sqlite``, a database of its own. Questions to it::
++
++	smatch_data/db/facts_db.py inputs  ___ratelimit
++	smatch_data/db/facts_db.py returns folio_referenced --smatch smatch_db.sqlite
++	smatch_data/db/facts_db.py show    kstrtoull
++	smatch_data/db/facts_db.py gaps    copy_process
++
++Kinds
++-----
++
++============  =============================================================
++compare       an input against a number; ``name=`` is the macro or enum
++case          a label of a switch on an input
++mask          the bits that are asked for, ``test_bit()`` included
++truth         only zero or not zero matters
++null-check    a pointer is asked for NULL
++versus        an input against another input
++index         an input indexes an array of this many entries
++read          a field, a global or ``*pointer`` is read, with its type
++followed      a pointer is followed; ``not-checked``: nothing before ruled NULL out
++write         a field, a global or ``*param`` is changed; ``from=`` says by what
++table         a constant a static table gives to a field
++call          with its arguments: ``0:$->burst`` is a field of parameter 0
++call-pointer  through a function pointer
++asm           ``asm-write``: what it changes, ``asm-goto``: where it can jump
++return        the expression, and in ``range`` what Smatch knows of it
++return-value  each number the text can give back, also through a variable
++function      the names of the parameters
++============  =============================================================
++
++``unseen`` in the last field
++----------------------------
++
++Smatch does not walk every path: a function can be too long, and a path can look
++impossible because it hangs on a callback. When a function ends its source is
++read once more without the flow, and what the first pass did not reach is
++written down with the word ``unseen``. Such a line is what the code says, without
++what Smatch would know about it.
++
++Header functions
++----------------
++
++Smatch leaves out inline functions of headers that a file does not use. With
++``--facts-headers=DIR`` their source is read too, each function once for the
++whole run. ``DIR`` has to exist and be empty at the start. The ``function`` line
++says ``source-only`` and the others ``source``: no ranges, everything else.
++
++What it does not know
++---------------------
++
++A fact is what one function's text says at one place. It does not say that a
++path can be taken, and ``return-value`` lists numbers, not every value: a
++return whose expression is no number is in the ``return`` line only.
+diff --git a/Documentation/index.rst b/Documentation/index.rst
+index 8c9a9e0..6647dd7 100644
+--- a/Documentation/index.rst
++++ b/Documentation/index.rst
+@@ -92,6 +92,7 @@ Some interesting external documentation:
+    doc-guide
+    TODO
+    smatch
++   facts
+ 
+ .. toctree::
+    :caption: Release Notes
+diff --git a/Makefile b/Makefile
+index 2b6c295..806dff6 100644
+--- a/Makefile
++++ b/Makefile
+@@ -281,6 +281,7 @@ SMATCH_OBJS += smatch_estate.o
+ SMATCH_OBJS += smatch_expressions.o
+ SMATCH_OBJS += smatch_expression_stacks.o
+ SMATCH_OBJS += smatch_extra.o
++SMATCH_OBJS += smatch_facts.o
+ SMATCH_OBJS += smatch_files.o
+ SMATCH_OBJS += smatch_flow.o
+ SMATCH_OBJS += smatch_fn_arg_link.o
+diff --git a/check_list.h b/check_list.h
+index b06344b..826ace9 100644
+--- a/check_list.h
++++ b/check_list.h
+@@ -298,6 +298,7 @@ CK(register_definition_db_callbacks_late) /* has to come after register_function
+ CK(register_kernel)  /* this is overwriting stuff from smatch_extra_late */
+ CK(check_wine)
+ CK(register_returns)
++CK(register_facts)  /* only listens: last, so every other id stays what it was */
+ 
+ #ifdef __undo_CK_def
+ #undef CK
+diff --git a/smatch.c b/smatch.c
+index a0338cd..a5d7d04 100644
+--- a/smatch.c
++++ b/smatch.c
+@@ -222,6 +222,12 @@ void parse_args(int *argcp, char ***argvp)
+ 			(*argvp)[1] = (*argvp)[0];
+ 			found = 1;
+ 		}
++		if (!found && !strncmp((*argvp)[1], "--facts-headers=", 16)) {
++			option_facts_headers = (*argvp)[1] + 16;
++			option_facts = 1;
++			(*argvp)[1] = (*argvp)[0];
++			found = 1;
++		}
+ 		if (!found && !strncmp((*argvp)[1], "--debug=", 8)) {
+ 			option_debug_check = (*argvp)[1] + 8;
+ 			(*argvp)[1] = (*argvp)[0];
+@@ -273,6 +279,7 @@ void parse_args(int *argcp, char ***argvp)
+ 		OPTION(no_db);
+ 		OPTION(succeed);
+ 		OPTION(print_names);
++		OPTION(facts);
+ 		if (!found)
+ 			break;
+ 		(*argcp)--;
+diff --git a/smatch.h b/smatch.h
+index 390342f..4f8f784 100644
+--- a/smatch.h
++++ b/smatch.h
+@@ -570,6 +570,8 @@ int implied_condition_true(struct expression *expr);
+ int implied_condition_false(struct expression *expr);
+ int can_integer_overflow(struct symbol *type, struct expression *expr);
+ void clear_math_cache(void);
++void save_math_cache(void);
++void restore_math_cache(void);
+ void clear_strip_cache(void);
+ void set_fast_math_only(void);
+ void clear_fast_math_only(void);
+@@ -749,6 +751,9 @@ extern int option_assume_loops;
+ extern int option_two_passes;
+ extern int option_no_db;
+ extern int option_file_output;
++extern int option_facts;
++extern char *option_facts_headers;
++extern FILE *facts_outfd;
+ extern int option_time;
+ extern int option_time_stmt;
+ extern struct expression_list *big_expression_stack;
+diff --git a/smatch_data/db/facts_db.py b/smatch_data/db/facts_db.py
+new file mode 100755
+index 0000000..7523944
+--- /dev/null
++++ b/smatch_data/db/facts_db.py
+@@ -0,0 +1,156 @@
++#!/usr/bin/python3
++# Copyright (C) 2026 TheAssFoundation.  Written with AI assistance (Claude).
++# Licensed under the GPL, version 2 or later, like the rest of Smatch.
++"""The facts of `smatch --facts` as a database of their own, and questions to it.
++
++  facts_db.py build DIR [--db FILE] [--strip PREFIX]   read every *.smatch.facts below DIR
++  facts_db.py show FUNCTION                            everything known about a function, in order of the source
++  facts_db.py inputs FUNCTION                          its inputs and the values it decides on
++  facts_db.py returns FUNCTION [--smatch smatch_db.sqlite]
++  facts_db.py gaps [FUNCTION]                          what Smatch itself never reached
++  facts_db.py stats
++
++Smatch's own smatch_db.sqlite is only ever read, never written.
++"""
++import argparse, collections, os, re, sqlite3, sys
++
++COLS = 'file line col function static kind param key member steps op value range note'.split()
++WHO = {-1: 'global', -2: 'local', -3: 'answer of', -9: ''}
++
++
++def build(top, db_file, strip):
++    tmp = db_file + '.new'
++    if os.path.exists(tmp):
++        os.unlink(tmp)
++    db = sqlite3.connect(tmp)
++    db.executescript('''
++        pragma journal_mode = off; pragma synchronous = off;
++        create table facts (file text, line integer, col integer, function text, static integer, kind text, param integer,
++                            key text, member text, steps text, op text, value text, range text, note text,
++                            unique (file, line, col, function, kind, param, key, steps, op, value, note));''')
++    files = lines = bad = 0
++    for d, _, names in os.walk(top):
++        for n in sorted(names):
++            if not n.endswith('.smatch.facts'):
++                continue
++            files += 1
++            rows = []
++            with open(os.path.join(d, n), encoding='utf8', errors='replace') as f:
++                for l in f:
++                    r = l.rstrip('\n').split('\t')
++                    lines += 1
++                    if len(r) != len(COLS):
++                        bad += 1      # said below, never dropped in silence
++                        continue
++                    if strip and r[0].startswith(strip):
++                        r[0] = r[0][len(strip):]
++                    r[0] = os.path.normpath(r[0])
++                    rows.append(r)
++            # a header's function is read once for every file that includes it: one row is enough
++            db.executemany(f"insert or ignore into facts values ({','.join('?' * len(COLS))})", rows)
++    db.executescript('''
++        create index facts_function on facts (function);
++        create index facts_member on facts (member, kind);
++        create index facts_kind on facts (kind);''')
++    db.commit()
++    n = db.execute('select count(*) from facts').fetchone()[0]
++    db.close()
++    os.replace(tmp, db_file)
++    print(f'{files} files, {lines} lines, {n} different facts, {bad} lines that could not be read -> {db_file}')
++    return 1 if bad else 0
++
++
++def name_of(r):
++    who = WHO.get(r['param'], f"parameter {r['param']}")
++    return f"{who} {r['key']}".strip() + (f" {r['steps']}" if r['steps'] else '') + (f"   {r['member']}" if r['member'] else '')
++
++
++def rows(db, function, where='', args=()):
++    q = f'select * from facts where function = ? {where} order by file, line, col'
++    return db.execute(q, (function, *args)).fetchall()
++
++
++def show(db, function):
++    for r in rows(db, function):
++        print(f"{r['file']}:{r['line']}: {r['kind']:13} {name_of(r)}  {r['op']} {r['value']}"
++              + (f"   here: {r['range']}" if r['range'] else '') + (f"   [{r['note'].strip()}]" if r['note'].strip() else ''))
++
++
++def inputs(db, function):
++    out = collections.OrderedDict()
++    for r in rows(db, function, "and kind in ('compare','case','mask','truth','null-check','index','versus','followed','read')"):
++        if r['param'] == -2 and not r['member']:
++            continue
++        out.setdefault((r['param'], r['key'], r['member']), []).append(r)
++    for (p, k, m), rs in out.items():
++        print(f"{WHO.get(p, f'parameter {p}')} {k}" + (f'   {m}' if m else ''))
++        if all(r['kind'] == 'read' for r in rs):
++            print(f"    read ({rs[0]['value']}), nothing in this function decides on it   {rs[0]['file']}:{rs[0]['line']}")
++        for r in rs:
++            if r['kind'] == 'read' or r['kind'] == 'followed' and r['note'] == 'known-not-null':
++                continue
++            text = {'followed': 'followed without a NULL check before it', 'truth': 'only zero or not zero', 'null-check': 'asked: is it NULL?'}.get(r['kind'], f"{r['op']} {r['value']}")
++            print(f"    {(r['steps'] + ' ') if r['steps'] else ''}{text}   {r['file']}:{r['line']}   {r['note'].strip()}")
++
++
++def numbers(text):
++    return [x for x in re.sub(r'\[.*?\]', '', text or '').split(',') if x]
++
++
++def returns(db, function, smatch):
++    for r in rows(db, function, "and kind in ('return', 'return-value')"):
++        print(f"{r['file']}:{r['line']}: {r['kind']:13} {r['value']}" + (f"   here: {r['range']}" if r['range'] else '') + (f"   [{r['note'].strip()}]" if r['note'].strip() else ''))
++    if smatch:
++        s = sqlite3.connect(f'file:{smatch}?mode=ro', uri=True)
++        print('stock Smatch:', ' | '.join(x for x, in s.execute('select distinct return from return_states where function = ? and type = 0', (function,))))
++
++
++def gaps(db, function):
++    q, a = ("and function = ?", (function,)) if function else ('', ())
++    if function:
++        for r in db.execute(f"select * from facts where note like '%unseen%' {q} order by file, line", a):
++            print(f"{r['file']}:{r['line']}: {r['kind']} {name_of(r)} {r['op']} {r['value']}")
++        return
++    for f, fn, n in db.execute("select file, function, count(*) c from facts where note like '%unseen%' group by 1, 2 order by c desc limit 60"):
++        print(n, f'{f}::{fn}')
++
++
++def stats(db):
++    one = lambda q: db.execute(q).fetchone()[0]
++    print('functions', one("select count(*) from (select distinct file, function from facts where kind = 'function')"))
++    for k, n, u in db.execute("select kind, count(*), sum(note like '%unseen%') from facts group by kind order by 2 desc"):
++        print(f'{n:9} {k}' + (f'   ({u} never reached by Smatch itself)' if u else ''))
++
++
++def main():
++    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    p.add_argument('what', choices=['build', 'show', 'inputs', 'returns', 'gaps', 'stats'])
++    p.add_argument('name', nargs='?')
++    p.add_argument('--db', default='smatch_facts.sqlite')
++    p.add_argument('--strip', default='', help='taken off the front of every file name')
++    p.add_argument('--smatch', help="Smatch's own database, to show beside")
++    a = p.parse_args()
++    if a.what in ('build', 'show', 'inputs', 'returns') and not a.name:
++        p.error(f'{a.what} needs a name')
++    if a.what == 'build':
++        return build(a.name, a.db, a.strip)
++    if not os.path.exists(a.db):
++        p.error(f'no such database: {a.db}')
++    db = sqlite3.connect(f'file:{a.db}?mode=ro', uri=True)
++    db.row_factory = sqlite3.Row
++    if a.what == 'returns':
++        returns(db, a.name, a.smatch)
++    elif a.what in ('gaps',):
++        gaps(db, a.name)
++    elif a.what == 'stats':
++        stats(db)
++    else:
++        {'show': show, 'inputs': inputs}[a.what](db, a.name)
++    return 0
++
++
++if __name__ == '__main__':
++    try:
++        sys.exit(main())
++    except BrokenPipeError:
++        sys.exit(0)
+diff --git a/smatch_facts.c b/smatch_facts.c
+new file mode 100644
+index 0000000..5d443b4
+--- /dev/null
++++ b/smatch_facts.c
+@@ -0,0 +1,1436 @@
++/*
++ * Copyright (C) 2026 TheAssFoundation.  Written with AI assistance (Claude).
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program; if not, see http://www.gnu.org/copyleft/gpl.txt
++ */
++
++/*
++ * --facts: write down what a function decides on, touches and gives back, each
++ * with the file and line that proves it.
++ *
++ * This only listens.  It sets no state, adds nothing to the cross function
++ * database and prints no warning.  With --file-output everything goes to its
++ * own file, <file>.c.smatch.facts, otherwise to stdout behind the word FACT.
++ * Without --facts nothing here is registered.
++ *
++ * There are two passes over every function:
++ *   1. the hooks, while Smatch walks the flow.  They know the ranges and where
++ *      a local variable came from;
++ *   2. a plain walk over the source tree when the function ends.  Smatch gives
++ *      up on some paths (a function too hairy, a jump out of inline assembly, a
++ *      callback it can't see into).  What pass 1 never reached is written down
++ *      here and marked "unseen", so a missing line never looks like a fact.
++ *
++ * One fact is one line, the fields split by tabs:
++ *   file line col function static kind param key member steps op value range note
++ *
++ *   param   0 and up: that parameter.  -1: a global.  -2: a local variable.
++ *           -3: the answer of a function, its name is the key.
++ *   key     what is meant, in Smatch's way: $->flags
++ *   member  (struct foo)->flags, when it is a field
++ *   steps   what was done to it before the comparison: &15 >>3
++ *   range   what Smatch knows about it at this point
++ *           "source": the function was read from its source alone (headers)
++ *   note    always-true, always-false, unseen, the name a number has, ...
++ */
++
++#include <fcntl.h>
++#include <unistd.h>
++#include "smatch.h"
++#include "scope.h"
++#include "smatch_slist.h"
++#include "smatch_extra.h"
++
++int option_facts;
++char *option_facts_headers;	/* a directory, see match_file_end() */
++FILE *facts_outfd;
++
++#define MAX_DEPTH 8
++#define SEEN_SIZE (1 << 16)
++
++struct slot {
++	int param;
++	char key[200];
++	char member[120];
++	char steps[80];
++	bool has_mask;
++	sval_t mask;
++};
++
++static unsigned long seen[SEEN_SIZE];
++static int nr_seen;
++static struct symbol *seen_fn;
++
++/* Set while a function is read from its source alone: Smatch has no state then. */
++static struct symbol *source_fn;
++
++/*
++ * Locals with one value for all of the function, for the pass over the source:
++ * during the flow get_assigned_expr() knows better.
++ */
++#define MAX_DEFS 1024
++static struct { struct symbol *sym; struct expression *expr; int nr; } defs[MAX_DEFS];
++static int nr_defs;
++static bool from_source;
++
++static bool saw(unsigned long val)
++{
++	unsigned long i;
++
++	if (!val)
++		val = 1;
++	i = (val ^ (val >> 17)) & (SEEN_SIZE - 1);
++	while (seen[i]) {
++		if (seen[i] == val)
++			return true;
++		i = (i + 1) & (SEEN_SIZE - 1);
++	}
++	/* Full means a very large function.  Repeats are better than a hang. */
++	if (nr_seen > SEEN_SIZE / 2)
++		return false;
++	seen[i] = val;
++	nr_seen++;
++	return false;
++}
++
++static unsigned long hash(const char *str)
++{
++	unsigned long h = 1469598103934665603UL;
++
++	while (*str)
++		h = (h ^ (unsigned char)*str++) * 1099511628211UL;
++	return h;
++}
++
++/*
++ * What tells two pieces of code apart.  Not the address: Smatch copies
++ * conditions.  Not the position alone: all of a macro has the same one.
++ */
++static struct expression *peel(struct expression *expr);
++
++static unsigned long name_of(struct expression *expr)
++{
++	unsigned long h;
++	char *text;
++
++	/* a hook can be handed the inside of what stands in the source */
++	if (expr && expr->type != EXPR_ASSIGNMENT)
++		expr = peel(expr);
++	if (!expr)
++		return 7;
++	text = expr_to_str(expr);
++	h = hash(text ?: "?");
++	free_string(text);
++	return h * 31 + expr->pos.line * 4096UL + expr->pos.pos + (expr->type << 1) + 7;
++}
++
++static bool known_name(unsigned long val)
++{
++	unsigned long i = (val ^ (val >> 17)) & (SEEN_SIZE - 1);
++
++	while (seen[i]) {
++		if (seen[i] == val)
++			return true;
++		i = (i + 1) & (SEEN_SIZE - 1);
++	}
++	return false;
++}
++
++static bool was_seen(struct expression *expr)
++{
++	return known_name(name_of(expr));
++}
++
++static void mark(struct expression *expr)
++{
++	saw(name_of(expr));
++}
++
++static bool stmt_was_seen(struct statement *stmt)
++{
++	return known_name((unsigned long)stmt * 31 + 7);
++}
++
++static void mark_stmt(struct statement *stmt)
++{
++	saw((unsigned long)stmt * 31 + 7);
++}
++
++static const char *missed(void)
++{
++	return source_fn ? "source" : "unseen";
++}
++
++static bool listening(void)
++{
++	return final_pass && !__inline_fn && cur_func_sym;
++}
++
++static void clean(char *str)
++{
++	for (; *str; str++) {
++		if ((unsigned char)*str < ' ')
++			*str = ' ';
++	}
++}
++
++static void write_fact(struct position pos, const char *kind, struct slot *s,
++		       const char *op, const char *value, const char *range,
++		       const char *note, bool each_line)
++{
++	static struct slot none = { .param = -9 };
++	char buf[1024], id[1100];
++	FILE *fd = facts_outfd ?: stdout;
++
++	if (!s)
++		s = &none;
++
++	snprintf(buf, sizeof(buf), "%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s",
++		 kind, s->param, s->key, s->member, s->steps,
++		 op ?: "", value ?: "", range ?: "", note ?: "");
++	/* tabs were put there on purpose, anything else that is not text wasn't */
++	for (char *p = buf; *p; p++) {
++		if ((unsigned char)*p < ' ' && *p != '\t')
++			*p = ' ';
++	}
++
++	if (each_line)
++		snprintf(id, sizeof(id), "%d:%d %s", pos.line, pos.pos, buf);
++	else
++		snprintf(id, sizeof(id), "%s", buf);
++	if (saw(hash(id)))
++		return;
++
++	fprintf(fd, "%s%s\t%d\t%d\t%s\t%d\t%s\n", facts_outfd ? "" : "FACT ",
++		stream_name(pos.stream), pos.line, pos.pos,
++		source_fn && source_fn->ident ? source_fn->ident->name : cur_func_sym ? get_function() : "",
++		source_fn ? !!(source_fn->ctype.modifiers & MOD_STATIC) : cur_func_sym ? !!fn_static() : 0, buf);
++}
++
++/* ---- which input an expression is ------------------------------------- */
++
++static struct expression *peel(struct expression *expr)
++{
++	struct statement *stmt;
++	int i;
++
++	for (i = 0; i < 12 && expr; i++) {
++		expr = strip_expr(expr);
++		if (!expr)
++			return NULL;
++		if (expr->type == EXPR_PREOP && expr->op == '(') {
++			expr = expr->unop;
++			continue;
++		}
++		/* ({ ...; x; }) is x.  READ_ONCE() looks like that. */
++		if (expr->type == EXPR_STATEMENT && expr->statement &&
++		    expr->statement->type == STMT_COMPOUND) {
++			stmt = last_ptr_list((struct ptr_list *)expr->statement->stmts);
++			if (stmt && stmt->type == STMT_LABEL)
++				stmt = stmt->label_statement;
++			if (stmt && stmt->type == STMT_EXPRESSION) {
++				expr = stmt->expression;
++				continue;
++			}
++			return expr;
++		}
++		/* *(const volatile int *)&(x) is x */
++		if (expr->type == EXPR_PREOP && expr->op == '*') {
++			struct expression *in = strip_expr(expr->unop);
++
++			while (in && in->type == EXPR_PREOP && in->op == '(')
++				in = strip_expr(in->unop);
++			if (in && in->type == EXPR_PREOP && in->op == '&') {
++				expr = in->unop;
++				continue;
++			}
++		}
++		if (expr->type == EXPR_ASSIGNMENT && expr->op == '=') {
++			expr = expr->right;
++			continue;
++		}
++		if (expr->type == EXPR_COMMA) {
++			expr = expr->right;
++			continue;
++		}
++		return expr;
++	}
++	return expr;
++}
++
++static bool is_outside(struct symbol *sym)
++{
++	return sym && (sym->ctype.modifiers & (MOD_TOPLEVEL | MOD_EXTERN | MOD_STATIC));
++}
++
++static void set_member(struct expression *expr, struct slot *s)
++{
++	char *member;
++
++	if (s->member[0] || !expr || expr->type != EXPR_DEREF)
++		return;
++	member = get_member_name(expr);
++	if (!member)
++		return;
++	snprintf(s->member, sizeof(s->member), "%s", member);
++	clean(s->member);	/* the name itself belongs to a cache: not freed */
++}
++
++static const char *const readers[] = {
++	"atomic_read", "atomic64_read", "atomic_long_read", "refcount_read",
++	"raw_atomic_read", "raw_atomic64_read", "raw_atomic_long_read",
++	"atomic_read_acquire", "atomic64_read_acquire", "atomic_long_read_acquire",
++};
++
++static bool is_reader(const char *fn)
++{
++	int i;
++
++	for (i = 0; i < ARRAY_SIZE(readers); i++) {
++		if (strcmp(fn, readers[i]) == 0)
++			return true;
++	}
++	return false;
++}
++
++static void add_step(struct slot *s, int op, struct expression *right, sval_t sval)
++{
++	int len = strlen(s->steps);
++
++	snprintf(s->steps + len, sizeof(s->steps) - len, "%s%s%s",
++		 len ? " " : "", show_special(op), sval_to_numstr(sval));
++	if (op == '&') {
++		s->has_mask = true;
++		s->mask = sval;
++	}
++}
++
++static struct expression *only_value(struct expression *expr)
++{
++	int i;
++
++	if (!from_source)
++		return get_assigned_expr(expr);
++	expr = strip_expr(expr);
++	if (!expr || expr->type != EXPR_SYMBOL)
++		return NULL;
++	for (i = 0; i < nr_defs; i++) {
++		if (defs[i].sym == expr->symbol)
++			return defs[i].nr == 1 ? defs[i].expr : NULL;
++	}
++	return NULL;
++}
++
++/* $ of a parameter and what hangs on it, by the text alone */
++static int param_by_source(struct expression *expr, char *key, int size, int depth)
++{
++	struct expression *from;
++	struct symbol *arg, *fn;
++	int param, i = 0;
++	char in[200];
++
++	expr = peel(expr);
++	if (!expr || depth > MAX_DEPTH)
++		return -2;
++	if (expr->type == EXPR_DEREF && expr->member) {
++		param = param_by_source(expr->deref, in, sizeof(in), depth + 1);
++		if (param < 0)
++			return -2;
++		if (in[0] == '*')
++			snprintf(key, size, "%s->%s", in + 1, expr->member->name);
++		else
++			snprintf(key, size, "%s.%s", in, expr->member->name);
++		return param;
++	}
++	if (expr->type == EXPR_PREOP && expr->op == '*') {
++		param = param_by_source(expr->unop, in, sizeof(in), depth + 1);
++		if (param < 0)
++			return -2;
++		snprintf(key, size, "*%s", in);
++		return param;
++	}
++	if (expr->type != EXPR_SYMBOL || !expr->symbol)
++		return -2;
++	fn = get_real_base_type(source_fn ?: cur_func_sym);
++	if (!fn)
++		return -2;
++	FOR_EACH_PTR(fn->arguments, arg) {
++		if (arg == expr->symbol) {
++			snprintf(key, size, "$");
++			return i;
++		}
++		i++;
++	} END_FOR_EACH_PTR(arg);
++	from = only_value(expr);
++	if (!from)
++		return -2;
++	return param_by_source(from, key, size, depth + 1);
++}
++
++static bool find_slot(struct expression *expr, struct slot *s, int depth)
++{
++	struct expression *from, *arg;
++	struct symbol *sym = NULL;
++	const char *key = NULL;
++	char *name;
++	sval_t sval;
++	int param;
++
++	expr = peel(expr);
++	if (!expr || depth > MAX_DEPTH)
++		return false;
++
++	switch (expr->type) {
++	case EXPR_VALUE:
++	case EXPR_STRING:
++	case EXPR_FVALUE:
++		return false;
++	case EXPR_BINOP:
++		if (get_value(expr->right, &sval)) {
++			if (!find_slot(expr->left, s, depth + 1))
++				return false;
++			add_step(s, expr->op, expr->right, sval);
++			return true;
++		}
++		if ((expr->op == '&' || expr->op == '|' || expr->op == '+') &&
++		    get_value(expr->left, &sval)) {
++			if (!find_slot(expr->right, s, depth + 1))
++				return false;
++			add_step(s, expr->op, expr->left, sval);
++			return true;
++		}
++		return false;
++	case EXPR_CALL:
++		if (expr->fn->type != EXPR_SYMBOL || !expr->fn->symbol_name)
++			return false;
++		name = expr->fn->symbol_name->name;
++		arg = get_argument_from_call_expr(expr->args, 0);
++		if (is_reader(name) && arg) {
++			arg = peel(arg);
++			if (arg && arg->type == EXPR_PREOP && arg->op == '&')
++				arg = arg->unop;
++			if (find_slot(arg, s, depth + 1))
++				return true;
++		}
++		s->param = -3;
++		snprintf(s->key, sizeof(s->key), "%s", name);
++		return true;
++	case EXPR_SYMBOL:
++	case EXPR_DEREF:
++	case EXPR_PREOP:
++		break;
++	default:
++		return false;
++	}
++
++	if (expr->type == EXPR_PREOP && expr->op != '*')
++		return false;
++
++	set_member(expr, s);
++
++	if (from_source) {
++		char by_source[200];
++
++		param = param_by_source(expr, by_source, sizeof(by_source), 0);
++		key = by_source;
++		if (param >= 0) {
++			s->param = param;
++			snprintf(s->key, sizeof(s->key), "%s", by_source);
++			from = only_value(expr);
++			if (!s->member[0] && from)
++				set_member(peel(from), s);
++			return true;
++		}
++	}
++	param = source_fn ? -2 : get_param_key_from_expr(expr, NULL, &key);
++	if (param >= 0 && key) {
++		s->param = param;
++		snprintf(s->key, sizeof(s->key), "%s", key);
++		clean(s->key);
++		/* a local that is a copy of a field: the field has the name */
++		from = get_assigned_expr(expr);
++		if (!s->member[0] && from)
++			set_member(peel(from), s);
++		return true;
++	}
++
++	name = expr_to_var_sym(expr, &sym);
++	if (!name || !sym) {
++		free_string(name);
++		/* foo[i].bar: the member still says what it is */
++		if (!s->member[0])
++			return false;
++		s->param = -2;
++		snprintf(s->key, sizeof(s->key), "%s", s->member);
++		return true;
++	}
++	s->param = is_outside(sym) ? -1 : -2;
++	snprintf(s->key, sizeof(s->key), "%s", name);
++	clean(s->key);
++	free_string(name);
++	if (s->param == -1)
++		return true;
++
++	/* A local.  It stands for what was put into it, when that is known. */
++	from = only_value(expr);
++	if (from && strip_expr(from) != expr) {
++		struct slot try = { .param = -2 };
++
++		if (find_slot(from, &try, depth + 1) && (try.param != -2 || try.member[0])) {
++			int len = strlen(try.steps);
++
++			if (s->steps[0])
++				snprintf(try.steps + len, sizeof(try.steps) - len,
++					 "%s%s", len ? " " : "", s->steps);
++			if (s->has_mask) {
++				try.has_mask = true;
++				try.mask = s->mask;
++			}
++			*s = try;
++		}
++	}
++	return true;
++}
++
++static const char *range_of(struct expression *expr)
++{
++	struct range_list *rl = NULL;
++
++	expr = strip_expr(expr);
++	if (!expr || from_source || !get_type(expr))
++		return "";
++	if (!get_implied_rl(expr, &rl) || !rl)
++		return "";
++	return show_rl(rl);
++}
++
++static const char *macro_of(struct expression *expr)
++{
++	const char *macro, *name;
++
++	if (!expr)
++		return "";
++	macro = get_macro_name(expr->pos);
++	if (macro)
++		return macro;
++	/* an enum: the tree has only the number, the source still has the name */
++	expr = strip_expr(expr);
++	if (!expr || expr->type != EXPR_VALUE)
++		return "";
++	name = pos_ident(expr->pos);
++	return name ?: "";
++}
++
++static bool is_ptr(struct expression *expr)
++{
++	struct symbol *type = get_type(expr);
++
++	return type && type->type == SYM_PTR;
++}
++
++/* ---- the facts -------------------------------------------------------- */
++
++static const char *outcome(struct expression *expr, bool flow)
++{
++	if (!flow)
++		return missed();
++	if (implied_condition_true(expr))
++		return "always-true";
++	if (implied_condition_false(expr))
++		return "always-false";
++	return "";
++}
++
++static void say_mask(struct expression *expr, struct slot *s, const char *note)
++{
++	if (s->has_mask)
++		write_fact(expr->pos, "mask", s, "&", sval_to_numstr(s->mask), "", note, false);
++}
++
++static void say_condition(struct expression *expr, bool flow)
++{
++	struct expression *left, *right;
++	struct slot s = {}, other = {};
++	char note[200];
++	sval_t sval;
++	int op;
++
++	expr = peel(expr);
++	if (!expr)
++		return;
++	mark(expr);
++
++	if (expr->type == EXPR_PREOP && expr->op == '!') {
++		say_condition(expr->unop, flow);
++		return;
++	}
++	if (expr->type == EXPR_LOGICAL)
++		return;	/* its two sides come one by one */
++	if (get_value(expr, &sval))
++		return;
++
++	if (expr->type == EXPR_COMPARE) {
++		left = expr->left;
++		right = expr->right;
++		op = expr->op;
++		if (get_value(left, &sval)) {
++			left = expr->right;
++			right = expr->left;
++			op = flip_comparison(op);
++		}
++		if (!find_slot(left, &s, 0))
++			return;
++		if (get_value(right, &sval)) {
++			snprintf(note, sizeof(note), "%s%s%s", outcome(expr, flow),
++				 macro_of(right)[0] ? " name=" : "", macro_of(right));
++			write_fact(expr->pos, is_ptr(left) && sval.value == 0 ? "null-check" : "compare",
++				   &s, show_special(op), sval_to_numstr(sval),
++				   flow ? range_of(left) : "", note, true);
++			say_mask(expr, &s, outcome(expr, flow));
++			return;
++		}
++		if (find_slot(right, &other, 0)) {
++			write_fact(expr->pos, "versus", &s, show_special(op), other.key,
++				   flow ? range_of(left) : "", outcome(expr, flow), true);
++			write_fact(expr->pos, "versus", &other, show_special(flip_comparison(op)), s.key,
++				   flow ? range_of(right) : "", outcome(expr, flow), true);
++		}
++		return;
++	}
++
++	if (!find_slot(expr, &s, 0))
++		return;
++	write_fact(expr->pos, is_ptr(expr) ? "null-check" : "truth", &s, "!=", "0",
++		   flow ? range_of(expr) : "", outcome(expr, flow), true);
++	say_mask(expr, &s, outcome(expr, flow));
++}
++
++/* flags & O_CLOEXEC, wherever it stands */
++static void say_bits(struct expression *expr, bool flow)
++{
++	struct slot s = {};
++
++	if (expr->op != '&' || !find_slot(expr, &s, 0))
++		return;
++	say_mask(expr, &s, flow ? "" : missed());
++}
++
++static void match_binop(struct expression *expr)
++{
++	if (!listening() || expr->type != EXPR_BINOP)
++		return;
++	mark(expr);
++	say_bits(expr, true);
++}
++
++static void say_read(struct expression *expr)
++{
++	struct symbol *type = get_type(expr);
++	struct slot s = {};
++
++	/* the whole of a structure is no value, and an array is its address */
++	if (!type || type->type == SYM_STRUCT || type->type == SYM_UNION || type->type == SYM_ARRAY || type->type == SYM_FN)
++		return;
++	if (!find_slot(expr, &s, 0) || s.param == -3 || (s.param == -2 && !s.member[0]))
++		return;
++	write_fact(expr->pos, "read", &s, "", type_to_str(type), "", "", false);
++}
++
++static void match_condition(struct expression *expr)
++{
++	if (!listening())
++		return;
++	say_condition(expr, true);
++}
++
++static void say_case(struct expression *expr, struct statement *stmt, bool flow)
++{
++	struct slot s = {};
++	char value[64];
++	sval_t from, to;
++
++	if (!stmt->case_expression || !find_slot(expr, &s, 0))
++		return;
++	if (!get_value(stmt->case_expression, &from))
++		return;
++	if (stmt->case_to && get_value(stmt->case_to, &to))
++		snprintf(value, sizeof(value), "%s-%s", sval_to_str(from), sval_to_str(to));
++	else
++		snprintf(value, sizeof(value), "%s", sval_to_numstr(from));
++	write_fact(stmt->pos, "case", &s, "==", value, flow ? range_of(expr) : "",
++		   macro_of(stmt->case_expression), true);
++}
++
++/* The labels of one switch, not those of a switch inside it. */
++static void say_cases(struct expression *expr, struct statement *stmt, bool flow, int depth)
++{
++	struct statement *tmp;
++
++	if (!stmt || depth > 60)
++		return;
++	switch (stmt->type) {
++	case STMT_COMPOUND:
++		FOR_EACH_PTR(stmt->stmts, tmp) {
++			say_cases(expr, tmp, flow, depth + 1);
++		} END_FOR_EACH_PTR(tmp);
++		return;
++	case STMT_CASE:
++		say_case(expr, stmt, flow);
++		say_cases(expr, stmt->case_statement, flow, depth + 1);
++		return;
++	case STMT_LABEL:
++		say_cases(expr, stmt->label_statement, flow, depth + 1);
++		return;
++	case STMT_IF:
++		say_cases(expr, stmt->if_true, flow, depth + 1);
++		say_cases(expr, stmt->if_false, flow, depth + 1);
++		return;
++	default:
++		return;
++	}
++}
++
++static void match_stmt(struct statement *stmt)
++{
++	if (!listening() || stmt->type != STMT_SWITCH)
++		return;
++	mark_stmt(stmt);
++	say_cases(stmt->switch_expression, stmt->switch_statement, true, 0);
++}
++
++static void say_write(struct expression *expr, bool flow)
++{
++	struct expression *left = peel(expr->left);
++	struct slot s = {}, from = {};
++	const char *value = "";
++	char note[320] = "";
++	sval_t sval;
++
++	mark(expr);
++	if (!left || (left->type != EXPR_DEREF && left->type != EXPR_SYMBOL &&
++		      !(left->type == EXPR_PREOP && left->op == '*')))
++		return;
++	if (left->type == EXPR_SYMBOL && !is_outside(left->symbol))
++		return;
++	if (!find_slot(left, &s, 0))
++		return;
++
++	if (get_value(expr->right, &sval))
++		value = sval_to_numstr(sval);
++	else if (find_slot(expr->right, &from, 0))
++		snprintf(note, sizeof(note), "from=%d:%s%s%s", from.param, from.key,
++			 from.steps[0] ? " " : "", from.steps);
++	write_fact(expr->pos, "write", &s, show_special(expr->op), value,
++		   flow ? range_of(expr->right) : "", flow ? note : missed(), true);
++}
++
++static void match_assign(struct expression *expr)
++{
++	if (!listening() || __in_fake_assign || __in_fake_parameter_assign)
++		return;
++	say_write(expr, true);
++}
++
++static void match_table(struct expression *expr)
++{
++	struct expression *left;
++	struct slot s = { .param = -1 };
++	char *name;
++	sval_t sval;
++
++	/* struct foo bar = { .burst = 10 }; */
++	if (__inline_fn || cur_func_sym || !expr->pos.line)	/* no line: what the compiler zeroes */
++		return;
++	left = strip_expr(expr->left);
++	if (!left || left->type != EXPR_DEREF || !get_value(expr->right, &sval))
++		return;
++	set_member(left, &s);
++	name = expr_to_str(left);
++	if (name)
++		snprintf(s.key, sizeof(s.key), "%s", name);
++	clean(s.key);
++	free_string(name);
++	write_fact(expr->pos, "table", &s, "=", sval_to_numstr(sval), "", macro_of(expr->right), true);
++}
++
++static void say_call(struct expression *expr, bool flow)
++{
++	struct slot s = { .param = -3 };
++	struct expression *arg;
++	char args[400] = "", *name = NULL;
++	int len = 0, i = 0;
++	bool direct;
++
++	mark(expr);
++	direct = expr->fn->type == EXPR_SYMBOL && expr->fn->symbol_name &&
++		 get_type(expr->fn) && get_type(expr->fn)->type == SYM_FN;
++	if (direct) {
++		snprintf(s.key, sizeof(s.key), "%s", expr->fn->symbol_name->name);
++		if (strncmp(s.key, "__builtin_", 10) == 0 ||
++		    strncmp(s.key, "__compiletime_assert", 20) == 0)
++			return;
++	} else {
++		struct slot ptr = {};
++
++		if (find_slot(expr->fn, &ptr, 0)) {
++			s = ptr;
++		} else {
++			name = expr_to_str(expr->fn);
++			snprintf(s.key, sizeof(s.key), "%s", name ?: "?");
++			clean(s.key);
++			free_string(name);
++		}
++	}
++
++	FOR_EACH_PTR(expr->args, arg) {
++		struct expression *in = NULL;
++		struct slot a = {};
++		sval_t sval;
++
++		if (len > sizeof(args) - 60)
++			break;
++		len += snprintf(args + len, sizeof(args) - len, "%s", i++ ? ", " : "");
++		if (get_value(arg, &sval) && (!is_ptr(arg) || sval.value == 0))
++			len += snprintf(args + len, sizeof(args) - len, "%s", sval_to_numstr(sval));
++		else if (find_slot(arg, &a, 0))
++			len += snprintf(args + len, sizeof(args) - len, "%d:%.40s%s%.16s", a.param, a.key,
++					a.steps[0] ? " " : "", a.steps);
++		else if ((in = peel(arg)) && in->type == EXPR_PREOP && in->op == '&' && find_slot(in->unop, &a, 0))
++			len += snprintf(args + len, sizeof(args) - len, "&%d:%.40s", a.param, a.key);
++		else if (in && in->type == EXPR_STRING)
++			len += snprintf(args + len, sizeof(args) - len, "text");
++		else
++			len += snprintf(args + len, sizeof(args) - len, "?");
++		if (len >= sizeof(args))
++			break;
++	} END_FOR_EACH_PTR(arg);
++
++	write_fact(expr->pos, direct ? "call" : "call-pointer", &s, "", args, "", flow ? "" : missed(), true);
++
++	/* test_bit(3, &x->flags) asks for one bit */
++	if (direct && strstr(s.key, "test_") && strstr(s.key, "bit")) {
++		struct expression *word = get_argument_from_call_expr(expr->args, 1);
++		struct slot w = {};
++		char value[32];
++		sval_t nr;
++
++		arg = get_argument_from_call_expr(expr->args, 0);
++		word = peel(word);
++		if (word && word->type == EXPR_PREOP && word->op == '&')
++			word = word->unop;
++		if (arg && word && get_value(arg, &nr) && nr.uvalue < 64 && find_slot(word, &w, 0)) {
++			snprintf(value, sizeof(value), "%llu", 1ULL << nr.uvalue);
++			write_fact(expr->pos, "mask", &w, "&", value, "", flow ? "bit" : missed(), false);
++		}
++	}
++}
++
++static void match_call(struct expression *expr)
++{
++	if (!listening())
++		return;
++	say_call(expr, true);
++}
++
++static void match_deref(struct expression *expr)
++{
++	struct range_list *rl = NULL;
++	struct slot s = {};
++	const char *note = "not-checked";
++
++	if (!listening())
++		return;
++	expr = peel(expr);
++	if (!expr || expr->type == EXPR_VALUE || !is_ptr(expr) || (get_type(expr) && get_real_base_type(get_type(expr)) &&
++	    get_real_base_type(get_type(expr))->type == SYM_FN) || !find_slot(expr, &s, 0) || s.steps[0])
++		return;
++	if (get_implied_rl(expr, &rl) && rl && !rl_has_sval(rl, sval_type_val(rl_type(rl), 0)))
++		note = "known-not-null";
++	write_fact(expr->pos, "followed", &s, "", "", "", note, false);
++}
++
++static void say_index(struct expression *expr, bool flow)
++{
++	struct expression *offset;
++	struct slot s = {};
++	char value[32];
++	int size;
++
++	mark(expr);
++	offset = get_array_offset(expr);
++	if (!offset || !find_slot(offset, &s, 0))
++		return;
++	size = get_array_size(get_array_base(expr));
++	if (size <= 0)
++		return;
++	snprintf(value, sizeof(value), "%d", size);
++	write_fact(expr->pos, "index", &s, "<", value, flow ? range_of(offset) : "", flow ? "" : missed(), true);
++}
++
++static void say_step(struct expression *expr, bool flow)
++{
++	struct expression *what = peel(expr->unop);
++	struct slot s = {};
++
++	mark(expr);
++	if (!what || (what->type == EXPR_SYMBOL && !is_outside(what->symbol)) || !find_slot(what, &s, 0))
++		return;
++	write_fact(expr->pos, "write", &s, show_special(expr->op), "", flow ? range_of(what) : "", flow ? "" : missed(), true);
++}
++
++static bool is_step(struct expression *expr)
++{
++	return (expr->type == EXPR_PREOP || expr->type == EXPR_POSTOP) &&
++	       (expr->op == SPECIAL_INCREMENT || expr->op == SPECIAL_DECREMENT);
++}
++
++static void match_array(struct expression *expr)
++{
++	if (!listening())
++		return;
++	if (is_step(expr))
++		say_step(expr, true);
++	else if (is_array(expr))
++		say_index(expr, true);
++}
++
++static void match_asm(struct statement *stmt)
++{
++	struct asm_operand *op;
++	struct symbol *label;
++	char *text;
++
++	if (!listening())
++		return;
++	mark_stmt(stmt);
++	text = stmt->asm_string && stmt->asm_string->type == EXPR_STRING && stmt->asm_string->string ?
++	       alloc_string(stmt->asm_string->string->data) : NULL;
++	if (text) {
++		clean(text);
++		if (strlen(text) > 160)
++			text[160] = '\0';
++	}
++	/* an empty one with nothing going out is only a barrier to the compiler */
++	write_fact(stmt->pos, "asm", NULL, "", text, "", text && text[0] ? "" : "empty", true);
++	FOR_EACH_PTR(stmt->asm_outputs, op) {
++		struct slot s = {};
++
++		if (op->expr && find_slot(op->expr, &s, 0))
++			write_fact(stmt->pos, "asm-write", &s, "=", "", "", text ?: "", true);
++	} END_FOR_EACH_PTR(op);
++	FOR_EACH_PTR(stmt->asm_labels, label) {
++		if (label->ident)
++			write_fact(stmt->pos, "asm-goto", NULL, "", label->ident->name, "", "", true);
++	} END_FOR_EACH_PTR(label);
++	free_string(text);
++}
++
++/* ---- what comes back -------------------------------------------------- */
++
++static struct symbol *return_var;	/* return ret; */
++
++/* Every number an expression can stand for by its text alone. */
++static void say_constants(struct expression *expr, const char *note, int depth)
++{
++	sval_t sval;
++
++	expr = peel(expr);
++	if (!expr || depth > MAX_DEPTH)
++		return;
++	if (get_value(expr, &sval)) {
++		write_fact(expr->pos, "return-value", NULL, "=", sval_to_numstr(sval), "",
++			   macro_of(expr)[0] ? macro_of(expr) : note, false);
++		return;
++	}
++	if (expr->type == EXPR_CONDITIONAL || expr->type == EXPR_SELECT) {
++		if (expr->cond_true)
++			say_constants(expr->cond_true, note, depth + 1);
++		say_constants(expr->cond_false, note, depth + 1);
++	}
++}
++
++static void say_return(struct expression *expr, struct position pos, bool flow)
++{
++	struct slot s = {};
++	char *text;
++
++	if (!expr)
++		return;
++	mark(expr);
++	text = expr_to_str(expr);
++	if (text)
++		clean(text);
++	find_slot(expr, &s, 0);
++	write_fact(pos, "return", s.key[0] ? &s : NULL, "", text ?: "",
++		   flow ? range_of(expr) : "", flow ? "" : missed(), true);
++	free_string(text);
++	say_constants(expr, flow ? "" : missed(), 0);
++	expr = peel(expr);
++	if (expr && expr->type == EXPR_SYMBOL && !is_outside(expr->symbol))
++		return_var = expr->symbol;
++}
++
++static void match_return(struct expression *expr)
++{
++	if (!listening() || !expr)
++		return;
++	say_return(expr, expr->pos, true);
++}
++
++/* ---- the second pass: the source as it stands ------------------------- */
++
++static void walk_stmt(struct statement *stmt, int depth);
++static void walk_expr(struct expression *expr, int depth);
++static void walk_condition(struct expression *expr, int depth);
++static void walk_place(struct expression *expr, int depth);
++
++static struct symbol *result_of;	/* set: only look for what is put into it */
++
++static void add_def(struct symbol *sym, struct expression *expr, int nr)
++{
++	int i;
++
++	if (!sym || is_outside(sym))
++		return;
++	for (i = 0; i < nr_defs; i++) {
++		if (defs[i].sym == sym) {
++			if (!defs[i].nr)
++				defs[i].expr = expr;
++			defs[i].nr += nr;
++			return;
++		}
++	}
++	if (nr_defs >= MAX_DEFS)
++		return;
++	defs[nr_defs].sym = sym;
++	defs[nr_defs].expr = expr;
++	defs[nr_defs++].nr = nr;
++}
++static bool collecting;		/* the walk only fills defs[] */
++
++static void walk_list(struct expression_list *list, int depth)
++{
++	struct expression *tmp;
++
++	FOR_EACH_PTR(list, tmp) {
++		walk_expr(tmp, depth);
++	} END_FOR_EACH_PTR(tmp);
++}
++
++/* Where something is, not what is in it. */
++static void walk_place(struct expression *expr, int depth)
++{
++	int i;
++
++	for (i = 0; expr && i < 20; i++) {
++		if (expr->type == EXPR_PREOP && expr->op == '(') {
++			expr = expr->unop;
++			continue;
++		}
++		if (expr->type == EXPR_DEREF) {
++			expr = expr->deref;	/* a structure in a structure, or *pointer */
++			continue;
++		}
++		if (expr->type == EXPR_PREOP && expr->op == '*') {
++			walk_expr(expr->unop, depth);
++			return;
++		}
++		break;
++	}
++	if (expr && expr->type != EXPR_SYMBOL)
++		walk_expr(expr, depth);
++}
++
++static void walk_expr(struct expression *expr, int depth)
++{
++	if (!expr || depth > 400)
++		return;
++	depth++;
++
++	switch (expr->type) {
++	case EXPR_COMPARE:
++		if (!result_of && !was_seen(expr))
++			say_condition(expr, false);
++		/* fallthrough */
++	case EXPR_BINOP:
++		if (!result_of && expr->type == EXPR_BINOP && !was_seen(expr))
++			say_bits(expr, false);
++		/* fallthrough */
++	case EXPR_COMMA:
++		walk_expr(expr->left, depth);
++		walk_expr(expr->right, depth);
++		return;
++	case EXPR_LOGICAL:
++		walk_condition(expr->left, depth);
++		walk_condition(expr->right, depth);
++		return;
++	case EXPR_ASSIGNMENT:
++		if (collecting) {
++			struct expression *left = strip_expr(expr->left);
++
++			if (left && left->type == EXPR_SYMBOL)
++				add_def(left->symbol, expr->right, expr->op == '=' ? 1 : 2);
++		} else if (result_of) {
++			struct expression *left = strip_expr(expr->left);
++
++			if (left && left->type == EXPR_SYMBOL && left->symbol == result_of && expr->op == '=')
++				say_constants(expr->right, "through-a-variable", 0);
++		} else if (!was_seen(expr)) {
++			say_write(expr, false);
++		}
++		/* x->a = 1 reads x and not x->a */
++		if (expr->op == '=')
++			walk_place(expr->left, depth);
++		else
++			walk_expr(expr->left, depth);
++		walk_expr(expr->right, depth);
++		return;
++	case EXPR_SYMBOL:
++		if (!result_of && is_outside(expr->symbol))
++			say_read(expr);
++		return;
++	case EXPR_DEREF:
++		if (!result_of)
++			say_read(expr);
++		walk_place(expr, depth);
++		return;
++	case EXPR_PREOP:
++	case EXPR_POSTOP:
++		if (!result_of && is_step(expr) && !was_seen(expr))
++			say_step(expr, false);
++		if (collecting && expr->unop && (is_step(expr) || expr->op == '&')) {
++			struct expression *what = strip_expr(expr->unop);
++
++			if (what && what->type == EXPR_SYMBOL)
++				add_def(what->symbol, NULL, 2);
++		}
++		if (expr->type == EXPR_PREOP && expr->op == '&') {
++			walk_place(expr->unop, depth);
++			return;
++		}
++		if (!result_of && expr->type == EXPR_PREOP && expr->op == '*' && !is_array(expr))
++			say_read(expr);
++		if (!result_of && is_array(expr) && !was_seen(expr))
++			say_index(expr, false);
++		walk_expr(expr->unop, depth);
++		return;
++	case EXPR_CAST:
++	case EXPR_FORCE_CAST:
++	case EXPR_IMPLIED_CAST:
++		walk_expr(expr->cast_expression, depth);
++		return;
++	case EXPR_CONDITIONAL:
++	case EXPR_SELECT:
++		walk_condition(expr->conditional, depth);
++		walk_expr(expr->cond_true, depth);
++		walk_expr(expr->cond_false, depth);
++		return;
++	case EXPR_STATEMENT:
++		walk_stmt(expr->statement, depth);
++		return;
++	case EXPR_CALL:
++		if (!result_of && !was_seen(expr))
++			say_call(expr, false);
++		walk_list(expr->args, depth);
++		return;
++	case EXPR_INITIALIZER:
++		walk_list(expr->expr_list, depth);
++		return;
++	case EXPR_IDENTIFIER:
++		walk_expr(expr->ident_expression, depth);
++		return;
++	case EXPR_INDEX:
++		walk_expr(expr->idx_expression, depth);
++		return;
++	case EXPR_POS:
++		walk_expr(expr->init_expr, depth);
++		return;
++	default:
++		/* sizeof() and friends are not carried out */
++		return;
++	}
++}
++
++static void walk_condition(struct expression *expr, int depth)
++{
++	struct expression *bare = peel(expr);
++
++	while (bare && bare->type == EXPR_PREOP && bare->op == '!')
++		bare = peel(bare->unop);
++	if (!bare)
++		return;
++	if (!result_of && !was_seen(bare))
++		say_condition(bare, false);
++	walk_expr(expr, depth);
++}
++
++static void walk_stmt(struct statement *stmt, int depth)
++{
++	struct statement *tmp;
++	struct symbol *sym;
++
++	if (!stmt || depth > 400)
++		return;
++	depth++;
++
++	switch (stmt->type) {
++	case STMT_DECLARATION:
++		FOR_EACH_PTR(stmt->declaration, sym) {
++			if (collecting)
++				add_def(sym, sym->initializer, sym->initializer ? 1 : 0);
++			if (result_of && sym == result_of && sym->initializer)
++				say_constants(sym->initializer, "through-a-variable", 0);
++			walk_expr(sym->initializer, depth);
++		} END_FOR_EACH_PTR(sym);
++		return;
++	case STMT_EXPRESSION:
++		walk_expr(stmt->expression, depth);
++		return;
++	case STMT_COMPOUND:
++		FOR_EACH_PTR(stmt->stmts, tmp) {
++			walk_stmt(tmp, depth);
++		} END_FOR_EACH_PTR(tmp);
++		return;
++	case STMT_RETURN:
++		if (stmt->ret_value && !result_of && !was_seen(stmt->ret_value))
++			say_return(stmt->ret_value, stmt->pos, false);
++		walk_expr(stmt->ret_value, depth);
++		return;
++	case STMT_IF:
++		walk_condition(stmt->if_conditional, depth);
++		walk_stmt(stmt->if_true, depth);
++		walk_stmt(stmt->if_false, depth);
++		return;
++	case STMT_SWITCH:
++		if (!result_of && !stmt_was_seen(stmt))
++			say_cases(stmt->switch_expression, stmt->switch_statement, false, 0);
++		walk_expr(stmt->switch_expression, depth);
++		walk_stmt(stmt->switch_statement, depth);
++		return;
++	case STMT_CASE:
++		walk_stmt(stmt->case_statement, depth);
++		return;
++	case STMT_LABEL:
++		walk_stmt(stmt->label_statement, depth);
++		return;
++	case STMT_ITERATOR:
++		walk_stmt(stmt->iterator_pre_statement, depth);
++		walk_condition(stmt->iterator_pre_condition, depth);
++		walk_stmt(stmt->iterator_statement, depth);
++		walk_stmt(stmt->iterator_post_statement, depth);
++		if (stmt->iterator_post_condition != stmt->iterator_pre_condition)
++			walk_condition(stmt->iterator_post_condition, depth);
++		return;
++	case STMT_ASM:
++		if (collecting) {
++			struct asm_operand *out;
++
++			FOR_EACH_PTR(stmt->asm_outputs, out) {
++				struct expression *what = strip_expr(out->expr);
++
++				if (what && what->type == EXPR_SYMBOL)
++					add_def(what->symbol, NULL, 2);
++			} END_FOR_EACH_PTR(out);
++		}
++		if (!result_of && !stmt_was_seen(stmt))
++			write_fact(stmt->pos, "asm", NULL, "", "", "", missed(), true);
++		return;
++	default:
++		return;
++	}
++}
++
++static void match_func_start(struct symbol *sym)
++{
++	if (__inline_fn && !source_fn)
++		return;
++	if (seen_fn != sym) {
++		memset(seen, 0, sizeof(seen));
++		nr_seen = 0;
++		seen_fn = sym;
++		return_var = NULL;
++	}
++}
++
++static void say_function(struct symbol *sym, struct symbol *fn, const char *how)
++{
++	char names[600] = "";
++	struct symbol *arg;
++	int len = 0;
++
++	FOR_EACH_PTR(fn->arguments, arg) {
++		if (len < sizeof(names) - 80)
++			len += snprintf(names + len, sizeof(names) - len, "%s%s", len ? "," : "",
++					arg->ident ? arg->ident->name : "?");
++	} END_FOR_EACH_PTR(arg);
++	write_fact(sym->pos, "function", NULL, "", names, "", how, true);
++}
++
++/* Everything the source of one function says, less what the flow has said already. */
++static void read_source(struct statement *body)
++{
++	static struct symbol nobody;
++
++	from_source = true;
++
++	nr_defs = 0;
++	collecting = true;
++	result_of = &nobody;
++	walk_stmt(body, 0);
++	collecting = false;
++	result_of = NULL;
++
++	walk_stmt(body, 0);
++	if (return_var) {
++		result_of = return_var;
++		walk_stmt(body, 0);
++		result_of = NULL;
++	}
++
++	from_source = false;
++}
++
++static void match_func_end(struct symbol *sym)
++{
++	struct statement *body;
++	struct symbol *fn;
++
++	if (!listening())
++		return;
++	fn = get_real_base_type(cur_func_sym);
++	if (!fn)
++		return;
++	body = fn->stmt ?: fn->inline_stmt;
++	if (!body)
++		return;
++	say_function(cur_func_sym, fn, __bail_on_rest_of_function ? "gave-up" : "");
++	read_source(body);
++	fflush(facts_outfd ?: stdout);
++}
++
++/*
++ * A header is read again for every file that includes it.  The first process to
++ * come to a function takes it: creating a file that must not exist yet is safe
++ * between processes.
++ */
++static bool take(struct symbol *sym)
++{
++	char name[4096];
++	int fd;
++
++	snprintf(name, sizeof(name), "%s/%016lx-%d-%s", option_facts_headers,
++		 hash(stream_name(sym->pos.stream)), sym->pos.line, sym->ident->name);
++	fd = open(name, O_CREAT | O_EXCL | O_WRONLY, 0644);
++	if (fd < 0)
++		return false;
++	close(fd);
++	return true;
++}
++
++/*
++ * --facts-headers=DIR: Smatch leaves out inline functions of headers that it had
++ * no reason to look at.  Their source is read here, without the flow.  DIR has
++ * to exist and be empty when a run over a tree begins.
++ */
++static void match_file_end(struct symbol_list *sym_list)
++{
++	struct scope *scopes[6];
++	struct symbol *sym, *fn;
++	int i, nr = 0;
++
++	if (!option_facts_headers)
++		return;
++
++	if (file_scope)
++		scopes[nr++] = file_scope;
++	if (global_scope && global_scope != file_scope)
++		scopes[nr++] = global_scope;
++
++	FOR_EACH_PTR(sym_list, sym) {
++		for (i = 0; i < nr; i++) {
++			if (scopes[i] == sym->scope)
++				break;
++		}
++		if (i == nr && nr < ARRAY_SIZE(scopes) && sym->scope)
++			scopes[nr++] = sym->scope;
++	} END_FOR_EACH_PTR(sym);
++
++	for (i = 0; i < nr; i++) {
++		FOR_EACH_PTR(scopes[i]->symbols, sym) {
++			if (sym->type != SYM_NODE || !sym->ident || sym->parsed)
++				continue;
++			fn = sym->ctype.base_type;	/* only looked at: get_base_type() writes into it */
++			if (!fn || fn->type != SYM_FN || (!fn->inline_stmt && !fn->stmt))
++				continue;
++			if (!take(sym))
++				continue;
++			match_func_start(sym);
++			source_fn = sym;
++			say_function(sym, fn, "source-only");
++			read_source(fn->stmt ?: fn->inline_stmt);
++			source_fn = NULL;
++		} END_FOR_EACH_PTR(sym);
++	}
++	fflush(facts_outfd ?: stdout);
++}
++
++/*
++ * Asking Smatch something is not free of traces.  Reading a state counts as
++ * "the function uses this parameter" (PARAM_USED in the database), and an answer
++ * stays in a cache for the next one who asks.  Every hook goes through here, so
++ * that the output of the other checks is the same with and without --facts.
++ */
++#define READ_ALONG(fn, type)			\
++static void along_##fn(type arg)		\
++{						\
++	__ignore_param_used++;			\
++	save_math_cache();			\
++	fn(arg);				\
++	restore_math_cache();			\
++	__ignore_param_used--;			\
++}
++
++READ_ALONG(match_func_start, struct symbol *)
++READ_ALONG(match_condition, struct expression *)
++READ_ALONG(match_stmt, struct statement *)
++READ_ALONG(match_assign, struct expression *)
++READ_ALONG(match_table, struct expression *)
++READ_ALONG(match_call, struct expression *)
++READ_ALONG(match_array, struct expression *)
++READ_ALONG(match_asm, struct statement *)
++READ_ALONG(match_return, struct expression *)
++READ_ALONG(match_deref, struct expression *)
++READ_ALONG(match_binop, struct expression *)
++READ_ALONG(match_func_end, struct symbol *)
++READ_ALONG(match_file_end, struct symbol_list *)
++
++void register_facts(int id)
++{
++	if (!option_facts)
++		return;
++
++	add_hook(&along_match_func_start, FUNC_DEF_HOOK);
++	add_hook(&along_match_condition, CONDITION_HOOK);
++	add_hook(&along_match_stmt, STMT_HOOK);
++	add_hook(&along_match_assign, ASSIGNMENT_HOOK);
++	add_hook(&along_match_table, GLOBAL_ASSIGNMENT_HOOK);
++	add_hook(&along_match_call, FUNCTION_CALL_HOOK_BEFORE);
++	add_hook(&along_match_array, OP_HOOK);
++	add_hook(&along_match_asm, ASM_HOOK);
++	add_hook(&along_match_return, RETURN_HOOK);
++	add_dereference_hook(&along_match_deref);
++	add_hook(&along_match_binop, BINOP_HOOK);
++	add_hook(&along_match_func_end, END_FUNC_HOOK);
++	add_hook(&along_match_file_end, END_FILE_HOOK);
++}
+diff --git a/smatch_flow.c b/smatch_flow.c
+index 2e5303f..f9dd44d 100644
+--- a/smatch_flow.c
++++ b/smatch_flow.c
+@@ -2683,6 +2683,13 @@ static void open_output_files(char *base_file)
+ 	if (!sm_outfd)
+ 		sm_fatal("Cannot open %s", buf);
+ 
++	if (option_facts) {
++		snprintf(buf, sizeof(buf), "%s.smatch.facts", base_file);
++		facts_outfd = fopen(buf, "w");
++		if (!facts_outfd)
++			sm_fatal("Cannot open %s", buf);
++	}
++
+ 	if (!option_info)
+ 		return;
+ 
+diff --git a/smatch_math.c b/smatch_math.c
+index 4dce8f8..0c3a24e 100644
+--- a/smatch_math.c
++++ b/smatch_math.c
+@@ -1814,6 +1814,27 @@ void clear_math_cache(void)
+ 	memset(cached_results, 0, sizeof(cached_results));
+ }
+ 
++/*
++ * Who asks for a value leaves the answer here, and the next one who asks gets
++ * that instead of working it out.  Code that only reads along (smatch_facts.c)
++ * must not change what the checks after it are told.  Calls do not nest.
++ */
++static char saved_results[sizeof(cached_results)];
++static int saved_idx;
++
++void save_math_cache(void)
++{
++	memcpy(saved_results, cached_results, sizeof(cached_results));
++	saved_idx = cache_idx;
++	clear_math_cache();
++}
++
++void restore_math_cache(void)
++{
++	memcpy(cached_results, saved_results, sizeof(cached_results));
++	cache_idx = saved_idx;
++}
++
+ void set_fast_math_only(void)
+ {
+ 	fast_math_only++;
+diff --git a/smatch_scripts/test_kernel.sh b/smatch_scripts/test_kernel.sh
+index 9a0eb48..67c6b5b 100755
+--- a/smatch_scripts/test_kernel.sh
++++ b/smatch_scripts/test_kernel.sh
+@@ -77,6 +77,7 @@ make $KERNEL_ARCH $KERNEL_CROSS_COMPILE $KERNEL_O clean
+ find -name \*.c.smatch -exec rm \{\} \;
+ find -name \*.c.smatch.sql -exec rm \{\} \;
+ find -name \*.c.smatch.caller_info -exec rm \{\} \;
++find -name \*.c.smatch.facts -exec rm \{\} \;
+ make $KERNEL_ARCH $KERNEL_CROSS_COMPILE $KERNEL_O -j${NR_CPU} $ENDIAN -k CHECK="$CMD -p=kernel --file-output --succeed $*" \
+ 	C=1 $BUILD_PARAM $TARGET 2>&1 | tee $LOG
+ BUILD_STATUS=${PIPESTATUS[0]}
+@@ -86,5 +87,11 @@ if [[ $INFO -eq 1 ]] ; then
+     find -name \*.c.smatch.caller_info -exec cat \{\} \; -exec rm \{\} \; > $WLOG.caller_info
+ fi
+ 
++# --facts: a database of its own, smatch_db.sqlite is not touched
++if echo "$*" | grep -q -- --facts ; then
++    $SCRIPT_DIR/../smatch_data/db/facts_db.py build . --strip "$(pwd)/"
++    find -name \*.c.smatch.facts -exec rm \{\} \;
++fi
++
+ echo "Done. Build with status $BUILD_STATUS. The warnings are saved to $WLOG"
+ exit $BUILD_STATUS
+diff --git a/validation/sm_facts.c b/validation/sm_facts.c
+new file mode 100644
+index 0000000..63c123a
+--- /dev/null
++++ b/validation/sm_facts.c
+@@ -0,0 +1,112 @@
++enum { STATE_OFF, STATE_ON = 5 };
++#define FLAG_BUSY (1 << 3)
++#define READ_ONCE(x) (*(const volatile typeof(x) *)&(x))
++#define EBUSY 16
++
++struct thing {
++	int state;
++	unsigned int flags;
++	struct thing *next;
++	int table[4];
++};
++
++int seen_count;
++
++static struct thing one = { .state = STATE_ON };
++
++/* a local that is a copy, a mask, a name instead of a number */
++int decides(struct thing *t, int which)
++{
++	int state = READ_ONCE(t->state);
++
++	if (state == STATE_ON)
++		return 1;
++	if (t->flags & FLAG_BUSY)
++		return -EBUSY;
++	switch (which) {
++	case 7:
++		t->state = 0;
++	}
++	return t->table[which];
++}
++
++/* the way out through a jump from inline assembly */
++int jumps(void)
++{
++	asm goto("1: nop" : : : : fault);
++	return 0;
++fault:
++	return -14;
++}
++
++/* what is put into the result on a path that is easily missed */
++int loops(struct thing *t)
++{
++	int ret = 0;
++
++	while (t) {
++		if (t->flags == 9) {
++			ret = -EBUSY;
++			break;
++		}
++		t = t->next;
++	}
++	return ret;
++}
++
++int picks(struct thing *t)
++{
++	seen_count++;
++	return t->next ? -1 : 2;
++}
++
++/*
++ * check-name: smatch: --facts
++ * check-command: smatch --facts sm_facts.c
++ *
++ * check-output-start
++FACT sm_facts.c	15	38		0	table	-1	one.state	(struct thing)->state		=	5		STATE_ON
++FACT sm_facts.c	20	21	decides	0	followed	0	$						not-checked
++FACT sm_facts.c	22	19	decides	0	compare	0	$->state	(struct thing)->state		==	5	s32min-s32max	 name=STATE_ON
++FACT sm_facts.c	23	24	decides	0	return	-9					1	1	
++FACT sm_facts.c	23	24	decides	0	return-value	-9				=	1		
++FACT sm_facts.c	24	22	decides	0	mask	0	$->flags	(struct thing)->flags	&8	&	8		
++FACT sm_facts.c	24	22	decides	0	truth	0	$->flags	(struct thing)->flags	&8	!=	0	0,8	
++FACT sm_facts.c	25	24	decides	0	return	-9					-16	(-16)	
++FACT sm_facts.c	25	24	decides	0	return-value	-9				=	(-16)		
++FACT sm_facts.c	27	9	decides	0	case	1	$			==	7		
++FACT sm_facts.c	28	26	decides	0	write	0	$->state	(struct thing)->state		=	0	0	
++FACT sm_facts.c	28	17	decides	0	followed	0	$						known-not-null
++FACT sm_facts.c	30	24	decides	0	index	1	$			<	4	s32min-s32max	
++FACT sm_facts.c	30	24	decides	0	return	-9					t->table[which]		
++FACT sm_facts.c	18	5	decides	0	function	-9					t,which		
++FACT sm_facts.c	20	21	decides	0	read	0	$->state	(struct thing)->state			int		
++FACT sm_facts.c	24	14	decides	0	read	0	$->flags	(struct thing)->flags			uint		
++FACT sm_facts.c	36	9	jumps	0	asm	-9					1: nop		
++FACT sm_facts.c	36	9	jumps	0	asm-goto	-9					fault		
++FACT sm_facts.c	37	16	jumps	0	return	-9					0	0	
++FACT sm_facts.c	37	16	jumps	0	return-value	-9				=	0		
++FACT sm_facts.c	39	16	jumps	0	return	-9					-14	(-14)	
++FACT sm_facts.c	39	16	jumps	0	return-value	-9				=	(-14)		
++FACT sm_facts.c	34	5	jumps	0	function	-9							
++FACT sm_facts.c	47	16	loops	0	null-check	0	$			!=	0		
++FACT sm_facts.c	48	21	loops	0	followed	0	$						known-not-null
++FACT sm_facts.c	48	30	loops	0	compare	0	$->flags	(struct thing)->flags		==	9		
++FACT sm_facts.c	47	16	loops	0	null-check	0	$	(struct thing)->next		!=	0	0-u64max	
++FACT sm_facts.c	54	16	loops	0	return	-2	ret				ret	(-16),0	
++FACT sm_facts.c	43	5	loops	0	function	-9					t		
++FACT sm_facts.c	48	22	loops	0	read	0	$->flags	(struct thing)->flags			uint		
++FACT sm_facts.c	52	22	loops	0	read	0	$->next	(struct thing)->next			struct thing*		
++FACT sm_facts.c	45	19	loops	0	return-value	-9				=	0		through-a-variable
++FACT sm_facts.c	49	31	loops	0	return-value	-9				=	(-16)		through-a-variable
++FACT sm_facts.c	59	19	picks	0	write	-1	seen_count			++		s32min-s32max	
++FACT sm_facts.c	60	16	picks	0	followed	0	$						not-checked
++FACT sm_facts.c	60	17	picks	0	null-check	0	$->next	(struct thing)->next		!=	0		
++FACT sm_facts.c	60	24	picks	0	return	-9					(t->next) ?-1:2	(-1),2	
++FACT sm_facts.c	60	26	picks	0	return-value	-9				=	(-1)		
++FACT sm_facts.c	60	31	picks	0	return-value	-9				=	2		
++FACT sm_facts.c	57	5	picks	0	function	-9					t		
++FACT sm_facts.c	59	9	picks	0	read	-1	seen_count				int		
++FACT sm_facts.c	60	17	picks	0	read	0	$->next	(struct thing)->next			struct thing*		
++ * check-output-end
++ */
+-- 
+2.43.0
+

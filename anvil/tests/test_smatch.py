@@ -43,7 +43,7 @@ class Hints(unittest.TestCase):
                   [1, '$->next->state', ['3']], [1, '$->unnamed', ['9']], [2, '$', ['s64min-s64max']], [7, '$', ['1']]]}
 
     def test_only_what_the_contract_names_and_only_what_says_something(self):
-        h = smatch.hints(C, REC, self.ROW)
+        h = smatch.callers(C, REC, self.ROW)
         self.assertIn(['int', 'n', [(0, 2)]], h)
         self.assertIn(['hot', 'obj', 'count', [(1, 1), (5, 5)]], h)
         self.assertIn(['hot', 'obj.next', 'state', [(3, 3)]], h)
@@ -53,6 +53,34 @@ class Hints(unittest.TestCase):
 
     def test_nothing_without_rows_or_without_a_world(self):
         self.assertEqual(smatch.hints(C, REC, None), []); self.assertEqual(smatch.hints(dict(C, world=None), REC, self.ROW), [])
+
+    FACTS = [[10, 'compare', 0, '$', '', '==', '5', 'name=LIMIT'], [11, 'mask', 1, '$->count', '&12', '&', '12', ''], [12, 'null-check', 1, '$->next', '', '!=', '0', ''],
+             [13, 'compare', -3, 'helper', '', '>=', '0', 'always-true'], [14, 'compare', 1, '$->count', '>>3', '==', '7', ''], [15, 'case', 2, '$', '', '==', '18446744073709551613', ''],
+             [16, 'write', 1, '$->count', '', '=', '0', ''], [17, 'call', -3, 'helper', '', '', '0:$, &1:$->count, text', ''], [18, 'index', 0, '$', '', '<', '4', 'unseen']]
+
+    def test_what_the_code_decides_on(self):
+        h = {tuple(x[:-1]): x[-1] for x in smatch.decides(C, REC, {'f': self.FACTS})}
+        self.assertEqual(h[('int', 'n')], [[v, v] for v in (0, 3, 4, 5, 6)])      # the value, one less, one more; the array's last and first
+        self.assertEqual(h[('hot', 'obj', 'count')], [[0, 0], [4, 4], [8, 8], [12, 12]])      # each flag bit alone; the shifted comparison is left out
+        self.assertEqual(h[('ptr', 'obj', 'next')], 'either')
+        self.assertEqual(h[('ans',)], [[-1, -1], [0, 0], [1, 1]])      # also where Smatch thinks the answer is always the same
+        self.assertEqual(h[('int', 'flags')][1], [18446744073709551613, 18446744073709551613])      # a long number is a number here, not a tag
+
+    def test_both_sources_together(self):
+        h = {tuple(x[:-1]): x[-1] for x in smatch.hints(C, REC, dict(self.ROW, f=self.FACTS))}
+        self.assertIn([0, 2], h[('int', 'n')]); self.assertIn([5, 5], h[('int', 'n')])
+        self.assertEqual(h[('ptr', 'obj', 'next')], 'object?')      # callers always pass an object, the code asks: mostly an object, sometimes NULL
+        self.assertEqual(h[('ptr', 'obj', 'ops')], 'null')
+
+    def test_half_of_the_inputs_stay_as_they_are(self):
+        self.assertEqual(smatch.HALF, 0.5)
+
+    def test_the_facts_on_the_card(self):
+        t = smatch.render({'f': self.FACTS}, dict(REC, file='a.c'))
+        for want in ('decides on `n`: == 5 LIMIT (line 10)', 'array of 4 [Smatch never walked this line] (line 18)', 'decides on `obj->next`: NULL or not (line 12)',
+                     'decides on `what `helper` returns`: >= 0 (line 13)', 'writes: `obj->count` = 0 (line 16)', '`helper(n, &obj->count, text)` line 17'):
+            self.assertIn(want, t)
+        self.assertNotIn('always-true', t)
 
     def test_the_card_says_unproven(self):
         t = smatch.render(dict(self.ROW, ret=[['(-22)', []], ['0', []]]), REC)

@@ -1,0 +1,190 @@
+[
+ {
+  "key": "include/linux/fs.h::inode_get_ctime",
+  "why": "Unsupported: signature: returns struct timespec64",
+  "secs": 0.5
+ },
+ {
+  "key": "include/linux/rhashtable.h::__rht_ptr",
+  "why": "Unsupported: fs/pidfs.o does not compile for user space (plain): call to '__compiletime_assert_410' declared with 'error' attribute: BUILD_BUG_ON failed: !__builtin_constant_p(freq)",
+  "secs": 0.6
+ },
+ {
+  "key": "include/linux/fs.h::inode_set_mtime",
+  "why": "Unsupported: signature: returns struct timespec64",
+  "secs": 0.5
+ },
+ {
+  "key": "include/linux/rmap.h::__folio_dup_file_rmap",
+  "why": "Unsupported: fs/exec.o does not compile for user space (plain): call to '__compiletime_assert_440' declared with 'error' attribute: BUILD_BUG failed",
+  "secs": 0.6
+ },
+ {
+  "key": "fs/namespace.c::check_for_nsfs_mounts",
+  "why": "Unsupported: state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa",
+  "secs": 1.8
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::check_conflict",
+  "why": "Unsupported: no input contract under which the C runs cleanly",
+  "secs": 6.2
+ },
+ {
+  "key": "kernel/workqueue.c::alloc_pwq",
+  "why": "Unsupported: needs create_worker.__already_done.83 (not declared in its unit)",
+  "secs": 2.1
+ },
+ {
+  "key": "arch/x86/include/asm/runtime-const.h::runtime_const_fixup",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)",
+  "secs": 8.6
+ },
+ {
+  "key": "lib/earlycpio.c::find_cpio_data",
+  "why": "Unsupported: signature: returns struct cpio_data",
+  "secs": 0.3
+ },
+ {
+  "key": "lib/vsprintf.c::format_decode",
+  "why": "Unsupported: signature: returns struct fmt",
+  "secs": 0.6
+ },
+ {
+  "key": "mm/gup.c::gup_fast_pmd_leaf",
+  "why": "Unsupported: needs zero_page_pfn (not declared in its unit)",
+  "secs": 0.5
+ },
+ {
+  "key": "lib/vsprintf.c::sprintf",
+  "why": "Unsupported: signature: variadic",
+  "secs": 1.2
+ },
+ {
+  "key": "mm/memory.c::unmap_mapping_pages",
+  "why": "Unsupported: needs zero_page_pfn (not declared in its unit)",
+  "secs": 0.8
+ },
+ {
+  "key": "kernel/sched/core.c::pick_next_task",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)",
+  "secs": 14.3
+ },
+ {
+  "key": "drivers/tty/vt/vt.c::add_softcursor",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)",
+  "secs": 17.3
+ },
+ {
+  "key": "arch/x86/events/intel/pt.c::topa_insert_pages",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)",
+  "secs": 18.6
+ },
+ {
+  "key": "fs/namespace.c::commit_tree",
+  "variant": "world+deep+calm+known",
+  "inputs": 1500,
+  "count": 767,
+  "distinct": 767,
+  "held": 700,
+  "held_count": 363,
+  "known": [
+   [
+    "ptr",
+    "mnt",
+    "mnt_hash.pprev",
+    "null"
+   ],
+   [
+    "ptr",
+    "mnt",
+    "mnt_parent",
+    "object"
+   ],
+   [
+    "ptr",
+    "mnt.mnt_parent",
+    "mnt_ns",
+    "object"
+   ],
+   [
+    "ans",
+    [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   ]
+  ],
+  "secs": 19.9
+ },
+ {
+  "key": "kernel/kallsyms.c::get_symbol_pos",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)",
+  "secs": 20.1
+ },
+ {
+  "key": "mm/page_alloc.c::change_pageblock_range",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)",
+  "secs": 13.3
+ },
+ {
+  "key": "kernel/sched/fair.c::enqueue_entity",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)",
+  "secs": 25.7
+ },
+ {
+  "key": "mm/page_alloc.c::init_pageblock_migratetype",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)",
+  "secs": 13.2
+ },
+ {
+  "key": "arch/x86/kernel/fpu/signal.c::copy_fpstate_to_sigframe",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)",
+  "secs": 29.7
+ },
+ {
+  "key": "mm/pagewalk.c::walk_pud_range",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)",
+  "secs": 14.1
+ },
+ {
+  "key": "kernel/time/sleep_timeout.c::msleep",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 7% of inputs valid)",
+  "secs": 35.7
+ },
+ {
+  "key": "kernel/signal.c::do_notify_parent_cldstop",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)",
+  "secs": 47.3
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::__change_page_attr",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)",
+  "secs": 52.2
+ },
+ {
+  "key": "include/linux/objpool.h::__objpool_try_get_slot",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)",
+  "secs": 73.4
+ },
+ {
+  "key": "mm/page_alloc.c::__free_pages_ok",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)",
+  "secs": 67.4
+ },
+ {
+  "key": "mm/page_alloc.c::unreserve_highatomic_pageblock",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)",
+  "secs": 73.1
+ },
+ {
+  "key": "kernel/events/core.c::perf_remove_from_context",
+  "why": "Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)",
+  "secs": 95.5
+ }
+]

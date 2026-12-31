@@ -306,7 +306,11 @@ def cmd_smatch(a):
         db = a.db or str(_out() / 'smatch' / 'smatch_db.sqlite')
         if not os.path.exists(db):
             raise SystemExit(f'no Smatch database at {db}: make one with evidence/anvil-smatch/build.sh (two passes), or give --db')
-        print(json.dumps(smatch.build(db, corpus), indent=1)); return
+        print(json.dumps(smatch.build(db, corpus), indent=1))
+        fdb = a.facts_db or str(_out() / 'smatch' / 'smatch_facts.sqlite')      # the upgraded Smatch (--facts), when it was run
+        if os.path.exists(fdb):
+            print(json.dumps(smatch.build_facts(fdb, corpus), indent=1))
+        return
     rows = smatch.load(corpus)
     if not rows:
         raise SystemExit('no Smatch values for this corpus: anvil smatch build')
@@ -814,7 +818,7 @@ def register(sub):
     add('explain', cmd_explain, 'a model says what exactly was wrong: once per result shown wrong and per exhausted function', (('--model',), dict(default='sonnet')),
         (('--limit',), dict(type=int)), (('--list',), dict(action='store_true', help='only list what has no account yet')))
     add('smatch', cmd_smatch, 'values a checker (Smatch) read from the build: inputs at the call sites and returns, hints only (build [--db FILE] | stats | show KEY)',
-        (('what',), dict(choices=('build', 'stats', 'show'))), (('arg',), dict(nargs='?')), (('--db',), dict(help='build: the smatch_db.sqlite of two passes (default out/anvil/smatch/smatch_db.sqlite)')),
+        (('what',), dict(choices=('build', 'stats', 'show'))), (('arg',), dict(nargs='?')), (('--db',), dict(help='build: the smatch_db.sqlite of two passes (default out/anvil/smatch/smatch_db.sqlite)')), (('--facts-db',), dict(help='build: the smatch_facts.sqlite of `smatch --facts` (default out/anvil/smatch/smatch_facts.sqlite)')),
         (('--corpus',), dict(help='another corpus than the configured one')))
     add('facts', cmd_facts, 'fact cards: what each function does that its signature does not say, each answer with its proof (build | show KEY | stats | trial [N] | tests [N] | lint)',
         (('what',), dict(choices=('build', 'show', 'stats', 'trial', 'tests', 'lint'))), (('arg',), dict(nargs='?', help='show: a key or a function name; trial: how many (30); tests: how many (40)')),

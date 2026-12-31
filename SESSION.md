@@ -2,6 +2,22 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-31 10:58 EST · Anvil 0.7.2: the upgraded Smatch (`--facts`) and the kernel judge eased in (A-SF1 to A-SF4, A-JUDGE1)
+
+Stage: Anvil is PAUSED; nothing runs. 0.7.2 is in the checkout. Measured by hand, nothing stored.
+
+Done:
+- Smatch + the owner's `smatch-facts.patch` built and run in the RAM sandbox (`evidence/anvil-smatch/build-facts.sh`): 399,687 facts, 0 unreadable lines; database `out/anvil/smatch/smatch_facts.sqlite`; `anvil smatch build` reads both databases.
+- Card: block "From Smatch's reading of the source" (decisions with names and lines, writes, calls). Inputs: decision values (v, v-1, v+1, flag bits, NULL) for arguments, fields, kernel variables, and for what called functions answer; added beside the test, never instead.
+- Numbers: 30 set-aside: stock 1, upgraded 1. Planted defects in the kernel: 13 of 62 (stock 11, none 12). Known-wrong in the checker: 1 more refused of 251, 0 lost.
+- Kernel judge eased in on 60 weak results: 29 agree, 8 differ, 17 not built, 6 C not askable (`evidence/anvil-vm/ease-in-60-count.txt`).
+
+Open / next:
+1. The run waits for the owner's word.
+2. The 8 differing weak results: look at each (judge or translation?). The tool's linker problem (13 of 60 not built).
+3. The four wrongly declared functions: owner's choice asked.
+4. A sandbox background job must not edit workspace files (I patched BACKLOG.md inside one by mistake; it came back intact because nothing else touched it meanwhile).
+
 ## 2026-12-31 08:59 EST · Anvil 0.7.1: the solver (KLEE) and the handoff "input and return values, from Smatch" (A-KLEE1, A-SM1 to A-SM6)
 
 Stage: Anvil is PAUSED on the owner's word; nothing runs. 0.7.1 is in the checkout. Everything below was measured by hand and stored nothing.

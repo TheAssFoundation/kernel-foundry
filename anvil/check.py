@@ -792,7 +792,7 @@ def recorded(oracle, units, rec, src, work):
     return _answered(vs, _closure(oracle, units, rec, work), work) if vs else None
 
 
-KNOWN = 400
+KNOWN = 800      # about half of them carry the values (smatch.HALF), the rest are as generated
 
 
 def known(oracle, units, rec, src, work):
