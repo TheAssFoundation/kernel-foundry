@@ -133,7 +133,10 @@ class Pipeline:
             from . import facts
             cards = facts.load(self.corpus)
             c = cards.get(rec['key'])
-            return facts.render(c, cards, most=10 ** 9 if whole else 14_000, helpers=helpers) if c else ''
+            text = facts.render(c, cards, most=10 ** 9 if whole else 14_000, helpers=helpers) if c else ''
+            from . import smatch      # what a checker saw callers pass and the function return: marked unproven (smatch.py)
+            more = smatch.render(smatch.load(self.corpus).get(rec['key']), rec)
+            return text + ('\n' + more if text and more else more)
         except Exception:
             return ''
 

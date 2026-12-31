@@ -294,6 +294,35 @@ def cmd_index(a):
     print(json.dumps(index.build(_store(), fns, Path(a.dest) if a.dest else _out() / 'index', VERSION), indent=1))
 
 
+def cmd_smatch(a):
+    """Values from Smatch's database (smatch.py): `build` reads it into the corpus, `stats` counts, `show KEY` prints one
+    function's rows and what the fact card says. Nothing here changes the store."""
+    from . import census, smatch
+    from .pipeline import load_config
+    from .cli import corpus_dir
+    cfg = load_config(_out())
+    corpus = corpus_dir(a.corpus or cfg['corpus'])
+    if a.what == 'build':
+        db = a.db or str(_out() / 'smatch' / 'smatch_db.sqlite')
+        if not os.path.exists(db):
+            raise SystemExit(f'no Smatch database at {db}: make one with evidence/anvil-smatch/build.sh (two passes), or give --db')
+        print(json.dumps(smatch.build(db, corpus), indent=1)); return
+    rows = smatch.load(corpus)
+    if not rows:
+        raise SystemExit('no Smatch values for this corpus: anvil smatch build')
+    if a.what == 'stats':
+        fns = {f['key']: f for f in census.load(corpus)}
+        c = dict(functions=len(fns), with_rows=len(rows), with_inputs=sum(bool(r.get('in')) for r in rows.values()), with_returns=sum(bool(r.get('ret')) for r in rows.values()),
+                 with_input_values_beyond_any=sum(any(smatch.says_something(smatch.ranges(v)) for _, k, vs in r.get('in', []) for v in vs) for r in rows.values()),
+                 returning_a_value=sum(f['ret']['kind'] != 'void' for f in fns.values()),
+                 every_return_limited=sum(bool(r.get('ret')) and all(smatch.says_something(smatch.ranges(x)) for x, _ in r['ret']) for k, r in rows.items() if fns[k]['ret']['kind'] != 'void'))
+        print(json.dumps(c, indent=1)); return
+    fns = {f['key']: f for f in census.load(corpus)}
+    ks = [k for k in fns if k == a.arg or k.endswith('::' + (a.arg or ''))]
+    for k in ks[:5]:
+        print(k); print(json.dumps(rows.get(k, {}), indent=1)[:6000]); print(smatch.render(rows.get(k), fns[k]) or '(nothing for the card)')
+
+
 def cmd_facts(a):
     """Fact cards (facts.py): build them for the corpus, show one, count them, try them on the set-aside pile, read the
     stored translations against them. `build` writes beside the census; nothing here changes the store."""
@@ -784,6 +813,9 @@ def register(sub):
         (('--seed',), dict(type=int, default=1229)), (('--jobs',), dict(type=int, default=0, help='helper processes (default: one per processor the run may use)')), (('--out',), dict(help='write every row to this file')))
     add('explain', cmd_explain, 'a model says what exactly was wrong: once per result shown wrong and per exhausted function', (('--model',), dict(default='sonnet')),
         (('--limit',), dict(type=int)), (('--list',), dict(action='store_true', help='only list what has no account yet')))
+    add('smatch', cmd_smatch, 'values a checker (Smatch) read from the build: inputs at the call sites and returns, hints only (build [--db FILE] | stats | show KEY)',
+        (('what',), dict(choices=('build', 'stats', 'show'))), (('arg',), dict(nargs='?')), (('--db',), dict(help='build: the smatch_db.sqlite of two passes (default out/anvil/smatch/smatch_db.sqlite)')),
+        (('--corpus',), dict(help='another corpus than the configured one')))
     add('facts', cmd_facts, 'fact cards: what each function does that its signature does not say, each answer with its proof (build | show KEY | stats | trial [N] | tests [N] | lint)',
         (('what',), dict(choices=('build', 'show', 'stats', 'trial', 'tests', 'lint'))), (('arg',), dict(nargs='?', help='show: a key or a function name; trial: how many (30); tests: how many (40)')),
         (('--dir',), dict(help='tests: take the translations from this exported folder instead of the store')),

@@ -1,0 +1,283 @@
+lib/kstrtox.c::kstrtol_from_user | no hint fits its contract
+include/linux/perf_event.h::is_sampling_event | no hint fits its contract
+include/linux/oom.h::check_stable_address_space | no hint fits its contract
+include/linux/mm_types.h::__mm_flags_get_bitmap | no hint fits its contract
+include/linux/mm_types.h::__mm_flags_overwrite_word | no hint fits its contract
+include/linux/sched.h::test_tsk_need_resched | no hint fits its contract
+include/linux/sched/signal.h::test_tsk_restore_sigmask | no hint fits its contract
+include/linux/mm_types.h::__mm_flags_get_word | no hint fits its contract
+kernel/sched/sched.h::task_current | no hint fits its contract
+kernel/sched/sched.h::idle_rq | no hint fits its contract
+lib/maple_tree.c::mt_root_locked | no hint fits its contract
+include/linux/mm_types.h::__mm_flags_set_mask_bits_word | no hint fits its contract
+kernel/sched/deadline.c::dl_task_is_earliest_deadline | no hint fits its contract
+arch/x86/kernel/dumpstack.c::oops_begin | no hint fits its contract
+kernel/sched/fair.c::choose_sched_idle_rq | no hint fits its contract
+mm/gup.c::mm_set_has_pinned_flag | no hint fits its contract
+drivers/base/topology.c::core_cpus_list_read | no hint fits its contract
+drivers/input/keyboard/atkbd.c::atkbd_set_extra | no hint fits its contract
+drivers/tty/vt/keyboard.c::k_self | no hint fits its contract
+drivers/tty/vt/keyboard.c::k_dead2 | no hint fits its contract
+include/net/netmem.h::netmem_address | no hint fits its contract
+include/asm-generic/rqspinlock.h::res_spin_unlock | no hint fits its contract
+include/linux/ptrace.h::ptrace_reparented | with: Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)
+mm/memblock.c::memblock_remove | no hint fits its contract
+arch/x86/kernel/apic/io_apic.c::io_apic_get_redir_entries | hints 1, inputs 1500 -> 1500 | real 37 refused->refused
+include/linux/device.h::device_has_driver_override | no hint fits its contract
+mm/percpu.c::pcpu_balance_populated | no hint fits its contract
+kernel/events/hw_breakpoint.c::__modify_bp_slot | no hint fits its contract
+include/linux/mm.h::mm_flags_set | hints 1, inputs 1500 -> 1500 | real 7 accepted->accepted
+drivers/tty/serial/serial_core.c::uart_tiocmget | no hint fits its contract
+arch/x86/kernel/traps.c::exc_general_protection | no hint fits its contract
+kernel/sched/sched.h::attach_one_task | no hint fits its contract
+drivers/input/serio/serio.c::serio_interrupt | hints 2, inputs 1500 -> 1500 | real 35 refused->refused
+fs/super.c::super_dev_put | no hint fits its contract
+mm/folio-compat.c::end_page_writeback | no hint fits its contract
+fs/xattr.c::__x64_sys_fsetxattr | no hint fits its contract
+kernel/sched/fair.c::asym_active_balance | hints 2, inputs 1500 -> 1500 | real 17 accepted->accepted
+mm/slab.h::nearest_obj | no hint fits its contract
+drivers/tty/vt/keyboard.c::k_meta | no hint fits its contract
+fs/file_table.c::__fput_deferred | no hint fits its contract
+drivers/input/mouse/synaptics.c::synaptics_pt_stop | no hint fits its contract
+lib/iov_iter.c::copy_to_user_iter | no hint fits its contract
+drivers/tty/vt/ucs.c::ucs_get_width | no hint fits its contract
+drivers/tty/n_tty.c::__receive_buf | hints 2, inputs 1489 -> 1489 | real 25 refused->refused
+kernel/sched/debug.c::update_sched_domain_debugfs | no hint fits its contract
+lib/zstd/decompress/zstd_decompress.c::ZSTD_findFrameCompressedSize_advanced | no hint fits its contract
+drivers/tty/vt/keyboard.c::k_brlcommit | hints 1, inputs 1500 -> 1500 | real 46 refused->refused, real 65 refused->refused, real 87 refused->refused
+kernel/sched/stop_task.c::enqueue_task_stop | no hint fits its contract
+kernel/sched/fair.c::sched_use_asym_prio | hints 1, inputs 1500 -> 1500 | real 60 accepted->accepted
+arch/x86/events/intel/lbr.c::intel_pmu_setup_hw_lbr_filter | hints 1, inputs 1500 -> 1500 | real 70 refused->refused
+fs/namespace.c::__x64_sys_statmount | no hint fits its contract
+kernel/cpu.c::set_cpu_online | hints 2, inputs 1500 -> 1500 | real 30 accepted->accepted, real 56 accepted->accepted, real 137 weak->weak
+kernel/printk/printk.c::record_print_text | hints 4, inputs 1500 -> 1500 | real 68 refused->refused
+kernel/sched/syscalls.c::__x64_sys_sched_setattr | no hint fits its contract
+kernel/time/tick-broadcast.c::___tick_broadcast_oneshot_control | hints 3, inputs 1500 -> 1500 | real 31 accepted->accepted, real 57 accepted->accepted
+lib/xarray.c::xas_get_mark | hints 1, inputs 1500 -> 1500 | real 78 refused->refused
+arch/x86/events/intel/core.c::glc_get_event_constraints | hints 1, inputs 1495 -> 1495 | real 51 refused->refused
+drivers/tty/vt/keyboard.c::k_deadunicode | hints 1, inputs 1500 -> 1500 | real 76 refused->refused
+lib/radix-tree.c::calculate_count | no hint fits its contract
+arch/x86/include/asm/bitops.h::arch_test_bit | no hint fits its contract
+arch/x86/include/asm/bitops.h::arch_test_bit_acquire | no hint fits its contract
+kernel/time/clocksource.c::watchdog_check_cpu_skew | no hint fits its contract
+lib/kasprintf.c::kvasprintf_const | hints 1, inputs 1500 -> 1500 | real 79 refused->refused
+kernel/sched/fair.c::__update_idle_core | no hint fits its contract
+drivers/tty/vt/keyboard.c::k_unicode | hints 1, inputs 1500 -> 1500 | real 80 refused->refused
+fs/dcache.c::d_alloc | hints 2, inputs 1500 -> 1500 | real 42 refused->refused, real 63 refused->refused
+kernel/dma/direct.c::dma_direct_alloc_no_mapping | no hint fits its contract
+kernel/events/core.c::_free_event | no hint fits its contract
+kernel/sched/core.c::migrate_enable | no hint fits its contract
+drivers/input/input.c::inhibited_store | no hint fits its contract
+kernel/dma/direct.c::dma_direct_free_pages | no hint fits its contract
+drivers/tty/serial/serial_core.c::uart_port_activate | no hint fits its contract
+kernel/sched/fair.c::update_se | no hint fits its contract
+mm/util.c::__account_locked_vm | no hint fits its contract
+drivers/input/keyboard/atkbd.c::atkbd_set_scroll | no hint fits its contract
+kernel/printk/printk.c::match_devname_and_update_preferred_console | no hint fits its contract
+drivers/tty/n_tty.c::n_tty_receive_char_flagged | hints 2, inputs 1500 -> 1500 | real 89 refused->refused
+drivers/tty/serial/serial_core.c::uart_set_info_user | no hint fits its contract
+kernel/sched/deadline.c::enqueue_pushable_dl_task | with: Unsupported: no input contract under which the C runs cleanly (best 48% of inputs valid)
+kernel/dma/direct.c::dma_direct_alloc_pages | no hint fits its contract
+kernel/printk/printk.c::kmsg_dump_get_buffer | no hint fits its contract
+drivers/char/random.c::urandom_read_iter | no hint fits its contract
+drivers/tty/n_tty.c::n_tty_receive_buf_raw | hints 2, inputs 1500 -> 1500 | real 86 refused->refused
+drivers/input/serio/libps2.c::ps2_adjust_timeout | hints 2, inputs 1500 -> 1500 | real 110 refused->refused
+fs/namei.c::step_into | hints 1, inputs 1500 -> 1500 | real 105 refused->refused
+kernel/events/core.c::__free_event | no hint fits its contract
+fs/dcache.c::finish_dput | hints 1, inputs 1500 -> 1500 | real 77 refused->refused
+drivers/tty/vt/keyboard.c::k_pad | no hint fits its contract
+kernel/irq/spurious.c::poll_spurious_irqs | no hint fits its contract
+kernel/sched/debug.c::sched_server_write_common | no hint fits its contract
+kernel/irq/manage.c::request_percpu_nmi | no hint fits its contract
+kernel/sched/rt.c::pick_next_pushable_task | no hint fits its contract
+fs/pipe.c::fifo_open | no hint fits its contract
+kernel/sched/syscalls.c::__se_sys_sched_setattr | no hint fits its contract
+kernel/kthread.c::kthread_affine_preferred | no hint fits its contract
+kernel/fork.c::ksys_unshare | no hint fits its contract
+fs/nsfs.c::nsfs_fh_to_dentry | no hint fits its contract
+kernel/dma/direct.c::dma_direct_alloc | no hint fits its contract
+kernel/dma/direct.c::__dma_direct_alloc_pages | hints 1, inputs 1500 -> 1500 | real 123 refused->refused
+mm/page_alloc.c::__alloc_pages_may_oom | hints 5, inputs 1500 -> 1500 | real 32 refused->refused, real 58 refused->refused
+drivers/tty/vt/keyboard.c::vt_do_kdgkb_ioctl | hints 1, inputs 1500 -> 1500 | real 128 refused->refused
+fs/ioctl.c::do_vfs_ioctl | no hint fits its contract
+fs/namei.c::filename_renameat2 | hints 3, inputs 1500 -> 1500 | real 121 refused->refused
+fs/namespace.c::build_mount_kattr | hints 5, inputs 1500 -> 1500 | real 129 refused->refused
+drivers/tty/serial/serial_core.c::uart_do_autoconfig | hints 1, inputs 1500 -> 1500 | real 112 refused->refused
+fs/exec.c::put_arg_page | no hint fits its contract
+include/linux/kvm_host.h::kvm_release_page_unused | no hint fits its contract
+fs/pipe.c::anon_pipe_buf_release | no hint fits its contract
+kernel/events/core.c::perf_read | no hint fits its contract
+include/linux/mm.h::try_get_page | no hint fits its contract
+drivers/base/cacheinfo.c::cacheinfo_cpu_pre_down | no hint fits its contract
+kernel/panic.c::test_taint | hints 1, inputs 1500 -> 1500 | real 138 accepted->accepted
+kernel/cpu.c::set_cpu_possible | hints 2, inputs 1500 -> 1500 | real 136 accepted->accepted
+fs/anon_inodes.c::anon_inode_make_secure_inode | no hint fits its contract
+drivers/tty/pty.c::pty_get_pktmode | no hint fits its contract
+include/linux/mm.h::__vmemmap_can_optimize | no hint fits its contract
+drivers/tty/tty_io.c::tty_tiocmget | no hint fits its contract
+drivers/tty/tty_io.c::tiocgetd | no hint fits its contract
+fs/file_attr.c::ioctl_getflags | no hint fits its contract
+fs/namei.c::do_file_open_root | hints 4, inputs 1500 -> 1500 | real 28 refused->refused, real 55 refused->refused
+drivers/tty/tty_jobctrl.c::tiocgpgrp | no hint fits its contract
+drivers/tty/tty_io.c::tiocsetd | no hint fits its contract
+fs/namei.c::vfs_path_parent_lookup | no hint fits its contract
+kernel/sched/cpupri.c::cpupri_find_fitness | no hint fits its contract
+drivers/tty/pty.c::pty_get_lock | no hint fits its contract
+fs/dcache.c::d_make_discardable | hints 3, inputs 1500 -> 1500 | real 81 accepted->refused
+drivers/tty/vt/vt.c::handle_esc | hints 3, inputs 1500 -> 1500 | real 106 refused->refused
+fs/namespace.c::wants_mount_setattr | hints 6, inputs 1500 -> 1500 | real 154 accepted->accepted
+arch/x86/kernel/apic/io_apic.c::setup_IO_APIC | no hint fits its contract
+mm/gup.c::try_get_folio | no hint fits its contract
+fs/ioctl.c::ioctl_fionbio | no hint fits its contract
+drivers/tty/vt/vt.c::set_vesa_blanking | no hint fits its contract
+include/linux/net.h::sockopt_init_user | no hint fits its contract
+fs/namei.c::lookup_last | hints 1, inputs 1500 -> 1500 | real 38 refused->refused, real 61 refused->refused
+kernel/events/core.c::perf_event_refresh | no hint fits its contract
+fs/file_attr.c::ioctl_setflags | no hint fits its contract
+drivers/tty/serial/serial_core.c::uart_get_lsr_info | hints 1, inputs 1500 -> 1500 | real 157 refused->refused
+drivers/tty/tty_io.c::tiocsti | no hint fits its contract
+fs/namei.c::__getname_maybe_null | no hint fits its contract
+drivers/tty/pty.c::pty_set_pktmode | no hint fits its contract
+arch/x86/kernel/apic/io_apic.c::io_apic_print_entries | hints 1, inputs 1394 -> 1394 | real 158 refused->refused
+mm/page_alloc.c::try_to_claim_block | no hint fits its contract
+init/calibrate.c::calibrate_delay | no hint fits its contract
+fs/ioctl.c::ioctl_fibmap | no hint fits its contract
+kernel/workqueue.c::init_cpu_worker_pool | hints 1, inputs 1500 -> 1500 | real 152 refused->refused
+drivers/tty/tty_jobctrl.c::tiocspgrp | no hint fits its contract
+fs/namespace.c::open_new_namespace | hints 1, inputs 1500 -> 1500 | real 104 weak->weak
+fs/namespace.c::__se_sys_statmount | no hint fits its contract
+drivers/tty/serial/serial_core.c::uart_set_info | hints 1, inputs 1500 -> 1500 | real 130 refused->refused
+arch/x86/kernel/apic/io_apic.c::print_IO_APICs | no hint fits its contract
+mm/slub.c::slab_mem_going_online_callback | no hint fits its contract
+fs/pipe.c::anon_pipe_read | no hint fits its contract
+arch/x86/kernel/apic/io_apic.c::print_IO_APIC | hints 1, inputs 1500 -> 1500 | real 178 refused->refused
+kernel/time/ntp.c::__ntp_clear | no hint fits its contract
+kernel/sched/sched.h::class_rq_lock_irqsave_destructor | no hint fits its contract
+include/linux/scatterlist.h::sg_page_iter_dma_address | no hint fits its contract
+lib/decompress_unlzma.c::rc_normalize | no hint fits its contract
+arch/x86/kernel/cpu/bugs.c::mds_update_mitigation | no hint fits its contract
+drivers/base/core.c::live_in_glue_dir | no hint fits its contract
+include/linux/irq-entry-common.h::irqentry_exit_to_kernel_mode_after_preempt | no hint fits its contract
+drivers/hid/hid-core.c::snto32 | no hint fits its contract
+include/linux/of.h::of_numa_init | no hint fits its contract
+kernel/workqueue.c::wq_select_unbound_cpu | hints 1, inputs 1500 -> 1500 | real 180 accepted->accepted
+arch/x86/events/amd/ibs.c::get_ibs_pmu | no hint fits its contract
+kernel/reboot.c::__se_sys_reboot | no hint fits its contract
+include/linux/pagemap.h::filemap_range_needs_writeback | no hint fits its contract
+fs/bad_inode.c::bad_inode_unlink | no hint fits its contract
+include/net/net_namespace.h::check_net | no hint fits its contract
+arch/x86/kernel/cpu/amd.c::early_detect_mem_encrypt | no hint fits its contract
+fs/failfs.c::failfs_fill_super | no hint fits its contract
+fs/open.c::__se_sys_openat | no hint fits its contract
+include/trace/events/power.h::unregister_trace_pm_qos_update_target | no hint fits its contract
+lib/maple_tree.c::mte_node_type | no hint fits its contract
+include/linux/netdevice.h::netif_napi_add | no hint fits its contract
+arch/x86/include/asm/svm.h::ghcb_get_r9_if_valid | no hint fits its contract
+fs/devpts/inode.c::devpts_kill_sb | no hint fits its contract
+mm/vmalloc.c::vmap_node_shrink_count | no hint fits its contract
+arch/x86/events/perf_event.h::__amd_pmu_lbr_disable | no hint fits its contract
+include/trace/events/dma.h::register_trace_dma_unmap_phys | no hint fits its contract
+arch/x86/kernel/traps.c::exc_invalid_tss | no hint fits its contract
+arch/x86/mm/ident_map.c::ident_p4d_init | no hint fits its contract
+include/linux/of_irq.h::of_irq_get_byname | no hint fits its contract
+kernel/sched/core.c::cpuset_cpu_inactive | no hint fits its contract
+arch/x86/include/asm/fsgsbase.h::x86_fsbase_write_cpu | no hint fits its contract
+include/linux/cpuidle.h::cpuidle_unregister_driver | no hint fits its contract
+kernel/time/hrtimer.c::hrtimer_force_reprogram | hints 4, inputs 1500 -> 1500 | plant 46 refused->refused, plant 47 refused->refused
+kernel/printk/printk.c::latched_seq_write | no hint fits its contract
+lib/maple_tree.c::mas_alloc_cyclic | hints 14, inputs 1499 -> 1499 | real 172 refused->refused
+kernel/sched/pelt.c::__update_load_avg_blocked_se | no hint fits its contract
+fs/init.c::init_mknod | hints 2, inputs 1500 -> 1500 | plant 57 refused->refused
+kernel/sched/cpupri.c::cpupri_cleanup | no hint fits its contract
+include/linux/skbuff.h::__skb_put_padto | no hint fits its contract
+include/linux/sockptr.h::memdup_sockptr_nul_noprof | no hint fits its contract
+kernel/umh.c::helper_unlock | no hint fits its contract
+mm/swap_table.h::__swap_table_test_zero | no hint fits its contract
+drivers/hid/hid-core.c::hid_register_field | no hint fits its contract
+lib/string.c::memchr | no hint fits its contract
+kernel/events/core.c::perf_pmu_free | no hint fits its contract
+fs/splice.c::__se_sys_tee | no hint fits its contract
+include/linux/skbuff.h::skb_frag_off_add | no hint fits its contract
+arch/x86/kernel/cpu/cpuid_parser.c::cpuid_clear | no hint fits its contract
+drivers/base/class.c::class_attr_store | no hint fits its contract
+fs/readdir.c::iterate_dir | hints 1, inputs 1500 -> 1500 | plant 58 refused->refused, plant 59 refused->refused, plant 60 refused->refused
+lib/devres.c::__devm_ioremap | hints 1, inputs 1500 -> 1500 | plant 70 accepted->accepted
+include/linux/rculist_nulls.h::hlist_nulls_add_head_rcu | no hint fits its contract
+fs/fs_context.c::vfs_clean_context | no hint fits its contract
+include/linux/bpf.h::bpf_dynptr_from_skb_rdonly | no hint fits its contract
+arch/x86/events/perf_event.h::intel_pmu_has_bts | no hint fits its contract
+kernel/rcu/srcutiny.c::poll_state_synchronize_srcu | no hint fits its contract
+include/linux/page-flags.h::PageLRU | no hint fits its contract
+include/linux/perf_event.h::event_has_simd_regs | no hint fits its contract
+kernel/sched/core.c::hrtick_cond_restart | no hint fits its contract
+include/linux/device.h::dev_clear_dma_iommu | no hint fits its contract
+kernel/time/clocksource.c::clocksource_reset_watchdog | no hint fits its contract
+include/linux/page-flags.h::TestSetPageWriteback | no hint fits its contract
+arch/x86/include/asm/local.h::local_dec_and_test | no hint fits its contract
+kernel/ucount.c::retire_userns_sysctls | no hint fits its contract
+mm/page_alloc.c::__rmqueue_pcplist | hints 2, inputs 1500 -> 1500 | real 165 refused->refused
+include/linux/pagemap.h::mapping_set_unevictable | no hint fits its contract
+include/linux/container.h::to_container_dev | no hint fits its contract
+fs/file.c::receive_fd | hints 1, inputs 1397 -> 1397 | real 171 refused->refused
+include/linux/atomic/atomic-arch-fallback.h::raw_atomic64_add_negative_relaxed | no hint fits its contract
+include/linux/ptr_ring.h::ptr_ring_consume_irq | no hint fits its contract
+kernel/unwind/deferred.c::unwind_deferred_init | hints 2, inputs 1500 -> 1500 | plant 112 accepted->accepted, plant 113 refused->refused, plant 114 refused->refused, plant 115 refused->refused
+include/linux/fs.h::i_uid_update | no hint fits its contract
+mm/percpu-km.c::pcpu_create_chunk | no hint fits its contract
+include/linux/rhashtable.h::rhltable_walk_enter | no hint fits its contract
+fs/namespace.c::create_new_namespace | hints 1, inputs 1500 -> 1500 | real 126 weak->refused
+mm/page_alloc.c::___free_pages | hints 1, inputs 1500 -> 1500 | real 93 refused->refused
+lib/bitmap.c::bitmap_alloc | no hint fits its contract
+drivers/input/serio/serio.c::serio_get_event | no hint fits its contract
+arch/x86/events/intel/core.c::hsw_hw_config | no hint fits its contract
+fs/fs-writeback.c::wb_start_writeback | no hint fits its contract
+mm/memblock.c::__memblock_reserve | hints 3, inputs 1484 -> 1484 | real 23 refused->refused, real 144 refused->refused
+arch/x86/include/asm/trace/irq_vectors.h::unregister_trace_spurious_apic_exit | no hint fits its contract
+mm/internal.h::anon_vma_unlock_write | with: Unsupported: no input contract under which the C runs cleanly (best 49% of inputs valid)
+arch/x86/events/intel/lbr.c::intel_pmu_lbr_reset_32 | no hint fits its contract
+kernel/sched/syscalls.c::__normal_prio | no hint fits its contract
+fs/seq_file.c::__seq_open_private | hints 1, inputs 1500 -> 1500 | plant 152 refused->refused, plant 153 refused->refused
+kernel/printk/printk.c::kmsg_dump_unregister | no hint fits its contract
+lib/vsprintf.c::simple_strntoull | hints 2, inputs 1500 -> 1500 | plant 138 accepted->accepted, plant 139 refused->refused
+include/linux/pci.h::pci_enable_sriov | no hint fits its contract
+arch/x86/lib/csum-partial_64.c::csum_finalize_sum | no hint fits its contract
+arch/x86/events/intel/ds.c::pebs_needs_sched_cb | no hint fits its contract
+lib/kstrtox.c::_parse_integer_limit | no hint fits its contract
+mm/vmscan.c::update_reclaim_active | hints 1, inputs 1500 -> 1500 | plant 127 refused->refused, plant 128 refused->refused
+mm/internal.h::folio_swap | no hint fits its contract
+arch/x86/include/asm/svm.h::ghcb_get_r15_if_valid | no hint fits its contract
+kernel/sched/fair.c::__calc_prop_weight | hints 1, inputs 1500 -> 1500 | plant 154 accepted->accepted, plant 155 refused->refused
+kernel/sched/fair.c::update_scan_period | no hint fits its contract
+fs/file_table.c::____fput | no hint fits its contract
+include/linux/filter.h::bpf_skb_meta_pointer | no hint fits its contract
+arch/x86/mm/init.c::add_pfn_range_mapped | no hint fits its contract
+kernel/time/timekeeping.c::ktime_get_update_offsets_now | no hint fits its contract
+fs/char_dev.c::cdev_put | no hint fits its contract
+fs/xattr.c::vfs_setxattr | no hint fits its contract
+include/linux/fs.h::filemap_invalidate_unlock_shared | no hint fits its contract
+mm/slub.c::fixup_red_left | no hint fits its contract
+drivers/tty/serial/serial_core.c::uart_open | no hint fits its contract
+include/linux/hid.h::hid_device_io_start | no hint fits its contract
+lib/zstd/common/mem.h::MEM_readLE24 | no hint fits its contract
+arch/x86/kernel/cpu/topology.c::cpu_mark_primary_thread | hints 1, inputs 1500 -> 1500 | plant 163 accepted->accepted, plant 164 accepted->accepted, plant 165 refused->refused
+lib/xarray.c::xa_delete_node | hints 2, inputs 1500 -> 1500 | plant 168 accepted->accepted, plant 169 refused->refused
+include/linux/percpu-refcount.h::percpu_ref_get | hints 1, inputs 1500 -> 1500 | plant 192 accepted->accepted, plant 193 refused->refused, plant 194 refused->refused
+fs/stat.c::vfs_fstatat | hints 2, inputs 1500 -> 1500 | plant 185 accepted->accepted, plant 186 refused->refused, plant 187 accepted->accepted
+kernel/groups.c::groups_from_user | hints 1, inputs 1500 -> 1500 | real 166 refused->refused
+mm/vma.c::vma_expand | hints 4, inputs 1500 -> 1500 | plant 13 accepted->accepted, plant 14 refused->refused, plant 15 accepted->accepted, plant 16 refused->refused
+mm/page_alloc.c::should_reclaim_retry | hints 4, inputs 1500 -> 1500 | plant 93 accepted->accepted, plant 94 refused->refused, plant 95 refused->refused
+drivers/tty/n_tty.c::n_tty_receive_char_lnext | hints 1, inputs 1494 -> 1494 | real 142 accepted->accepted
+drivers/tty/vt/vt.c::csi_J | hints 6, inputs 1500 -> 1500 | real 162 weak->weak
+mm/pagewalk.c::walk_pmd_range | hints 6, inputs 1500 -> 1500 | plant 141 accepted->accepted, plant 142 accepted->accepted
+kernel/time/vsyscall.c::update_vdso_time_data | hints 1, inputs 1389 -> 1389 | plant 83 accepted->accepted, plant 84 refused->refused, plant 85 refused->refused
+
+272 functions with a known-wrong translation; 68 of them take a hint from Smatch (103 wrong translations)
+no hint or no fresh test: {'no hint fits its contract': 201, 'with: Unsupported: no input contract under which the C runs ': 3}
+without Smatch -> with:
+    refused -> refused   70
+   accepted -> accepted  28
+       weak -> weak      3
+   accepted -> refused   1
+       weak -> refused   1
+  fs/dcache.c::d_make_discardable real 81 a stored result shown wrong accepted -> refused | twice more: [['refused', 'refused'], ['refused', 'refused']] | 2 of 72 additional inputs give a different result than the C original. input 1:   the same in the C original and in your
+  fs/namespace.c::create_new_namespace real 126 a stored result shown wrong weak -> refused | twice more: [['refused', 'refused'], ['refused', 'refused']] | 3 of 13 additional inputs give a different result than the C original. input 1:   the same in the C original and in your

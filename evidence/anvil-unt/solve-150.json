@@ -1,0 +1,1172 @@
+[
+ {
+  "key": "kernel/extable.c::search_kernel_exception_table",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer)",
+  "secs": 5.8
+ },
+ {
+  "key": "lib/maple_tree.c::mas_wr_walk_index",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1492,
+  "distinct": 62,
+  "held": 653,
+  "held_count": 648,
+  "solver": {
+   "inputs": 10,
+   "paths": 10,
+   "assembly_guessed": 0
+  },
+  "secs": 34.4
+ },
+ {
+  "key": "lib/maple_tree.c::node_finalise",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 133,
+  "distinct": 35,
+  "held": 696,
+  "held_count": 60,
+  "solver": {
+   "inputs": 297,
+   "paths": 297,
+   "assembly_guessed": 0
+  },
+  "secs": 40.8
+ },
+ {
+  "key": "kernel/printk/printk.c::legacy_kthread_func",
+  "variant": "world+solved",
+  "inputs": 557,
+  "count": 557,
+  "distinct": 55,
+  "held": 604,
+  "held_count": 604,
+  "solver": {
+   "inputs": 3,
+   "paths": 3,
+   "assembly_guessed": 0
+  },
+  "secs": 42.5
+ },
+ {
+  "key": "drivers/tty/vt/vt.c::screen_glyph",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 298 inputs; the C itself accepts too few of them and of those near them: 1500 x the C stops, also unsanitized (!sig 11))",
+  "secs": 50.0
+ },
+ {
+  "key": "include/linux/highmem.h::memcpy_to_folio",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1463,
+  "distinct": 1,
+  "held": 681,
+  "held_count": 661,
+  "solver": {
+   "inputs": 40,
+   "paths": 40,
+   "assembly_guessed": 0
+  },
+  "secs": 11.5
+ },
+ {
+  "key": "arch/x86/kernel/fpu/core.c::fpu_clone",
+  "variant": "world+room+solved",
+  "inputs": 1500,
+  "count": 1494,
+  "distinct": 444,
+  "held": 699,
+  "held_count": 697,
+  "solver": {
+   "inputs": 299,
+   "paths": 299,
+   "assembly_guessed": 11
+  },
+  "secs": 53.7
+ },
+ {
+  "key": "arch/x86/include/asm/processor.h::l1tf_pfn_limit",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 10 inputs; the C itself accepts too few of them and of those near them: 1500 x the sanitizer stops the C (a read or write outside an object, or undefined behaviour))",
+  "secs": 7.5
+ },
+ {
+  "key": "include/linux/skbuff.h::__skb_queue_purge_reason",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1498,
+  "distinct": 1,
+  "held": 649,
+  "held_count": 648,
+  "solver": {
+   "inputs": 10,
+   "paths": 10,
+   "assembly_guessed": 0
+  },
+  "secs": 28.8
+ },
+ {
+  "key": "lib/klist.c::klist_add_before",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x Query timed out (fork)., 1 x memory error: out of bound pointer)",
+  "secs": 64.2
+ },
+ {
+  "key": "arch/x86/kernel/fpu/xstate.c::check_xstate_against_struct",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 300 inputs; the C itself accepts too few of them and of those near them: 1500 x the sanitizer stops the C (a read or write outside an object, or undefined behaviour))",
+  "secs": 12.5
+ },
+ {
+  "key": "fs/dcache.c::is_subdir",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: clang 18 does not compile fs/dcache.o: use of unknown builtin '__builtin_counted_by_ref' [-Wimplicit-function-declaration])",
+  "secs": 9.0
+ },
+ {
+  "key": "arch/x86/kernel/cpu/common.c::identify_boot_cpu",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x unimplemented intrinsic, 1 x memory error: null page access)",
+  "secs": 77.1
+ },
+ {
+  "key": "lib/vsprintf.c::convert_num_spec",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 20 inputs; the C itself accepts too few of them and of those near them: 1500 x the sanitizer stops the C (a read or write outside an object, or undefined behaviour))",
+  "secs": 9.8
+ },
+ {
+  "key": "include/net/ipv6.h::ipv6_addr_cmp",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: clang 18 does not compile fs/select.o: use of unknown builtin '__builtin_counted_by_ref' [-Wimplicit-function-declaration])",
+  "secs": 8.0
+ },
+ {
+  "key": "mm/slub.c::deferred_percpu_work_fn",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1500,
+  "distinct": 10,
+  "held": 629,
+  "held_count": 628,
+  "solver": {
+   "inputs": 3,
+   "paths": 3,
+   "assembly_guessed": 2
+  },
+  "secs": 81.2
+ },
+ {
+  "key": "kernel/workqueue.c::process_one_work",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: clang 18 does not compile kernel/workqueue.o: use of unknown builtin '__builtin_counted_by_ref' [-Wimplicit-function-declaration])",
+  "secs": 22.6
+ },
+ {
+  "key": "mm/percpu.c::free_percpu",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x Query timed out (fork)., 1 x memory error: null page access)",
+  "secs": 87.5
+ },
+ {
+  "key": "kernel/cred.c::cred_cap_issubset",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1499,
+  "distinct": 2,
+  "held": 659,
+  "held_count": 659,
+  "solver": {
+   "inputs": 10,
+   "paths": 10,
+   "assembly_guessed": 1
+  },
+  "secs": 35.1
+ },
+ {
+  "key": "arch/x86/include/asm/kgdb.h::arch_kgdb_breakpoint",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 10 inputs; the C itself accepts too few of them and of those near them: 1500 x the C stops, also unsanitized (!sig 5))",
+  "secs": 8.1
+ },
+ {
+  "key": "mm/folio.c::lru_activate",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x unimplemented intrinsic)",
+  "secs": 18.2
+ },
+ {
+  "key": "arch/x86/events/core.c::x86_pmu_enable_all",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1492,
+  "distinct": 1,
+  "held": 655,
+  "held_count": 653,
+  "solver": {
+   "inputs": 10,
+   "paths": 10,
+   "assembly_guessed": 8
+  },
+  "secs": 44.0
+ },
+ {
+  "key": "lib/scatterlist.c::sg_last",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1436,
+  "distinct": 1,
+  "held": 668,
+  "held_count": 649,
+  "solver": {
+   "inputs": 10,
+   "paths": 10,
+   "assembly_guessed": 0
+  },
+  "secs": 14.7
+ },
+ {
+  "key": "fs/libfs.c::simple_recursive_removal",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: clang 18 does not compile fs/libfs.o: 'counted_by' only applies to C99 flexible array members)",
+  "secs": 28.5
+ },
+ {
+  "key": "drivers/video/console/vgacon.c::vgacon_adjust_height",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x unimplemented intrinsic)",
+  "secs": 29.7
+ },
+ {
+  "key": "mm/mm_init.c::init_zero_page_pfn",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 10 inputs; the C itself accepts too few of them and of those near them: 1500 x the plain and the sanitized C differ in what they wrote to memory (addresses of code or data that differ between the two builds))",
+  "secs": 10.4
+ },
+ {
+  "key": "fs/fs-writeback.c::wb_wait_for_completion",
+  "variant": "world+solved",
+  "inputs": 850,
+  "count": 850,
+  "distinct": 41,
+  "held": 628,
+  "held_count": 628,
+  "solver": {
+   "inputs": 10,
+   "paths": 10,
+   "assembly_guessed": 0
+  },
+  "secs": 39.2
+ },
+ {
+  "key": "drivers/tty/n_tty.c::n_tty_open",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1072,
+  "distinct": 1,
+  "held": 649,
+  "held_count": 468,
+  "solver": {
+   "inputs": 10,
+   "paths": 10,
+   "assembly_guessed": 2
+  },
+  "secs": 42.1
+ },
+ {
+  "key": "arch/x86/include/asm/bios_ebda.h::get_bios_ebda",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 70 inputs; the C itself accepts too few of them and of those near them: 1500 x the C stops, also unsanitized (!sig 11))",
+  "secs": 8.8
+ },
+ {
+  "key": "drivers/tty/vt/vt.c::csi_at",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x reached \"unreachable\" instruction)",
+  "secs": 32.7
+ },
+ {
+  "key": "kernel/sched/rt.c::enqueue_task_rt",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x Query timed out (resolve)., 1 x memory error: out of bound pointer, 1 x abort failure)",
+  "secs": 137.4
+ },
+ {
+  "key": "include/net/sock.h::__sk_nulls_add_node_tail_rcu",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x Query timed out (fork)., 1 x memory error: out of bound pointer)",
+  "secs": 50.3
+ },
+ {
+  "key": "arch/x86/kernel/fpu/xstate.h::xsave_to_user_sigframe",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer)",
+  "secs": 12.0
+ },
+ {
+  "key": "fs/namespace.c::statmount_mnt_basic",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x Query timed out (fork)., 1 x memory error: out of bound pointer)",
+  "secs": 34.4
+ },
+ {
+  "key": "drivers/base/swnode.c::software_node_graph_parse_endpoint",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: null page access)",
+  "secs": 17.3
+ },
+ {
+  "key": "include/linux/mm_inline.h::lruvec_add_folio",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x unimplemented intrinsic)",
+  "secs": 17.6
+ },
+ {
+  "key": "kernel/irq/irqdomain.c::irq_domain_insert_irq",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 367,
+  "distinct": 24,
+  "held": 650,
+  "held_count": 155,
+  "solver": {
+   "inputs": 7,
+   "paths": 7,
+   "assembly_guessed": 0
+  },
+  "secs": 61.4
+ },
+ {
+  "key": "arch/x86/kernel/fpu/signal.c::__fpu_restore_sig",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: KLEE did not run it: lib/libc.so.6+0x27829)\n #9 0x0000563d692d32f5 _start (/mnt/3cf44198-70dd-40b7-9bf2-47ee244f4c4f/AgentScratch/helpers/klee-3.2/build3/bin/klee+0x1bb2f5)\nKLEE: WARNING: KLEE: watchdog exiting (no child))",
+  "secs": 27.0
+ },
+ {
+  "key": "mm/memory.c::free_pmd_range",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 5 inputs; the C itself accepts too few of them and of those near them: 1500 x the C stops, also unsanitized (!sig 11))",
+  "secs": 169.0
+ },
+ {
+  "key": "lib/zstd/decompress/huf_decompress.c::HUF_decodeStreamX2",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 1119 paths and the C returned on none)",
+  "secs": 171.4
+ },
+ {
+  "key": "include/linux/bpfptr.h::copy_to_bpfptr_offset",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1474,
+  "distinct": 9,
+  "held": 625,
+  "held_count": 619,
+  "solver": {
+   "inputs": 2,
+   "paths": 2,
+   "assembly_guessed": 5
+  },
+  "secs": 6.8
+ },
+ {
+  "key": "kernel/locking/percpu-rwsem.c::percpu_down_write",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x unimplemented intrinsic, 1 x memory error: out of bound pointer)",
+  "secs": 29.8
+ },
+ {
+  "key": "lib/maple_tree.c::mas_descend",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 3 x memory error: out of bound pointer)",
+  "secs": 10.8
+ },
+ {
+  "key": "drivers/base/dd.c::__device_attach_async_helper",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer)",
+  "secs": 43.5
+ },
+ {
+  "key": "include/linux/highmem.h::clear_highpage_kasan_tagged",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: KLEE did not run it: lib/libc.so.6+0x27829)\n #9 0x000055db900272f5 _start (/mnt/3cf44198-70dd-40b7-9bf2-47ee244f4c4f/AgentScratch/helpers/klee-3.2/build3/bin/klee+0x1bb2f5)\nKLEE: WARNING: KLEE: watchdog exiting (no child))",
+  "secs": 11.6
+ },
+ {
+  "key": "lib/rhashtable.c::rhashtable_destroy",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1432,
+  "distinct": 2,
+  "held": 647,
+  "held_count": 609,
+  "solver": {
+   "inputs": 6,
+   "paths": 6,
+   "assembly_guessed": 0
+  },
+  "secs": 64.3
+ },
+ {
+  "key": "mm/folio.c::lru_add_drain_cpu_zone",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x memory error: null page access, 1 x unimplemented intrinsic)",
+  "secs": 43.5
+ },
+ {
+  "key": "arch/x86/include/asm/kvm_para.h::kvm_hypercall3",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 10 inputs; the C itself accepts too few of them and of those near them: 1500 x the C stops, also unsanitized (!sig 4))",
+  "secs": 9.6
+ },
+ {
+  "key": "kernel/kthread.c::kthread_worker_fn",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer)",
+  "secs": 25.2
+ },
+ {
+  "key": "kernel/exit.c::release_task",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: null page access)",
+  "secs": 51.1
+ },
+ {
+  "key": "kernel/sched/core.c::context_switch",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x unimplemented intrinsic, 1 x memory error: null page access, 1 x memory error: out of bound pointer)",
+  "secs": 126.2
+ },
+ {
+  "key": "kernel/printk/printk_ringbuffer.c::prb_first_seq",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer, 1 x Query timed out (resolve).)",
+  "secs": 228.6
+ },
+ {
+  "key": "kernel/time/time.c::__se_sys_settimeofday",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: KLEE did not run it: lib/libc.so.6+0x27829)\n #9 0x00005628fcea72f5 _start (/mnt/3cf44198-70dd-40b7-9bf2-47ee244f4c4f/AgentScratch/helpers/klee-3.2/build3/bin/klee+0x1bb2f5)\nKLEE: WARNING: KLEE: watchdog exiting (no child))",
+  "secs": 13.8
+ },
+ {
+  "key": "lib/zstd/common/entropy_common.c::FSE_readNCount_body",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer)",
+  "secs": 42.1
+ },
+ {
+  "key": "drivers/tty/vt/vt.c::vc_con_write_normal",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 4 x memory error: out of bound pointer, 2 x Query timed out (resolve)., 1 x Query timed out (fork).)",
+  "secs": 114.1
+ },
+ {
+  "key": "lib/zstd/decompress/huf_decompress.c::HUF_fillDTableX2ForWeight",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer)",
+  "secs": 23.9
+ },
+ {
+  "key": "drivers/tty/vt/vt.c::do_update_region",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer)",
+  "secs": 14.2
+ },
+ {
+  "key": "arch/x86/kernel/fpu/core.c::switch_fpu_return",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer)",
+  "secs": 17.6
+ },
+ {
+  "key": "drivers/tty/serial/8250/8250_early.c::serial_putc",
+  "variant": "world+solved",
+  "inputs": 155,
+  "count": 25,
+  "distinct": 1,
+  "held": 228,
+  "held_count": 36,
+  "solver": {
+   "inputs": 15,
+   "paths": 294,
+   "assembly_guessed": 2
+  },
+  "secs": 204.4
+ },
+ {
+  "key": "lib/maple_tree.c::mas_update_gap_known",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x memory error: out of bound pointer)",
+  "secs": 45.7
+ },
+ {
+  "key": "drivers/video/console/vgacon.c::vgacon_save_screen",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 72 inputs; the C itself accepts too few of them and of those near them: 1496 x the sanitizer stops the C (a read or write outside an object, or undefined behaviour); 4 x the C stops, also unsanitized (!sig 11))",
+  "secs": 102.2
+ },
+ {
+  "key": "arch/x86/kernel/apic/io_apic.c::native_io_apic_read",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x memory error: out of bound pointer)",
+  "secs": 47.4
+ },
+ {
+  "key": "mm/slub.c::do_kmem_cache_create",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x unimplemented intrinsic)",
+  "secs": 107.3
+ },
+ {
+  "key": "lib/rhashtable.c::nested_bucket_table_free",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 10 inputs; the C itself accepts too few of them and of those near them: 1500 x the C stops, also unsanitized (!sig 11))",
+  "secs": 11.8
+ },
+ {
+  "key": "fs/namespace.c::__free_mnt_ns_release",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1220,
+  "distinct": 173,
+  "held": 672,
+  "held_count": 546,
+  "solver": {
+   "inputs": 19,
+   "paths": 19,
+   "assembly_guessed": 2
+  },
+  "secs": 61.2
+ },
+ {
+  "key": "include/asm-generic/io.h::readsq",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1474,
+  "distinct": 1,
+  "held": 678,
+  "held_count": 669,
+  "solver": {
+   "inputs": 40,
+   "paths": 40,
+   "assembly_guessed": 0
+  },
+  "secs": 8.1
+ },
+ {
+  "key": "include/linux/input/mt.h::input_mt_set_value",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: clang 18 does not compile drivers/input/input-mt.o: use of unknown builtin '__builtin_counted_by_ref' [-Wimplicit-function-declaration])",
+  "secs": 8.1
+ },
+ {
+  "key": "drivers/tty/vt/vt.c::csi_P",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x reached \"unreachable\" instruction)",
+  "secs": 33.7
+ },
+ {
+  "key": "lib/rhashtable.c::__rhashtable_next_in_table",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x memory error: out of bound pointer, 1 x reached \"unreachable\" instruction, 1 x invalid function pointer)",
+  "secs": 13.4
+ },
+ {
+  "key": "drivers/base/swnode.c::software_node_read_string_array",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: null page access)",
+  "secs": 24.2
+ },
+ {
+  "key": "lib/percpu-refcount.c::percpu_ref_switch_to_percpu",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x Query timed out (fork)., 1 x memory error: out of bound pointer)",
+  "secs": 46.8
+ },
+ {
+  "key": "kernel/sched/rt.c::requeue_rt_entity",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1472,
+  "distinct": 1,
+  "held": 663,
+  "held_count": 652,
+  "solver": {
+   "inputs": 10,
+   "paths": 10,
+   "assembly_guessed": 6
+  },
+  "secs": 13.3
+ },
+ {
+  "key": "kernel/events/core.c::add_event_to_ctx",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1431,
+  "distinct": 312,
+  "held": 674,
+  "held_count": 643,
+  "solver": {
+   "inputs": 23,
+   "paths": 23,
+   "assembly_guessed": 3
+  },
+  "secs": 77.0
+ },
+ {
+  "key": "arch/x86/events/intel/pt.c::intel_pt_validate_hw_cap",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 4 paths and the C returned on none: 2 x memory error: out of bound pointer, 1 x Query timed out (bounds check)., 1 x unimplemented intrinsic)",
+  "secs": 78.4
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::cpa_set_pages_array",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 19 inputs; the C itself accepts too few of them and of those near them: 1500 x the C stops, also unsanitized (!sig 11))",
+  "secs": 92.0
+ },
+ {
+  "key": "mm/mprotect.c::change_pte_range",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1075,
+  "distinct": 22,
+  "held": 652,
+  "held_count": 471,
+  "solver": {
+   "inputs": 10,
+   "paths": 10,
+   "assembly_guessed": 0
+  },
+  "secs": 46.7
+ },
+ {
+  "key": "include/linux/skbuff.h::__skb_dequeue",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1500,
+  "distinct": 1,
+  "held": 656,
+  "held_count": 655,
+  "solver": {
+   "inputs": 10,
+   "paths": 10,
+   "assembly_guessed": 0
+  },
+  "secs": 32.5
+ },
+ {
+  "key": "mm/slub.c::__kmem_cache_shrink",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1500,
+  "distinct": 13,
+  "held": 693,
+  "held_count": 693,
+  "solver": {
+   "inputs": 109,
+   "paths": 109,
+   "assembly_guessed": 2
+  },
+  "secs": 72.6
+ },
+ {
+  "key": "arch/x86/kernel/setup.c::early_reserve_memory",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 300 inputs; the C itself accepts too few of them and of those near them: 1098 x the C does not return in time; 402 x the plain and the sanitized C differ in their calls)",
+  "secs": 27.0
+ },
+ {
+  "key": "lib/scatterlist.c::sg_nents",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1491,
+  "distinct": 1,
+  "held": 661,
+  "held_count": 660,
+  "solver": {
+   "inputs": 10,
+   "paths": 10,
+   "assembly_guessed": 0
+  },
+  "secs": 11.8
+ },
+ {
+  "key": "mm/slub.c::__kmem_cache_free_bulk",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1488,
+  "distinct": 1,
+  "held": 631,
+  "held_count": 623,
+  "solver": {
+   "inputs": 1,
+   "paths": 1,
+   "assembly_guessed": 2
+  },
+  "secs": 100.1
+ },
+ {
+  "key": "include/net/ndisc.h::__ipv6_neigh_lookup",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: clang 18 does not compile fs/select.o: use of unknown builtin '__builtin_counted_by_ref' [-Wimplicit-function-declaration])",
+  "secs": 49.4
+ },
+ {
+  "key": "kernel/events/core.c::__free___free_event",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1481,
+  "distinct": 1,
+  "held": 636,
+  "held_count": 627,
+  "solver": {
+   "inputs": 1,
+   "paths": 412,
+   "assembly_guessed": 3
+  },
+  "secs": 99.2
+ },
+ {
+  "key": "mm/dmapool.c::dmam_pool_release",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1484,
+  "distinct": 1,
+  "held": 640,
+  "held_count": 635,
+  "solver": {
+   "inputs": 1,
+   "paths": 1,
+   "assembly_guessed": 0
+  },
+  "secs": 61.5
+ },
+ {
+  "key": "include/net/route.h::ip4_dst_hoplimit",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: clang 18 does not compile fs/select.o: use of unknown builtin '__builtin_counted_by_ref' [-Wimplicit-function-declaration])",
+  "secs": 9.5
+ },
+ {
+  "key": "mm/slub.c::kmem_cache_free",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x Query timed out (fork)., 1 x memory error: null page access, 1 x memory error: out of bound pointer)",
+  "secs": 165.8
+ },
+ {
+  "key": "lib/decompress_unlzma.c::unlzma",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 327 paths and the C returned on none)",
+  "secs": 156.9
+ },
+ {
+  "key": "fs/namespace.c::do_statmount",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: clang 18 does not compile lib/string_helpers.o: 'counted_by' only applies to C99 flexible array members)",
+  "secs": 66.8
+ },
+ {
+  "key": "lib/math/div64.c::iter_div_u64_rem",
+  "variant": "world+solved",
+  "inputs": 1492,
+  "count": 1491,
+  "distinct": 218,
+  "held": 691,
+  "held_count": 691,
+  "solver": {
+   "inputs": 103,
+   "paths": 103,
+   "assembly_guessed": 0
+  },
+  "secs": 252.1
+ },
+ {
+  "key": "drivers/base/swnode.c::software_node_get_reference_args",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 714 paths and the C returned on none)",
+  "secs": 158.7
+ },
+ {
+  "key": "lib/maple_tree.c::mas_wr_walk",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1485,
+  "distinct": 73,
+  "held": 652,
+  "held_count": 643,
+  "solver": {
+   "inputs": 8,
+   "paths": 8,
+   "assembly_guessed": 0
+  },
+  "secs": 52.5
+ },
+ {
+  "key": "mm/vmalloc.c::reclaim_and_purge_vmap_areas",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x unimplemented intrinsic)",
+  "secs": 44.0
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::change_page_attr_clear",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 10 inputs; the C itself accepts too few of them and of those near them: 1500 x the C stops, also unsanitized (!sig 11))",
+  "secs": 97.0
+ },
+ {
+  "key": "drivers/tty/serial/8250/8250_core.c::serial_8250_overrun_backoff_work",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x invalid function pointer)",
+  "secs": 11.7
+ },
+ {
+  "key": "arch/x86/events/intel/pt.c::pt_buffer_region_size",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 436,
+  "distinct": 1,
+  "held": 686,
+  "held_count": 195,
+  "solver": {
+   "inputs": 40,
+   "paths": 40,
+   "assembly_guessed": 0
+  },
+  "secs": 41.4
+ },
+ {
+  "key": "mm/filemap.c::__folio_lock_async",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: null page access)",
+  "secs": 22.2
+ },
+ {
+  "key": "lib/maple_tree.c::mas_replace_node",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x memory error: out of bound pointer)",
+  "secs": 49.2
+ },
+ {
+  "key": "arch/x86/kernel/apic/io_apic.c::io_apic_eoi",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 2 paths and the C returned on none: 1 x memory error: out of bound pointer, 1 x Query timed out (resolve).)",
+  "secs": 79.9
+ },
+ {
+  "key": "arch/x86/kernel/cpu/common.c::detect_null_seg_behavior",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 10 inputs; the C itself accepts too few of them and of those near them: 1500 x the C stops, also unsanitized (!sig 11))",
+  "secs": 10.8
+ },
+ {
+  "key": "fs/dcache.c::take_dentry_name_snapshot",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: clang 18 does not compile fs/dcache.o: use of unknown builtin '__builtin_counted_by_ref' [-Wimplicit-function-declaration])",
+  "secs": 147.9
+ },
+ {
+  "key": "arch/x86/kernel/cpu/microcode/core.c::mc_cpu_online",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x memory error: out of bound pointer, 1 x Query timed out (fork)., 1 x Query timed out (resolve).)",
+  "secs": 103.6
+ },
+ {
+  "key": "lib/maple_tree.c::mas_wr_node_store",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x Query timed out (bounds check)., 1 x memory error: out of bound pointer)",
+  "secs": 96.4
+ },
+ {
+  "key": "kernel/panic.c::do_oops_enter_exit",
+  "variant": "world+solved",
+  "inputs": 698,
+  "count": 698,
+  "distinct": 1,
+  "held": 631,
+  "held_count": 631,
+  "solver": {
+   "inputs": 10,
+   "paths": 10,
+   "assembly_guessed": 0
+  },
+  "secs": 9.3
+ },
+ {
+  "key": "mm/slub.c::build_detached_freelist",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x Query timed out (fork).)",
+  "secs": 96.2
+ },
+ {
+  "key": "fs/fs-writeback.c::wb_workfn",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x unimplemented intrinsic, 1 x memory error: null page access)",
+  "secs": 36.2
+ },
+ {
+  "key": "kernel/sched/core.c::wake_up_q",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 4 paths and the C returned on none: 2 x Query timed out (fork)., 1 x memory error: null page access, 1 x unimplemented intrinsic)",
+  "secs": 118.0
+ },
+ {
+  "key": "mm/memblock.c::__next_mem_range_rev",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1465,
+  "distinct": 32,
+  "held": 627,
+  "held_count": 601,
+  "solver": {
+   "inputs": 4,
+   "paths": 4,
+   "assembly_guessed": 0
+  },
+  "secs": 59.7
+ },
+ {
+  "key": "mm/interval_tree.c::__mapping_rmap_tree_augment_propagate",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1396,
+  "distinct": 96,
+  "held": 616,
+  "held_count": 557,
+  "solver": {
+   "inputs": 2,
+   "paths": 2,
+   "assembly_guessed": 0
+  },
+  "secs": 57.6
+ },
+ {
+  "key": "lib/vdso/gettimeofday.c::__cvdso_clock_gettime",
+  "variant": "world+solved",
+  "inputs": 104,
+  "count": 85,
+  "distinct": 22,
+  "held": 108,
+  "held_count": 85,
+  "solver": {
+   "inputs": 24,
+   "paths": 24,
+   "assembly_guessed": 3
+  },
+  "secs": 321.0
+ },
+ {
+  "key": "arch/x86/kernel/fpu/xstate.c::copy_xstate_to_uabi_buf",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: null page access)",
+  "secs": 25.5
+ },
+ {
+  "key": "kernel/kthread.c::kthread_destroy_worker",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1498,
+  "distinct": 1,
+  "held": 656,
+  "held_count": 656,
+  "solver": {
+   "inputs": 10,
+   "paths": 10,
+   "assembly_guessed": 0
+  },
+  "secs": 19.7
+ },
+ {
+  "key": "kernel/params.c::param_array_get",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 4562 paths and the C returned on none)",
+  "secs": 164.5
+ },
+ {
+  "key": "include/net/netmem.h::netmem_get_pp",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 120 inputs; the C itself accepts too few of them and of those near them: 1500 x the C stops, also unsanitized (!sig 11))",
+  "secs": 12.8
+ },
+ {
+  "key": "drivers/hid/hid-core.c::report_descriptor_read",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer)",
+  "secs": 13.7
+ },
+ {
+  "key": "lib/zstd/decompress/huf_decompress.c::HUF_decompress1X2_usingDTable_internal_bmi2",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1500,
+  "distinct": 2,
+  "held": 691,
+  "held_count": 691,
+  "solver": {
+   "inputs": 80,
+   "paths": 80,
+   "assembly_guessed": 0
+  },
+  "secs": 386.5
+ },
+ {
+  "key": "lib/maple_tree.c::mte_dead_walk",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x memory error: out of bound pointer)",
+  "secs": 54.4
+ },
+ {
+  "key": "init/calibrate.c::calibrate_delay_converge",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none)",
+  "secs": 71.8
+ },
+ {
+  "key": "include/linux/sockptr.h::copy_to_sockptr",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1477,
+  "distinct": 11,
+  "held": 611,
+  "held_count": 598,
+  "solver": {
+   "inputs": 3,
+   "paths": 3,
+   "assembly_guessed": 5
+  },
+  "secs": 7.3
+ },
+ {
+  "key": "arch/x86/events/intel/pt.c::pt_buffer_init_topa",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1032,
+  "distinct": 13,
+  "held": 644,
+  "held_count": 424,
+  "solver": {
+   "inputs": 1,
+   "paths": 1,
+   "assembly_guessed": 0
+  },
+  "secs": 88.8
+ },
+ {
+  "key": "arch/x86/mm/ioremap.c::early_ioremap_pmd",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 4 inputs; the C itself accepts too few of them and of those near them: 1500 x the C stops, also unsanitized (!sig 11))",
+  "secs": 50.8
+ },
+ {
+  "key": "kernel/static_call_inline.c::static_call_sort_entries",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer)",
+  "secs": 10.8
+ },
+ {
+  "key": "fs/namei.c::__do_sys_mkdir",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 77 paths and the C returned on none)",
+  "secs": 222.5
+ },
+ {
+  "key": "include/net/dst.h::dst_metric_raw",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 29,
+  "distinct": 1,
+  "held": 696,
+  "held_count": 14,
+  "solver": {
+   "inputs": 299,
+   "paths": 299,
+   "assembly_guessed": 7
+  },
+  "secs": 28.5
+ },
+ {
+  "key": "fs/dcache.c::d_add",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: clang 18 does not compile fs/dcache.o: use of unknown builtin '__builtin_counted_by_ref' [-Wimplicit-function-declaration])",
+  "secs": 25.9
+ },
+ {
+  "key": "kernel/signal.c::__do_sys_pause",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x unimplemented intrinsic)",
+  "secs": 32.2
+ },
+ {
+  "key": "drivers/tty/vt/keyboard.c::vt_set_leds_compute_shiftstate",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x unimplemented intrinsic)",
+  "secs": 59.0
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::set_memory_ro",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 8 inputs; the C itself accepts too few of them and of those near them: 1500 x the C stops, also unsanitized (!sig 11))",
+  "secs": 145.7
+ },
+ {
+  "key": "arch/x86/events/intel/core.c::intel_pmu_check_hybrid_pmus",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x unimplemented intrinsic)",
+  "secs": 44.8
+ },
+ {
+  "key": "kernel/time/time.c::__do_sys_settimeofday",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: KLEE did not run it: lib/libc.so.6+0x27829)\n #9 0x0000563f2eba02f5 _start (/mnt/3cf44198-70dd-40b7-9bf2-47ee244f4c4f/AgentScratch/helpers/klee-3.2/build3/bin/klee+0x1bb2f5)\nKLEE: WARNING: KLEE: watchdog exiting (no child))",
+  "secs": 17.3
+ },
+ {
+  "key": "fs/dcache.c::d_lookup",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: clang 18 does not compile fs/dcache.o: use of unknown builtin '__builtin_counted_by_ref' [-Wimplicit-function-declaration])",
+  "secs": 11.5
+ },
+ {
+  "key": "arch/x86/include/asm/fsgsbase.h::wrfsbase",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 10 inputs; the C itself accepts too few of them and of those near them: 1500 x the C stops, also unsanitized (!sig 11))",
+  "secs": 10.2
+ },
+ {
+  "key": "arch/x86/realmode/init.c::init_real_mode",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer, 1 x unimplemented intrinsic)",
+  "secs": 45.0
+ },
+ {
+  "key": "include/linux/tcp.h::dst_tcp_usec_ts",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: clang 18 does not compile fs/select.o: use of unknown builtin '__builtin_counted_by_ref' [-Wimplicit-function-declaration])",
+  "secs": 8.3
+ },
+ {
+  "key": "fs/namespace.c::finish_automount",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x unimplemented intrinsic, 1 x memory error: null page access)",
+  "secs": 81.3
+ },
+ {
+  "key": "include/net/ipv6.h::ipcm6_init_sk",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: clang 18 does not compile fs/select.o: use of unknown builtin '__builtin_counted_by_ref' [-Wimplicit-function-declaration])",
+  "secs": 9.8
+ },
+ {
+  "key": "mm/mm_init.c::arch_setup_zero_pages",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 10 inputs; the C itself accepts too few of them and of those near them: 1500 x the plain and the sanitized C differ in what they wrote to memory (addresses of code or data that differ between the two builds))",
+  "secs": 11.1
+ },
+ {
+  "key": "lib/percpu-refcount.c::percpu_ref_resurrect",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x memory error: out of bound pointer, 1 x unimplemented intrinsic, 1 x memory error: object read only)",
+  "secs": 25.3
+ },
+ {
+  "key": "fs/namespace.c::path_mount",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer)",
+  "secs": 137.6
+ },
+ {
+  "key": "drivers/tty/serial/8250/8250_core.c::serial8250_interrupt",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x invalid function pointer, 1 x memory error: out of bound pointer)",
+  "secs": 17.7
+ },
+ {
+  "key": "lib/zstd/decompress/zstd_decompress_block.c::ZSTD_buildFSETable_body",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 71 inputs; the C itself accepts too few of them and of those near them: 1497 x the sanitizer stops the C (a read or write outside an object, or undefined behaviour); 3 x the C stops, also unsanitized (!sig 11))",
+  "secs": 166.3
+ },
+ {
+  "key": "kernel/ptrace.c::ptrace_peek_siginfo",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: KLEE did not run it: lib/libc.so.6+0x27829)\n #9 0x000055a6745a42f5 _start (/mnt/3cf44198-70dd-40b7-9bf2-47ee244f4c4f/AgentScratch/helpers/klee-3.2/build3/bin/klee+0x1bb2f5)\nKLEE: WARNING: KLEE: watchdog exiting (no child))",
+  "secs": 19.0
+ },
+ {
+  "key": "mm/page_alloc.c::wake_all_kswapds",
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1125,
+  "distinct": 3,
+  "held": 657,
+  "held_count": 488,
+  "solver": {
+   "inputs": 8,
+   "paths": 8,
+   "assembly_guessed": 1
+  },
+  "secs": 206.0
+ },
+ {
+  "key": "include/linux/uuid.h::import_uuid",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 3046 paths and the C returned on none)",
+  "secs": 176.2
+ },
+ {
+  "key": "mm/show_mem.c::si_mem_available",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: clang 18 does not compile mm/show_mem.o: 'counted_by' only applies to C99 flexible array members)",
+  "secs": 169.4
+ },
+ {
+  "key": "mm/page_alloc.c::__move_freepages_block",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x Query timed out (fork)., 1 x memory error: out of bound pointer, 1 x Query timed out (resolve).)",
+  "secs": 118.7
+ },
+ {
+  "key": "kernel/sched/core.c::select_task_rq",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x memory error: out of bound pointer, 1 x unimplemented intrinsic, 1 x Query timed out (fork).)",
+  "secs": 204.5
+ },
+ {
+  "key": "kernel/time/hrtimer.c::hrtimer_nanosleep",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer)",
+  "secs": 75.2
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::unmap_pte_range",
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver gave 81 inputs; the C itself accepts too few of them and of those near them: 1500 x the C stops, also unsanitized (!sig 11))",
+  "secs": 139.0
+ },
+ {
+  "key": "include/vdso/helpers.h::vdso_read_begin_timens",
+  "variant": "world+solved",
+  "inputs": 1488,
+  "count": 1488,
+  "distinct": 36,
+  "held": 669,
+  "held_count": 669,
+  "solver": {
+   "inputs": 20,
+   "paths": 20,
+   "assembly_guessed": 3
+  },
+  "secs": 263.7
+ },
+ {
+  "key": "mm/page_alloc.c::drain_all_pages",
+  "variant": "world+solved",
+  "inputs": 25,
+  "count": 25,
+  "distinct": 2,
+  "held": 26,
+  "held_count": 26,
+  "solver": {
+   "inputs": 8,
+   "paths": 8,
+   "assembly_guessed": 1
+  },
+  "secs": 251.6
+ }
+]

@@ -1,0 +1,654 @@
+make: Entering directory '/tmp/kf-smatch.yUhNtQ/linux-7.3.8'
+make[1]: Entering directory '/tmp/kf-smatch.yUhNtQ/build'
+  CHECK   scripts/mod/empty.c
+  DESCEND objtool
+  CHECK   arch/x86/virt/svm/cmdline.c
+  CHECK   arch/x86/realmode/init.c
+  CHECK   arch/x86/boot/startup/gdt_idt.c
+  CHECK   security/commoncap.c
+  CHECK   security/min_addr.c
+  CHECK   drivers/video/console/dummycon.c
+  CHECK   arch/x86/boot/startup/map_kernel.c
+  CHECK   drivers/video/console/vgacon.c
+  CHECK   arch/x86/entry/syscall_64.c
+  CHECK   arch/x86/entry/common.c
+  CHECK   arch/x86/events/core.c
+  CHECK   drivers/char/mem.c
+  CHECK   arch/x86/events/probe.c
+  CHECK   init/main.c
+  CHECK   drivers/char/random.c
+  CHECK   arch/x86/entry/vdso/vma.c
+  CHECK   arch/x86/lib/cmdline.c
+  CHECK   init/do_mounts.c
+  CHECK   drivers/char/misc.c
+  CHECK   arch/x86/events/utils.c
+  CHECK   arch/x86/mm/init.c
+  CHECK   drivers/tty/tty_io.c
+  CHECK   drivers/base/component.c
+  CHECK   drivers/tty/n_tty.c
+  CHECK   arch/x86/lib/copy_mc.c
+  CHECK   kernel/fork.c
+  CHECK   drivers/tty/tty_ioctl.c
+  CHECK   lib/argv_split.c
+  CHECK   fs/open.c
+  CHECK   arch/x86/entry/vdso/extable.c
+  CHECK   arch/x86/kernel/head64.c
+  CHECK   mm/filemap.c
+  CHECK   lib/buildid.c
+  CHECK   fs/read_write.c
+  CHECK   init/do_mounts_initrd.c
+  CHECK   kernel/exec_domain.c
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/drivers/tty/tty_io.c:3020:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/drivers/tty/tty_io.c:3020:9: error: static assertion failed: "pointer type mismatch in container_of()"
+  CHECK   arch/x86/entry/vdso/vdso64/vclock_gettime.c
+  CHECK   arch/x86/lib/cpu.c
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/init/do_mounts.c: note: in included file (through /tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/dst.h, /tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/sock.h, /tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/linux/tcp.h, ...):
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/neighbour.h:317:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/neighbour.h:317:9: error: static assertion failed: "pointer type mismatch in container_of()"
+  CHECK   lib/cmdline.c
+  CHECK   lib/ctype.c
+  CHECK   arch/x86/lib/csum-partial_64.c
+  CHECK   arch/x86/events/amd/core.c
+  CHECK   arch/x86/events/amd/lbr.c
+  CHECK   arch/x86/kernel/ebda.c
+  CHECK   drivers/base/core.c
+  CHECK   arch/x86/lib/csum-wrappers_64.c
+  CHECK   drivers/tty/tty_ldisc.c
+  CHECK   lib/dec_and_lock.c
+  CHECK   arch/x86/kernel/platform-quirks.c
+  CHECK   mm/mempool.c
+  CHECK   arch/x86/entry/vdso/vdso64/vgetcpu.c
+  CHECK   arch/x86/entry/vdso/vdso64/vgetrandom.c
+  CHECK   arch/x86/lib/delay.c
+  CHECK   fs/file_table.c
+  CHECK   arch/x86/kernel/process_64.c
+  CHECK   drivers/tty/tty_buffer.c
+  CHECK   drivers/base/bus.c
+  CHECK   lib/decompress.c
+  CHECK   fs/super.c
+  CHECK   arch/x86/mm/init_64.c
+  CHECK   fs/char_dev.c
+  CHECK   arch/x86/lib/inat.c
+  CHECK   lib/decompress_bunzip2.c
+  CHECK   arch/x86/events/amd/ibs.c
+  CHECK   arch/x86/entry/vdso/vdso64/vdso64-image.c
+  CHECK   kernel/exec_state.c
+  CHECK   init/initramfs.c
+  CHECK   arch/x86/lib/insn-eval.c
+  CHECK   init/calibrate.c
+  CHECK   lib/decompress_inflate.c
+  CHECK   lib/decompress_unlz4.c
+  CHECK   arch/x86/kernel/signal.c
+  CHECK   arch/x86/kernel/signal_64.c
+  CHECK   arch/x86/events/msr.c
+  CHECK   lib/decompress_unlzma.c
+  CHECK   mm/oom_kill.c
+  CHECK   drivers/base/dd.c
+  CHECK   arch/x86/mm/fault.c
+  CHECK   init/init_task.c
+  CHECK   fs/stat.c
+  CHECK   arch/x86/lib/insn.c
+  CHECK   arch/x86/events/intel/core.c
+  CHECK   kernel/panic.c
+  CHECK   arch/x86/events/intel/bts.c
+  CHECK   arch/x86/kernel/traps.c
+  CHECK   lib/decompress_unlzo.c
+  CHECK   lib/decompress_unxz.c
+  CHECK   arch/x86/events/intel/ds.c
+  CHECK   arch/x86/kernel/idt.c
+  CHECK   init/version.c
+  CHECK   arch/x86/events/intel/knc.c
+  CHECK   mm/fadvise.c
+  CHECK   arch/x86/mm/ioremap.c
+  CHECK   arch/x86/events/intel/lbr.c
+  CHECK   lib/decompress_unzstd.c
+  CHECK   lib/dump_stack.c
+  CHECK   mm/maccess.c
+  CHECK   drivers/tty/tty_port.c
+  CHECK   drivers/tty/tty_mutex.c
+  CHECK   kernel/cpu.c
+  CHECK   drivers/base/syscore.c
+  CHECK   drivers/base/driver.c
+  CHECK   arch/x86/events/zhaoxin/core.c
+  CHECK   lib/earlycpio.c
+  CHECK   arch/x86/kernel/irq.c
+  CHECK   fs/exec.c
+  CHECK   arch/x86/kernel/irq_64.c
+  CHECK   fs/pipe.c
+  CHECK   arch/x86/mm/extable.c
+  CHECK   mm/page-writeback.c
+  CHECK   drivers/base/class.c
+  CHECK   lib/extable.c
+  CHECK   arch/x86/kernel/dumpstack_64.c
+  CHECK   fs/namei.c
+  CHECK   kernel/exit.c
+  CHECK   arch/x86/mm/mmap.c
+  CHECK   lib/flex_proportions.c
+  CHECK   drivers/tty/tty_ldsem.c
+  CHECK   arch/x86/events/intel/p4.c
+  CHECK   mm/folio-compat.c
+  CHECK   arch/x86/lib/misc.c
+  CHECK   arch/x86/lib/pc-conf-reg.c
+  CHECK   mm/readahead.c
+  CHECK   drivers/base/platform.c
+  CHECK   kernel/softirq.c
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/exit.c:364:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/exit.c:364:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/exit.c:393:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/exit.c:393:9: error: static assertion failed: "pointer type mismatch in container_of()"
+  CHECK   arch/x86/lib/usercopy.c
+  CHECK   arch/x86/kernel/time.c
+  CHECK   lib/idr.c
+  CHECK   drivers/input/serio/serio.c
+  CHECK   drivers/input/input.c
+  CHECK   arch/x86/events/intel/p6.c
+  CHECK   drivers/rtc/lib.c
+  CHECK   drivers/tty/tty_baudrate.c
+  CHECK   drivers/tty/tty_jobctrl.c
+  CHECK   arch/x86/kernel/ioport.c
+  CHECK   arch/x86/lib/usercopy_64.c
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/drivers/tty/tty_jobctrl.c:179:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/drivers/tty/tty_jobctrl.c:179:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/drivers/tty/tty_jobctrl.c:204:17: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/drivers/tty/tty_jobctrl.c:204:17: error: static assertion failed: "pointer type mismatch in container_of()"
+  CHECK   arch/x86/mm/pgtable.c
+  CHECK   drivers/rtc/rtc-mc146818-lib.c
+  CHECK   drivers/tty/n_null.c
+  CHECK   arch/x86/lib/msr.c
+  CHECK   arch/x86/lib/msr-reg-export.c
+  CHECK   arch/x86/kernel/dumpstack.c
+  CHECK   arch/x86/lib/iomem.c
+  CHECK   arch/x86/kernel/nmi.c
+  CHECK   kernel/resource.c
+  CHECK   arch/x86/events/intel/pt.c
+  CHECK   drivers/base/cpu.c
+  CHECK   fs/fcntl.c
+  CHECK   drivers/base/firmware.c
+  CHECK   lib/iomem_copy.c
+  CHECK   drivers/input/serio/i8042.c
+  CHECK   drivers/base/init.c
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/fcntl.c:936:17: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/fcntl.c:936:17: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/fcntl.c:982:17: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/fcntl.c:982:17: error: static assertion failed: "pointer type mismatch in container_of()"
+  CHECK   mm/folio.c
+  CHECK   lib/irq_regs.c
+  CHECK   arch/x86/mm/physaddr.c
+  CHECK   lib/is_single_threaded.c
+  CHECK   drivers/input/input-compat.c
+  CHECK   drivers/input/input-mt.c
+  CHECK   drivers/base/map.c
+  CHECK   drivers/input/input-poller.c
+  CHECK   drivers/tty/pty.c
+  CHECK   arch/x86/kernel/setup.c
+  CHECK   arch/x86/kernel/x86_init.c
+  CHECK   arch/x86/mm/tlb.c
+  CHECK   lib/klist.c
+  CHECK   drivers/tty/vt/vt_ioctl.c
+  CHECK   drivers/tty/vt/vc_screen.c
+  CHECK   drivers/tty/serial/serial_core.c
+  CHECK   drivers/tty/serial/serial_base_bus.c
+  CHECK   drivers/tty/serial/serial_ctrl.c
+  CHECK   fs/ioctl.c
+  CHECK   kernel/sysctl.c
+  CHECK   arch/x86/mm/cpu_entry_area.c
+  CHECK   arch/x86/kernel/i8259.c
+  CHECK   lib/kobject.c
+  CHECK   lib/kobject_uevent.c
+  CHECK   drivers/input/serio/serport.c
+  CHECK   drivers/base/devres.c
+  CHECK   fs/readdir.c
+  CHECK   fs/select.c
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/lib/kobject_uevent.c: note: in included file (through /tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/dst.h, /tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/sock.h):
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/neighbour.h:317:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/neighbour.h:317:9: error: static assertion failed: "pointer type mismatch in container_of()"
+  CHECK   arch/x86/kernel/irqinit.c
+  CHECK   mm/truncate.c
+  CHECK   drivers/tty/serial/serial_port.c
+  CHECK   drivers/input/ff-core.c
+  CHECK   lib/logic_pio.c
+  CHECK   kernel/capability.c
+  CHECK   drivers/base/attribute_container.c
+  CHECK   drivers/input/serio/libps2.c
+  CHECK   fs/dcache.c
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/select.c: note: in included file (through /tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/dst.h, /tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/sock.h, /tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/inet_sock.h, ...):
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/neighbour.h:317:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/neighbour.h:317:9: error: static assertion failed: "pointer type mismatch in container_of()"
+  CHECK   drivers/input/touchscreen.c
+  CHECK   fs/inode.c
+  CHECK   arch/x86/kernel/irq_work.c
+  CHECK   arch/x86/mm/maccess.c
+  CHECK   arch/x86/mm/pgprot.c
+  CHECK   arch/x86/kernel/probe_roms.c
+  CHECK   drivers/tty/serial/earlycon.c
+  CHECK   arch/x86/mm/pat/set_memory.c
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/inode.c:1057:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/inode.c:1057:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/inode.c:1104:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/inode.c:1104:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/inode.c:1549:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/inode.c:1549:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/inode.c:1855:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/inode.c:1855:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/inode.c:1893:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/inode.c:1893:9: error: static assertion failed: "pointer type mismatch in container_of()"
+  CHECK   drivers/input/touch-overlay.c
+  CHECK   arch/x86/mm/pat/memtype.c
+  CHECK   drivers/base/transport_class.c
+  CHECK   lib/maple_tree.c
+  CHECK   lib/memcat_p.c
+  CHECK   drivers/input/vivaldi-fmap.c
+  CHECK   drivers/tty/vt/selection.c
+  CHECK   arch/x86/kernel/sys_x86_64.c
+  CHECK   mm/vmscan.c
+  CHECK   fs/attr.c
+  CHECK   drivers/clocksource/i8253.c
+  CHECK   lib/nmi_backtrace.c
+  CHECK   drivers/base/topology.c
+  CHECK   drivers/tty/serial/8250/8250_core.c
+  CHECK   kernel/ptrace.c
+  CHECK   drivers/tty/serial/8250/8250_platform.c
+  CHECK   drivers/tty/vt/keyboard.c
+  CHECK   arch/x86/kernel/bootflag.c
+  CHECK   drivers/tty/serial/8250/8250_port.c
+  CHECK   drivers/tty/vt/vt.c
+  CHECK   lib/objpool.c
+  CHECK   drivers/hid/hid-core.c
+  CHECK   drivers/input/keyboard/atkbd.c
+  CHECK   mm/shrinker.c
+  CHECK   drivers/base/container.c
+  CHECK   drivers/base/property.c
+  CHECK   arch/x86/kernel/e820.c
+  CHECK   fs/bad_inode.c
+  CHECK   kernel/user.c
+  CHECK   lib/plist.c
+  CHECK   drivers/tty/serial/8250/8250_early.c
+  CHECK   drivers/tty/vt/defkeymap.c
+  CHECK   drivers/hid/hid-input.c
+  CHECK   drivers/base/cacheinfo.c
+  CHECK   mm/shmem.c
+  CHECK   drivers/input/mouse/psmouse-base.c
+  CHECK   drivers/tty/vt/consolemap.c
+  CHECK   kernel/signal.c
+  CHECK   kernel/sys.c
+  CHECK   kernel/umh.c
+  CHECK   kernel/workqueue.c
+  CHECK   drivers/tty/vt/consolemap_deftbl.c
+  CHECK   drivers/tty/vt/ucs.c
+  CHECK   drivers/base/swnode.c
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/signal.c:1478:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/signal.c:1478:9: error: static assertion failed: "pointer type mismatch in container_of()"
+  CHECK   drivers/base/faux.c
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/sys.c:294:17: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/sys.c:294:17: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/sys.c:360:17: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/sys.c:360:17: error: static assertion failed: "pointer type mismatch in container_of()"
+  CHECK   arch/x86/kernel/pci-dma.c
+  CHECK   fs/file.c
+  CHECK   mm/util.c
+  CHECK   arch/x86/kernel/quirks.c
+  CHECK   arch/x86/kernel/kdebugfs.c
+  CHECK   arch/x86/kernel/alternative.c
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/file.c: note: in included file (through /tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/dst.h, /tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/sock.h):
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/neighbour.h:317:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/neighbour.h:317:9: error: static assertion failed: "pointer type mismatch in container_of()"
+  CHECK   arch/x86/kernel/i8253.c
+  CHECK   arch/x86/kernel/hw_breakpoint.c
+  CHECK   arch/x86/kernel/tsc.c
+  CHECK   drivers/hid/hid-quirks.c
+  CHECK   mm/mmzone.c
+  CHECK   lib/radix-tree.c
+  CHECK   mm/vmstat.c
+  CHECK   drivers/input/mouse/synaptics.c
+  CHECK   drivers/input/mouse/focaltech.c
+  CHECK   drivers/input/mouse/alps.c
+  CHECK   drivers/input/mouse/byd.c
+  CHECK   arch/x86/kernel/tsc_msr.c
+  CHECK   drivers/base/firmware_loader/builtin/main.c
+  CHECK   lib/ratelimit.c
+  CHECK   lib/rbtree.c
+  CHECK   lib/seq_buf.c
+  CHECK   lib/siphash.c
+  CHECK   drivers/input/mouse/logips2pp.c
+  CHECK   kernel/pid.c
+  CHECK   fs/filesystems.c
+  CHECK   mm/backing-dev.c
+  CHECK   fs/namespace.c
+  CHECK   drivers/hid/hid-generic.c
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/pid.c: note: in included file (through /tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/dst.h, /tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/sock.h):
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/neighbour.h:317:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/neighbour.h:317:9: error: static assertion failed: "pointer type mismatch in container_of()"
+  CHECK   kernel/task_work.c
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/filesystems.c:80:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/filesystems.c:80:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/filesystems.c:227:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/filesystems.c:227:9: error: static assertion failed: "pointer type mismatch in container_of()"
+  CHECK   drivers/input/mouse/trackpoint.c
+  CHECK   arch/x86/kernel/io_delay.c
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/namespace.c:838:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/namespace.c:838:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/namespace.c:844:17: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/fs/namespace.c:844:17: error: static assertion failed: "pointer type mismatch in container_of()"
+  CHECK   drivers/input/mouse/cypress_ps2.c
+  CHECK   lib/string.c
+  CHECK   fs/seq_file.c
+  CHECK   arch/x86/kernel/rtc.c
+  CHECK   arch/x86/kernel/resource.c
+  CHECK   arch/x86/kernel/static_call.c
+  CHECK   mm/mm_init.c
+  CHECK   fs/xattr.c
+  CHECK   lib/sys_info.c
+  CHECK   mm/percpu.c
+  CHECK   kernel/extable.c
+  CHECK   lib/timerqueue.c
+  CHECK   fs/libfs.c
+  CHECK   arch/x86/kernel/process.c
+  CHECK   fs/fs-writeback.c
+  CHECK   arch/x86/kernel/fpu/init.c
+  CHECK   fs/pnode.c
+  CHECK   arch/x86/kernel/fpu/bugs.c
+  CHECK   kernel/params.c
+  CHECK   fs/splice.c
+  CHECK   fs/sync.c
+  CHECK   arch/x86/kernel/fpu/core.c
+  CHECK   arch/x86/kernel/fpu/regset.c
+  CHECK   mm/slab_common.c
+  CHECK   lib/vsprintf.c
+  CHECK   arch/x86/kernel/ptrace.c
+  CHECK   kernel/kthread.c
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/lib/vsprintf.c: note: in included file (through /tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/dst.h, /tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/sock.h, /tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/linux/tcp.h, ...):
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/neighbour.h:317:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/include/net/neighbour.h:317:9: error: static assertion failed: "pointer type mismatch in container_of()"
+  CHECK   mm/compaction.c
+  CHECK   mm/show_mem.c
+  CHECK   mm/interval_tree.c
+  CHECK   fs/utimes.c
+  CHECK   arch/x86/kernel/fpu/signal.c
+  CHECK   fs/d_path.c
+  CHECK   mm/list_lru.c
+  CHECK   mm/workingset.c
+  CHECK   arch/x86/kernel/step.c
+  CHECK   lib/win_minmax.c
+  CHECK   kernel/sys_ni.c
+  CHECK   arch/x86/kernel/fpu/xstate.c
+  CHECK   fs/stack.c
+  CHECK   kernel/nsproxy.c
+  CHECK   arch/x86/kernel/stacktrace.c
+  CHECK   arch/x86/kernel/cpu/cacheinfo.c
+  CHECK   mm/debug.c
+  CHECK   fs/fs_struct.c
+  CHECK   fs/statfs.c
+  CHECK   arch/x86/kernel/cpu/scattered.c
+  CHECK   arch/x86/kernel/cpu/topology_common.c
+  CHECK   mm/gup.c
+  CHECK   arch/x86/kernel/cpu/topology_ext.c
+  CHECK   kernel/nstree.c
+  CHECK   lib/xarray.c
+  CHECK   fs/fs_pin.c
+  CHECK   fs/nsfs.c
+  CHECK   mm/mmap_lock.c
+  CHECK   arch/x86/kernel/cpu/topology_amd.c
+  CHECK   lib/lockref.c
+  CHECK   kernel/nscommon.c
+  CHECK   mm/vma_init.c
+  CHECK   mm/highmem.c
+  CHECK   fs/fs_dirent.c
+  CHECK   fs/fs_context.c
+  CHECK   arch/x86/kernel/cpu/cpuid_parser.c
+  CHECK   arch/x86/kernel/reboot.c
+  CHECK   kernel/notifier.c
+  CHECK   arch/x86/kernel/cpu/common.c
+  CHECK   kernel/ksysfs.c
+  CHECK   lib/bcd.c
+  CHECK   mm/memory.c
+  CHECK   fs/fs_parser.c
+  CHECK   arch/x86/kernel/tsc_sync.c
+  CHECK   arch/x86/kernel/cpu/rdrand.c
+  CHECK   mm/mincore.c
+  CHECK   arch/x86/kernel/mpparse.c
+  CHECK   kernel/cred.c
+  CHECK   fs/fsopen.c
+  CHECK   lib/sort.c
+  CHECK   arch/x86/kernel/cpu/match.c
+  CHECK   kernel/reboot.c
+  CHECK   arch/x86/kernel/cpu/bugs.c
+  CHECK   arch/x86/kernel/apic/apic.c
+  CHECK   arch/x86/kernel/cpu/aperfmperf.c
+  CHECK   arch/x86/kernel/cpu/cpuid-deps.c
+  CHECK   kernel/async.c
+  CHECK   kernel/range.c
+  CHECK   lib/parser.c
+  CHECK   kernel/smpboot.c
+  CHECK   arch/x86/kernel/apic/apic_common.c
+  CHECK   mm/mlock.c
+  CHECK   arch/x86/kernel/trace_clock.c
+  CHECK   lib/debug_locks.c
+  CHECK   arch/x86/kernel/cpu/cpuid_0x2_table.c
+  CHECK   arch/x86/kernel/apic/apic_noop.c
+  CHECK   fs/init.c
+  CHECK   mm/mmap.c
+  CHECK   kernel/ucount.c
+  CHECK   arch/x86/kernel/cpu/umwait.c
+  CHECK   mm/mmu_gather.c
+  CHECK   lib/random32.c
+  CHECK   fs/kernel_read_file.c
+  CHECK   kernel/regset.c
+  CHECK   arch/x86/kernel/apic/ipi.c
+  CHECK   kernel/ksyms_common.c
+  CHECK   mm/mprotect.c
+  CHECK   lib/bust_spinlocks.c
+  CHECK   arch/x86/kernel/hpet.c
+  CHECK   arch/x86/kernel/perf_regs.c
+  CHECK   lib/kasprintf.c
+  CHECK   fs/mnt_idmapping.c
+  CHECK   fs/remap_range.c
+  CHECK   arch/x86/kernel/unwind_guess.c
+  CHECK   arch/x86/kernel/vsmp_64.c
+  CHECK   arch/x86/kernel/apic/vector.c
+  CHECK   kernel/groups.c
+  CHECK   lib/bitmap.c
+  CHECK   arch/x86/kernel/cpu/capflags.c
+  CHECK   mm/mremap.c
+  CHECK   mm/msync.c
+  CHECK   arch/x86/kernel/apic/init.c
+  CHECK   fs/pidfs.c
+  CHECK   arch/x86/kernel/cpu/powerflags.c
+  CHECK   fs/file_attr.c
+  CHECK   lib/scatterlist.c
+  CHECK   kernel/sched/core.c
+  CHECK   kernel/locking/mutex.c
+  CHECK   kernel/sched/fair.c
+  CHECK   arch/x86/kernel/apic/hw_nmi.c
+  CHECK   kernel/sched/build_policy.c
+  CHECK   arch/x86/kernel/cpu/topology.c
+  CHECK   kernel/locking/semaphore.c
+  CHECK   lib/list_sort.c
+  CHECK   mm/page_vma_mapped.c
+  CHECK   kernel/power/qos.c
+  CHECK   kernel/printk/printk.c
+  CHECK   arch/x86/kernel/cpu/feat_ctl.c
+  CHECK   kernel/irq/irqdesc.c
+  CHECK   kernel/rcu/update.c
+  CHECK   kernel/irq/handle.c
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/printk/printk.c:3247:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/printk/printk.c:3247:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/printk/printk.c:3439:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/printk/printk.c:3439:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/printk/printk.c:3479:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/printk/printk.c:3479:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/printk/printk.c:3511:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/printk/printk.c:3511:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/printk/printk.c:3586:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/printk/printk.c:3586:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/printk/printk.c:3669:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/printk/printk.c:3669:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/printk/printk.c:4550:17: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/printk/printk.c:4550:17: error: static assertion failed: "pointer type mismatch in container_of()"
+  CHECK   fs/fserror.c
+  CHECK   arch/x86/kernel/cpu/intel.c
+  CHECK   kernel/rcu/sync.c
+  CHECK   arch/x86/kernel/apic/io_apic.c
+  CHECK   arch/x86/kernel/apic/apic_flat_64.c
+  CHECK   arch/x86/kernel/cpu/tsx.c
+  CHECK   kernel/sched/build_utility.c
+  CHECK   kernel/rcu/srcutiny.c
+  CHECK   mm/pagewalk.c
+  CHECK   lib/uuid.c
+  CHECK   fs/nullfs.c
+  CHECK   kernel/printk/printk_safe.c
+  CHECK   kernel/printk/nbcon.c
+  CHECK   lib/iov_iter.c
+  CHECK   kernel/rcu/tiny.c
+  CHECK   arch/x86/kernel/cpu/amd.c
+  CHECK   arch/x86/kernel/apic/probe_64.c
+  CHECK   kernel/locking/rwsem.c
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/printk/nbcon.c:1329:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/printk/nbcon.c:1329:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/printk/nbcon.c:1663:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/printk/nbcon.c:1663:9: error: static assertion failed: "pointer type mismatch in container_of()"
+  CHECK   kernel/locking/percpu-rwsem.c
+  CHECK   kernel/irq/manage.c
+  CHECK   kernel/irq/spurious.c
+  CHECK   lib/clz_ctz.c
+  CHECK   fs/failfs.c
+  CHECK   arch/x86/kernel/cpu/hygon.c
+  CHECK   lib/bsearch.c
+  CHECK   mm/pgtable-generic.c
+  CHECK   fs/anon_inodes.c
+  CHECK   kernel/printk/printk_ringbuffer.c
+  CHECK   arch/x86/kernel/cpu/centaur.c
+  CHECK   arch/x86/kernel/cpu/zhaoxin.c
+  CHECK   kernel/irq/resend.c
+  CHECK   kernel/entry/common.c
+  CHECK   kernel/dma/mapping.c
+  CHECK   arch/x86/kernel/cpu/microcode/core.c
+  CHECK   mm/rmap.c
+  CHECK   fs/binfmt_elf.c
+  CHECK   lib/find_bit.c
+  CHECK   kernel/irq/chip.c
+  CHECK   fs/devpts/inode.c
+  CHECK   mm/vmalloc.c
+  CHECK   kernel/unwind/user.c
+  CHECK   kernel/time/time.c
+  CHECK   arch/x86/kernel/cpu/microcode/intel.c
+  CHECK   kernel/unwind/deferred.c
+  CHECK   kernel/entry/syscall-common.c
+  CHECK   arch/x86/kernel/cpu/microcode/amd.c
+  CHECK   kernel/time/timer.c
+  CHECK   kernel/dma/direct.c
+  CHECK   mm/vma.c
+  CHECK   kernel/time/hrtimer.c
+  CHECK   kernel/up.c
+  CHECK   kernel/dma/swiotlb.c
+  CHECK   kernel/irq/dummychip.c
+  CHECK   fs/ramfs/inode.c
+  CHECK   fs/ramfs/file-mmu.c
+  CHECK   lib/llist.c
+  CHECK   arch/x86/kernel/cpu/perfctr-watchdog.c
+  CHECK   lib/lwq.c
+  CHECK   kernel/irq/devres.c
+  CHECK   lib/memweight.c
+  CHECK   kernel/irq/kexec.c
+  CHECK   kernel/irq/autoprobe.c
+  CHECK   lib/kfifo.c
+  CHECK   lib/percpu-refcount.c
+  CHECK   kernel/dma/remap.c
+  CHECK   kernel/irq/irqdomain.c
+  CHECK   kernel/time/sleep_timeout.c
+  CHECK   kernel/irq/matrix.c
+  CHECK   kernel/time/timekeeping.c
+  CHECK   kernel/kallsyms.c
+  CHECK   mm/vma_exec.c
+  CHECK   lib/rhashtable.c
+  CHECK   lib/base64.c
+  CHECK   lib/once.c
+  CHECK   lib/refcount.c
+  CHECK   mm/mseal.c
+  CHECK   kernel/irq_work.c
+  CHECK   lib/rcuref.c
+  CHECK   kernel/time/ntp.c
+  CHECK   lib/usercopy.c
+  CHECK   kernel/static_call.c
+  CHECK   mm/page_alloc.c
+  CHECK   lib/errseq.c
+  CHECK   kernel/time/clocksource.c
+  CHECK   kernel/static_call_inline.c
+  CHECK   mm/page_frag_cache.c
+  CHECK   kernel/time/jiffies.c
+  CHECK   kernel/events/core.c
+  CHECK   kernel/events/ring_buffer.c
+  CHECK   mm/init-mm.c
+  CHECK   mm/memblock.c
+  CHECK   kernel/events/callchain.c
+  CHECK   kernel/events/hw_breakpoint.c
+  CHECK   kernel/time/timer_list.c
+  CHECK   kernel/time/timeconv.c
+  CHECK   mm/slub.c
+  CHECK   kernel/iomem.c
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/events/core.c:11234:9: error: static assertion failed: "pointer type mismatch in container_of()"
+/tmp/kf-smatch.yUhNtQ/linux-7.3.8/kernel/events/core.c:11234:9: error: static assertion failed: "pointer type mismatch in container_of()"
+  CHECK   mm/dmapool.c
+  CHECK   kernel/time/timecounter.c
+  CHECK   lib/bucket_locks.c
+  CHECK   lib/generic-radix-tree.c
+  CHECK   kernel/time/alarmtimer.c
+  CHECK   lib/bitmap-str.c
+  CHECK   mm/sparse.c
+  CHECK   kernel/time/posix-stubs.c
+  CHECK   kernel/time/clockevents.c
+  CHECK   kernel/time/tick-common.c
+  CHECK   lib/string_helpers.c
+  CHECK   mm/sparse-vmemmap.c
+  CHECK   kernel/time/tick-broadcast.c
+  CHECK   lib/hexdump.c
+  CHECK   kernel/time/tick-broadcast-hrtimer.c
+  CHECK   mm/early_ioremap.c
+  CHECK   lib/kstrtox.c
+  CHECK   lib/math/div64.c
+  CHECK   lib/crc/crc32-main.c
+  CHECK   lib/math/gcd.c
+  CHECK   kernel/time/tick-oneshot.c
+  CHECK   lib/math/lcm.c
+  CHECK   lib/crypto/blake2s.c
+  CHECK   lib/math/int_log.c
+  CHECK   lib/math/int_pow.c
+  CHECK   kernel/time/tick-sched.c
+  CHECK   lib/crypto/chacha-block-generic.c
+  CHECK   lib/crypto/sha256.c
+  CHECK   kernel/time/vsyscall.c
+  CHECK   lib/vdso/datastore.c
+  CHECK   lib/math/int_sqrt.c
+  CHECK   lib/math/reciprocal_div.c
+  CHECK   lib/iomap.c
+  CHECK   lib/iomap_copy.c
+  CHECK   lib/devres.c
+  CHECK   lib/bitrev.c
+  CHECK   lib/xxhash.c
+  CHECK   lib/zlib_inflate/inffast.c
+  CHECK   lib/lzo/lzo1x_decompress_safe.c
+  CHECK   lib/lz4/lz4_decompress.c
+  CHECK   lib/zlib_inflate/inflate.c
+  CHECK   lib/zstd/zstd_decompress_module.c
+  CHECK   lib/zstd/decompress/huf_decompress.c
+  CHECK   lib/zstd/decompress/zstd_ddict.c
+  CHECK   lib/zlib_inflate/infutil.c
+  CHECK   lib/xz/xz_dec_syms.c
+  CHECK   lib/xz/xz_dec_stream.c
+  CHECK   lib/syscall.c
+  CHECK   lib/zstd/decompress/zstd_decompress.c
+  CHECK   lib/zlib_inflate/inftrees.c
+  CHECK   lib/zstd/decompress/zstd_decompress_block.c
+  CHECK   lib/zstd/common/debug.c
+  CHECK   lib/zstd/zstd_common_module.c
+  CHECK   lib/xz/xz_dec_lzma2.c
+  CHECK   lib/zstd/common/entropy_common.c
+  CHECK   lib/zlib_inflate/inflate_syms.c
+  CHECK   lib/zstd/common/error_private.c
+  CHECK   lib/strncpy_from_user.c
+  CHECK   lib/strnlen_user.c
+  CHECK   lib/zstd/common/fse_decompress.c
+  CHECK   lib/group_cpus.c
+  CHECK   lib/xz/xz_dec_bcj.c
+  CHECK   lib/zstd/common/zstd_common.c
+make[1]: Leaving directory '/tmp/kf-smatch.yUhNtQ/build'
+make: Leaving directory '/tmp/kf-smatch.yUhNtQ/linux-7.3.8'

@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>Anvil 0.7.1: Smatch's values and the solver, measured</title>
+<style>body{background:#14161a;color:#d8dbe0;font:16px/1.5 system-ui,sans-serif;max-width:980px;margin:2em auto;padding:0 1em}
+h1,h2{color:#fff}.now{border:1px solid #4a7;background:#16221b;padding:1em 1.2em;border-radius:8px}
+table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #333;padding:.3em .7em;text-align:left;vertical-align:top}th{background:#1d2026}
+code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}small{color:#9aa}.g{color:#7d9}.w{color:#db8}.r{color:#e88}</style>
+<h1>Anvil 0.7.1: Smatch's values and the solver, measured</h1>
+<div class="now"><b>Now (31 December 2026, 08:59 EST)</b><ul>
+<li><b>Your Smatch handoff is worked through</b>, all five steps plus the smaller sources. Short answer: it works, it is safe, and <b>it moves little</b>: 1 of 30 set-aside functions became testable, and no planted defect more is caught.</li>
+<li><b>Installed:</b> nothing on the system. The repository (branch <code>research</code>) holds Anvil <b>0.7.1</b>. Smatch's database is at <code>out/anvil/smatch/smatch_db.sqlite</code>.</li>
+<li><b>Actually running:</b> nothing. Anvil is <b>paused</b>.</li>
+<li><b>You must do:</b> say whether the run may start now, or waits for your manual.</li>
+<li><b>Built but not yet seen working on the real pile:</b> the solver (KLEE) fallback and the Smatch fallback: both only act in a run.</li>
+<li><b>Not measured:</b> whether the Smatch block on the fact card helps the translating model (that needs model calls).</li>
+<li><b>Check:</b> <code>cd ~/Documents/kernel-foundry &amp;&amp; anvil/bin/anvil smatch show ___ratelimit</code> (the card's block) and <code>anvil/bin/anvil smatch stats</code></li></ul></div>
+
+<h2>S. Your handoff: input and return values from Smatch</h2>
+<table>
+<tr><th>Your step</th><th>What was done</th><th>Result</th></tr>
+<tr><td>1. Build the database, two passes</td><td>Smatch at 5189e3f, built in the RAM sandbox on a copy of the source; run as a separate tool (GPL, licence kept beside the logs).</td><td>Pass 2: 573 files checked, 371,531 rows of caller values, 454,693 rows of returns. Your two examples reproduce exactly. Read into Anvil: <b>23,111 of 35,118 functions</b> have rows. In .c files 9,385 of 17,754 have input rows (your table: 9,541 of 17,520).</td></tr>
+<tr><td>2. On the fact card, "from Smatch, unproven"</td><td>A block on the card: values callers pass, returns seen, with the warning that it is a hint and the code is right. Address tags are never shown as values.</td><td class="w">On the card. No model has been run with it, so whether it helps the translator is unknown.</td></tr>
+<tr><td>3. As extra test inputs, keep the others</td><td>Integers, struct fields, and pointers ("always an object" / "always NULL"). Used only to add: a last checker stage of up to 400 such inputs, and a contract of its own for functions nothing else ran on.</td><td>The function's test is byte for byte the same with and without Smatch (tested). On 103 known-wrong translations of functions that take a hint: <b>0 more refused, 0 lost</b>.</td></tr>
+<tr><td>4. Trial on 30 set-aside functions</td><td>30 drawn by seed from the 702 set-aside functions that have Smatch input values (36 % of the pile). Solver off, so only Smatch counts.</td><td><b>1 of 30 became testable</b> (<code>commit_tree</code>). Without Smatch: 0 of 30.</td></tr>
+<tr><td>5. Why not the rest; the planted defects</td><td>Each of the 29 looked at. The planted defects rerun in the booted kernel with Smatch's values as extra states.</td><td>See below. Planted defects told apart: <b>11 of 62, none through a Smatch state</b> (same count without Smatch on 30 Dec: 12 of 62; reported then as 10 of 56 by an older count).</td></tr>
+</table>
+<p><b>Why 29 of the 30 did not become testable</b></p>
+<table>
+<tr><th class="n">Functions</th><th>Reason</th></tr>
+<tr><td class="n">11</td><td>Never reach a test, whatever the inputs: 5 by their signature (return a struct, or take "..."), 3 need a symbol their file does not declare, 2 do not compile outside the kernel, 1 uses state it does not name.</td></tr>
+<tr><td class="n">6</td><td>No clean input, and Smatch has nothing the test can use for them: its values are address tags or "a valid pointer" for things the test already makes objects.</td></tr>
+<tr><td class="n">12</td><td>No clean input even with Smatch's values in: the C still stops or never returns. These walk page tables, the page array, run queues, timers. They need whole kernel structures that fit together, not right single values.</td></tr>
+</table>
+<p><b>Why the planted defects did not move:</b> Smatch reports what real callers pass. The in-kernel judge already starts from real calls, so the states Smatch suggests are mostly the ones it already has: only 7 of the 40 functions had a value it could set at all, and 8 such states ran.</p>
+<p><b>Two faults of my own first version, found by measuring, fixed before anything was stored:</b> I had mixed Smatch's inputs into the function's test. That shifted which samples the later stages drew, and it renamed the file where the checker keeps inputs that once caught a wrong translation, so 2 known-wrong translations that were refused got accepted. Now nothing is mixed in, the file keeps its name, and a test guards both.</p>
+<p><b>Smaller sources:</b> locks are already on the fact cards (since 0.6.7). KUnit tests and Rust <code>SAFETY:</code> comments: the lab kernel is built without KUnit and without Rust, so neither is in the corpus. syzkaller's descriptions cover only the 474 system-call entry functions. Nothing more built.</p>
+
+<h2>K. The solver (KLEE), from your choice "Build the converter"</h2>
+<p>For a function on which no generated input runs, KLEE walks Anvil's own test program and proposes inputs; ordinary runs of the C decide which count. On a random 150 functions of the no-input pile: <b>42 get a test (28 %)</b>. The rest: 67 no path on which the C returns, 22 inputs found but the C accepts too few, 14 a compiler problem (fixed after the sample), 5 KLEE crashed. Not yet run on the whole pile: that is the run.</p>
+
+<h2>What this says about the plan</h2>
+<p>Among functions with no clean input, the solver gave a test to 42 of 150 sampled; Smatch&#39;s values to 1 of the 19 in its sample of 30 (small samples, drawn differently). Smatch's worth is more likely on the card (what callers really pass, what comes back) than as test inputs, and that part is the unmeasured one.</p>
+<p><small>Files: <code>evidence/anvil-smatch/</code> (<code>trial-30.txt</code>, <code>controls-fresh.txt</code>, <code>smatch-in-kernel-40.txt</code>, <code>suites-0.7.1.txt</code>), <code>evidence/anvil-unt/solve-150.txt</code>. Earlier rounds: <code>evidence/anvil-vm/review.html</code>.</small></p>

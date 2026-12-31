@@ -2,6 +2,26 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-31 08:59 EST · Anvil 0.7.1: the solver (KLEE) and the handoff "input and return values, from Smatch" (A-KLEE1, A-SM1 to A-SM6)
+
+Stage: Anvil is PAUSED on the owner's word; nothing runs. 0.7.1 is in the checkout. Everything below was measured by hand and stored nothing.
+
+Done:
+- **Solver (A-KLEE1)**: `anvil/solve.py`, contract `+solved`, last fallback for a function with no clean input. Random 150 of that pile: 42 get a test (`evidence/anvil-unt/solve-150.txt`). KLEE lives in `AgentScratch/helpers/klee-3.2` (link `out/anvil/klee`).
+- **Smatch (A-SM1)**: built in the RAM sandbox at 5189e3f, two passes (`evidence/anvil-smatch/build.sh`); database `out/anvil/smatch/smatch_db.sqlite`; `anvil smatch build|stats|show KEY` reads it into `corpus/lab/smatch.json.zst` (23,111 functions with rows).
+- **On the card (A-SM2)**: block "From Smatch, UNPROVEN". No model has seen it yet.
+- **As inputs (A-SM3)**: one more checker stage `check.known` (up to 400 inputs, the C answers them) and the contract `+known` for functions nothing else ran on. The test itself is unchanged with and without. `ANVIL_SMATCH=0` off.
+- **Trial (A-SM4/5)**: 1 of 30 set-aside functions became testable (`commit_tree`). 11 of the others fail before any input matters; 6 have no Smatch value the contract can take; 12 still stop or hang (they need whole kernel structures). Planted defects in the booted kernel: 11 of 62, none through a Smatch state (7 of 40 functions had a settable value). Known-wrong translations in the checker: 0 of 103 more refused, 0 lost.
+- **Smaller sources (A-SM6)**: locks already on the cards; KUnit and Rust not in the lab build; syzkaller covers system-call entries only. Nothing built.
+- Suites: `evidence/anvil-smatch/suites-0.7.1.txt` (18 suites).
+
+Learned (cost two wrong measurements): `anvil controls` judges with the STORED tests, so it cannot measure a change to test making: use `evidence/anvil-smatch/controls_fresh.py`. The checker's kept telling inputs live in a file named after the contract: any new key in a contract renames it and the function loses them (`check._kept_file` now leaves `known` out). A trial must set `ANVIL_KEPT` to its own folder; my first trials did not, so `out/anvil/kept-inputs/` got some true telling inputs from them (harmless: they only make verdicts stricter) and a few orphan files.
+
+Open / next:
+1. The run (A-RUN70) waits for the owner's word; the owner is writing "a real manual" and said to stop and readjust with it in place.
+2. Whether the Smatch block on the card helps the translator: needs a model trial (owner's word).
+3. From 0.7.0, unchanged: the wrong translations waiting for a run (22 refused, `d_alloc_parallel`, `unwind_deferred_cancel`, `filename_create`, `amd_pmu_disable_event`, `fs_umode_to_dtype`, `tty_get_frame_size`, `do_take_over_console`, `build_detached_freelist`); `ntp_drain_time_offset`; `ntp_adjtimex`; not faked: popf, rdfsbase/rdgsbase, xgetbv, rdpkru, sgdt/sidt/str, segment loads (`ex_handler_clear_fs`); recorded-call variation into the engine; A-CPUF1.
+
 ## 2026-12-31 06:01 EST · Anvil 0.7.0: the handoff "getting the untestable functions tested" (A-UNT1 to A-UNT7)
 
 Stage: Anvil is still PAUSED on the owner's word; nothing runs. 0.7.0 is in the checkout. All numbers below are measured by hand and stored nothing; the store only changed by 3 functions put into `unverifiable` (4 in it now).

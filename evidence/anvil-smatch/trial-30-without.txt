@@ -1,0 +1,43 @@
+inode_get_ctime | Unsupported: signature: returns struct timespec64 | 0.5 s
+__rht_ptr | Unsupported: fs/pidfs.o does not compile for user space (plain): call to '__compiletime_assert_410' declared with 'error' attribute: BUILD_BUG_ON failed: !__builtin_constant_p(freq) | 0.6 s
+__folio_dup_file_rmap | Unsupported: fs/exec.o does not compile for user space (plain): call to '__compiletime_assert_440' declared with 'error' attribute: BUILD_BUG failed | 0.6 s
+inode_set_mtime | Unsupported: signature: returns struct timespec64 | 0.5 s
+check_for_nsfs_mounts | Unsupported: state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa | 1.0 s
+check_conflict | Unsupported: no input contract under which the C runs cleanly | 4.4 s
+alloc_pwq | Unsupported: needs create_worker.__already_done.83 (not declared in its unit) | 2.0 s
+find_cpio_data | Unsupported: signature: returns struct cpio_data | 0.3 s
+format_decode | Unsupported: signature: returns struct fmt | 0.5 s
+runtime_const_fixup | Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid) | 7.7 s
+gup_fast_pmd_leaf | Unsupported: needs zero_page_pfn (not declared in its unit) | 0.4 s
+sprintf | Unsupported: signature: variadic | 0.9 s
+unmap_mapping_pages | Unsupported: needs zero_page_pfn (not declared in its unit) | 0.7 s
+commit_tree | Unsupported: no input contract under which the C runs cleanly (best 44% of inputs valid) | 10.4 s
+add_softcursor | Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid) | 11.4 s
+topa_insert_pages | Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid) | 12.2 s
+get_symbol_pos | Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid) | 12.5 s
+pick_next_task | Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid) | 13.5 s
+enqueue_entity | Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid) | 14.7 s
+change_pageblock_range | Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid) | 8.6 s
+copy_fpstate_to_sigframe | Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid) | 19.2 s
+init_pageblock_migratetype | Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid) | 9.0 s
+walk_pud_range | Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid) | 9.4 s
+msleep | Unsupported: no input contract under which the C runs cleanly (best 7% of inputs valid) | 24.4 s
+do_notify_parent_cldstop | Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid) | 27.1 s
+__change_page_attr | Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid) | 32.6 s
+__objpool_try_get_slot | Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid) | 33.5 s
+__free_pages_ok | Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid) | 36.9 s
+perf_remove_from_context | Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid) | 55.5 s
+unreserve_highatomic_pageblock | Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid) | 45.6 s
+
+30 functions: 0 get a test; through Smatch's values alone (+known) 0
+    18  Unsupported: no input contract under which the C runs cleanly (best N% of inputs valid)
+     2  Unsupported: signature: returns struct timespecN
+     2  Unsupported: needs zero_page_pfn (not declared in its unit)
+     1  Unsupported: fs/pidfs.o does not compile for user space (plain): call to '__compiletime_assert_N' declared wit
+     1  Unsupported: fs/exec.o does not compile for user space (plain): call to '__compiletime_assert_N' declared with
+     1  Unsupported: state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa
+     1  Unsupported: no input contract under which the C runs cleanly
+     1  Unsupported: needs create_worker.__already_done.N (not declared in its unit)
+     1  Unsupported: signature: returns struct cpio_data
+     1  Unsupported: signature: returns struct fmt
+     1  Unsupported: signature: variadic

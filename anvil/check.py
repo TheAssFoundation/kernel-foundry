@@ -593,6 +593,10 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
     # (evidence/anvil-real/results.txt). The recordings earn their keep as the only inputs of a function (world+real).
     if c.get('world') and not c.get('real') and os.environ.get('ANVIL_RECORDED', '0') == '1':
         tiers = (*tiers, recorded)
+    # 0.7.1 (smatch.py): inputs made with the values a checker saw callers pass, on top of everything else and after it:
+    # the test's own inputs and every stage above stay exactly what they are without them. ANVIL_SMATCH=0: off.
+    if c.get('known') and not c.get('variant', '').endswith('+known') and os.environ.get('ANVIL_SMATCH', '1') != '0':
+        tiers = (*tiers, known)
     deep = {}      # what the C answered -> inputs it accepted: `vary` asks some of every answer again
     for label in ('tune', 'held'):
         for v, e in zip(oracle[label], oracle[label + '_expected']):
@@ -652,7 +656,7 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
         alive = left
     # If the C took back more than half of its answers, what is left is no evidence, however well it matches.
     settled = unstable <= counted + hcount
-    stats = dict(tune=counted, held=hcount, extra=extra.get('augment', 0), varied=extra.get('vary', 0), recorded=extra.get('recorded', 0), shaped=scount if shaped else 0, fuzzed=extra.get('reach', 0), across=extra.get('across', 0), mutants=tried, killed=killed, strong=settled and strong(killed, tried, src),
+    stats = dict(tune=counted, held=hcount, extra=extra.get('augment', 0), varied=extra.get('vary', 0), recorded=extra.get('recorded', 0), known=extra.get('known', 0), shaped=scount if shaped else 0, fuzzed=extra.get('reach', 0), across=extra.get('across', 0), mutants=tried, killed=killed, strong=settled and strong(killed, tried, src),
                  equivalent=same['translation'], duplicate=same['copy'], unstable=unstable,
                  raw_pointer_uses=len(re.findall(r'\*\s*(?:const|mut)\b', src)), lines=src.count('\n') + 1, **facts)
     if last:
@@ -717,7 +721,8 @@ KEPT = 300       # telling inputs kept per function
 def _kept_file(units, rec, oracle, key=None):
     """Where the telling inputs of this function live: beside the object cache, named by the function and the exact shape
     of its inputs (another contract, another file: old inputs would mean something else)."""
-    ident = hashlib.sha256(((key or rec['key']) + '\0' + json.dumps(oracle['contract'], sort_keys=True)).encode()).hexdigest()[:32]
+    shape = {k: v for k, v in oracle['contract'].items() if k != 'known'}      # hints (smatch.py) change no input's shape: the same file with and without them
+    ident = hashlib.sha256(((key or rec['key']) + '\0' + json.dumps(shape, sort_keys=True)).encode()).hexdigest()[:32]
     root = os.environ.get('ANVIL_KEPT')      # a trial keeps its finds apart from the store's
     return (Path(root) if root else Path(units.cache).parent / 'kept-inputs') / ident[:2] / (ident + '.txt')
 
@@ -784,6 +789,18 @@ def recorded(oracle, units, rec, src, work):
         return None
     seen = set(oracle['tune']) | set(oracle['held'])
     vs = [v for v in vectors.real(c, src, rec['key'], images, tune=24, held=0)[0] if v.hex() not in seen]
+    return _answered(vs, _closure(oracle, units, rec, work), work) if vs else None
+
+
+KNOWN = 400
+
+
+def known(oracle, units, rec, src, work):
+    """Inputs whose named integers, fields and pointers take the values Smatch saw callers pass (hints, unproven), with the
+    C's answers. The C is the judge of each: one it refuses does not count, as with any input."""
+    from . import smatch
+    seen = set(oracle['tune']) | set(oracle['held'])
+    vs = [v for v in smatch.only(oracle['contract'], src, rec['key'] + ':known-more', tune=KNOWN, held=0)[0] if v.hex() not in seen]
     return _answered(vs, _closure(oracle, units, rec, work), work) if vs else None
 
 

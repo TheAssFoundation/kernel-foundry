@@ -8,6 +8,7 @@ in its own section, linked with garbage collection, and whatever the linker
 still asks for is fetched from the unit that defines it. A function whose
 closure needs hardware, writable kernel state or anything else that cannot be
 honest in user space is reported as such and set aside."""
+import collections
 import bisect
 import hashlib, json, os, re, shutil, threading
 from pathlib import Path
@@ -58,6 +59,7 @@ SECTION = re.compile(rb'\b(?:__section__|section)\s*\(\s*(?:"[^"\n]*"\s*)+\)')
 SAN = 2      # the sanitized build of the C: 2 (0.6.8) sees reads that run over the end of an object; oracles made with 1 are outdated
 VALID_SHARE, VALID_MIN = 0.5, 150
 REAL_MIN = 8      # inputs from recordings (real.py) that must run cleanly
+SOLVED_MIN = 24   # inputs from the solver and near them (solve.py) that must run cleanly
 
 
 def flags(row):
@@ -82,6 +84,18 @@ class Units:
         self.cache.mkdir(parents=True, exist_ok=True)
         self.rows = {r['obj']: r for r in map(json.loads, (self.corpus / 'tu.jsonl').read_text().splitlines())}
         self.symbols = census.load_symbols(corpus)
+
+    def text(self, name, variant, entries=(), expose=None):
+        """The C text of unit `name` as `obj` compiles it for the plain build (solve.py compiles it to LLVM bitcode)."""
+        tail = ''.join(f'\n__typeof__({e}) *const {ENTRY}{e} __attribute__((used)) = {e};' for e in entries) + (expose[0] if expose else '')
+        text = census.load_i(self.corpus, self.rows[name]['i'])
+        if variant == 'san':
+            text = HOOK.sub(HOOK_BODY, text)
+        if entries and os.environ.get('ANVIL_GIVE_BODY') == '1':
+            text = give_body(text, entries)
+        if expose:
+            text = SECTION.sub(b'__unused__', text).replace(b'.pushsection .altinstr_aux,', b'.pushsection .altinstr_aux.%=,')
+        return text + tail.encode()
 
     def obj(self, name, variant, entries=(), work=None, expose=None):
         """Object for unit `name`. `entries` are functions that must be callable from outside. `expose` = (C text to append, private
@@ -357,6 +371,28 @@ def expected(plain, san):
     return out
 
 
+def struck(plain, san):
+    """Why inputs do not count, in words, most frequent first: [(reason, how many)]. For the reports (0.7.1)."""
+    n = {}
+    for p, s in zip(plain, san):
+        if s.startswith('!'):
+            if s == '!bug' and p == '!bug':
+                continue
+            why = 'the C reaches BUG()' if '!bug' in (p, s) else 'the C does not return in time' if '!sig 14' in (p, s) else \
+                'the C stops, also unsanitized (' + p.split(' calls=')[0] + ')' if p.startswith('!') else 'the sanitizer stops the C (a read or write outside an object, or undefined behaviour)'
+        elif '!wrote-outside' in p or '!const-written' in p:
+            why = 'the C writes outside its objects or into a constant'
+        elif p.startswith('outside') or '!ptr-outside' in p:
+            why = 'the answer holds an address the test cannot name'
+        elif p != s:
+            a, b = p.split(' calls=')[0] != s.split(' calls=')[0], ' mem=' in p and p.split(' mem=')[1].split()[0] != s.split(' mem=')[-1].split()[0]
+            why = 'the plain and the sanitized C differ in ' + ('the return value' if a else 'what they wrote to memory (addresses of code or data that differ between the two builds)' if b else 'their calls')
+        else:
+            continue
+        n[why] = n.get(why, 0) + 1
+    return sorted(n.items(), key=lambda kv: -kv[1])
+
+
 def generate(c, sym):
     """The driver source for a contract of either kind."""
     if c.get('world'):
@@ -456,11 +492,11 @@ def build_world(rec, units, work, fn_text, key=None, facts=None, only_room=False
     reach = world.Reach(units.corpus, units.rows[rec['tu']], rec)
     facts = facts or {'0': 'off', '': 'off', '1': 'last'}.get(os.environ.get('ANVIL_FACTS', '0'), os.environ.get('ANVIL_FACTS', '0'))
 
-    def attempt(deep, recorded=None, room=False, narrowed=False):
+    def attempt(deep, recorded=None, room=False, narrowed=False, solved=False, known=False):
         try:
-            return _world(rec, units, work, fn_text, key, reach, True, deep, recorded, room, narrowed)
+            return _world(rec, units, work, fn_text, key, reach, True, deep, recorded, room, narrowed, solved, known)
         except _Impure:
-            return _world(rec, units, work, fn_text, key, reach, False, deep, recorded, room, narrowed)      # then those calls are recorded ones too
+            return _world(rec, units, work, fn_text, key, reach, False, deep, recorded, room, narrowed, solved, known)      # then those calls are recorded ones too
 
     def ruled():
         """An oracle under a contract `+facts`, or (None, the last "no input" refusal)."""
@@ -499,6 +535,16 @@ def build_world(rec, units, work, fn_text, key=None, facts=None, only_room=False
             return attempt(deep, room=room)
         except Unsupported as e:
             last = e if str(e).startswith(NO_INPUTS) else last
+    # 0.7.1 (smatch.py): no generated input ran. Once more with the values callers really pass (a checker's reading of the
+    # build: hints) in the integers and fields the contract names; everything else stays generated.
+    for deep, room in ((False, False), (False, True), (True, False)):
+        try:
+            return attempt(deep, room=room, known=True)
+        except Unsupported as e:
+            if not str(e).startswith(NO_INPUTS):
+                break
+            if str(e) == NO_INPUTS:
+                break      # the function has no such values: the other shapes have none either
     # 0.6.7 (facts.py), only when asked for: the same contracts once more, with stand-ins that know what the function they
     # stand for can return (never NULL where it returns an address, only the error numbers it has).
     if facts == 'last':
@@ -508,16 +554,33 @@ def build_world(rec, units, work, fn_text, key=None, facts=None, only_room=False
         last = e or last
     # No generated input runs cleanly. If the function was recorded in a booted kernel (real.py), those are its inputs.
     got = real.load(units.cache.parent, key or rec['key'])
-    if not got:
+    if got:
+        try:
+            return attempt(False, got)
+        except Unsupported as e:
+            if not str(e).startswith(NO_INPUTS):
+                raise
+            last = e
+    # 0.7.1 (solve.py): a solver walks the paths of the driver and the C and gives the bytes of an input for each path on
+    # which the C returns. Only where KLEE is installed; the inputs count only if the ordinary runs accept them.
+    from . import solve
+    if solve.home(units.cache.parent) is None:
         raise last
-    return attempt(False, got)
+    for room in (False, True):
+        try:
+            return attempt(False, room=room, solved=True)
+        except Unsupported as e:
+            if not str(e).startswith(NO_INPUTS):
+                break
+            last = e if 'solver' in str(e) or 'solver' not in str(last) else last
+    raise last
 
 
 class _NoRule(Exception):
     """No function this one calls in another file has a rule for its answers (facts.narrow): nothing new to try."""
 
 
-def _world(rec, units, work, fn_text, key, reach, libraries, deep=False, recorded=None, room=False, narrowed=False):
+def _world(rec, units, work, fn_text, key, reach, libraries, deep=False, recorded=None, room=False, narrowed=False, solved=False, known=False):
     from . import world
     closure = Closure(units, rec, work)
     closure.expose = world.exposed(reach)
@@ -568,6 +631,16 @@ def _world(rec, units, work, fn_text, key, reach, libraries, deep=False, recorde
         cands = [n for n in (facts.narrow(units.corpus, c, rec['file']) for c in cands) if n]
         if not cands:
             raise _NoRule()
+    # 0.7.1 (smatch.py): the values a checker saw callers pass, for the integers and fields the contract names. They add
+    # inputs to every contract (`_vote`); with `known` they are a contract of their own, for a function nothing else ran on.
+    from . import smatch
+    row = smatch.load(units.corpus).get(key or rec['key'])
+    if row:
+        cands = [dict(c, known=h) if h else c for c, h in ((c, smatch.hints(c, rec, row)) for c in cands)]
+    if known:
+        cands = [dict(c, variant=c['variant'] + '+known') for c in cands if c.get('known')][:2]
+        if not cands:
+            raise Unsupported(NO_INPUTS)
     modelled = {g['sym'] for g in cands[0]['world']['globals']} | {k['sym'] for k in cands[0]['world']['consts']}
     sym = 'kc_' + ENTRY + rec['name']
     (work / 'drv.c').write_text(generate(cands[0], sym))
@@ -587,6 +660,25 @@ def _world(rec, units, work, fn_text, key, reach, libraries, deep=False, recorde
             raise Unsupported(NO_INPUTS + ' (its recording no longer fits the objects)')
         c = dict(cands[0], variant='world+real', mood='calm', real=len(images))
         return _vote([c], closure, live, rec, units, work, fn_text, key or rec['key'], sym, vectors.real(c, fn_text, key or rec['key'], images))
+    if solved:      # no generated input ran cleanly and nothing was recorded: a solver looks for the paths (solve.py)
+        from . import solve
+        try:
+            found, facts = solve.inputs(cands[0], closure, units, rec, work, sym, fn_text, key or rec['key'])
+        except solve.Stop as e:
+            raise Unsupported(NO_INPUTS + f' (the solver could not be asked: {e})')
+        if not found:
+            ended = ', '.join(f'{n} x {k}' for k, n in sorted(facts['ended'].items(), key=lambda kv: -kv[1])[:3])
+            raise Unsupported(NO_INPUTS + f" (the solver walked {facts['paths']} paths and the C returned on none" + (f': {ended}' if ended else '') + ')')
+        c = dict(cands[0], variant=cands[0]['variant'] + '+solved', solved=len(found))
+        try:
+            o = _vote([c], closure, live, rec, units, work, fn_text, key or rec['key'], sym, solve.spread(c, key or rec['key'], found))
+        except Unsupported as e:
+            if str(e).startswith(NO_INPUTS):
+                why = '; '.join(f'{n} x {k}' for k, n in (getattr(e, 'struck', None) or [])[:2])
+                raise Unsupported(NO_INPUTS + f" (the solver gave {len(found)} inputs; the C itself accepts too few of them and of those near them" + (': ' + why if why else '') + ')')
+            raise
+        o['stats']['solver'] = dict(inputs=len(found), paths=facts['paths'], assembly_guessed=sum(facts['assembly_guessed'].values()))
+        return o
     return _vote(cands, closure, live, rec, units, work, fn_text, key or rec['key'], sym)
 
 
@@ -643,19 +735,27 @@ def _vote(cands, closure, live, rec, units, work, fn_text, key, sym, given=None)
         ok, undef, err = link(units, closure.objects('san'), ['-DSAN', *linkflags(c), drv, work / 'shim.c'], work / 'drv_san', work, 'san')
         if not ok:
             raise Unsupported('sanitized build does not link: ' + (', '.join(undef[:3]) or _first_error(err)))
-        tune, held = given or vectors.make(c, fn_text, key + ':' + c['variant'])
+        if given:
+            tune, held = given
+        elif c['variant'].endswith('+known'):
+            from . import smatch
+            tune, held = smatch.only(c, fn_text, key + ':' + c['variant'])
+        else:
+            tune, held = vectors.make(c, fn_text, key + ':' + c['variant'])      # hints of Smatch add inputs in the checker (check.known), not here
         # A quick look before the full run: a function that mostly hangs, traps or faults under this contract is not worth minutes.
         probe = work / 'probe.bin'
         look = tune[::max(1, len(tune) // 48)][:48]      # from the whole range: the first ones are all tiny or all extreme
         probe.write_bytes(vectors.pack(look))
         first = run_driver(work / 'drv_san', probe, work / 'probe.out', len(look), timeout=25, env=SAN_ENV)
-        if sum(l.startswith('!') and l != '!bug' for l in first) > 0.6 * len(first) and not c.get('real'):
-            cand = dict(contract=c, share=0.0, valid=0, res=None)
+        few = c.get('real') or c.get('solved')      # inputs that were found, not generated: a handful that run is what there is
+        if sum(l.startswith('!') and l != '!bug' for l in first) > 0.6 * len(first) and not few:
+            seen = collections.Counter('the C does not return in time' if l.startswith('!sig 14') else 'the sanitized C stops (' + l.split(' calls=')[0][:60] + ')' for l in first if l.startswith('!') and l != '!bug')
+            cand = dict(contract=c, share=0.0, valid=0, res=None, struck=[(k + ', in a first look at ' + str(len(first)) + ' inputs', n) for k, n in seen.most_common(3)])
             best = best or cand
             continue
         res, hung = {}, {}
         for label, vs in (('tune', tune), ('held', held)):
-            if label == 'held' and sum(e != '~' for e in res['tune'][1]) < VALID_SHARE * len(tune) and not c.get('real'):
+            if label == 'held' and sum(e != '~' for e in res['tune'][1]) < VALID_SHARE * len(tune) and not few:
                 res['held'] = ([], [])      # this contract cannot win: do not spend the time
                 continue
             vec = work / f'{label}.bin'
@@ -663,12 +763,14 @@ def _vote(cands, closure, live, rec, units, work, fn_text, key, sym, given=None)
             plain = run_driver(work / 'drv_c', vec, work / f'{label}.c.out', len(vs))
             san = run_driver(work / 'drv_san', vec, work / f'{label}.san.out', len(vs), env=SAN_ENV)
             res[label] = (vs, expected(plain, san))
+            if label == 'tune':
+                why = struck(plain, san)
             hung[label] = {i for i, (a, b) in enumerate(zip(plain, san)) if '!sig 14' in (a, b)}
         valid = sum(e != '~' for e in res['tune'][1])
         share = valid / max(1, len(res['tune'][1]))
         if c.get('world') and any(hung.values()):      # no candidate has to wait out these again
             res = {k: tuple([x for i, x in enumerate(xs) if i not in hung[k]] for xs in pair) for k, pair in res.items()}
-        cand = dict(contract=c, share=share, valid=valid, res=res)
+        cand = dict(contract=c, share=share, valid=valid, res=res, struck=why)
         if best is None or share > best['share'] + 0.05:
             best = cand
         if share >= 0.9:
@@ -676,12 +778,16 @@ def _vote(cands, closure, live, rec, units, work, fn_text, key, sym, given=None)
     # A small input space (no arguments, flags, one byte) is tested completely; the usual minimum does not apply.
     small = best is not None and best['res'] is not None and len(best['res']['tune'][0]) < 1500 and not (rec['asm'] and not rec.get('trap_only'))
     enough = best is not None and best['res'] is not None and best['share'] >= VALID_SHARE and (best['valid'] >= VALID_MIN or (small and best['valid'] >= 1))
+    if not enough and best is not None and best['res'] is not None and best['contract'].get('solved') and best['valid'] >= SOLVED_MIN:
+        enough = True      # the solver's inputs and their neighbours: the ones the C accepts are the test (solve.py)
     if not enough and best is not None and best['res'] is not None and best['contract'].get('real') and best['valid'] >= REAL_MIN:
         # A recording on which the C stops here is a state of the kernel the test could not rebuild (a pointer the contract
         # does not name), not an input the function refuses: the recordings that do run are its inputs.
         enough = True
     if not enough:
-        raise Unsupported(NO_INPUTS + (f" (best {best['share']:.0%} of inputs valid)" if best else ''))
+        e = Unsupported(NO_INPUTS + (f" (best {best['share']:.0%} of inputs valid)" if best else ''))
+        e.struck = (best or {}).get('struck') or []
+        raise e
     held_valid = sum(e != '~' for e in best['res']['held'][1])
     distinct = len(set(e for e in best['res']['tune'][1] if e != '~'))
     return dict(**({'expose': closure.expose} if closure.expose else {}), san=SAN, contract=best['contract'], units=closure.names, shims=closure.shims, traps=closure.traps, live=live,
@@ -696,6 +802,10 @@ def _inputs_from(c):
     v = c.get('variant', '')
     if c.get('real'):
         return dict(inputs_from=f"recorded in a booted kernel ({c['real']} calls)")
+    if v.endswith('+known'):
+        return dict(inputs_from='generated with the values a checker (Smatch) saw callers pass in ' + str(len(c.get('known', []))) + ' named integers and fields; unproven hints, the rest generated' + (', spare bytes around objects' if '+room' in v else ''))
+    if c.get('solved'):
+        return dict(inputs_from=f"found by a solver (KLEE: {c['solved']} paths on which the C returns), then varied" + (', spare bytes around objects' if '+room' in v else ''))
     if c.get('facts'):
         return dict(inputs_from=f"generated; {c['facts']} called function(s) answer only what their own code can return" + (', spare bytes around objects' if '+room' in v else ''))
     return dict(inputs_from='generated, spare bytes around objects') if '+room' in v else {}

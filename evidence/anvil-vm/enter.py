@@ -107,7 +107,7 @@ KERNEL = 0xffff800000000000
 ARGS = (('rdi', 5), ('rsi', 4), ('rdx', 3), ('rcx', 2), ('r8', 8), ('r9', 9))
 
 
-def variants(g, rg, most, seed, sig):
+def variants(g, rg, most, seed, sig, known=None):
     """Changes to the state at a real call, each made the same way before the C runs and before the Rust runs: another
     value for an argument that is a number (small steps, and the values at which widths and limits show), another value
     for a number that lies behind an argument that is a pointer (its first 256 bytes; words that hold kernel addresses
@@ -136,7 +136,27 @@ def variants(g, rg, most, seed, sig):
                         mems.append((f'[{name}+{off}]={w:#x} (8 bytes, was {word:#x})', ('mem', v + off, w.to_bytes(8, 'little'))))
     rng.shuffle(nums); rng.shuffle(mems)
     take = min(len(nums), most if not mems else most // 2)      # numbers and bytes behind pointers share the states
-    return nums[:take] + mems[:most - take]
+    return nums[:take] + mems[:most - take] + smatch_states(g, rg, sig, known, rng)
+
+
+def smatch_states(g, rg, sig, known, rng, most=12):
+    """A-SM5: states ADDED from the values Smatch saw callers pass (evidence/anvil-smatch/vm_hints.py): an argument that
+    is a number, or a number in the object an argument points at. Hints: the C is asked first, as for every state."""
+    out = []
+    for par, off, size, values in known or []:
+        if par >= len(ARGS) or par >= len(sig):
+            continue
+        name, n = ARGS[par]
+        for w in values:
+            if off is None:
+                if sig[par] and w & ((1 << sig[par]) - 1) != rg[name] & ((1 << sig[par]) - 1):
+                    out.append((f'smatch {name}={w:#x}', ('reg', n, w & ((1 << sig[par]) - 1))))
+            elif not sig[par] and rg[name] >= KERNEL:
+                m = g.mem(rg[name] + off, size)
+                if m and int.from_bytes(m, 'little') != w & ((1 << size * 8) - 1):
+                    out.append((f'smatch [{name}+{off}]={w:#x} ({size} bytes)', ('mem', rg[name] + off, (w & ((1 << size * 8) - 1)).to_bytes(size, 'little'))))
+    rng.shuffle(out)
+    return out[:most]
 
 
 def back(g):
@@ -209,7 +229,7 @@ def call(a, g, rg, flags, mask, files, built, victim, work, sig=()):
     if a.vary and r['c_steady']:
         r['varied'] = []
         try:
-            for what, ch in variants(g, rg, a.vary, f"{rg['rip']}:{rg['rdi']}:{len(files)}", sig):
+            for what, ch in variants(g, rg, a.vary, f"{rg['rip']}:{rg['rdi']}:{len(files)}", sig, getattr(a, 'known', None)):
                 v = dict(what=what)
                 back(g)
                 if not apply(g, ch):
@@ -309,7 +329,9 @@ def main():
     ap.add_argument('--after', default='rest_init'); ap.add_argument('--memory', type=int, default=256)
     ap.add_argument('--plants', action='store_true', help='every planted defect NAME.plantN.rs, not only NAME.plant.rs'); ap.add_argument('--vary', type=int, default=0, help='this many varied states at each real call'); ap.add_argument('--calls', type=int, default=1, help='how many real calls of each function are judged'); ap.add_argument('--seconds', type=float, default=40); ap.add_argument('--limit', type=float, default=3)
     ap.add_argument('--victim', required=True, help='a function nothing calls during the trial, whose place the Rust borrows')
+    ap.add_argument('--smatch', help='hints.json of evidence/anvil-smatch/vm_hints.py: states added from the values Smatch saw callers pass')
     a = ap.parse_args()
+    hints = json.loads(Path(a.smatch).read_text()) if a.smatch else {}
     syms = sorted((int(p[0], 16), p[2]) for p in (l.split() for l in Path(a.map).read_text().split('\n')) if len(p) == 3 and p[1] in 'tT')
     where = {}
     for ad, n in syms:
@@ -330,6 +352,7 @@ def main():
     rows = []
     for name in [n for n in Path(a.names).read_text().split() if n]:
         work = Path(tempfile.mkdtemp(prefix='anvil-vm.'))
+        a.known = hints.get(name)
         rows.append(one(a, name, where[name][0], where[a.after][0], victim, work, rustc)); work.rmdir()
         r = rows[-1]; print(len(rows), r['name'], len(r.get('calls', [])), r['outcome'], 'C', r.get('c_returned'), 'steady', r.get('c_steady'), '| rust', r.get('rust'), '| plant', r.get('plant'), flush=True)
         json.dump(rows, open(a.out, 'w'), indent=1)

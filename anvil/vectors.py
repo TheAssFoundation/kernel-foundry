@@ -238,6 +238,10 @@ class WorldGen(Gen):
 
     LOCK = re.compile(r'(?:lock|mutex|sem|rwsem)\.(?:\w+\.)*(?:owner|count|val|counter|value)\b|(?:^|\.)owner\.counter$')
 
+    def absent(self, n, p, share):
+        """1 when this pointer of an object is NULL in this input, 0 when it points at its object."""
+        return int(self.rng.random() < share)
+
     def answer(self):
         """What a call returns: mostly success, sometimes an error number, sometimes anything."""
         rng = self.rng
@@ -287,7 +291,7 @@ class WorldGen(Gen):
                     r = rng.random()
                     out.append(bytes(h['size']) if r < .4 else (self.text(h['size']) + bytes(h['size']))[:h['size']] if r < .7 else rng.randbytes(h['size']))
             null = {'linked': 0, 'small': .02}.get(c['mood'], .08)
-            out.append(bytes(int(rng.random() < (.5 if p.get('chain') else null)) for p in n['ptrs'] if p['choice']))
+            out.append(bytes(self.absent(n, p, .5 if p.get('chain') else null) for p in n['ptrs'] if p['choice']))
         out.append(bytes(rng.choice([0, 0, 1, 2]) for n in c['world']['nodes'] for _ in n.get('lists', [])))
         from .world import TAPE
         calm = c['mood'] != 'wild'
