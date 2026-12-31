@@ -637,3 +637,13 @@ Done: `evidence/anvil-vm/enter.py` compiles a stored translation for the kernel,
 Next: several calls per function; translations for the 21 set-aside functions the workload reaches; a longer workload; the 3 lost machines. When the run is idle: the steps of the 18:20 entry (count the pile, `amd_pmu_disable_event`, pause + merge of `origin/facts-cards`, 0.6.8 from `AgentScratch/anvil-dev/kf8`).
 
 Added 18:58 EST (the heading above first said 19:00, ahead of the clock; corrected): 8 real calls per function: Rust same as the C on 131 of 133 calls. Every kind of planted defect: the kernel judge tells 10 of 56, the checker's generated inputs 153 of 182. A pass in the kernel is worth a "weak" result. Next for it: varied states at the call. Run at 18:58: 164 translations left, about 1.7 a minute.
+
+## 30 Dec 2026 19:12 EST: Anvil, the random-seed function gets a stand-in (A-OR1)
+
+Stage: the 0.6.6 run still translates (150 left at 19:09, about 1.3 a minute; read the counts with a desktop command, the sandbox's view of the store is stale). 0.6.8 exists only in `AgentScratch/anvil-dev/kf8`.
+
+Done: RDSEED/RDRAND are rewritten at link time to a faulting instruction the test answers from the input (`oracle.standin`, `driver.RD`, `worlddrv` emulate; unit test `StandIn`). On the lab: `rdseed_long` 3,000 inputs count, stored Rust passes strong, Rust without the instruction refused; `rdrand_long` gets an oracle. Numbers: `evidence/anvil-seed/results.txt`.
+
+Found: three callers never reach the instruction in any input (processor-feature test always false): row A-CPUF1.
+
+Next: unchanged (when idle: count the pile, `amd_pmu_disable_event`, pause + merge `origin/facts-cards` + the handoff's commands, 0.6.8 from kf8 into the checkout: `__init__`, `oracle`, `commands`, `check`, `report`, `driver`, `worlddrv`, `tests/test_check.py`).

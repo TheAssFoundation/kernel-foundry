@@ -1,0 +1,38 @@
+A-OR1: the random-number instructions get a stand-in (Anvil 0.6.8, development copy; 30 December 2026, 19:05 EST)
+
+The owner's question: "one was a seed and it set aside cause it gives diff values, isnt that what a seed does".
+Yes. `rdseed_long` asks the processor for a fresh random number; a different one each time is its whole job. Nothing
+is wrong with the function or with its Rust. The test compares the C's answer with the Rust's answer, and here the C
+does not even agree with itself, so the test had nothing to compare. It cost 27 model calls and ended "exhausted".
+The owner chose: the test stands in for the instruction.
+
+What was built (anvil/oracle.py standin, anvil/driver.py RD, anvil/worlddrv.py emulate)
+  In every linked test program, in the C and in the Rust alike, RDSEED and RDRAND (0f c7 /7, /6) are rewritten to an
+  instruction of the same length that faults (ud1 with the same register byte). Only places the disassembler reads as
+  that instruction are touched. The test program answers the fault from the input: the same number for the C and for
+  the Rust, another one for the next input. One answer in four says "no number yet" (carry clear, register 0), as the
+  real processor may, so the retry loops are walked too. For functions with objects behind their pointers the
+  instruction is also written down as an event (as rdtsc is), so a translation that leaves it out is seen.
+
+Unit test (anvil/tests/test_check.py StandIn): a program with rdseed (64 bit) and rdrand (32 bit) gives different
+numbers on two runs before, the same numbers on two runs after, other numbers for another input, both outcomes occur,
+and a second pass over the program finds nothing left. All suites pass (check, world, room, vary, real, pipeline,
+facts, engine, store).
+
+On the real functions (seed_check.py, seed-check.txt; new oracles made, the store only read)
+  rdseed_long                  before: exhausted after 27 attempts, the C took back its own answers
+                               now: 3,000 of 3,000 inputs count, 2,225 different answers, the C is steady;
+                               the stored Rust PASSES, strong (3 of 3 damaged copies refused);
+                               the same Rust with the instruction replaced by a fixed number is REFUSED
+  rdrand_long                  before: set aside ("no input contract under which the C runs cleanly")
+                               now: an oracle with 3,000 inputs, 3,000 different answers; no Rust yet (never sent)
+  arch_get_random_seed_longs   unchanged: weak, 1 answer over 1,419 inputs
+  arch_get_random_longs        unchanged: verified, 1 answer over 1,350 inputs
+  x86_init_rdrand              unchanged: weak, 1 answer over 1,421 inputs
+    In these three no input ever reaches the instruction: it sits behind a processor-feature test that is false in
+    every input, and a copy of the Rust WITHOUT the instruction passes too. That is not the seed's doing; it is a
+    gap of its own (the feature test is never true in the tests) and is written down as A-CPUF1.
+
+Not done: the change is in the development copy (AgentScratch/anvil-dev/kf8) and goes into the checkout with the rest
+of 0.6.8 after the merge of the fact cards. `rdseed_long` and `rdrand_long` move in the store only when a run under
+0.6.8 judges them, and that run waits for the owner's word.
