@@ -7,7 +7,7 @@ Two things are pinned down here:
     unchallenged (the old `&` pattern only ever matched a reference in front of a parenthesis).
   * Which damaged copies count at all. A copy that compiles to the same object code as the translation is the same
     program; no input can tell them apart, so it says nothing about the inputs."""
-import json, sys, tempfile, unittest
+import inspect, json, os, sys, tempfile, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -467,6 +467,56 @@ int main(int c,char**a){struct sigaction sa;memset(&sa,0,sizeof sa);sa.sa_sigact
                 self.assertIn('1', oks)
                 self.assertTrue(all(l.split()[1] == '0' for r in runs for l in r.stdout.splitlines() if l.split()[0] == '0'), 'no number: the register is 0')
                 self.assertEqual(oracle.standin(d / 'p'), 0)
+
+
+class Declared(unittest.TestCase):
+    """A C function declared with a wider return than the C has (A-DECL1, the owner's "Both" of 31 Dec 2026): the
+    declaration check refuses before any run, and a test that runs the Rust with junk above the C's bits is the proof.
+    On 31 Dec both said "passes" for the four known cases, because the table of return widths was missing."""
+    OUT = Path('out/anvil')
+    FOUR = {'arch/x86/events/amd/core.c::amd_pmu_disable_event': True, 'fs/fs_dirent.c::fs_umode_to_dtype': True,
+            'drivers/tty/tty_ioctl.c::tty_get_frame_size': False, 'drivers/tty/vt/vt.c::do_take_over_console': False}
+
+    def setUp(self):
+        from anvil import census, oracle, facts
+        from anvil.store import Store
+        self.corpus = self.OUT / 'corpus' / 'lab'
+        if not (self.corpus / facts.TRAPS).exists() or not (self.OUT / 'state').exists():
+            self.skipTest('needs the lab corpus with its cards and the store')
+        self.units = oracle.Units(self.corpus, self.OUT / 'objcache'); self.store = Store(self.OUT / 'state')
+        self.recs = {f['key']: f for f in census.load(self.corpus) if f['key'] in self.FOUR}
+
+    def stored(self, key):
+        d = (self.store.item(key) or {}).get('data') or {}
+        ref = (d.get('result') or {}).get('rust') or d.get('cand')
+        if not ref or not d.get('oracle'):
+            self.skipTest('no stored translation of ' + key)
+        return (self.store.get(ref).decode() if len(ref) == 64 else ref), self.store.get_json(d['oracle'])
+
+    def test_the_table_of_widths_is_there_without_a_new_build_of_the_cards(self):
+        from anvil import facts
+        with tempfile.TemporaryDirectory() as t:
+            c = Path(t) / 'lab'; c.mkdir()
+            for f in self.corpus.iterdir():
+                if f.name != facts.RETS:
+                    os.symlink(f.resolve(), c / f.name)
+            table = facts.rets(c)
+            self.assertEqual((table.get('tty_get_char_size'), table.get('redraw_screen')), (8, 0))
+            self.assertTrue((c / facts.RETS).exists()); self.assertEqual(facts.rets(c), table)
+
+    def test_the_declaration_check_is_on_and_refuses_the_four(self):
+        self.assertIn("os.environ.get('ANVIL_TRAPS', 'decl')", inspect.getsource(check.check))
+        for key in self.FOUR:
+            src, _ = self.stored(key)
+            self.assertIn('declared', (check.trap_problem(self.units, self.recs[key], src, only={'decl'}) or '').replace('called through', 'declared'), key)
+
+    def test_the_running_test_refuses_where_the_junk_reaches_the_answer(self):
+        for key, reaches in self.FOUR.items():
+            src, o = self.stored(key)
+            with tempfile.TemporaryDirectory() as t:
+                w = Path(t) / 'w'; check.prepare(o, self.units, self.recs[key], w); o2, _ = check.settle(o, w)
+                p = check.junk_problem(o2, self.units, self.recs[key], src, w)
+            self.assertEqual(bool(p), reaches, f'{key}: {p}')
 
 
 if __name__ == '__main__':

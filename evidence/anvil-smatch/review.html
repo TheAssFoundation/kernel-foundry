@@ -4,15 +4,29 @@ h1,h2{color:#fff}.now{border:1px solid #4a7;background:#16221b;padding:1em 1.2em
 table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #333;padding:.3em .7em;text-align:left;vertical-align:top}th{background:#1d2026}
 code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}small{color:#9aa}.g{color:#7d9}.w{color:#db8}.r{color:#e88}</style>
 <h1>Anvil 0.7.2: Smatch, upgraded Smatch, the solver and the kernel judge, measured</h1>
-<div class="now"><b>Now (31 December 2026, 10:58 EST)</b><ul>
-<li><b>Your upgraded Smatch (<code>--facts</code>) is built, run and wired into Anvil</b> (section F). Its counts match your handoff: 399,687 facts, 0 unreadable lines.</li>
-<li><b>What it changed, measured:</b> set-aside functions that became testable: 1 of 30, the same as stock. Planted defects told apart in the booted kernel: <b>13 of 62</b> (stock 11). Known-wrong translations in the checker: <b>1 more refused</b> of 251, none lost.</li>
-<li><b>The kernel judge, eased in</b> (section J): 60 weak results asked in the booted kernel: 29 agree, <b>8 differ from the C</b>, 23 could not be judged.</li>
-<li><b>Installed:</b> nothing on the system. Repository (branch <code>research</code>): Anvil <b>0.7.2</b>.</li>
+<div class="now"><b>Now (31 December 2026, 12:03 EST)</b><ul>
+<li><b>The four wrongly declared functions are caught</b> (section D): the declaration check refuses all four and none of 300 verified results. The running test you asked for as proof refuses two of the four; in the other two the wrong declaration cannot change the answer.</li>
+<li><b>The 8 "differs" results were looked at one by one</b> (section J): 4 are wrong translations, 3 were the judge being too strict (fixed), 1 was the tool asking a question it could not ask (fixed).</li>
+<li><b>The judge's linker problem is fixed:</b> all 13 build now. Same 60 again: <b>38 agree, 8 differ</b>, 14 could not be judged (before: 29 / 8 / 23).</li>
+<li><b>Installed:</b> nothing on the system. Repository (branch <code>research</code>): Anvil <b>0.7.3</b>.</li>
 <li><b>Actually running:</b> nothing. Anvil is <b>paused</b>.</li>
-<li><b>You must do:</b> say when the run may start; choose how the four wrongly declared functions are to be caught.</li>
-<li><b>Built, not yet seen working:</b> the card's new block has not been read by a translating model; the fallbacks have not gone over the real pile.</li>
-<li><b>Check:</b> <code>cd ~/Documents/kernel-foundry &amp;&amp; anvil/bin/anvil smatch show lib/ratelimit.c::___ratelimit</code></li></ul></div>
+<li><b>You must do:</b> say when the run may start.</li>
+<li><b>Built, not yet seen working:</b> the declaration check and the junk test have not gone over the real pile (that needs the run).</li>
+<li><b>Check:</b> <code>cd ~/Documents/kernel-foundry &amp;&amp; python3 -B anvil/tests/test_check.py Declared</code></li></ul></div>
+
+<h2>D. Functions declared with a wider return than the C (your choice: "Both")</h2>
+<p><b>What a trap check is:</b> a small script that reads a translation against the facts about the C, without running anything. Only one is switched on now: the declaration check. The others stay off.</p>
+<p><b>Why it matters:</b> a C function that returns a yes/no fills 8 bits. If the Rust declares it as 32 bits, it reads 24 bits nobody set. That passes every test until the compiler happens to leave something there.</p>
+<table>
+<tr><th>Function</th><th>Declaration check (reads)</th><th>Running test (junk in the unset bits)</th></tr>
+<tr><td>amd_pmu_disable_event</td><td class="g">refused</td><td class="g">refused: 683 of 957 inputs give another result</td></tr>
+<tr><td>fs_umode_to_dtype</td><td class="g">refused</td><td class="g">refused: 950 of 3,081</td></tr>
+<tr><td>tty_get_frame_size</td><td class="g">refused</td><td class="w">passes: the Rust cuts the value back to 8 bits itself</td></tr>
+<tr><td>do_take_over_console</td><td class="g">refused</td><td class="w">passes: the Rust never uses the value</td></tr>
+<tr><td>300 random verified results</td><td>0 refused</td><td>0 refused</td></tr>
+</table>
+<p><b>A fault of my own, found by measuring:</b> the first measurement said "passes" for all 305, the four included. The table of return widths had never been written for this kernel copy, and the check gave up without saying so. It is now made when missing, and a test guards it.</p>
+
 
 <h2>F. Your handoff: the upgraded Smatch (<code>--facts</code>)</h2>
 <table>
@@ -37,6 +51,30 @@ code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}
 <tr><td class="n">6</td><td>the C itself could not be asked at that call</td></tr>
 </table>
 <p>509 of 1,352 branch directions ran. So something does change: about one weak result in five that it can judge is flagged. Next would be to look at the 8 and fix the tool's linker problem.</p>
+
+<p><b>Second round, 31 December 12:03 EST: the 8 looked at, the tool fixed, the same 60 asked again.</b></p>
+<table>
+<tr><th>Of the first 8</th><th>Function</th><th>What it was</th></tr>
+<tr><td rowspan="4" class="r">Translation wrong (4)</td><td>build_sched_domains</td><td>leaves out the freeing at the end: 12 calls where the C makes 19</td></tr>
+<tr><td>__kmalloc_noprof</td><td>never zeroes the memory when the caller asks for zeroed memory</td></tr>
+<tr><td>perf_copy_attr</td><td>reads the user's memory directly; the C goes through the kernel's guarded read. Page fault in a real kernel.</td></tr>
+<tr><td>inode_init_always_gfp</td><td>passes NULL where the C passes a lock key. Harmless in this build, still not what the C does.</td></tr>
+<tr><td rowspan="3" class="w">Judge too strict (3), fixed</td><td>wait_consider_task</td><td>run time charged to the task by a timer tick</td></tr>
+<tr><td>__radix_tree_preload</td><td>the time stamp in a printed warning</td></tr>
+<tr><td>setup_APIC_timer</td><td>a stored address of the Rust's own copy of the text "lapic-deadline"</td></tr>
+<tr><td class="w">Asked wrongly (1), fixed</td><td>rhashtable_rehash_alloc</td><td>the compiler removed an unused argument of the C, so the arguments arrive one place earlier. Such functions are now left out.</td></tr>
+</table>
+<table>
+<tr><th>The same 60</th><th>First round</th><th>Now</th></tr>
+<tr><td>agree on the paths that ran</td><td>29</td><td class="g">38</td></tr>
+<tr><td>differ from the C</td><td>8</td><td class="r">8</td></tr>
+<tr><td>Rust not built for the kernel</td><td>17</td><td>7 (3 too large for the borrowed space, 3 need a file-private symbol, 1 other)</td></tr>
+<tr><td>the C could not be asked</td><td>6</td><td>5</td></tr>
+<tr><td>left out: argument dropped by the compiler</td><td>0</td><td>2</td></tr>
+</table>
+<p><b>The 8 that differ now:</b> the 4 wrong ones above, and 4 new: <code>__perf_event_enable</code> (an unfinished path: the translator wrote <code>panic!()</code> with the note "needs functions outside this translation unit"; reached in 8 of 11 states), <code>dir_add</code> (caps a size where the C lets it wrap), <code>__perf_remove_from_context</code> (skips a tree removal in a pushed state), <code>update_cfs_rq_load_avg</code> (once in 23 states, reads a clock: <span class="w">unsteady, not settled</span>).</p>
+<p><b>Is the judge weaker after the fixes?</b> Control on the 40 verified functions with planted defects: planted told 19 of 74 (before 19 of 75), right translations clean 37 of 37 (before 38 of 39: the one false alarm is gone).</p>
+<p><b>Seen on the way:</b> 13 of the 60 translations contain <code>panic!()</code>. A check for that is proposed, not built.</p>
 
 <h2>History</h2>
 <p><small>Round of 08:59 EST: stock Smatch and the solver.</small></p>

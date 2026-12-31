@@ -2,6 +2,27 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-31 12:03 EST · Anvil 0.7.3: wrongly declared returns caught two ways, the 8 looked at, the judge's linker fixed (A-DECL1, A-JUDGE2)
+
+Stage: Anvil is PAUSED; nothing runs. 0.7.3 is in the checkout. Nothing stored by these checks.
+
+Done:
+- A-DECL1 (owner: "Both"). Both tests said "passes" for everything at first: `facts-rets.json` (return widths) did not exist for the lab, and the check gave up without a word. `facts.rets` now makes it from the census. Declaration check on by default (`ANVIL_TRAPS` default `decl`): 4 of 4 refused, 0 of 300 verified refused. Running test `check.junk_problem` (junk above the C's bits through a detour): refuses 2 of the 4; the other 2 cut or ignore the value, so junk cannot show. `evidence/anvil-decl/junk-try-300.txt`.
+- A-JUDGE2 (owner: "After the 8 are looked at"). Of the 8: 4 wrong translations, 3 judge too strict (fixed), 1 asked wrongly (compiler dropped an argument; now left out). Linker: panic entry answered by `ud2`, all 13 link. Same 60 again: 38 agree, 8 differ, 7 not built, 5 C not askable, 2 left out. Control: planted 19 of 74, right 37 of 37 clean. `evidence/anvil-vm/ease-in-60d-count.txt`, `control-40d.json`.
+- Suites: 18 pass (`evidence/anvil-decl/suites-0.7.3.txt`).
+
+Not done / not verified:
+- The run. Asked the owner again at the end of this round.
+- 7 of 60 still not built for the kernel: 3 are larger than the borrowed function (`zlib_inflate`, 4,576 bytes), 3 name a file-private symbol the linker cannot see, 1 other.
+- `update_cfs_rq_load_avg`: differs in 1 of 23 states in one run of three; reads a clock; not settled.
+- A-PANIC1 (proposal: refuse `panic!()` where the C has none) is not built.
+- An unused LAST parameter looks like a dropped one to `walk.other_arguments` unless `unused.json` says the text never names it.
+
+Next:
+1. The owner's word on the run (`anvil/bin/anvil resume`, `recheck --rebuild`, `run --until-idle`).
+2. A larger function to borrow for the 3 that do not fit; file-private symbols from System.map for the 3 that do not link.
+3. In-kernel judge into the engine only on the owner's word; a kernel pass stays weak.
+
 ## 2026-12-31 10:58 EST · Anvil 0.7.2: the upgraded Smatch (`--facts`) and the kernel judge eased in (A-SF1 to A-SF4, A-JUDGE1)
 
 Stage: Anvil is PAUSED; nothing runs. 0.7.2 is in the checkout. Measured by hand, nothing stored.

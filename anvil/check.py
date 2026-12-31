@@ -170,7 +170,7 @@ def _how(line):
             '!sig 14': 'did not return within 1 second', '!sig 4': 'executed an illegal instruction / unreachable', '!lost': 'never returned'}.get(line, 'ended with ' + line)
 
 
-def build_candidate(oracle, units, rec, src, work, name='cand', seen=None, role='copy', flags=(), fuzzer=None, variant='plain'):
+def build_candidate(oracle, units, rec, src, work, name='cand', seen=None, role='copy', flags=(), fuzzer=None, variant='plain', swap=None, more=()):
     """Compile and link the candidate's driver. Returns (exe, Verdict-or-None, facts).
 
     `seen` maps object fingerprints to the role of the candidate that had them ('translation' or 'copy'). A candidate
@@ -203,6 +203,9 @@ def build_candidate(oracle, units, rec, src, work, name='cand', seen=None, role=
     w = c.get('world')
     world = {x['sym'] for x in (*w['globals'], *w['consts'])} | {s['name'] for s in w['stubs']} | set(w['asm']) if w else set()
     for u in sorted(undefined):
+        if swap and u in swap:      # this C function is reached through something else (junk_problem)
+            redef.append(f'--redefine-sym={u}={swap[u]}')
+            continue
         if u in world:
             redef.append(f'--redefine-sym={u}=kc_{u}')
             continue
@@ -231,7 +234,7 @@ def build_candidate(oracle, units, rec, src, work, name='cand', seen=None, role=
     else:
         objs = [units.obj(n, variant, work=work) for n in oracle['units']]
     exe = work / f'drv_{name}'
-    ok, undef, lerr = link(units, [lib2, *objs], [*(['-DSAN'] if variant == 'san' else []), *linkflags(c), fuzzer or work / 'drv.c', entry, work / 'shim.c'], exe, work, 'fuzz' if fuzzer else variant)
+    ok, undef, lerr = link(units, [lib2, *objs], [*(['-DSAN'] if variant == 'san' else []), *linkflags(c), fuzzer or work / 'drv.c', entry, work / 'shim.c', *more], exe, work, 'fuzz' if fuzzer else variant)
     if not ok:
         if undef:
             # Most often the translation itself never named these: it called a kernel function that the compiler folded
@@ -506,7 +509,7 @@ def offset_problem(c, src, work):
             + '\nDeclare every field at exactly the byte offset listed in the task (padding arrays between them), then read and write through those fields.')
 
 
-def trap_problem(units, rec, src):
+def trap_problem(units, rec, src, only=None):
     """What the trap checks say to this translation, as one message for the translator, or None. Never a reason to fail the check itself."""
     try:
         from . import census, facts
@@ -514,10 +517,68 @@ def trap_problem(units, rec, src):
         if card is None:
             return None
         pre = census.load_i(units.corpus, units.rows[rec['tu']]['i'])[rec['start']:rec['stop']].decode('utf8', 'replace')
-        found = facts.lint(card, src, pre)
+        found = [f for f in facts.lint(card, src, pre) if only is None or f[0] in only]
     except Exception:
         return None
     return ('The translation breaks a rule that the tests may not show:\n- ' + '\n- '.join(m for _, m in found)) if found else None
+
+
+JUNK = 0xA5C3A5C3A5C3A5C3
+
+
+def junk_problem(oracle, units, rec, src, work):
+    """The running test for a declaration that is wider than the C (0.7.2, A-DECL1). A C function that returns a `bool`
+    sets 8 bits of the return register, an `int` 32, a `void` none; what lies above is whatever was there, and in a test
+    it mostly happens to be zero. Here every such function the translation calls is reached through a few instructions
+    that call it and then fill the bits the C does not set with junk. A translation that reads only what the C returns
+    answers as before; one that reads more answers differently, and that is said. To be sure the detour itself changes
+    nothing (a translation may store the function's address), a difference only counts when the same detour WITHOUT the
+    junk gives the right answers. ANVIL_JUNK=0: off."""
+    if os.environ.get('ANVIL_JUNK', '1') == '0':
+        return None
+    try:
+        from . import facts
+        rets = facts.rets(units.corpus)
+    except Exception:
+        return None
+    if not rets:
+        return None
+    text = re.sub(r'//[^\n]*', '', src)
+    called = {n for block in re.findall(r'extern\s+"C"\s*\{([^}]*)\}', text) for n in re.findall(r'\bfn\s+(\w+)\s*\(', block)}
+    names = sorted(n for n in called if rets.get(n) is not None and rets[n] < 64 and n != oracle['contract']['name'])
+    if not names:
+        return None
+    n = len(oracle['tune'])
+
+    def answers(tag, junk):
+        body = ['__asm__(".data\\nanvil_jk_stack: .zero 4096\\n.globl anvil_jk_sp\\nanvil_jk_sp: .quad anvil_jk_stack\\n.text\\n");']
+        for f in names:
+            mask = (junk & ~((1 << rets[f]) - 1)) & (2 ** 64 - 1)
+            body.append(f'__asm__(".globl anvil_jk_{f}\\nanvil_jk_{f}:\\n pop %r11\\n mov anvil_jk_sp(%rip), %r10\\n mov %r11, (%r10)\\n add $8, %r10\\n mov %r10, anvil_jk_sp(%rip)\\n'
+                        f' call kc_{f}\\n mov anvil_jk_sp(%rip), %r10\\n sub $8, %r10\\n mov %r10, anvil_jk_sp(%rip)\\n mov (%r10), %r10\\n movabs ${mask:#x}, %r11\\n or %r11, %rax\\n jmp *%r10\\n");')
+        tramp = work / f'{tag}_tramp.c'
+        tramp.write_text('\n'.join(body) + '\n')
+        exe, verdict, _ = build_candidate(oracle, units, rec, src, work, tag, swap={f: f'anvil_jk_{f}' for f in names}, more=(tramp,))
+        if verdict is not None:
+            return None
+        return run_driver(exe, work / 'tune.bin', work / f'{tag}.out', n, timeout=180)
+    try:
+        got = answers('jk', JUNK)
+        if got is None:
+            return None
+        counted, bad = compare(oracle['tune_expected'], got)
+        if not bad:
+            return None
+        plain = answers('jk0', 0)
+        if plain is None or compare(oracle['tune_expected'], plain)[1]:
+            return None      # the detour alone changes the answers: this test says nothing here
+    except Transient:
+        return None
+    wide = [f for f in names if re.search(r'\bfn\s+' + re.escape(f) + r'\s*\([^)]*\)\s*(->\s*[^;{]+)?;', text)]
+    return (f'{len(bad)} of {counted} test inputs give a different result once the C functions this translation calls leave junk in the bytes of the return register '
+            f'that their return type does not use. The C sets only: ' + ', '.join(f"`{f}` {rets[f]} bits" if rets[f] else f"`{f}` nothing (void)" for f in (wide or names)[:8])
+            + '. Somewhere the translation reads more than that: declare each of these functions with exactly the C return type (a C `bool` or `char` is 8 bits, an `int` 32), '
+            'also where it is called through a function pointer type, and widen the value in the Rust afterwards.')
 
 
 def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fuzz_always=True, last=None):
@@ -526,10 +587,13 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
     problem = contracts.abi_problem(c, src)
     if problem:
         return fail('abi', problem + f"\nRequired signature:\n{contracts.rust_signature(c)}")
-    if os.environ.get('ANVIL_TRAPS', '0') == '1':
-        # Trap checks (facts.py, lint): read from the Rust against the function's fact card, without running it. Off
-        # until measured on the stored results (`anvil facts lint`): a false refusal costs model calls.
-        problem = trap_problem(units, rec, src)
+    traps = os.environ.get('ANVIL_TRAPS', 'decl')
+    if traps != '0':
+        # Trap checks (facts.py, lint): read from the Rust against the function's fact card, without running it. Only
+        # `decl` is in force (the owner, 31 December 2026: a return declared wider than the C's; 4 hits in 32,380
+        # stored translations, all wrong declarations). The others stay off until the owner switches them on
+        # (ANVIL_TRAPS=1: all of them; =0: none): a false refusal costs model calls.
+        problem = trap_problem(units, rec, src, only=None if traps == '1' else {'decl'})
         if problem:
             return fail('trap', problem)
     prepare(oracle, units, rec, work)
@@ -569,6 +633,9 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
         return fail('held-out', f'The translation matches the visible tests but differs from the C original on {len(hbad)} of {hcount} hidden inputs. '
                     'Re-derive every branch, loop bound, comparison and integer width from the C source; do not special-case test values.',
                     failed=len(hbad), of=hcount)
+    problem = junk_problem(oracle, units, rec, src, work)
+    if problem:
+        return fail('abi-run', problem)
     # The same inputs in other pointer shapes. Every function has to pass these, not only one whose tests look weak: a
     # translation that did not know a field's offset found it by searching the record for a list that points to itself.
     shaped = reshape(oracle, units, rec, src, work)

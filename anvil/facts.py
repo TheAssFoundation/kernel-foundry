@@ -32,7 +32,7 @@ function's own code can return (oracle.py, the contracts `+facts`, ANVIL_FACTS=l
 read a translation without running it (lint, below; the checker refuses on them with ANVIL_TRAPS=1).
 
 Written with AI assistance (Claude)."""
-import bisect, json, posixpath, re
+import bisect, json, os, posixpath, re
 from pathlib import Path
 
 VERSION = 1       # of the cards: a corpus whose cards were made by another version is made again by `facts build`
@@ -1637,7 +1637,21 @@ def ret_table(fns):
 
 def rets(corpus):
     """The table of return widths of a corpus (the small file), {} without cards."""
-    return _small(corpus, RETS).get('rets') or {}
+    d = _small(corpus, RETS).get('rets')
+    if d:
+        return d
+    # Cards made before this file existed leave it out, and a missing table switched the declaration check off without
+    # a word (found 31 Dec 2026: all four known cases passed). The census has all it takes: make it here.
+    p = Path(corpus) / RETS
+    if (Path(corpus) / TRAPS).exists() and not p.exists():
+        from . import census
+        t = ret_table(census.load(corpus))
+        tmp = p.with_name(p.name + f'.{os.getpid()}.tmp')
+        tmp.write_text(json.dumps(dict(v=VERSION, rets=t), sort_keys=True, separators=(',', ':')))
+        os.replace(tmp, p)
+        _loaded.pop(str(p), None)
+        return t
+    return {}
 
 
 def lint_part(c):

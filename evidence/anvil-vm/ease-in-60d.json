@@ -1,0 +1,7229 @@
+[
+ {
+  "name": "dir_add",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1
+  ],
+  "steps": [
+   31,
+   31
+  ],
+  "unread": 0,
+  "tried": 12,
+  "real_calls": 2,
+  "states_kept": 14,
+  "thrown_out": {},
+  "branches": 2,
+  "branches_run": 1,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "dir_add+0x21",
+    "text": "je     ffffffff814bcb3b",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 14,
+    "told": 2,
+    "first": {
+     "by": "breaks",
+     "said": "the Rust went into exc_invalid_op, the C returned",
+     "state": "real call 1 with rsi=0xffffffffffffffff (was 0x4)",
+     "c_log": [
+      "enter   with the six argument registers 0xffffffff81544a92, 0xffffffffffffffff, 0x6b29bd80, 0x41ed, 0x1, 0xffff888000140060   (stack pointer 0xffff8880001abdb8: addresses just above it are the caller's variables)",
+      "call    __kmalloc_noprof(0x17, 0xcc0, 0x6b29bd80, 0x41ed, 0x1, 0xffff888000140060) = 0xffff8880001518e0",
+      "branch  dir_add+0x21: je     ffffffff814bcb3b  -> goes on",
+      "write   [0xffff8880001518e0] 8 bytes: 0x6469682f7375622f -> 0xffff8880001518e0   (at dir_add+0x26)",
+      "write   [0xffff8880001518e8] 8 bytes: 0x737265766972642f -> 0xffff8880001518e0   (at dir_add+0x29)",
+      "call    sized_strscpy(0xffff8880001518f8, 0xffffffff81544a92, 0xffffffffffffffff, 0xffff8880001abd38, 0xdead000000000100, 0xffff) = 0xfffffffffffffff9",
+      "write   [0xffff8880001518f0] 8 bytes: 0xffff888000151900 -> 0x6b29bd80   (at dir_add+0x3f)",
+      "write   [__inittext_end+0x1350] 8 bytes: 0xffffffff814e9348 -> 0xffff8880001518e0   (at dir_add+0x4b)",
+      "write   [0xffff8880001518e0] 8 bytes: 0xffff8880001518e0 -> 0xffffffff814e9348   (at dir_add+0x4f)",
+      "write   [0xffff8880001518e8] 8 bytes: 0xffff8880001518e0 -> 0xffffffff814e9348   (at dir_add+0x53)",
+      "write   [__inittext_end+0x1348] 8 bytes: 0xffffffff814e9348 -> 0xffff8880001518e0   (at dir_add+0x5c)",
+      "return  0xffffffff814e9348"
+     ],
+     "rust_log": null
+    },
+    "by": {
+     "breaks": 2
+    }
+   }
+  },
+  "ret_bits": 0,
+  "secs": 4.6
+ },
+ {
+  "name": "kobject_uevent_env",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   32,
+   32,
+   38
+  ],
+  "unread": 0,
+  "tried": 40,
+  "real_calls": 3,
+  "states_kept": 14,
+  "thrown_out": {
+   "went into exc_page_fault": 22,
+   "went into exc_general_protection": 7
+  },
+  "branches": 46,
+  "branches_run": 5,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "kobject_uevent_env+0x33",
+    "text": "jne    ffffffff811a82c9",
+    "never": "jumped"
+   },
+   {
+    "at": "kobject_uevent_env+0x50",
+    "text": "jne    ffffffff811a8487",
+    "never": "went on"
+   },
+   {
+    "at": "kobject_uevent_env+0x50",
+    "text": "jne    ffffffff811a8487",
+    "never": "jumped"
+   },
+   {
+    "at": "kobject_uevent_env+0x5d",
+    "text": "je     ffffffff811a831d",
+    "never": "went on"
+   },
+   {
+    "at": "kobject_uevent_env+0x5d",
+    "text": "je     ffffffff811a831d",
+    "never": "jumped"
+   },
+   {
+    "at": "kobject_uevent_env+0x65",
+    "text": "je     ffffffff811a8304",
+    "never": "went on"
+   },
+   {
+    "at": "kobject_uevent_env+0x65",
+    "text": "je     ffffffff811a8304",
+    "never": "jumped"
+   },
+   {
+    "at": "kobject_uevent_env+0x7e",
+    "text": "je     ffffffff811a8487",
+    "never": "went on"
+   },
+   {
+    "at": "kobject_uevent_env+0x7e",
+    "text": "je     ffffffff811a8487",
+    "never": "jumped"
+   },
+   {
+    "at": "kobject_uevent_env+0x8b",
+    "text": "je     ffffffff811a831d",
+    "never": "went on"
+   },
+   {
+    "at": "kobject_uevent_env+0x8b",
+    "text": "je     ffffffff811a831d",
+    "never": "jumped"
+   },
+   {
+    "at": "kobject_uevent_env+0xa4",
+    "text": "je     ffffffff811a8487",
+    "never": "went on"
+   },
+   {
+    "at": "kobject_uevent_env+0xa4",
+    "text": "je     ffffffff811a8487",
+    "never": "jumped"
+   },
+   {
+    "at": "kobject_uevent_env+0xc8",
+    "text": "je     ffffffff811a8432",
+    "never": "went on"
+   },
+   {
+    "at": "kobject_uevent_env+0xc8",
+    "text": "je     ffffffff811a8432",
+    "never": "jumped"
+   },
+   {
+    "at": "kobject_uevent_env+0xe6",
+    "text": "je     ffffffff811a843a",
+    "never": "went on"
+   },
+   {
+    "at": "kobject_uevent_env+0xe6",
+    "text": "je     ffffffff811a843a",
+    "never": "jumped"
+   },
+   {
+    "at": "kobject_uevent_env+0x104",
+    "text": "jne    ffffffff811a846e",
+    "never": "went on"
+   },
+   {
+    "at": "kobject_uevent_env+0x104",
+    "text": "jne    ffffffff811a846e",
+    "never": "jumped"
+   },
+   {
+    "at": "kobject_uevent_env+0x122",
+    "text": "jne    ffffffff811a846e",
+    "never": "went on"
+   },
+   {
+    "at": "kobject_uevent_env+0x122",
+    "text": "jne    ffffffff811a846e",
+    "never": "jumped"
+   },
+   {
+    "at": "kobject_uevent_env+0x13c",
+    "text": "jne    ffffffff811a846e",
+    "never": "went on"
+   },
+   {
+    "at": "kobject_uevent_env+0x13c",
+    "text": "jne    ffffffff811a846e",
+    "never": "jumped"
+   },
+   {
+    "at": "kobject_uevent_env+0x145",
+    "text": "je     ffffffff811a83fd",
+    "never": "went on"
+   },
+   {
+    "at": "kobject_uevent_env+0x145",
+    "text": "je     ffffffff811a83fd",
+    "never": "jumped"
+   },
+   {
+    "at": "kobject_uevent_env+0x14d",
+    "text": "je     ffffffff811a83fd",
+    "never": "went on"
+   },
+   {
+    "at": "kobject_uevent_env+0x14d",
+    "text": "je     ffffffff811a83fd",
+    "never": "jumped"
+   },
+   {
+    "at": "kobject_uevent_env+0x168",
+    "text": "jne    ffffffff811a846e",
+    "never": "went on"
+   },
+   {
+    "at": "kobject_uevent_env+0x168",
+    "text": "jne    ffffffff811a846e",
+    "never": "jumped"
+   },
+   {
+    "at": "kobject_uevent_env+0x17b",
+    "text": "jne    ffffffff811a83d5",
+    "never": "went on"
+   },
+   {
+    "at": "kobject_uevent_env+0x17b",
+    "text": "jne    ffffffff811a83d5",
+    "never": "jumped"
+   },
+   {
+    "at": "kobject_uevent_env+0x185",
+    "text": "je     ffffffff811a841e",
+    "never": "went on"
+   },
+   {
+    "at": "kobject_uevent_env+0x185",
+    "text": "je     ffffffff811a841e",
+    "never": "jumped"
+   },
+   {
+    "at": "kobject_uevent_env+0x18e",
+    "text": "je     ffffffff811a841e",
+    "never": "went on"
+   },
+   {
+    "at": "kobject_uevent_env+0x18e",
+    "text": "je     ffffffff811a841e",
+    "never": "jumped"
+   },
+   {
+    "at": "kobject_uevent_env+0x19c",
+    "text": "jne    ffffffff811a846e",
+    "never": "went on"
+   },
+   {
+    "at": "kobject_uevent_env+0x19c",
+    "text": "jne    ffffffff811a846e",
+    "never": "jumped"
+   },
+   {
+    "at": "kobject_uevent_env+0x1a1",
+    "text": "je     ffffffff811a8442",
+    "never": "went on"
+   },
+   {
+    "at": "kobject_uevent_env+0x1a1",
+    "text": "je     ffffffff811a8442",
+    "never": "jumped"
+   },
+   {
+    "at": "kobject_uevent_env+0x1aa",
+    "text": "jne    ffffffff811a844f",
+    "never": "went on"
+   },
+   {
+    "at": "kobject_uevent_env+0x1aa",
+    "text": "jne    ffffffff811a844f",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 14,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 32,
+  "secs": 5.1
+ },
+ {
+  "name": "__kthread_create_on_node",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   2,
+   2,
+   2
+  ],
+  "steps": [
+   64,
+   64,
+   64
+  ],
+  "unread": 0,
+  "tried": 19,
+  "real_calls": 3,
+  "states_kept": 22,
+  "thrown_out": {},
+  "branches": 10,
+  "branches_run": 5,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "__kthread_create_on_node+0x49",
+    "text": "je     ffffffff8104f7fa",
+    "never": "jumped"
+   },
+   {
+    "at": "__kthread_create_on_node+0x76",
+    "text": "je     ffffffff8104f803",
+    "never": "jumped"
+   },
+   {
+    "at": "__kthread_create_on_node+0xc2",
+    "text": "jne    ffffffff8104f82b",
+    "never": "jumped"
+   },
+   {
+    "at": "__kthread_create_on_node+0x10b",
+    "text": "jne    ffffffff8104f812",
+    "never": "went on"
+   },
+   {
+    "at": "__kthread_create_on_node+0x10b",
+    "text": "jne    ffffffff8104f812",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 22,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 1
+   }
+  },
+  "ret_bits": 64,
+  "secs": 7.4
+ },
+ {
+  "name": "read_zero",
+  "outcome": "the C went into exc_page_fault at real call 1",
+  "c_steady": [],
+  "guards": 9,
+  "real_calls": 1,
+  "states_kept": 0,
+  "thrown_out": {},
+  "branches": 12,
+  "branches_run": 0,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "read_zero+0xc",
+    "text": "je     ffffffff811764a1",
+    "never": "went on"
+   },
+   {
+    "at": "read_zero+0xc",
+    "text": "je     ffffffff811764a1",
+    "never": "jumped"
+   },
+   {
+    "at": "read_zero+0x2c",
+    "text": "jb     ffffffff8117648d",
+    "never": "went on"
+   },
+   {
+    "at": "read_zero+0x2c",
+    "text": "jb     ffffffff8117648d",
+    "never": "jumped"
+   },
+   {
+    "at": "read_zero+0x41",
+    "text": "jne    ffffffff81176490",
+    "never": "went on"
+   },
+   {
+    "at": "read_zero+0x41",
+    "text": "jne    ffffffff81176490",
+    "never": "jumped"
+   },
+   {
+    "at": "read_zero+0x54",
+    "text": "jne    ffffffff81176484",
+    "never": "went on"
+   },
+   {
+    "at": "read_zero+0x54",
+    "text": "jne    ffffffff81176484",
+    "never": "jumped"
+   },
+   {
+    "at": "read_zero+0x60",
+    "text": "je     ffffffff81176429",
+    "never": "went on"
+   },
+   {
+    "at": "read_zero+0x60",
+    "text": "je     ffffffff81176429",
+    "never": "jumped"
+   },
+   {
+    "at": "read_zero+0x69",
+    "text": "jae    ffffffff811764a1",
+    "never": "went on"
+   },
+   {
+    "at": "read_zero+0x69",
+    "text": "jae    ffffffff811764a1",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 64,
+  "secs": 1.0
+ },
+ {
+  "name": "mntput",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   17,
+   17,
+   36
+  ],
+  "unread": 0,
+  "tried": 20,
+  "real_calls": 3,
+  "states_kept": 23,
+  "thrown_out": {},
+  "branches": 4,
+  "branches_run": 4,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 23,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 7.6
+ },
+ {
+  "name": "build_sched_domains",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   2
+  ],
+  "steps": [
+   638
+  ],
+  "unread": 0,
+  "tried": 66,
+  "real_calls": 1,
+  "states_kept": 14,
+  "thrown_out": {
+   "went into exc_page_fault": 12,
+   "went into exc_general_protection": 4
+  },
+  "branches": 232,
+  "branches_run": 91,
+  "stepped_through": [
+   "__bitmap_clear",
+   "__kmalloc_cache_noprof",
+   "__msecs_to_jiffies",
+   "_find_last_bit",
+   "_find_next_bit",
+   "cpudl_clear",
+   "cpupri_init",
+   "cpupri_set",
+   "free_frozen_pages",
+   "free_percpu",
+   "get_pfnblock_migratetype",
+   "kfree",
+   "memset",
+   "raw_spin_rq_lock_nested",
+   "rq_attach_root",
+   "sched_clock",
+   "sched_clock_cpu",
+   "sched_clock_noinstr",
+   "set_rq_offline",
+   "set_rq_online",
+   "tl_pkg_mask",
+   "update_group_capacity",
+   "update_rq_clock"
+  ],
+  "unknown": [
+   {
+    "at": "build_sched_domains+0x64",
+    "text": "je     ffffffff8106b0af",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x87",
+    "text": "je     ffffffff8106b0af",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xaa",
+    "text": "je     ffffffff8106b0af",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xb3",
+    "text": "je     ffffffff8106afda",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xd4",
+    "text": "je     ffffffff8106b0af",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xfb",
+    "text": "je     ffffffff8106b0af",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x126",
+    "text": "je     ffffffff8106b0af",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x143",
+    "text": "jne    ffffffff8106aee8",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x16a",
+    "text": "je     ffffffff8106b0ba",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x173",
+    "text": "je     ffffffff8106b03a",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x190",
+    "text": "je     ffffffff8106b0ba",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x1b8",
+    "text": "je     ffffffff8106b0ba",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x1db",
+    "text": "je     ffffffff8106b098",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x1ea",
+    "text": "je     ffffffff8106b1a7",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x226",
+    "text": "je     ffffffff8106b0de",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x22b",
+    "text": "je     ffffffff8106b0d6",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x255",
+    "text": "je     ffffffff8106b161",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x25e",
+    "text": "je     ffffffff8106b13f",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x266",
+    "text": "je     ffffffff8106b138",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x26c",
+    "text": "je     ffffffff8106b13a",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x26c",
+    "text": "je     ffffffff8106b13a",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x275",
+    "text": "je     ffffffff8106b13a",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x275",
+    "text": "je     ffffffff8106b13a",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x280",
+    "text": "jne    ffffffff8106b127",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x280",
+    "text": "jne    ffffffff8106b127",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x28d",
+    "text": "jne    ffffffff8106b11a",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x28d",
+    "text": "jne    ffffffff8106b11a",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x2a6",
+    "text": "je     ffffffff8106b150",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x2b7",
+    "text": "je     ffffffff8106b161",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x2f0",
+    "text": "jne    ffffffff8106b0f2",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x314",
+    "text": "jne    ffffffff8106b1c3",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x381",
+    "text": "je     ffffffff8106b22f",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x39c",
+    "text": "je     ffffffff8106b28b",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x3b7",
+    "text": "je     ffffffff8106b25d",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x3b7",
+    "text": "je     ffffffff8106b25d",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x3cf",
+    "text": "jne    ffffffff8106b249",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x3cf",
+    "text": "jne    ffffffff8106b249",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x3d3",
+    "text": "je     ffffffff8106b28b",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x3d3",
+    "text": "je     ffffffff8106b28b",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x3df",
+    "text": "jle    ffffffff8106b292",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x3df",
+    "text": "jle    ffffffff8106b292",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x4a4",
+    "text": "js     ffffffff8106b357",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x4ab",
+    "text": "jb     ffffffff8106b361",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x4e2",
+    "text": "je     ffffffff8106b3b7",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x515",
+    "text": "jne    ffffffff8106b424",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x515",
+    "text": "jne    ffffffff8106b424",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x51a",
+    "text": "je     ffffffff8106b3ca",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x526",
+    "text": "js     ffffffff8106b3ce",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x526",
+    "text": "js     ffffffff8106b3ce",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x558",
+    "text": "jne    ffffffff8106b402",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x56d",
+    "text": "je     ffffffff8106b45f",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x57d",
+    "text": "je     ffffffff8106b45f",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x57d",
+    "text": "je     ffffffff8106b45f",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x62b",
+    "text": "je     ffffffff8106b4d5",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x633",
+    "text": "jb     ffffffff8106b545",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x633",
+    "text": "jb     ffffffff8106b545",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x646",
+    "text": "je     ffffffff8106b545",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x662",
+    "text": "jae    ffffffff8106b51b",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x673",
+    "text": "jne    ffffffff8106b837",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x673",
+    "text": "jne    ffffffff8106b837",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x68d",
+    "text": "jne    ffffffff8106b837",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x6ae",
+    "text": "jne    ffffffff8106b4c4",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x6b7",
+    "text": "je     ffffffff8106b8ab",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x71e",
+    "text": "jb     ffffffff8106b5cc",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x723",
+    "text": "jne    ffffffff8106b5d8",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x72f",
+    "text": "jne    ffffffff8106b607",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x72f",
+    "text": "jne    ffffffff8106b607",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x742",
+    "text": "jne    ffffffff8106b632",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x751",
+    "text": "je     ffffffff8106b687",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x771",
+    "text": "jne    ffffffff8106b639",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x771",
+    "text": "jne    ffffffff8106b639",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x784",
+    "text": "jne    ffffffff8106b640",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x784",
+    "text": "jne    ffffffff8106b640",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x7bb",
+    "text": "je     ffffffff8106ba97",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x7bb",
+    "text": "je     ffffffff8106ba97",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x7cb",
+    "text": "je     ffffffff8106b735",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x7cb",
+    "text": "je     ffffffff8106b735",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x815",
+    "text": "jg     ffffffff8106b715",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x81a",
+    "text": "je     ffffffff8106b6d7",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x8c3",
+    "text": "je     ffffffff8106b784",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x8c3",
+    "text": "je     ffffffff8106b784",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x8d2",
+    "text": "je     ffffffff8106b784",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x8d2",
+    "text": "je     ffffffff8106b784",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x8db",
+    "text": "je     ffffffff8106b784",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x8db",
+    "text": "je     ffffffff8106b784",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x8fe",
+    "text": "jne    ffffffff8106b7af",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x8fe",
+    "text": "jne    ffffffff8106b7af",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x959",
+    "text": "jne    ffffffff8106b582",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x967",
+    "text": "je     ffffffff8106b8ab",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x981",
+    "text": "je     ffffffff8106b85e",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x98b",
+    "text": "jne    ffffffff8106b849",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x98b",
+    "text": "jne    ffffffff8106b849",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x993",
+    "text": "jne    ffffffff8106b826",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x993",
+    "text": "jne    ffffffff8106b826",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x9ad",
+    "text": "jb     ffffffff8106b85e",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x9ad",
+    "text": "jb     ffffffff8106b85e",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x9c7",
+    "text": "je     ffffffff8106b870",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x9ce",
+    "text": "jne    ffffffff8106b85e",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x9ce",
+    "text": "jne    ffffffff8106b85e",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x9d5",
+    "text": "je     ffffffff8106b8ab",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x9df",
+    "text": "jne    ffffffff8106b896",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x9df",
+    "text": "jne    ffffffff8106b896",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0x9f9",
+    "text": "je     ffffffff8106b8ab",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0x9f9",
+    "text": "je     ffffffff8106b8ab",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xa05",
+    "text": "jne    ffffffff8106b9db",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0xa05",
+    "text": "jne    ffffffff8106b9db",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xa15",
+    "text": "je     ffffffff8106b996",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xa22",
+    "text": "je     ffffffff8106b8cc",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0xa67",
+    "text": "je     ffffffff8106b910",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xa7a",
+    "text": "je     ffffffff8106b923",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xa89",
+    "text": "jne    ffffffff8106b8eb",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xac7",
+    "text": "je     ffffffff8106b974",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0xadb",
+    "text": "jne    ffffffff8106b93c",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xae5",
+    "text": "je     ffffffff8106b991",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xb04",
+    "text": "je     ffffffff8106b9f8",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xb27",
+    "text": "je     ffffffff8106ba01",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0xb2f",
+    "text": "jne    ffffffff8106ba03",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0xb2f",
+    "text": "jne    ffffffff8106ba03",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xb37",
+    "text": "jne    ffffffff8106b9c9",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0xb37",
+    "text": "jne    ffffffff8106b9c9",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xb41",
+    "text": "je     ffffffff8106b8ab",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0xb41",
+    "text": "je     ffffffff8106b8ab",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xb4e",
+    "text": "je     ffffffff8106b9db",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0xb4e",
+    "text": "je     ffffffff8106b9db",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xb6a",
+    "text": "je     ffffffff8106bab0",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xb75",
+    "text": "je     ffffffff8106ba30",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0xb7f",
+    "text": "js     ffffffff8106ba30",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0xb7f",
+    "text": "js     ffffffff8106ba30",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xb85",
+    "text": "js     ffffffff8106ba30",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0xb85",
+    "text": "js     ffffffff8106ba30",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xb8e",
+    "text": "jne    ffffffff8106ba1d",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0xb8e",
+    "text": "jne    ffffffff8106ba1d",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xb93",
+    "text": "je     ffffffff8106ba4e",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0xb9d",
+    "text": "js     ffffffff8106ba4e",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0xb9d",
+    "text": "js     ffffffff8106ba4e",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xba3",
+    "text": "js     ffffffff8106ba4e",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0xba3",
+    "text": "js     ffffffff8106ba4e",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xbac",
+    "text": "jne    ffffffff8106ba3b",
+    "never": "went on"
+   },
+   {
+    "at": "build_sched_domains+0xbac",
+    "text": "jne    ffffffff8106ba3b",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xbbb",
+    "text": "jne    ffffffff8106ba81",
+    "never": "jumped"
+   },
+   {
+    "at": "build_sched_domains+0xbcd",
+    "text": "jne    ffffffff8106b0a5",
+    "never": "went on"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 14,
+    "told": 13,
+    "first": {
+     "by": "calls",
+     "said": "the C makes 19 calls, the Rust 12: after 12 the C calls free_frozen_pages, the Rust returns (230 bytes of memory differ afterwards)",
+     "state": "real call 1",
+     "c_log": [
+      "branch  kfree+0x1a: jb     ffffffff810d9a65  -> jumps",
+      "branch  kfree+0x69: jne    ffffffff810d9ab3  -> jumps",
+      "branch  slab_free+0x18: jg     ffffffff810d970a  -> goes on",
+      "branch  slab_free+0x21: jb     ffffffff810d96eb  -> goes on",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000000 -> 0x8000000000000001   (at free_to_pcs)",
+      "branch  free_to_pcs+0xd: je     ffffffff810d9b7b  -> jumps",
+      "write   [0xffff88800ffcb0a0] 1 bytes: 0x0 -> 0x1   (at free_to_pcs+0x1b)",
+      "branch  free_to_pcs+0x21: je     ffffffff810d9b78  -> goes on",
+      "branch  free_to_pcs+0x30: je     ffffffff810d9bc8  -> jumps",
+      "write   [0xffff88800ffcb0a0] 1 bytes: 0x1 -> 0x0   (at free_to_pcs+0x68)",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000000   (at free_to_pcs+0x6b)",
+      "branch  free_to_pcs+0x72: jne    ffffffff810d9b78  -> jumps",
+      "branch  slab_free+0x30: je     ffffffff810d96eb  -> jumps",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000000 -> 0x8000000000000001   (at free_to_partial_list+0x7)",
+      "write   [0xffffea00000052e8] 2 bytes: 0xb -> 0xa   (at free_to_partial_list+0x19)",
+      "write   [0xffff88800014b098] 8 bytes: 0x0 -> 0xffff88800014b0b0   (at free_to_partial_list+0x22)",
+      "write   [0xffffea00000052e0] 8 bytes: 0xffff88800014b0b0 -> 0xffff88800014b090   (at free_to_partial_list+0x26)",
+      "branch  free_to_partial_list+0x2f: je     ffffffff810db9b8  -> goes on",
+      "branch  free_to_partial_list+0x34: je     ffffffff810dba05  -> goes on",
+      "branch  free_to_partial_list+0xab: jae    ffffffff810dba2e  -> jumps",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000000   (at free_to_partial_list+0xae)",
+      "branch  free_to_partial_list+0xb5: je     ffffffff810dba4f  -> goes on",
+      "call    free_percpu(0xffff88800ffcb6c0, 0xffffea00000052c0, 0xffff88800014b090, 0xffff88800014b090, 0x8, 0xffff8880001400a0) = 0x7944",
+      "branch  build_sched_domains+0x249: je     ffffffff8106b196  -> goes on",
+      "branch  build_sched_domains+0x255: je     ffffffff8106b161  -> goes on",
+      "branch  build_sched_domains+0x25e: je     ffffffff8106b13f  -> goes on",
+      "branch  build_sched_domains+0x266: je     ffffffff8106b138  -> jumps",
+      "branch  kfree+0x4: jb     ffffffff810d9abc  -> jumps",
+      "branch  build_sched_domains+0x2a6: je     ffffffff8106b150  -> goes on",
+      "branch  kfree+0x4: jb     ffffffff810d9abc  -> jumps",
+      "branch  build_sched_domains+0x2b7: je     ffffffff8106b161  -> goes on",
+      "branch  kfree+0x4: jb     ffffffff810d9abc  -> jumps",
+      "call    free_percpu(0xffff88800ffcb6a8, 0xc, 0xc, 0x7901, 0x1b2, 0xffff8880001400a0) = 0x794c",
+      "write   [_etext+0x272e58] 8 bytes: 0xffff88800ffcb6a8 -> 0x0   (at build_sched_domains+0x2ca)",
+      "call    free_percpu(0xffff88800ffcb6b0, 0xc, 0xc, 0x7901, 0xffffffec, 0xffff8880001400a0) = 0x7954",
+      "write   [_etext+0x272e60] 8 bytes: 0xffff88800ffcb6b0 -> 0x0   (at build_sched_domains+0x2d7)",
+      "call    free_percpu(0xffff88800ffcb6b8, 0xc, 0xc, 0x7901, 0xffffffee, 0xffff8880001400a0) = 0x795c",
+      "write   [_etext+0x272e68] 8 bytes: 0xffff88800ffcb6b8 -> 0x0   (at build_sched_domains+0x2e4)",
+      "branch  build_sched_domains+0x2f0: jne    ffffffff8106b0f2  -> goes on",
+      "return  0x0"
+     ],
+     "rust_log": [
+      "write   [0xffff88800016b580] 16 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff88800016b590] 16 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff88800016b5a0] 16 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff88800016b5b0] 16 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff88800016b5c0] 16 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff88800016b5d0] 16 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff88800016b5e0] 8 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff88800016b548] 8 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff88800016b558] 8 bytes: 0x0 -> 0x1   (at OWN)",
+      "write   [0xffff88800016b560] 8 bytes: 0x0 -> 0x2   (at OWN)",
+      "write   [0xffff88800016b568] 8 bytes: 0x0 -> 0x7500000010   (at OWN)",
+      "write   [0xffff88800016b57c] 4 bytes: 0x0 -> 0x1017   (at OWN)",
+      "write   [0xffff88800016b588] 8 bytes: 0x0 -> 0xfffedb1a   (at OWN)",
+      "write   [0xffff88800016b590] 4 bytes: 0x0 -> 0x1   (at OWN)",
+      "write   [0xffff88800016b598] 8 bytes: 0x0 -> 0x10000000200   (at OWN)",
+      "write   [0xffff88800016b5a0] 4 bytes: 0x0 -> 0x200   (at OWN)",
+      "write   [0xffff88800016b5a8] 8 bytes: 0x0 -> 0x1f6bd2bd   (at OWN)",
+      "write   [0xffff88800016b5b8] 8 bytes: 0x0 -> 0xfffedb1a   (at OWN)",
+      "write   [0xffff88800016b5c0] 8 bytes: 0x0 -> 0xffffffff8127911e   (at OWN)",
+      "branch  OWN: js     ffffffff8113083e  -> goes on",
+      "write   [0xffff88800016b570] 4 bytes: 0x0 -> 0x1   (at OWN)",
+      "write   [0xffff88800016b5c8] 8 bytes: 0x0 -> 0xffffffff81438158   (at OWN)",
+      "branch  OWN: je     ffffffff81130898  -> jumps",
+      "branch  OWN: je     ffffffff811308a9  -> jumps",
+      "branch  OWN: js     ffffffff811308c7  -> jumps",
+      "branch  OWN: jne    ffffffff811308db  -> goes on",
+      "write   [0xffff88800ffcb6c8] 8 bytes: 0x0 -> 0xffff88800016b540   (at OWN)",
+      "branch  OWN: je     ffffffff81130903  -> jumps",
+      "branch  OWN: jne    ffffffff81130958  -> goes on",
+      "branch  OWN: jne    ffffffff81130950  -> goes on",
+      "write   [hid_generic_exit+0xd148] 8 bytes: 0x0 -> 0x1   (at OWN)",
+      "branch  OWN: jns    ffffffff81130950  -> jumps",
+      "write   [_etext+0x272da0] 4 bytes: 0xffffffff -> 0x0   (at OWN)",
+      "branch  OWN: je     ffffffff8113097b  -> goes on",
+      "branch  OWN: je     ffffffff8113097b  -> goes on",
+      "write   [0xffff88800016b5e0] 4 bytes: 0x0 -> 0x1   (at OWN)",
+      "branch  OWN: jne    ffffffff81130964  -> goes on",
+      "branch  OWN: je     ffffffff81130667  -> jumps",
+      "write   [0xffff888000173ecf] 1 bytes: 0x0 -> 0x0   (at OWN)",
+      "return  0x0"
+     ]
+    },
+    "by": {
+     "calls": 2,
+     "writes": 11
+    },
+    "states_reading_a_clock_memory_not_compared": 2
+   }
+  },
+  "ret_bits": 32,
+  "secs": 158.2
+ },
+ {
+  "name": "free_unref_folios",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1
+  ],
+  "steps": [
+   19,
+   19
+  ],
+  "unread": 0,
+  "tried": 12,
+  "real_calls": 2,
+  "states_kept": 14,
+  "thrown_out": {},
+  "branches": 116,
+  "branches_run": 1,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "free_unref_folios+0x14",
+    "text": "je     ffffffff810d39b2",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x40",
+    "text": "je     ffffffff810d32e7",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x40",
+    "text": "je     ffffffff810d32e7",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x55",
+    "text": "jne    ffffffff810d3305",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x55",
+    "text": "jne    ffffffff810d3305",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x80",
+    "text": "jb     ffffffff810d3430",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x80",
+    "text": "jb     ffffffff810d3430",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x8a",
+    "text": "jne    ffffffff810d3470",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x8a",
+    "text": "jne    ffffffff810d3470",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x95",
+    "text": "je     ffffffff810d333f",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x95",
+    "text": "je     ffffffff810d333f",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0xa7",
+    "text": "jle    ffffffff810d35f7",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0xa7",
+    "text": "jle    ffffffff810d35f7",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0xb4",
+    "text": "jle    ffffffff810d3385",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0xb4",
+    "text": "jle    ffffffff810d3385",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0xbd",
+    "text": "jne    ffffffff810d3604",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0xbd",
+    "text": "jne    ffffffff810d3604",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0xd7",
+    "text": "jne    ffffffff810d3604",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0xd7",
+    "text": "jne    ffffffff810d3604",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0xdf",
+    "text": "jne    ffffffff810d341b",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0xdf",
+    "text": "jne    ffffffff810d341b",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0xf7",
+    "text": "jle    ffffffff810d33c7",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0xf7",
+    "text": "jle    ffffffff810d33c7",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x12a",
+    "text": "jae    ffffffff810d33e7",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x12a",
+    "text": "jae    ffffffff810d33e7",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x138",
+    "text": "je     ffffffff810d33e2",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x138",
+    "text": "je     ffffffff810d33e2",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x185",
+    "text": "jb     ffffffff810d32c5",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x185",
+    "text": "jb     ffffffff810d32c5",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x19f",
+    "text": "je     ffffffff810d3448",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x19f",
+    "text": "je     ffffffff810d3448",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x1d3",
+    "text": "jne    ffffffff810d347d",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x1d3",
+    "text": "jne    ffffffff810d347d",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x1e9",
+    "text": "jl     ffffffff810d3330",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x1e9",
+    "text": "jl     ffffffff810d3330",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x21c",
+    "text": "jne    ffffffff810d34e6",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x21c",
+    "text": "jne    ffffffff810d34e6",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x24d",
+    "text": "jle    ffffffff810d354f",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x24d",
+    "text": "jle    ffffffff810d354f",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x257",
+    "text": "jne    ffffffff810d3574",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x257",
+    "text": "jne    ffffffff810d3574",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x272",
+    "text": "jne    ffffffff810d3574",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x272",
+    "text": "jne    ffffffff810d3574",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x27f",
+    "text": "je     ffffffff810d3557",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x27f",
+    "text": "je     ffffffff810d3557",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x2c9",
+    "text": "jne    ffffffff810d34b0",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x2c9",
+    "text": "jne    ffffffff810d34b0",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x2e1",
+    "text": "jne    ffffffff810d35d3",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x2e1",
+    "text": "jne    ffffffff810d35d3",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x2f0",
+    "text": "jne    ffffffff810d35dc",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x2f0",
+    "text": "jne    ffffffff810d35dc",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x2fd",
+    "text": "jne    ffffffff810d35e5",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x2fd",
+    "text": "jne    ffffffff810d35e5",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x30a",
+    "text": "jne    ffffffff810d35ee",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x30a",
+    "text": "jne    ffffffff810d35ee",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x36b",
+    "text": "jne    ffffffff810d364a",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x36b",
+    "text": "jne    ffffffff810d364a",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x374",
+    "text": "jne    ffffffff810d3653",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x374",
+    "text": "jne    ffffffff810d3653",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x37b",
+    "text": "jne    ffffffff810d365c",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x37b",
+    "text": "jne    ffffffff810d365c",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x38c",
+    "text": "jne    ffffffff810d3665",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x38c",
+    "text": "jne    ffffffff810d3665",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x3d4",
+    "text": "je     ffffffff810d39b2",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x3d4",
+    "text": "je     ffffffff810d39b2",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x418",
+    "text": "je     ffffffff810d36d3",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x418",
+    "text": "je     ffffffff810d36d3",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x436",
+    "text": "ja     ffffffff810d3974",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x436",
+    "text": "ja     ffffffff810d3974",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x495",
+    "text": "ja     ffffffff810d376d",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x495",
+    "text": "ja     ffffffff810d376d",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x4c1",
+    "text": "jg     ffffffff810d3769",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x4c1",
+    "text": "jg     ffffffff810d3769",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x4c7",
+    "text": "jne    ffffffff810d3787",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x4c7",
+    "text": "jne    ffffffff810d3787",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x4d9",
+    "text": "jne    ffffffff810d377f",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x4d9",
+    "text": "jne    ffffffff810d377f",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x514",
+    "text": "jle    ffffffff810d37c0",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x514",
+    "text": "jle    ffffffff810d37c0",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x54e",
+    "text": "je     ffffffff810d397e",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x54e",
+    "text": "je     ffffffff810d397e",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x556",
+    "text": "jne    ffffffff810d3985",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x556",
+    "text": "jne    ffffffff810d3985",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x568",
+    "text": "jne    ffffffff810d3850",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x568",
+    "text": "jne    ffffffff810d3850",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x56c",
+    "text": "je     ffffffff810d387a",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x56c",
+    "text": "je     ffffffff810d387a",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x57a",
+    "text": "jne    ffffffff810d3944",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x57a",
+    "text": "jne    ffffffff810d3944",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x587",
+    "text": "jl     ffffffff810d387a",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x587",
+    "text": "jl     ffffffff810d387a",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x598",
+    "text": "jge    ffffffff810d387a",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x598",
+    "text": "jge    ffffffff810d387a",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x5e3",
+    "text": "jl     ffffffff810d392d",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x5e3",
+    "text": "jl     ffffffff810d392d",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x5eb",
+    "text": "jne    ffffffff810d399e",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x5eb",
+    "text": "jne    ffffffff810d399e",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x5f4",
+    "text": "jl     ffffffff810d39a8",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x5f4",
+    "text": "jl     ffffffff810d39a8",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x612",
+    "text": "jle    ffffffff810d38dd",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x612",
+    "text": "jle    ffffffff810d38dd",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x616",
+    "text": "jle    ffffffff810d38dd",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x616",
+    "text": "jle    ffffffff810d38dd",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x62d",
+    "text": "jle    ffffffff810d38dd",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x62d",
+    "text": "jle    ffffffff810d38dd",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x637",
+    "text": "jne    ffffffff810d39c7",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x637",
+    "text": "jne    ffffffff810d39c7",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x649",
+    "text": "je     ffffffff810d392d",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x649",
+    "text": "je     ffffffff810d392d",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x676",
+    "text": "jle    ffffffff810d392d",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x676",
+    "text": "jle    ffffffff810d392d",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x69c",
+    "text": "jb     ffffffff810d367c",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x69c",
+    "text": "jb     ffffffff810d367c",
+    "never": "jumped"
+   },
+   {
+    "at": "free_unref_folios+0x6fc",
+    "text": "js     ffffffff810d392d",
+    "never": "went on"
+   },
+   {
+    "at": "free_unref_folios+0x6fc",
+    "text": "js     ffffffff810d392d",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "not_built": "5864 bytes do not fit into the 4576 borrowed"
+   }
+  },
+  "ret_bits": 0,
+  "secs": 3.3
+ },
+ {
+  "name": "wait_consider_task",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   23
+  ],
+  "steps": [
+   181
+  ],
+  "unread": 0,
+  "tried": 66,
+  "real_calls": 1,
+  "states_kept": 24,
+  "thrown_out": {
+   "went into exc_page_fault": 3
+  },
+  "branches": 146,
+  "branches_run": 79,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "wait_consider_task+0x25",
+    "text": "je     ffffffff8103c5f4",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x29",
+    "text": "jne    ffffffff8103c5f8",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x5a",
+    "text": "jne    ffffffff8103c63b",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x63",
+    "text": "jb     ffffffff8103c647",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x77",
+    "text": "jne    ffffffff8103c63f",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x7d",
+    "text": "je     ffffffff8103c647",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0xce",
+    "text": "je     ffffffff8103ca54",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0xe9",
+    "text": "jne    ffffffff8103ca5a",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x12c",
+    "text": "je     ffffffff8103c63f",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x136",
+    "text": "jb     ffffffff8103c9fc",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x15b",
+    "text": "je     ffffffff8103c737",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x18f",
+    "text": "jne    ffffffff8103cc18",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x1a8",
+    "text": "jne    ffffffff8103c8e0",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x327",
+    "text": "je     ffffffff8103c8f6",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x35a",
+    "text": "je     ffffffff8103c95e",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x369",
+    "text": "jne    ffffffff8103cd37",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x369",
+    "text": "jne    ffffffff8103cd37",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x398",
+    "text": "je     ffffffff8103cd44",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x398",
+    "text": "je     ffffffff8103cd44",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x3a1",
+    "text": "jne    ffffffff8103c96b",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x3b2",
+    "text": "je     ffffffff8103c9a8",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x46b",
+    "text": "je     ffffffff8103cd81",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x46b",
+    "text": "je     ffffffff8103cd81",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x478",
+    "text": "je     ffffffff8103ca47",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x478",
+    "text": "je     ffffffff8103ca47",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x498",
+    "text": "je     ffffffff8103ca89",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x4a3",
+    "text": "je     ffffffff8103ca89",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x4a9",
+    "text": "je     ffffffff8103cc0f",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x4a9",
+    "text": "je     ffffffff8103cc0f",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x4ba",
+    "text": "je     ffffffff8103cc0f",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x4ba",
+    "text": "je     ffffffff8103cc0f",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x4ec",
+    "text": "je     ffffffff8103cc0f",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x4fd",
+    "text": "je     ffffffff8103cad2",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x50a",
+    "text": "je     ffffffff8103cb3d",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x50a",
+    "text": "je     ffffffff8103cb3d",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x523",
+    "text": "jne    ffffffff8103cb3d",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x532",
+    "text": "je     ffffffff8103cb40",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x544",
+    "text": "jne    ffffffff8103cb0c",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x5ab",
+    "text": "je     ffffffff8103cd1a",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x5b6",
+    "text": "js     ffffffff8103cd1f",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x5df",
+    "text": "je     ffffffff8103cbae",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x5fd",
+    "text": "jne    ffffffff8103cbd4",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x614",
+    "text": "jl     ffffffff8103cd64",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x61e",
+    "text": "jne    ffffffff8103cbec",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x633",
+    "text": "je     ffffffff8103cc0a",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x64d",
+    "text": "jne    ffffffff8103cc18",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x656",
+    "text": "jne    ffffffff8103cc2a",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x675",
+    "text": "je     ffffffff8103cc18",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x675",
+    "text": "je     ffffffff8103cc18",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x68c",
+    "text": "jne    ffffffff8103cc5f",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x68c",
+    "text": "jne    ffffffff8103cc5f",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x696",
+    "text": "jne    ffffffff8103cc18",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x696",
+    "text": "jne    ffffffff8103cc18",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x6a3",
+    "text": "jne    ffffffff8103cc6b",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x6a3",
+    "text": "jne    ffffffff8103cc6b",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x6c3",
+    "text": "je     ffffffff8103cd8b",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x6c3",
+    "text": "je     ffffffff8103cd8b",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x6cc",
+    "text": "jne    ffffffff8103cc94",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x6cc",
+    "text": "jne    ffffffff8103cc94",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x6dc",
+    "text": "je     ffffffff8103cd95",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x6dc",
+    "text": "je     ffffffff8103cd95",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x700",
+    "text": "je     ffffffff8103cd9f",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x700",
+    "text": "je     ffffffff8103cd9f",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x70d",
+    "text": "je     ffffffff8103ccdc",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x70d",
+    "text": "je     ffffffff8103ccdc",
+    "never": "jumped"
+   },
+   {
+    "at": "wait_consider_task+0x72b",
+    "text": "je     ffffffff8103cd4e",
+    "never": "went on"
+   },
+   {
+    "at": "wait_consider_task+0x72b",
+    "text": "je     ffffffff8103cd4e",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 24,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "excused_by_a_later_run_of_the_c": 1,
+    "memory_differs_log_agrees": 1,
+    "memory_differs_log_agrees_first": {
+     "state": "real call 1 with rsi = 0x1 (was 0x0); [0xffff8880002883b0] 4 bytes = 0xffffffff (was 0x11)",
+     "said": "10 bytes of memory differ afterwards",
+     "where": [
+      [
+       446,
+       1265,
+       2,
+       "0024f4000000000000000000000000000000000000000000",
+       "001bb7000000000000000000000000000000000000000000"
+      ],
+      [
+       5166,
+       68,
+       1,
+       "000000000600000000000000000000000000000000000000",
+       "000000000500000000000000000000000000000000000000"
+      ]
+     ]
+    },
+    "states_with_a_clock": 6
+   }
+  },
+  "ret_bits": 32,
+  "secs": 13.2
+ },
+ {
+  "name": "_vm_unmap_aliases",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   2943,
+   2943,
+   2943
+  ],
+  "unread": 0,
+  "tried": 20,
+  "real_calls": 3,
+  "states_kept": 23,
+  "thrown_out": {},
+  "branches": 18,
+  "branches_run": 6,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "_vm_unmap_aliases+0x68",
+    "text": "je     ffffffff810c9cb5",
+    "never": "went on"
+   },
+   {
+    "at": "_vm_unmap_aliases+0x8f",
+    "text": "jne    ffffffff810c9c7c",
+    "never": "went on"
+   },
+   {
+    "at": "_vm_unmap_aliases+0x8f",
+    "text": "jne    ffffffff810c9c7c",
+    "never": "jumped"
+   },
+   {
+    "at": "_vm_unmap_aliases+0x9b",
+    "text": "je     ffffffff810c9c7c",
+    "never": "went on"
+   },
+   {
+    "at": "_vm_unmap_aliases+0x9b",
+    "text": "je     ffffffff810c9c7c",
+    "never": "jumped"
+   },
+   {
+    "at": "_vm_unmap_aliases+0xa5",
+    "text": "je     ffffffff810c9c7c",
+    "never": "went on"
+   },
+   {
+    "at": "_vm_unmap_aliases+0xa5",
+    "text": "je     ffffffff810c9c7c",
+    "never": "jumped"
+   },
+   {
+    "at": "_vm_unmap_aliases+0xf3",
+    "text": "je     ffffffff810c9cae",
+    "never": "went on"
+   },
+   {
+    "at": "_vm_unmap_aliases+0xf3",
+    "text": "je     ffffffff810c9cae",
+    "never": "jumped"
+   },
+   {
+    "at": "_vm_unmap_aliases+0x116",
+    "text": "jne    ffffffff810c9c09",
+    "never": "went on"
+   },
+   {
+    "at": "_vm_unmap_aliases+0x116",
+    "text": "jne    ffffffff810c9c09",
+    "never": "jumped"
+   },
+   {
+    "at": "_vm_unmap_aliases+0x14c",
+    "text": "jne    ffffffff810c9ce9",
+    "never": "went on"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "not_built": "ld: unmap_aliases+0x424): undefined reference to `vmap_nodes' | /usr/bin/ld: cand.8933dd62ffbc462d-cgu.0:(.text._vm_unmap_aliases+0x438): undefined reference to `vmap_zone_size' | /usr/bin/ld: cand.89"
+   }
+  },
+  "ret_bits": 0,
+  "secs": 10.7
+ },
+ {
+  "name": "wq_update_node_max_active",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   37,
+   37,
+   37
+  ],
+  "unread": 0,
+  "tried": 34,
+  "real_calls": 3,
+  "states_kept": 22,
+  "thrown_out": {
+   "went into exc_invalid_op": 9
+  },
+  "branches": 12,
+  "branches_run": 5,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "wq_update_node_max_active+0x41",
+    "text": "je     ffffffff8104b364",
+    "never": "jumped"
+   },
+   {
+    "at": "wq_update_node_max_active+0x5b",
+    "text": "je     ffffffff8104b382",
+    "never": "jumped"
+   },
+   {
+    "at": "wq_update_node_max_active+0x87",
+    "text": "je     ffffffff8104b384",
+    "never": "jumped"
+   },
+   {
+    "at": "wq_update_node_max_active+0x9b",
+    "text": "je     ffffffff8104b386",
+    "never": "went on"
+   },
+   {
+    "at": "wq_update_node_max_active+0x9b",
+    "text": "je     ffffffff8104b386",
+    "never": "jumped"
+   },
+   {
+    "at": "wq_update_node_max_active+0xae",
+    "text": "jne    ffffffff8104b359",
+    "never": "went on"
+   },
+   {
+    "at": "wq_update_node_max_active+0xae",
+    "text": "jne    ffffffff8104b359",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "not_built": "not asked: the text has 2 parameters, the built function reads 1 argument registers: the compiler may have dropped one (a static function), so its arguments cannot be matched"
+   }
+  },
+  "ret_bits": 0,
+  "secs": 4.9
+ },
+ {
+  "name": "path_parentat",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   313,
+   439,
+   313
+  ],
+  "unread": 0,
+  "tried": 18,
+  "real_calls": 3,
+  "states_kept": 20,
+  "thrown_out": {
+   "went into exc_page_fault": 1
+  },
+  "branches": 4,
+  "branches_run": 3,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "path_parentat+0x29",
+    "text": "je     ffffffff810efe0f",
+    "never": "went on"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "not_built": "7736 bytes do not fit into the 4576 borrowed"
+   }
+  },
+  "ret_bits": 32,
+  "secs": 5.1
+ },
+ {
+  "name": "current_save_fsgs",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   24,
+   24,
+   24
+  ],
+  "unread": 0,
+  "real_calls": 3,
+  "states_kept": 3,
+  "thrown_out": {},
+  "branches": 6,
+  "branches_run": 1,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "current_save_fsgs+0x42",
+    "text": "jae    ffffffff8101b3f5",
+    "never": "went on"
+   },
+   {
+    "at": "current_save_fsgs+0x52",
+    "text": "jne    ffffffff8101b413",
+    "never": "went on"
+   },
+   {
+    "at": "current_save_fsgs+0x52",
+    "text": "jne    ffffffff8101b413",
+    "never": "jumped"
+   },
+   {
+    "at": "current_save_fsgs+0x5d",
+    "text": "je     ffffffff8101b3ee",
+    "never": "went on"
+   },
+   {
+    "at": "current_save_fsgs+0x5d",
+    "text": "je     ffffffff8101b3ee",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 3,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 1.4
+ },
+ {
+  "name": "uart_wait_until_sent",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   149
+  ],
+  "unread": 0,
+  "tried": 41,
+  "real_calls": 1,
+  "states_kept": 15,
+  "thrown_out": {},
+  "branches": 36,
+  "branches_run": 20,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "uart_wait_until_sent+0x2f",
+    "text": "je     ffffffff8116d97a",
+    "never": "went on"
+   },
+   {
+    "at": "uart_wait_until_sent+0x33",
+    "text": "jne    ffffffff8116d965",
+    "never": "went on"
+   },
+   {
+    "at": "uart_wait_until_sent+0x33",
+    "text": "jne    ffffffff8116d965",
+    "never": "jumped"
+   },
+   {
+    "at": "uart_wait_until_sent+0xb3",
+    "text": "jne    ffffffff8116db0b",
+    "never": "went on"
+   },
+   {
+    "at": "uart_wait_until_sent+0x16d",
+    "text": "jne    ffffffff8116daf0",
+    "never": "went on"
+   },
+   {
+    "at": "uart_wait_until_sent+0x18c",
+    "text": "jne    ffffffff8116dae7",
+    "never": "went on"
+   },
+   {
+    "at": "uart_wait_until_sent+0x18c",
+    "text": "jne    ffffffff8116dae7",
+    "never": "jumped"
+   },
+   {
+    "at": "uart_wait_until_sent+0x195",
+    "text": "jne    ffffffff8116daf8",
+    "never": "went on"
+   },
+   {
+    "at": "uart_wait_until_sent+0x195",
+    "text": "jne    ffffffff8116daf8",
+    "never": "jumped"
+   },
+   {
+    "at": "uart_wait_until_sent+0x19a",
+    "text": "je     ffffffff8116da8a",
+    "never": "went on"
+   },
+   {
+    "at": "uart_wait_until_sent+0x19a",
+    "text": "je     ffffffff8116da8a",
+    "never": "jumped"
+   },
+   {
+    "at": "uart_wait_until_sent+0x1a3",
+    "text": "jns    ffffffff8116da8a",
+    "never": "went on"
+   },
+   {
+    "at": "uart_wait_until_sent+0x1a3",
+    "text": "jns    ffffffff8116da8a",
+    "never": "jumped"
+   },
+   {
+    "at": "uart_wait_until_sent+0x1ac",
+    "text": "jae    ffffffff8116daf8",
+    "never": "went on"
+   },
+   {
+    "at": "uart_wait_until_sent+0x1ac",
+    "text": "jae    ffffffff8116daf8",
+    "never": "jumped"
+   },
+   {
+    "at": "uart_wait_until_sent+0x1c5",
+    "text": "je     ffffffff8116d9f9",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 15,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 11
+   }
+  },
+  "ret_bits": 0,
+  "secs": 6.0
+ },
+ {
+  "name": "rest_init",
+  "outcome": "the C went into exc_page_fault at real call 1",
+  "c_steady": [],
+  "guards": 9,
+  "real_calls": 1,
+  "states_kept": 0,
+  "thrown_out": {},
+  "branches": 0,
+  "branches_run": 0,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 0.4
+ },
+ {
+  "name": "bus_uevent_filter",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   4,
+   4,
+   4
+  ],
+  "unread": 0,
+  "tried": 18,
+  "real_calls": 3,
+  "states_kept": 21,
+  "thrown_out": {},
+  "branches": 0,
+  "branches_run": 0,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 21,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 32,
+  "secs": 6.9
+ },
+ {
+  "name": "add_timer",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1
+  ],
+  "steps": [
+   108,
+   96
+  ],
+  "unread": 0,
+  "tried": 24,
+  "real_calls": 2,
+  "states_kept": 20,
+  "thrown_out": {},
+  "branches": 14,
+  "branches_run": 13,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "add_timer+0x80",
+    "text": "je     ffffffff8107eb63",
+    "never": "went on"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 20,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 1
+   }
+  },
+  "ret_bits": 0,
+  "secs": 7.2
+ },
+ {
+  "name": "task_work_run",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   17
+  ],
+  "unread": 0,
+  "tried": 7,
+  "real_calls": 1,
+  "states_kept": 2,
+  "thrown_out": {
+   "went into exc_page_fault": 4,
+   "went into exc_general_protection": 2
+  },
+  "branches": 12,
+  "branches_run": 4,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "task_work_run+0x22",
+    "text": "je     ffffffff8104e6d3",
+    "never": "went on"
+   },
+   {
+    "at": "task_work_run+0x2f",
+    "text": "je     ffffffff8104e6ea",
+    "never": "went on"
+   },
+   {
+    "at": "task_work_run+0x2f",
+    "text": "je     ffffffff8104e6ea",
+    "never": "jumped"
+   },
+   {
+    "at": "task_work_run+0x43",
+    "text": "je     ffffffff8104e713",
+    "never": "went on"
+   },
+   {
+    "at": "task_work_run+0x5a",
+    "text": "je     ffffffff8104e70c",
+    "never": "went on"
+   },
+   {
+    "at": "task_work_run+0x5a",
+    "text": "je     ffffffff8104e70c",
+    "never": "jumped"
+   },
+   {
+    "at": "task_work_run+0x68",
+    "text": "jne    ffffffff8104e6fc",
+    "never": "went on"
+   },
+   {
+    "at": "task_work_run+0x68",
+    "text": "jne    ffffffff8104e6fc",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 2,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 1.1
+ },
+ {
+  "name": "__perf_remove_from_context",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   3
+  ],
+  "steps": [
+   273
+  ],
+  "unread": 0,
+  "tried": 66,
+  "real_calls": 1,
+  "states_kept": 16,
+  "thrown_out": {
+   "went into exc_page_fault": 12,
+   "went into exc_general_protection": 4
+  },
+  "branches": 64,
+  "branches_run": 37,
+  "stepped_through": [
+   "rb_erase"
+  ],
+  "unknown": [
+   {
+    "at": "__perf_remove_from_context+0xa8",
+    "text": "je     ffffffff81092fca",
+    "never": "jumped"
+   },
+   {
+    "at": "__perf_remove_from_context+0xed",
+    "text": "je     ffffffff81092f19",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_remove_from_context+0x101",
+    "text": "jne    ffffffff81092f22",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_remove_from_context+0x101",
+    "text": "jne    ffffffff81092f22",
+    "never": "jumped"
+   },
+   {
+    "at": "__perf_remove_from_context+0x115",
+    "text": "jne    ffffffff81092efa",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_remove_from_context+0x115",
+    "text": "jne    ffffffff81092efa",
+    "never": "jumped"
+   },
+   {
+    "at": "__perf_remove_from_context+0x11c",
+    "text": "je     ffffffff81093169",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_remove_from_context+0x129",
+    "text": "je     ffffffff81092f64",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_remove_from_context+0x16a",
+    "text": "je     ffffffff81092f9c",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_remove_from_context+0x19a",
+    "text": "jne    ffffffff81092f6c",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_remove_from_context+0x19a",
+    "text": "jne    ffffffff81092f6c",
+    "never": "jumped"
+   },
+   {
+    "at": "__perf_remove_from_context+0x1b2",
+    "text": "je     ffffffff81093149",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_remove_from_context+0x1ce",
+    "text": "je     ffffffff81093019",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_remove_from_context+0x1d9",
+    "text": "je     ffffffff81093019",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_remove_from_context+0x1d9",
+    "text": "je     ffffffff81093019",
+    "never": "jumped"
+   },
+   {
+    "at": "__perf_remove_from_context+0x1ed",
+    "text": "je     ffffffff81093019",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_remove_from_context+0x1ed",
+    "text": "je     ffffffff81093019",
+    "never": "jumped"
+   },
+   {
+    "at": "__perf_remove_from_context+0x294",
+    "text": "jne    ffffffff810930cf",
+    "never": "jumped"
+   },
+   {
+    "at": "__perf_remove_from_context+0x2b6",
+    "text": "je     ffffffff810930bb",
+    "never": "jumped"
+   },
+   {
+    "at": "__perf_remove_from_context+0x354",
+    "text": "je     ffffffff81092fb8",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_remove_from_context+0x374",
+    "text": "je     ffffffff81092f22",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_remove_from_context+0x381",
+    "text": "jne    ffffffff810931de",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_remove_from_context+0x381",
+    "text": "jne    ffffffff810931de",
+    "never": "jumped"
+   },
+   {
+    "at": "__perf_remove_from_context+0x398",
+    "text": "jne    ffffffff810931ae",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_remove_from_context+0x398",
+    "text": "jne    ffffffff810931ae",
+    "never": "jumped"
+   },
+   {
+    "at": "__perf_remove_from_context+0x3ac",
+    "text": "jne    ffffffff81093191",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_remove_from_context+0x3ac",
+    "text": "jne    ffffffff81093191",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 16,
+    "told": 3,
+    "first": {
+     "by": "writes",
+     "said": "at the return: 15 bytes written differently, first [0xffff888000262e30]: the C 0x0, the Rust leaves it (15 bytes of memory differ afterwards)",
+     "state": "real call 1 with [0xffff888000262e58] 4 bytes = 0x3 (was 0x7)",
+     "c_log": [
+      "branch  __perf_remove_from_context+0x129: je     ffffffff81092f64  -> jumps",
+      "branch  __perf_remove_from_context+0x16a: je     ffffffff81092f9c  -> jumps",
+      "write   [0xffff88800028e080] 4 bytes: 0x0 -> 0x0   (at __perf_remove_from_context+0x19c)",
+      "branch  __perf_remove_from_context+0x1b2: je     ffffffff81093149  -> jumps",
+      "branch  __perf_remove_from_context+0x354: je     ffffffff81092fb8  -> jumps",
+      "write   [0xffff88800028e18c] 2 bytes: 0x8 -> 0x8   (at perf_event__header_size+0x5d)",
+      "write   [0xffff88800028e188] 2 bytes: 0x0 -> 0x0   (at perf_event__header_size+0xd7)",
+      "branch  __perf_remove_from_context+0x1ce: je     ffffffff81093019  -> jumps",
+      "branch  __perf_remove_from_context+0x222: je     ffffffff810930e0  -> goes on",
+      "write   [0xffff88800028e0ac] 4 bytes: 0x5 -> 0x4   (at __perf_remove_from_context+0x22b)",
+      "write   [0xffff888000262e50] 4 bytes: 0x1 -> 0x0   (at __perf_remove_from_context+0x232)",
+      "branch  __perf_remove_from_context+0x23e: jns    ffffffff81093044  -> jumps",
+      "branch  __perf_remove_from_context+0x24f: jae    ffffffff8109305c  -> jumps",
+      "branch  __perf_remove_from_context+0x25e: je     ffffffff81093071  -> jumps",
+      "write   [0xffff888000262e48] 8 bytes: 0xffff88800028e000 -> 0xffff888000262e40   (at __perf_remove_from_context+0x278)",
+      "write   [0xffff888000262e40] 8 bytes: 0xffff88800028e000 -> 0xffff888000262e40   (at __perf_remove_from_context+0x27c)",
+      "write   [0xffff88800028e008] 8 bytes: 0xffff888000262e40 -> 0xdead000000000122   (at __perf_remove_from_context+0x289)",
+      "branch  __perf_remove_from_context+0x294: jne    ffffffff810930cf  -> goes on",
+      "branch  __perf_remove_from_context+0x2b6: je     ffffffff810930bb  -> goes on",
+      "branch  rb_erase+0xb: je     ffffffff811b3abf  -> jumps",
+      "branch  rb_erase+0x59: je     ffffffff811b3b32  -> jumps",
+      "write   [0xffff888000262e30] 8 bytes: 0xffff88800028e030 -> 0x0   (at rb_erase+0xc2)",
+      "branch  rb_erase+0x1ea: je     ffffffff811b3c60  -> jumps",
+      "branch  rb_erase+0x1f3: jne    ffffffff811b3b5c  -> jumps",
+      "branch  rb_erase+0xef: je     ffffffff811b3c4b  -> jumps",
+      "write   [0xffff88800028e030] 8 bytes: 0x1 -> 0xffff88800028e030   (at __perf_remove_from_context+0x2c3)",
+      "write   [0xffff88800028e048] 8 bytes: 0x1 -> 0x0   (at __perf_remove_from_context+0x2c7)",
+      "write   [0xffff888000262eb8] 8 bytes: 0x1 -> 0x2   (at __perf_remove_from_context+0x2cf)",
+      "write   [0xffff8880001eba44] 4 bytes: 0x1 -> 0x0   (at __perf_remove_from_context+0x2dd)",
+      "branch  __perf_remove_from_context+0x2e4: je     ffffffff810930fc  -> jumps",
+      "write   [0xffff8880001eba68] 4 bytes: 0x0 -> 0x0   (at __perf_remove_from_context+0x2fc)",
+      "branch  __perf_remove_from_context+0x308: je     ffffffff810930e6  -> goes on",
+      "branch  __perf_remove_from_context+0x30f: je     ffffffff810930e6  -> goes on",
+      "write   [0xffff88800015e170] 8 bytes: 0xffff8880001eba00 -> 0x0   (at __perf_remove_from_context+0x31c)",
+      "branch  __perf_remove_from_context+0x2eb: je     ffffffff81093126  -> jumps",
+      "branch  __perf_remove_from_context+0x32b: je     ffffffff810930ed  -> goes on",
+      "write   [0xffff888000262e58] 4 bytes: 0x3 -> 0x0   (at __perf_remove_from_context+0x32d)",
+      "branch  __perf_remove_from_context+0x33a: je     ffffffff810930ed  -> goes on",
+      "write   [_etext+0x2e52d0] 8 bytes: 0xffff888000262e00 -> 0x0   (at __perf_remove_from_context+0x33c)",
+      "return  0xffff88800015e100"
+     ],
+     "rust_log": [
+      "write   [0xffff88800028e0c8] 8 bytes: 0x762 -> 0x762   (at OWN)",
+      "write   [0xffff88800028e0d0] 8 bytes: 0xece -> 0xece   (at OWN)",
+      "branch  OWN: je     ffffffff811306ef  -> jumps",
+      "write   [0xffff88800028e0a8] 4 bytes: 0xffffffff -> 0xfffffffb   (at OWN)",
+      "branch  OWN: je     ffffffff81131257  -> goes on",
+      "branch  OWN: je     ffffffff81131257  -> goes on",
+      "write   [0xffff88800028e0ac] 4 bytes: 0x7 -> 0x5   (at OWN)",
+      "branch  OWN: je     ffffffff81130f7e  -> jumps",
+      "branch  OWN: je     ffffffff811313a8  -> jumps",
+      "branch  OWN: je     ffffffff81130f87  -> jumps",
+      "branch  OWN: je     ffffffff81130fc7  -> jumps",
+      "branch  OWN: je     ffffffff81131010  -> jumps",
+      "write   [0xffff88800028e080] 4 bytes: 0x0 -> 0x0   (at OWN)",
+      "branch  OWN: jne    ffffffff8113116d  -> goes on",
+      "branch  OWN: je     ffffffff8113116d  -> jumps",
+      "write   [0xffff88800028e18c] 2 bytes: 0x8 -> 0x8   (at OWN)",
+      "write   [0xffff88800028e188] 2 bytes: 0x0 -> 0x0   (at OWN)",
+      "branch  OWN: je     ffffffff811312a6  -> jumps",
+      "branch  OWN: je     ffffffff8113133d  -> goes on",
+      "write   [0xffff88800028e0ac] 4 bytes: 0x5 -> 0x4   (at OWN)",
+      "write   [0xffff888000262e50] 4 bytes: 0x1 -> 0x0   (at OWN)",
+      "branch  OWN: js     ffffffff811312e3  -> goes on",
+      "branch  OWN: jne    ffffffff811312f1  -> goes on",
+      "branch  OWN: jne    ffffffff811312ff  -> goes on",
+      "write   [0xffff888000262e48] 8 bytes: 0xffff88800028e000 -> 0xffff888000262e40   (at OWN)",
+      "write   [0xffff888000262e40] 8 bytes: 0xffff88800028e000 -> 0xffff888000262e40   (at OWN)",
+      "write   [0xffff88800028e008] 8 bytes: 0xffff888000262e40 -> 0xdead000000000122   (at OWN)",
+      "write   [0xffff888000262eb8] 8 bytes: 0x1 -> 0x2   (at OWN)",
+      "write   [0xffff8880001eba44] 4 bytes: 0x1 -> 0x0   (at OWN)",
+      "branch  OWN: je     ffffffff8113135a  -> jumps",
+      "write   [0xffff8880001eba68] 4 bytes: 0x0 -> 0x0   (at OWN)",
+      "branch  OWN: je     ffffffff81131344  -> goes on",
+      "branch  OWN: je     ffffffff81131344  -> goes on",
+      "write   [0xffff88800015e170] 8 bytes: 0xffff8880001eba00 -> 0x0   (at OWN)",
+      "branch  OWN: je     ffffffff81131385  -> jumps",
+      "branch  OWN: je     ffffffff8113134b  -> goes on",
+      "write   [0xffff888000262e58] 4 bytes: 0x3 -> 0x0   (at OWN)",
+      "branch  OWN: je     ffffffff8113134b  -> goes on",
+      "write   [_etext+0x2e52d0] 8 bytes: 0xffff888000262e00 -> 0x0   (at OWN)",
+      "return  0xffff88800015e100"
+     ]
+    },
+    "by": {
+     "writes": 3
+    },
+    "states_reading_a_clock_memory_not_compared": 12,
+    "states_with_a_clock": 13
+   }
+  },
+  "ret_bits": 0,
+  "secs": 29.7
+ },
+ {
+  "name": "__kmalloc_noprof",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   200,
+   214,
+   214
+  ],
+  "unread": 0,
+  "tried": 21,
+  "real_calls": 3,
+  "states_kept": 24,
+  "thrown_out": {},
+  "branches": 6,
+  "branches_run": 6,
+  "stepped_through": [
+   "__alloc_frozen_pages_noprof",
+   "__kmalloc_large_node_noprof",
+   "memset"
+  ],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 24,
+    "told": 15,
+    "first": {
+     "by": "writes",
+     "said": "at the return: 507 bytes written differently, first [0xffff888000158c00]: the C 0x0, the Rust leaves it (507 bytes of memory differ afterwards)",
+     "state": "real call 1",
+     "c_log": [
+      "write   [0xffff888000158dda] 1 bytes: 0x6c -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158ddb] 1 bytes: 0xae -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158ddc] 1 bytes: 0x9f -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158ddd] 1 bytes: 0x4b -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158dde] 1 bytes: 0x7e -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158ddf] 1 bytes: 0x6f -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158de0] 1 bytes: 0x95 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158de1] 1 bytes: 0x46 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158de2] 1 bytes: 0x8 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158de3] 1 bytes: 0xd7 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158de4] 1 bytes: 0x7e -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158de5] 1 bytes: 0x8a -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158de6] 1 bytes: 0xa1 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158de7] 1 bytes: 0xf -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158de8] 1 bytes: 0x87 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158de9] 1 bytes: 0x31 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158dea] 1 bytes: 0xf4 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158deb] 1 bytes: 0xbc -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158dec] 1 bytes: 0x9 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158ded] 1 bytes: 0x9e -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158dee] 1 bytes: 0x1f -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158def] 1 bytes: 0xe2 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158df0] 1 bytes: 0x70 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158df1] 1 bytes: 0xfc -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158df2] 1 bytes: 0x9e -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158df3] 1 bytes: 0x34 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158df4] 1 bytes: 0x84 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158df5] 1 bytes: 0x16 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158df6] 1 bytes: 0xe2 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158df7] 1 bytes: 0xc0 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158df8] 1 bytes: 0x5 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158df9] 1 bytes: 0xe7 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158dfa] 1 bytes: 0xe0 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158dfb] 1 bytes: 0xa6 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158dfc] 1 bytes: 0x36 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158dfd] 1 bytes: 0xec -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158dfe] 1 bytes: 0x57 -> 0x0   (at memset+0xb)",
+      "write   [0xffff888000158dff] 1 bytes: 0x18 -> 0x0   (at memset+0xb)",
+      "branch  slab_post_alloc_hook+0x47: jne    ffffffff810d8f06  -> goes on",
+      "return  0xffff888000158c00"
+     ],
+     "rust_log": [
+      "enter   with the six argument registers 0x140, 0xdc0, 0x0, 0xffff888000173eb0, 0xffff888000173f18, 0x100000   (stack pointer 0xffff888000173e70: addresses just above it are the caller's variables)",
+      "branch  OWN: jbe    ffffffff81130474  -> jumps",
+      "branch  OWN: je     ffffffff81130494  -> goes on",
+      "branch  OWN: jae    ffffffff8113049f  -> jumps",
+      "branch  OWN: je     ffffffff81130604  -> goes on",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000000 -> 0x8000000000000001   (at OWN)",
+      "branch  OWN: je     ffffffff811304e2  -> jumps",
+      "write   [0xffff88800ffcb140] 1 bytes: 0x0 -> 0x1   (at OWN)",
+      "branch  OWN: je     ffffffff8113051b  -> jumps",
+      "write   [0xffff88800ffcb140] 1 bytes: 0x1 -> 0x0   (at OWN)",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000000   (at OWN)",
+      "branch  OWN: je     ffffffff811304dd  -> goes on",
+      "branch  OWN: je     ffffffff81130604  -> goes on",
+      "branch  OWN: je     ffffffff81130604  -> goes on",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000000 -> 0x8000000000000001   (at OWN)",
+      "branch  OWN: je     ffffffff811305e3  -> goes on",
+      "branch  OWN: je     ffffffff8113058c  -> jumps",
+      "write   [0xffffea0000005620] 8 bytes: 0xffff888000158c00 -> 0xffff888000158e00   (at OWN)",
+      "write   [0xffffea0000005628] 2 bytes: 0x6 -> 0x7   (at OWN)",
+      "branch  OWN: jne    ffffffff811305e3  -> jumps",
+      "branch  OWN: je     ffffffff811305f7  -> jumps",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000000   (at OWN)",
+      "branch  OWN: jne    ffffffff81130607  -> jumps",
+      "return  0xffff888000158c00"
+     ]
+    },
+    "by": {
+     "writes": 14,
+     "calls": 1
+    }
+   }
+  },
+  "ret_bits": 64,
+  "secs": 32.0
+ },
+ {
+  "name": "perf_copy_attr",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   111
+  ],
+  "unread": 0,
+  "tried": 6,
+  "real_calls": 1,
+  "states_kept": 7,
+  "thrown_out": {},
+  "branches": 66,
+  "branches_run": 18,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "perf_copy_attr+0x31",
+    "text": "jne    ffffffff8109574f",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x4c",
+    "text": "jae    ffffffff810955a6",
+    "never": "went on"
+   },
+   {
+    "at": "perf_copy_attr+0x8b",
+    "text": "ja     ffffffff810955da",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0xa0",
+    "text": "jb     ffffffff810955f6",
+    "never": "went on"
+   },
+   {
+    "at": "perf_copy_attr+0xa0",
+    "text": "jb     ffffffff810955f6",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0xb0",
+    "text": "jle    ffffffff81095730",
+    "never": "went on"
+   },
+   {
+    "at": "perf_copy_attr+0xb0",
+    "text": "jle    ffffffff81095730",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0xcd",
+    "text": "jne    ffffffff8109574f",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0xe7",
+    "text": "jne    ffffffff8109574f",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0xf2",
+    "text": "jne    ffffffff8109574f",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0xfc",
+    "text": "ja     ffffffff8109574f",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x10a",
+    "text": "jne    ffffffff8109574f",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x11a",
+    "text": "ja     ffffffff8109574f",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x125",
+    "text": "ja     ffffffff8109574f",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x12f",
+    "text": "jb     ffffffff8109575d",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x139",
+    "text": "jb     ffffffff810957a5",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x147",
+    "text": "jae    ffffffff810956a3",
+    "never": "went on"
+   },
+   {
+    "at": "perf_copy_attr+0x15d",
+    "text": "jne    ffffffff8109574f",
+    "never": "went on"
+   },
+   {
+    "at": "perf_copy_attr+0x15d",
+    "text": "jne    ffffffff8109574f",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x168",
+    "text": "jne    ffffffff810956b5",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x179",
+    "text": "jb     ffffffff810957ea",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x197",
+    "text": "jne    ffffffff8109574f",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x1b1",
+    "text": "je     ffffffff8109574f",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x1c6",
+    "text": "je     ffffffff8109574f",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x200",
+    "text": "je     ffffffff8109558e",
+    "never": "went on"
+   },
+   {
+    "at": "perf_copy_attr+0x200",
+    "text": "je     ffffffff8109558e",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x209",
+    "text": "je     ffffffff81095613",
+    "never": "went on"
+   },
+   {
+    "at": "perf_copy_attr+0x209",
+    "text": "je     ffffffff81095613",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x22f",
+    "text": "jb     ffffffff8109574f",
+    "never": "went on"
+   },
+   {
+    "at": "perf_copy_attr+0x22f",
+    "text": "jb     ffffffff8109574f",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x234",
+    "text": "jne    ffffffff8109578a",
+    "never": "went on"
+   },
+   {
+    "at": "perf_copy_attr+0x234",
+    "text": "jne    ffffffff8109578a",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x24d",
+    "text": "je     ffffffff81095675",
+    "never": "went on"
+   },
+   {
+    "at": "perf_copy_attr+0x24d",
+    "text": "je     ffffffff81095675",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x25a",
+    "text": "jne    ffffffff810957f7",
+    "never": "went on"
+   },
+   {
+    "at": "perf_copy_attr+0x25a",
+    "text": "jne    ffffffff810957f7",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x270",
+    "text": "jne    ffffffff810957f7",
+    "never": "went on"
+   },
+   {
+    "at": "perf_copy_attr+0x270",
+    "text": "jne    ffffffff810957f7",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x27a",
+    "text": "je     ffffffff8109567f",
+    "never": "went on"
+   },
+   {
+    "at": "perf_copy_attr+0x27a",
+    "text": "je     ffffffff8109567f",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x2a2",
+    "text": "je     ffffffff8109567f",
+    "never": "went on"
+   },
+   {
+    "at": "perf_copy_attr+0x2a2",
+    "text": "je     ffffffff8109567f",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x2b5",
+    "text": "je     ffffffff810957ff",
+    "never": "went on"
+   },
+   {
+    "at": "perf_copy_attr+0x2b5",
+    "text": "je     ffffffff810957ff",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x2c7",
+    "text": "je     ffffffff810956bf",
+    "never": "went on"
+   },
+   {
+    "at": "perf_copy_attr+0x2c7",
+    "text": "je     ffffffff810956bf",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_copy_attr+0x2ef",
+    "text": "je     ffffffff810956bf",
+    "never": "went on"
+   },
+   {
+    "at": "perf_copy_attr+0x2ef",
+    "text": "je     ffffffff810956bf",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 7,
+    "told": 7,
+    "first": {
+     "by": "breaks",
+     "said": "the Rust went into exc_page_fault, the C returned",
+     "state": "real call 1",
+     "c_log": [
+      "enter   with the six argument registers 0x7ffde13736c0, 0xffff888000173e50, 0xb0, 0x0, 0x0, 0xffff888000173e50   (stack pointer 0xffff888000173e08: addresses just above it are the caller's variables)",
+      "call    memset(0xffff888000173e50, 0x0, 0xb0, 0x0, 0x0, 0xffff888000173e50) = 0xffff888000173e50",
+      "call    __get_user_4(0xffff888000173f00, 0x0, 0xb0, 0x0, 0x0, 0xffff888000173e50) = 0x0",
+      "branch  perf_copy_attr+0x31: jne    ffffffff8109574f  -> goes on",
+      "branch  perf_copy_attr+0x4c: jae    ffffffff810955a6  -> jumps",
+      "branch  perf_copy_attr+0x8b: ja     ffffffff810955da  -> goes on",
+      "call    memset(0xffff888000173ed0, 0x0, 0x30, 0x0, 0x0, 0xffff888000173e50) = 0xffff888000173ed0",
+      "call    _copy_from_user(0xffff888000173e50, 0x7ffde13736c0, 0x80, 0x0, 0x0, 0xffff888000173ed0) = 0x0",
+      "branch  perf_copy_attr+0xcd: jne    ffffffff8109574f  -> goes on",
+      "write   [0xffff888000173e54] 4 bytes: 0x80 -> 0x80   (at perf_copy_attr+0xd3)",
+      "branch  perf_copy_attr+0xe7: jne    ffffffff8109574f  -> goes on",
+      "branch  perf_copy_attr+0xf2: jne    ffffffff8109574f  -> goes on",
+      "branch  perf_copy_attr+0xfc: ja     ffffffff8109574f  -> goes on",
+      "branch  perf_copy_attr+0x10a: jne    ffffffff8109574f  -> goes on",
+      "branch  perf_copy_attr+0x11a: ja     ffffffff8109574f  -> goes on",
+      "branch  perf_copy_attr+0x125: ja     ffffffff8109574f  -> goes on",
+      "branch  perf_copy_attr+0x12f: jb     ffffffff8109575d  -> goes on",
+      "branch  perf_copy_attr+0x139: jb     ffffffff810957a5  -> goes on",
+      "branch  perf_copy_attr+0x147: jae    ffffffff810956a3  -> jumps",
+      "branch  perf_copy_attr+0x168: jne    ffffffff810956b5  -> goes on",
+      "write   [0xffff888000173ebc] 2 bytes: 0x0 -> 0x7f   (at perf_copy_attr+0x171)",
+      "branch  perf_copy_attr+0x179: jb     ffffffff810957ea  -> goes on",
+      "branch  perf_copy_attr+0x197: jne    ffffffff8109574f  -> goes on",
+      "branch  perf_copy_attr+0x1b1: je     ffffffff8109574f  -> goes on",
+      "branch  perf_copy_attr+0x1c6: je     ffffffff8109574f  -> goes on",
+      "return  0x0"
+     ],
+     "rust_log": null
+    },
+    "by": {
+     "breaks": 7
+    }
+   }
+  },
+  "ret_bits": 32,
+  "secs": 2.1
+ },
+ {
+  "name": "setup_arg_pages",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   12
+  ],
+  "steps": [
+   210
+  ],
+  "unread": 0,
+  "tried": 12,
+  "real_calls": 1,
+  "states_kept": 9,
+  "thrown_out": {},
+  "branches": 24,
+  "branches_run": 16,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "setup_arg_pages+0xdd",
+    "text": "jne    ffffffff810e5252",
+    "never": "jumped"
+   },
+   {
+    "at": "setup_arg_pages+0x164",
+    "text": "jne    ffffffff810e5110",
+    "never": "went on"
+   },
+   {
+    "at": "setup_arg_pages+0x20a",
+    "text": "jne    ffffffff810e5245",
+    "never": "jumped"
+   },
+   {
+    "at": "setup_arg_pages+0x21f",
+    "text": "jne    ffffffff810e529a",
+    "never": "jumped"
+   },
+   {
+    "at": "setup_arg_pages+0x22c",
+    "text": "jne    ffffffff810e5267",
+    "never": "jumped"
+   },
+   {
+    "at": "setup_arg_pages+0x235",
+    "text": "je     ffffffff810e51eb",
+    "never": "jumped"
+   },
+   {
+    "at": "setup_arg_pages+0x2ce",
+    "text": "jne    ffffffff810e51d2",
+    "never": "went on"
+   },
+   {
+    "at": "setup_arg_pages+0x2ce",
+    "text": "jne    ffffffff810e51d2",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 9,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "excused_by_a_later_run_of_the_c": 4,
+    "memory_differs_log_agrees": 1,
+    "memory_differs_log_agrees_first": {
+     "state": "real call 1 with [rdi+196]=0x80000000 (was 0x7fff)",
+     "said": "385 bytes of memory differ afterwards",
+     "where": [
+      [
+       326,
+       977,
+       1,
+       "0e9315008088ffff002090248e7f000000908a85182b0000",
+       "0e9215008088ffff002090248e7f000000908a85182b0000"
+      ],
+      [
+       345,
+       512,
+       273,
+       "009215008088ffff089115008088ffff40980d81ffffffff",
+       "c96314008088ffffffcf5862fe7f0000ffdf5a62fe7f0000"
+      ]
+     ]
+    }
+   }
+  },
+  "ret_bits": 32,
+  "secs": 8.2
+ },
+ {
+  "name": "update_cfs_rq_load_avg",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   2,
+   33,
+   33
+  ],
+  "unread": 0,
+  "tried": 20,
+  "real_calls": 3,
+  "states_kept": 23,
+  "thrown_out": {},
+  "branches": 4,
+  "branches_run": 4,
+  "stepped_through": [
+   "__update_load_avg_cfs_rq"
+  ],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 23,
+    "told": 1,
+    "first": {
+     "by": "return",
+     "said": "the C returns 0x0, the Rust 0x1",
+     "state": "real call 3 with [rsi+192]=0x7fffffff (was 0x0)",
+     "c_log": [
+      "enter   with the six argument registers 0x3cb457c, 0xffffffff81437340, 0xffff88800016e080, 0x17c, 0xffff88800017c0a0, 0xffff888000143680   (stack pointer 0xffffffff81403d98: addresses just above it are the caller's variables)",
+      "branch  update_cfs_rq_load_avg+0x7: je     ffffffff81060dd0  -> goes on",
+      "write   [_etext+0x253d10] 8 bytes: 0x2 -> 0x3   (at update_cfs_rq_load_avg+0x1b)",
+      "write   [_etext+0x272110] 8 bytes: 0x0 -> 0x0   (at update_cfs_rq_load_avg+0x32)",
+      "write   [_etext+0x272108] 8 bytes: 0x0 -> 0x0   (at update_cfs_rq_load_avg+0x39)",
+      "write   [_etext+0x272118] 8 bytes: 0x0 -> 0x0   (at update_cfs_rq_load_avg+0x47)",
+      "write   [_etext+0x272100] 4 bytes: 0x7fffffff -> 0x0   (at update_cfs_rq_load_avg+0x4e)",
+      "write   [_etext+0x253d10] 8 bytes: 0x3 -> 0x2   (at update_cfs_rq_load_avg+0x58)",
+      "branch  update_cfs_rq_load_avg+0x5f: je     ffffffff8105cb12  -> goes on",
+      "write   [_etext+0x2720e0] 8 bytes: 0x800 -> 0x800   (at update_cfs_rq_load_avg+0x83)",
+      "write   [_etext+0x2720c8] 8 bytes: 0x5ca7800 -> 0x5ca7800   (at update_cfs_rq_load_avg+0xad)",
+      "write   [_etext+0x2720c8] 8 bytes: 0x5ca7800 -> 0x5ca7800   (at update_cfs_rq_load_avg+0xc2)",
+      "write   [_etext+0x2720f0] 8 bytes: 0x300 -> 0x300   (at update_cfs_rq_load_avg+0xe7)",
+      "write   [_etext+0x2720d8] 4 bytes: 0x22bed00 -> 0x22bed00   (at update_cfs_rq_load_avg+0x10f)",
+      "write   [_etext+0x2720d8] 4 bytes: 0x22bed00 -> 0x22bed00   (at update_cfs_rq_load_avg+0x123)",
+      "write   [_etext+0x2720e8] 8 bytes: 0x300 -> 0x300   (at update_cfs_rq_load_avg+0x147)",
+      "write   [_etext+0x2720d0] 8 bytes: 0x22bed00 -> 0x22bed00   (at update_cfs_rq_load_avg+0x16e)",
+      "write   [_etext+0x2720d0] 8 bytes: 0x22bed00 -> 0x22bed00   (at update_cfs_rq_load_avg+0x183)",
+      "branch  __update_load_avg_cfs_rq+0x35: js     ffffffff81060f4a  -> goes on",
+      "branch  __update_load_avg_cfs_rq+0x45: je     ffffffff81060ff9  -> jumps",
+      "return  0x0"
+     ],
+     "rust_log": [
+      "enter   with the six argument registers 0x3cb457c, 0xffffffff81437340, 0xffff88800016e080, 0x17c, 0xffff88800017c0a0, 0xffff888000143680   (stack pointer 0xffffffff81403d98: addresses just above it are the caller's variables)",
+      "branch  OWN: je     ffffffff811305fc  -> goes on",
+      "write   [_etext+0x253d10] 8 bytes: 0x2 -> 0x3   (at OWN)",
+      "write   [_etext+0x272110] 16 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [_etext+0x272108] 8 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [_etext+0x272100] 4 bytes: 0x7fffffff -> 0x0   (at OWN)",
+      "write   [_etext+0x253d10] 8 bytes: 0x3 -> 0x2   (at OWN)",
+      "branch  OWN: jne    ffffffff811304b8  -> jumps",
+      "write   [_etext+0x2720e0] 8 bytes: 0x800 -> 0x800   (at OWN)",
+      "write   [_etext+0x2720c8] 8 bytes: 0x5ca7800 -> 0x5ca7800   (at OWN)",
+      "write   [_etext+0x2720c8] 8 bytes: 0x5ca7800 -> 0x5ca7800   (at OWN)",
+      "write   [_etext+0x2720f0] 8 bytes: 0x300 -> 0x300   (at OWN)",
+      "write   [_etext+0x2720d8] 4 bytes: 0x22bed00 -> 0x22bed00   (at OWN)",
+      "write   [_etext+0x2720d8] 4 bytes: 0x22bed00 -> 0x22bed00   (at OWN)",
+      "write   [_etext+0x2720e8] 8 bytes: 0x300 -> 0x300   (at OWN)",
+      "write   [_etext+0x2720d0] 8 bytes: 0x22bed00 -> 0x22bed00   (at OWN)",
+      "write   [_etext+0x2720d0] 8 bytes: 0x22bed00 -> 0x22bed00   (at OWN)",
+      "branch  __update_load_avg_cfs_rq+0x35: js     ffffffff81060f4a  -> goes on",
+      "branch  __update_load_avg_cfs_rq+0x45: je     ffffffff81060ff9  -> jumps",
+      "return  0x1"
+     ]
+    },
+    "by": {
+     "return": 1
+    },
+    "states_with_a_clock": 1
+   }
+  },
+  "ret_bits": 32,
+  "secs": 8.6
+ },
+ {
+  "name": "ksys_write",
+  "outcome": "the C went into exc_page_fault at real call 2",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   53
+  ],
+  "unread": 0,
+  "tried": 15,
+  "real_calls": 2,
+  "states_kept": 9,
+  "thrown_out": {},
+  "branches": 12,
+  "branches_run": 8,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "ksys_write+0x37",
+    "text": "je     ffffffff810deebe",
+    "never": "jumped"
+   },
+   {
+    "at": "ksys_write+0x41",
+    "text": "jne    ffffffff810deebe",
+    "never": "jumped"
+   },
+   {
+    "at": "ksys_write+0x7d",
+    "text": "je     ffffffff810deef7",
+    "never": "went on"
+   },
+   {
+    "at": "ksys_write+0x8a",
+    "text": "je     ffffffff810def0d",
+    "never": "went on"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 9,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 64,
+  "secs": 3.5
+ },
+ {
+  "name": "__dequeue_entity",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   57,
+   57,
+   57
+  ],
+  "unread": 0,
+  "tried": 70,
+  "real_calls": 3,
+  "states_kept": 21,
+  "thrown_out": {
+   "went into exc_page_fault": 32,
+   "went into exc_general_protection": 10
+  },
+  "branches": 96,
+  "branches_run": 8,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "__dequeue_entity+0x36",
+    "text": "je     ffffffff8105c6ce",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x3f",
+    "text": "je     ffffffff8105c6ed",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x3f",
+    "text": "je     ffffffff8105c6ed",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x4c",
+    "text": "je     ffffffff8105c710",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x4c",
+    "text": "je     ffffffff8105c710",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x62",
+    "text": "jne    ffffffff8105c595",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x62",
+    "text": "jne    ffffffff8105c595",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x97",
+    "text": "je     ffffffff8105c736",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x97",
+    "text": "je     ffffffff8105c736",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0xbf",
+    "text": "je     ffffffff8105c618",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0xbf",
+    "text": "je     ffffffff8105c618",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0xcf",
+    "text": "jle    ffffffff8105c618",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0xcf",
+    "text": "jle    ffffffff8105c618",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0xdf",
+    "text": "je     ffffffff8105c637",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0xdf",
+    "text": "je     ffffffff8105c637",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0xee",
+    "text": "jle    ffffffff8105c637",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0xee",
+    "text": "jle    ffffffff8105c637",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x108",
+    "text": "je     ffffffff8105c65e",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x108",
+    "text": "je     ffffffff8105c65e",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x115",
+    "text": "jae    ffffffff8105c65e",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x115",
+    "text": "jae    ffffffff8105c65e",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x121",
+    "text": "je     ffffffff8105c673",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x121",
+    "text": "je     ffffffff8105c673",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x12a",
+    "text": "jae    ffffffff8105c673",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x12a",
+    "text": "jae    ffffffff8105c673",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x13a",
+    "text": "je     ffffffff8105c68d",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x13a",
+    "text": "je     ffffffff8105c68d",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x144",
+    "text": "jbe    ffffffff8105c68d",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x144",
+    "text": "jbe    ffffffff8105c68d",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x150",
+    "text": "je     ffffffff8105c6a2",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x150",
+    "text": "je     ffffffff8105c6a2",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x159",
+    "text": "jbe    ffffffff8105c6a2",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x159",
+    "text": "jbe    ffffffff8105c6a2",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x165",
+    "text": "jne    ffffffff8105c6b1",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x165",
+    "text": "jne    ffffffff8105c6b1",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x16a",
+    "text": "jne    ffffffff8105c6b1",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x16a",
+    "text": "jne    ffffffff8105c6b1",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x16f",
+    "text": "je     ffffffff8105c6c1",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x16f",
+    "text": "je     ffffffff8105c6c1",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x17b",
+    "text": "jne    ffffffff8105c5e4",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x17b",
+    "text": "jne    ffffffff8105c5e4",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x198",
+    "text": "je     ffffffff8105c731",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x19e",
+    "text": "je     ffffffff8105c78f",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x19e",
+    "text": "je     ffffffff8105c78f",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x1b7",
+    "text": "je     ffffffff8105c8e3",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x1b7",
+    "text": "je     ffffffff8105c8e3",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x1c1",
+    "text": "je     ffffffff8105c8e8",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x1c1",
+    "text": "je     ffffffff8105c8e8",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x218",
+    "text": "je     ffffffff8105c766",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x218",
+    "text": "je     ffffffff8105c766",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x21e",
+    "text": "je     ffffffff8105c76b",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x21e",
+    "text": "je     ffffffff8105c76b",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x232",
+    "text": "je     ffffffff8105c77e",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x232",
+    "text": "je     ffffffff8105c77e",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x26b",
+    "text": "je     ffffffff8105c888",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x28c",
+    "text": "je     ffffffff8105c7e4",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x28c",
+    "text": "je     ffffffff8105c7e4",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x29b",
+    "text": "jle    ffffffff8105c7e4",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x29b",
+    "text": "jle    ffffffff8105c7e4",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x2ab",
+    "text": "je     ffffffff8105c803",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x2ab",
+    "text": "je     ffffffff8105c803",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x2ba",
+    "text": "jle    ffffffff8105c803",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x2ba",
+    "text": "jle    ffffffff8105c803",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x2d4",
+    "text": "je     ffffffff8105c829",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x2d4",
+    "text": "je     ffffffff8105c829",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x2e0",
+    "text": "jae    ffffffff8105c829",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x2e0",
+    "text": "jae    ffffffff8105c829",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x2ec",
+    "text": "je     ffffffff8105c83e",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x2ec",
+    "text": "je     ffffffff8105c83e",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x2f5",
+    "text": "jae    ffffffff8105c83e",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x2f5",
+    "text": "jae    ffffffff8105c83e",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x305",
+    "text": "je     ffffffff8105c857",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x305",
+    "text": "je     ffffffff8105c857",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x30e",
+    "text": "jbe    ffffffff8105c857",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x30e",
+    "text": "jbe    ffffffff8105c857",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x31a",
+    "text": "je     ffffffff8105c86c",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x31a",
+    "text": "je     ffffffff8105c86c",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x323",
+    "text": "jbe    ffffffff8105c86c",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x323",
+    "text": "jbe    ffffffff8105c86c",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x32f",
+    "text": "jne    ffffffff8105c87b",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x32f",
+    "text": "jne    ffffffff8105c87b",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x334",
+    "text": "jne    ffffffff8105c87b",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x334",
+    "text": "jne    ffffffff8105c87b",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x339",
+    "text": "je     ffffffff8105c888",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x339",
+    "text": "je     ffffffff8105c888",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x342",
+    "text": "jne    ffffffff8105c7b1",
+    "never": "went on"
+   },
+   {
+    "at": "__dequeue_entity+0x342",
+    "text": "jne    ffffffff8105c7b1",
+    "never": "jumped"
+   },
+   {
+    "at": "__dequeue_entity+0x34b",
+    "text": "je     ffffffff8105c89d",
+    "never": "went on"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 21,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 7.9
+ },
+ {
+  "name": "clockevents_register_device",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   29
+  ],
+  "unread": 0,
+  "tried": 12,
+  "real_calls": 1,
+  "states_kept": 9,
+  "thrown_out": {
+   "went into exc_page_fault": 3
+  },
+  "branches": 10,
+  "branches_run": 7,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "clockevents_register_device+0x25",
+    "text": "jne    ffffffff810868cf",
+    "never": "went on"
+   },
+   {
+    "at": "clockevents_register_device+0x86",
+    "text": "je     ffffffff81086945",
+    "never": "went on"
+   },
+   {
+    "at": "clockevents_register_device+0xb9",
+    "text": "jae    ffffffff8108694c",
+    "never": "went on"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 9,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 3
+   }
+  },
+  "ret_bits": 0,
+  "secs": 3.3
+ },
+ {
+  "name": "release_dentry_name_snapshot",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   6
+  ],
+  "unread": 0,
+  "tried": 7,
+  "real_calls": 1,
+  "states_kept": 7,
+  "thrown_out": {
+   "went into exc_page_fault": 1
+  },
+  "branches": 6,
+  "branches_run": 1,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "release_dentry_name_snapshot+0xe",
+    "text": "jne    ffffffff810f36c1",
+    "never": "jumped"
+   },
+   {
+    "at": "release_dentry_name_snapshot+0x14",
+    "text": "jne    ffffffff810f36c0",
+    "never": "went on"
+   },
+   {
+    "at": "release_dentry_name_snapshot+0x14",
+    "text": "jne    ffffffff810f36c0",
+    "never": "jumped"
+   },
+   {
+    "at": "release_dentry_name_snapshot+0x1d",
+    "text": "je     ffffffff810f36c0",
+    "never": "went on"
+   },
+   {
+    "at": "release_dentry_name_snapshot+0x1d",
+    "text": "je     ffffffff810f36c0",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 2.6
+ },
+ {
+  "name": "vprintk_emit",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   97,
+   97,
+   97
+  ],
+  "unread": 0,
+  "tried": 24,
+  "real_calls": 3,
+  "states_kept": 26,
+  "thrown_out": {},
+  "branches": 46,
+  "branches_run": 15,
+  "stepped_through": [
+   "wake_up_klogd"
+  ],
+  "unknown": [
+   {
+    "at": "vprintk_emit+0x2f",
+    "text": "je     ffffffff8106e737",
+    "never": "went on"
+   },
+   {
+    "at": "vprintk_emit+0x38",
+    "text": "jne    ffffffff8106e737",
+    "never": "went on"
+   },
+   {
+    "at": "vprintk_emit+0x38",
+    "text": "jne    ffffffff8106e737",
+    "never": "jumped"
+   },
+   {
+    "at": "vprintk_emit+0x41",
+    "text": "je     ffffffff8106e7f9",
+    "never": "went on"
+   },
+   {
+    "at": "vprintk_emit+0x41",
+    "text": "je     ffffffff8106e7f9",
+    "never": "jumped"
+   },
+   {
+    "at": "vprintk_emit+0xa3",
+    "text": "jne    ffffffff8106e79a",
+    "never": "jumped"
+   },
+   {
+    "at": "vprintk_emit+0xaf",
+    "text": "jne    ffffffff8106e7a6",
+    "never": "went on"
+   },
+   {
+    "at": "vprintk_emit+0xbb",
+    "text": "jne    ffffffff8106e7da",
+    "never": "went on"
+   },
+   {
+    "at": "vprintk_emit+0xcb",
+    "text": "je     ffffffff8106e7c4",
+    "never": "went on"
+   },
+   {
+    "at": "vprintk_emit+0xcb",
+    "text": "je     ffffffff8106e7c4",
+    "never": "jumped"
+   },
+   {
+    "at": "vprintk_emit+0xdb",
+    "text": "je     ffffffff8106e80a",
+    "never": "went on"
+   },
+   {
+    "at": "vprintk_emit+0xdb",
+    "text": "je     ffffffff8106e80a",
+    "never": "jumped"
+   },
+   {
+    "at": "vprintk_emit+0xe4",
+    "text": "je     ffffffff8106e8ac",
+    "never": "went on"
+   },
+   {
+    "at": "vprintk_emit+0xe4",
+    "text": "je     ffffffff8106e8ac",
+    "never": "jumped"
+   },
+   {
+    "at": "vprintk_emit+0xf4",
+    "text": "jne    ffffffff8106e7f4",
+    "never": "jumped"
+   },
+   {
+    "at": "vprintk_emit+0x13d",
+    "text": "jne    ffffffff8106e846",
+    "never": "went on"
+   },
+   {
+    "at": "vprintk_emit+0x13d",
+    "text": "jne    ffffffff8106e846",
+    "never": "jumped"
+   },
+   {
+    "at": "vprintk_emit+0x149",
+    "text": "je     ffffffff8106e846",
+    "never": "went on"
+   },
+   {
+    "at": "vprintk_emit+0x149",
+    "text": "je     ffffffff8106e846",
+    "never": "jumped"
+   },
+   {
+    "at": "vprintk_emit+0x15f",
+    "text": "je     ffffffff8106e8b6",
+    "never": "went on"
+   },
+   {
+    "at": "vprintk_emit+0x15f",
+    "text": "je     ffffffff8106e8b6",
+    "never": "jumped"
+   },
+   {
+    "at": "vprintk_emit+0x163",
+    "text": "je     ffffffff8106e883",
+    "never": "went on"
+   },
+   {
+    "at": "vprintk_emit+0x163",
+    "text": "je     ffffffff8106e883",
+    "never": "jumped"
+   },
+   {
+    "at": "vprintk_emit+0x16d",
+    "text": "jne    ffffffff8106e86a",
+    "never": "went on"
+   },
+   {
+    "at": "vprintk_emit+0x16d",
+    "text": "jne    ffffffff8106e86a",
+    "never": "jumped"
+   },
+   {
+    "at": "vprintk_emit+0x178",
+    "text": "jne    ffffffff8106e85f",
+    "never": "went on"
+   },
+   {
+    "at": "vprintk_emit+0x178",
+    "text": "jne    ffffffff8106e85f",
+    "never": "jumped"
+   },
+   {
+    "at": "vprintk_emit+0x184",
+    "text": "jae    ffffffff8106e877",
+    "never": "went on"
+   },
+   {
+    "at": "vprintk_emit+0x184",
+    "text": "jae    ffffffff8106e877",
+    "never": "jumped"
+   },
+   {
+    "at": "vprintk_emit+0x19d",
+    "text": "jae    ffffffff8106e7cd",
+    "never": "went on"
+   },
+   {
+    "at": "vprintk_emit+0x19d",
+    "text": "jae    ffffffff8106e7cd",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 26,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_log_message": 25,
+    "states_with_a_clock": 2
+   }
+  },
+  "ret_bits": 32,
+  "secs": 8.1
+ },
+ {
+  "name": "i8042_start",
+  "outcome": "the C did not return at full speed at real call 1",
+  "c_steady": [],
+  "guards": 9,
+  "real_calls": 1,
+  "states_kept": 0,
+  "thrown_out": {},
+  "branches": 2,
+  "branches_run": 0,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "i8042_start+0x1e",
+    "text": "je     ffffffff81188c53",
+    "never": "went on"
+   },
+   {
+    "at": "i8042_start+0x1e",
+    "text": "je     ffffffff81188c53",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 32,
+  "secs": 3.5
+ },
+ {
+  "name": "perf_event_release_kernel",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   18
+  ],
+  "steps": [
+   376
+  ],
+  "unread": 0,
+  "tried": 15,
+  "real_calls": 1,
+  "states_kept": 10,
+  "thrown_out": {
+   "went into exc_page_fault": 2
+  },
+  "branches": 20,
+  "branches_run": 9,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "perf_event_release_kernel+0x26",
+    "text": "je     ffffffff8108a330",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_event_release_kernel+0x8d",
+    "text": "je     ffffffff8108a43f",
+    "never": "went on"
+   },
+   {
+    "at": "perf_event_release_kernel+0xdf",
+    "text": "jne    ffffffff8108a3f1",
+    "never": "went on"
+   },
+   {
+    "at": "perf_event_release_kernel+0xdf",
+    "text": "jne    ffffffff8108a3f1",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_event_release_kernel+0x104",
+    "text": "je     ffffffff8108a426",
+    "never": "went on"
+   },
+   {
+    "at": "perf_event_release_kernel+0x104",
+    "text": "je     ffffffff8108a426",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_event_release_kernel+0x10d",
+    "text": "jne    ffffffff8108a426",
+    "never": "went on"
+   },
+   {
+    "at": "perf_event_release_kernel+0x10d",
+    "text": "jne    ffffffff8108a426",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_event_release_kernel+0x124",
+    "text": "jne    ffffffff8108a406",
+    "never": "went on"
+   },
+   {
+    "at": "perf_event_release_kernel+0x124",
+    "text": "jne    ffffffff8108a406",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_event_release_kernel+0x165",
+    "text": "jne    ffffffff8108a447",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "not_built": "6432 bytes do not fit into the 4576 borrowed"
+   }
+  },
+  "ret_bits": 32,
+  "secs": 3.2
+ },
+ {
+  "name": "device_links_check_suppliers",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   28,
+   28,
+   28
+  ],
+  "unread": 0,
+  "tried": 30,
+  "real_calls": 3,
+  "states_kept": 20,
+  "thrown_out": {
+   "went into exc_page_fault": 10,
+   "went into exc_general_protection": 3
+  },
+  "branches": 48,
+  "branches_run": 2,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "device_links_check_suppliers+0x20",
+    "text": "je     ffffffff8117999d",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0x2c",
+    "text": "je     ffffffff8117999d",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0x2c",
+    "text": "je     ffffffff8117999d",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0x3b",
+    "text": "je     ffffffff8117999d",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0x3b",
+    "text": "je     ffffffff8117999d",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0x41",
+    "text": "jne    ffffffff81179935",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0x41",
+    "text": "jne    ffffffff81179935",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0x4a",
+    "text": "je     ffffffff8117999d",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0x4a",
+    "text": "je     ffffffff8117999d",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0x53",
+    "text": "jne    ffffffff81179968",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0x53",
+    "text": "jne    ffffffff81179968",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0x66",
+    "text": "jne    ffffffff8117999d",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0x66",
+    "text": "jne    ffffffff8117999d",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0x76",
+    "text": "jne    ffffffff8117999d",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0x76",
+    "text": "jne    ffffffff8117999d",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0xc6",
+    "text": "je     ffffffff81179a6f",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0xde",
+    "text": "je     ffffffff81179a48",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0xde",
+    "text": "je     ffffffff81179a48",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0xe3",
+    "text": "js     ffffffff81179a20",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0xe3",
+    "text": "js     ffffffff81179a20",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0xec",
+    "text": "je     ffffffff81179a20",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0xec",
+    "text": "je     ffffffff81179a20",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0xf1",
+    "text": "je     ffffffff81179a00",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0xf1",
+    "text": "je     ffffffff81179a00",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0xfe",
+    "text": "jne    ffffffff81179a2c",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0xfe",
+    "text": "jne    ffffffff81179a2c",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0x10a",
+    "text": "je     ffffffff81179a8a",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0x10a",
+    "text": "je     ffffffff81179a8a",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0x114",
+    "text": "je     ffffffff81179a8a",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0x114",
+    "text": "je     ffffffff81179a8a",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0x11c",
+    "text": "jne    ffffffff81179a32",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0x11c",
+    "text": "jne    ffffffff81179a32",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0x130",
+    "text": "jae    ffffffff81179a8a",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0x130",
+    "text": "jae    ffffffff81179a8a",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0x146",
+    "text": "jne    ffffffff81179a8a",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0x146",
+    "text": "jne    ffffffff81179a8a",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0x14e",
+    "text": "jne    ffffffff811799d4",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0x14e",
+    "text": "jne    ffffffff811799d4",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0x168",
+    "text": "je     ffffffff81179a85",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0x168",
+    "text": "je     ffffffff81179a85",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0x190",
+    "text": "je     ffffffff81179ab7",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0x190",
+    "text": "je     ffffffff81179ab7",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0x199",
+    "text": "jne    ffffffff81179ab2",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0x199",
+    "text": "jne    ffffffff81179ab2",
+    "never": "jumped"
+   },
+   {
+    "at": "device_links_check_suppliers+0x1c2",
+    "text": "jne    ffffffff81179ac7",
+    "never": "went on"
+   },
+   {
+    "at": "device_links_check_suppliers+0x1c2",
+    "text": "jne    ffffffff81179ac7",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 20,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 32,
+  "secs": 7.2
+ },
+ {
+  "name": "unwind_deferred_task_exit",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   9
+  ],
+  "unread": 0,
+  "tried": 7,
+  "real_calls": 1,
+  "states_kept": 8,
+  "thrown_out": {},
+  "branches": 2,
+  "branches_run": 2,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 8,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 1
+   }
+  },
+  "ret_bits": 0,
+  "secs": 3.1
+ },
+ {
+  "name": "handle_softirqs",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   14,
+   20,
+   17
+  ],
+  "steps": [
+   266,
+   167,
+   199
+  ],
+  "unread": 0,
+  "tried": 80,
+  "real_calls": 3,
+  "states_kept": 21,
+  "thrown_out": {
+   "went into exc_page_fault": 2
+  },
+  "branches": 20,
+  "branches_run": 10,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "handle_softirqs+0xc5",
+    "text": "jne    ffffffff8103cff2",
+    "never": "jumped"
+   },
+   {
+    "at": "handle_softirqs+0x11a",
+    "text": "je     ffffffff8103cfe7",
+    "never": "went on"
+   },
+   {
+    "at": "handle_softirqs+0x11a",
+    "text": "je     ffffffff8103cfe7",
+    "never": "jumped"
+   },
+   {
+    "at": "handle_softirqs+0x137",
+    "text": "jne    ffffffff8103d03c",
+    "never": "went on"
+   },
+   {
+    "at": "handle_softirqs+0x137",
+    "text": "jne    ffffffff8103d03c",
+    "never": "jumped"
+   },
+   {
+    "at": "handle_softirqs+0x164",
+    "text": "js     ffffffff8103d09c",
+    "never": "went on"
+   },
+   {
+    "at": "handle_softirqs+0x172",
+    "text": "jne    ffffffff8103d09c",
+    "never": "went on"
+   },
+   {
+    "at": "handle_softirqs+0x172",
+    "text": "jne    ffffffff8103d09c",
+    "never": "jumped"
+   },
+   {
+    "at": "handle_softirqs+0x176",
+    "text": "jne    ffffffff8103cf82",
+    "never": "went on"
+   },
+   {
+    "at": "handle_softirqs+0x176",
+    "text": "jne    ffffffff8103cf82",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 21,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 10.2
+ },
+ {
+  "name": "bus_register",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   101,
+   101,
+   101
+  ],
+  "unread": 0,
+  "tried": 18,
+  "real_calls": 3,
+  "states_kept": 21,
+  "thrown_out": {},
+  "branches": 16,
+  "branches_run": 7,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "bus_register+0x24",
+    "text": "je     ffffffff8117da62",
+    "never": "jumped"
+   },
+   {
+    "at": "bus_register+0x6d",
+    "text": "jne    ffffffff8117da55",
+    "never": "jumped"
+   },
+   {
+    "at": "bus_register+0x93",
+    "text": "je     ffffffff8117da74",
+    "never": "went on"
+   },
+   {
+    "at": "bus_register+0xbf",
+    "text": "je     ffffffff8117db34",
+    "never": "jumped"
+   },
+   {
+    "at": "bus_register+0xe9",
+    "text": "je     ffffffff8117db3c",
+    "never": "jumped"
+   },
+   {
+    "at": "bus_register+0x10d",
+    "text": "je     ffffffff8117db44",
+    "never": "jumped"
+   },
+   {
+    "at": "bus_register+0x15b",
+    "text": "je     ffffffff8117da68",
+    "never": "went on"
+   },
+   {
+    "at": "bus_register+0x19e",
+    "text": "je     ffffffff8117db6c",
+    "never": "went on"
+   },
+   {
+    "at": "bus_register+0x19e",
+    "text": "je     ffffffff8117db6c",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "not_built": "ld: x2e): undefined reference to `bus_attr_drivers_probe' | /usr/bin/ld: /tmp/anvil-walk.dd0w9cyh/rust/libcand.a(libcand.cand.8933dd62ffbc462d-cgu.0.rcgu.o): in function `anvil_rs_bus_register': | can"
+   }
+  },
+  "ret_bits": 32,
+  "secs": 4.7
+ },
+ {
+  "name": "special_mapping_fault",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   30,
+   30,
+   30
+  ],
+  "unread": 0,
+  "tried": 18,
+  "real_calls": 3,
+  "states_kept": 21,
+  "thrown_out": {},
+  "branches": 14,
+  "branches_run": 1,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "special_mapping_fault+0x11",
+    "text": "je     ffffffff810c0b25",
+    "never": "jumped"
+   },
+   {
+    "at": "special_mapping_fault+0x20",
+    "text": "je     ffffffff810c0b4a",
+    "never": "went on"
+   },
+   {
+    "at": "special_mapping_fault+0x20",
+    "text": "je     ffffffff810c0b4a",
+    "never": "jumped"
+   },
+   {
+    "at": "special_mapping_fault+0x2d",
+    "text": "je     ffffffff810c0b84",
+    "never": "went on"
+   },
+   {
+    "at": "special_mapping_fault+0x2d",
+    "text": "je     ffffffff810c0b84",
+    "never": "jumped"
+   },
+   {
+    "at": "special_mapping_fault+0x35",
+    "text": "jne    ffffffff810c0b38",
+    "never": "went on"
+   },
+   {
+    "at": "special_mapping_fault+0x35",
+    "text": "jne    ffffffff810c0b38",
+    "never": "jumped"
+   },
+   {
+    "at": "special_mapping_fault+0x40",
+    "text": "je     ffffffff810c0b84",
+    "never": "went on"
+   },
+   {
+    "at": "special_mapping_fault+0x40",
+    "text": "je     ffffffff810c0b84",
+    "never": "jumped"
+   },
+   {
+    "at": "special_mapping_fault+0x60",
+    "text": "je     ffffffff810c0b7d",
+    "never": "went on"
+   },
+   {
+    "at": "special_mapping_fault+0x60",
+    "text": "je     ffffffff810c0b7d",
+    "never": "jumped"
+   },
+   {
+    "at": "special_mapping_fault+0x68",
+    "text": "je     ffffffff810c0b7d",
+    "never": "went on"
+   },
+   {
+    "at": "special_mapping_fault+0x68",
+    "text": "je     ffffffff810c0b7d",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 21,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 32,
+  "secs": 8.6
+ },
+ {
+  "name": "setup_APIC_timer",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   30
+  ],
+  "unread": 0,
+  "tried": 4,
+  "real_calls": 1,
+  "states_kept": 3,
+  "thrown_out": {},
+  "branches": 6,
+  "branches_run": 5,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "setup_APIC_timer+0xbc",
+    "text": "je     ffffffff8102b27c",
+    "never": "went on"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 3,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_reading_a_clock_memory_not_compared": 2,
+    "states_with_a_clock": 1
+   }
+  },
+  "ret_bits": 0,
+  "secs": 3.9
+ },
+ {
+  "name": "kernel_fpu_begin_mask",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   26,
+   26,
+   26
+  ],
+  "unread": 0,
+  "tried": 28,
+  "real_calls": 3,
+  "states_kept": 25,
+  "thrown_out": {},
+  "branches": 10,
+  "branches_run": 9,
+  "stepped_through": [
+   "save_fpregs_to_fpstate"
+  ],
+  "unknown": [
+   {
+    "at": "kernel_fpu_begin_mask+0xa",
+    "text": "jae    ffffffff81021947",
+    "never": "went on"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 25,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 8.5
+ },
+ {
+  "name": "unpack_initramfs",
+  "outcome": "the C stepped and the C at full speed differ at real call 1",
+  "c_steady": [
+   false
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   46
+  ],
+  "steps": [
+   18
+  ],
+  "unread": 0,
+  "c_differs": {
+   "return_differs": false,
+   "bytes_differ": 2512,
+   "told": true,
+   "where": [
+    [
+     237,
+     2240,
+     9,
+     "2e0000000000000007c18a46000000002b47ad0a00000000",
+     "0600000000000000b6006f5900000000ed18b60900000000"
+    ],
+    [
+     320,
+     224,
+     3,
+     "01000000000000009079000000eaffff9079000000eaffff",
+     "02000000000000009079000000eaffff506e000000eaffff"
+    ],
+    [
+     336,
+     2584,
+     5,
+     "030000000200000000000000000000000000000000000000",
+     "010000000000000000000000000000000000000000000000"
+    ]
+   ]
+  },
+  "c_log_tail": [
+   "enter   with the six argument registers 0x0, 0x1, 0x406bb6, 0xffffffff8142f218, 0xffffffff814b18f8, 0xfefefefefefefeff   (stack pointer 0xffff8880001abe48: addresses just above it are the caller's variables)",
+   "call    unpack_to_rootfs(0xffffffff81544a24, 0x200, 0x406bb6, 0xffffffff8142f218, 0xffffffff814b18f8, 0xfefefefefefefeff) = 0x0",
+   "branch  unpack_initramfs+0x17: jne    ffffffff814bcddc  -> goes on",
+   "branch  unpack_initramfs+0x21: jne    ffffffff814bcda5  -> jumps",
+   "call    _printk(0xffffffff81271fd6, 0xffffffff814b3e70, 0xffffffff814b3cf0, 0x3, 0xffffffff814b3e70, 0xffffea0000009a08) = 0x16",
+   "call    unpack_to_rootfs(0xffff88800ffdc000, 0x3c00, 0xffff8880001abbd0, 0x1, 0x0, 0xffff8880001abbc8) = 0x0",
+   "branch  unpack_initramfs+0x4a: je     ffffffff814bcda3  -> jumps",
+   "return  0x0"
+  ],
+  "real_calls": 1,
+  "states_kept": 0,
+  "thrown_out": {},
+  "branches": 6,
+  "branches_run": 0,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "unpack_initramfs+0x17",
+    "text": "jne    ffffffff814bcddc",
+    "never": "went on"
+   },
+   {
+    "at": "unpack_initramfs+0x17",
+    "text": "jne    ffffffff814bcddc",
+    "never": "jumped"
+   },
+   {
+    "at": "unpack_initramfs+0x21",
+    "text": "jne    ffffffff814bcda5",
+    "never": "went on"
+   },
+   {
+    "at": "unpack_initramfs+0x21",
+    "text": "jne    ffffffff814bcda5",
+    "never": "jumped"
+   },
+   {
+    "at": "unpack_initramfs+0x4a",
+    "text": "je     ffffffff814bcda3",
+    "never": "went on"
+   },
+   {
+    "at": "unpack_initramfs+0x4a",
+    "text": "je     ffffffff814bcda3",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 0.7
+ },
+ {
+  "name": "do_sigaction",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   31
+  ],
+  "steps": [
+   74
+  ],
+  "unread": 0,
+  "tried": 33,
+  "real_calls": 1,
+  "states_kept": 11,
+  "thrown_out": {
+   "went into exc_page_fault": 9
+  },
+  "branches": 32,
+  "branches_run": 19,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "do_sigaction+0x46",
+    "text": "jb     ffffffff8104428a",
+    "never": "jumped"
+   },
+   {
+    "at": "do_sigaction+0x77",
+    "text": "je     ffffffff8104416b",
+    "never": "went on"
+   },
+   {
+    "at": "do_sigaction+0xac",
+    "text": "je     ffffffff81044187",
+    "never": "went on"
+   },
+   {
+    "at": "do_sigaction+0x111",
+    "text": "je     ffffffff81044217",
+    "never": "jumped"
+   },
+   {
+    "at": "do_sigaction+0x117",
+    "text": "jne    ffffffff8104427e",
+    "never": "went on"
+   },
+   {
+    "at": "do_sigaction+0x14a",
+    "text": "ja     ffffffff8104427e",
+    "never": "went on"
+   },
+   {
+    "at": "do_sigaction+0x14a",
+    "text": "ja     ffffffff8104427e",
+    "never": "jumped"
+   },
+   {
+    "at": "do_sigaction+0x15d",
+    "text": "jae    ffffffff8104427e",
+    "never": "went on"
+   },
+   {
+    "at": "do_sigaction+0x15d",
+    "text": "jae    ffffffff8104427e",
+    "never": "jumped"
+   },
+   {
+    "at": "do_sigaction+0x187",
+    "text": "je     ffffffff8104427e",
+    "never": "went on"
+   },
+   {
+    "at": "do_sigaction+0x187",
+    "text": "je     ffffffff8104427e",
+    "never": "jumped"
+   },
+   {
+    "at": "do_sigaction+0x1ac",
+    "text": "jne    ffffffff8104425c",
+    "never": "went on"
+   },
+   {
+    "at": "do_sigaction+0x1ac",
+    "text": "jne    ffffffff8104425c",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 11,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 7,
+    "excused_by_a_later_run_of_the_c": 1
+   }
+  },
+  "ret_bits": 32,
+  "secs": 6.1
+ },
+ {
+  "name": "inode_init_always_gfp",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   70,
+   70,
+   70
+  ],
+  "unread": 0,
+  "tried": 20,
+  "real_calls": 3,
+  "states_kept": 23,
+  "thrown_out": {},
+  "branches": 4,
+  "branches_run": 4,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 23,
+    "told": 23,
+    "first": {
+     "by": "arguments",
+     "said": "call 1, __init_rwsem: the C passes (0xffff8880001d6080, 0xffffffff8126ae71, 0xffffffff8157f824), the Rust (0xffff8880001d6080, OWN, 0x0)",
+     "state": "real call 1",
+     "c_log": [
+      "write   [0xffff8880001d606a] 1 bytes: 0x0 -> 0xc   (at inode_init_always_gfp+0x14)",
+      "write   [0xffff8880001d6004] 4 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0x1a)",
+      "write   [0xffff8880001d6078] 4 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0x1e)",
+      "write   [0xffff8880001d6110] 8 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0x22)",
+      "write   [0xffff8880001d6118] 4 bytes: 0x0 -> 0x1   (at inode_init_always_gfp+0x2e)",
+      "write   [0xffff8880001d6010] 8 bytes: 0x0 -> 0xffffffff8120f740   (at inode_init_always_gfp+0x34)",
+      "write   [0xffff8880001d6128] 8 bytes: 0x0 -> 0xffffffff8120f840   (at inode_init_always_gfp+0x3c)",
+      "write   [0xffff8880001d6028] 8 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0x47)",
+      "write   [0xffff8880001d6030] 4 bytes: 0x0 -> 0x1   (at inode_init_always_gfp+0x4b)",
+      "write   [0xffff8880001d6002] 2 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0x4e)",
+      "write   [0xffff8880001d6002] 2 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0x63)",
+      "branch  inode_init_always_gfp+0x6f: je     ffffffff810f6a1b  -> jumps",
+      "write   [0xffff8880001d6008] 8 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0x82)",
+      "write   [0xffff8880001d6120] 4 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0x86)",
+      "write   [0xffff8880001d6038] 8 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0x8d)",
+      "write   [0xffff8880001d606b] 1 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0x91)",
+      "write   [0xffff8880001d6070] 8 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0x95)",
+      "write   [0xffff8880001d6068] 2 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0x99)",
+      "write   [0xffff8880001d6064] 4 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0x9f)",
+      "write   [0xffff8880001d61d0] 8 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0xa3)",
+      "write   [0xffff8880001d61d0] 4 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0xaa)",
+      "write   [0xffff8880001d6034] 4 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0xb1)",
+      "write   [0xffff8880001d6098] 8 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0xb5)",
+      "call    __init_rwsem(0xffff8880001d6080, 0xffffffff8126ae71, 0xffffffff8157f824, 0xffffffff81433c58, 0xdead000000000100, 0xffff) = 0x0",
+      "write   [0xffff8880001d611c] 4 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0xd6)",
+      "write   [0xffff8880001d6190] 8 bytes: 0x0 -> 0xffffffff8120f680   (at inode_init_always_gfp+0xdd)",
+      "write   [0xffff8880001d6138] 8 bytes: 0x0 -> 0xffff8880001d6000   (at inode_init_always_gfp+0xe8)",
+      "write   [0xffff8880001d6198] 8 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0xef)",
+      "write   [0xffff8880001d61a0] 4 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0xf6)",
+      "write   [0xffff8880001d616c] 4 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0xfd)",
+      "write   [0xffff8880001d6168] 4 bytes: 0x0 -> 0x100cca   (at inode_init_always_gfp+0x104)",
+      "write   [0xffff8880001d6188] 8 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0x10e)",
+      "call    __init_rwsem(0xffff8880001d6150, 0xffffffff8126d743, 0xffffffff8157f825, 0xffffffff81433c58, 0xdead000000000100, 0xffff) = 0x0",
+      "branch  inode_init_always_gfp+0x137: je     ffffffff810f6ae0  -> jumps",
+      "write   [0xffff8880001d61d8] 8 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0x142)",
+      "write   [0xffff8880001d6020] 8 bytes: 0x0 -> 0xffff8880001d6138   (at inode_init_always_gfp+0x149)",
+      "write   [0xffff8880001d60f8] 8 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0x14d)",
+      "write   [0xffff8880001d6130] 8 bytes: 0x0 -> 0x0   (at inode_init_always_gfp+0x154)",
+      "write   [_etext+0x2e6f28] 8 bytes: 0x8 -> 0x9   (at inode_init_always_gfp+0x15b)",
+      "return  0x0"
+     ],
+     "rust_log": [
+      "write   [0xffff8880001d6018] 8 bytes: 0x0 -> 0xffff8880001ba800   (at OWN)",
+      "write   [0xffff8880001d606a] 1 bytes: 0x0 -> 0xc   (at OWN)",
+      "write   [0xffff8880001d6004] 4 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d6078] 4 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d6110] 8 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d6118] 4 bytes: 0x0 -> 0x1   (at OWN)",
+      "write   [0xffff8880001d6010] 8 bytes: 0x0 -> 0xffffffff8120f740   (at OWN)",
+      "write   [0xffff8880001d6128] 8 bytes: 0x0 -> 0xffffffff8120f840   (at OWN)",
+      "write   [0xffff8880001d6028] 8 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d6030] 4 bytes: 0x0 -> 0x1   (at OWN)",
+      "write   [0xffff8880001d6002] 2 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d6002] 2 bytes: 0x0 -> 0x0   (at OWN)",
+      "branch  OWN: je     ffffffff811304d2  -> jumps",
+      "write   [0xffff8880001d6008] 8 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d6120] 4 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d6038] 8 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d606b] 1 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d6070] 8 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d6068] 2 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d6064] 4 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d61d0] 8 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d6034] 4 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d6098] 8 bytes: 0x0 -> 0x0   (at OWN)",
+      "call    __init_rwsem(0xffff8880001d6080, 0xffffffff811305fb, 0x0, 0xffffffff81433c58, 0xdead000000000100, 0xffff) = 0x0",
+      "write   [0xffff8880001d611c] 4 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d6190] 8 bytes: 0x0 -> 0xffffffff8120f680   (at OWN)",
+      "write   [0xffff8880001d6138] 8 bytes: 0x0 -> 0xffff8880001d6000   (at OWN)",
+      "write   [0xffff8880001d6198] 8 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d61a0] 4 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d616c] 4 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d6168] 4 bytes: 0x0 -> 0x100cca   (at OWN)",
+      "write   [0xffff8880001d6188] 8 bytes: 0x0 -> 0x0   (at OWN)",
+      "call    __init_rwsem(0xffff8880001d6150, 0xffffffff8113060b, 0x0, 0xffffffff81433c58, 0xdead000000000100, 0xffff) = 0x0",
+      "branch  OWN: je     ffffffff811305be  -> jumps",
+      "write   [0xffff8880001d61d8] 8 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d6020] 8 bytes: 0x0 -> 0xffff8880001d6138   (at OWN)",
+      "write   [0xffff8880001d60f8] 8 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d6130] 8 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [_etext+0x2e6f28] 8 bytes: 0x8 -> 0x9   (at OWN)",
+      "return  0x0"
+     ]
+    },
+    "by": {
+     "arguments": 23
+    }
+   }
+  },
+  "ret_bits": 32,
+  "secs": 8.1
+ },
+ {
+  "name": "propagate_mount_unlock",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   27
+  ],
+  "unread": 0,
+  "tried": 22,
+  "real_calls": 1,
+  "states_kept": 8,
+  "thrown_out": {
+   "went into exc_page_fault": 8,
+   "went into exc_general_protection": 1
+  },
+  "branches": 28,
+  "branches_run": 6,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "propagate_mount_unlock+0xe",
+    "text": "je     ffffffff8110cf93",
+    "never": "jumped"
+   },
+   {
+    "at": "propagate_mount_unlock+0x2b",
+    "text": "jne    ffffffff8110cee2",
+    "never": "jumped"
+   },
+   {
+    "at": "propagate_mount_unlock+0x41",
+    "text": "je     ffffffff8110ceeb",
+    "never": "went on"
+   },
+   {
+    "at": "propagate_mount_unlock+0x50",
+    "text": "je     ffffffff8110cec7",
+    "never": "went on"
+   },
+   {
+    "at": "propagate_mount_unlock+0x50",
+    "text": "je     ffffffff8110cec7",
+    "never": "jumped"
+   },
+   {
+    "at": "propagate_mount_unlock+0x6c",
+    "text": "je     ffffffff8110cf8b",
+    "never": "went on"
+   },
+   {
+    "at": "propagate_mount_unlock+0x75",
+    "text": "je     ffffffff8110cf8b",
+    "never": "went on"
+   },
+   {
+    "at": "propagate_mount_unlock+0x75",
+    "text": "je     ffffffff8110cf8b",
+    "never": "jumped"
+   },
+   {
+    "at": "propagate_mount_unlock+0x92",
+    "text": "je     ffffffff8110cf28",
+    "never": "went on"
+   },
+   {
+    "at": "propagate_mount_unlock+0x92",
+    "text": "je     ffffffff8110cf28",
+    "never": "jumped"
+   },
+   {
+    "at": "propagate_mount_unlock+0xa0",
+    "text": "je     ffffffff8110cf49",
+    "never": "went on"
+   },
+   {
+    "at": "propagate_mount_unlock+0xa0",
+    "text": "je     ffffffff8110cf49",
+    "never": "jumped"
+   },
+   {
+    "at": "propagate_mount_unlock+0xac",
+    "text": "je     ffffffff8110cf49",
+    "never": "went on"
+   },
+   {
+    "at": "propagate_mount_unlock+0xac",
+    "text": "je     ffffffff8110cf49",
+    "never": "jumped"
+   },
+   {
+    "at": "propagate_mount_unlock+0xca",
+    "text": "je     ffffffff8110cf77",
+    "never": "went on"
+   },
+   {
+    "at": "propagate_mount_unlock+0xca",
+    "text": "je     ffffffff8110cf77",
+    "never": "jumped"
+   },
+   {
+    "at": "propagate_mount_unlock+0xd9",
+    "text": "je     ffffffff8110cf50",
+    "never": "went on"
+   },
+   {
+    "at": "propagate_mount_unlock+0xd9",
+    "text": "je     ffffffff8110cf50",
+    "never": "jumped"
+   },
+   {
+    "at": "propagate_mount_unlock+0xf4",
+    "text": "je     ffffffff8110cf8b",
+    "never": "went on"
+   },
+   {
+    "at": "propagate_mount_unlock+0xf4",
+    "text": "je     ffffffff8110cf8b",
+    "never": "jumped"
+   },
+   {
+    "at": "propagate_mount_unlock+0xf9",
+    "text": "jne    ffffffff8110cf12",
+    "never": "went on"
+   },
+   {
+    "at": "propagate_mount_unlock+0xf9",
+    "text": "jne    ffffffff8110cf12",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 8,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 3.2
+ },
+ {
+  "name": "cpu_has_xfeatures",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   9
+  ],
+  "unread": 0,
+  "tried": 9,
+  "real_calls": 1,
+  "states_kept": 7,
+  "thrown_out": {
+   "went into exc_page_fault": 3
+  },
+  "branches": 2,
+  "branches_run": 1,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "cpu_has_xfeatures+0x10",
+    "text": "jne    ffffffff8102279b",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 32,
+  "secs": 2.7
+ },
+ {
+  "name": "__x64_sys_mount",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1
+  ],
+  "steps": [
+   55,
+   152
+  ],
+  "unread": 0,
+  "tried": 12,
+  "real_calls": 2,
+  "states_kept": 13,
+  "thrown_out": {
+   "went into exc_page_fault": 1
+  },
+  "branches": 22,
+  "branches_run": 5,
+  "stepped_through": [
+   "do_mount",
+   "user_path_at"
+  ],
+  "unknown": [
+   {
+    "at": "__x64_sys_mount+0x24",
+    "text": "je     ffffffff810ff370",
+    "never": "jumped"
+   },
+   {
+    "at": "__x64_sys_mount+0x39",
+    "text": "jbe    ffffffff810ff372",
+    "never": "went on"
+   },
+   {
+    "at": "__x64_sys_mount+0x45",
+    "text": "je     ffffffff810ff397",
+    "never": "jumped"
+   },
+   {
+    "at": "__x64_sys_mount+0x60",
+    "text": "jbe    ffffffff810ff39a",
+    "never": "went on"
+   },
+   {
+    "at": "__x64_sys_mount+0x6d",
+    "text": "je     ffffffff810ff3f7",
+    "never": "went on"
+   },
+   {
+    "at": "__x64_sys_mount+0x88",
+    "text": "je     ffffffff810ff3fb",
+    "never": "went on"
+   },
+   {
+    "at": "__x64_sys_mount+0x88",
+    "text": "je     ffffffff810ff3fb",
+    "never": "jumped"
+   },
+   {
+    "at": "__x64_sys_mount+0x9f",
+    "text": "je     ffffffff810ff407",
+    "never": "went on"
+   },
+   {
+    "at": "__x64_sys_mount+0x9f",
+    "text": "je     ffffffff810ff407",
+    "never": "jumped"
+   },
+   {
+    "at": "__x64_sys_mount+0xb5",
+    "text": "jne    ffffffff810ff402",
+    "never": "went on"
+   },
+   {
+    "at": "__x64_sys_mount+0xb5",
+    "text": "jne    ffffffff810ff402",
+    "never": "jumped"
+   },
+   {
+    "at": "__x64_sys_mount+0xc3",
+    "text": "jne    ffffffff810ff3d8",
+    "never": "went on"
+   },
+   {
+    "at": "__x64_sys_mount+0xc3",
+    "text": "jne    ffffffff810ff3d8",
+    "never": "jumped"
+   },
+   {
+    "at": "__x64_sys_mount+0xd5",
+    "text": "je     ffffffff810ff452",
+    "never": "went on"
+   },
+   {
+    "at": "__x64_sys_mount+0xd5",
+    "text": "je     ffffffff810ff452",
+    "never": "jumped"
+   },
+   {
+    "at": "__x64_sys_mount+0xde",
+    "text": "ja     ffffffff810ff432",
+    "never": "went on"
+   },
+   {
+    "at": "__x64_sys_mount+0xde",
+    "text": "ja     ffffffff810ff432",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 13,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 13
+   }
+  },
+  "ret_bits": 64,
+  "secs": 5.2
+ },
+ {
+  "name": "perf_event_ctx_lock_nested",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   34,
+   34,
+   34
+  ],
+  "unread": 0,
+  "tried": 41,
+  "real_calls": 3,
+  "states_kept": 22,
+  "thrown_out": {
+   "too long to follow": 4,
+   "went into exc_page_fault": 4
+  },
+  "branches": 16,
+  "branches_run": 7,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "perf_event_ctx_lock_nested+0x26",
+    "text": "je     ffffffff81091761",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_event_ctx_lock_nested+0x35",
+    "text": "je     ffffffff81091761",
+    "never": "went on"
+   },
+   {
+    "at": "perf_event_ctx_lock_nested+0x3c",
+    "text": "jne    ffffffff8109174b",
+    "never": "went on"
+   },
+   {
+    "at": "perf_event_ctx_lock_nested+0x3c",
+    "text": "jne    ffffffff8109174b",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_event_ctx_lock_nested+0x57",
+    "text": "je     ffffffff810917a0",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_event_ctx_lock_nested+0x5b",
+    "text": "jne    ffffffff810917b7",
+    "never": "jumped"
+   },
+   {
+    "at": "perf_event_ctx_lock_nested+0x6c",
+    "text": "je     ffffffff810917be",
+    "never": "went on"
+   },
+   {
+    "at": "perf_event_ctx_lock_nested+0x82",
+    "text": "je     ffffffff81091728",
+    "never": "went on"
+   },
+   {
+    "at": "perf_event_ctx_lock_nested+0x82",
+    "text": "je     ffffffff81091728",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 22,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 21
+   }
+  },
+  "ret_bits": 64,
+  "secs": 19.2
+ },
+ {
+  "name": "mntput_no_expire",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   10,
+   10,
+   29
+  ],
+  "unread": 0,
+  "tried": 28,
+  "real_calls": 3,
+  "states_kept": 24,
+  "thrown_out": {},
+  "branches": 6,
+  "branches_run": 6,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 24,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 8.3
+ },
+ {
+  "name": "__zone_watermark_ok",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   32,
+   38,
+   39
+  ],
+  "unread": 0,
+  "tried": 63,
+  "real_calls": 3,
+  "states_kept": 30,
+  "thrown_out": {},
+  "branches": 26,
+  "branches_run": 20,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "__zone_watermark_ok+0x76",
+    "text": "jne    ffffffff810d4024",
+    "never": "went on"
+   },
+   {
+    "at": "__zone_watermark_ok+0x7f",
+    "text": "je     ffffffff810d404e",
+    "never": "went on"
+   },
+   {
+    "at": "__zone_watermark_ok+0x7f",
+    "text": "je     ffffffff810d404e",
+    "never": "jumped"
+   },
+   {
+    "at": "__zone_watermark_ok+0x8c",
+    "text": "jne    ffffffff810d405d",
+    "never": "went on"
+   },
+   {
+    "at": "__zone_watermark_ok+0x8c",
+    "text": "jne    ffffffff810d405d",
+    "never": "jumped"
+   },
+   {
+    "at": "__zone_watermark_ok+0x99",
+    "text": "jne    ffffffff810d4011",
+    "never": "went on"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 30,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 8,
+  "secs": 10.8
+ },
+ {
+  "name": "tlb_flush_mmu",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   16
+  ],
+  "steps": [
+   35,
+   76
+  ],
+  "unread": 0,
+  "tried": 22,
+  "real_calls": 2,
+  "states_kept": 13,
+  "thrown_out": {
+   "went into exc_page_fault": 1,
+   "went into exc_general_protection": 1
+  },
+  "branches": 26,
+  "branches_run": 9,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "tlb_flush_mmu+0x8e",
+    "text": "jb     ffffffff810c0fb1",
+    "never": "jumped"
+   },
+   {
+    "at": "tlb_flush_mmu+0xec",
+    "text": "je     ffffffff810c1081",
+    "never": "jumped"
+   },
+   {
+    "at": "tlb_flush_mmu+0x101",
+    "text": "je     ffffffff810c1081",
+    "never": "went on"
+   },
+   {
+    "at": "tlb_flush_mmu+0x10e",
+    "text": "jle    ffffffff810c1041",
+    "never": "went on"
+   },
+   {
+    "at": "tlb_flush_mmu+0x10e",
+    "text": "jle    ffffffff810c1041",
+    "never": "jumped"
+   },
+   {
+    "at": "tlb_flush_mmu+0x120",
+    "text": "jne    ffffffff810c1034",
+    "never": "went on"
+   },
+   {
+    "at": "tlb_flush_mmu+0x120",
+    "text": "jne    ffffffff810c1034",
+    "never": "jumped"
+   },
+   {
+    "at": "tlb_flush_mmu+0x126",
+    "text": "jae    ffffffff810c1052",
+    "never": "went on"
+   },
+   {
+    "at": "tlb_flush_mmu+0x126",
+    "text": "jae    ffffffff810c1052",
+    "never": "jumped"
+   },
+   {
+    "at": "tlb_flush_mmu+0x130",
+    "text": "jb     ffffffff810c1014",
+    "never": "went on"
+   },
+   {
+    "at": "tlb_flush_mmu+0x130",
+    "text": "jb     ffffffff810c1014",
+    "never": "jumped"
+   },
+   {
+    "at": "tlb_flush_mmu+0x14e",
+    "text": "jne    ffffffff810c1070",
+    "never": "went on"
+   },
+   {
+    "at": "tlb_flush_mmu+0x14e",
+    "text": "jne    ffffffff810c1070",
+    "never": "jumped"
+   },
+   {
+    "at": "tlb_flush_mmu+0x16c",
+    "text": "jne    ffffffff810c1007",
+    "never": "went on"
+   },
+   {
+    "at": "tlb_flush_mmu+0x16c",
+    "text": "jne    ffffffff810c1007",
+    "never": "jumped"
+   },
+   {
+    "at": "tlb_flush_mmu+0x17b",
+    "text": "jne    ffffffff810c0ffb",
+    "never": "went on"
+   },
+   {
+    "at": "tlb_flush_mmu+0x17b",
+    "text": "jne    ffffffff810c0ffb",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 13,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 5.1
+ },
+ {
+  "name": "add_probe_files",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   20,
+   20,
+   20
+  ],
+  "unread": 0,
+  "tried": 18,
+  "real_calls": 3,
+  "states_kept": 21,
+  "thrown_out": {},
+  "branches": 6,
+  "branches_run": 2,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "add_probe_files+0xc",
+    "text": "je     ffffffff8117dbcb",
+    "never": "jumped"
+   },
+   {
+    "at": "add_probe_files+0x25",
+    "text": "je     ffffffff8117dbd2",
+    "never": "jumped"
+   },
+   {
+    "at": "add_probe_files+0x42",
+    "text": "je     ffffffff8117dbf0",
+    "never": "went on"
+   },
+   {
+    "at": "add_probe_files+0x42",
+    "text": "je     ffffffff8117dbf0",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "not_built": "ld: cgu.o): in function `anvil_rs_add_probe_files': | cand.8933dd62ffbc462d-cgu.0:(.text.add_probe_files+0x7): undefined reference to `bus_attr_drivers_probe' | /usr/bin/ld: cand.8933dd62ffbc462d-cgu."
+   }
+  },
+  "ret_bits": 32,
+  "secs": 4.8
+ },
+ {
+  "name": "wakeup_flusher_threads",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   11
+  ],
+  "unread": 0,
+  "tried": 9,
+  "real_calls": 1,
+  "states_kept": 8,
+  "thrown_out": {
+   "went into exc_page_fault": 2
+  },
+  "branches": 6,
+  "branches_run": 3,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "wakeup_flusher_threads+0x18",
+    "text": "je     ffffffff8110b0a3",
+    "never": "went on"
+   },
+   {
+    "at": "wakeup_flusher_threads+0x31",
+    "text": "jne    ffffffff8110b08c",
+    "never": "went on"
+   },
+   {
+    "at": "wakeup_flusher_threads+0x31",
+    "text": "jne    ffffffff8110b08c",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 8,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 3.2
+ },
+ {
+  "name": "getname_flags",
+  "outcome": "the C went into exc_page_fault at real call 1",
+  "c_steady": [],
+  "guards": 9,
+  "real_calls": 1,
+  "states_kept": 0,
+  "thrown_out": {},
+  "branches": 0,
+  "branches_run": 0,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 64,
+  "secs": 0.4
+ },
+ {
+  "name": "__perf_event_enable",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   3
+  ],
+  "steps": [
+   768
+  ],
+  "unread": 0,
+  "tried": 18,
+  "real_calls": 1,
+  "states_kept": 11,
+  "thrown_out": {},
+  "branches": 14,
+  "branches_run": 11,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "__perf_event_enable+0x98",
+    "text": "je     ffffffff81092789",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_event_enable+0xa3",
+    "text": "jne    ffffffff810926f0",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_event_enable+0xa3",
+    "text": "jne    ffffffff810926f0",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 11,
+    "told": 8,
+    "first": {
+     "by": "breaks",
+     "said": "the Rust went into exc_invalid_op, the C returned",
+     "state": "real call 1",
+     "c_log": [
+      "write   [0xffff88800015e194] 4 bytes: 0x1 -> 0x2   (at event_sched_in+0x76)",
+      "branch  event_sched_in+0x7e: jne    ffffffff810922c6  -> jumps",
+      "call    memset(0xffff888000173980, 0x0, 0x100, 0x1, 0x0, 0x0) = 0xffff888000173980",
+      "branch  event_sched_in+0xd8: je     ffffffff810923f6  -> jumps",
+      "branch  cpu_clock_event_add+0x8: je     ffffffff81098bf8  -> goes on",
+      "write   [0xffff88800027a218] 4 bytes: 0x0 -> 0x0   (at cpu_clock_event_add+0xa)",
+      "call    local_clock(0xffff88800027a000, 0x1, 0x100, 0x0, 0x0, 0xffff888000173980) = 0x14f92238",
+      "write   [0xffff88800027a220] 8 bytes: 0x0 -> 0x14f92238   (at cpu_clock_event_add+0x19)",
+      "branch  perf_swevent_start_hrtimer+0x8: je     ffffffff81098e76  -> jumps",
+      "call    perf_event_update_userpage(0xffff88800027a000, 0x14f92238, 0x0, 0x14f92238, 0x2, 0x2) = 0x14f92238",
+      "branch  event_sched_in+0x1cd: je     ffffffff81092430  -> jumps",
+      "branch  event_sched_in+0x1f7: jne    ffffffff81092441  -> jumps",
+      "branch  event_sched_in+0x20c: jae    ffffffff81092467  -> jumps",
+      "branch  event_sched_in+0x22c: je     ffffffff8109247a  -> jumps",
+      "write   [0xffff88800015e194] 4 bytes: 0x2 -> 0x1   (at event_sched_in+0x248)",
+      "branch  event_sched_in+0x24e: jne    ffffffff81092493  -> jumps",
+      "branch  merge_sched_in+0xb9: jne    ffffffff81091fb7  -> goes on",
+      "branch  merge_sched_in+0xc2: je     ffffffff81091f7b  -> jumps",
+      "branch  merge_sched_in+0xea: je     ffffffff81091f64  -> jumps",
+      "branch  merge_sched_in+0xd0: je     ffffffff810920a8  -> jumps",
+      "write   [0xffff8880001eba38] 8 bytes: 0xffff8880001eba30 -> 0xffff88800027a020   (at merge_sched_in+0x22d)",
+      "write   [0xffff88800027a020] 8 bytes: 0xffff88800027a020 -> 0xffff8880001eba30   (at merge_sched_in+0x231)",
+      "write   [0xffff88800027a028] 8 bytes: 0xffff88800027a020 -> 0xffff8880001eba30   (at merge_sched_in+0x235)",
+      "write   [0xffff8880001eba30] 8 bytes: 0xffff8880001eba30 -> 0xffff88800027a020   (at merge_sched_in+0x239)",
+      "branch  merge_sched_in+0x128: jne    ffffffff8109209b  -> jumps",
+      "branch  visit_groups_merge+0x108: jne    ffffffff81091e85  -> goes on",
+      "call    rb_next(0xffff88800027a030, 0x14f92238, 0xffff8880001eba30, 0xffff8880001eba30, 0x2, 0x2) = 0x0",
+      "branch  visit_groups_merge+0x125: je     ffffffff81091e31  -> jumps",
+      "branch  visit_groups_merge+0x155: je     ffffffff81091e70  -> jumps",
+      "branch  visit_groups_merge+0x18f: jne    ffffffff81091dea  -> goes on",
+      "branch  ctx_sched_in+0xbb: je     ffffffff81091c4b  -> jumps",
+      "branch  ctx_resched+0x102: je     ffffffff81089789  -> jumps",
+      "branch  ctx_resched+0x12c: je     ffffffff810897c0  -> goes on",
+      "branch  ctx_resched+0x139: je     ffffffff810897c0  -> goes on",
+      "branch  ctx_resched+0x142: je     ffffffff810897a9  -> goes on",
+      "branch  ctx_resched+0x147: jne    ffffffff810897bb  -> goes on",
+      "write   [0xffff88800015e194] 4 bytes: 0x1 -> 0x0   (at ctx_resched+0x150)",
+      "branch  ctx_resched+0x156: jne    ffffffff810897bb  -> goes on",
+      "branch  ctx_resched+0x139: je     ffffffff810897c0  -> jumps",
+      "return  0xffff88800015e100"
+     ],
+     "rust_log": null
+    },
+    "by": {
+     "breaks": 8
+    },
+    "states_with_a_clock": 1
+   }
+  },
+  "ret_bits": 0,
+  "secs": 4.8
+ },
+ {
+  "name": "vma_modify_flags",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   375,
+   430,
+   513
+  ],
+  "unread": 0,
+  "tried": 18,
+  "real_calls": 3,
+  "states_kept": 21,
+  "thrown_out": {},
+  "branches": 4,
+  "branches_run": 3,
+  "stepped_through": [
+   "split_vma",
+   "vm_area_dup"
+  ],
+  "unknown": [
+   {
+    "at": "vma_modify_flags+0x99",
+    "text": "ja     ffffffff810cee79",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 21,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 64,
+  "secs": 9.1
+ },
+ {
+  "name": "fput_close_sync",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1
+  ],
+  "steps": [
+   78,
+   73
+  ],
+  "unread": 0,
+  "tried": 19,
+  "real_calls": 2,
+  "states_kept": 17,
+  "thrown_out": {},
+  "branches": 10,
+  "branches_run": 8,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "fput_close_sync+0x25",
+    "text": "jne    ffffffff810e0f40",
+    "never": "jumped"
+   },
+   {
+    "at": "fput_close_sync+0x5b",
+    "text": "jne    ffffffff810e0f37",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "not_built": "ld: /usr/bin/ld: warning: /tmp/anvil-walk.47zymece/rust/cand.elf has a LOAD segment with RWX permissions | /usr/bin/ld: /tmp/anvil-walk.47zymece/rust/libcand.a(libcand.cand.8933dd62ffbc462d-cgu.0.rcgu"
+   }
+  },
+  "ret_bits": 0,
+  "secs": 4.0
+ },
+ {
+  "name": "__radix_tree_preload",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   225,
+   12,
+   12
+  ],
+  "unread": 0,
+  "tried": 31,
+  "real_calls": 3,
+  "states_kept": 17,
+  "thrown_out": {
+   "too long to follow": 6
+  },
+  "branches": 10,
+  "branches_run": 8,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "__radix_tree_preload+0x3c",
+    "text": "je     ffffffff811b234d",
+    "never": "jumped"
+   },
+   {
+    "at": "__radix_tree_preload+0x4d",
+    "text": "jae    ffffffff811b232b",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 17,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 1,
+    "memory_differs_log_agrees": 1,
+    "memory_differs_log_agrees_first": {
+     "state": "real call 1 with rdi=0x80000000 (was 0xcc0)",
+     "said": "846 bytes of memory differ afterwards",
+     "where": [
+      [
+       357,
+       40,
+       1,
+       "207461696e74656420372e332e3820233120505245454d50",
+       "007461696e74656420372e332e3820233120505245454d50"
+      ],
+      [
+       5176,
+       3416,
+       103,
+       "801dfeffffffffff72f0ffffffffffbf801dfeffffffffff",
+       "901dfeffffffffff72f0ffffffffffbf901dfeffffffffff"
+      ]
+     ]
+    }
+   }
+  },
+  "ret_bits": 32,
+  "secs": 25.5
+ },
+ {
+  "name": "walk_page_range_vma_unsafe",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1
+  ],
+  "steps": [
+   889,
+   857
+  ],
+  "unread": 0,
+  "tried": 16,
+  "real_calls": 2,
+  "states_kept": 15,
+  "thrown_out": {
+   "too long to follow": 1
+  },
+  "branches": 8,
+  "branches_run": 7,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "walk_page_range_vma_unsafe+0x51",
+    "text": "je     ffffffff810c5917",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 15,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 32,
+  "secs": 9.4
+ },
+ {
+  "name": "rhashtable_rehash_alloc",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   225
+  ],
+  "unread": 0,
+  "tried": 6,
+  "real_calls": 1,
+  "states_kept": 7,
+  "thrown_out": {},
+  "branches": 4,
+  "branches_run": 2,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "rhashtable_rehash_alloc+0x13",
+    "text": "je     ffffffff81125312",
+    "never": "jumped"
+   },
+   {
+    "at": "rhashtable_rehash_alloc+0x24",
+    "text": "je     ffffffff81125317",
+    "never": "went on"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "not_built": "not asked: the text has 3 parameters, the built function reads 2 argument registers: the compiler may have dropped one (a static function), so its arguments cannot be matched"
+   }
+  },
+  "ret_bits": 32,
+  "secs": 1.8
+ },
+ {
+  "name": "crng_make_state",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   82,
+   1491,
+   1507
+  ],
+  "unread": 0,
+  "tried": 86,
+  "real_calls": 3,
+  "states_kept": 20,
+  "thrown_out": {
+   "went into exc_invalid_op": 31
+  },
+  "branches": 26,
+  "branches_run": 17,
+  "stepped_through": [
+   "chacha_block_generic",
+   "memcpy"
+  ],
+  "unknown": [
+   {
+    "at": "crng_make_state+0x19",
+    "text": "jae    ffffffff81177834",
+    "never": "jumped"
+   },
+   {
+    "at": "crng_make_state+0x146",
+    "text": "jae    ffffffff81177749",
+    "never": "went on"
+   },
+   {
+    "at": "crng_make_state+0x177",
+    "text": "jle    ffffffff811777df",
+    "never": "went on"
+   },
+   {
+    "at": "crng_make_state+0x17e",
+    "text": "jae    ffffffff81177781",
+    "never": "went on"
+   },
+   {
+    "at": "crng_make_state+0x17e",
+    "text": "jae    ffffffff81177781",
+    "never": "jumped"
+   },
+   {
+    "at": "crng_make_state+0x188",
+    "text": "jne    ffffffff8117762f",
+    "never": "went on"
+   },
+   {
+    "at": "crng_make_state+0x188",
+    "text": "jne    ffffffff8117762f",
+    "never": "jumped"
+   },
+   {
+    "at": "crng_make_state+0x1e8",
+    "text": "ja     ffffffff81177779",
+    "never": "jumped"
+   },
+   {
+    "at": "crng_make_state+0x21a",
+    "text": "jae    ffffffff8117781d",
+    "never": "went on"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 20,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 3
+   }
+  },
+  "ret_bits": 0,
+  "secs": 17.4
+ },
+ {
+  "name": "class_dev_iter_next",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   11,
+   11,
+   11
+  ],
+  "unread": 0,
+  "tried": 18,
+  "real_calls": 3,
+  "states_kept": 20,
+  "thrown_out": {
+   "went into exc_page_fault": 1
+  },
+  "branches": 8,
+  "branches_run": 2,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "class_dev_iter_next+0x5",
+    "text": "je     ffffffff8117fcdd",
+    "never": "jumped"
+   },
+   {
+    "at": "class_dev_iter_next+0x16",
+    "text": "je     ffffffff8117fce0",
+    "never": "went on"
+   },
+   {
+    "at": "class_dev_iter_next+0x23",
+    "text": "je     ffffffff8117fce2",
+    "never": "went on"
+   },
+   {
+    "at": "class_dev_iter_next+0x23",
+    "text": "je     ffffffff8117fce2",
+    "never": "jumped"
+   },
+   {
+    "at": "class_dev_iter_next+0x29",
+    "text": "jne    ffffffff8117fcbb",
+    "never": "went on"
+   },
+   {
+    "at": "class_dev_iter_next+0x29",
+    "text": "jne    ffffffff8117fcbb",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 20,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 64,
+  "secs": 6.7
+ },
+ {
+  "name": "get_pipe_info",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   5,
+   10,
+   5
+  ],
+  "unread": 0,
+  "tried": 19,
+  "real_calls": 3,
+  "states_kept": 22,
+  "thrown_out": {},
+  "branches": 2,
+  "branches_run": 2,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 22,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 64,
+  "secs": 7.3
+ },
+ {
+  "name": "put_prev_task_rt",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   19
+  ],
+  "unread": 0,
+  "tried": 9,
+  "real_calls": 1,
+  "states_kept": 10,
+  "thrown_out": {},
+  "branches": 6,
+  "branches_run": 6,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 10,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 3.6
+ },
+ {
+  "name": "update_curr_fair",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   12
+  ],
+  "unread": 0,
+  "tried": 7,
+  "real_calls": 1,
+  "states_kept": 7,
+  "thrown_out": {},
+  "branches": 2,
+  "branches_run": 1,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "update_curr_fair+0x5",
+    "text": "jne    ffffffff8105c030",
+    "never": "went on"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 2.6
+ }
+]

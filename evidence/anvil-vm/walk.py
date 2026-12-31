@@ -125,15 +125,21 @@ def candidates(log, at, lo_stack, entry_sp, fixed):
 def calls_of(log, arity, blob, lo_stack, hi_stack):
     """The calls that leave the code, as they can be compared between the C and a translation, with the memory written
     so far at each: [(name, args, {byte address: value})] and the last entry ('return', (), writes)."""
-    out, cur, orig = [], {}, {}
+    out, cur, orig, kern = [], {}, {}, set()
 
     def effect():
         return {b: v for b, v in cur.items() if v != orig[b] and not (blob and blob[0] <= b < blob[1])}
     for e in log['events']:
         if e[0] == 'w':
             old, new = bytes.fromhex(e[2]), bytes.fromhex(e[3])
+            # A stored address of the kernel's own data counts as that address; where the Rust stores an address of
+            # its own code or constants instead (its own copy of a text: `name = "lapic-deadline"` in setup_APIC_timer,
+            # told wrongly on 31 Dec, A-JUDGE2), that is taken like such an argument of a call: not compared by number.
+            v8 = int.from_bytes(new, 'little') if len(new) == 8 else 0
+            own = bool(blob) and blob[0] <= v8 < blob[1]
             for k in range(len(new)):
-                orig.setdefault(e[1] + k, old[k]); cur[e[1] + k] = new[k]
+                orig.setdefault(e[1] + k, old[k]); cur[e[1] + k] = 'OWN' if own else new[k]
+                (kern.add if v8 >= 0xffffffff80000000 and not own else kern.discard)(e[1] + k)
         elif e[0] == 'c' and not T.QUIET.search(e[1]):
             a = arity.get(e[1].split('+')[0]) if '+' not in e[1] else None
             args = []
@@ -146,8 +152,8 @@ def calls_of(log, arity, blob, lo_stack, hi_stack):
                     args.append(v & ((1 << bits) - 1))
             # The second return register counts only where it looks like the small half of a pair (nanoseconds beside
             # seconds): otherwise it is whatever the called function left there, often an address of the caller's stack.
-            out.append((e[1], tuple(args), effect(), (e[3], e[6] if e[6] < 1 << 32 else None)))
-    out.append(('return', (), effect(), None))
+            out.append((e[1], tuple(args), effect(), (e[3], e[6] if e[6] < 1 << 32 else None), frozenset(kern)))
+    out.append(('return', (), effect(), None, frozenset(kern)))
     return out
 
 
@@ -165,10 +171,11 @@ def against_log(cc, rc):
             show = lambda t: '(' + ', '.join(x if isinstance(x, str) else hex(x) for x in t) + ')'
             return dict(by='arguments', said=f'call {k + 1}, {c[0]}: the C passes {show(c[1])}, the Rust {show(r[1])}')
         if c[2] != r[2]:
-            keys = sorted(b for b in set(c[2]) | set(r[2]) if c[2].get(b) != r[2].get(b))
-            b = keys[0]
-            return dict(by='writes before a call' if c[0] != 'return' else 'writes', said=f'{"before call %d (%s)" % (k + 1, c[0]) if c[0] != "return" else "at the return"}: {len(keys)} bytes written differently, first [{b:#x}]: '
-                        f'the C {"%#x" % c[2][b] if b in c[2] else "leaves it"}, the Rust {"%#x" % r[2][b] if b in r[2] else "leaves it"}')
+            keys = sorted(b for b in set(c[2]) | set(r[2]) if c[2].get(b) != r[2].get(b) and not (r[2].get(b) == 'OWN' and b in c[4]))
+            b = keys[0] if keys else None; hx = lambda x: 'an address of its own' if x == 'OWN' else '%#x' % x
+            if keys:
+              return dict(by='writes before a call' if c[0] != 'return' else 'writes', said=f'{"before call %d (%s)" % (k + 1, c[0]) if c[0] != "return" else "at the return"}: {len(keys)} bytes written differently, first [{b:#x}]: '
+                        f'the C {hx(c[2][b]) if b in c[2] else "leaves it"}, the Rust {hx(r[2][b]) if b in r[2] else "leaves it"}')
         if c[3] != r[3]:
             # Same call, same arguments, same memory written before it, and the called function answers differently: a
             # clock or a counter of the machine. What follows depends on that answer and cannot be compared line by line.
@@ -211,15 +218,64 @@ def told_w(ref, other, ma, mb, c_ret, other_ret, lo, hi):
     return dict(return_differs=d['return_differs'], bytes_differ=n, told=d['return_differs'] or n > 0, where=where)
 
 
+UNUSED = {}      # {name: places of the parameters its text never names}, from unused.json beside the translations (ease_in.py export)
+ARGS = [('rdi', 'edi', 'di', 'dil'), ('rsi', 'esi', 'si', 'sil'), ('rdx', 'edx', 'dx', 'dl', 'dh'), ('rcx', 'ecx', 'cx', 'cl', 'ch'),
+        ('r8', 'r8d', 'r8w', 'r8b'), ('r9', 'r9d', 'r9w', 'r9b')]
+SETS = re.compile(r'mov|lea$|pop$|set')
+
+
+def args_read(vmlinux, lo, hi):
+    """Which of the six argument registers the machine code reads before it sets them, going down the listing: the
+    arguments the built function really takes. [bool] * 6."""
+    first = {}
+    for at, i in sorted(T.disasm(vmlinux, lo, hi).items()):
+        if i.kind in ('call', 'jmp', 'jcc', 'ret') or not i.ops:
+            continue
+        for k, names in enumerate(ARGS):
+            if k in first:
+                continue
+            pat = r'\b(?:' + '|'.join(names) + r')\b'
+            inside = any(re.search(pat, x) for o in i.ops for x in re.findall(r'\[[^\]]*\]', o))
+            bare = [bool(re.fullmatch(pat, o)) for o in i.ops]
+            if inside or any(bare[1:]):
+                first[k] = True
+            elif bare[0]:
+                same = len(i.ops) == 2 and i.ops[0] == i.ops[1] and i.m in ('xor', 'sub')
+                first[k] = not (same or (SETS.match(i.m) and not i.m.startswith('cmov')) or len(i.ops) == 1 and i.m == 'pop')
+    return [first.get(k, False) for k in range(6)]
+
+
+def other_arguments(vmlinux, lo, hi, n, is_global, unused=None):
+    """Words when the built C function may take other arguments than its text says, else None. A function no other file
+    can call may be built without a parameter nothing uses (clang does this and keeps the name): the arguments behind it
+    move up one register. `rhashtable_rehash_alloc(ht, old_tbl, size)` is called as (old_tbl, size) in the lab kernel;
+    the translation, written to the text, took 0x20 for a pointer and faulted (told wrongly on 31 Dec 2026, A-JUDGE2).
+    The sign: the code reads fewer argument registers than the text has parameters, and those it reads are the first
+    ones with no gap. (With the text's order kept, an unused first or middle parameter leaves a gap. An unused LAST one
+    looks the same as a dropped one and is left out too: nothing is lost by not asking, something is by asking wrongly.)"""
+    if is_global or not n or n > 6:
+        return None
+    r = args_read(vmlinux, lo, hi)[:n]
+    k = sum(r)
+    if k < n and all(r[:k]):
+        if unused is not None and sorted(unused) == list(range(k, n)):
+            return None      # the text itself never names its last parameters: dropped or not, no argument has moved
+        return f'the text has {n} parameters, the built function reads {k} argument registers: the compiler may have dropped one (a static function), so its arguments cannot be matched'
+    return None
+
+
 def one(a, name, addr, start, victim, work, rustc, syms, arity, fixed, guards, where_global):
     r = dict(name=name); t0 = time.time(); src = Path(a.src)
     files = [('rust', src / f'{name}.rs')] if (src / f'{name}.rs').exists() else []
     files += [(f.name[len(name) + 1:-3], f) for f in sorted(src.glob(f'{name}.plant*.rs')) if f.name != f'{name}.plant.rs'] if a.plants else []
     files += [(f.name[len(name) + 1:-3], f) for f in sorted(src.glob(f'{name}.wrong*.rs'))]
     built, codes, inl = {}, {}, set()
+    ar = arity.get(name)
+    ext = T.Code(a.vmlinux, syms).extent(addr)
+    shifted = other_arguments(a.vmlinux, ext[0], ext[1], len(ar['p']), name in where_global, UNUSED.get(name)) if ar and not ar.get('va') and ext else None
     for tag, f in files:
         w = work / tag; w.mkdir()
-        built[tag] = E.build(a, name, f, victim[0], victim[1], w, rustc)
+        built[tag] = E.build(a, name, f, victim[0], victim[1], w, rustc) if not shifted else (None, 'not asked: ' + shifted)
         if built[tag][0] is not None:
             blob, entry = built[tag]
             c = T.Code(a.vmlinux, syms); c.add_blob(w / 'cand.elf', victim[0], victim[0] + len(blob)); codes[tag] = c; c.inl = inl
@@ -329,9 +385,21 @@ def one(a, name, addr, start, victim, work, rustc, syms, arity, fixed, guards, w
                     # compared, only the return value, the calls and the function's own writes up to the clock.
                     v['states_reading_a_clock_memory_not_compared'] = v.get('states_reading_a_clock_memory_not_compared', 0) + 1
                     d = dict(d, bytes_differ=0)
-                if d['bytes_differ']:
-                    why = dict(by='memory', said=f"{d['bytes_differ']} bytes of memory differ afterwards", where=d['where'][:2]); break
                 why = against_log(calls_of(clog, arity, None, lo, hi), calls_of(rlog, arity, codes[tag].blob, lo, hi))
+                if d['bytes_differ']:
+                    # Memory differs afterwards. The log says where it comes from, and that is what is reported: a call
+                    # left out, another argument, another store. When the log shows NO difference (every store of the
+                    # function itself, every call with its arguments and the order of all of it are the same), the
+                    # difference was made by a called function or an interrupt given the same input: time charged to the
+                    # task by a tick (wait_consider_task), the time stamp in a printed warning (__radix_tree_preload).
+                    # Such a state is counted apart and shown, not held against the translation (A-JUDGE2, 31 Dec 2026).
+                    mem = f"{d['bytes_differ']} bytes of memory differ afterwards"
+                    if why and why['by'] is not None:
+                        why = dict(why, said=why['said'] + f' ({mem})')
+                    elif not why:
+                        v['memory_differs_log_agrees'] = v.get('memory_differs_log_agrees', 0) + 1
+                        v.setdefault('memory_differs_log_agrees_first', dict(state=what, said=mem, where=d['where'][:2]))
+                        break
                 if why and why['by'] is None:
                     v['states_with_a_clock'] = v.get('states_with_a_clock', 0) + 1; why = None; break
                 new = {n for n in (why or {}).get('names', ()) if n in where_global and n not in inl}
@@ -529,6 +597,8 @@ def main():
     fixed = (one_addr['_text'], one_addr['__end_rodata'])
     guards = {where[n][0]: n for n in (*GUARDS, *filter(None, os.environ.get('ANVIL_VM_GUARDS', '').split(','))) if n in where}      # try_unverifiable.py adds kasan_report
     where_global = {s[1] for s in syms if s[2] == 'T'}
+    if (Path(a.src) / 'unused.json').exists():
+        UNUSED.update(json.loads((Path(a.src) / 'unused.json').read_text()))
     rows = []
     for name in [n for n in Path(a.names).read_text().split() if n]:
         work = Path(tempfile.mkdtemp(prefix='anvil-walk.'))

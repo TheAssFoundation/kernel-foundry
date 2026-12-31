@@ -1,0 +1,3051 @@
+[
+ {
+  "name": "free_kthread_struct",
+  "outcome": "never called by the workload"
+ },
+ {
+  "name": "generic_file_mmap_prepare",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   16,
+   16,
+   16
+  ],
+  "unread": 0,
+  "tried": 19,
+  "real_calls": 3,
+  "states_kept": 22,
+  "thrown_out": {},
+  "branches": 4,
+  "branches_run": 3,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "generic_file_mmap_prepare+0x14",
+    "text": "je     ffffffff810a0191",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 22,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 22,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant2": {
+    "states": 22,
+    "told": 22,
+    "first": {
+     "by": "breaks",
+     "said": "the Rust went into exc_general_protection, the C returned",
+     "state": "real call 1",
+     "c_log": [
+      "enter   with the six argument registers 0xffff888000173b98, 0x8000000000000025, 0x71, 0x0, 0xfffffffffffff, 0x1   (stack pointer 0xffff888000173958: addresses just above it are the caller's variables)",
+      "branch  generic_file_mmap_prepare+0x14: je     ffffffff810a0191  -> goes on",
+      "branch  generic_file_mmap_prepare+0x1a: jne    ffffffff810a0185  -> goes on",
+      "call    touch_atime(0xffff888000265100, 0x8000000000000025, 0x71, 0x0, 0xfffffffffffff, 0x1) = 0x0",
+      "write   [0xffff888000173bd8] 8 bytes: 0xffffffff8120e898 -> 0xffffffff8120c8c8   (at generic_file_mmap_prepare+0x25)",
+      "return  0x0"
+     ],
+     "rust_log": null
+    },
+    "by": {
+     "breaks": 22
+    }
+   }
+  },
+  "ret_bits": 32,
+  "secs": 10.3
+ },
+ {
+  "name": "smp_text_poke_single",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   2,
+   2,
+   2
+  ],
+  "unread": 0,
+  "tried": 18,
+  "real_calls": 3,
+  "states_kept": 12,
+  "thrown_out": {
+   "went into exc_page_fault": 5,
+   "went into exc_invalid_op": 3,
+   "went into exc_double_fault": 1
+  },
+  "branches": 0,
+  "branches_run": 0,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 12,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 4.1
+ },
+ {
+  "name": "task_work_match",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   3
+  ],
+  "unread": 0,
+  "tried": 6,
+  "real_calls": 1,
+  "states_kept": 7,
+  "thrown_out": {},
+  "branches": 0,
+  "branches_run": 0,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 8,
+  "secs": 2.6
+ },
+ {
+  "name": "timer_interrupt",
+  "outcome": "never called by the workload"
+ },
+ {
+  "name": "__device_driver_lock",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   9,
+   9,
+   9
+  ],
+  "unread": 0,
+  "tried": 27,
+  "real_calls": 3,
+  "states_kept": 20,
+  "thrown_out": {
+   "went into exc_page_fault": 7,
+   "went into exc_general_protection": 3
+  },
+  "branches": 6,
+  "branches_run": 1,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "__device_driver_lock+0xb",
+    "text": "je     ffffffff8117ebb7",
+    "never": "went on"
+   },
+   {
+    "at": "__device_driver_lock+0x10",
+    "text": "je     ffffffff8117ebb7",
+    "never": "went on"
+   },
+   {
+    "at": "__device_driver_lock+0x10",
+    "text": "je     ffffffff8117ebb7",
+    "never": "jumped"
+   },
+   {
+    "at": "__device_driver_lock+0x16",
+    "text": "je     ffffffff8117ebb7",
+    "never": "went on"
+   },
+   {
+    "at": "__device_driver_lock+0x16",
+    "text": "je     ffffffff8117ebb7",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 20,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "not_built": "rustc: t scope\n  --> /scratch/kf-vm/src/__device_driver_lock.plant1.rs:12:20\n   |\n12 |     mutex_lock(dev.saturating_add(136));\n   |                    ^^^^^^^^^^^^^^ method not found in `*mut u8`\n\ner"
+   },
+   "plant2": {
+    "states": 20,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 9.2
+ },
+ {
+  "name": "ramfs_symlink",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   13
+  ],
+  "steps": [
+   38
+  ],
+  "unread": 0,
+  "tried": 6,
+  "real_calls": 1,
+  "states_kept": 7,
+  "thrown_out": {},
+  "branches": 4,
+  "branches_run": 2,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "ramfs_symlink+0x24",
+    "text": "je     ffffffff8111968f",
+    "never": "jumped"
+   },
+   {
+    "at": "ramfs_symlink+0x41",
+    "text": "je     ffffffff81119696",
+    "never": "went on"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 7,
+    "excused_by_a_later_run_of_the_c": 1
+   },
+   "plant1": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 7,
+    "states_reading_a_clock_memory_not_compared": 1,
+    "excused_by_a_later_run_of_the_c": 3
+   },
+   "plant2": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 7,
+    "excused_by_a_later_run_of_the_c": 1
+   },
+   "plant3": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "excused_by_a_later_run_of_the_c": 5,
+    "states_with_a_clock": 7,
+    "states_reading_a_clock_memory_not_compared": 1
+   }
+  },
+  "ret_bits": 32,
+  "secs": 14.1
+ },
+ {
+  "name": "exact_lock",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   7
+  ],
+  "unread": 0,
+  "tried": 6,
+  "real_calls": 1,
+  "states_kept": 7,
+  "thrown_out": {},
+  "branches": 0,
+  "branches_run": 0,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 32,
+  "secs": 3.5
+ },
+ {
+  "name": "workingset_activation",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   8
+  ],
+  "unread": 0,
+  "tried": 8,
+  "real_calls": 1,
+  "states_kept": 9,
+  "thrown_out": {},
+  "branches": 4,
+  "branches_run": 4,
+  "stepped_through": [
+   "workingset_age_nonresident"
+  ],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 9,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 1
+   },
+   "plant1": {
+    "states": 9,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 1
+   },
+   "plant2": {
+    "states": 9,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 1
+   },
+   "plant3": {
+    "states": 9,
+    "told": 9,
+    "first": {
+     "by": "writes",
+     "said": "at the return: 2 bytes written differently, first [0xffffffff814b4af8]: the C 0x1, the Rust leaves it (2 bytes of memory differ afterwards)",
+     "state": "real call 1",
+     "c_log": [
+      "enter   with the six argument registers 0xffffea00000562c0, 0x2, 0x50003, 0xffffffff814ab178, 0x50003, 0xfff0000000000f98   (stack pointer 0xffff888000173d18: addresses just above it are the caller's variables)",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000002 -> 0x8000000000000003   (at workingset_activation)",
+      "branch  workingset_activation+0x13: je     ffffffff810b0f4b  -> jumps",
+      "write   [_etext+0x2ef7f8] 8 bytes: 0x0 -> 0x1   (at workingset_activation+0x1b)",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000003 -> 0x8000000000000002   (at workingset_activation+0x22)",
+      "branch  workingset_activation+0x29: je     ffffffff810b0f5c  -> goes on",
+      "return  0x1"
+     ],
+     "rust_log": [
+      "enter   with the six argument registers 0xffffea00000562c0, 0x2, 0x50003, 0xffffffff814ab178, 0x50003, 0xfff0000000000f98   (stack pointer 0xffff888000173d18: addresses just above it are the caller's variables)",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000002 -> 0x8000000000000003   (at OWN)",
+      "branch  OWN: je     ffffffff8113045c  -> jumps",
+      "write   [_etext+0x2ef7f9] 8 bytes: 0x0 -> 0x1   (at workingset_age_nonresident)",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000003 -> 0x8000000000000002   (at OWN)",
+      "branch  OWN: je     ffffffff81130475  -> goes on",
+      "return  0x6"
+     ]
+    },
+    "by": {
+     "writes": 8,
+     "writes before a call": 1
+    }
+   }
+  },
+  "ret_bits": 0,
+  "secs": 18.2
+ },
+ {
+  "name": "__perf_event_read",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   3
+  ],
+  "steps": [
+   81
+  ],
+  "unread": 0,
+  "tried": 13,
+  "real_calls": 1,
+  "states_kept": 12,
+  "thrown_out": {},
+  "branches": 26,
+  "branches_run": 12,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "__perf_event_read+0x75",
+    "text": "jne    ffffffff81093e40",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_event_read+0x7e",
+    "text": "je     ffffffff81093ebe",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_event_read+0x7e",
+    "text": "je     ffffffff81093ebe",
+    "never": "jumped"
+   },
+   {
+    "at": "__perf_event_read+0x8e",
+    "text": "je     ffffffff81093e98",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_event_read+0xb1",
+    "text": "jne    ffffffff81093e83",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_event_read+0xb1",
+    "text": "jne    ffffffff81093e83",
+    "never": "jumped"
+   },
+   {
+    "at": "__perf_event_read+0xca",
+    "text": "je     ffffffff81093edf",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_event_read+0xca",
+    "text": "je     ffffffff81093edf",
+    "never": "jumped"
+   },
+   {
+    "at": "__perf_event_read+0x109",
+    "text": "je     ffffffff81093e40",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_event_read+0x109",
+    "text": "je     ffffffff81093e40",
+    "never": "jumped"
+   },
+   {
+    "at": "__perf_event_read+0x12a",
+    "text": "je     ffffffff81093e8c",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_event_read+0x12a",
+    "text": "je     ffffffff81093e8c",
+    "never": "jumped"
+   },
+   {
+    "at": "__perf_event_read+0x135",
+    "text": "jne    ffffffff81093f0a",
+    "never": "went on"
+   },
+   {
+    "at": "__perf_event_read+0x135",
+    "text": "jne    ffffffff81093f0a",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 12,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 11
+   },
+   "plant1": {
+    "states": 12,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 11
+   },
+   "plant2": {
+    "states": 12,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 11
+   },
+   "plant3": {
+    "states": 12,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 11
+   }
+  },
+  "ret_bits": 0,
+  "secs": 9.3
+ },
+ {
+  "name": "irq_activate",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   6,
+   6,
+   6
+  ],
+  "unread": 0,
+  "tried": 19,
+  "real_calls": 3,
+  "states_kept": 22,
+  "thrown_out": {},
+  "branches": 2,
+  "branches_run": 2,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 22,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 22,
+    "told": 22,
+    "first": {
+     "by": "breaks",
+     "said": "the Rust went into exc_general_protection, the C returned",
+     "state": "real call 1",
+     "c_log": [
+      "enter   with the six argument registers 0xffff888000157e00, 0xffff888000157e00, 0x0, 0xffff88800016e000, 0xdead000000000100, 0xffff888000157e60   (stack pointer 0xffff888000173be8: addresses just above it are the caller's variables)",
+      "branch  irq_activate+0x8: jne    ffffffff810769c5  -> goes on",
+      "call    irq_domain_activate_irq(0xffff888000157e18, 0x0, 0x0, 0xffff88800016e000, 0xdead000000000100, 0xffff888000157e60) = 0x0   [tail call]",
+      "return  0x0"
+     ],
+     "rust_log": null
+    },
+    "by": {
+     "breaks": 22
+    }
+   }
+  },
+  "ret_bits": 32,
+  "secs": 7.5
+ },
+ {
+  "name": "tty_unthrottle",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   13
+  ],
+  "unread": 0,
+  "tried": 8,
+  "real_calls": 1,
+  "states_kept": 8,
+  "thrown_out": {},
+  "branches": 4,
+  "branches_run": 3,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "tty_unthrottle+0x2e",
+    "text": "je     ffffffff81158855",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 8,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 8,
+    "told": 1,
+    "first": {
+     "by": "breaks",
+     "said": "the Rust went into exc_general_protection, the C returned",
+     "state": "real call 1 with [0xffff888000268150] 8 bytes = 0x1 (was 0x420)",
+     "c_log": [
+      "enter   with the six argument registers 0xffff888000268000, 0x1, 0x1, 0x0, 0x0, 0xffffc90000001060   (stack pointer 0xffff888000173c28: addresses just above it are the caller's variables)",
+      "call    down_write(0xffff888000268090, 0x1, 0x1, 0x0, 0x0, 0xffffc90000001060) = 0xffff88800016e000",
+      "write   [0xffff888000268150] 8 bytes: 0x1 -> 0x0   (at tty_unthrottle+0x15)",
+      "branch  tty_unthrottle+0x1e: jae    ffffffff81158855  -> goes on",
+      "branch  tty_unthrottle+0x2e: je     ffffffff81158855  -> goes on",
+      "branch  uart_unthrottle+0x13: je     ffffffff8116d325  -> goes on",
+      "write   [0xffff88800025e13c] 4 bytes: 0x1 -> 0x2   (at uart_unthrottle+0x1f)",
+      "branch  uart_unthrottle+0x26: je     ffffffff8116d281  -> jumps",
+      "branch  uart_unthrottle+0x3b: je     ffffffff8116d325  -> goes on",
+      "branch  uart_unthrottle+0x61: je     ffffffff8116d2cb  -> jumps",
+      "branch  uart_unthrottle+0x7f: je     ffffffff8116d2e0  -> jumps",
+      "branch  uart_unthrottle+0x94: je     ffffffff8116d2f5  -> jumps",
+      "write   [0xffff88800025e13c] 4 bytes: 0x2 -> 0x1   (at uart_unthrottle+0xac)",
+      "branch  uart_unthrottle+0xb2: jne    ffffffff8116d325  -> jumps",
+      "write   [0xffff88800026818c] 4 bytes: 0x0 -> 0x0   (at tty_unthrottle+0x35)",
+      "call    up_write(0xffff888000268090, 0x1, 0x2, 0x0, 0x0, 0xffffc90000001060) = 0x1   [tail call]",
+      "return  0x1"
+     ],
+     "rust_log": null
+    },
+    "by": {
+     "breaks": 1
+    }
+   }
+  },
+  "ret_bits": 0,
+  "secs": 3.9
+ },
+ {
+  "name": "__x64_sys_getrusage",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   6
+  ],
+  "steps": [
+   25
+  ],
+  "unread": 0,
+  "tried": 6,
+  "real_calls": 1,
+  "states_kept": 6,
+  "thrown_out": {
+   "went into exc_page_fault": 1
+  },
+  "branches": 2,
+  "branches_run": 1,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "__x64_sys_getrusage+0x10",
+    "text": "jb     ffffffff81046e7d",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 6,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 6,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant2": {
+    "states": 6,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant3": {
+    "states": 6,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 64,
+  "secs": 4.8
+ },
+ {
+  "name": "mm_sysfs_init",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   9
+  ],
+  "unread": 0,
+  "real_calls": 1,
+  "states_kept": 1,
+  "thrown_out": {},
+  "branches": 0,
+  "branches_run": 0,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 1,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 1
+   },
+   "plant1": {
+    "states": 1,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 1
+   }
+  },
+  "ret_bits": 32,
+  "secs": 3.4
+ },
+ {
+  "name": "irq_work_single",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   6
+  ],
+  "steps": [
+   21
+  ],
+  "unread": 0,
+  "tried": 7,
+  "real_calls": 1,
+  "states_kept": 8,
+  "thrown_out": {},
+  "branches": 2,
+  "branches_run": 2,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 8,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 6
+   },
+   "plant1": {
+    "states": 8,
+    "told": 8,
+    "first": {
+     "by": "writes before a call",
+     "said": "before call 1 (rcuwait_wake_up): 1 bytes written differently, first [0xffffffff814b11f0]: the C 0x26, the Rust leaves it",
+     "state": "real call 1",
+     "c_log": [
+      "enter   with the six argument registers 0xffffffff814b11e8, 0x46, 0xf, 0x46, 0xffffffff814a9c78, 0x0   (stack pointer 0xffffffff81409fa8: addresses just above it are the caller's variables)",
+      "write   [_etext+0x2ebef0] 4 bytes: 0x27 -> 0x26   (at irq_work_single+0x11)",
+      "call    rcuwait_wake_up(0xffffffff814b11e0, 0x46, 0xf, 0x46, 0xffffffff814a9c78, 0x0) = 0x1   [tail call]",
+      "write   [_etext+0x2ebef0] 4 bytes: 0x26 -> 0x24   (at irq_work_single+0x1d)",
+      "branch  irq_work_single+0x2d: jb     ffffffff81088fef  -> jumps",
+      "return  0x2fd3fbff078bfbff"
+     ],
+     "rust_log": [
+      "enter   with the six argument registers 0xffffffff814b11e8, 0x46, 0xf, 0x46, 0xffffffff814a9c78, 0x0   (stack pointer 0xffffffff81409fa8: addresses just above it are the caller's variables)",
+      "write   [_etext+0x2ebef1] 4 bytes: 0x0 -> 0x0   (at OWN)",
+      "branch  OWN: je     ffffffff811304a5  -> goes on",
+      "call    rcuwait_wake_up(0xffffffff814b11e0, 0x46, 0xf, 0x46, 0xffffffff814a9c78, 0x0) = 0x1   [tail call]",
+      "branch  OWN: jne    ffffffff8113047e  -> goes on",
+      "write   [_etext+0x2ebef1] 4 bytes: 0x0 -> 0x0   (at OWN)",
+      "branch  OWN: jne    ffffffff811304a0  -> jumps",
+      "return  0xffffffff814b7af0"
+     ]
+    },
+    "by": {
+     "writes before a call": 8
+    },
+    "states_reading_a_clock_memory_not_compared": 8
+   }
+  },
+  "ret_bits": 0,
+  "secs": 14.1
+ },
+ {
+  "name": "mas_alloc_nodes",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   28,
+   214,
+   214
+  ],
+  "unread": 0,
+  "tried": 18,
+  "real_calls": 3,
+  "states_kept": 21,
+  "thrown_out": {},
+  "branches": 18,
+  "branches_run": 5,
+  "stepped_through": [
+   "kmem_cache_alloc_noprof",
+   "memset"
+  ],
+  "unknown": [
+   {
+    "at": "mas_alloc_nodes+0x7",
+    "text": "je     ffffffff811abe3f",
+    "never": "jumped"
+   },
+   {
+    "at": "mas_alloc_nodes+0x1c",
+    "text": "jne    ffffffff811abdc5",
+    "never": "jumped"
+   },
+   {
+    "at": "mas_alloc_nodes+0x23",
+    "text": "je     ffffffff811abe40",
+    "never": "went on"
+   },
+   {
+    "at": "mas_alloc_nodes+0x2c",
+    "text": "jne    ffffffff811abe5b",
+    "never": "went on"
+   },
+   {
+    "at": "mas_alloc_nodes+0x2c",
+    "text": "jne    ffffffff811abe5b",
+    "never": "jumped"
+   },
+   {
+    "at": "mas_alloc_nodes+0x41",
+    "text": "je     ffffffff811abe18",
+    "never": "went on"
+   },
+   {
+    "at": "mas_alloc_nodes+0x41",
+    "text": "je     ffffffff811abe18",
+    "never": "jumped"
+   },
+   {
+    "at": "mas_alloc_nodes+0x4d",
+    "text": "jbe    ffffffff811abe31",
+    "never": "went on"
+   },
+   {
+    "at": "mas_alloc_nodes+0x4d",
+    "text": "jbe    ffffffff811abe31",
+    "never": "jumped"
+   },
+   {
+    "at": "mas_alloc_nodes+0x65",
+    "text": "je     ffffffff811abe31",
+    "never": "went on"
+   },
+   {
+    "at": "mas_alloc_nodes+0x65",
+    "text": "je     ffffffff811abe31",
+    "never": "jumped"
+   },
+   {
+    "at": "mas_alloc_nodes+0x8f",
+    "text": "je     ffffffff811abe07",
+    "never": "jumped"
+   },
+   {
+    "at": "mas_alloc_nodes+0xa5",
+    "text": "jne    ffffffff811abe39",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 21,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 21,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant2": {
+    "states": 21,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant3": {
+    "states": 21,
+    "told": 21,
+    "first": {
+     "by": "writes",
+     "said": "at the return: 9 bytes written differently, first [0xffff888000173e01]: the C 0x91, the Rust leaves it (9 bytes of memory differ afterwards)",
+     "state": "real call 1",
+     "c_log": [
+      "enter   with the six argument registers 0xffff888000173dc8, 0xcc0, 0x0, 0x1, 0x1, 0xffff888000278000   (stack pointer 0xffff888000173d40: addresses just above it are the caller's variables)",
+      "branch  mas_alloc_nodes+0x7: je     ffffffff811abe3f  -> goes on",
+      "branch  mas_alloc_nodes+0x1c: jne    ffffffff811abdc5  -> goes on",
+      "branch  mas_alloc_nodes+0x23: je     ffffffff811abe40  -> jumps",
+      "branch  mas_alloc_nodes+0xa5: jne    ffffffff811abe39  -> goes on",
+      "branch  slab_alloc_node+0xc: je     ffffffff810d8014  -> goes on",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000000 -> 0x8000000000000001   (at alloc_from_pcs)",
+      "branch  alloc_from_pcs+0xd: je     ffffffff810db20b  -> jumps",
+      "write   [0xffff88800ffcb220] 1 bytes: 0x0 -> 0x1   (at alloc_from_pcs+0x1b)",
+      "branch  alloc_from_pcs+0x21: je     ffffffff810db208  -> goes on",
+      "branch  alloc_from_pcs+0x2f: je     ffffffff810db247  -> jumps",
+      "write   [0xffff88800ffcb220] 1 bytes: 0x1 -> 0x0   (at alloc_from_pcs+0x57)",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000000   (at alloc_from_pcs+0x5a)",
+      "branch  alloc_from_pcs+0x61: jne    ffffffff810db208  -> jumps",
+      "branch  slab_alloc_node+0x27: je     ffffffff810d8019  -> jumps",
+      "branch  ___slab_alloc+0x6d: jne    ffffffff810db5a1  -> goes on",
+      "branch  ___slab_alloc+0x7a: je     ffffffff810db3ea  -> goes on",
+      "branch  ___slab_alloc+0x84: je     ffffffff810db3ea  -> goes on",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000000 -> 0x8000000000000001   (at ___slab_alloc+0x96)",
+      "branch  ___slab_alloc+0xa8: je     ffffffff810db3c1  -> goes on",
+      "branch  ___slab_alloc+0xb9: jb     ffffffff810db392  -> goes on",
+      "write   [0xffffea0000005660] 8 bytes: 0xffff888000159100 -> 0xffff888000159200   (at ___slab_alloc+0xcb)",
+      "write   [0xffffea0000005668] 8 bytes: 0x100001 -> 0x100002   (at ___slab_alloc+0xde)",
+      "branch  ___slab_alloc+0xf1: jne    ffffffff810db383  -> jumps",
+      "branch  ___slab_alloc+0x116: jne    ffffffff810db3c4  -> jumps",
+      "branch  ___slab_alloc+0x158: jae    ffffffff810db3cb  -> jumps",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000000   (at ___slab_alloc+0x15b)",
+      "branch  ___slab_alloc+0x16b: je     ffffffff810db5d8  -> goes on",
+      "branch  ___slab_alloc+0x174: jne    ffffffff810db613  -> jumps",
+      "branch  slab_alloc_node+0x30: jg     ffffffff810d8031  -> goes on",
+      "branch  slab_post_alloc_hook+0x17: jg     ffffffff810d8f32  -> goes on",
+      "branch  slab_post_alloc_hook+0x35: jne    ffffffff810d8f21  -> jumps",
+      "branch  slab_post_alloc_hook+0x47: jne    ffffffff810d8f06  -> goes on",
+      "write   [0xffff888000173e00] 8 bytes: 0x0 -> 0xffff888000159100   (at mas_alloc_nodes+0xb5)",
+      "branch  mas_alloc_nodes+0x8f: je     ffffffff811abe07  -> goes on",
+      "write   [0xffff888000173e08] 8 bytes: 0x1 -> 0x0   (at mas_alloc_nodes+0x91)",
+      "return  0xffff888000159100"
+     ],
+     "rust_log": [
+      "enter   with the six argument registers 0xffff888000173dc8, 0xcc0, 0x0, 0x1, 0x1, 0xffff888000278000   (stack pointer 0xffff888000173d40: addresses just above it are the caller's variables)",
+      "branch  OWN: je     ffffffff811304fa  -> goes on",
+      "branch  OWN: jne    ffffffff8113046d  -> goes on",
+      "branch  OWN: je     ffffffff811304fb  -> jumps",
+      "branch  OWN: jne    ffffffff811304f0  -> jumps",
+      "return  0x1"
+     ]
+    },
+    "by": {
+     "writes": 21
+    }
+   }
+  },
+  "ret_bits": 0,
+  "secs": 48.8
+ },
+ {
+  "name": "serio_uevent",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   45
+  ],
+  "unread": 0,
+  "tried": 8,
+  "real_calls": 1,
+  "states_kept": 9,
+  "thrown_out": {},
+  "branches": 16,
+  "branches_run": 10,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "serio_uevent+0x27",
+    "text": "jne    ffffffff811871ef",
+    "never": "jumped"
+   },
+   {
+    "at": "serio_uevent+0x42",
+    "text": "jne    ffffffff811871ef",
+    "never": "jumped"
+   },
+   {
+    "at": "serio_uevent+0x59",
+    "text": "jne    ffffffff811871ef",
+    "never": "jumped"
+   },
+   {
+    "at": "serio_uevent+0x70",
+    "text": "jne    ffffffff811871ef",
+    "never": "jumped"
+   },
+   {
+    "at": "serio_uevent+0x95",
+    "text": "jne    ffffffff811871ef",
+    "never": "jumped"
+   },
+   {
+    "at": "serio_uevent+0xbb",
+    "text": "jne    ffffffff811871ef",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 9,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "not_built": "rustc: cope\n  --> /scratch/kf-vm/src/serio_uevent.plant1.rs:18:25\n   |\n18 |     let id_type = serio.saturating_add(201);\n   |                         ^^^^^^^^^^^^^^ method not found in `*const u8`\n\ner"
+   },
+   "plant2": {
+    "states": 9,
+    "told": 1,
+    "first": {
+     "by": "return",
+     "said": "the C returns 0xffffffed, the Rust 0xffffffec",
+     "state": "real call 1 with rdi = 0x0 (was 0xffff888000153d40)",
+     "c_log": [
+      "enter   with the six argument registers 0x0, 0xffff888000268000, 0x0, 0xffffffff81187130, 0x5, 0xffffffff   (stack pointer 0xffff8880001a3d90: addresses just above it are the caller's variables)",
+      "branch  serio_uevent+0x3: je     ffffffff811871f3  -> jumps",
+      "return  0xffffffed"
+     ],
+     "rust_log": [
+      "enter   with the six argument registers 0x0, 0xffff888000268000, 0x0, 0xffffffff81187130, 0x5, 0xffffffff   (stack pointer 0xffff8880001a3d90: addresses just above it are the caller's variables)",
+      "branch  OWN: je     ffffffff8113051a  -> jumps",
+      "return  0xffffffec"
+     ]
+    },
+    "by": {
+     "return": 1
+    }
+   }
+  },
+  "ret_bits": 32,
+  "secs": 4.4
+ },
+ {
+  "name": "prb_commit",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   28,
+   28,
+   28
+  ],
+  "unread": 0,
+  "tried": 19,
+  "real_calls": 3,
+  "states_kept": 22,
+  "thrown_out": {},
+  "branches": 2,
+  "branches_run": 2,
+  "stepped_through": [
+   "panic_on_this_cpu",
+   "prb_first_seq"
+  ],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 22,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 22,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant2": {
+    "states": 22,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant3": {
+    "states": 22,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant4": {
+    "states": 22,
+    "told": 1,
+    "first": {
+     "by": "breaks",
+     "said": "the Rust too long to follow, the C returned",
+     "state": "real call 1 with [0xffffffff814502c8] 8 bytes = 0x0 (was 0x3ffffffffffff069)",
+     "c_log": [
+      "enter   with the six argument registers 0xffff888000173d30, 0x0, 0xc0, 0x1, 0xffffffff81272000, 0xffff888000173e00   (stack pointer 0xffff888000173cd8: addresses just above it are the caller's variables)",
+      "write   [_etext+0x273988] 8 bytes: 0x3ffffffffffff069 -> 0x7ffffffffffff069   (at _prb_commit+0x28)",
+      "branch  _prb_commit+0x31: je     ffffffff810729b4  -> jumps",
+      "branch  prb_commit+0x1e: jne    ffffffff81072624  -> jumps",
+      "write   [_etext+0x273988] 8 bytes: 0x7ffffffffffff069 -> 0xbffffffffffff069   (at desc_make_final+0x27)",
+      "branch  desc_make_final+0x2c: je     ffffffff810729e0  -> jumps",
+      "branch  desc_read+0x51: jle    ffffffff81072b7a  -> goes on",
+      "branch  desc_read+0x5a: je     ffffffff81072b4c  -> goes on",
+      "branch  desc_read+0x6f: je     ffffffff81072b57  -> goes on",
+      "branch  desc_read+0x7a: je     ffffffff81072b62  -> jumps",
+      "branch  desc_read+0x9d: je     ffffffff81072b82  -> goes on",
+      "branch  desc_read_finalized_seq+0x29: jl     ffffffff81072c9b  -> goes on",
+      "branch  desc_read_finalized_seq+0x2f: jne    ffffffff81072c9b  -> goes on",
+      "branch  desc_read_finalized_seq+0x39: je     ffffffff81072c9b  -> goes on",
+      "branch  desc_read_finalized_seq+0x40: jne    ffffffff81072c99  -> jumps",
+      "branch  _prb_read_valid+0x87: je     ffffffff81072e7b  -> jumps",
+      "branch  _prb_read_valid+0x1ae: je     ffffffff81072ee2  -> jumps",
+      "branch  desc_update_last_finalized+0x24: je     ffffffff81072a55  -> goes on",
+      "branch  desc_read+0x51: jle    ffffffff81072b7a  -> jumps",
+      "branch  desc_read+0x9d: je     ffffffff81072b82  -> goes on",
+      "branch  desc_read_finalized_seq+0x29: jl     ffffffff81072c9b  -> jumps",
+      "branch  _prb_read_valid+0x87: je     ffffffff81072e7b  -> jumps",
+      "branch  _prb_read_valid+0x1ae: je     ffffffff81072ee2  -> goes on",
+      "branch  desc_read+0x51: jle    ffffffff81072b7a  -> goes on",
+      "branch  desc_read+0x5a: je     ffffffff81072b4c  -> goes on",
+      "branch  desc_read+0x6f: je     ffffffff81072b57  -> goes on",
+      "branch  desc_read+0x7a: je     ffffffff81072b62  -> jumps",
+      "branch  desc_read+0x9d: je     ffffffff81072b82  -> goes on",
+      "branch  prb_first_seq+0x36: je     ffffffff81072acd  -> jumps",
+      "branch  _prb_read_valid+0x1c6: jb     ffffffff81072eda  -> goes on",
+      "branch  _prb_read_valid+0x1cc: jne    ffffffff81072ea6  -> jumps",
+      "branch  _prb_read_valid+0x1dd: je     ffffffff81072ee6  -> jumps",
+      "branch  desc_update_last_finalized+0x47: jne    ffffffff81072a09  -> goes on",
+      "branch  desc_update_last_finalized+0x4c: je     ffffffff81072a55  -> goes on",
+      "write   [_etext+0x28afd8] 8 bytes: 0x68 -> 0x69   (at desc_update_last_finalized+0x51)",
+      "branch  desc_update_last_finalized+0x56: je     ffffffff81072a55  -> jumps",
+      "return  0x68"
+     ],
+     "rust_log": null
+    },
+    "by": {
+     "breaks": 1
+    }
+   }
+  },
+  "ret_bits": 0,
+  "secs": 21.0
+ },
+ {
+  "name": "cpu_clock_event_init",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   15
+  ],
+  "unread": 0,
+  "tried": 9,
+  "real_calls": 1,
+  "states_kept": 10,
+  "thrown_out": {},
+  "branches": 6,
+  "branches_run": 6,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 10,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 10,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant2": {
+    "states": 10,
+    "told": 2,
+    "first": {
+     "by": "return",
+     "said": "the C returns 0xfffffffe, the Rust 0xfffffffd",
+     "state": "real call 1 with [0xffff88800027a0e0] 8 bytes = 0x1 (was 0x0)",
+     "c_log": [
+      "enter   with the six argument registers 0xffff88800027a000, 0xffff88800027a000, 0x0, 0xffff88800014e270, 0x0, 0xffffffff814aac38   (stack pointer 0xffff888000173d78: addresses just above it are the caller's variables)",
+      "branch  cpu_clock_event_init+0x11: jne    ffffffff81098bad  -> goes on",
+      "branch  cpu_clock_event_init+0x1b: je     ffffffff81098bae  -> goes on",
+      "return  0xfffffffe"
+     ],
+     "rust_log": [
+      "enter   with the six argument registers 0xffff88800027a000, 0xffff88800027a000, 0x0, 0xffff88800014e270, 0x0, 0xffffffff814aac38   (stack pointer 0xffff888000173d78: addresses just above it are the caller's variables)",
+      "branch  OWN: jne    ffffffff81130477  -> goes on",
+      "branch  OWN: je     ffffffff81130479  -> goes on",
+      "return  0xfffffffd"
+     ]
+    },
+    "by": {
+     "return": 2
+    }
+   },
+   "plant3": {
+    "states": 10,
+    "told": 1,
+    "first": {
+     "by": "writes",
+     "said": "at the return: 6 bytes written differently, first [0xffff88800027a3c8]: the C 0x30, the Rust leaves it (6 bytes of memory differ afterwards)",
+     "state": "real call 1 with [rdi+232]=0x7fffffff (was 0x0)",
+     "c_log": [
+      "enter   with the six argument registers 0xffff88800027a000, 0xffff88800027a000, 0x0, 0xffff88800014e270, 0x0, 0xffffffff814aac38   (stack pointer 0xffff888000173d78: addresses just above it are the caller's variables)",
+      "branch  cpu_clock_event_init+0x11: jne    ffffffff81098bad  -> goes on",
+      "branch  cpu_clock_event_init+0x1b: je     ffffffff81098bae  -> jumps",
+      "branch  cpu_clock_event_init+0x2a: jne    ffffffff81098bad  -> goes on",
+      "branch  perf_swevent_init_hrtimer+0x8: je     ffffffff81098d1c  -> goes on",
+      "call    hrtimer_setup(0xffff88800027a190, 0xffffffff81098d20, 0x1, 0x9, 0x0, 0xffffffff814aac38) = 0xffffffff81098d20",
+      "write   [0xffff88800027a3c8] 8 bytes: 0x0 -> 0xffffffff81098e30   (at perf_swevent_init_hrtimer+0x2b)",
+      "branch  perf_swevent_init_hrtimer+0x41: jae    ffffffff81098d1b  -> jumps",
+      "return  0x0"
+     ],
+     "rust_log": [
+      "enter   with the six argument registers 0xffff88800027a000, 0xffff88800027a000, 0x0, 0xffff88800014e270, 0x0, 0xffffffff814aac38   (stack pointer 0xffff888000173d78: addresses just above it are the caller's variables)",
+      "branch  OWN: jne    ffffffff81130472  -> goes on",
+      "branch  OWN: je     ffffffff81130474  -> jumps",
+      "branch  OWN: jne    ffffffff81130472  -> goes on",
+      "branch  OWN: je     ffffffff81130472  -> goes on",
+      "call    hrtimer_setup(0xffff88800027a190, 0xffffffff81098d20, 0x1, 0x9, 0x0, 0xffffffff814aac38) = 0xffffffff81098d20",
+      "write   [0xffff88800027a3c9] 8 bytes: 0x0 -> 0xffffffff81098e30   (at OWN)",
+      "branch  OWN: je     ffffffff81130521  -> jumps",
+      "return  0x0"
+     ]
+    },
+    "by": {
+     "writes": 1
+    }
+   }
+  },
+  "ret_bits": 32,
+  "secs": 8.6
+ },
+ {
+  "name": "free_pgtables",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   62
+  ],
+  "unread": 0,
+  "tried": 6,
+  "real_calls": 1,
+  "states_kept": 7,
+  "thrown_out": {},
+  "branches": 18,
+  "branches_run": 2,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "free_pgtables+0x41",
+    "text": "jne    ffffffff810b4832",
+    "never": "went on"
+   },
+   {
+    "at": "free_pgtables+0x4e",
+    "text": "je     ffffffff810b4832",
+    "never": "went on"
+   },
+   {
+    "at": "free_pgtables+0x4e",
+    "text": "je     ffffffff810b4832",
+    "never": "jumped"
+   },
+   {
+    "at": "free_pgtables+0x88",
+    "text": "jne    ffffffff810b47b4",
+    "never": "went on"
+   },
+   {
+    "at": "free_pgtables+0x88",
+    "text": "jne    ffffffff810b47b4",
+    "never": "jumped"
+   },
+   {
+    "at": "free_pgtables+0xb3",
+    "text": "jne    ffffffff810b47f5",
+    "never": "went on"
+   },
+   {
+    "at": "free_pgtables+0xb3",
+    "text": "jne    ffffffff810b47f5",
+    "never": "jumped"
+   },
+   {
+    "at": "free_pgtables+0xc3",
+    "text": "jb     ffffffff810b4806",
+    "never": "went on"
+   },
+   {
+    "at": "free_pgtables+0xc3",
+    "text": "jb     ffffffff810b4806",
+    "never": "jumped"
+   },
+   {
+    "at": "free_pgtables+0x151",
+    "text": "je     ffffffff810b4936",
+    "never": "went on"
+   },
+   {
+    "at": "free_pgtables+0x177",
+    "text": "ja     ffffffff810b48ca",
+    "never": "went on"
+   },
+   {
+    "at": "free_pgtables+0x177",
+    "text": "ja     ffffffff810b48ca",
+    "never": "jumped"
+   },
+   {
+    "at": "free_pgtables+0x1a6",
+    "text": "jne    ffffffff810b488a",
+    "never": "went on"
+   },
+   {
+    "at": "free_pgtables+0x1a6",
+    "text": "jne    ffffffff810b488a",
+    "never": "jumped"
+   },
+   {
+    "at": "free_pgtables+0x209",
+    "text": "jne    ffffffff810b4887",
+    "never": "went on"
+   },
+   {
+    "at": "free_pgtables+0x209",
+    "text": "jne    ffffffff810b4887",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 3.5
+ },
+ {
+  "name": "i8042_aux_write",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   13
+  ],
+  "unread": 0,
+  "tried": 6,
+  "real_calls": 1,
+  "states_kept": 7,
+  "thrown_out": {},
+  "branches": 0,
+  "branches_run": 0,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 7
+   },
+   "plant1": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 7
+   },
+   "plant2": {
+    "states": 7,
+    "told": 7,
+    "first": {
+     "by": "arguments",
+     "said": "call 1, i8042_command: the C passes (STACK, 0x10d4), the Rust (STACK, 0x1090)",
+     "state": "real call 1",
+     "c_log": [
+      "enter   with the six argument registers 0xffff888000153800, 0xf2, 0xc8, 0x2, 0x0, 0xa   (stack pointer 0xffff8880001a3b88: addresses just above it are the caller's variables)",
+      "call    i8042_command(0xffff8880001a3b87, 0x10d4, 0x108f, 0xffffffff, 0x0, 0xa) = 0x0",
+      "return  0x0"
+     ],
+     "rust_log": [
+      "enter   with the six argument registers 0xffff888000153800, 0xf2, 0xc8, 0x2, 0x0, 0xa   (stack pointer 0xffff8880001a3b88: addresses just above it are the caller's variables)",
+      "call    i8042_command(0xffff8880001a3b87, 0x1090, 0xc8, 0x1090, 0x0, 0xa) = 0x0",
+      "return  0x0"
+     ]
+    },
+    "by": {
+     "arguments": 7
+    }
+   }
+  },
+  "ret_bits": 32,
+  "secs": 4.3
+ },
+ {
+  "name": "async_schedule_node_domain",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   70
+  ],
+  "unread": 0,
+  "tried": 8,
+  "real_calls": 1,
+  "states_kept": 9,
+  "thrown_out": {},
+  "branches": 8,
+  "branches_run": 6,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "async_schedule_node_domain+0x2a",
+    "text": "je     ffffffff8105452a",
+    "never": "jumped"
+   },
+   {
+    "at": "async_schedule_node_domain+0x62",
+    "text": "jae    ffffffff81054555",
+    "never": "went on"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 9,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_log_message": 2,
+    "states_with_a_clock": 1
+   },
+   "plant1": {
+    "states": 9,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_log_message": 2,
+    "states_with_a_clock": 1
+   },
+   "plant2": {
+    "states": 9,
+    "told": 7,
+    "first": {
+     "by": "arguments",
+     "said": "call 2, queue_work_node: the C passes (0xffffffff, 0xffff8880001b8000, 0xffff8880001d7800), the Rust (0xffffffff, 0xffff8880001b8000, 0xffff8880001d7801) (26 bytes of memory differ afterwards)",
+     "state": "real call 1",
+     "c_log": [
+      "enter   with the six argument registers 0xffffffff814bcce0, 0x0, 0xffffffff, 0xffffffff8141b530, 0x40, 0xffff   (stack pointer 0xffff888000173e50: addresses just above it are the caller's variables)",
+      "call    __kmalloc_cache_noprof(0xffff888000141100, 0x920, 0x60, 0xffffffff8141b530, 0x40, 0xffff) = 0xffff8880001d77e0",
+      "branch  async_schedule_node_domain+0x2a: je     ffffffff8105452a  -> goes on",
+      "branch  async_schedule_node_domain+0x38: jl     ffffffff81054570  -> jumps",
+      "write   [0xffff8880001d77e0] 8 bytes: 0x0 -> 0xffff8880001d77e0   (at __async_schedule_node_domain+0x1)",
+      "write   [0xffff8880001d77e8] 8 bytes: 0x0 -> 0xffff8880001d77e0   (at __async_schedule_node_domain+0x4)",
+      "write   [0xffff8880001d77f0] 8 bytes: 0x0 -> 0xffff8880001d77f0   (at __async_schedule_node_domain+0xc)",
+      "write   [0xffff8880001d77f8] 8 bytes: 0x0 -> 0xffff8880001d77f0   (at __async_schedule_node_domain+0x10)",
+      "write   [0xffff8880001d7800] 8 bytes: 0x0 -> 0xfffffffe00000   (at __async_schedule_node_domain+0x1e)",
+      "write   [0xffff8880001d7808] 8 bytes: 0x0 -> 0xffff8880001d7808   (at __async_schedule_node_domain+0x26)",
+      "write   [0xffff8880001d7810] 8 bytes: 0x0 -> 0xffff8880001d7808   (at __async_schedule_node_domain+0x2a)",
+      "write   [0xffff8880001d7818] 8 bytes: 0x0 -> 0xffffffff81054830   (at __async_schedule_node_domain+0x2e)",
+      "write   [0xffff8880001d7828] 8 bytes: 0x0 -> 0xffffffff814bcce0   (at __async_schedule_node_domain+0x36)",
+      "write   [0xffff8880001d7830] 8 bytes: 0x0 -> 0x0   (at __async_schedule_node_domain+0x3a)",
+      "write   [0xffff8880001d7838] 8 bytes: 0x0 -> 0xffffffff8141b530   (at __async_schedule_node_domain+0x3e)",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000000 -> 0x8000000000000001   (at __async_schedule_node_domain+0x45)",
+      "write   [_etext+0x26fec0] 8 bytes: 0x1 -> 0x2   (at __async_schedule_node_domain+0x57)",
+      "write   [0xffff8880001d7820] 8 bytes: 0x0 -> 0x1   (at __async_schedule_node_domain+0x5e)",
+      "write   [_etext+0x256238] 8 bytes: 0xffffffff8141b530 -> 0xffff8880001d77e0   (at __async_schedule_node_domain+0x66)",
+      "write   [0xffff8880001d77e0] 8 bytes: 0xffff8880001d77e0 -> 0xffffffff8141b530   (at __async_schedule_node_domain+0x6a)",
+      "write   [0xffff8880001d77e8] 8 bytes: 0xffff8880001d77e0 -> 0xffffffff8141b530   (at __async_schedule_node_domain+0x6d)",
+      "write   [_etext+0x256230] 8 bytes: 0xffffffff8141b530 -> 0xffff8880001d77e0   (at __async_schedule_node_domain+0x71)",
+      "branch  __async_schedule_node_domain+0x78: je     ffffffff81054627  -> jumps",
+      "write   [hid_generic_exit+0xc930] 4 bytes: 0x0 -> 0x1   (at __async_schedule_node_domain+0x97)",
+      "branch  __async_schedule_node_domain+0xa1: jae    ffffffff81054634  -> jumps",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000000   (at __async_schedule_node_domain+0xa8)",
+      "branch  __async_schedule_node_domain+0xaf: je     ffffffff81054657  -> goes on",
+      "call    queue_work_node(0xffffffff, 0xffff8880001b8000, 0xffff8880001d7800, 0xffffffff8141b530, 0xffff8880001d7800, 0xffff8880001d7808) = 0x1",
+      "return  0x1"
+     ],
+     "rust_log": [
+      "enter   with the six argument registers 0xffffffff814bcce0, 0x0, 0xffffffff, 0xffffffff8141b530, 0x40, 0xffff   (stack pointer 0xffff888000173e50: addresses just above it are the caller's variables)",
+      "call    __kmalloc_cache_noprof(0xffff888000141100, 0x920, 0x60, 0xffffffff8141b530, 0x40, 0xffff) = 0xffff8880001d77e0",
+      "branch  OWN: je     ffffffff81130485  -> goes on",
+      "branch  OWN: jl     ffffffff811304ce  -> jumps",
+      "write   [0xffff8880001d77e0] 8 bytes: 0x0 -> 0xffff8880001d77e0   (at OWN)",
+      "write   [0xffff8880001d77e8] 8 bytes: 0x0 -> 0xffff8880001d77e0   (at OWN)",
+      "write   [0xffff8880001d77f0] 8 bytes: 0x0 -> 0xffff8880001d77f0   (at OWN)",
+      "write   [0xffff8880001d77f8] 8 bytes: 0x0 -> 0xffff8880001d77f0   (at OWN)",
+      "write   [0xffff8880001d7801] 8 bytes: 0x0 -> 0xfffffffe00000   (at OWN)",
+      "write   [0xffff8880001d7809] 8 bytes: 0x0 -> 0xffff8880001d7809   (at OWN)",
+      "write   [0xffff8880001d7811] 8 bytes: 0x0 -> 0xffff8880001d7809   (at OWN)",
+      "write   [0xffff8880001d7819] 8 bytes: 0x0 -> 0xffffffff81054830   (at OWN)",
+      "write   [0xffff8880001d7828] 8 bytes: 0x0 -> 0xffffffff814bcce0   (at OWN)",
+      "write   [0xffff8880001d7830] 8 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880001d7838] 8 bytes: 0x0 -> 0xffffffff8141b530   (at OWN)",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000000 -> 0x8000000000000001   (at OWN)",
+      "write   [_etext+0x26fec0] 8 bytes: 0x1 -> 0x2   (at OWN)",
+      "write   [0xffff8880001d7820] 8 bytes: 0xff -> 0x1   (at OWN)",
+      "write   [_etext+0x256238] 8 bytes: 0xffffffff8141b530 -> 0xffff8880001d77e0   (at OWN)",
+      "write   [0xffff8880001d77e0] 8 bytes: 0xffff8880001d77e0 -> 0xffffffff8141b530   (at OWN)",
+      "write   [0xffff8880001d77e8] 8 bytes: 0xffff8880001d77e0 -> 0xffffffff8141b530   (at OWN)",
+      "write   [_etext+0x256230] 8 bytes: 0xffffffff8141b530 -> 0xffff8880001d77e0   (at OWN)",
+      "branch  OWN: je     ffffffff81130567  -> jumps",
+      "write   [hid_generic_exit+0xc930] 4 bytes: 0x0 -> 0x1   (at OWN)",
+      "branch  OWN: je     ffffffff81130572  -> jumps",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000000   (at OWN)",
+      "branch  OWN: jne    ffffffff81130587  -> jumps",
+      "call    queue_work_node(0xffffffff, 0xffff8880001b8000, 0xffff8880001d7801, 0xffffffff815578c8, 0xffffffff8141b530, 0x2) = 0x1",
+      "return  0x1"
+     ]
+    },
+    "by": {
+     "arguments": 7
+    },
+    "states_with_a_log_message": 2,
+    "states_with_a_clock": 1
+   }
+  },
+  "ret_bits": 64,
+  "secs": 14.5
+ },
+ {
+  "name": "init_sigframe_size",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   11
+  ],
+  "unread": 0,
+  "real_calls": 1,
+  "states_kept": 1,
+  "thrown_out": {},
+  "branches": 0,
+  "branches_run": 0,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 1,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_log_message": 1
+   },
+   "plant1": {
+    "states": 1,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_log_message": 1
+   },
+   "plant2": {
+    "states": 1,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_log_message": 1
+   }
+  },
+  "ret_bits": 32,
+  "secs": 1.0
+ },
+ {
+  "name": "x86_vector_activate",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   193,
+   193,
+   193
+  ],
+  "unread": 0,
+  "tried": 83,
+  "real_calls": 3,
+  "states_kept": 32,
+  "thrown_out": {
+   "went into exc_page_fault": 24,
+   "went into exc_general_protection": 8
+  },
+  "branches": 38,
+  "branches_run": 30,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "x86_vector_activate+0xd",
+    "text": "je     ffffffff8102c4a4",
+    "never": "jumped"
+   },
+   {
+    "at": "x86_vector_activate+0x1c",
+    "text": "jne    ffffffff8102c492",
+    "never": "jumped"
+   },
+   {
+    "at": "x86_vector_activate+0x53",
+    "text": "je     ffffffff8102c5ce",
+    "never": "jumped"
+   },
+   {
+    "at": "x86_vector_activate+0x66",
+    "text": "jne    ffffffff8102c4dc",
+    "never": "jumped"
+   },
+   {
+    "at": "x86_vector_activate+0x9a",
+    "text": "jae    ffffffff8102c51d",
+    "never": "went on"
+   },
+   {
+    "at": "x86_vector_activate+0xda",
+    "text": "je     ffffffff8102c571",
+    "never": "jumped"
+   },
+   {
+    "at": "x86_vector_activate+0xe9",
+    "text": "jne    ffffffff8102c55f",
+    "never": "jumped"
+   },
+   {
+    "at": "x86_vector_activate+0x139",
+    "text": "js     ffffffff8102c624",
+    "never": "went on"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 32,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 24,
+    "states_with_a_log_message": 3
+   },
+   "plant1": {
+    "states": 32,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 24,
+    "states_with_a_log_message": 3
+   },
+   "plant2": {
+    "states": 32,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 24,
+    "states_with_a_log_message": 3
+   },
+   "plant3": {
+    "states": 32,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 24,
+    "states_with_a_log_message": 3
+   },
+   "plant4": {
+    "states": 32,
+    "told": 1,
+    "first": {
+     "by": "return",
+     "said": "the C returns 0xfffffff0, the Rust 0xffffffef",
+     "state": "real call 1 with [0xffff88800014ca70] 1 bytes = 0xd (was 0xc)",
+     "c_log": [
+      "enter   with the six argument registers 0xffff88800015b000, 0xffff88800014ca00, 0x0, 0x1d030000, 0xdead000000000100, 0xffff888000157e60   (stack pointer 0xffff888000173b98: addresses just above it are the caller's variables)",
+      "branch  x86_vector_activate+0xd: je     ffffffff8102c4a4  -> goes on",
+      "branch  x86_vector_activate+0x1c: jne    ffffffff8102c492  -> goes on",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000002   (at x86_vector_activate+0x2a)",
+      "branch  x86_vector_activate+0x36: je     ffffffff8102c50b  -> goes on",
+      "branch  x86_vector_activate+0x3a: jne    ffffffff8102c4f1  -> goes on",
+      "branch  x86_vector_activate+0x44: jne    ffffffff8102c4f1  -> goes on",
+      "branch  x86_vector_activate+0x48: jne    ffffffff8102c537  -> goes on",
+      "branch  x86_vector_activate+0x4e: je     ffffffff8102c515  -> goes on",
+      "branch  x86_vector_activate+0x53: je     ffffffff8102c5ce  -> goes on",
+      "branch  x86_vector_activate+0x66: jne    ffffffff8102c4dc  -> goes on",
+      "write   [hid_generic_exit+0x6a38] 8 bytes: 0x1 -> 0x1   (at assign_irq_vector_any_locked+0x1a)",
+      "branch  assign_vector_locked+0x8: je     ffffffff8102c8cf  -> goes on",
+      "branch  assign_vector_locked+0x17: jne    ffffffff8102c8bd  -> goes on",
+      "branch  assign_vector_locked+0x3d: jne    ffffffff8102c8fa  -> jumps",
+      "branch  assign_vector_locked+0x53: jne    ffffffff8102c93a  -> jumps",
+      "branch  assign_irq_vector_any_locked+0x2f: je     ffffffff8102cad7  -> goes on",
+      "write   [hid_generic_exit+0x6a38] 8 bytes: 0x1 -> 0x1   (at assign_irq_vector_any_locked+0x38)",
+      "branch  assign_vector_locked+0x8: je     ffffffff8102c8cf  -> goes on",
+      "branch  assign_vector_locked+0x17: jne    ffffffff8102c8bd  -> goes on",
+      "branch  assign_vector_locked+0x3d: jne    ffffffff8102c8fa  -> jumps",
+      "branch  assign_vector_locked+0x53: jne    ffffffff8102c93a  -> jumps",
+      "branch  assign_irq_vector_any_locked+0x50: je     ffffffff8102cad7  -> goes on",
+      "branch  assign_vector_locked+0x8: je     ffffffff8102c8cf  -> goes on",
+      "branch  assign_vector_locked+0x17: jne    ffffffff8102c8bd  -> goes on",
+      "branch  assign_vector_locked+0x3d: jne    ffffffff8102c8fa  -> jumps",
+      "branch  assign_vector_locked+0x53: jne    ffffffff8102c93a  -> jumps",
+      "branch  assign_irq_vector_any_locked+0x63: je     ffffffff8102cad7  -> goes on",
+      "branch  assign_vector_locked+0x8: je     ffffffff8102c8cf  -> goes on",
+      "branch  assign_vector_locked+0x17: jne    ffffffff8102c8bd  -> goes on",
+      "branch  assign_vector_locked+0x3d: jne    ffffffff8102c8fa  -> jumps",
+      "branch  assign_vector_locked+0x53: jne    ffffffff8102c93a  -> jumps",
+      "branch  x86_vector_activate+0x15d: jne    ffffffff8102c515  -> jumps",
+      "branch  x86_vector_activate+0x9a: jae    ffffffff8102c51d  -> jumps",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000002 -> 0x8000000000000001   (at x86_vector_activate+0x9d)",
+      "branch  x86_vector_activate+0xa4: je     ffffffff8102c638  -> goes on",
+      "return  0xfffffff0"
+     ],
+     "rust_log": [
+      "enter   with the six argument registers 0xffff88800015b000, 0xffff88800014ca00, 0x0, 0x1d030000, 0xdead000000000100, 0xffff888000157e60   (stack pointer 0xffff888000173b98: addresses just above it are the caller's variables)",
+      "branch  OWN: je     ffffffff811308a2  -> goes on",
+      "branch  OWN: jne    ffffffff81130890  -> goes on",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000002   (at OWN)",
+      "branch  OWN: je     ffffffff81130990  -> goes on",
+      "branch  OWN: jne    ffffffff81130925  -> goes on",
+      "branch  OWN: jne    ffffffff81130925  -> goes on",
+      "branch  OWN: jne    ffffffff811309bf  -> goes on",
+      "branch  OWN: je     ffffffff81130998  -> goes on",
+      "branch  OWN: jne    ffffffff811308e0  -> goes on",
+      "write   [hid_generic_exit+0x6a38] 8 bytes: 0x1 -> 0x1   (at OWN)",
+      "branch  OWN: jne    ffffffff811305f0  -> goes on",
+      "branch  OWN: jne    ffffffff81130635  -> goes on",
+      "branch  OWN: je     ffffffff81130635  -> jumps",
+      "branch  OWN: jne    ffffffff81130645  -> jumps",
+      "write   [hid_generic_exit+0x6a38] 8 bytes: 0x1 -> 0x1   (at OWN)",
+      "branch  OWN: jne    ffffffff81130660  -> goes on",
+      "branch  OWN: jne    ffffffff811306a5  -> goes on",
+      "branch  OWN: je     ffffffff811306a5  -> jumps",
+      "branch  OWN: jne    ffffffff811306b5  -> jumps",
+      "branch  OWN: jne    ffffffff811306c0  -> goes on",
+      "branch  OWN: jne    ffffffff81130705  -> goes on",
+      "branch  OWN: je     ffffffff81130705  -> jumps",
+      "branch  OWN: jne    ffffffff81130715  -> jumps",
+      "branch  OWN: jne    ffffffff81130720  -> goes on",
+      "branch  OWN: jne    ffffffff81130765  -> goes on",
+      "branch  OWN: je     ffffffff81130765  -> jumps",
+      "branch  OWN: jne    ffffffff81130862  -> jumps",
+      "branch  OWN: jne    ffffffff8113099a  -> jumps",
+      "branch  OWN: je     ffffffff811309a4  -> jumps",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000002 -> 0x8000000000000001   (at OWN)",
+      "branch  OWN: jne    ffffffff811309af  -> jumps",
+      "return  0xffffffef"
+     ]
+    },
+    "by": {
+     "return": 1
+    },
+    "states_with_a_clock": 24,
+    "states_with_a_log_message": 3
+   },
+   "plant5": {
+    "states": 32,
+    "told": 26,
+    "first": {
+     "by": "breaks",
+     "said": "the Rust went into exc_general_protection, the C returned",
+     "state": "real call 1",
+     "c_log": [
+      "branch  x86_vector_activate+0xd: je     ffffffff8102c4a4  -> goes on",
+      "branch  x86_vector_activate+0x1c: jne    ffffffff8102c492  -> goes on",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000001 -> 0x8000000000000002   (at x86_vector_activate+0x2a)",
+      "branch  x86_vector_activate+0x36: je     ffffffff8102c50b  -> goes on",
+      "branch  x86_vector_activate+0x3a: jne    ffffffff8102c4f1  -> goes on",
+      "branch  x86_vector_activate+0x44: jne    ffffffff8102c4f1  -> goes on",
+      "branch  x86_vector_activate+0x48: jne    ffffffff8102c537  -> goes on",
+      "branch  x86_vector_activate+0x4e: je     ffffffff8102c515  -> goes on",
+      "branch  x86_vector_activate+0x53: je     ffffffff8102c5ce  -> goes on",
+      "branch  x86_vector_activate+0x66: jne    ffffffff8102c4dc  -> goes on",
+      "write   [hid_generic_exit+0x6a38] 8 bytes: 0x1 -> 0x1   (at assign_irq_vector_any_locked+0x1a)",
+      "branch  assign_vector_locked+0x8: je     ffffffff8102c8cf  -> goes on",
+      "branch  assign_vector_locked+0x17: jne    ffffffff8102c8bd  -> goes on",
+      "branch  assign_vector_locked+0x3d: jne    ffffffff8102c8fa  -> jumps",
+      "branch  assign_vector_locked+0x53: jne    ffffffff8102c93a  -> goes on",
+      "branch  assign_vector_locked+0x5a: jne    ffffffff8102c93a  -> goes on",
+      "call    irq_matrix_alloc(0xffff888000143100, 0xffffffff815519c8, 0x1, 0xffff888000173b44, 0xdead000000000100, 0xffff888000157e60) = 0x20",
+      "branch  assign_vector_locked+0x78: js     ffffffff8102c93a  -> goes on",
+      "branch  chip_data_update+0x12: je     ffffffff8102c969  -> goes on",
+      "branch  chip_data_update+0x21: jne    ffffffff8102c957  -> goes on",
+      "write   [0xffff88800014ca4c] 4 bytes: 0x0 -> 0x0   (at chip_data_update+0x33)",
+      "branch  chip_data_update+0x43: je     ffffffff8102c9b7  -> jumps",
+      "write   [0xffff88800014ca48] 4 bytes: 0x0 -> 0x20   (at chip_data_update+0x77)",
+      "write   [0xffff88800014ca50] 4 bytes: 0x0 -> 0x0   (at chip_data_update+0x7c)",
+      "branch  chip_data_update+0x9d: je     ffffffff8102c9fb  -> goes on",
+      "write   [_etext+0x269590] 8 bytes: 0x0 -> 0xffff888000157e00   (at chip_data_update+0x9f)",
+      "branch  apic_update_irq_cfg+0xb: je     ffffffff8102c77f  -> goes on",
+      "branch  apic_update_irq_cfg+0x17: jne    ffffffff8102c76d  -> goes on",
+      "write   [0xffff88800014ca44] 4 bytes: 0xef -> 0x20   (at apic_update_irq_cfg+0x22)",
+      "call    apic_default_calc_apicid(0x0, 0x20, 0x0, 0x1, 0x0, 0x0) = 0x0",
+      "write   [0xffff88800014ca40] 4 bytes: 0x0 -> 0x0   (at apic_update_irq_cfg+0x32)",
+      "branch  apic_update_irq_cfg+0x46: je     ffffffff8102c7b7  -> jumps",
+      "branch  assign_irq_vector_any_locked+0x2f: je     ffffffff8102cad7  -> jumps",
+      "branch  x86_vector_activate+0x15d: jne    ffffffff8102c515  -> goes on",
+      "write   [0xffff88800014ca70] 1 bytes: 0xc -> 0x4   (at x86_vector_activate+0x16c)",
+      "branch  x86_vector_activate+0x17a: jne    ffffffff8102c515  -> jumps",
+      "branch  x86_vector_activate+0x9a: jae    ffffffff8102c51d  -> jumps",
+      "write   [_etext+0x253d10] 8 bytes: 0x8000000000000002 -> 0x8000000000000001   (at x86_vector_activate+0x9d)",
+      "branch  x86_vector_activate+0xa4: je     ffffffff8102c638  -> goes on",
+      "return  0x0"
+     ],
+     "rust_log": null
+    },
+    "by": {
+     "breaks": 26
+    },
+    "states_with_a_log_message": 3
+   }
+  },
+  "ret_bits": 32,
+  "secs": 28.9
+ },
+ {
+  "name": "__xa_alloc",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   87,
+   87,
+   87
+  ],
+  "unread": 0,
+  "tried": 20,
+  "real_calls": 3,
+  "states_kept": 22,
+  "thrown_out": {},
+  "branches": 8,
+  "branches_run": 6,
+  "stepped_through": [
+   "xas_destroy"
+  ],
+  "unknown": [
+   {
+    "at": "__xa_alloc+0x56",
+    "text": "jne    ffffffff811bbb61",
+    "never": "jumped"
+   },
+   {
+    "at": "__xa_alloc+0xcc",
+    "text": "jne    ffffffff811bbaef",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 22,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 22,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant2": {
+    "states": 22,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant3": {
+    "states": 22,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant4": {
+    "states": 22,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 32,
+  "secs": 19.0
+ },
+ {
+  "name": "pmd_install",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1
+  ],
+  "steps": [
+   17,
+   17
+  ],
+  "unread": 0,
+  "tried": 14,
+  "real_calls": 2,
+  "states_kept": 16,
+  "thrown_out": {},
+  "branches": 4,
+  "branches_run": 4,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 16,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 1
+   },
+   "plant1": {
+    "states": 16,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 1
+   },
+   "plant2": {
+    "states": 16,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 1
+   }
+  },
+  "ret_bits": 0,
+  "secs": 9.3
+ },
+ {
+  "name": "select_collect_umount",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   12
+  ],
+  "unread": 0,
+  "tried": 15,
+  "real_calls": 1,
+  "states_kept": 8,
+  "thrown_out": {},
+  "branches": 2,
+  "branches_run": 2,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 8,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "not_built": "rustc: \n  --> /scratch/kf-vm/src/select_collect_umount.plant1.rs:41:24\n   |\n41 |     let dispose = data.saturating_add(16);\n   |                        ^^^^^^^^^^^^^^ method not found in `*mut u8`\n\ner"
+   },
+   "plant2": {
+    "states": 8,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant3": {
+    "states": 8,
+    "told": 1,
+    "first": {
+     "by": "writes",
+     "said": "at the return: 5 bytes written differently, first [0xffff888000263500]: the C 0x0, the Rust leaves it (5 bytes of memory differ afterwards)",
+     "state": "real call 1 with [0xffff888000263480] 4 bytes = 0xffffffff (was 0x100080)",
+     "c_log": [
+      "enter   with the six argument registers 0xffff888000173dd0, 0xffff888000263480, 0xffffffff810f67e0, 0xffff888000247458, 0x0, 0xffff888000140080   (stack pointer 0xffff888000173d80: addresses just above it are the caller's variables)",
+      "branch  select_collect_umount+0x6: jae    ffffffff810f6800  -> goes on",
+      "write   [0xffff888000263480] 4 bytes: 0xffffffff -> 0xf7ffffff   (at select_collect_umount+0xd)",
+      "write   [0xffff888000263500] 4 bytes: 0x1 -> 0x0   (at select_collect_umount+0xf)",
+      "branch  select_collect+0x8: je     ffffffff810f6852  -> jumps",
+      "return  0x0"
+     ],
+     "rust_log": [
+      "enter   with the six argument registers 0xffff888000173dd0, 0xffff888000263480, 0xffffffff810f67e0, 0xffff888000247458, 0x0, 0xffff888000140080   (stack pointer 0xffff888000173d80: addresses just above it are the caller's variables)",
+      "branch  OWN: je     ffffffff8113045e  -> goes on",
+      "write   [0xffff888000263480] 4 bytes: 0xffffffff -> 0xf7ffffff   (at OWN)",
+      "write   [0xffff888000263501] 4 bytes: 0x0 -> 0xffffffff   (at OWN)",
+      "branch  OWN: je     ffffffff811304a6  -> jumps",
+      "return  0x0"
+     ]
+    },
+    "by": {
+     "writes": 1
+    }
+   }
+  },
+  "ret_bits": 32,
+  "secs": 6.4
+ },
+ {
+  "name": "page_put_link",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   3
+  ],
+  "unread": 0,
+  "tried": 8,
+  "real_calls": 1,
+  "states_kept": 8,
+  "thrown_out": {},
+  "branches": 2,
+  "branches_run": 2,
+  "stepped_through": [
+   "__folio_put",
+   "free_frozen_pages",
+   "get_pfnblock_migratetype"
+  ],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 8,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 8,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant2": {
+    "states": 8,
+    "told": 8,
+    "first": {
+     "by": "writes",
+     "said": "at the return: 5 bytes written differently, first [0xffffea000000a134]: the C 0x2, the Rust leaves it (5 bytes of memory differ afterwards)",
+     "state": "real call 1",
+     "c_log": [
+      "enter   with the six argument registers 0xffffea000000a100, 0xffff888000284004, 0x7ffffffff000, 0x0, 0x100cc0, 0xffff88800026349b   (stack pointer 0xffff888000173e98: addresses just above it are the caller's variables)",
+      "write   [0xffffea000000a134] 4 bytes: 0x3 -> 0x2   (at page_put_link)",
+      "branch  page_put_link+0x3: je     ffffffff810a58b0  -> goes on",
+      "return  0xffffffff810ede60"
+     ],
+     "rust_log": [
+      "enter   with the six argument registers 0xffffea000000a100, 0xffff888000284004, 0x7ffffffff000, 0x0, 0x100cc0, 0xffff88800026349b   (stack pointer 0xffff888000173e98: addresses just above it are the caller's variables)",
+      "write   [0xffffea000000a135] 4 bytes: 0x0 -> 0xffffffff   (at OWN)",
+      "branch  OWN: jne    ffffffff8113044c  -> jumps",
+      "return  0xffffffff810ede60"
+     ]
+    },
+    "by": {
+     "writes": 8
+    }
+   }
+  },
+  "ret_bits": 0,
+  "secs": 18.4
+ },
+ {
+  "name": "jiffies_to_timespec64",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   11
+  ],
+  "unread": 0,
+  "tried": 6,
+  "real_calls": 1,
+  "states_kept": 7,
+  "thrown_out": {},
+  "branches": 0,
+  "branches_run": 0,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant2": {
+    "states": 7,
+    "told": 2,
+    "first": {
+     "by": "writes",
+     "said": "at the return: 9 bytes written differently, first [0xffff888000173ee0]: the C leaves it, the Rust 0x9 (9 bytes of memory differ afterwards)",
+     "state": "real call 1 with rdi=0x8000000000000000 (was 0x0)",
+     "c_log": [
+      "enter   with the six argument registers 0x8000000000000000, 0xffff888000173ee0, 0x2cccc, 0xffffffff8105bd10, 0x0, 0x0   (stack pointer 0xffff888000173ed8: addresses just above it are the caller's variables)",
+      "write   [0xffff888000173ee0] 8 bytes: 0x0 -> 0x0   (at jiffies_to_timespec64+0x29)",
+      "write   [0xffff888000173ee8] 8 bytes: 0x0 -> 0x0   (at jiffies_to_timespec64+0x2c)",
+      "return  0x0"
+     ],
+     "rust_log": [
+      "enter   with the six argument registers 0x8000000000000000, 0xffff888000173ee0, 0x2cccc, 0xffffffff8105bd10, 0x0, 0x0   (stack pointer 0xffff888000173ed8: addresses just above it are the caller's variables)",
+      "branch  OWN: jo     ffffffff8113047a  -> jumps",
+      "write   [0xffff888000173ee0] 8 bytes: 0x0 -> 0x44b82fa09   (at OWN)",
+      "write   [0xffff888000173ee8] 8 bytes: 0x0 -> 0x2a4ae5ff   (at OWN)",
+      "return  0xffffffffd5b51a00"
+     ]
+    },
+    "by": {
+     "writes": 2
+    }
+   }
+  },
+  "ret_bits": 0,
+  "secs": 7.0
+ },
+ {
+  "name": "cpupri_set",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1
+  ],
+  "steps": [
+   15,
+   20
+  ],
+  "unread": 0,
+  "tried": 22,
+  "real_calls": 2,
+  "states_kept": 17,
+  "thrown_out": {
+   "went into exc_page_fault": 3
+  },
+  "branches": 12,
+  "branches_run": 12,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 17,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 17,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant2": {
+    "states": 17,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 10.0
+ },
+ {
+  "name": "__ns_common_free",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   1
+  ],
+  "unread": 0,
+  "tried": 6,
+  "real_calls": 1,
+  "states_kept": 7,
+  "thrown_out": {},
+  "branches": 0,
+  "branches_run": 0,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 2.6
+ },
+ {
+  "name": "dput_to_list",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1
+  ],
+  "steps": [
+   40,
+   40
+  ],
+  "unread": 0,
+  "tried": 12,
+  "real_calls": 2,
+  "states_kept": 14,
+  "thrown_out": {},
+  "branches": 14,
+  "branches_run": 1,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "dput_to_list+0x10",
+    "text": "je     ffffffff810f3ae6",
+    "never": "jumped"
+   },
+   {
+    "at": "dput_to_list+0x23",
+    "text": "je     ffffffff810f3b05",
+    "never": "went on"
+   },
+   {
+    "at": "dput_to_list+0x23",
+    "text": "je     ffffffff810f3b05",
+    "never": "jumped"
+   },
+   {
+    "at": "dput_to_list+0x29",
+    "text": "jne    ffffffff810f3b05",
+    "never": "went on"
+   },
+   {
+    "at": "dput_to_list+0x29",
+    "text": "jne    ffffffff810f3b05",
+    "never": "jumped"
+   },
+   {
+    "at": "dput_to_list+0x33",
+    "text": "je     ffffffff810f3b15",
+    "never": "went on"
+   },
+   {
+    "at": "dput_to_list+0x33",
+    "text": "je     ffffffff810f3b15",
+    "never": "jumped"
+   },
+   {
+    "at": "dput_to_list+0x3c",
+    "text": "jne    ffffffff810f3ae2",
+    "never": "went on"
+   },
+   {
+    "at": "dput_to_list+0x3c",
+    "text": "jne    ffffffff810f3ae2",
+    "never": "jumped"
+   },
+   {
+    "at": "dput_to_list+0x6f",
+    "text": "je     ffffffff810f3b45",
+    "never": "went on"
+   },
+   {
+    "at": "dput_to_list+0x6f",
+    "text": "je     ffffffff810f3b45",
+    "never": "jumped"
+   },
+   {
+    "at": "dput_to_list+0x86",
+    "text": "jne    ffffffff810f3b05",
+    "never": "went on"
+   },
+   {
+    "at": "dput_to_list+0x86",
+    "text": "jne    ffffffff810f3b05",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 14,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 14,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant2": {
+    "states": 14,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant3": {
+    "states": 14,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant4": {
+    "states": 14,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 12.1
+ },
+ {
+  "name": "__msecs_to_jiffies",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   6,
+   6,
+   6
+  ],
+  "unread": 0,
+  "tried": 18,
+  "real_calls": 3,
+  "states_kept": 21,
+  "thrown_out": {},
+  "branches": 0,
+  "branches_run": 0,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 21,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 21,
+    "told": 6,
+    "first": {
+     "by": "return",
+     "said": "the C returns 0x3ffffffffffffffe, the Rust 0xfffffffe",
+     "state": "real call 1 with rdi=0x80000000 (was 0x1)",
+     "c_log": [
+      "enter   with the six argument registers 0x80000000, 0x0, 0x0, 0xffff88800014cfc0, 0x0, 0x2   (stack pointer 0xffff888000173e20: addresses just above it are the caller's variables)",
+      "return  0x3ffffffffffffffe"
+     ],
+     "rust_log": [
+      "enter   with the six argument registers 0x80000000, 0x0, 0x0, 0xffff88800014cfc0, 0x0, 0x2   (stack pointer 0xffff888000173e20: addresses just above it are the caller's variables)",
+      "return  0xfffffffe"
+     ]
+    },
+    "by": {
+     "return": 6
+    }
+   },
+   "plant2": {
+    "states": 21,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 64,
+  "secs": 11.9
+ },
+ {
+  "name": "detach_entity_load_avg",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   70
+  ],
+  "unread": 0,
+  "tried": 6,
+  "real_calls": 1,
+  "states_kept": 7,
+  "thrown_out": {},
+  "branches": 0,
+  "branches_run": 0,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant2": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant3": {
+    "states": 7,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 5.6
+ },
+ {
+  "name": "irq_to_desc",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   3,
+   3,
+   3
+  ],
+  "unread": 0,
+  "tried": 18,
+  "real_calls": 3,
+  "states_kept": 21,
+  "thrown_out": {},
+  "branches": 0,
+  "branches_run": 0,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 21,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 21,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 64,
+  "secs": 9.4
+ },
+ {
+  "name": "i8042_aux_test_irq",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1
+  ],
+  "steps": [
+   37,
+   22
+  ],
+  "unread": 0,
+  "tried": 15,
+  "real_calls": 2,
+  "states_kept": 17,
+  "thrown_out": {},
+  "branches": 14,
+  "branches_run": 11,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "i8042_aux_test_irq+0x36",
+    "text": "je     ffffffff81188af3",
+    "never": "jumped"
+   },
+   {
+    "at": "i8042_aux_test_irq+0x45",
+    "text": "jne    ffffffff81188af3",
+    "never": "jumped"
+   },
+   {
+    "at": "i8042_aux_test_irq+0x58",
+    "text": "jae    ffffffff81188afb",
+    "never": "went on"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "not_built": "ld: a LOAD segment with RWX permissions | /usr/bin/ld: /tmp/anvil-walk.mo_c6l1a/rust/libcand.a(libcand.cand.8933dd62ffbc462d-cgu.0.rcgu.o): in function `anvil_rs_i8042_aux_test_irq': | cand.8933dd62ff"
+   },
+   "plant1": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "not_built": "ld: LOAD segment with RWX permissions | /usr/bin/ld: /tmp/anvil-walk.mo_c6l1a/plant1/libcand.a(libcand.cand.8933dd62ffbc462d-cgu.0.rcgu.o): in function `anvil_rs_i8042_aux_test_irq': | cand.8933dd62ff"
+   },
+   "plant2": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "not_built": "ld: LOAD segment with RWX permissions | /usr/bin/ld: /tmp/anvil-walk.mo_c6l1a/plant2/libcand.a(libcand.cand.8933dd62ffbc462d-cgu.0.rcgu.o): in function `anvil_rs_i8042_aux_test_irq': | cand.8933dd62ff"
+   }
+  },
+  "ret_bits": 32,
+  "secs": 3.9
+ },
+ {
+  "name": "sync_lazytime",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   4
+  ],
+  "unread": 0,
+  "tried": 15,
+  "real_calls": 1,
+  "states_kept": 8,
+  "thrown_out": {},
+  "branches": 10,
+  "branches_run": 3,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "sync_lazytime+0x13",
+    "text": "je     ffffffff8110abb1",
+    "never": "went on"
+   },
+   {
+    "at": "sync_lazytime+0x23",
+    "text": "jb     ffffffff8110abbd",
+    "never": "went on"
+   },
+   {
+    "at": "sync_lazytime+0x23",
+    "text": "jb     ffffffff8110abbd",
+    "never": "jumped"
+   },
+   {
+    "at": "sync_lazytime+0x2c",
+    "text": "je     ffffffff8110abdb",
+    "never": "went on"
+   },
+   {
+    "at": "sync_lazytime+0x2c",
+    "text": "je     ffffffff8110abdb",
+    "never": "jumped"
+   },
+   {
+    "at": "sync_lazytime+0x4c",
+    "text": "je     ffffffff8110abe2",
+    "never": "went on"
+   },
+   {
+    "at": "sync_lazytime+0x4c",
+    "text": "je     ffffffff8110abe2",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 8,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 8,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant2": {
+    "states": 8,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 8,
+  "secs": 4.9
+ },
+ {
+  "name": "klist_iter_init_node",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true,
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1,
+   1,
+   1
+  ],
+  "steps": [
+   5,
+   5,
+   5
+  ],
+  "unread": 0,
+  "tried": 27,
+  "real_calls": 3,
+  "states_kept": 21,
+  "thrown_out": {
+   "went into exc_page_fault": 9
+  },
+  "branches": 12,
+  "branches_run": 1,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "klist_iter_init_node+0xe",
+    "text": "je     ffffffff811a6ea5",
+    "never": "went on"
+   },
+   {
+    "at": "klist_iter_init_node+0x26",
+    "text": "je     ffffffff811a6e8b",
+    "never": "went on"
+   },
+   {
+    "at": "klist_iter_init_node+0x26",
+    "text": "je     ffffffff811a6e8b",
+    "never": "jumped"
+   },
+   {
+    "at": "klist_iter_init_node+0x32",
+    "text": "je     ffffffff811a6e8e",
+    "never": "went on"
+   },
+   {
+    "at": "klist_iter_init_node+0x32",
+    "text": "je     ffffffff811a6e8e",
+    "never": "jumped"
+   },
+   {
+    "at": "klist_iter_init_node+0x39",
+    "text": "jne    ffffffff811a6e78",
+    "never": "went on"
+   },
+   {
+    "at": "klist_iter_init_node+0x39",
+    "text": "jne    ffffffff811a6e78",
+    "never": "jumped"
+   },
+   {
+    "at": "klist_iter_init_node+0x45",
+    "text": "js     ffffffff811a6ea6",
+    "never": "went on"
+   },
+   {
+    "at": "klist_iter_init_node+0x45",
+    "text": "js     ffffffff811a6ea6",
+    "never": "jumped"
+   },
+   {
+    "at": "klist_iter_init_node+0x4a",
+    "text": "je     ffffffff811a6ea0",
+    "never": "went on"
+   },
+   {
+    "at": "klist_iter_init_node+0x4a",
+    "text": "je     ffffffff811a6ea0",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 21,
+    "told": 0,
+    "first": null,
+    "by": {}
+   },
+   "plant1": {
+    "states": 21,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 9.5
+ },
+ {
+  "name": "fs_context_for_reconfigure",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   1
+  ],
+  "steps": [
+   78
+  ],
+  "unread": 0,
+  "tried": 7,
+  "real_calls": 1,
+  "states_kept": 8,
+  "thrown_out": {},
+  "branches": 2,
+  "branches_run": 2,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 8,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 7
+   },
+   "plant1": {
+    "states": 8,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 7
+   },
+   "plant2": {
+    "states": 8,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 7
+   },
+   "plant3": {
+    "states": 8,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "states_with_a_clock": 7
+   },
+   "plant4": {
+    "states": 8,
+    "told": 7,
+    "first": {
+     "by": "writes before a call",
+     "said": "before call 3 (mutex_init_generic): 7 bytes written differently, first [0xffff88800027b108]: the C 0xc0, the Rust leaves it (7 bytes of memory differ afterwards)",
+     "state": "real call 1",
+     "c_log": [
+      "enter   with the six argument registers 0xffff88800027b780, 0x1, 0x2800051, 0x0, 0x0, 0xffff888000140060   (stack pointer 0xffff888000173e40: addresses just above it are the caller's variables)",
+      "branch  fs_context_for_reconfigure+0x8: jne    ffffffff81112a50  -> goes on",
+      "call    __kmalloc_cache_noprof(0xffff888000141180, 0x400dc0, 0x88, 0x2800051, 0x2, 0xffff888000140060) = 0xffff88800027b0c0",
+      "branch  alloc_fs_context+0x32: je     ffffffff811129d6  -> goes on",
+      "write   [0xffff88800027b144] 4 bytes: 0x0 -> 0x2   (at alloc_fs_context+0x48)",
+      "write   [0xffff88800027b138] 4 bytes: 0x0 -> 0x1   (at alloc_fs_context+0x4e)",
+      "write   [0xffff88800027b13c] 4 bytes: 0x0 -> 0x2800051   (at alloc_fs_context+0x52)",
+      "call    get_filesystem(0xffffffff814ab668, 0x0, 0xc0, 0x0, 0xdead000000000100, 0xffff88800027b0c0) = 0xffffffff814ab668",
+      "write   [0xffff88800027b0d8] 8 bytes: 0x0 -> 0xffffffff814ab668   (at alloc_fs_context+0x5e)",
+      "branch  alloc_fs_context+0x73: je     ffffffff81112980  -> goes on",
+      "write   [0xffff888000263438] 4 bytes: 0x0 -> 0x0   (at alloc_fs_context+0x75)",
+      "write   [0xffff8880002633c0] 8 bytes: 0x3 -> 0x4   (at alloc_fs_context+0x7c)",
+      "write   [0xffff88800027b108] 8 bytes: 0x0 -> 0xffff8880002633c0   (at alloc_fs_context+0x80)",
+      "write   [0xffff88800027b100] 8 bytes: 0x0 -> 0x0   (at alloc_fs_context+0x8f)",
+      "write   [0xffff88800027b110] 8 bytes: 0x0 -> 0xffffffff8126f16a   (at alloc_fs_context+0x96)",
+      "call    mutex_init_generic(0xffff88800027b0c8, 0x0, 0xc0, 0xffff8880002633c0, 0xdead000000000100, 0xffff88800027b0c0) = 0x0",
+      "branch  alloc_fs_context+0xa9: jne    ffffffff811129df  -> goes on",
+      "write   [0xffff88800028c0b4] 4 bytes: 0x2 -> 0x3   (at alloc_fs_context+0xaf)",
+      "write   [0xffff88800027b0f8] 8 bytes: 0x0 -> 0xffffffff81433ca8   (at alloc_fs_context+0xb5)",
+      "branch  alloc_fs_context+0xc6: je     ffffffff811129ec  -> goes on",
+      "call    lockref_get(0xffff88800027b800, 0x0, 0xc0, 0xffff8880002633c0, 0xdead000000000100, 0xffff88800027b0c0) = 0xffff88800028c000",
+      "write   [0xffff88800027b0f0] 8 bytes: 0x0 -> 0xffff88800027b780   (at alloc_fs_context+0xec)",
+      "call    ramfs_init_fs_context(0xffff88800027b0c0, 0x0, 0xc0, 0xffff8880002633c0, 0xdead000000000100, 0xffff88800027b0c0) = 0x0",
+      "branch  alloc_fs_context+0xfc: js     ffffffff81112a07  -> goes on",
+      "write   [0xffff88800027b146] 1 bytes: 0x0 -> 0x1   (at alloc_fs_context+0xfe)",
+      "return  0xffff88800027b0c0"
+     ],
+     "rust_log": [
+      "enter   with the six argument registers 0xffff88800027b780, 0x1, 0x2800051, 0x0, 0x0, 0xffff888000140060   (stack pointer 0xffff888000173e40: addresses just above it are the caller's variables)",
+      "branch  OWN: jne    ffffffff81130561  -> goes on",
+      "call    __kmalloc_cache_noprof(0xffff888000141180, 0x400dc0, 0x88, 0x0, 0x0, 0xffff888000140060) = 0xffff88800027b0c0",
+      "branch  OWN: je     ffffffff8113054a  -> goes on",
+      "write   [0xffff88800027b144] 1 bytes: 0x0 -> 0x2   (at OWN)",
+      "write   [0xffff88800027b138] 4 bytes: 0x0 -> 0x1   (at OWN)",
+      "write   [0xffff88800027b13c] 4 bytes: 0x0 -> 0x2800051   (at OWN)",
+      "call    get_filesystem(0xffffffff814ab668, 0x0, 0xc0, 0x0, 0xdead000000000100, 0xffff88800027b0c0) = 0xffffffff814ab668",
+      "write   [0xffff88800027b0d8] 8 bytes: 0x0 -> 0xffffffff814ab668   (at OWN)",
+      "branch  OWN: je     ffffffff811304de  -> goes on",
+      "write   [0xffff888000263438] 4 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff8880002633c0] 8 bytes: 0x3 -> 0x4   (at OWN)",
+      "write   [0xffff88800027b109] 8 bytes: 0x0 -> 0xffff8880002633c0   (at OWN)",
+      "write   [0xffff88800027b100] 8 bytes: 0x0 -> 0x0   (at OWN)",
+      "write   [0xffff88800027b110] 8 bytes: 0xff -> 0xffffffff8126f16a   (at OWN)",
+      "call    mutex_init_generic(0xffff88800027b0c8, 0x0, 0xffffffff81419008, 0xffff88800016e000, 0xdead000000000100, 0xffff88800027b0c0) = 0x0",
+      "write   [0xffff88800028c0b4] 4 bytes: 0x2 -> 0x3   (at OWN)",
+      "write   [0xffff88800027b0f8] 8 bytes: 0x0 -> 0xffffffff81433ca8   (at OWN)",
+      "call    lockref_get(0xffff88800027b800, 0x0, 0xffffffff81419008, 0xffff88800016e000, 0xdead000000000100, 0xffff88800027b0c0) = 0xffffffff81433ca8",
+      "write   [0xffff88800027b0f0] 8 bytes: 0x0 -> 0xffff88800027b780   (at OWN)",
+      "branch  OWN: je     ffffffff8113056d  -> goes on",
+      "call    ramfs_init_fs_context(0xffff88800027b0c0, 0x0, 0xffffffff81419008, 0xffff88800016e000, 0xdead000000000100, 0xffff88800027b0c0) = 0x0",
+      "branch  OWN: js     ffffffff81130553  -> goes on",
+      "write   [0xffff88800027b146] 1 bytes: 0x0 -> 0x1   (at OWN)",
+      "return  0xffff88800027b0c0"
+     ]
+    },
+    "by": {
+     "writes before a call": 7
+    }
+   }
+  },
+  "ret_bits": 64,
+  "secs": 16.5
+ },
+ {
+  "name": "init_mm_internals",
+  "outcome": "ok",
+  "c_steady": [
+   true
+  ],
+  "guards": 9,
+  "c_pages_differ": [
+   2
+  ],
+  "steps": [
+   6
+  ],
+  "unread": 0,
+  "real_calls": 1,
+  "states_kept": 1,
+  "thrown_out": {},
+  "branches": 0,
+  "branches_run": 0,
+  "stepped_through": [],
+  "unknown": [],
+  "files": {
+   "rust": {
+    "states": 1,
+    "told": 0,
+    "first": null,
+    "by": {}
+   }
+  },
+  "ret_bits": 0,
+  "secs": 0.7
+ }
+]

@@ -54,8 +54,20 @@ def build(a, name, rs, at, room, work, rustc):
     (work / 'at.ld').write_text(f'INCLUDE "{a.symbols}"\n' + 'SECTIONS { . = 0x%x; .all : { *(.text .text.*) *(.rodata .rodata.*) *(.data .data.*) *(.got .got.*) *(.got.plt) *(.bss .bss.*) *(COMMON) }\n'
                                 ' /DISCARD/ : { *(.eh_frame*) *(.comment) *(.note*) *(.debug*) *(.llvm*) } }\n' % at)
     elf = work / 'cand.elf'
+    # A translation that can panic (a checked addition, an index) reaches Rust's own panic code, and that pulls the whole
+    # standard library with its calls into libc into the link: 13 of 60 were "not built" for that on 31 Dec (A-JUDGE2).
+    # In the kernel there is no such library. The panic entry is answered here by one invalid instruction, so a Rust
+    # panic shows as exc_invalid_op: a break the judge reports, never a silent pass.
+    # The library's object still comes into the link for other names; ours is named first and wins, the rest is unreferenced and dropped.
+    nm = subprocess.run(['nm', '-u', str(lib)], capture_output=True, text=True).stdout
+    stops = sorted({l.split()[-1] for l in nm.split('\n') if l.strip().endswith('rust_begin_unwind')})
+    extra = []
+    if stops:
+        (work / 'stop.s').write_text(''.join(f'.globl {n}\n{n}:\n' for n in stops) + ' ud2\n')
+        subprocess.run(['as', '-o', str(work / 'stop.o'), str(work / 'stop.s')], check=True)
+        extra = [str(work / 'stop.o')]
     r = subprocess.run(['ld', '-static', '-T', str(work / 'at.ld'), '-u', f'anvil_rs_{name}', '-e', f'anvil_rs_{name}', '--gc-sections',
-                        '-o', str(elf), str(lib)], capture_output=True, text=True)
+                        *(['--allow-multiple-definition'] if extra else []), '-o', str(elf), *extra, str(lib)], capture_output=True, text=True)
     if r.returncode:
         return None, 'ld: ' + ' | '.join(l for l in r.stderr.split('\n') if l)[-400:]
     subprocess.run(['objcopy', '-O', 'binary', '-j', '.all', str(elf), str(work / 'cand.bin')], check=True)

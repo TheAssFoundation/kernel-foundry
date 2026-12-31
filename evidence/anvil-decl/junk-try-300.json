@@ -1,0 +1,2442 @@
+[
+ {
+  "key": "include/net/fib_rules.h::fib_rule_port_range_compare",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 1.3,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "include/trace/events/timer.h::trace_hrtimer_expire_entry_enabled",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 1.6,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/linux/atomic/atomic-long.h::raw_atomic_long_xchg",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 1.6,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/atomic/atomic-instrumented.h::atomic_long_dec_if_positive",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 1.6,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/bpf.h::bpf_set_run_ctx",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 1.6,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/mm_inline.h::folio_lru_list",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 1.7,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "fs/fs_dirent.c::fs_umode_to_dtype",
+  "state": "verified",
+  "declaration": "The translation breaks a rule that the tests may not show:\n- `fs_umode_to_ftype` is declared `-> u32` (32 bits), but the C function returns 8 bits (a bool or a char). The bits above that are not set by the C. Declare it with the C's own return type and widen the value in the Rust.",
+  "declaration_secs": 1.6,
+  "running": "950 of 3081 test inputs give a different result once the C functions this translation calls leave junk in the bytes of the return register that their return type does not use. The C sets only: `fs_ftype_to_dtype` 8 bits, `fs_umode_to_ftype` 8 bits. Somewhere the translation reads more than that: dec",
+  "running_secs": 0.5
+ },
+ {
+  "key": "include/trace/events/sched.h::__trace_pelt_irq_tp_enabled",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 1.5,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/linux/rbtree.h::rb_link_node_rcu",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 1.6,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "include/linux/mm.h::debug_pagealloc_unmap_pages",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 1.5,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/rtnetlink.h::rtnl_has_listeners",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 1.7,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "arch/x86/kernel/kdebugfs.c::arch_kdebugfs_init",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 1.8,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "arch/x86/events/amd/core.c::amd_pmu_disable_event",
+  "state": "verified",
+  "declaration": "The translation breaks a rule that the tests may not show:\n- `amd_pmu_test_overflow_topbit` is called through a function pointer that returns `i32` (32 bits), but the C function returns 8 bits (a bool or a char). The bits above that are not set by the C. Give the pointer the C's own return type.",
+  "declaration_secs": 1.6,
+  "running": "683 of 957 test inputs give a different result once the C functions this translation calls leave junk in the bytes of the return register that their return type does not use. The C sets only: `__const_udelay` nothing (void), `amd_pmu_test_overflow_topbit` 8 bits. Somewhere the translation reads more",
+  "running_secs": 1.1
+ },
+ {
+  "key": "drivers/tty/tty_ioctl.c::tty_get_frame_size",
+  "state": "verified",
+  "declaration": "The translation breaks a rule that the tests may not show:\n- `tty_get_char_size` is declared `-> u32` (32 bits), but the C function returns 8 bits (a bool or a char). The bits above that are not set by the C. Declare it with the C's own return type and widen the value in the Rust.",
+  "declaration_secs": 1.8,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "include/linux/memcontrol.h::folio_lruvec_lock_irq",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 1.9,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "fs/fs_pin.c::pin_remove",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 1.5,
+  "running": "",
+  "running_secs": 1.1
+ },
+ {
+  "key": "include/linux/atomic/atomic-instrumented.h::atomic_long_fetch_dec_release",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 1.9,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "drivers/input/mouse/synaptics.c::synaptics_reset",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 1.7,
+  "running": "",
+  "running_secs": 0.4
+ },
+ {
+  "key": "include/linux/tty_port.h::tty_port_link_driver_wq",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 1.6,
+  "running": "",
+  "running_secs": 1.1
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::protect_rodata",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/bpf.h::bpf_trampoline_put",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.8
+ },
+ {
+  "key": "fs/remap_range.c::vfs_dedupe_get_folio",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "include/trace/events/vmscan.h::trace_call__mm_shrink_slab_end",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 1.9,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "mm/slub.c::__slab_clear_pfmemalloc",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "include/linux/hrtimer.h::class_hrtimer_on_stack_destructor",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "include/net/net_namespace.h::put_net_track",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 1.9,
+  "running": "",
+  "running_secs": 0.7
+ },
+ {
+  "key": "include/trace/events/writeback.h::check_trace_callback_type_writeback_lazytime",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "fs/splice.c::direct_file_splice_eof",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "kernel/sched/stop_task.c::task_tick_stop",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "kernel/time/timer_migration.h::tmigr_handle_remote",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "fs/remap_range.c::generic_remap_check_len",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 1.9,
+  "running": "",
+  "running_secs": 1.0
+ },
+ {
+  "key": "include/crypto/chacha.h::chacha20_block",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "include/linux/uio.h::iov_iter_extract_will_pin",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/fault-inject-usercopy.h::should_fail_usercopy",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "init/main.c::cmdline_has_extra_options",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/moduleloader.h::apply_relocate",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/net/ipv6.h::ipv6_addr_loopback",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/cc_platform.h::cc_platform_set",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "drivers/tty/vt/vt.c::do_take_over_console",
+  "state": "weak",
+  "declaration": "The translation breaks a rule that the tests may not show:\n- `redraw_screen` is declared `-> i32` (32 bits), but the C function returns nothing: what the Rust reads as its value is whatever was in the register. Declare it without a return type.",
+  "declaration_secs": 1.3,
+  "running": "",
+  "running_secs": 3.0
+ },
+ {
+  "key": "fs/super.c::super_cache_count",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "include/linux/pnp.h::pnp_mem_len",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.1
+ },
+ {
+  "key": "kernel/events/hw_breakpoint.c::unregister_wide_hw_breakpoint",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "include/linux/spinlock.h::__class_read_lock_irqsave_cleanup_ctx",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "drivers/tty/pty.c::pts_unix98_lookup",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "include/linux/skbuff.h::skb_put_u8",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "include/trace/events/pagemap.h::register_trace_mm_lru_add_drain_all_tp",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/spinlock.h::__class_raw_spinlock_irqsave_try_cleanup_ctx",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "arch/x86/events/intel/pt.c::clamp_to_ge_canonical_addr",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/trace/events/writeback.h::check_trace_callback_type_writeback_pages_written",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/linux/security.h::security_inode_setxattr",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "include/linux/mm.h::page_kasan_tag_set",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/trace/events/cpuhp.h::check_trace_callback_type_cpuhp_multi_enter",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "mm/slub.c::apply_strict_numa_policy",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "arch/x86/mm/tlb.c::flush_tlb_func",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.9
+ },
+ {
+  "key": "include/linux/page-flags.h::folio_set_young",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/mm_types.h::mm_init_cid",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "arch/x86/events/intel/core.c::intel_vlbr_constraints",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/device.h::dev_set_uevent_suppress",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.2
+ },
+ {
+  "key": "arch/x86/include/asm/apic.h::lapic_vector_set_in_irr",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "arch/x86/mm/cpu_entry_area.c::cea_offset",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/trace/events/oom.h::trace_mark_victim",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "arch/x86/events/intel/core.c::is_lbr_from",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "kernel/events/core.c::ctx_resched",
+  "state": "weak",
+  "declaration": "",
+  "declaration_secs": 1.9,
+  "running": "",
+  "running_secs": 3.1
+ },
+ {
+  "key": "kernel/sys_ni.c::__x64_sys_getresuid",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "mm/debug.c::dump_page",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.0
+ },
+ {
+  "key": "include/linux/buffer_head.h::set_buffer_async_read",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.7
+ },
+ {
+  "key": "include/linux/atomic/atomic-instrumented.h::atomic_add_return",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "kernel/sched/wait.c::prepare_to_wait_exclusive",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.7
+ },
+ {
+  "key": "include/linux/vtime.h::account_softirq_enter",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "drivers/input/input.c::input_defuzz_abs_event",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "mm/pagewalk.c::walk_page_range",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.1
+ },
+ {
+  "key": "include/linux/rseq.h::rseq_force_update",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/linux/page-flags.h::folio_clear_reclaim",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "arch/x86/kernel/time.c::x86_late_time_init",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.4
+ },
+ {
+  "key": "kernel/sched/core.c::sched_set_stop_task",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "include/trace/events/timer.h::unregister_trace_hrtimer_rearm",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "kernel/signal.c::__x64_sys_rt_sigsuspend",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 2.0
+ },
+ {
+  "key": "kernel/rcu/update.c::rcu_early_boot_tests",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "lib/zstd/decompress/zstd_ddict.c::ZSTD_freeDDict",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "drivers/base/firmware_loader/firmware.h::firmware_request_builtin_buf",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "fs/nullfs.c::nullfs_nolock",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "include/linux/srcu.h::srcu_down_read_fast",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "lib/zstd/common/cpu.h::ZSTD_cpuid_avx",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "lib/crypto/sha256.c::sha256_final",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/buffer_head.h::set_buffer_req",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.7
+ },
+ {
+  "key": "lib/radix-tree.c::idr_get_free",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.7
+ },
+ {
+  "key": "include/linux/audit.h::audit_log_nf_skb",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/of.h::of_machine_get_match_data",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "include/acpi/acpixf.h::acpi_install_interface",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "mm/pagewalk.c::check_ops_safe",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "arch/x86/kernel/fpu/core.c::fpregs_mark_activate",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "drivers/base/bus.c::klist_devices_put",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "include/linux/backing-dev.h::bdi_wb_dirty_exceeded",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.7
+ },
+ {
+  "key": "arch/x86/include/asm/apic.h::apic_from_smp_config",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/linux/atomic/atomic-instrumented.h::atomic_long_fetch_sub_release",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "arch/x86/include/asm/insn.h::insn_has_emulate_prefix",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.4
+ },
+ {
+  "key": "arch/x86/include/asm/pgtable.h::pmd_write",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/linux/iov_iter.h::iterate_ubuf",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "include/linux/fs.h::super_set_uuid",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.8
+ },
+ {
+  "key": "lib/zstd/decompress/zstd_decompress.c::ZSTD_decodeFrameHeader",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.8
+ },
+ {
+  "key": "include/linux/cpumask.h::cpumask_next_andnot",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "drivers/tty/vt/vt.c::vt_bind",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "arch/x86/kernel/apic/io_apic.c::ioapic_prepare_move",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "drivers/input/mouse/psmouse-base.c::psmouse_poll",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "arch/x86/kernel/tsc.c::cycles_2_ns",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "fs/read_write.c::generic_llseek_cookie",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.4
+ },
+ {
+  "key": "arch/x86/include/asm/pgtable.h::pud_mkyoung",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "arch/x86/events/intel/pt.c::cyc_thresh_show",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.3
+ },
+ {
+  "key": "kernel/workqueue.c::debug_work_deactivate",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "kernel/events/core.c::init_events_core_sysctls",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.4
+ },
+ {
+  "key": "arch/x86/kernel/ptrace.c::regs_query_register_name",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/linux/netdevice.h::netif_tx_lock_bh",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "arch/x86/kernel/mpparse.c::MP_bus_info",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "drivers/base/core.c::live_in_glue_dir",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.9
+ },
+ {
+  "key": "kernel/sched/sched.h::uclamp_rq_set",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "include/linux/mmzone.h::early_section",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "include/linux/sysfs.h::sysfs_create_link",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.1
+ },
+ {
+  "key": "kernel/events/core.c::event_cgroup",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.7
+ },
+ {
+  "key": "arch/x86/include/asm/topology.h::numa_node_id",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "mm/vmscan.c::cgroup_reclaim",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.4
+ },
+ {
+  "key": "mm/mm_init.c::pgdat_set_deferred_range",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "fs/char_dev.c::exact_lock",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "drivers/tty/vt/vt.c::cursor_report",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "mm/memory.c::init_mm_sysctl",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "arch/x86/include/asm/insn.h::insn_vex_p_bits",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "drivers/input/input.c::input_handle_events_filter",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.7
+ },
+ {
+  "key": "include/acpi/acpixf.h::acpi_purge_cached_objects",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/linux/net_tstamp.h::hwtstamp_config_to_kernel",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "kernel/fork.c::mm_clear_owner",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.7
+ },
+ {
+  "key": "include/linux/string_helpers.h::string_escape_str",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "include/linux/atomic/atomic-instrumented.h::atomic_and",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/pkeys.h::vma_pkey",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "kernel/nsproxy.c::prepare_nsset",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 2.1
+ },
+ {
+  "key": "include/linux/list.h::__list_splice",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.8
+ },
+ {
+  "key": "mm/mincore.c::mincore_swap",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "kernel/sys_ni.c::__x64_sys_fanotify_init",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "fs/dcache.c::dentry_free",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.3
+ },
+ {
+  "key": "arch/x86/include/asm/trace/irq_vectors.h::register_trace_vector_setup",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/clk-provider.h::__clk_hw_set_clk",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.4
+ },
+ {
+  "key": "kernel/sched/core.c::task_curr",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "include/linux/fscrypt.h::fscrypt_ioctl_set_policy",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "include/linux/trace_printk.h::tracing_is_on",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/linux/kcsan-checks.h::__kcsan_disable_current",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "kernel/locking/percpu-rwsem.c::percpu_up_write",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "include/linux/debug_locks.h::debug_check_no_locks_freed",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "kernel/irq/irqdesc.c::alloc_desc",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.1
+ },
+ {
+  "key": "kernel/nsproxy.c::exec_task_namespaces",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.3
+ },
+ {
+  "key": "drivers/char/random.c::add_device_randomness",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "kernel/workqueue.c::init_node_nr_active",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "arch/x86/include/asm/acpi.h::x86_default_get_root_pointer",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "arch/x86/include/asm/current.h::get_current",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "mm/percpu.c::pcpu_memcg_free_hook",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.7
+ },
+ {
+  "key": "include/linux/spinlock.h::class_spinlock_irqsave_destructor",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "arch/x86/include/asm/hypervisor.h::hypervisor_is_type",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/trace/events/workqueue.h::unregister_trace_workqueue_execute_end",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/fs.h::inode_fsgid_set",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.4
+ },
+ {
+  "key": "include/linux/rcupdate.h::rcu_sysrq_start",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "drivers/tty/serial/serial_core.c::uart_dtr_rts",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.1
+ },
+ {
+  "key": "include/linux/iommu-helper.h::iommu_device_max_index",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/linux/skbuff.h::skb_get_new_timestamp",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "kernel/time/clockevents.c::clockevents_handle_noop",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "fs/dcache.c::dentry_unlink_inode",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 2.3
+ },
+ {
+  "key": "include/linux/hpet.h::hpet_reserve_timer",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "arch/x86/kernel/apic/io_apic.c::ioapic_finish_move",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "mm/mremap.c::check_prep_vma",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.8
+ },
+ {
+  "key": "drivers/base/component.c::component_unbind",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.6
+ },
+ {
+  "key": "include/linux/hardirq.h::__preempt_count_nmi_enter",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "arch/x86/include/asm/numa.h::numa_remove_cpu",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "kernel/sched/idle.c::arch_cpu_idle_prepare",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/linux/kcov.h::kcov_finish_switch",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "fs/stat.c::cp_statx",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "kernel/fork.c::mm_init_owner",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "include/linux/cacheinfo.h::acpi_get_cache_info",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "kernel/workqueue.c::rcu_free_pool",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "include/linux/seqlock.h::read_seqbegin_or_lock",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/khugepaged.h::khugepaged_enter_vma",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.7
+ },
+ {
+  "key": "include/linux/time_namespace.h::timens_sub_boottime",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "drivers/base/bus.c::bus_release",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.4
+ },
+ {
+  "key": "include/linux/folio_queue.h::folioq_unmark",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "include/asm-generic/local64.h::local64_cmpxchg",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/dmaengine.h::dma_wait_for_async_tx",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "kernel/sched/sched.h::class_double_raw_spinlock_lock_err",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/hugetlb.h::hugetlb_split",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "include/trace/events/power.h::unregister_trace_pm_qos_add_request",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "kernel/signal.c::__kill_pgrp_info",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 3.2
+ },
+ {
+  "key": "include/linux/blkdev.h::bdev_is_zone_aligned",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.8
+ },
+ {
+  "key": "kernel/sys.c::arch_prctl_get_branch_landing_pad_state",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "include/linux/memory-tiers.h::alloc_memory_type",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/linux/security.h::security_getselfattr",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "kernel/printk/printk.c::console_unblank",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.3
+ },
+ {
+  "key": "drivers/tty/vt/keyboard.c::k_fn",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "include/linux/xarray.h::xas_is_node",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.4
+ },
+ {
+  "key": "kernel/events/core.c::perf_show_fdinfo",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.8
+ },
+ {
+  "key": "include/linux/vmstat.h::vm_events_fold_cpu",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "mm/slub.c::get_from_partial",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 2.0
+ },
+ {
+  "key": "kernel/sched/rt.c::rt_se_nr_running",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "include/linux/uaccess.h::copy_to_user",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "kernel/sched/sched.h::sched_rt_runnable",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "include/linux/xarray.h::xas_next",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "kernel/sched/fair.c::protect_slice",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "fs/namespace.c::mnt_find_id_at",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "arch/x86/kernel/x86_init.c::is_private_mmio_noop",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/linux/vmstat.h::node_stat_add_folio",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.4
+ },
+ {
+  "key": "include/linux/interrupt.h::local_timers_pending_force_th",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/gpio/consumer.h::gpiod_get_raw_value",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "kernel/sched/topology.c::sched_debug_setup",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "mm/mmap.c::__se_sys_munmap",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.4
+ },
+ {
+  "key": "lib/zstd/decompress/zstd_decompress.c::ZSTD_DCtx_loadDictionary_advanced",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "kernel/irq/handle.c::warn_no_thread",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/trace/events/workqueue.h::trace_call__workqueue_execute_end",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "kernel/time/timer.c::next_pending_bucket",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "include/linux/rmap.h::folio_dup_file_rmap_pte",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "include/linux/pnp.h::pnp_irq_valid",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.1
+ },
+ {
+  "key": "include/linux/regulator/consumer.h::regulator_get_regmap",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/vmstat.h::__inc_zone_page_state",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "drivers/tty/serial/serial_core.c::uart_get_info_user",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.0
+ },
+ {
+  "key": "lib/crypto/sha256.c::hmac_sha224_preparekey",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "include/linux/if_vlan.h::vlan_insert_tag_set_proto",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "lib/xz/xz_dec_stream.c::fill_temp",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.7
+ },
+ {
+  "key": "lib/refcount.c::refcount_dec_and_mutex_lock",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "include/trace/events/vmscan.h::unregister_trace_mm_vmscan_throttled",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "kernel/time/time.c::jiffies_64_to_clock_t",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "drivers/base/cpu.c::print_cpus_isolated",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.1
+ },
+ {
+  "key": "include/linux/pci.h::pci_probe_flush_workqueue",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/trace/events/irq_matrix.h::unregister_trace_irq_matrix_alloc",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "kernel/events/core.c::perf_update_xregs_size",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/stringhash.h::partial_name_hash",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/linux/atomic/atomic-instrumented.h::atomic64_fetch_sub_acquire",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/in.h::ipv4_is_private_172",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/linux/bootconfig.h::xbc_node_compose_key",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/trace/events/power.h::unregister_trace_pm_qos_update_request",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "kernel/sched/sched.h::task_group",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.7
+ },
+ {
+  "key": "include/linux/hugetlb.h::hugepage_movable_supported",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "kernel/events/core.c::should_sample_guest",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.7
+ },
+ {
+  "key": "kernel/sys.c::__x64_sys_setresuid",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.7
+ },
+ {
+  "key": "drivers/input/mouse/psmouse-base.c::psmouse_set_scale",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.4
+ },
+ {
+  "key": "arch/x86/kernel/time.c::setup_default_timer_irq",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "include/linux/filelock.h::lock_is_read",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.9
+ },
+ {
+  "key": "arch/x86/kernel/cpu/bugs.c::its_update_mitigation",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/mmzone.h::zone_is_zone_device",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.8
+ },
+ {
+  "key": "include/trace/events/timer.h::trace_hrtimer_expire_entry",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "mm/slub.c::setup_object_debug",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.7
+ },
+ {
+  "key": "kernel/capability.c::capable_noaudit",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.8
+ },
+ {
+  "key": "include/net/busy_poll.h::sk_busy_loop_timeout",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "include/asm-generic/pgtable_uffd.h::pmd_uffd",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/blkdev.h::bdev_write_zeroes_unmap_sectors",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.7
+ },
+ {
+  "key": "arch/x86/events/zhaoxin/core.c::umask_show",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.2
+ },
+ {
+  "key": "mm/internal.h::shrinker_debugfs_detach",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "include/trace/events/irq_matrix.h::unregister_trace_irq_matrix_remove_managed",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "arch/x86/include/asm/io_bitmap.h::io_bitmap_share",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "include/linux/ratelimit.h::ratelimit_state_reset_miss",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "drivers/input/input.c::input_stop_autorepeat",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.4
+ },
+ {
+  "key": "include/linux/ptrace.h::ptrace_release_task",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.4
+ },
+ {
+  "key": "drivers/base/core.c::device_link_drop_managed",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 3.1
+ },
+ {
+  "key": "kernel/events/core.c::perf_event_set_state",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.4
+ },
+ {
+  "key": "arch/x86/events/intel/core.c::find_hybrid_pmu_for_cpu",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.4
+ },
+ {
+  "key": "include/linux/pagemap.h::mapping_set_stable_writes",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.7
+ },
+ {
+  "key": "kernel/sched/fair.c::init_sd_lb_stats",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "include/net/sock.h::__sk_prot_rehash",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/memcontrol.h::mem_cgroup_show_protected_memory",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/net/sch_generic.h::__qdisc_qstats_drop",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.7
+ },
+ {
+  "key": "include/linux/atomic/atomic-arch-fallback.h::raw_atomic64_inc_not_zero",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "arch/x86/include/asm/pgtable.h::pud_mkwrite",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/linux/entry-common.h::syscall_exit_to_user_mode_work",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.8
+ },
+ {
+  "key": "kernel/sched/sched.h::hrtick_enabled_dl",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "arch/x86/mm/extable.c::ex_get_fixup_type",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "arch/x86/kernel/alternative.c::__alt_reloc_selftest",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/net/xdp.h::xdp_frame_bulk_init",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/fb.h::fb_lcd_device",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.8
+ },
+ {
+  "key": "kernel/time/timer.c::debug_timer_activate",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/userfaultfd_k.h::mremap_userfaultfd_complete",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "kernel/rcu/rcu.h::rcu_barrier_cb_is_done",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "arch/x86/include/asm/trace/irq_vectors.h::check_trace_callback_type_vector_activate",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "drivers/input/mouse/alps.c::alps_tap_mode",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "arch/x86/kernel/cpu/cacheinfo.c::cache_bp_init",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.4
+ },
+ {
+  "key": "fs/seq_file.c::seq_dentry",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.4
+ },
+ {
+  "key": "kernel/capability.c::ns_capable_setid",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.9
+ },
+ {
+  "key": "kernel/time/tick-oneshot.c::tick_init_highres",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.7
+ },
+ {
+  "key": "kernel/sched/swait.c::swake_up_all_locked",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.7
+ },
+ {
+  "key": "include/linux/userfaultfd_k.h::userfaultfd_wp",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "include/linux/tty_port.h::tty_port_suspended",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.8
+ },
+ {
+  "key": "security/min_addr.c::mmap_min_addr_handler",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "include/linux/ref_tracker.h::ref_tracker_alloc",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/memcontrol.h::memcg_bpf_enabled",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/linux/pci.h::arch_pci_dev_is_removable",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "kernel/sys_ni.c::__x64_sys_flock",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/memcontrol.h::mem_cgroup_iter_break",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "kernel/signal.c::known_siginfo_layout",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "include/linux/mii.h::mii_adv_to_ethtool_adv_t",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "drivers/input/serio/i8042.c::i8042_probe",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 3.2
+ },
+ {
+  "key": "arch/x86/include/asm/io.h::outl_p",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "include/net/inet_sock.h::inet_sk_bound_l3mdev",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.6
+ },
+ {
+  "key": "fs/libfs.c::simple_start_creating",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.4
+ },
+ {
+  "key": "include/linux/skbuff.h::skb_frag_fill_netmem_desc",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.1
+ },
+ {
+  "key": "fs/namespace.c::may_umount_tree",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.1
+ },
+ {
+  "key": "include/linux/eventfd.h::eventfd_ctx_do_read",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "include/linux/pm_domain.h::dev_pm_genpd_add_notifier",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 1.0
+ },
+ {
+  "key": "include/linux/dma-mapping.h::dma_sync_single_range_for_device",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.2
+ },
+ {
+  "key": "kernel/fork.c::unshare_fs",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.3
+ },
+ {
+  "key": "include/linux/bio.h::bio_list_add_head",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "include/linux/device.h::dev_set_dma_ops_bypass",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.8
+ },
+ {
+  "key": "include/linux/blkdev.h::queue_io_min",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.5
+ },
+ {
+  "key": "include/linux/skbuff.h::__skb_put_data",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 3.5
+ },
+ {
+  "key": "include/linux/pm_wakeup.h::device_wakeup_disable",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 0.7
+ },
+ {
+  "key": "mm/page_alloc.c::min_free_kbytes_sysctl_handler",
+  "state": "verified",
+  "declaration": "",
+  "declaration_secs": 0.0,
+  "running": "",
+  "running_secs": 25.1
+ }
+]

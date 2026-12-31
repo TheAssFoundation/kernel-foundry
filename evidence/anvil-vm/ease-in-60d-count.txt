@@ -1,0 +1,23 @@
+60 weak results asked in the booted kernel
+   38  agrees on the paths that ran
+    8  DIFFERS from the C
+    7  the Rust was not built for the kernel
+    5  the C could not be asked
+    2  not asked: the compiler may have dropped an argument of the C
+         3  C: the C went into exc_page_fault
+         3  Rust: needs a symbol the kernel does not have by that name
+         1  Rust: 5864 bytes do not fit into the 4576 borrowed
+         1  Rust: 7736 bytes do not fit into the 4576 borrowed
+         1  C: the C did not return at full speed
+         1  Rust: 6432 bytes do not fit into the 4576 borrowed
+         1  C: the C stepped and the C at full speed differ
+         1  Rust: ld: /usr/bin/ld: warning: /tmp/anvil-walk.47zymece/rust/cand
+  memory differed afterwards while every store and call of the function agreed (counted apart, not held against it): [('wait_consider_task', 1), ('setup_arg_pages', 1), ('__radix_tree_preload', 1)]
+  differs: dir_add on 2 of 14 states {'breaks': 2} | {'by': 'breaks', 'said': 'the Rust went into exc_invalid_op, the C returned', 'state': 'real call 1 with rsi=0xffffffffffffffff (was 0x4)', 'c_log': ["enter   with the six argument registers 0xfffffff
+  differs: build_sched_domains on 13 of 14 states {'calls': 2, 'writes': 11} | {'by': 'calls', 'said': 'the C makes 19 calls, the Rust 12: after 12 the C calls free_frozen_pages, the Rust returns (230 bytes of memory differ afterwards)', 'state': 'real call 1', 'c_log': ['branch
+  differs: __perf_remove_from_context on 3 of 16 states {'writes': 3} | {'by': 'writes', 'said': 'at the return: 15 bytes written differently, first [0xffff888000262e30]: the C 0x0, the Rust leaves it (15 bytes of memory differ afterwards)', 'state': 'real call 1 with [0x
+  differs: __kmalloc_noprof on 15 of 24 states {'writes': 14, 'calls': 1} | {'by': 'writes', 'said': 'at the return: 507 bytes written differently, first [0xffff888000158c00]: the C 0x0, the Rust leaves it (507 bytes of memory differ afterwards)', 'state': 'real call 1', 'c_l
+  differs: perf_copy_attr on 7 of 7 states {'breaks': 7} | {'by': 'breaks', 'said': 'the Rust went into exc_page_fault, the C returned', 'state': 'real call 1', 'c_log': ["enter   with the six argument registers 0x7ffde13736c0, 0xffff888000173e50, 0xb0, 0x0, 
+  differs: update_cfs_rq_load_avg on 1 of 23 states {'return': 1} | {'by': 'return', 'said': 'the C returns 0x0, the Rust 0x1', 'state': 'real call 3 with [rsi+192]=0x7fffffff (was 0x0)', 'c_log': ["enter   with the six argument registers 0x3cb457c, 0xffffffff81437340
+  differs: inode_init_always_gfp on 23 of 23 states {'arguments': 23} | {'by': 'arguments', 'said': 'call 1, __init_rwsem: the C passes (0xffff8880001d6080, 0xffffffff8126ae71, 0xffffffff8157f824), the Rust (0xffff8880001d6080, OWN, 0x0)', 'state': 'real call 1', 'c_log':
+  differs: __perf_event_enable on 8 of 11 states {'breaks': 8} | {'by': 'breaks', 'said': 'the Rust went into exc_invalid_op, the C returned', 'state': 'real call 1', 'c_log': ['write   [0xffff88800015e194] 4 bytes: 0x1 -> 0x2   (at event_sched_in+0x76)', 'branch  
