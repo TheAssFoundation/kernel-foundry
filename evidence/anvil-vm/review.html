@@ -4,14 +4,28 @@ h1,h2{color:#fff}.now{border:1px solid #4a7;background:#16221b;padding:1em 1.2em
 table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #333;padding:.3em .7em;text-align:left;vertical-align:top}th{background:#1d2026}
 code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}small{color:#9aa}.g{color:#7d9}.w{color:#db8}.r{color:#e88}</style>
 <h1>Anvil, 30 December evening: your six choices, measured</h1>
-<div class="now"><b>Now (31 December 2026, 00:00 EST)</b><ul>
-<li><b>Your message of 22:55 arrived</b> (yes, I got it) and is done as far as its done-check: the planted defects were rerun with the log as the judge. <b>19 of 75 told apart</b> (this afternoon: 10 of 56). Section 0 below.</li>
-<li><b>Installed:</b> nothing to install. The repository (branch <code>research</code>) holds Anvil 0.6.8 and the new trial tools in <code>evidence/anvil-vm/</code>.</li>
+<div class="now"><b>Now (31 December 2026, 03:06 EST)</b><ul>
+<li><b>Your list of tonight is done</b> (section A below): the table walk, the two parked functions, <code>filename_create</code>, the new pile "unverified: no possible test", the manual question, the release step.</li>
+<li><b>Installed:</b> nothing to install. The repository (branch <code>research</code>) holds Anvil <b>0.6.9</b>, tag <code>anvil-0.6.9-20261231</code>.</li>
 <li><b>Actually running:</b> nothing. Anvil is <b>paused</b> as you chose; no run and no batch starts before your handoff.</li>
 <li><b>You must do:</b> send the handoff when it is ready. Nothing else.</li>
-<li><b>Built and measured, not in the engine:</b> the logger and the judge on the log are trial tools beside Anvil. A pass of this judge is <b>weak</b>, as you said.</li>
-<li><b>Check:</b> <code>cd ~/Documents/kernel-foundry &amp;&amp; python3 -B -m anvil status</code> (says "paused" and why); the numbers: <code>evidence/anvil-vm/logged-in-kernel-40.txt</code></li></ul></div>
+<li><b>Fixed but not yet applied to the stored results:</b> everything in 0.6.8 and 0.6.9 changes the tests; the stored verdicts change only when you let a run start.</li>
+<li><b>Check:</b> <code>cd ~/Documents/kernel-foundry &amp;&amp; python3 -B -m anvil status</code> (says "paused", and counts the new pile as <code>untestable</code>)</li></ul></div>
 
+<h2>A. Your list of 31 December</h2>
+<table>
+<tr><th>You asked</th><th>What was done</th><th>Result</th></tr>
+<tr><td>"must do table walk"</td><td>A test with one answer and many thrown-out inputs is built again with spare bytes around every object, so a table has more than one entry (Anvil 0.6.9). Tried by hand on all 108 such verified results.</td><td><b>22 get a fuller test, all 22 stored translations pass it</b> (<code>expand</code>: 1 answer became 81). 12 were already fine under 0.6.8. <b>71 stay thin:</b> a walk only finds a match when the entry fits the machine's own data, which made-up bytes never do. Those need inputs from the booted kernel (your logging idea).</td></tr>
+<tr><td>"why the C's test program dies" (the two parked ones)</td><td>Found: on some inputs the C writes wildly over the test program's own memory, also over the channel a crashing run reports through, so one answer went missing every time. Fixed in the test program.</td><td>Both answer every input now. <code>cpuhp_store_callbacks</code>: the stored Rust <b>passes, weak</b> (3 of 8 damaged copies refused). <code>unwind_deferred_cancel</code>: the stored Rust is <b>wrong</b> (627 of 1,364 inputs differ), back to translation with the run.</td></tr>
+<tr><td><code>filename_create</code>: "same string in for both"</td><td>It is the same string for both, always (one file of inputs, read by both programs). Agreement on 842 of 843; read the one that differs.</td><td>Name "/dev/sda1", an entry marked as a mount point: the C asks what is mounted there, <b>the Rust skips that step</b>. A real fault of the translation. Also fixed: the checker's message was cut before it showed the Rust's side.</td></tr>
+<tr><td>"unverified-no possible test"</td><td>New pile in Anvil with that label (<code>anvil notest</code>). No run touches it.</td><td><code>native_save_fl</code> is in it. 147 more candidates are listed, not moved: they are looked at after the next run.</td></tr>
+<tr><td>"doesnt the filetree already have the kernel manual"</td><td>Checked: the tree has the source with its comments; the manual on the internet is made from those same comments.</td><td>16 % of functions have a manual comment, 7 % say what is returned, none lists valid values. Right inputs come from the types, from the C itself, and from recordings of the booted kernel.</td></tr>
+<tr><td>"go ahead with release step"</td><td>The published reproduction was repeated from a clean clone first (22 min 39 s), then the numbers were written and the tag made.</td><td><b>298 of 300 verified without a model, PASS</b>; the damaged translation is refused. One stale number found and corrected (35,840 functions expected, 35,118 is right). No new archive of translations yet: that follows the run.</td></tr>
+</table>
+<p>All 15 test suites pass on 0.6.9 (<code>evidence/anvil-thin/suites-0.6.9.txt</code>). Files: <code>evidence/anvil-thin/</code>, <code>evidence/anvil-parked/</code>, <code>evidence/anvil-seed/filename_create-0.6.9.txt</code>, <code>REPRODUCE.md</code>.</p>
+
+<h2>History</h2>
+<p>Below: the earlier rounds of 30 and 31 December, as they were written.</p>
 <h2>0. Your logging idea, built: the log is the judge</h2>
 <p><b>KCOV first, as you asked:</b> not used. It is not in the lab kernel; switching it on compiles a call into every block, so it would be another kernel than the one Anvil translates; it follows one task only, not interrupts, and leaves out locking and the scheduler by design; it records block addresses, no values, no writes. Instead the judge's debugger port steps the unchanged machine code one instruction at a time and reads everything off the processor. 40 functions with all their states take 8 minutes.</p>
 <p><b>What one log looks like</b> (the C, one real call of <code>cpupri_set</code> with one argument changed):</p>

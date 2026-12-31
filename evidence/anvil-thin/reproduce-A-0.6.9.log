@@ -1,0 +1,103 @@
+b4bbd7e1a9abf336f5fbdc0658ff10375baf3e9e Thu Dec 31 02:42:54 2026 -0500
+
+##### 1 doctor (t+1 s)
+ok    Python can load clang's parser (clang.cindex)
+ok    Python has compression.zstd (3.14 or later)
+ok    x86-64
+ok    systemd user session answers
+ok    /tmp/opencode is in RAM (tmpfs)
+ok    49 GiB RAM available, at least 12 wanted
+ok    30 GiB free on disk, at least 5 wanted
+note  claude is missing: only step 7 needs it
+ok    bindgen
+ok    qemu-system-x86_64
+ok    /dev/kvm usable (only step 8 needs it)
+PASS
+
+##### 2 corpus (t+1 s)
+{"kernel": "7.3.8", "arch": "x86_64", "compiler": "clang version 23.1.7", "units": 593, "skipped": 0, "bytes": 1313819928, "config_sha256": "06e9696d6bccd1ab9a22bcef42ad3f21dc7041e989c76d354515819e7049a88a", "vmlinux_sha256": "9a683843cb4f2e136684683fabbb5e8ad5ed606a10f97db4f9307de96f727f49"}
+corpus ready: /tmp/opencode/kf-repro.NdU7Td/kernel-foundry/out/anvil/corpus/lab
+142M
+status 0
+
+##### 3 census (t+63 s)
+ },
+ "seconds": 187
+}
+processors 2-15,18-31 (the owner's cores stay free)
+{"files": 1610, "wanted": 1622}
+ok    Linux 7.3.8
+ok    593 C units, expected 593
+ok    the linked kernel is byte for byte the same as here
+FAIL  35118 function records, expected 35840, ANOTHER list
+ok    source text packed (srcpack)
+FAIL
+
+##### 4 tests (t+255 s)
+== engine
+Ran 19 tests in 3.115s
+
+OK
+== qualify
+Ran 9 tests in 0.002s
+
+OK
+== pipeline
+
+OK
+{"exported": 2, "to": "/tmp/tmp38hdrr83/export"}
+== pool
+Ran 1 test in 26.884s
+
+OK
+== check
+Ran 47 tests in 0.671s
+
+OK
+== world
+Ran 10 tests in 28.040s
+
+OK
+
+##### 5 replay (t+628 s)
+curl 0
+ok    SHA-256 f52dd055fcef0b4d1649c247c56b341a816e7656e55f6e0305118440eb963fff
+ok    25643 translations, expected 25643
+PASS
+ok    replay from /tmp/opencode/kf-repro.NdU7Td/kernel-foundry/out/anvil/archive
+PASS
+ok    300 added, 0 already there, 300 asked for
+PASS
+ "running": 0,
+ "steps": 900,
+ "uptime": 725,
+ "waiting": ""
+}
+run status 0, 726 s
+300 functions: 298 verified, 2 weak · 298 verified at the first attempt
+  weak         drivers/hid/hid-input.c::hidinput_calc_abs_res  tests rejected only 4 of 8 damaged copies
+  weak         kernel/workqueue.c::queue_work_on  tests rejected only 4 of 8 damaged copies
+ok    300 of 300 ended
+ok    99.3% verified; here it was 299 of 300; at least 97% wanted
+PASS
+
+##### 6 damaged (t+1356 s)
+out/anvil/archive/lib/math/int_pow.c/int_pow.rs out/anvil/damaged/lib/math/int_pow.c/int_pow.rs differ: byte 239, line 9
+cmp differs: 0
+PASS
+scope anvil-add-3478848 · scratch /tmp/opencode/anvil.goc4BN
+code: a copy of b4bbd7e in /tmp/opencode/anvil.goc4BN/code
+processors 2-15,18-31 (the owner's cores stay free)
+{"added": 1, "already_known": 0, "total": 1}
+ "waiting": ""
+}
+{
+ "counts": {
+  "exhausted": 1
+ },
+ "verified": 0,
+ "exhausted_why": {
+  "last failure: behaviour \u00b7 attempts: behaviour": 1
+ }
+
+##### end (t+1358 s)

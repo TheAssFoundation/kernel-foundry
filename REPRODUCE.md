@@ -2,7 +2,7 @@
 
 **Written for:** an AI coding agent with a shell on a Linux x86-64 machine, started by a person who wants to check this project's results or
 repeat them. A person can follow it by hand too.
-**State:** Anvil 0.5.1, Linux 7.3.8, configuration `lab`, 26 December 2026. **Promotion is on HOLD:** nothing here installs a kernel.
+**State:** Anvil 0.6.9, Linux 7.3.8, configuration `lab`, 31 December 2026 (tag `anvil-0.6.9-20261231`). The archive of translations in step 5 is still the one of 26 December (Anvil 0.5.1); see "Where the project stands". **Promotion is on HOLD:** nothing here installs a kernel.
 
 To start, give your agent this:
 
@@ -95,7 +95,7 @@ python3 kit/kit.py corpus
 for t in engine qualify pipeline pool check world; do echo "== $t"; python3 -B anvil/tests/test_$t.py 2>&1 | tail -3; done
 ```
 
-**Pass:** each of the six ends in `OK` (16, 7, 21, 1, 24 and 9 tests here; `pipeline` takes about 5 min). They include translations made wrong on
+**Pass:** each of the six ends in `OK` (19, 9, 26, 1, 47 and 10 tests here; `pipeline` takes about 5 min). They include translations made wrong on
 purpose, which must be refused.
 
 ## Step 5 · Check our translations, without a model
@@ -115,7 +115,7 @@ python3 kit/kit.py judge kit/sample-300.txt replay
 Your machine makes new test inputs, asks your C for the answers, compiles each stored Rust function and compares. The archive's own verdicts are not
 used. The sample is fixed: the 44 functions of step 8 and 256 drawn at random from the functions in the kernel's `.c` files.
 
-**Here, from a clean clone:** 299 of 300 verified, one weak (`queue_work_on`: its inputs caught only 4 of 8 damaged copies), in 7 min 30 s.
+**Here, from a clean clone on 31 December (Anvil 0.6.9):** 298 of 300 verified, two weak (`queue_work_on` and `hidinput_calc_abs_res`: their inputs caught only 4 of 8 damaged copies), in 12 min 6 s. The checker asks more of a translation than on 26 December (299 of 300 in 7 min 30 s then). Log: `evidence/anvil-thin/reproduce-A-0.6.9.log`.
 **Pass:** `PASS`, which means at least 97 % verified. List every function that did not make it, with its reason.
 
 To check everything in the archive that comes from a `.c` file: `anvil/bin/anvil add`, then run again. For header functions add `--headers`.
@@ -215,21 +215,22 @@ folder paths and anything else private.
 
 ## Where the project stands
 
-Linux 7.3.8, `lab` configuration, 26 December 2026, 06:49. The run was still going on.
+Linux 7.3.8, `lab` configuration, 31 December 2026, 03:06 EST, Anvil 0.6.9. Nothing was running.
 
-| | Records | Different functions |
-|---|---:|---:|
-| In this kernel configuration | 35,840 | 35,118 |
-| **Verified** | **26,286** | **25,643** |
-| Weak: matches the C, but the inputs do not catch enough damaged copies | 2,833 | 2,808 |
-| Waiting for a model | 3,526 | 3,504 |
-| Set aside: the C cannot be run on its own | 2,732 | 2,717 |
-| Exhausted: every attempt failed | 115 | 114 |
+| | Functions |
+|---|---:|
+| In this kernel configuration | 35,118 |
+| **Verified** | **28,234** |
+| Weak: matches the C, but the inputs do not catch enough damaged copies, or the C is no steady judge | 4,296 |
+| Set aside: the C cannot be run on its own | 1,940 |
+| Parked, exhausted, or "unverified: no possible test" | 4 |
+| Functions of build tools, not translated | 300 |
+| Never queued | 344 |
 
-The other 348 records were just being checked or had never been queued. The two columns differ because a header reached by two paths is counted twice; that is a bug in our count, so **use the right column**.
+Until 0.5.1 a header reached by two paths was counted twice (35,840 records); that is fixed, and step 3 expects 35,118.
 
-Of the 25,643, only 9,469 come from the kernel's own `.c` files (out of 16,594 there). The rest are functions in headers, and 226 belong to build tools.
-Of 26,286 verified records, 25,405 passed at the first attempt.
+Of the 28,234, 12,240 come from `.c` files (of 17,754 functions there, build tools included); the rest are functions in headers.
+26,976 passed at the first attempt. In all: 29,871 model calls, 391 million input and 36 million output tokens.
 
 **What `verified` means:** the Rust compiled without the standard library, has the same C interface, and gave the same result, memory writes and calls as the C
 on thousands of inputs, some of them never shown to the model, and those inputs also caught most copies that were damaged on purpose.
@@ -240,12 +241,18 @@ virtual machine with one processor.
 
 ### Known faults
 
-- **Two verified functions are wrong:** `choose_sched_idle_rq` and `kstrtol_from_user`. Functions with a strong result were not tried on the extra edge-case inputs.
-  There may be more. A new check of all of them is planned.
-- **Long results are cut** at 3,800 characters before they are compared. This affects 603 results. A fix is tested but not applied while the run is going:
-  `evidence/anvil-p5/fixes/`.
-- **Only about 5,200 functions can replace their C one for one** today. Most others are folded into their callers by the compiler.
-- **Everything was measured on one machine** (Arch Linux, Ryzen 7 7800X3D, 64 GB of RAM). Nobody else has repeated it yet, as far as we know.
+- **The checker lets about one planted fault in six through.** A frozen set of 182 translations with a fault planted by hand: 153 to 155 are refused
+  (`evidence/anvil-gen/results.txt`). So some verified translations are wrong; we do not know which.
+- **The stored verdicts are older than the checker.** The 28,234 were last judged with the tests of 0.6.5 and 0.6.6. Since 0.6.8 the sanitized C sees reads
+  past the end of an object, which remakes every test; that run over everything has not been done yet. The archive in step 5 is older still (26 December).
+- **Known wrong today and not yet translated again:** `unwind_deferred_cancel`, `filename_create` (leaves out the walk over mount points),
+  `build_detached_freelist` (found by a judge inside the booted kernel), and four whose Rust declares a narrower return type than the C
+  (`amd_pmu_disable_event`, `fs_umode_to_dtype`, `tty_get_frame_size`, `do_take_over_console`). The two named here on 26 December
+  (`choose_sched_idle_rq`, `kstrtol_from_user`) were refused by the later checker and translated again.
+- **Thin tests.** For 71 verified functions the C gives one single answer and more than a tenth of the inputs are thrown out: mostly walks over a table
+  that only find something when an entry fits the machine's own data (`evidence/anvil-thin/`). 5,752 more give one answer on every input.
+- **Only about 5,200 functions can replace their C one for one** (counted 26 December, not counted again). Most others are folded into their callers by the compiler.
+- **Everything was measured on one person's machine** (Arch Linux; a Ryzen 7 7800X3D until 29 December, a Ryzen 9 9950X3D since). Nobody else has repeated it yet, as far as we know.
 
 ### What we cannot promise
 
