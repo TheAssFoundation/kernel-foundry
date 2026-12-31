@@ -1,0 +1,342 @@
+{
+ "anvil": "0.6.6",
+ "model": "haiku",
+ "rows": [
+  {
+   "name": "__alloc_empty_sheaf",
+   "keys": [
+    "mm/slub.c::__alloc_empty_sheaf"
+   ],
+   "key": "mm/slub.c::__alloc_empty_sheaf",
+   "outcome": "translated",
+   "attempts": 1,
+   "tokens": [
+    7344,
+    4710
+   ],
+   "prompt_chars": 13270,
+   "lines": 75,
+   "contract": "world",
+   "secs": 21.7
+  },
+  {
+   "name": "build_detached_freelist",
+   "keys": [
+    "mm/slub.c::build_detached_freelist"
+   ],
+   "key": "mm/slub.c::build_detached_freelist",
+   "outcome": "translated",
+   "attempts": 1,
+   "tokens": [
+    23237,
+    24079
+   ],
+   "prompt_chars": 45979,
+   "lines": 187,
+   "contract": "world",
+   "secs": 97.5
+  },
+  {
+   "name": "mm_exit_exec_release",
+   "keys": [
+    "kernel/fork.c::mm_exit_exec_release"
+   ],
+   "key": "kernel/fork.c::mm_exit_exec_release",
+   "outcome": "translated",
+   "attempts": 1,
+   "tokens": [
+    43996,
+    17324
+   ],
+   "prompt_chars": 83576,
+   "lines": 197,
+   "contract": "world",
+   "secs": 74.6
+  },
+  {
+   "name": "free_pids",
+   "keys": [
+    "kernel/pid.c::free_pids"
+   ],
+   "key": "kernel/pid.c::free_pids",
+   "outcome": "translated",
+   "attempts": 1,
+   "tokens": [
+    12028,
+    851
+   ],
+   "prompt_chars": 23013,
+   "lines": 19,
+   "contract": "world",
+   "secs": 7.6
+  },
+  {
+   "name": "perf_lock_task_context",
+   "keys": [
+    "kernel/events/core.c::perf_lock_task_context"
+   ],
+   "key": "kernel/events/core.c::perf_lock_task_context",
+   "outcome": "translated",
+   "attempts": 1,
+   "tokens": [
+    25959,
+    11788
+   ],
+   "prompt_chars": 51151,
+   "lines": 127,
+   "contract": "world",
+   "secs": 48.5
+  },
+  {
+   "name": "default_send_IPI_self",
+   "keys": [
+    "arch/x86/kernel/apic/ipi.c::default_send_IPI_self"
+   ],
+   "key": "arch/x86/kernel/apic/ipi.c::default_send_IPI_self",
+   "outcome": "translated",
+   "attempts": 1,
+   "tokens": [
+    3879,
+    4193
+   ],
+   "prompt_chars": 7086,
+   "lines": 48,
+   "contract": "world",
+   "secs": 18.0
+  },
+  {
+   "name": "d_lookup",
+   "keys": [
+    "fs/dcache.c::d_lookup"
+   ],
+   "key": "fs/dcache.c::d_lookup",
+   "outcome": "translated",
+   "attempts": 1,
+   "tokens": [
+    23432,
+    4334
+   ],
+   "prompt_chars": 47023,
+   "lines": 74,
+   "contract": "world",
+   "secs": 18.6
+  },
+  {
+   "name": "mas_wmb_replace",
+   "keys": [
+    "lib/maple_tree.c::mas_wmb_replace"
+   ],
+   "key": "lib/maple_tree.c::mas_wmb_replace",
+   "outcome": "translated",
+   "attempts": 1,
+   "tokens": [
+    21523,
+    56923
+   ],
+   "prompt_chars": 43498,
+   "lines": 776,
+   "contract": "world",
+   "secs": 204.4
+  },
+  {
+   "name": "start_thread",
+   "keys": [
+    "arch/x86/kernel/process_64.c::start_thread"
+   ],
+   "key": "arch/x86/kernel/process_64.c::start_thread",
+   "outcome": "translated",
+   "attempts": 1,
+   "tokens": [
+    21587,
+    16788
+   ],
+   "prompt_chars": 39937,
+   "lines": 126,
+   "contract": "world",
+   "secs": 69.9
+  },
+  {
+   "name": "__free_frozen_pages",
+   "keys": [
+    "mm/page_alloc.c::__free_frozen_pages"
+   ],
+   "key": "mm/page_alloc.c::__free_frozen_pages",
+   "outcome": "translated",
+   "attempts": 1,
+   "tokens": [
+    83473,
+    105700
+   ],
+   "prompt_chars": 160967,
+   "lines": 680,
+   "contract": "world",
+   "secs": 396.6
+  },
+  {
+   "name": "mas_ascend",
+   "keys": [
+    "lib/maple_tree.c::mas_ascend"
+   ],
+   "key": "lib/maple_tree.c::mas_ascend",
+   "outcome": "translated",
+   "attempts": 1,
+   "tokens": [
+    7618,
+    8402
+   ],
+   "prompt_chars": 15211,
+   "lines": 240,
+   "contract": "world",
+   "secs": 30.9
+  },
+  {
+   "name": "n_tty_open",
+   "keys": [
+    "drivers/tty/n_tty.c::n_tty_open"
+   ],
+   "key": "drivers/tty/n_tty.c::n_tty_open",
+   "outcome": "translated",
+   "attempts": 2,
+   "tokens": [
+    57724,
+    21013
+   ],
+   "prompt_chars": 59805,
+   "lines": 177,
+   "contract": "world",
+   "secs": 81.7
+  },
+  {
+   "name": "is_subdir",
+   "keys": [
+    "fs/dcache.c::is_subdir"
+   ],
+   "key": "fs/dcache.c::is_subdir",
+   "outcome": "no contract: Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)"
+  },
+  {
+   "name": "open_detached_copy",
+   "keys": [
+    "fs/namespace.c::open_detached_copy"
+   ],
+   "key": "fs/namespace.c::open_detached_copy",
+   "outcome": "translated",
+   "attempts": 1,
+   "tokens": [
+    59049,
+    77199
+   ],
+   "prompt_chars": 112430,
+   "lines": 631,
+   "contract": "world",
+   "secs": 283.7
+  },
+  {
+   "name": "kmem_cache_prefill_sheaf",
+   "keys": [
+    "mm/slub.c::kmem_cache_prefill_sheaf"
+   ],
+   "key": "mm/slub.c::kmem_cache_prefill_sheaf",
+   "outcome": "translated",
+   "attempts": 1,
+   "tokens": [
+    244193,
+    144727
+   ],
+   "prompt_chars": 114412,
+   "lines": 993,
+   "contract": "world",
+   "secs": 524.5
+  },
+  {
+   "name": "free_sched_groups",
+   "keys": [
+    "kernel/sched/topology.c::free_sched_groups"
+   ],
+   "key": "kernel/sched/topology.c::free_sched_groups",
+   "outcome": "translated",
+   "attempts": 1,
+   "tokens": [
+    4038,
+    2441
+   ],
+   "prompt_chars": 7984,
+   "lines": 42,
+   "contract": "world",
+   "secs": 12.0
+  },
+  {
+   "name": "cp_data_write",
+   "keys": [],
+   "outcome": "not one set-aside function of this name"
+  },
+  {
+   "name": "__lookup_mnt",
+   "keys": [
+    "fs/namespace.c::__lookup_mnt"
+   ],
+   "key": "fs/namespace.c::__lookup_mnt",
+   "outcome": "translated",
+   "attempts": 1,
+   "tokens": [
+    19296,
+    8268
+   ],
+   "prompt_chars": 36541,
+   "lines": 93,
+   "contract": "world",
+   "secs": 33.6
+  },
+  {
+   "name": "switch_fpu_return",
+   "keys": [
+    "arch/x86/kernel/fpu/core.c::switch_fpu_return"
+   ],
+   "key": "arch/x86/kernel/fpu/core.c::switch_fpu_return",
+   "outcome": "translated",
+   "attempts": 1,
+   "tokens": [
+    20488,
+    8927
+   ],
+   "prompt_chars": 37666,
+   "lines": 57,
+   "contract": "world",
+   "secs": 37.6
+  },
+  {
+   "name": "free_pid",
+   "keys": [
+    "kernel/pid.c::free_pid"
+   ],
+   "key": "kernel/pid.c::free_pid",
+   "outcome": "translated",
+   "attempts": 1,
+   "tokens": [
+    15912,
+    9312
+   ],
+   "prompt_chars": 31105,
+   "lines": 84,
+   "contract": "world",
+   "secs": 39.4
+  },
+  {
+   "name": "parse_args",
+   "keys": [
+    "kernel/params.c::parse_args"
+   ],
+   "key": "kernel/params.c::parse_args",
+   "outcome": "translated",
+   "attempts": 1,
+   "tokens": [
+    8490,
+    11899
+   ],
+   "prompt_chars": 16403,
+   "lines": 138,
+   "contract": "world",
+   "secs": 47.8
+  }
+ ]
+}

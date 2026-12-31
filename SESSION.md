@@ -648,8 +648,16 @@ Found: three callers never reach the instruction in any input (processor-feature
 
 Next: unchanged (when idle: count the pile, `amd_pmu_disable_event`, pause + merge `origin/facts-cards` + the handoff's commands, 0.6.8 from kf8 into the checkout: `__init__`, `oracle`, `commands`, `check`, `report`, `driver`, `worlddrv`, `tests/test_check.py`).
 
-## 30 Dec 2026 19:32 EST: Anvil, a check that reads declarations against the C (A-MEM3 c)
+## 30 Dec 2026 19:14 EST: Anvil, a check that reads declarations against the C (A-MEM3 c)
 
 Done: trap check `decl` in the development copy (`AgentScratch/anvil-dev/kf8`: `anvil/facts.py`, `factsrun.py`, `tests/test_facts.py`): a C function declared or called through a pointer with a wider return type than the C has. Over the 32,382 stored translations 4 hits, all wrong declarations, none a right translation. Numbers: `evidence/anvil-decl/results.txt`.
 
 Next: as before. The copy into the checkout after the merge now also carries `facts.py`, `factsrun.py`, `tests/test_facts.py` (they are the branch's files plus this check: copy AFTER the merge, then diff against the merged files).
+
+## 30 Dec 2026 19:30 EST: Anvil, set-aside functions translated and judged in the booted kernel (A-VM1)
+
+Done: `evidence/anvil-vm/translate_setaside.py` builds the engine's request for a function that has no oracle and asks Haiku (nothing stored): 19 of the 21 translated. `enter.py --calls 8` ran 17 of them in the kernel: 14 leave it exactly as the C on every real call (59 calls), 2 differ only in an address of their own code, 1 is wrong (`build_detached_freelist`). The translations are in this chat's scratch, `kf-vm/src21/` (desktop path: AgentScratch/runs/asscode-b6480a68…/kf-vm/src21; `$ASSCODE_SCRATCH_HOST` is empty in desktop commands, write the path out).
+
+State of A-VM1: the trial the owner ordered is answered (numbers in `evidence/anvil-vm/results.txt`). Going further (varied states, longer workload, into the engine) is the owner's choice.
+
+Next: unchanged, when the run is idle (138 translations left at 19:23).

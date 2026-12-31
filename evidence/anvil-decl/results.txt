@@ -1,4 +1,4 @@
-A-MEM3 (c): a check that reads the Rust's declarations of C functions against the C (30 December 2026, 19:30 EST)
+A-MEM3 (c): a check that reads the Rust's declarations of C functions against the C (30 December 2026, 19:13 EST)
 
 Why: the one real fault among the 104 reports of A-MEM1 (`amd_pmu_disable_event`, stored verified) called a C function
 that returns `bool` through a pointer typed `-> i32`. A C bool fills 8 bits of the return register; the Rust read 32.

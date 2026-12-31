@@ -86,5 +86,31 @@ about what a "weak" result is worth, not a "verified" one. To make it sharper th
 (the checker's `vary` idea applied to the snapshot: change argument values and bytes behind the pointers before both
 runs), not only more boots.
 
-NOT DONE: (1) translations of the 21 set-aside functions (never sent to a model) and their judgement; (2) varied
-states at the call; (3) a longer workload: only 23 of 211 are reached today; (4) the lost machines not looked at.
+The set-aside functions themselves (translate_setaside.py, translations-21.json, translate-21.txt;
+setaside-in-kernel-19x8.json, setaside-in-kernel-3x8.json; 19:29 EST)
+  These are functions for which Anvil has no test at all, so they were never sent to a model. For the 21 that the
+  judge holds steady, the engine's own request was built under the first contract the function would get, and sent to
+  Haiku (up to 3 attempts, the compiler's words fed back). Nothing was written to the store.
+    translated and compiling     19 of 21   (18 at the first attempt, 1 at the second; 703,266 tokens in, 538,878 out)
+    not asked                     2         is_subdir (no contract can even be written), cp_data_write (name not single)
+  The 19 inside the booted kernel, in the place of the C, on up to 8 real calls each:
+    reached and run              17 of 19   (mas_wmb_replace, switch_fpu_return: the machine was lost)
+    same return value and same 256 MB as the C on every call     14 of 17   (59 calls)
+    differ only in an address of their own code                   2 of 17
+        free_pid     hands its own copy of the helper `delayed_put_pid` to call_rcu (the C hands the kernel's)
+        n_tty_open   an address inside itself is written down by something it calls (n_tty_open+18 in the C)
+      Both follow from the trial's code lying in another place than the C; neither is a wrong translation.
+    WRONG                         1 of 17
+        build_detached_freelist   the C stores a pointer (ffffea0000005580) into the record it fills, the Rust
+                                  stores 0. A first-attempt translation nobody had tested; the kernel judge saw it
+                                  on its only real call.
+  (Two did not link at first: they name a variable inside another function, `bad_page.resume`; enter.py now gives
+  the linker those names too. __free_frozen_pages, 680 lines of Rust, then ran the same as the C on 8 of 8 calls.)
+
+Reading: for functions that no test process can hold, this gives the first evidence there has ever been: 14 Haiku
+translations that leave the kernel exactly as the C does on every real call seen, and one caught wrong. By the
+measurement above (10 of 56 planted defects told) that evidence is of the "weak" kind, not "verified".
+
+NOT DONE: (1) varied states at the call (the way to make this judge sharper); (2) a longer workload: only 23 of the
+211 sampled functions are reached by today's; (3) the lost machines (2 here, 3 to 5 of 40 before) not looked at;
+(4) nothing of this is in the engine: it is a trial beside it.

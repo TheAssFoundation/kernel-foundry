@@ -200,10 +200,10 @@ def main():
     every = {}
     for l in Path(a.map).read_text().split('\n'):
         p = l.split()
-        if len(p) == 3 and re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', p[2]):
+        if len(p) == 3 and re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.]*', p[2]):      # with a dot: a variable inside a function (`bad_page.resume`)
             every.setdefault(p[2], set()).add(p[0])
     a.symbols = str(Path(tempfile.mkdtemp(prefix='anvil-vm-syms.')) / 'syms.ld')
-    Path(a.symbols).write_text(''.join(f'PROVIDE({n} = 0x{next(iter(v))});\n' for n, v in every.items() if len(v) == 1))
+    Path(a.symbols).write_text(''.join(f'PROVIDE("{n}" = 0x{next(iter(v))});\n' for n, v in every.items() if len(v) == 1))
     rustc = json.loads((Path(a.src) / 'meta.json').read_text())['rustc']
     print('borrowed:', a.victim, hex(victim[0]), victim[1], 'bytes', flush=True)
     rows = []
