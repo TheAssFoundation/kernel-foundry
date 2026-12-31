@@ -19,9 +19,12 @@ Not done / not verified:
 - Example translation: 5 of 8 planted mistakes caught (6 of 8 under 0.7.4); one run, under load, not repeated.
 - No Rust was judged with the new tests.
 
+17:35 EST: the owner chose "Restart the run on 0.7.5" and said the 16:37 run was theirs. They pressed pause on the dashboard at 17:33; the old scope was stopped, `anvil resume`, then `anvil/bin/anvil run --until-idle` on a copy of afa75cd: scope `anvil-run-1868034`, log `evidence/anvil-run75/run-0.7.5.log`, counts before in `evidence/anvil-run75/counts-before.json`. RUNNING when this was written.
+
 Next steps:
-1. Owner's choice for A-WFIX3: restart the run on 0.7.5 (the set-aside pile is revived and stored), or a trial beside the run that stores nothing.
-2. Then per function still set aside: the crash (`anvil/walker/see.py`).
+1. When the run is idle: count the 1,281 (`evidence/anvil-walk2/no-input-keys-1281.txt`) against counts-before.json; before the restart 211 of them were set aside again with "no input contract" and 562 not yet reached. Close A-WFIX3 and A-RUN70 with the numbers.
+2. Per function still set aside: the crash (`anvil/walker/see.py`), A-WFIX4.
+3. After a restart of the computer: `anvil/bin/anvil run --until-idle`.
 
 ## 2026-12-31 14:04 EST · Anvil 0.7.4: the owner's line walker as the tier `+walked` (A-WALK1 to A-WALK6)
 
