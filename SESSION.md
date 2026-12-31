@@ -2,6 +2,14 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-31 02:45 EST · Anvil 0.6.9: the owner's list of 31 December (table walk, parked, no possible test, release)
+
+Stage: Anvil is PAUSED on the owner's word (no run, no batch, no build of the in-kernel judge into the engine before the owner's handoff). Nothing runs.
+
+Done (BACKLOG rows A-THIN1, A-PARK1, A-FNC1, A-NOTEST1, A-INPUT1, A-TIME1, A-REL6): thin tests get spare bytes (22 of 108 fuller, all stored translations pass, 71 stay thin: they need inputs from the kernel's real state); the two parked functions lost one crash line because the C overwrote the test program's descriptor (fixed in `driver.py`; `cpuhp_store_callbacks` passes weak, `unwind_deferred_cancel` is wrong); `filename_create` gets the same string as the C and leaves out the walk over mount points (wrong; the checker's cut message is fixed); new state "unverified: no possible test" with `native_save_fl`; the kernel manual is the source's own comments, already in the tree. All 15 suites pass (`evidence/anvil-thin/suites-0.6.9.txt`).
+
+Next, all on the owner's word: `anvil/bin/anvil resume`, `anvil/bin/anvil recheck --rebuild`, `anvil/bin/anvil run --until-idle` (0.6.8 and 0.6.9 remake every test); with it back to translation: `unwind_deferred_cancel`, `filename_create`, `amd_pmu_disable_event`, `fs_umode_to_dtype`, `tty_get_frame_size`, `do_take_over_console`; after it `anvil notest candidates` (147 today) and a new archive of verified translations for the release.
+
 ## 2026-12-30 10:50 · A model writes whole inputs (A-WKIN2): built and tried
 
 Stage: the re-judging run (A-RUN65, scope `anvil-run-3681421`) is still going, 15,698 of 31,804 at 10:42. Nothing else runs.

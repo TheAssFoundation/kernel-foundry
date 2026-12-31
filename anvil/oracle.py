@@ -9,7 +9,7 @@ still asks for is fetched from the unit that defines it. A function whose
 closure needs hardware, writable kernel state or anything else that cannot be
 honest in user space is reported as such and set aside."""
 import bisect
-import hashlib, json, os, re, threading
+import hashlib, json, os, re, shutil, threading
 from pathlib import Path
 from . import census, contract as contracts, driver, vectors
 from .engine import Unsupported, Transient
@@ -356,11 +356,42 @@ def linkflags(c):
 def build(rec, units, work, fn_text, key=None, layouts=None):
     """Build and validate the oracle for one function: alone if that is possible, otherwise with a world of its own."""
     try:
-        return build_alone(rec, units, work, fn_text, key, layouts)
+        o = build_alone(rec, units, work, fn_text, key, layouts)
     except Unsupported:
         for p in Path(work).glob('*'):
             p.unlink(missing_ok=True) if p.is_file() else None
-        return build_world(rec, units, work, fn_text, key)
+        o = build_world(rec, units, work, fn_text, key)
+    return widened(o, rec, units, work, fn_text, key)
+
+
+def thin(o):
+    """A thin test (A-THIN1, 0.6.9): the C gives ONE answer on the inputs that count, and more than a tenth of the inputs
+    were struck. The usual cause: the function walks a table until an empty entry and the test hands it one entry, so
+    every input whose entry is not the empty one runs past the object and is struck; what is left says "first entry
+    empty, return NULL" and nothing about the walk."""
+    ex = o.get('tune_expected') or []
+    ok = [e for e in ex if e != '~']
+    return bool(ex) and len(set(ok)) <= 1 and (len(ex) - len(ok)) * 10 > len(ex)
+
+
+def widened(o, rec, units, work, fn_text, key=None):
+    """`o`, or in its place the oracle under the contract with spare bytes around every object (world.roomy: zero in six
+    inputs of ten, so a table gets further entries and an empty one to stop at), when `o` is thin and the C gives more
+    different answers there, or as many on a tenth more inputs that count (the walk runs instead of being struck). Until 0.6.8 that contract was only tried when NO input ran cleanly. ANVIL_THIN=0: as before."""
+    if os.environ.get('ANVIL_THIN', '1') == '0' or not thin(o) or '+room' in o['contract'].get('variant', '') or o['contract'].get('real'):
+        return o
+    sub = Path(work) / 'room'
+    try:
+        r = build_world(rec, units, sub, fn_text, key, only_room=True)
+    except Unsupported:
+        return o
+    finally:
+        shutil.rmtree(sub, ignore_errors=True)
+    more = r['stats']['distinct_outputs'] - o['stats']['distinct_outputs']
+    if more < 0 or (more == 0 and (r['stats']['tune_valid'] - o['stats']['tune_valid']) * 10 <= o['stats']['tune']):
+        return o      # neither more answers nor a tenth more inputs that count: the oracle stays as it was
+    r['stats']['widened_from'] = dict(variant=o['contract'].get('variant', ''), valid=o['stats']['tune_valid'], of=o['stats']['tune'], distinct=o['stats']['distinct_outputs'])
+    return r
 
 
 def library(units, name, work):
@@ -393,7 +424,7 @@ class _Impure(Exception):
 NO_INPUTS = 'no input contract under which the C runs cleanly'
 
 
-def build_world(rec, units, work, fn_text, key=None, facts=None):
+def build_world(rec, units, work, fn_text, key=None, facts=None, only_room=False):
     """`facts`: whether and when the contracts `+facts` are tried (facts.py: stand-ins for functions of other files answer,
     in two inputs of three, only what the function they stand for can return by its own code).
 
@@ -427,6 +458,14 @@ def build_world(rec, units, work, fn_text, key=None, facts=None):
                     break      # it does not link or cannot be expressed: the contracts without facts say why
                 last = e
         return None, last
+    if only_room:      # A-THIN1 (widened): the caller has an oracle already and asks whether spare bytes test more
+        last = Unsupported(NO_INPUTS)
+        for deep in (False, True):
+            try:
+                return attempt(deep, room=True)
+            except Unsupported as e:
+                last = e
+        raise last
     if facts == 'first':
         o, _ = ruled()
         if o:

@@ -152,6 +152,12 @@ int main(int argc,char**argv){
     int handled=WIFEXITED(st)&&(WEXITSTATUS(st)==99||WEXITSTATUS(st)==98);
     if(!handled){FILE*o=fopen(argv[2],"a");if(!o)return 3;
       if(WIFSIGNALED(st))fprintf(o,"!sig %d\n",WTERMSIG(st));else fprintf(o,"!exit %d\n",WEXITSTATUS(st));fclose(o);}
+    /* The crash line is written by the child through a file number it keeps in its own memory. A function that writes
+       wildly can overwrite that number (seen 31 Dec: cpuhp_store_callbacks, unwind_deferred_cancel: one answer short,
+       the same input every time, so the function was put back in line for ever as a passing hiccup). The parent counts:
+       an input that ended its child without leaving a line gets one here, and is struck like any other crash. */
+    {FILE*c=fopen(argv[2],"r");uint32_t ln=0;if(c){int ch;while((ch=fgetc(c))!=EOF)if(ch=='\n')ln++;fclose(c);}
+     if(ln<*progress+1){FILE*o=fopen(argv[2],"a");if(!o)return 3;for(;ln<*progress+1;ln++)fprintf(o,"!sig 0\n");fclose(o);}}
     start=*progress+1;
     /* twenty hangs in a row: stop spending two seconds per input on a function that never returns */
     if(WIFEXITED(st)&&WEXITSTATUS(st)==98){strikes++;hangs++;}else strikes=0;

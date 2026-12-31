@@ -1,0 +1,1622 @@
+RUN 0 fail behaviour
+1 of 843 additional inputs give a different result than the C original.
+input 1:
+  the same in the C original and in your Rust (lines 1 to 32):
+    args: dfd=1 lookup_flags=0
+      name: {}
+      name.name: {bytes="/dev/sda1\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" }
+      path: {}
+      path.mnt: {}
+      path.mnt.mnt_root: {d_flags=0x3 d_seq.seqcount.sequence=0x2 __d_name.len=0x8 d_parent=NULL }
+      path.mnt.mnt_root.d_parent: {d_flags=0x1 d_seq.seqcount.sequence=0x8 __d_name.hash=0x8 __d_name.len=0x1 }
+      any unsigned char: {bytes="\xea\xf2\x13\xe5\xd7\x9eZ\xe8\xdcX\x97\xaa\xf7+\x8d\x1aA^f}<~l\xd0" }
+      any struct inode: {i_mode=0x4 i_uid.val=0x2 }
+      any struct inode_operations: {}
+    (... 18 more lines that are the same on both sides ...)
+          memory then: any struct task_struct.nameidata offset 1384: any struct nameidata -> (local variable)
+      call 2: __d_lookup_rcu(any struct dentry, (local variable) {+0=0x1c417e92, +4=0x3}, (local variable) {+0=NULL})
+          memory then: __preempt_count.value offset 0: 0x22800 -> 0x22801
+          memory then: any struct task_struct.nameidata offset 1384: any struct nameidata -> (local variable)
+  C original, from the first line that differs:
+      call 3: __lookup_mnt(any struct vfsmount, __d_lookup_rcu())
+          memory then: __preempt_count.value offset 0: 0x22800 -> 0x22801
+          memory then: any struct task_struct.nameidata offset 1384: any struct nameidata -> (local variable)
+      call 4: any struct dentry_operations.d_manage((local variable), 1)
+    (cut off here)
+  your Rust, from the first line that differs:
+      call 3: __legitimize_mnt(any struct vfsmount, 262144)
+          memory then: __preempt_count.value offset 0: 0x22800 -> 0x22801
+          memory then: any struct task_struct.nameidata offset 1384: any struct nameidata -> (local variable)
+      call 4: lockref_get_not_dead(any struct dentry+128)
+    (cut off here)
+=====C
+static struct dentry *filename_create(int dfd, struct filename *name,
+				      struct path *path, unsigned int lookup_flags)
+{
+	struct dentry *dentry = ERR_PTR(-EEXIST);
+	struct qstr last;
+	bool want_dir = lookup_flags & LOOKUP_DIRECTORY;
+	unsigned int reval_flag = lookup_flags & LOOKUP_REVAL;
+	unsigned int create_flags = LOOKUP_CREATE | LOOKUP_EXCL;
+	enum last_type type;
+	int error;
+
+	error = filename_parentat(dfd, name, reval_flag, path, &last, &type);
+	if (error)
+		return ERR_PTR(error);
+
+	/*
+	 * Yucky last component or no last component at all?
+	 * (foo/., foo/.., /////)
+	 */
+	if (unlikely(type != LAST_NORM))
+		goto out;
+
+	/* don't fail immediately if it's r/o, at least try to report other errors */
+	error = mnt_want_write(path->mnt);
+	/*
+	 * Do the final lookup.  Suppress 'create' if there is a trailing
+	 * '/', and a directory wasn't requested.
+	 */
+	if (last.name[last.len] && !want_dir)
+		create_flags &= ~LOOKUP_CREATE;
+	dentry = start_dirop(path->dentry, &last, reval_flag | create_flags);
+	if (IS_ERR(dentry))
+		goto out_drop_write;
+
+	if (unlikely(error))
+		goto fail;
+
+	return dentry;
+fail:
+	end_dirop(dentry);
+	dentry = ERR_PTR(error);
+out_drop_write:
+	if (!error)
+		mnt_drop_write(path->mnt);
+out:
+	path_put(path);
+	return dentry;
+}
+=====RUST
+use core::ptr::addr_of_mut;
+
+extern "C" {
+    static mut current_task: *mut u8;
+    static mut mount_lock: u32;
+    static mut rename_lock: u32;
+    static mut __preempt_count: u64;
+    fn preempt_schedule_thunk();
+    fn __d_lookup(a0: *mut u8, a1: *mut u8) -> *mut u8;
+    fn __d_lookup_rcu(a0: *mut u8, a1: *mut u8, a2: *mut u8) -> *mut u8;
+    fn d_invalidate(a0: *mut u8);
+    fn dput(a0: *mut u8);
+    fn fdget_raw(a0: u32) -> u64;
+    fn fput(a0: *mut u8);
+    fn kfree(a0: *mut u8);
+    fn make_vfsuid(a0: *mut u8, a1: *mut u8, a2: u32) -> u32;
+    fn mnt_drop_write(a0: *mut u8);
+    fn mnt_want_write(a0: *mut u8) -> i32;
+    fn ns_capable(a0: *mut u8, a1: i32) -> bool;
+    fn path_is_under(a0: *mut u8, a1: *mut u8) -> bool;
+    fn path_get(a0: *mut u8);
+    fn path_put(a0: *mut u8);
+    fn inode_permission(a0: *mut u8, a1: *mut u8, a2: i32) -> i32;
+    fn end_dirop(a0: *mut u8);
+    fn start_dirop(a0: *mut u8, a1: *mut u8, a2: u32) -> *mut u8;
+    fn __legitimize_mnt(a0: *mut u8, a1: u32) -> i32;
+    fn lockref_get_not_dead(a0: *mut u8) -> bool;
+    fn lockref_get(a0: *mut u8);
+    fn down_read(a0: *mut u8);
+    fn up_read(a0: *mut u8);
+    fn d_alloc_parallel(a0: *mut u8, a1: *mut u8) -> *mut u8;
+    fn __d_lookup_unhash_wake(a0: *mut u8);
+    fn lookup_mnt(a0: *mut u8) -> *mut u8;
+    fn mntput(a0: *mut u8);
+    fn dget_parent(a0: *mut u8) -> *mut u8;
+    fn is_subdir(a0: *mut u8, a1: *mut u8) -> bool;
+}
+
+const LOOKUP_RCU: u32 = 1 << 8;
+const LOOKUP_CACHED: u32 = 1 << 9;
+const LOOKUP_PARENT: u32 = 1 << 10;
+const SCOPED: u32 = (1 << 27) | (1 << 28);
+
+const ND_PATH: usize = 0;
+const ND_LAST: usize = 16;
+const ND_ROOT: usize = 32;
+const ND_INODE: usize = 48;
+const ND_FLAGS: usize = 56;
+const ND_STATE: usize = 60;
+const ND_SEQ: usize = 64;
+const ND_NEXT_SEQ: usize = 68;
+const ND_M_SEQ: usize = 72;
+const ND_R_SEQ: usize = 76;
+const ND_LAST_TYPE: usize = 80;
+const ND_DEPTH: usize = 84;
+const ND_TLC: usize = 88;
+const ND_STACK: usize = 96;
+const ND_INTERNAL: usize = 104;
+const ND_NAME: usize = 200;
+const ND_PATHNAME: usize = 208;
+const ND_SAVED: usize = 216;
+const ND_ROOT_SEQ: usize = 224;
+const ND_DFD: usize = 228;
+const ND_DIR_VFSUID: usize = 232;
+const ND_DIR_MODE: usize = 236;
+
+const D_LOCKREF: usize = 128;
+const I_RWSEM: usize = 128;
+
+#[inline(always)]
+unsafe fn rd<T: Copy>(p: *mut u8, off: usize) -> T {
+    (p.add(off) as *const T).read_unaligned()
+}
+#[inline(always)]
+unsafe fn wr<T>(p: *mut u8, off: usize, v: T) {
+    (p.add(off) as *mut T).write_unaligned(v)
+}
+
+#[inline(always)]
+fn err_ptr(e: i64) -> *mut u8 {
+    e as usize as *mut u8
+}
+#[inline(always)]
+fn ptr_err(p: *const u8) -> i64 {
+    p as usize as i64
+}
+#[inline(always)]
+fn is_err(p: *const u8) -> bool {
+    (p as usize as u64) >= (-4095i64 as u64)
+}
+#[inline(always)]
+fn err_cast(p: *const u8) -> *mut u8 {
+    p as *mut u8
+}
+
+unsafe fn get_current() -> *mut u8 {
+    addr_of_mut!(current_task).read_volatile()
+}
+
+unsafe fn preempt_count_add(v: i32) {
+    let p = addr_of_mut!(__preempt_count);
+    p.write(p.read().wrapping_add(v as i64 as u64));
+}
+unsafe fn preempt_enable() {
+    let p = addr_of_mut!(__preempt_count);
+    let n = p.read().wrapping_sub(1);
+    p.write(n);
+    if n == 0 {
+        preempt_schedule_thunk();
+    }
+}
+unsafe fn spin_lock(_l: *mut u8) {
+    preempt_count_add(1);
+}
+unsafe fn spin_unlock(_l: *mut u8) {
+    preempt_enable();
+}
+unsafe fn __rcu_read_lock() {
+    preempt_count_add(1);
+}
+fn rcu_is_watching() -> bool {
+    true
+}
+unsafe fn rcu_read_lock() {
+    __rcu_read_lock();
+    let _ = rcu_is_watching;
+}
+unsafe fn rcu_read_unlock() {
+    preempt_enable();
+}
+
+fn kcsan_atomic_next(_n: i32) {}
+
+unsafe fn native_pause() {
+    core::arch::asm!("pause");
+}
+unsafe fn cpu_relax() {
+    native_pause();
+}
+
+unsafe fn seqprop_sequence(s: *mut u8) -> u32 {
+    (s as *const u32).read_volatile()
+}
+
+unsafe fn seq_begin(s: *mut u8) -> u32 {
+    let mut seq;
+    loop {
+        seq = seqprop_sequence(s);
+        if seq & 1 == 0 {
+            break;
+        }
+        cpu_relax();
+    }
+    kcsan_atomic_next(1000);
+    seq
+}
+
+unsafe fn do___read_seqcount_retry(s: *mut u8, start: u32) -> i32 {
+    ((s as *const u32).read_volatile() != start) as i32
+}
+unsafe fn do_read_seqcount_retry(s: *mut u8, start: u32) -> i32 {
+    do___read_seqcount_retry(s, start)
+}
+unsafe fn read_seqbegin(sl: *mut u8) -> u32 {
+    seq_begin(sl)
+}
+unsafe fn read_seqretry(sl: *mut u8, start: u32) -> u32 {
+    do_read_seqcount_retry(sl, start) as u32
+}
+
+unsafe fn do_delayed_call(c: *mut u8) {
+    let f: Option<unsafe extern "C" fn(*mut u8)> = rd(c, 0);
+    if let Some(f) = f {
+        f(rd::<*mut u8>(c, 8));
+    }
+}
+
+unsafe fn __d_entry_type(dentry: *mut u8) -> u32 {
+    rd::<u32>(dentry, 0) & (7 << 19)
+}
+unsafe fn d_can_lookup(dentry: *mut u8) -> bool {
+    __d_entry_type(dentry) == (2 << 19)
+}
+
+unsafe fn copy_path(dst: *mut u8, src: *mut u8) {
+    let a: u64 = rd(src, 0);
+    let b: u64 = rd(src, 8);
+    wr(dst, 0, a);
+    wr(dst, 8, b);
+}
+
+unsafe fn read_seqlock_excl(sl: *mut u8) {
+    spin_lock(sl.wrapping_add(4));
+}
+unsafe fn read_sequnlock_excl(sl: *mut u8) {
+    spin_unlock(sl.wrapping_add(4));
+}
+
+unsafe fn get_fs_root(fs: *mut u8, root: *mut u8) {
+    read_seqlock_excl(fs.add(4));
+    copy_path(root, fs.add(16));
+    path_get(root);
+    read_sequnlock_excl(fs.add(4));
+}
+
+unsafe fn get_fs_pwd(fs: *mut u8, pwd: *mut u8) {
+    read_seqlock_excl(fs.add(4));
+    copy_path(pwd, fs.add(32));
+    path_get(pwd);
+    read_sequnlock_excl(fs.add(4));
+}
+
+fn no_acl_inode(_inode: *mut u8) -> bool {
+    true
+}
+fn security_inode_permission(_inode: *mut u8, _mask: i32) -> i32 {
+    0
+}
+
+unsafe fn drop_links(nd: *mut u8) {
+    let mut i: i32 = rd::<u32>(nd, ND_DEPTH) as i32;
+    loop {
+        let c = i;
+        i = i.wrapping_sub(1);
+        if c == 0 {
+            break;
+        }
+        let stack: *mut u8 = rd(nd, ND_STACK);
+        let last = stack.offset((i as isize) * 48);
+        do_delayed_call(last.add(16));
+        wr::<u64>(last, 16, 0);
+    }
+}
+
+unsafe fn leave_rcu(nd: *mut u8) {
+    let f: u32 = rd(nd, ND_FLAGS);
+    wr::<u32>(nd, ND_FLAGS, f & !LOOKUP_RCU);
+    wr::<u32>(nd, ND_NEXT_SEQ, 0);
+    wr::<u32>(nd, ND_SEQ, 0);
+    rcu_read_unlock();
+}
+
+unsafe fn __legitimize_path(path: *mut u8, seq: u32, mseq: u32) -> bool {
+    let res = __legitimize_mnt(rd::<*mut u8>(path, 0), mseq);
+    if res != 0 {
+        if res > 0 {
+            wr::<u64>(path, 0, 0);
+        }
+        wr::<u64>(path, 8, 0);
+        return false;
+    }
+    let d: *mut u8 = rd(path, 8);
+    if !lockref_get_not_dead(d.add(D_LOCKREF)) {
+        wr::<u64>(path, 8, 0);
+        return false;
+    }
+    let d: *mut u8 = rd(path, 8);
+    do_read_seqcount_retry(d.add(4), seq) == 0
+}
+
+unsafe fn legitimize_path(nd: *mut u8, path: *mut u8, seq: u32) -> bool {
+    __legitimize_path(path, seq, rd::<u32>(nd, ND_M_SEQ))
+}
+
+unsafe fn legitimize_links(nd: *mut u8) -> bool {
+    let mut i: i32 = 0;
+    while (i as u32) < rd::<u32>(nd, ND_DEPTH) {
+        let stack: *mut u8 = rd(nd, ND_STACK);
+        let last = stack.offset((i as isize) * 48);
+        if !legitimize_path(nd, last, rd::<u32>(last, 40)) {
+            drop_links(nd);
+            wr::<u32>(nd, ND_DEPTH, (i.wrapping_add(1)) as u32);
+            return false;
+        }
+        i = i.wrapping_add(1);
+    }
+    true
+}
+
+unsafe fn legitimize_root(nd: *mut u8) -> bool {
+    if rd::<*mut u8>(nd, ND_ROOT).is_null() || (rd::<u32>(nd, ND_STATE) & 1) != 0 {
+        return true;
+    }
+    let st: u32 = rd(nd, ND_STATE);
+    wr::<u32>(nd, ND_STATE, st | 2);
+    legitimize_path(nd, nd.add(ND_ROOT), rd::<u32>(nd, ND_ROOT_SEQ))
+}
+
+unsafe fn try_to_unlazy_next(nd: *mut u8, dentry: *mut u8) -> bool {
+    // 0 = ok, 1 = out2, 2 = out1, 3 = out, 4 = out_dput
+    let mut lbl = 0;
+    'b: {
+        if rd::<u32>(nd, ND_FLAGS) & LOOKUP_CACHED != 0 {
+            drop_links(nd);
+            wr::<u32>(nd, ND_DEPTH, 0);
+            lbl = 1;
+            break 'b;
+        }
+        if rd::<u32>(nd, ND_DEPTH) != 0 && !legitimize_links(nd) {
+            lbl = 1;
+            break 'b;
+        }
+        let res = __legitimize_mnt(rd::<*mut u8>(nd, ND_PATH), rd::<u32>(nd, ND_M_SEQ));
+        if res != 0 {
+            lbl = if res > 0 { 1 } else { 2 };
+            break 'b;
+        }
+        let pd: *mut u8 = rd(nd, ND_PATH + 8);
+        if !lockref_get_not_dead(pd.add(D_LOCKREF)) {
+            lbl = 2;
+            break 'b;
+        }
+        if !lockref_get_not_dead(dentry.add(D_LOCKREF)) {
+            lbl = 3;
+            break 'b;
+        }
+        if do_read_seqcount_retry(dentry.add(4), rd::<u32>(nd, ND_NEXT_SEQ)) != 0 {
+            lbl = 4;
+            break 'b;
+        }
+        if !legitimize_root(nd) {
+            lbl = 4;
+            break 'b;
+        }
+    }
+    match lbl {
+        0 => {
+            leave_rcu(nd);
+            true
+        }
+        4 => {
+            leave_rcu(nd);
+            dput(dentry);
+            false
+        }
+        _ => {
+            if lbl == 1 {
+                wr::<u64>(nd, ND_PATH, 0);
+            }
+            if lbl <= 2 {
+                wr::<u64>(nd, ND_PATH + 8, 0);
+            }
+            leave_rcu(nd);
+            false
+        }
+    }
+}
+
+unsafe fn d_revalidate(dir: *mut u8, name: *mut u8, dentry: *mut u8, flags: u32) -> i32 {
+    if rd::<u32>(dentry, 0) & (1 << 2) != 0 {
+        let d_op: *mut u8 = rd(dentry, 96);
+        let f: unsafe extern "C" fn(*mut u8, *mut u8, *mut u8, u32) -> i32 = rd(d_op, 0);
+        f(dir, name, dentry, flags)
+    } else {
+        1
+    }
+}
+
+unsafe fn __lookup_slow(name: *mut u8, dir: *mut u8, flags: u32) -> *mut u8 {
+    let inode: *mut u8 = rd(dir, 48);
+    if rd::<u32>(inode, 4) & (1 << 4) != 0 {
+        return err_ptr(-2);
+    }
+    loop {
+        let mut dentry = d_alloc_parallel(dir, name);
+        if is_err(dentry) {
+            return dentry;
+        }
+        if rd::<u32>(dentry, 0) & (1 << 24) == 0 {
+            let error = d_revalidate(inode, name, dentry, flags);
+            if error <= 0 {
+                if error == 0 {
+                    d_invalidate(dentry);
+                    dput(dentry);
+                    continue;
+                }
+                dput(dentry);
+                dentry = err_ptr(error as i64);
+            }
+        } else {
+            let i_op: *mut u8 = rd(inode, 16);
+            let f: unsafe extern "C" fn(*mut u8, *mut u8, u32) -> *mut u8 = rd(i_op, 0);
+            let old = f(inode, dentry, flags);
+            if rd::<u32>(dentry, 0) & (1 << 24) != 0 {
+                __d_lookup_unhash_wake(dentry);
+            }
+            if !old.is_null() {
+                dput(dentry);
+                dentry = old;
+            }
+        }
+        return dentry;
+    }
+}
+
+unsafe fn inode_lock_shared(inode: *mut u8) {
+    down_read(inode.wrapping_add(I_RWSEM));
+}
+unsafe fn inode_unlock_shared(inode: *mut u8) {
+    up_read(inode.wrapping_add(I_RWSEM));
+}
+
+unsafe fn dget(d: *mut u8) -> *mut u8 {
+    if !d.is_null() {
+        lockref_get(d.add(D_LOCKREF));
+    }
+    d
+}
+
+fn d_flags_negative(flags: u32) -> bool {
+    (flags & (7 << 19)) == 0
+}
+
+unsafe fn traverse_mounts(path: *mut u8, jumped: &mut bool) -> i32 {
+    let mut flags: u32 = (rd::<*mut u8>(path, 8) as *const u32).read_volatile();
+    if flags & (7 << 15) == 0 {
+        *jumped = false;
+        if d_flags_negative(flags) {
+            return -2;
+        }
+        return 0;
+    }
+    let mnt: *mut u8 = rd(path, 0);
+    let mut need_mntput = false;
+    let mut ret: i32 = 0;
+    while flags & (7 << 15) != 0 {
+        if flags & (1 << 17) != 0 {
+            let d: *mut u8 = rd(path, 8);
+            let d_op: *mut u8 = rd(d, 96);
+            let f: unsafe extern "C" fn(*mut u8, bool) -> i32 = rd(d_op, 88);
+            ret = f(path, false);
+            flags = (rd::<*mut u8>(path, 8) as *const u32).read_volatile();
+            if ret < 0 {
+                break;
+            }
+        }
+        if flags & (1 << 15) != 0 {
+            let mounted = lookup_mnt(path);
+            if !mounted.is_null() {
+                dput(rd::<*mut u8>(path, 8));
+                if need_mntput {
+                    mntput(rd::<*mut u8>(path, 0));
+                }
+                wr::<*mut u8>(path, 0, mounted);
+                let r = dget(rd::<*mut u8>(mounted, 0));
+                wr::<*mut u8>(path, 8, r);
+                flags = rd::<u32>(r, 0);
+                need_mntput = true;
+                continue;
+            }
+        }
+        break;
+    }
+    if ret == -21 {
+        ret = 0;
+    }
+    if need_mntput && rd::<*mut u8>(path, 0) == mnt {
+        mntput(rd::<*mut u8>(path, 0));
+    }
+    if ret == 0 && d_flags_negative(flags) {
+        ret = -2;
+    }
+    *jumped = need_mntput;
+    ret
+}
+
+unsafe fn handle_mounts(nd: *mut u8, dentry: *mut u8, path: *mut u8) -> i32 {
+    let mut jumped = false;
+    wr::<*mut u8>(path, 0, rd::<*mut u8>(nd, ND_PATH));
+    wr::<*mut u8>(path, 8, dentry);
+    if rd::<u32>(nd, ND_FLAGS) & LOOKUP_RCU != 0 {
+        let seq: u32 = rd(nd, ND_NEXT_SEQ);
+        if rd::<u32>(dentry, 0) & (7 << 15) == 0 {
+            return 0;
+        }
+        wr::<*mut u8>(path, 0, rd::<*mut u8>(nd, ND_PATH));
+        wr::<*mut u8>(path, 8, dentry);
+        wr::<u32>(nd, ND_NEXT_SEQ, seq);
+        if !try_to_unlazy_next(nd, dentry) {
+            return -10;
+        }
+    }
+    let ret = traverse_mounts(path, &mut jumped);
+    if jumped {
+        let st: u32 = rd(nd, ND_STATE);
+        wr::<u32>(nd, ND_STATE, st | 4);
+    }
+    if ret != 0 {
+        dput(rd::<*mut u8>(path, 8));
+        if rd::<*mut u8>(path, 0) != rd::<*mut u8>(nd, ND_PATH) {
+            mntput(rd::<*mut u8>(path, 0));
+        }
+    }
+    ret
+}
+
+unsafe fn step_into_slowpath(nd: *mut u8, flags: i32, dentry: *mut u8) -> *const u8 {
+    let mut pbuf = [0u64; 2];
+    let path = pbuf.as_mut_ptr() as *mut u8;
+    let err = handle_mounts(nd, dentry, path);
+    if err < 0 {
+        return err_ptr(err as i64);
+    }
+    let pd: *mut u8 = rd(path, 8);
+    let inode: *mut u8 = rd(pd, 48);
+    let is_symlink = __d_entry_type(pd) == (6 << 19);
+    if !is_symlink
+        || ((flags & 1) != 0 && (rd::<u32>(nd, ND_FLAGS) & 1) == 0)
+        || (flags & 4) != 0
+    {
+        if rd::<u32>(nd, ND_FLAGS) & LOOKUP_RCU != 0 {
+            if do_read_seqcount_retry(pd.add(4), rd::<u32>(nd, ND_NEXT_SEQ)) != 0 {
+                return err_ptr(-10);
+            }
+            if inode.is_null() {
+                return err_ptr(-2);
+            }
+        } else {
+            dput(rd::<*mut u8>(nd, ND_PATH + 8));
+            if rd::<*mut u8>(nd, ND_PATH) != rd::<*mut u8>(path, 0) {
+                mntput(rd::<*mut u8>(nd, ND_PATH));
+            }
+        }
+        copy_path(nd.add(ND_PATH), path);
+        wr::<*mut u8>(nd, ND_INODE, inode);
+        let ns: u32 = rd(nd, ND_NEXT_SEQ);
+        wr::<u32>(nd, ND_SEQ, ns);
+        return core::ptr::null();
+    }
+    if rd::<u32>(nd, ND_FLAGS) & LOOKUP_RCU != 0 {
+        if do_read_seqcount_retry(pd.add(4), rd::<u32>(nd, ND_NEXT_SEQ)) != 0 {
+            return err_ptr(-10);
+        }
+    }
+    err_ptr(-40)
+}
+
+unsafe fn step_into(nd: *mut u8, flags: i32, dentry: *mut u8) -> *const u8 {
+    if (rd::<u32>(nd, ND_FLAGS) & LOOKUP_RCU) != 0
+        && (rd::<u32>(dentry, 0) & (7 << 15)) == 0
+        && __d_entry_type(dentry) != (6 << 19)
+    {
+        let inode: *mut u8 = rd(dentry, 48);
+        if do_read_seqcount_retry(dentry.add(4), rd::<u32>(nd, ND_NEXT_SEQ)) != 0 {
+            return err_ptr(-10);
+        }
+        if inode.is_null() {
+            return err_ptr(-2);
+        }
+        wr::<*mut u8>(nd, ND_PATH + 8, dentry);
+        wr::<*mut u8>(nd, ND_INODE, inode);
+        let ns: u32 = rd(nd, ND_NEXT_SEQ);
+        wr::<u32>(nd, ND_SEQ, ns);
+        return core::ptr::null();
+    }
+    step_into_slowpath(nd, flags, dentry)
+}
+
+unsafe fn choose_mountpoint_rcu(m: *mut u8, root: *mut u8, path: *mut u8, seqp: &mut u32) -> bool {
+    let mut m = m;
+    while m != rd::<*mut u8>(m, 16) {
+        let mountpoint: *mut u8 = rd(m, 24);
+        m = rd::<*mut u8>(m, 16);
+        if rd::<*mut u8>(root, 8) == mountpoint && rd::<*mut u8>(root, 0) == m.add(32) {
+            break;
+        }
+        if mountpoint != rd::<*mut u8>(m, 32) {
+            wr::<*mut u8>(path, 0, m.add(32));
+            wr::<*mut u8>(path, 8, mountpoint);
+            *seqp = seq_begin(mountpoint.add(4));
+            return true;
+        }
+    }
+    false
+}
+
+unsafe fn choose_mountpoint(m: *mut u8, root: *mut u8, path: *mut u8) -> bool {
+    let mut found;
+    rcu_read_lock();
+    loop {
+        let mut seq: u32 = 0;
+        let mseq = read_seqbegin(addr_of_mut!(mount_lock) as *mut u8);
+        found = choose_mountpoint_rcu(m, root, path, &mut seq);
+        if !found {
+            if read_seqretry(addr_of_mut!(mount_lock) as *mut u8, mseq) == 0 {
+                break;
+            }
+        } else {
+            if __legitimize_path(path, seq, mseq) {
+                break;
+            }
+            rcu_read_unlock();
+            path_put(path);
+            rcu_read_lock();
+        }
+    }
+    rcu_read_unlock();
+    found
+}
+
+unsafe fn path_connected(mnt: *mut u8, dentry: *mut u8) -> bool {
+    let sb: *mut u8 = rd(mnt, 8);
+    if rd::<*mut u8>(mnt, 0) == rd::<*mut u8>(sb, 144) {
+        return true;
+    }
+    is_subdir(dentry, rd::<*mut u8>(mnt, 0))
+}
+
+unsafe fn path_equal_root(nd: *mut u8) -> bool {
+    rd::<*mut u8>(nd, ND_PATH) == rd::<*mut u8>(nd, ND_ROOT)
+        && rd::<*mut u8>(nd, ND_PATH + 8) == rd::<*mut u8>(nd, ND_ROOT + 8)
+}
+
+unsafe fn follow_dotdot_rcu(nd: *mut u8) -> *mut u8 {
+    let mut in_root = false;
+    'b: {
+        if path_equal_root(nd) {
+            in_root = true;
+            break 'b;
+        }
+        let mnt: *mut u8 = rd(nd, ND_PATH);
+        if rd::<*mut u8>(nd, ND_PATH + 8) == rd::<*mut u8>(mnt, 0) {
+            let mut pbuf = [0u64; 2];
+            let path = pbuf.as_mut_ptr() as *mut u8;
+            let mut seq: u32 = 0;
+            if !choose_mountpoint_rcu(mnt.wrapping_sub(32), nd.add(ND_ROOT), path, &mut seq) {
+                in_root = true;
+                break 'b;
+            }
+            if rd::<u32>(nd, ND_FLAGS) & (1 << 26) != 0 {
+                return err_ptr(-10);
+            }
+            copy_path(nd.add(ND_PATH), path);
+            let pd: *mut u8 = rd(path, 8);
+            wr::<*mut u8>(nd, ND_INODE, rd::<*mut u8>(pd, 48));
+            wr::<u32>(nd, ND_SEQ, seq);
+            if read_seqretry(addr_of_mut!(mount_lock) as *mut u8, rd::<u32>(nd, ND_M_SEQ)) != 0 {
+                return err_ptr(-10);
+            }
+        }
+    }
+    if in_root {
+        if read_seqretry(addr_of_mut!(mount_lock) as *mut u8, rd::<u32>(nd, ND_M_SEQ)) != 0 {
+            return err_ptr(-10);
+        }
+        if rd::<u32>(nd, ND_FLAGS) & (1 << 27) != 0 {
+            return err_ptr(-10);
+        }
+        let s: u32 = rd(nd, ND_SEQ);
+        wr::<u32>(nd, ND_NEXT_SEQ, s);
+        return rd::<*mut u8>(nd, ND_PATH + 8);
+    }
+    let old: *mut u8 = rd(nd, ND_PATH + 8);
+    let parent: *mut u8 = rd(old, 24);
+    let s = seq_begin(parent.add(4));
+    wr::<u32>(nd, ND_NEXT_SEQ, s);
+    if do_read_seqcount_retry(old.add(4), rd::<u32>(nd, ND_SEQ)) != 0 {
+        return err_ptr(-10);
+    }
+    if !path_connected(rd::<*mut u8>(nd, ND_PATH), parent) {
+        return err_ptr(-10);
+    }
+    parent
+}
+
+unsafe fn follow_dotdot(nd: *mut u8) -> *mut u8 {
+    let mut in_root = false;
+    'b: {
+        if path_equal_root(nd) {
+            in_root = true;
+            break 'b;
+        }
+        let mnt: *mut u8 = rd(nd, ND_PATH);
+        if rd::<*mut u8>(nd, ND_PATH + 8) == rd::<*mut u8>(mnt, 0) {
+            let mut pbuf = [0u64; 2];
+            let path = pbuf.as_mut_ptr() as *mut u8;
+            if !choose_mountpoint(mnt.wrapping_sub(32), nd.add(ND_ROOT), path) {
+                in_root = true;
+                break 'b;
+            }
+            path_put(nd.add(ND_PATH));
+            copy_path(nd.add(ND_PATH), path);
+            let pd: *mut u8 = rd(path, 8);
+            wr::<*mut u8>(nd, ND_INODE, rd::<*mut u8>(pd, 48));
+            if rd::<u32>(nd, ND_FLAGS) & (1 << 26) != 0 {
+                return err_ptr(-18);
+            }
+        }
+    }
+    if in_root {
+        if rd::<u32>(nd, ND_FLAGS) & (1 << 27) != 0 {
+            return err_ptr(-18);
+        }
+        return dget(rd::<*mut u8>(nd, ND_PATH + 8));
+    }
+    let parent = dget_parent(rd::<*mut u8>(nd, ND_PATH + 8));
+    if !path_connected(rd::<*mut u8>(nd, ND_PATH), parent) {
+        dput(parent);
+        return err_ptr(-2);
+    }
+    parent
+}
+
+unsafe fn __set_nameidata(p: *mut u8, dfd: i32, name: *mut u8) {
+    let old: *mut u8 = rd(get_current(), 1384);
+    wr::<*mut u8>(p, ND_STACK, p.add(ND_INTERNAL));
+    wr::<u32>(p, ND_DEPTH, 0);
+    wr::<i32>(p, ND_DFD, dfd);
+    wr::<*mut u8>(p, ND_NAME, name);
+    let pn: *const u8 = if !name.is_null() {
+        rd::<*const u8>(name, 0)
+    } else {
+        c"".as_ptr() as *const u8
+    };
+    wr::<*const u8>(p, ND_PATHNAME, pn);
+    wr::<u64>(p, ND_PATH, 0);
+    wr::<u64>(p, ND_PATH + 8, 0);
+    let tlc: i32 = if !old.is_null() { rd(old, ND_TLC) } else { 0 };
+    wr::<i32>(p, ND_TLC, tlc);
+    wr::<*mut u8>(p, ND_SAVED, old);
+    wr::<*mut u8>(get_current(), 1384, p);
+}
+
+unsafe fn set_nameidata(p: *mut u8, dfd: i32, name: *mut u8, root: *mut u8) {
+    __set_nameidata(p, dfd, name);
+    wr::<u32>(p, ND_STATE, 0);
+    if !root.is_null() {
+        wr::<u32>(p, ND_STATE, 1);
+        copy_path(p.add(ND_ROOT), root);
+    }
+}
+
+unsafe fn restore_nameidata() {
+    let now: *mut u8 = rd(get_current(), 1384);
+    let old: *mut u8 = rd(now, ND_SAVED);
+    wr::<*mut u8>(get_current(), 1384, old);
+    if !old.is_null() {
+        let t: i32 = rd(now, ND_TLC);
+        wr::<i32>(old, ND_TLC, t);
+    }
+    let stack: *mut u8 = rd(now, ND_STACK);
+    if stack != now.add(ND_INTERNAL) {
+        kfree(stack);
+    }
+}
+
+unsafe fn terminate_walk(nd: *mut u8) {
+    if rd::<u32>(nd, ND_DEPTH) != 0 {
+        drop_links(nd);
+    }
+    if rd::<u32>(nd, ND_FLAGS) & LOOKUP_RCU == 0 {
+        path_put(nd.add(ND_PATH));
+        let mut i: i32 = 0;
+        while (i as u32) < rd::<u32>(nd, ND_DEPTH) {
+            let stack: *mut u8 = rd(nd, ND_STACK);
+            path_put(stack.offset((i as isize) * 48));
+            i = i.wrapping_add(1);
+        }
+        if rd::<u32>(nd, ND_STATE) & 2 != 0 {
+            path_put(nd.add(ND_ROOT));
+            let st: u32 = rd(nd, ND_STATE);
+            wr::<u32>(nd, ND_STATE, st & !2);
+        }
+    } else {
+        leave_rcu(nd);
+    }
+    wr::<u32>(nd, ND_DEPTH, 0);
+    wr::<u64>(nd, ND_PATH, 0);
+    wr::<u64>(nd, ND_PATH + 8, 0);
+}
+
+unsafe fn try_to_unlazy(nd: *mut u8) -> bool {
+    let parent: *mut u8 = rd(nd, ND_PATH + 8);
+    let mut out1 = false;
+    let mut out = false;
+    if rd::<u32>(nd, ND_FLAGS) & LOOKUP_CACHED != 0 {
+        drop_links(nd);
+        wr::<u32>(nd, ND_DEPTH, 0);
+        out1 = true;
+    } else if rd::<u32>(nd, ND_DEPTH) != 0 && !legitimize_links(nd) {
+        out1 = true;
+    } else if !legitimize_path(nd, nd.add(ND_PATH), rd::<u32>(nd, ND_SEQ)) {
+        out = true;
+    } else if !legitimize_root(nd) {
+        out = true;
+    }
+    if !out1 && !out {
+        leave_rcu(nd);
+        let inode: *mut u8 = rd(nd, ND_INODE);
+        let pin: *mut u8 = rd(parent, 48);
+        if inode != pin {
+            panic!();
+        }
+        return true;
+    }
+    if out1 {
+        wr::<u64>(nd, ND_PATH, 0);
+        wr::<u64>(nd, ND_PATH + 8, 0);
+    }
+    leave_rcu(nd);
+    false
+}
+
+unsafe fn complete_walk(nd: *mut u8) -> i32 {
+    let dentry: *mut u8 = rd(nd, ND_PATH + 8);
+    if rd::<u32>(nd, ND_FLAGS) & LOOKUP_RCU != 0 {
+        if rd::<u32>(nd, ND_STATE) & 1 == 0 {
+            if rd::<u32>(nd, ND_FLAGS) & SCOPED == 0 {
+                wr::<u64>(nd, ND_ROOT, 0);
+            }
+        }
+        let f: u32 = rd(nd, ND_FLAGS);
+        wr::<u32>(nd, ND_FLAGS, f & !LOOKUP_CACHED);
+        if !try_to_unlazy(nd) {
+            return -10;
+        }
+    }
+    if rd::<u32>(nd, ND_FLAGS) & SCOPED != 0 {
+        if !path_is_under(nd.add(ND_PATH), nd.add(ND_ROOT)) {
+            return -18;
+        }
+    }
+    if rd::<u32>(nd, ND_STATE) & 4 == 0 {
+        return 0;
+    }
+    if rd::<u32>(dentry, 0) & (1 << 11) == 0 {
+        return 0;
+    }
+    let d_op: *mut u8 = rd(dentry, 96);
+    let f: unsafe extern "C" fn(*mut u8, u32) -> i32 = rd(d_op, 8);
+    let mut status = f(dentry, rd::<u32>(nd, ND_FLAGS));
+    if status > 0 {
+        return 0;
+    }
+    if status == 0 {
+        status = -116;
+    }
+    status
+}
+
+unsafe fn set_root(nd: *mut u8) -> i32 {
+    let fs: *mut u8 = rd(get_current(), 1400);
+    if rd::<u32>(nd, ND_FLAGS) & SCOPED != 0 {
+        return -131;
+    }
+    if rd::<u32>(nd, ND_FLAGS) & LOOKUP_RCU != 0 {
+        loop {
+            let seq = read_seqbegin(fs.add(4));
+            copy_path(nd.add(ND_ROOT), fs.add(16));
+            let rdent: *mut u8 = rd(nd, ND_ROOT + 8);
+            let s = seq_begin(rdent.add(4));
+            wr::<u32>(nd, ND_ROOT_SEQ, s);
+            if read_seqretry(fs.add(4), seq) == 0 {
+                break;
+            }
+        }
+    } else {
+        get_fs_root(fs, nd.add(ND_ROOT));
+        let st: u32 = rd(nd, ND_STATE);
+        wr::<u32>(nd, ND_STATE, st | 2);
+    }
+    0
+}
+
+unsafe fn nd_jump_root(nd: *mut u8) -> i32 {
+    if rd::<u32>(nd, ND_FLAGS) & (1 << 27) != 0 {
+        return -18;
+    }
+    if rd::<u32>(nd, ND_FLAGS) & (1 << 26) != 0 {
+        let pm: *mut u8 = rd(nd, ND_PATH);
+        let rm: *mut u8 = rd(nd, ND_ROOT);
+        if !pm.is_null() && pm != rm {
+            return -18;
+        }
+    }
+    if rd::<*mut u8>(nd, ND_ROOT).is_null() {
+        let error = set_root(nd);
+        if error != 0 {
+            return error;
+        }
+    }
+    if rd::<u32>(nd, ND_FLAGS) & LOOKUP_RCU != 0 {
+        copy_path(nd.add(ND_PATH), nd.add(ND_ROOT));
+        let d: *mut u8 = rd(nd, ND_PATH + 8);
+        let inode: *mut u8 = rd(d, 48);
+        wr::<*mut u8>(nd, ND_INODE, inode);
+        let rs: u32 = rd(nd, ND_ROOT_SEQ);
+        wr::<u32>(nd, ND_SEQ, rs);
+        if do_read_seqcount_retry(d.add(4), rd::<u32>(nd, ND_SEQ)) != 0 {
+            return -10;
+        }
+    } else {
+        path_put(nd.add(ND_PATH));
+        copy_path(nd.add(ND_PATH), nd.add(ND_ROOT));
+        path_get(nd.add(ND_PATH));
+        let d: *mut u8 = rd(nd, ND_PATH + 8);
+        let inode: *mut u8 = rd(d, 48);
+        wr::<*mut u8>(nd, ND_INODE, inode);
+    }
+    let st: u32 = rd(nd, ND_STATE);
+    wr::<u32>(nd, ND_STATE, st | 4);
+    0
+}
+
+unsafe fn put_link(nd: *mut u8) {
+    let depth = rd::<u32>(nd, ND_DEPTH).wrapping_sub(1);
+    wr::<u32>(nd, ND_DEPTH, depth);
+    let stack: *mut u8 = rd(nd, ND_STACK);
+    let last = stack.add((depth as usize).wrapping_mul(48));
+    do_delayed_call(last.add(16));
+    if rd::<u32>(nd, ND_FLAGS) & LOOKUP_RCU == 0 {
+        path_put(last);
+    }
+}
+
+unsafe fn lookup_fast(nd: *mut u8) -> *mut u8 {
+    let parent: *mut u8 = rd(nd, ND_PATH + 8);
+    let dentry: *mut u8;
+    let mut status: i32;
+    if rd::<u32>(nd, ND_FLAGS) & LOOKUP_RCU != 0 {
+        dentry = __d_lookup_rcu(parent, nd.add(ND_LAST), nd.add(ND_NEXT_SEQ));
+        if dentry.is_null() {
+            if !try_to_unlazy(nd) {
+                return err_ptr(-10);
+            }
+            return core::ptr::null_mut();
+        }
+        if do_read_seqcount_retry(parent.add(4), rd::<u32>(nd, ND_SEQ)) != 0 {
+            return err_ptr(-10);
+        }
+        status = d_revalidate(
+            rd::<*mut u8>(nd, ND_INODE),
+            nd.add(ND_LAST),
+            dentry,
+            rd::<u32>(nd, ND_FLAGS),
+        );
+        if status > 0 {
+            return dentry;
+        }
+        if !try_to_unlazy_next(nd, dentry) {
+            return err_ptr(-10);
+        }
+        if status == -10 {
+            status = d_revalidate(
+                rd::<*mut u8>(nd, ND_INODE),
+                nd.add(ND_LAST),
+                dentry,
+                rd::<u32>(nd, ND_FLAGS),
+            );
+        }
+    } else {
+        dentry = __d_lookup(parent, nd.add(ND_LAST));
+        if dentry.is_null() {
+            return core::ptr::null_mut();
+        }
+        status = d_revalidate(
+            rd::<*mut u8>(nd, ND_INODE),
+            nd.add(ND_LAST),
+            dentry,
+            rd::<u32>(nd, ND_FLAGS),
+        );
+    }
+    if status <= 0 {
+        if status == 0 {
+            d_invalidate(dentry);
+        }
+        dput(dentry);
+        return err_ptr(status as i64);
+    }
+    dentry
+}
+
+unsafe fn lookup_slow(name: *mut u8, dir: *mut u8, flags: u32) -> *mut u8 {
+    let inode: *mut u8 = rd(dir, 48);
+    inode_lock_shared(inode);
+    let res = __lookup_slow(name, dir, flags);
+    inode_unlock_shared(inode);
+    res
+}
+
+unsafe fn lookup_inode_permission_may_exec(idmap: *mut u8, inode: *mut u8, mask: i32) -> i32 {
+    let mask = mask | 1;
+    if rd::<u16>(inode, 2) & (0x0001 | 0x0080) == 0 {
+        return inode_permission(idmap, inode, mask);
+    }
+    if (rd::<u16>(inode, 0) & 0o111) != 0o111 || !no_acl_inode(inode) {
+        return inode_permission(idmap, inode, mask);
+    }
+    security_inode_permission(inode, mask)
+}
+
+unsafe fn may_lookup(idmap: *mut u8, nd: *mut u8) -> i32 {
+    let mask: i32 = if rd::<u32>(nd, ND_FLAGS) & LOOKUP_RCU != 0 { 0x80 } else { 0 };
+    let err = lookup_inode_permission_may_exec(idmap, rd::<*mut u8>(nd, ND_INODE), mask);
+    if err == 0 {
+        return 0;
+    }
+    if rd::<u32>(nd, ND_FLAGS) & LOOKUP_RCU == 0 {
+        return err;
+    }
+    if !try_to_unlazy(nd) {
+        return -10;
+    }
+    if err != -10 {
+        return err;
+    }
+    lookup_inode_permission_may_exec(idmap, rd::<*mut u8>(nd, ND_INODE), 0)
+}
+
+unsafe fn handle_dots(nd: *mut u8, type_: u32) -> *const u8 {
+    if type_ == 3 {
+        let mut error: *const u8;
+        let parent: *mut u8;
+        if rd::<*mut u8>(nd, ND_ROOT).is_null() {
+            error = err_ptr(set_root(nd) as i64);
+            if !error.is_null() {
+                return error;
+            }
+        }
+        if rd::<u32>(nd, ND_FLAGS) & LOOKUP_RCU != 0 {
+            parent = follow_dotdot_rcu(nd);
+        } else {
+            parent = follow_dotdot(nd);
+        }
+        if is_err(parent) {
+            return err_cast(parent);
+        }
+        error = step_into(nd, 4, parent);
+        if !error.is_null() {
+            return error;
+        }
+        if rd::<u32>(nd, ND_FLAGS) & SCOPED != 0 {
+            if do___read_seqcount_retry(addr_of_mut!(mount_lock) as *mut u8, rd::<u32>(nd, ND_M_SEQ)) != 0 {
+                return err_ptr(-11);
+            }
+            if do___read_seqcount_retry(addr_of_mut!(rename_lock) as *mut u8, rd::<u32>(nd, ND_R_SEQ)) != 0 {
+                return err_ptr(-11);
+            }
+        }
+    }
+    core::ptr::null()
+}
+
+unsafe fn walk_component(nd: *mut u8, flags: i32) -> *const u8 {
+    if rd::<u32>(nd, ND_LAST_TYPE) != 0 {
+        if rd::<u32>(nd, ND_DEPTH) != 0 && (flags & 2) == 0 {
+            put_link(nd);
+        }
+        return handle_dots(nd, rd::<u32>(nd, ND_LAST_TYPE));
+    }
+    let mut dentry = lookup_fast(nd);
+    if is_err(dentry) {
+        return err_cast(dentry);
+    }
+    if dentry.is_null() {
+        dentry = lookup_slow(nd.add(ND_LAST), rd::<*mut u8>(nd, ND_PATH + 8), rd::<u32>(nd, ND_FLAGS));
+        if is_err(dentry) {
+            return err_cast(dentry);
+        }
+    }
+    if rd::<u32>(nd, ND_DEPTH) != 0 && (flags & 2) == 0 {
+        put_link(nd);
+    }
+    step_into(nd, flags, dentry)
+}
+
+const ONE_BITS: u64 = 0x0101010101010101;
+const HIGH_BITS: u64 = 0x8080808080808080;
+
+fn has_zero(a: u64, bits: &mut u64) -> u64 {
+    let mask = (a.wrapping_sub(ONE_BITS) & !a) & HIGH_BITS;
+    *bits = mask;
+    mask
+}
+fn prep_zero_mask(_a: u64, bits: u64) -> u64 {
+    bits
+}
+fn zero_bytemask(bits: u64) -> u64 {
+    let bits = bits.wrapping_sub(1) & !bits;
+    bits >> 7
+}
+fn variable__ffs(word: u64) -> u64 {
+    word.trailing_zeros() as u64
+}
+fn fold_hash(x: u64, y: u64) -> u32 {
+    let mut y = y;
+    y ^= x.wrapping_mul(0x61C8864680B583EB);
+    y = y.wrapping_mul(0x61C8864680B583EB);
+    (y >> 32) as u32
+}
+fn rol64(word: u64, shift: u32) -> u64 {
+    (word << (shift & 63)) | (word >> (shift.wrapping_neg() & 63))
+}
+
+unsafe fn load_unaligned_zeropad(addr: *const u8) -> u64 {
+    let mut ret: u64 = 0;
+    let mut i = 0usize;
+    while i < 8 {
+        let c = *addr.add(i);
+        if c == 0 {
+            break;
+        }
+        ret |= (c as u64) << (8 * i as u32);
+        i += 1;
+    }
+    ret
+}
+
+unsafe fn hash_name(nd: *mut u8, name: *const u8, lastword: &mut u64) -> *const u8 {
+    let mut a: u64;
+    let mut b: u64;
+    let mut x: u64;
+    let mut y: u64 = rd::<*mut u8>(nd, ND_PATH + 8) as usize as u64;
+    let mut adata: u64 = 0;
+    let mut bdata: u64 = 0;
+    let mask: u64;
+    let mut len: u64;
+    const SLASHES: u64 = 0x2f2f2f2f2f2f2f2f;
+
+    a = load_unaligned_zeropad(name);
+    b = a ^ SLASHES;
+    if (has_zero(a, &mut adata) | has_zero(b, &mut bdata)) != 0 {
+        adata = prep_zero_mask(a, adata);
+        bdata = prep_zero_mask(b, bdata);
+        let mask = adata | bdata;
+        a &= zero_bytemask(mask);
+        *lastword = a;
+        len = variable__ffs(mask) >> 3;
+        wr::<u32>(nd, ND_LAST, fold_hash(a, y));
+        wr::<u32>(nd, ND_LAST + 4, len as u32);
+        return name.add(len as usize);
+    }
+    len = 0;
+    x = 0;
+    loop {
+        x ^= a;
+        y ^= x;
+        x = rol64(x, 12);
+        x = x.wrapping_add(y);
+        y = rol64(y, 45);
+        y = y.wrapping_mul(9);
+        len = len.wrapping_add(8);
+        a = load_unaligned_zeropad(name.add(len as usize));
+        b = a ^ SLASHES;
+        if (has_zero(a, &mut adata) | has_zero(b, &mut bdata)) != 0 {
+            break;
+        }
+    }
+    adata = prep_zero_mask(a, adata);
+    bdata = prep_zero_mask(b, bdata);
+    mask = adata | bdata;
+    a &= zero_bytemask(mask);
+    x ^= a;
+    len = len.wrapping_add(variable__ffs(mask) >> 3);
+    *lastword = 0;
+    wr::<u32>(nd, ND_LAST, fold_hash(x, y));
+    wr::<u32>(nd, ND_LAST + 4, len as u32);
+    name.add(len as usize)
+}
+
+unsafe fn i_user_ns(inode: *mut u8) -> *mut u8 {
+    let sb: *mut u8 = rd(inode, 24);
+    rd::<*mut u8>(sb, 1024)
+}
+unsafe fn i_uid_into_vfsuid(idmap: *mut u8, inode: *mut u8) -> u32 {
+    make_vfsuid(idmap, i_user_ns(inode), rd::<u32>(inode, 8))
+}
+unsafe fn mnt_idmap(mnt: *mut u8) -> *mut u8 {
+    (mnt.add(24) as *const *mut u8).read_volatile()
+}
+
+unsafe fn link_path_walk(name: *const u8, nd: *mut u8) -> i32 {
+    let mut name = name;
+    let mut depth: i32 = 0;
+    let mut err: i32;
+
+    wr::<u32>(nd, ND_LAST_TYPE, 1);
+    let f: u32 = rd(nd, ND_FLAGS);
+    wr::<u32>(nd, ND_FLAGS, f | LOOKUP_PARENT);
+    if is_err(name) {
+        return ptr_err(name) as i32;
+    }
+    if *name == b'/' {
+        loop {
+            name = name.add(1);
+            if *name != b'/' {
+                break;
+            }
+        }
+    }
+    if *name == 0 {
+        wr::<u16>(nd, ND_DIR_MODE, 0);
+        return 0;
+    }
+    loop {
+        let link: *const u8;
+        let mut lastword: u64 = 0;
+
+        let idmap = mnt_idmap(rd::<*mut u8>(nd, ND_PATH));
+        err = may_lookup(idmap, nd);
+        if err != 0 {
+            return err;
+        }
+        wr::<*const u8>(nd, ND_LAST + 8, name);
+        name = hash_name(nd, name, &mut lastword);
+        match lastword {
+            0x2e2e => {
+                wr::<u32>(nd, ND_LAST_TYPE, 3);
+                let st: u32 = rd(nd, ND_STATE);
+                wr::<u32>(nd, ND_STATE, st | 4);
+            }
+            0x2e => {
+                wr::<u32>(nd, ND_LAST_TYPE, 2);
+            }
+            _ => {
+                wr::<u32>(nd, ND_LAST_TYPE, 0);
+                let st: u32 = rd(nd, ND_STATE);
+                wr::<u32>(nd, ND_STATE, st & !4);
+                let parent: *mut u8 = rd(nd, ND_PATH + 8);
+                if rd::<u32>(parent, 0) & 1 != 0 {
+                    let d_op: *mut u8 = rd(parent, 96);
+                    let f: unsafe extern "C" fn(*mut u8, *mut u8) -> i32 = rd(d_op, 16);
+                    err = f(parent, nd.add(ND_LAST));
+                    if err < 0 {
+                        return err;
+                    }
+                }
+            }
+        }
+        let mut ok = false;
+        if *name == 0 {
+            ok = true;
+        } else {
+            loop {
+                name = name.add(1);
+                if *name != b'/' {
+                    break;
+                }
+            }
+            if *name == 0 {
+                ok = true;
+            }
+        }
+        if ok {
+            if depth == 0 {
+                let inode: *mut u8 = rd(nd, ND_INODE);
+                let v = i_uid_into_vfsuid(idmap, inode);
+                wr::<u32>(nd, ND_DIR_VFSUID, v);
+                let inode: *mut u8 = rd(nd, ND_INODE);
+                let m: u16 = rd(inode, 0);
+                wr::<u16>(nd, ND_DIR_MODE, m);
+                let f: u32 = rd(nd, ND_FLAGS);
+                wr::<u32>(nd, ND_FLAGS, f & !LOOKUP_PARENT);
+                return 0;
+            }
+            depth = depth.wrapping_sub(1);
+            let stack: *mut u8 = rd(nd, ND_STACK);
+            name = rd::<*const u8>(stack.offset((depth as isize) * 48), 32);
+            link = walk_component(nd, 0);
+        } else {
+            link = walk_component(nd, 2);
+        }
+        if !link.is_null() {
+            if is_err(link) {
+                return ptr_err(link) as i32;
+            }
+            let stack: *mut u8 = rd(nd, ND_STACK);
+            wr::<*const u8>(stack.offset((depth as isize) * 48), 32, name);
+            depth = depth.wrapping_add(1);
+            name = link;
+            continue;
+        }
+        if !d_can_lookup(rd::<*mut u8>(nd, ND_PATH + 8)) {
+            if rd::<u32>(nd, ND_FLAGS) & LOOKUP_RCU != 0 {
+                if !try_to_unlazy(nd) {
+                    return -10;
+                }
+            }
+            return -20;
+        }
+    }
+}
+
+unsafe fn class_fd_raw_constructor(fd: i32) -> u64 {
+    fdget_raw(fd as u32)
+}
+fn fd_empty(f: u64) -> bool {
+    f == 0
+}
+
+unsafe fn path_init(nd: *mut u8, flags: u32) -> *const u8 {
+    let mut flags = flags;
+    let error: i32;
+    let s: *const u8 = rd(nd, ND_PATHNAME);
+
+    if (flags & (LOOKUP_RCU | LOOKUP_CACHED)) == LOOKUP_CACHED {
+        return err_ptr(-11);
+    }
+    if *s == 0 {
+        flags &= !LOOKUP_RCU;
+    }
+    if flags & LOOKUP_RCU != 0 {
+        rcu_read_lock();
+    } else {
+        wr::<u32>(nd, ND_NEXT_SEQ, 0);
+        wr::<u32>(nd, ND_SEQ, 0);
+    }
+    wr::<u32>(nd, ND_FLAGS, flags);
+    let st: u32 = rd(nd, ND_STATE);
+    wr::<u32>(nd, ND_STATE, st | 4);
+
+    let ms = seq_begin(addr_of_mut!(mount_lock) as *mut u8);
+    wr::<u32>(nd, ND_M_SEQ, ms);
+    let rs = seq_begin(addr_of_mut!(rename_lock) as *mut u8);
+    wr::<u32>(nd, ND_R_SEQ, rs);
+
+    if rd::<u32>(nd, ND_STATE) & 1 != 0 {
+        let root: *mut u8 = rd(nd, ND_ROOT + 8);
+        let inode: *mut u8 = rd(root, 48);
+        if *s != 0 && !d_can_lookup(root) {
+            return err_ptr(-20);
+        }
+        copy_path(nd.add(ND_PATH), nd.add(ND_ROOT));
+        wr::<*mut u8>(nd, ND_INODE, inode);
+        if flags & LOOKUP_RCU != 0 {
+            let d: *mut u8 = rd(nd, ND_PATH + 8);
+            let sq = seq_begin(d.add(4));
+            wr::<u32>(nd, ND_SEQ, sq);
+            wr::<u32>(nd, ND_ROOT_SEQ, sq);
+        } else {
+            path_get(nd.add(ND_PATH));
+        }
+        return s;
+    }
+
+    wr::<u64>(nd, ND_ROOT, 0);
+
+    if *s == b'/' && (flags & (1 << 28)) == 0 {
+        error = nd_jump_root(nd);
+        if error != 0 {
+            return err_ptr(error as i64);
+        }
+        return s;
+    }
+
+    if rd::<i32>(nd, ND_DFD) == -100 {
+        if flags & LOOKUP_RCU != 0 {
+            let fs: *mut u8 = rd(get_current(), 1400);
+            loop {
+                let seq = read_seqbegin(fs.add(4));
+                copy_path(nd.add(ND_PATH), fs.add(32));
+                let d: *mut u8 = rd(nd, ND_PATH + 8);
+                let inode: *mut u8 = rd(d, 48);
+                wr::<*mut u8>(nd, ND_INODE, inode);
+                let d: *mut u8 = rd(nd, ND_PATH + 8);
+                let sq = seq_begin(d.add(4));
+                wr::<u32>(nd, ND_SEQ, sq);
+                if read_seqretry(fs.add(4), seq) == 0 {
+                    break;
+                }
+            }
+        } else {
+            let fs: *mut u8 = rd(get_current(), 1400);
+            get_fs_pwd(fs, nd.add(ND_PATH));
+            let d: *mut u8 = rd(nd, ND_PATH + 8);
+            let inode: *mut u8 = rd(d, 48);
+            wr::<*mut u8>(nd, ND_INODE, inode);
+        }
+    } else {
+        let f = class_fd_raw_constructor(rd::<i32>(nd, ND_DFD));
+        if fd_empty(f) {
+            return err_ptr(-9);
+        }
+        let file = (f & !3u64) as usize as *mut u8;
+        let mut early: Option<*const u8> = None;
+        'b: {
+            if flags & (1 << 4) != 0 {
+                let f_cred: *mut u8 = rd(file, 48);
+                let cred: *mut u8 = rd(get_current(), 1360);
+                if f_cred != cred {
+                    let f_cred2: *mut u8 = rd(file, 48);
+                    if !ns_capable(rd::<*mut u8>(f_cred2, 96), 2) {
+                        early = Some(err_ptr(-2));
+                        break 'b;
+                    }
+                }
+            }
+            let dentry: *mut u8 = rd(file, 64 + 8);
+            if *s != 0 && !d_can_lookup(dentry) {
+                early = Some(err_ptr(-20));
+                break 'b;
+            }
+            copy_path(nd.add(ND_PATH), file.add(64));
+            if flags & LOOKUP_RCU != 0 {
+                let d: *mut u8 = rd(nd, ND_PATH + 8);
+                let inode: *mut u8 = rd(d, 48);
+                wr::<*mut u8>(nd, ND_INODE, inode);
+                let d: *mut u8 = rd(nd, ND_PATH + 8);
+                let sq = seq_begin(d.add(4));
+                wr::<u32>(nd, ND_SEQ, sq);
+            } else {
+                path_get(nd.add(ND_PATH));
+                let d: *mut u8 = rd(nd, ND_PATH + 8);
+                let inode: *mut u8 = rd(d, 48);
+                wr::<*mut u8>(nd, ND_INODE, inode);
+            }
+        }
+        if f & 1 != 0 {
+            fput(file);
+        }
+        if let Some(e) = early {
+            return e;
+        }
+    }
+
+    if flags & SCOPED != 0 {
+        copy_path(nd.add(ND_ROOT), nd.add(ND_PATH));
+        if flags & LOOKUP_RCU != 0 {
+            let sq: u32 = rd(nd, ND_SEQ);
+            wr::<u32>(nd, ND_ROOT_SEQ, sq);
+        } else {
+            path_get(nd.add(ND_ROOT));
+            let st: u32 = rd(nd, ND_STATE);
+            wr::<u32>(nd, ND_STATE, st | 2);
+        }
+    }
+    s
+}
+
+unsafe fn path_parentat(nd: *mut u8, flags: u32, parent: *mut u8) -> i32 {
+    let s = path_init(nd, flags);
+    let mut err = link_path_walk(s, nd);
+    if err == 0 {
+        err = complete_walk(nd);
+    }
+    if err == 0 {
+        copy_path(parent, nd.add(ND_PATH));
+        wr::<u64>(nd, ND_PATH, 0);
+        wr::<u64>(nd, ND_PATH + 8, 0);
+    }
+    terminate_walk(nd);
+    err
+}
+
+fn audit_inode(_name: *mut u8, _dentry: *mut u8, _aflags: u32) {}
+
+unsafe fn __filename_parentat(
+    dfd: i32,
+    name: *mut u8,
+    flags: u32,
+    parent: *mut u8,
+    last: *mut u8,
+    type_: *mut u32,
+    root: *mut u8,
+) -> i32 {
+    let mut retval: i32;
+    let mut ndbuf = [0u64; 30];
+    let nd = ndbuf.as_mut_ptr() as *mut u8;
+
+    if is_err(name) {
+        return ptr_err(name) as i32;
+    }
+    set_nameidata(nd, dfd, name, root);
+    retval = path_parentat(nd, flags | LOOKUP_RCU, parent);
+    if retval == -10 {
+        retval = path_parentat(nd, flags, parent);
+    }
+    if retval == -116 {
+        retval = path_parentat(nd, flags | (1 << 7), parent);
+    }
+    if retval == 0 {
+        let a: u64 = rd(nd, ND_LAST);
+        let b: u64 = rd(nd, ND_LAST + 8);
+        wr::<u64>(last, 0, a);
+        wr::<u64>(last, 8, b);
+        type_.write_unaligned(rd::<u32>(nd, ND_LAST_TYPE));
+        audit_inode(name, rd::<*mut u8>(parent, 8), 1);
+    }
+    restore_nameidata();
+    retval
+}
+
+unsafe fn filename_parentat(
+    dfd: i32,
+    name: *mut u8,
+    flags: u32,
+    parent: *mut u8,
+    last: *mut u8,
+    type_: *mut u32,
+) -> i32 {
+    __filename_parentat(dfd, name, flags, parent, last, type_, core::ptr::null_mut())
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn filename_create(dfd: i32, name: *mut u8, path: *mut u8, lookup_flags: u32) -> *mut u8 {
+    let mut dentry: *mut u8 = err_ptr(-17);
+    let mut lastbuf = [0u64; 2];
+    let last = lastbuf.as_mut_ptr() as *mut u8;
+    let want_dir = (lookup_flags & (1 << 1)) != 0;
+    let reval_flag = lookup_flags & (1 << 7);
+    let mut create_flags: u32 = (1 << 17) | (1 << 18);
+    let mut type_: u32 = 0;
+    let mut error: i32;
+
+    error = filename_parentat(dfd, name, reval_flag, path, last, addr_of_mut!(type_));
+    if error != 0 {
+        return err_ptr(error as i64);
+    }
+
+    'out: {
+        if addr_of_mut!(type_).read() != 0 {
+            break 'out;
+        }
+
+        error = mnt_want_write(rd::<*mut u8>(path, 0));
+
+        let lname: *const u8 = rd(last, 8);
+        let llen: u32 = rd(last, 4);
+        if *lname.add(llen as usize) != 0 && !want_dir {
+            create_flags &= !(1u32 << 17);
+        }
+        dentry = start_dirop(rd::<*mut u8>(path, 8), last, reval_flag | create_flags);
+        'out_drop_write: {
+            if is_err(dentry) {
+                break 'out_drop_write;
+            }
+            if error != 0 {
+                end_dirop(dentry);
+                dentry = err_ptr(error as i64);
+                break 'out_drop_write;
+            }
+            return dentry;
+        }
+        if error == 0 {
+            mnt_drop_write(rd::<*mut u8>(path, 0));
+        }
+    }
+    path_put(path);
+    dentry
+}
+

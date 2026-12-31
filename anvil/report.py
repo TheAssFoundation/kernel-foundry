@@ -46,7 +46,7 @@ def summary(store):
            if (i['data'].get('result') or {}).get('second')}
     if odd:
         out['second_compilation_differs'] = odd
-    for state in ('weak', 'unsupported', 'exhausted', 'parked'):
+    for state in ('weak', 'unsupported', 'exhausted', 'parked', 'untestable'):
         items = store.select(state=state)
         if items:
             out[state + '_why'] = dict(collections.Counter(_bucket(i['reason']) for i in items).most_common(15))

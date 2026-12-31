@@ -34,7 +34,7 @@ for key in sys.argv[1:] or ('arch/x86/include/asm/archrandom.h::rdseed_long', 'a
     with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
         v = check.check(new, units, rec, src, Path(T))
     st = v.get('stats', {})
-    print('   stored Rust:', v['verdict'], v.get('stage'), '| unsteady:', st.get('unsteady'), '| took back:', st.get('unstable'), '| strong:', st.get('strong'), '| killed', st.get('killed'), 'of', st.get('mutants'), '|', (v.get('detail') or '')[:200].replace('\n', ' '))
+    print('   stored Rust:', v['verdict'], v.get('stage'), '| unsteady:', st.get('unsteady'), '| took back:', st.get('unstable'), '| strong:', st.get('strong'), '| killed', st.get('killed'), 'of', st.get('mutants'), '|', (v.get('feedback') or '')[:1800].replace('\n', ' '))
     # the instruction taken out: a fixed number, "ok"
     bad = re.sub(r'"rd(seed|rand) (\{?\w+\}?)"', r'"mov \2, 0x1234"', src)
     bad = re.sub(r'"set[bc] (\{?\w+\}?)"', r'"mov \1, 1"', bad)
@@ -42,4 +42,4 @@ for key in sys.argv[1:] or ('arch/x86/include/asm/archrandom.h::rdseed_long', 'a
         print('   (no instruction text found to take out)'); continue
     with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
         v = check.check(new, units, rec, bad, Path(T))
-    print('   Rust without the instruction:', v['verdict'], v.get('stage'), '|', (v.get('detail') or '')[:160].replace('\n', ' '))
+    print('   Rust without the instruction:', v['verdict'], v.get('stage'), '|', (v.get('feedback') or '')[:160].replace('\n', ' '))

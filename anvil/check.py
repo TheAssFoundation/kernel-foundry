@@ -133,8 +133,36 @@ def explain(oracle, work, indices, got):
         if oracle['tune_expected'][i] == '!trap':
             want = (c.out.strip().split('\n')[0] + '\nthe C function stops the kernel here (BUG); the Rust must panic!()').strip()
         have = r.out.strip() if r.ok else (r.out.strip() + f"\n{_how(got[i])}").strip()
-        out.append(f'input {len(out) + 1}:\n  C original:\n    ' + want.replace('\n', '\n    ') + '\n  your Rust:\n    ' + have.replace('\n', '\n    '))
+        out.append(f'input {len(out) + 1}:\n' + account(want, have))
     return '\n'.join(out)
+
+
+ACCOUNT = 1700      # characters of one input's account: three of them and the first line fit into what `fail` keeps
+
+
+def account(want, have, room=ACCOUNT):
+    """What the C and the Rust did on one input, for the translator. Both whole when they are short. When they are long
+    (0.6.9: `filename_create` makes 13 calls before the two part, the C's account alone filled the 6,000 characters a
+    refusal keeps, and the translator was never shown its own side): the start they share, cut in the middle, then each
+    side from the first line that differs."""
+    ind = lambda t: t.replace('\n', '\n    ')
+    if len(want) + len(have) <= room:
+        return '  C original:\n    ' + ind(want) + '\n  your Rust:\n    ' + ind(have)
+    w, h = want.split('\n'), have.split('\n')
+    k = next((i for i, (a, b) in enumerate(zip(w, h)) if a != b), min(len(w), len(h)))
+    def some(lines, n):
+        t = '\n'.join(lines)
+        return t if len(t) <= n else t[:n].rsplit('\n', 1)[0] + '\n(cut off here)'
+    same = w[:k]
+    head = '\n'.join(same)
+    if len(head) > room // 2:
+        first = some(same, room // 3).split('\n')
+        last = same[-4:]
+        head = '\n'.join(first[:-1] if first[-1] == '(cut off here)' else first) + f'\n(... {max(0, len(same) - len(first) - len(last) + 1)} more lines that are the same on both sides ...)\n' + '\n'.join(l[:200] for l in last)
+    side = max(200, (room - min(len(head), room // 2 + 900)) // 2)
+    return ((f'  the same in the C original and in your Rust (lines 1 to {k}):\n    ' + ind(head) + '\n') if same else '') + \
+        '  C original, from the first line that differs:\n    ' + ind(some(w[k:], side) or '(nothing more)') + \
+        '\n  your Rust, from the first line that differs:\n    ' + ind(some(h[k:], side) or '(nothing more)')
 
 
 def _how(line):

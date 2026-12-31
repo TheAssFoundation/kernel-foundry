@@ -1,0 +1,19 @@
+== kernel/cpu.c::cpuhp_store_callbacks | parked | transient: the C driver did not answer every input
+   tune run 1: answers 1500 of 1500 | ended: 0 | 0.0 s | ''
+   held run 1: answers 700 of 700 | ended: 0 | 0.0 s | ''
+== kernel/unwind/deferred.c::unwind_deferred_cancel | parked | transient: the C driver did not answer every input
+   tune run 1: answers 1500 of 1500 | ended: 0 | 0.2 s | ''
+   held run 1: answers 700 of 700 | ended: 0 | 0.1 s | '!sig 11'
+anvil 0.6.8
+== cpuhp_store_callbacks | stored: parked | transient: the C driver did not answer every input
+   new oracle: inputs 1500 | count 1332 | distinct answers 121 | most common [('0 calls=0:14650fb0739d0383 mem=e22e5b49b5dc5dfe cpuhp_hp_states', 120), ('0 calls=0:14650fb0739d0383 mem=d66435ced6d0f776 cpuhp_hp_states', 116)]
+   stored Rust: pass done | unsteady: None | took back: 0 | strong: False | killed 3 of 8 | 
+   (no instruction text found to take out)
+== unwind_deferred_cancel | stored: parked | transient: the C driver did not answer every input
+   new oracle: inputs 1500 | count 1364 | distinct answers 31 | most common [('void calls=0:14650fb0739d0383 mem=0000000000000007', 737), ('void calls=3:4ae1cfa20f2f6f25 mem=f9b7b3d8818afd47 work', 417)]
+   stored Rust: fail behaviour | unsteady: None | took back: None | strong: None | killed None of None | 
+   (no instruction text found to take out)
+== filename_create | stored: weak | the C is no steady judge of this function: asked again it to
+   new oracle: inputs 1500 | count 767 | distinct answers 767 | most common [('-9 calls=1:ef0afe2f7f882a7a mem=0000000000000007', 1), ('-9 calls=2:d47c4c71eb575483 mem=0000000000000007', 1)]
+   stored Rust: fail behaviour | unsteady: None | took back: None | strong: None | killed None of None | 
+   (no instruction text found to take out)

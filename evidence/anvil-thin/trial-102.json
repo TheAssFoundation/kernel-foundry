@@ -1,0 +1,2087 @@
+[
+ {
+  "key": "arch/x86/events/amd/ibs.c::perf_ibs_is_kernel_br_target",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 856,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 856,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "arch/x86/events/core.c::x86_pmu_handle_irq",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1140,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1140,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "arch/x86/events/intel/core.c::intel_commit_scheduling",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1254,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1254,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "arch/x86/events/intel/p4.c::p4_pmu_disable_all",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1152,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1152,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "arch/x86/include/asm/desc.h::get_current_gdt_ro",
+  "stored": "verified",
+  "before": {
+   "variant": "world+linked",
+   "inputs": 400,
+   "count": 387,
+   "distinct": 1
+  },
+  "thin": false
+ },
+ {
+  "key": "arch/x86/include/asm/pgtable.h::__pkru_allows_pkey",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1033,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1033,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "arch/x86/kernel/alternative.c::optimize_nops",
+  "stored": "verified",
+  "before": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 798,
+   "distinct": 3
+  },
+  "thin": false
+ },
+ {
+  "key": "arch/x86/kernel/alternative.c::smp_text_poke_single",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1355,
+   "distinct": 1
+  },
+  "thin": false
+ },
+ {
+  "key": "arch/x86/kernel/apic/apic.c::fred_sysvec_spurious_apic_interrupt",
+  "stored": "verified",
+  "before": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 1281,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 1281,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "arch/x86/kernel/apic/apic.c::instr_sysvec_spurious_apic_interrupt",
+  "stored": "verified",
+  "before": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 1256,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 1256,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "arch/x86/kernel/apic/io_apic.c::mp_ioapic_irqdomain",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1308,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1308,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "arch/x86/kernel/apic/io_apic.c::mp_ioapic_pin_count",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1304,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1304,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "arch/x86/kernel/cpu/match.c::x86_match_cpu",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 966,
+   "distinct": 2
+  },
+  "thin": false
+ },
+ {
+  "key": "arch/x86/kernel/cpu/match.c::x86_match_min_microcode_rev",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 946,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room",
+   "inputs": 1500,
+   "count": 1500,
+   "distinct": 1
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 2,
+   "mutants": 2
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 2,
+  "mutants": 2,
+  "feedback": ""
+ },
+ {
+  "key": "arch/x86/kernel/fpu/signal.c::__restore_fpregs_from_user",
+  "stored": "verified",
+  "before": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 866,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 866,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "arch/x86/kernel/fpu/xstate.h::xrstor_from_user_sigframe",
+  "stored": "verified",
+  "before": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 892,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 892,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "arch/x86/lib/insn-eval.c::insn_fetch_from_user",
+  "stored": "verified",
+  "before": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 834,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 834,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "arch/x86/mm/init_64.c::vmemmap_flush_unused_pmd",
+  "stored": "verified",
+  "error": "Unsupported: no input contract under which the C runs cleanly"
+ },
+ {
+  "key": "drivers/base/component.c::try_to_bring_up_aggregate_device",
+  "stored": "verified",
+  "before": {
+   "variant": "world+linked",
+   "inputs": 1500,
+   "count": 755,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+linked",
+   "inputs": 1500,
+   "count": 755,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "drivers/base/platform.c::platform_disable_acpi_irq",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 1128,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+calm",
+   "inputs": 1500,
+   "count": 1342,
+   "distinct": 21
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 5,
+   "mutants": 5
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 5,
+  "mutants": 5,
+  "feedback": ""
+ },
+ {
+  "key": "drivers/base/platform.c::platform_dma_cleanup",
+  "stored": "verified",
+  "before": {
+   "variant": "world+room",
+   "inputs": 1500,
+   "count": 833,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room",
+   "inputs": 1500,
+   "count": 833,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "drivers/base/platform.c::platform_get_irq_affinity",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 1119,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+linked",
+   "inputs": 1434,
+   "count": 1329,
+   "distinct": 5
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 7,
+   "mutants": 8
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 7,
+  "mutants": 8,
+  "feedback": ""
+ },
+ {
+  "key": "drivers/base/platform.c::platform_get_irq_optional",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 1122,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+linked",
+   "inputs": 1500,
+   "count": 1405,
+   "distinct": 8
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 2,
+   "mutants": 2
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 2,
+  "mutants": 2,
+  "feedback": ""
+ },
+ {
+  "key": "drivers/base/platform.c::platform_get_mem_or_io",
+  "stored": "verified",
+  "before": {
+   "variant": "world+linked",
+   "inputs": 1500,
+   "count": 754,
+   "distinct": 2
+  },
+  "thin": false
+ },
+ {
+  "key": "drivers/base/platform.c::platform_irq_count",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 1075,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+linked",
+   "inputs": 1500,
+   "count": 1421,
+   "distinct": 54
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 7,
+   "mutants": 8
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 7,
+  "mutants": 8,
+  "feedback": ""
+ },
+ {
+  "key": "drivers/base/platform.c::platform_match_id",
+  "stored": "verified",
+  "before": {
+   "variant": "world+deep",
+   "inputs": 1500,
+   "count": 1123,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+deep",
+   "inputs": 1500,
+   "count": 1123,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "drivers/base/transport_class.c::transport_configure",
+  "stored": "verified",
+  "before": {
+   "variant": "world+room",
+   "inputs": 1500,
+   "count": 862,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room",
+   "inputs": 1500,
+   "count": 862,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "drivers/base/transport_class.c::transport_remove_classdev",
+  "stored": "verified",
+  "before": {
+   "variant": "world+room+linked",
+   "inputs": 1500,
+   "count": 903,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+linked",
+   "inputs": 1500,
+   "count": 903,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "drivers/input/input.c::input_attach_handler",
+  "stored": "verified",
+  "before": {
+   "variant": "world+room+linked",
+   "inputs": 1500,
+   "count": 1076,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+linked",
+   "inputs": 1500,
+   "count": 1076,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "drivers/input/input.c::input_match_device",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 755,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+linked",
+   "inputs": 1500,
+   "count": 1078,
+   "distinct": 1
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 4,
+   "mutants": 4
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 4,
+  "mutants": 4,
+  "feedback": ""
+ },
+ {
+  "key": "drivers/input/serio/serio.c::serio_bus_match",
+  "stored": "verified",
+  "before": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 1147,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room",
+   "inputs": 1500,
+   "count": 1328,
+   "distinct": 1
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 7,
+   "mutants": 8
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 8,
+  "mutants": 8,
+  "feedback": ""
+ },
+ {
+  "key": "drivers/tty/serial/8250/8250_platform.c::serial8250_suspend",
+  "stored": "verified",
+  "before": {
+   "variant": "world+linked",
+   "inputs": 1500,
+   "count": 1347,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+linked",
+   "inputs": 1500,
+   "count": 1347,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "drivers/tty/vt/keyboard.c::vt_do_kdgkbmeta",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1323,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1323,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "drivers/tty/vt/keyboard.c::vt_get_kbd_mode_bit",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 999,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 999,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "fs/inode.c::find_inode_by_ino_rcu",
+  "stored": "verified",
+  "before": {
+   "variant": "world+room+calm",
+   "inputs": 723,
+   "count": 489,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+calm",
+   "inputs": 723,
+   "count": 489,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "fs/inode.c::find_inode_rcu",
+  "stored": "verified",
+  "before": {
+   "variant": "world+room+linked",
+   "inputs": 684,
+   "count": 498,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+linked",
+   "inputs": 684,
+   "count": 498,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "fs/inode.c::test_inode_iunique",
+  "stored": "verified",
+  "before": {
+   "variant": "world+room+linked",
+   "inputs": 723,
+   "count": 527,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+linked",
+   "inputs": 723,
+   "count": 527,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "fs/namei.c::end_creating_path",
+  "stored": "verified",
+  "before": {
+   "variant": "world+deep+linked",
+   "inputs": 1500,
+   "count": 800,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+deep+linked",
+   "inputs": 1500,
+   "count": 800,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "fs/namei.c::end_dirop",
+  "stored": "verified",
+  "before": {
+   "variant": "world+room+linked",
+   "inputs": 1500,
+   "count": 772,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+linked",
+   "inputs": 1500,
+   "count": 772,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "fs/namei.c::vfs_create",
+  "stored": "verified",
+  "before": {
+   "variant": "world+deep",
+   "inputs": 1500,
+   "count": 771,
+   "distinct": 31
+  },
+  "thin": false
+ },
+ {
+  "key": "fs/namespace.c::grab_requested_root",
+  "stored": "verified",
+  "before": {
+   "variant": "world+room",
+   "inputs": 704,
+   "count": 405,
+   "distinct": 11
+  },
+  "thin": false
+ },
+ {
+  "key": "fs/namespace.c::lookup_mountpoint",
+  "stored": "verified",
+  "before": {
+   "variant": "world+room+deep+linked",
+   "inputs": 400,
+   "count": 299,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+deep+linked",
+   "inputs": 400,
+   "count": 299,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "fs/nsfs.c::nsfs_fh_to_dentry",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 836,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 836,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "fs/pidfs.c::pidfs_remove_pid",
+  "stored": "verified",
+  "before": {
+   "variant": "world+room+small",
+   "inputs": 1212,
+   "count": 663,
+   "distinct": 9
+  },
+  "thin": false
+ },
+ {
+  "key": "include/linux/backing-dev.h::inode_to_wb",
+  "stored": "verified",
+  "before": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 1327,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 1327,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/linux/folio_queue.h::folioq_folio",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1164,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1164,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/linux/irq-entry-common.h::irqentry_exit_to_kernel_mode",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 1154,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+small",
+   "inputs": 1500,
+   "count": 1171,
+   "distinct": 2
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 8,
+   "mutants": 8
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 8,
+  "mutants": 8,
+  "feedback": ""
+ },
+ {
+  "key": "include/linux/irq-entry-common.h::irqentry_exit_to_kernel_mode_after_preempt",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 1152,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 1152,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/linux/kvm_para.h::kvm_para_has_feature",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1346,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1346,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/linux/memcontrol.h::lruvec_page_state",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1308,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1308,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/linux/memcontrol.h::lruvec_page_state_local",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1349,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1349,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/linux/memcontrol.h::lruvec_page_state_monotonic",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1328,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1328,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/linux/mm.h::__vmemmap_can_optimize",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1331,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1331,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/linux/rbtree_augmented.h::rb_insert_augmented",
+  "stored": "verified",
+  "before": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 895,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 895,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/linux/rculist_nulls.h::hlist_nulls_replace_init_rcu",
+  "stored": "verified",
+  "error": "Unsupported: no input contract under which the C runs cleanly (best 47% of inputs valid)"
+ },
+ {
+  "key": "include/linux/skbuff.h::skb_can_coalesce",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 1216,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 1216,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/linux/skbuff.h::skb_frag_net_iov",
+  "stored": "verified",
+  "before": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 1500,
+   "distinct": 333
+  },
+  "thin": false
+ },
+ {
+  "key": "include/linux/skbuff.h::skb_zcopy_clear",
+  "stored": "verified",
+  "before": {
+   "variant": "world+linked",
+   "inputs": 1500,
+   "count": 1093,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+linked",
+   "inputs": 1500,
+   "count": 1093,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/linux/sockptr.h::check_zeroed_sockptr",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 826,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 826,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/linux/swap.h::page_swap_entry",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 975,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 975,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/linux/timerqueue.h::timerqueue_linked_del",
+  "stored": "verified",
+  "before": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 872,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 872,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/linux/vmstat.h::global_node_page_state",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1334,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1334,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/linux/vmstat.h::global_node_page_state_monotonic",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1324,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1324,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/linux/vmstat.h::global_node_page_state_pages",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1344,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1344,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/linux/xarray.h::xa_entry_locked",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1339,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1339,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/net/dst.h::skb_dst_update_pmtu_no_confirm",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 1160,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 1160,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/net/ndisc.h::__ipv6_neigh_lookup_noref",
+  "stored": "verified",
+  "before": {
+   "variant": "world+room+deep+linked",
+   "inputs": 400,
+   "count": 201,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+deep+linked",
+   "inputs": 400,
+   "count": 201,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/net/neighbour.h::___neigh_lookup_noref",
+  "stored": "verified",
+  "before": {
+   "variant": "world+room+linked",
+   "inputs": 400,
+   "count": 225,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+linked",
+   "inputs": 400,
+   "count": 225,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/net/neighbour.h::__neigh_lookup_noref",
+  "stored": "verified",
+  "before": {
+   "variant": "world+room+linked",
+   "inputs": 400,
+   "count": 222,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+linked",
+   "inputs": 400,
+   "count": 222,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "include/net/sch_generic.h::qdisc_class_find",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 832,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+linked",
+   "inputs": 1500,
+   "count": 1308,
+   "distinct": 1
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 7,
+   "mutants": 8
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 8,
+  "mutants": 8,
+  "feedback": ""
+ },
+ {
+  "key": "init/do_mounts.c::mount_root_generic",
+  "stored": "verified",
+  "before": {
+   "variant": "world+room",
+   "inputs": 1500,
+   "count": 1043,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room",
+   "inputs": 1500,
+   "count": 1043,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "kernel/cpu.c::__cpuhp_state_add_instance",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1285,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1285,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "kernel/dma/direct.c::dma_direct_supported",
+  "stored": "verified",
+  "before": {
+   "variant": "world+deep+small",
+   "inputs": 1500,
+   "count": 754,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+calm",
+   "inputs": 1500,
+   "count": 1254,
+   "distinct": 1
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 6,
+   "mutants": 8
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 6,
+  "mutants": 8,
+  "feedback": ""
+ },
+ {
+  "key": "kernel/exit.c::__do_sys_waitpid",
+  "stored": "verified",
+  "before": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 1347,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room",
+   "inputs": 400,
+   "count": 366,
+   "distinct": 2
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 2,
+   "mutants": 2
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 2,
+  "mutants": 2,
+  "feedback": ""
+ },
+ {
+  "key": "kernel/irq/chip.c::irq_chip_enable_parent",
+  "stored": "verified",
+  "before": {
+   "variant": "world+deep+linked",
+   "inputs": 1500,
+   "count": 755,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+deep+linked",
+   "inputs": 1500,
+   "count": 755,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "kernel/irq/chip.c::irq_chip_mask_parent",
+  "stored": "verified",
+  "before": {
+   "variant": "world+deep+linked",
+   "inputs": 1500,
+   "count": 774,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+deep+linked",
+   "inputs": 1500,
+   "count": 774,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "kernel/pid.c::pid_nr_ns",
+  "stored": "verified",
+  "before": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 844,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room",
+   "inputs": 1500,
+   "count": 1405,
+   "distinct": 1
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 6,
+   "mutants": 8
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 6,
+  "mutants": 8,
+  "feedback": ""
+ },
+ {
+  "key": "kernel/pid.c::pid_vnr",
+  "stored": "verified",
+  "before": {
+   "variant": "world+room+calm",
+   "inputs": 1500,
+   "count": 852,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+calm",
+   "inputs": 1500,
+   "count": 852,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "kernel/printk/printk_ringbuffer.c::desc_make_reusable",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 1030,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+linked",
+   "inputs": 1500,
+   "count": 1349,
+   "distinct": 1
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 6,
+   "mutants": 8
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 6,
+  "mutants": 8,
+  "feedback": ""
+ },
+ {
+  "key": "kernel/printk/printk_ringbuffer.c::desc_reopen_last",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 806,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+linked",
+   "inputs": 1500,
+   "count": 1377,
+   "distinct": 1
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 7,
+   "mutants": 8
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 7,
+  "mutants": 8,
+  "feedback": ""
+ },
+ {
+  "key": "kernel/resource.c::__request_region",
+  "stored": "verified",
+  "before": {
+   "variant": "world+real",
+   "inputs": 128,
+   "count": 15,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+real",
+   "inputs": 128,
+   "count": 15,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "kernel/signal.c::sig_handler",
+  "stored": "verified",
+  "before": {
+   "variant": "world+linked",
+   "inputs": 1500,
+   "count": 1090,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+linked",
+   "inputs": 1500,
+   "count": 1090,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "lib/maple_tree.c::mas_store_prealloc",
+  "stored": "verified",
+  "before": {
+   "variant": "world+real",
+   "inputs": 256,
+   "count": 32,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+real",
+   "inputs": 256,
+   "count": 32,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "lib/maple_tree.c::mas_wr_store_type",
+  "stored": "verified",
+  "before": {
+   "variant": "world+real",
+   "inputs": 256,
+   "count": 32,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+real",
+   "inputs": 256,
+   "count": 32,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "lib/rbtree.c::__rb_erase_color",
+  "stored": "verified",
+  "before": {
+   "variant": "world+real",
+   "inputs": 256,
+   "count": 128,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+real",
+   "inputs": 256,
+   "count": 128,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "lib/rhashtable.c::rhashtable_next_key",
+  "stored": "verified",
+  "before": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 790,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room",
+   "inputs": 1431,
+   "count": 734,
+   "distinct": 4
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 6,
+   "mutants": 8
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": false,
+  "killed": 4,
+  "mutants": 8,
+  "feedback": ""
+ },
+ {
+  "key": "lib/scatterlist.c::sg_copy_from_buffer",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 915,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+small",
+   "inputs": 1500,
+   "count": 1134,
+   "distinct": 1
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 3,
+   "mutants": 3
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 3,
+  "mutants": 3,
+  "feedback": ""
+ },
+ {
+  "key": "lib/scatterlist.c::sg_copy_to_buffer",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 898,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+small",
+   "inputs": 1500,
+   "count": 1140,
+   "distinct": 1
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 3,
+   "mutants": 3
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 3,
+  "mutants": 3,
+  "feedback": ""
+ },
+ {
+  "key": "lib/scatterlist.c::sg_init_one",
+  "stored": "verified",
+  "before": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 1500,
+   "distinct": 424
+  },
+  "thin": false
+ },
+ {
+  "key": "lib/scatterlist.c::sg_pcopy_from_buffer",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 945,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 945,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "lib/scatterlist.c::sg_pcopy_to_buffer",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 930,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 930,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "mm/folio.c::lru_add_drain",
+  "stored": "verified",
+  "before": {
+   "variant": "world+real",
+   "inputs": 192,
+   "count": 96,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+real",
+   "inputs": 192,
+   "count": 96,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "mm/internal.h::anon_vma_lock_read",
+  "stored": "verified",
+  "before": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 756,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 756,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "mm/internal.h::anon_vma_lock_write",
+  "stored": "verified",
+  "before": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 775,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 775,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "mm/internal.h::anon_vma_unlock_read",
+  "stored": "verified",
+  "before": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 771,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 771,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "mm/internal.h::anon_vma_unlock_write",
+  "stored": "verified",
+  "error": "Unsupported: no input contract under which the C runs cleanly (best 49% of inputs valid)"
+ },
+ {
+  "key": "mm/memblock.c::__memblock_dump_all",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 808,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+linked",
+   "inputs": 1500,
+   "count": 1269,
+   "distinct": 1
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 0,
+   "mutants": 0
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 0,
+  "mutants": 0,
+  "feedback": ""
+ },
+ {
+  "key": "mm/memblock.c::memblock_alloc_hugetlb",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 1077,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+linked",
+   "inputs": 1419,
+   "count": 1298,
+   "distinct": 4
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 6,
+   "mutants": 8
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 7,
+  "mutants": 8,
+  "feedback": ""
+ },
+ {
+  "key": "mm/memory.c::free_pgtables",
+  "stored": "verified",
+  "before": {
+   "variant": "world+real",
+   "inputs": 128,
+   "count": 64,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+real",
+   "inputs": 128,
+   "count": 64,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "mm/mmzone.c::__next_zones_zonelist",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1061,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+calm",
+   "inputs": 1500,
+   "count": 1319,
+   "distinct": 3
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 6,
+   "mutants": 8
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 8,
+  "mutants": 8,
+  "feedback": ""
+ },
+ {
+  "key": "mm/mprotect.c::page_anon_exclusive_batch",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 1147,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+calm",
+   "inputs": 1500,
+   "count": 1378,
+   "distinct": 48
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 8,
+   "mutants": 8
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 8,
+  "mutants": 8,
+  "feedback": ""
+ },
+ {
+  "key": "mm/page_alloc.c::expand",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 1030,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+room+calm",
+   "inputs": 1500,
+   "count": 774,
+   "distinct": 81
+  },
+  "widened": true,
+  "was": {
+   "verdict": "pass",
+   "strong": true,
+   "killed": 7,
+   "mutants": 8
+  },
+  "verdict": "pass",
+  "stage": "done",
+  "strong": true,
+  "killed": 8,
+  "mutants": 8,
+  "feedback": ""
+ },
+ {
+  "key": "mm/swap_table.h::__swap_table_test_zero",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 800,
+   "distinct": 2
+  },
+  "thin": false
+ },
+ {
+  "key": "mm/util.c::folio_mapping",
+  "stored": "verified",
+  "before": {
+   "variant": "world",
+   "inputs": 1500,
+   "count": 1500,
+   "distinct": 2
+  },
+  "thin": false
+ },
+ {
+  "key": "mm/vmalloc.c::vmap_node_shrink_count",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 1104,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 1104,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "mm/vmscan.c::inactive_is_low",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1323,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 1323,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "security/commoncap.c::cap_capable",
+  "stored": "verified",
+  "before": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 944,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+calm",
+   "inputs": 1500,
+   "count": 944,
+   "distinct": 1
+  },
+  "widened": false
+ },
+ {
+  "key": "security/commoncap.c::kuid_root_in_ns",
+  "stored": "verified",
+  "before": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 822,
+   "distinct": 1
+  },
+  "thin": true,
+  "after": {
+   "variant": "world+small",
+   "inputs": 1500,
+   "count": 822,
+   "distinct": 1
+  },
+  "widened": false
+ }
+]
