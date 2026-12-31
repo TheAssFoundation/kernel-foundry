@@ -647,3 +647,9 @@ Done: RDSEED/RDRAND are rewritten at link time to a faulting instruction the tes
 Found: three callers never reach the instruction in any input (processor-feature test always false): row A-CPUF1.
 
 Next: unchanged (when idle: count the pile, `amd_pmu_disable_event`, pause + merge `origin/facts-cards` + the handoff's commands, 0.6.8 from kf8 into the checkout: `__init__`, `oracle`, `commands`, `check`, `report`, `driver`, `worlddrv`, `tests/test_check.py`).
+
+## 30 Dec 2026 19:32 EST: Anvil, a check that reads declarations against the C (A-MEM3 c)
+
+Done: trap check `decl` in the development copy (`AgentScratch/anvil-dev/kf8`: `anvil/facts.py`, `factsrun.py`, `tests/test_facts.py`): a C function declared or called through a pointer with a wider return type than the C has. Over the 32,382 stored translations 4 hits, all wrong declarations, none a right translation. Numbers: `evidence/anvil-decl/results.txt`.
+
+Next: as before. The copy into the checkout after the merge now also carries `facts.py`, `factsrun.py`, `tests/test_facts.py` (they are the branch's files plus this check: copy AFTER the merge, then diff against the merged files).

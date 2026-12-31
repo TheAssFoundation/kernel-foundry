@@ -1,0 +1,49 @@
+{
+ "translations": 32380,
+ "declarations_compared": 34130,
+ "wider": [
+  {
+   "key": "drivers/tty/tty_ioctl.c::tty_get_frame_size",
+   "state": "verified",
+   "callee": "tty_get_char_size",
+   "c_bits": 8,
+   "rust": "u32"
+  },
+  {
+   "key": "fs/fs_dirent.c::fs_umode_to_dtype",
+   "state": "verified",
+   "callee": "fs_umode_to_ftype",
+   "c_bits": 8,
+   "rust": "u32"
+  },
+  {
+   "key": "drivers/tty/vt/vt.c::do_take_over_console",
+   "state": "weak",
+   "callee": "redraw_screen",
+   "c_bits": 0,
+   "rust": "i32"
+  }
+ ],
+ "through_a_pointer": [
+  {
+   "key": "arch/x86/events/amd/core.c::amd_pmu_disable_event",
+   "state": "verified",
+   "callee": "amd_pmu_test_overflow_topbit",
+   "c_bits": 8,
+   "through": [
+    "fn(i32) -> i32",
+    "fn(i32, bool) -> i32"
+   ]
+  },
+  {
+   "key": "kernel/events/core.c::ctx_resched",
+   "state": "weak",
+   "callee": "perf_less_group_idx",
+   "c_bits": 8,
+   "through": [
+    "fn(*const u8, *const u8) -> i32",
+    "fn(*mut u8) -> i32"
+   ]
+  }
+ ]
+}

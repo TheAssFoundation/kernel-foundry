@@ -1,0 +1,28 @@
+A-MEM3 (c): a check that reads the Rust's declarations of C functions against the C (30 December 2026, 19:30 EST)
+
+Why: the one real fault among the 104 reports of A-MEM1 (`amd_pmu_disable_event`, stored verified) called a C function
+that returns `bool` through a pointer typed `-> i32`. A C bool fills 8 bits of the return register; the Rust read 32.
+With one compilation of the C the bits above happened to be zero and every test passed; with another, 541 of 1,500
+answers were wrong. No test can be trusted to show this: it depends on what the compiler left in the register. It can
+be READ from the text, for certain.
+
+The check (`decl` in anvil/facts.py, with the other trap checks; 0.6.8 development copy):
+  a C function declared in an `extern "C"` block with a return type wider than the C's (void 0, bool/char 8, int 32,
+  long/pointer 64), or declared bare and called through a function pointer whose return type is wider.
+  The table of return widths comes from the census (34,567 names whose functions all return the same width) and is
+  written by `anvil facts build` as a small file (facts-rets.json).
+
+Read over every stored translation of the lab (scan.py / scan.json first form; check-over-store.txt final form):
+  32,382 translations, 34,130 declarations of known C functions compared, 4 hits. Every hit looked at:
+    amd_pmu_disable_event   verified  bool read as i32 through a pointer          WRONG RESULTS shown (A-MEM3)
+    fs_umode_to_dtype       verified  unsigned char declared -> u32, the value goes on to another function as u32:
+                                      wrong when the bits above are not zero; the tests never showed it
+    tty_get_frame_size      verified  unsigned char declared -> u32, then cut back to 8 bits: harmless by luck
+    do_take_over_console    weak      a void function declared -> i32, the value is not used: harmless
+  A first form that looked at any function pointer type in the file also hit `ctx_resched`, whose call is typed
+  rightly (`-> bool`); that form was taken out and `ctx_resched` is kept in the tests as a translation that must pass.
+  So: 0 right translations refused, 4 wrong declarations found, 2 of them able to give wrong results.
+
+State: built and tested in the development copy (test_facts.py: 46 tests pass). Like the other trap checks it refuses
+only with ANVIL_TRAPS=1, which the owner's handoff leaves to the owner. Not done: the four functions sent back to
+translation (waits for the run to be idle and for 0.6.8 in the checkout).

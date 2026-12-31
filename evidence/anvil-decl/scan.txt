@@ -1,0 +1,6 @@
+translations read 32380 | declarations of known C functions compared 34130
+declared with a WIDER return type than the C has: 3 in 3 functions
+[((8, 'u32'), 2), ((0, 'i32'), 1)]
+declared without a signature and called through a pointer type with a wider return: 2
+   {'key': 'arch/x86/events/amd/core.c::amd_pmu_disable_event', 'state': 'verified', 'callee': 'amd_pmu_test_overflow_topbit', 'c_bits': 8, 'through': ['fn(i32) -> i32', 'fn(i32, bool) -> i32']}
+   {'key': 'kernel/events/core.c::ctx_resched', 'state': 'weak', 'callee': 'perf_less_group_idx', 'c_bits': 8, 'through': ['fn(*const u8, *const u8) -> i32', 'fn(*mut u8) -> i32']}
