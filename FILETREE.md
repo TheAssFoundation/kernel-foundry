@@ -311,6 +311,8 @@ foundry-lab/research/tractor/
 - `evidence/anvil-smatch/trial-30-facts.*`, `vm-hints-40-facts.*`, `facts-in-kernel-40.*`, `controls-fresh-facts.*`, `suites-0.7.2.txt` — 0.7.2 (A-SF4): the three measurements with the facts in.
 - `evidence/anvil-vm/ease_in.py`, `ease-in-60*.txt/json` — A-JUDGE1: the in-kernel judge on a seeded sample of 60 weak results.
 - `evidence/anvil-vm/ease-in-60d.json`, `ease-in-60d-count.txt`, `control-40d.json` — A-JUDGE2: the same 60 after the judge's fixes, and the planted-defect control.
+- `evidence/anvil-decl/panic_count.py`, `panic-count.*` — A-PANIC1: how many stored translations contain a panic the C does not have (a report).
+- `evidence/anvil-run73/` — the run under 0.7.3 started 31 Dec 12:05 EST: counts before, recheck log, run log.
 - `evidence/anvil-decl/junk_try.py`, `junk-try-300.*`, `suites-0.7.3.txt` — A-DECL1: declaration check and running junk test on 300 verified results plus the four; the suites.
 - `evidence/anvil-unt/solve_try.py`, `solve-keys-150.txt`, `solve-150.json/.txt` — 0.7.1: the solver on a random 150 functions without a clean input.
 - `anvil/unverifiable.py` — 0.7.0: the category `unverifiable` (no test possible, apart from weak): kinds, reason per function, `retry` when the method changes, `settle` afterwards.

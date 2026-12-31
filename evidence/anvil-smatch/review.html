@@ -4,13 +4,14 @@ h1,h2{color:#fff}.now{border:1px solid #4a7;background:#16221b;padding:1em 1.2em
 table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #333;padding:.3em .7em;text-align:left;vertical-align:top}th{background:#1d2026}
 code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}small{color:#9aa}.g{color:#7d9}.w{color:#db8}.r{color:#e88}</style>
 <h1>Anvil 0.7.2: Smatch, upgraded Smatch, the solver and the kernel judge, measured</h1>
-<div class="now"><b>Now (31 December 2026, 12:03 EST)</b><ul>
+<div class="now"><b>Now (31 December 2026, 12:09 EST)</b><ul>
 <li><b>The four wrongly declared functions are caught</b> (section D): the declaration check refuses all four and none of 300 verified results. The running test you asked for as proof refuses two of the four; in the other two the wrong declaration cannot change the answer.</li>
 <li><b>The 8 "differs" results were looked at one by one</b> (section J): 4 are wrong translations, 3 were the judge being too strict (fixed), 1 was the tool asking a question it could not ask (fixed).</li>
 <li><b>The judge's linker problem is fixed:</b> all 13 build now. Same 60 again: <b>38 agree, 8 differ</b>, 14 could not be judged (before: 29 / 8 / 23).</li>
 <li><b>Installed:</b> nothing on the system. Repository (branch <code>research</code>): Anvil <b>0.7.3</b>.</li>
-<li><b>Actually running:</b> nothing. Anvil is <b>paused</b>.</li>
-<li><b>You must do:</b> say when the run may start.</li>
+<li><b>Actually running:</b> Anvil's run under 0.7.3, started 12:05 EST on your word (32,527 results queued for new tests and re-judging). It takes many hours.</li>
+<li><b>You must do:</b> nothing. After a restart of the computer: <code>anvil/bin/anvil run --until-idle</code>.</li>
+<li><b>Panic count (you chose "Count first"):</b> 1,797 of 32,797 translations contain a panic; in 1,325 the C has none; 26 say in a comment that something was left out. No check built.</li>
 <li><b>Built, not yet seen working:</b> the declaration check and the junk test have not gone over the real pile (that needs the run).</li>
 <li><b>Check:</b> <code>cd ~/Documents/kernel-foundry &amp;&amp; python3 -B anvil/tests/test_check.py Declared</code></li></ul></div>
 
