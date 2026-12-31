@@ -1,0 +1,49 @@
+set_direct_map_invalid_noflush | paths 0, clean inputs 0, branches both ways 1 one way 7, errors {'external calls disallowed (in particular inline asm)': 1}
+fpu__init_system_xstate | paths 0, clean inputs 0, branches both ways 0 one way 0, errors {'external calls disallowed (in particular inline asm)': 1}
+copy_fpstate_to_sigframe | paths 0, clean inputs 0, branches both ways 0 one way 0, errors {'external calls disallowed (in particular inline asm)': 1}
+collapse_pmd_page | paths 141, clean inputs 154, branches both ways 9 one way 1, errors {'memory error: out of bound pointer': 1}
+idt_invalidate | paths 0, clean inputs 0, branches both ways 0 one way 0, errors {'external calls disallowed (in particular inline asm)': 1}
+sync_regs | paths 0, clean inputs 0, branches both ways 0 one way 0, errors {'external calls disallowed (in particular inline asm)': 1}
+bts_buffer_pad_out | paths 2, clean inputs 22, branches both ways 1 one way 0, errors {'memory error: out of bound pointer': 1, 'memory error: object read only': 1}
+set_pages_ro | paths 1, clean inputs 1, branches both ways 3 one way 17, errors {'external calls disallowed (in particular inline asm)': 1}
+_set_memory_uc | paths 4, clean inputs 4, branches both ways 6 one way 15, errors {'external calls disallowed (in particular inline asm)': 1}
+vmemmap_set_pmd | paths 1, clean inputs 98, branches both ways 4 one way 6, errors {'memory error: out of bound pointer': 1, 'memory error: object read only': 1}
+software_node_get | paths 4, clean inputs 4, branches both ways 2 one way 2, errors {}
+ex_handler_clear_fs | paths 0, clean inputs 0, branches both ways 0 one way 0, errors {'illegal instruction': 1}
+__unmask_ioapic | paths 1, clean inputs 145, branches both ways 1 one way 0, errors {'memory error: out of bound pointer': 3}
+free_pud | KLEE did not run it: ERROR: (location information missing) memory error: out of bound pointer
+set_memory_x | paths 1, clean inputs 1, branches both ways 0 one way 1, errors {}
+cpcompare | paths 44, clean inputs 1586, branches both ways 1 one way 0, errors {'Query timed out (fork).': 1, 'memory error: out of bound pointer': 3}
+__split_large_page | paths 0, clean inputs 0, branches both ways 1 one way 3, errors {'external calls disallowed (in particular inline asm)': 1}
+dump_pagetable | paths 0, clean inputs 0, branches both ways 0 one way 0, errors {'external calls disallowed (in particular inline asm)': 1}
+platform_unregister_drivers | paths 499, clean inputs 500, branches both ways 1 one way 0, errors {'memory error: out of bound pointer': 1}
+start_thread | paths 0, clean inputs 0, branches both ways 0 one way 0, errors {'external calls disallowed (in particular inline asm)': 1}
+ioapic_destroy_irqdomain | paths 0, clean inputs 56, branches both ways 0 one way 0, errors {'memory error: out of bound pointer': 2}
+topa_insert_pages | paths 0, clean inputs 103, branches both ways 1 one way 0, errors {'external calls disallowed (in particular inline asm)': 1, 'memory error: out of bound pointer': 1}
+acr_match_prev_indices | paths 0, clean inputs 162, branches both ways 1 one way 0, errors {'memory error: out of bound pointer': 2}
+__unmap_pmd_range | paths 59, clean inputs 238, branches both ways 4 one way 3, errors {'memory error: out of bound pointer': 2, 'memory error: object read only': 1}
+hid_connect | paths 0, clean inputs 0, branches both ways 1 one way 1, errors {'memory error: out of bound pointer': 1}
+mp_irqdomain_deactivate | paths 0, clean inputs 0, branches both ways 2 one way 0, errors {'external calls disallowed (in particular inline asm)': 1}
+fixup_bad_iret | paths 0, clean inputs 0, branches both ways 1 one way 0, errors {'external calls disallowed (in particular inline asm)': 1}
+_set_memory_wb | paths 2, clean inputs 2, branches both ways 4 one way 16, errors {'external calls disallowed (in particular inline asm)': 1}
+fpu__restore_sig | paths 0, clean inputs 0, branches both ways 0 one way 0, errors {'external calls disallowed (in particular inline asm)': 1}
+driver_detach | paths 0, clean inputs 0, branches both ways 2 one way 3, errors {'external calls disallowed (in particular inline asm)': 1}
+idt_setup_traps | paths 0, clean inputs 0, branches both ways 2 one way 2, errors {'external calls disallowed (in particular inline asm)': 1}
+topology_init_possible_cpus | paths 0, clean inputs 0, branches both ways 0 one way 2, errors {'external calls disallowed (in particular inline asm)': 1}
+machine_real_restart | paths 0, clean inputs 0, branches both ways 0 one way 0, errors {'external calls disallowed (in particular inline asm)': 1}
+cpa_process_alias | paths 298, clean inputs 470, branches both ways 10 one way 11, errors {'external calls disallowed (in particular inline asm)': 1, 'memory error: out of bound pointer': 3}
+io_apic_write | paths 0, clean inputs 0, branches both ways 0 one way 0, errors {'external calls disallowed (in particular inline asm)': 1, 'memory error: out of bound pointer': 1}
+split_set_pte | paths 17, clean inputs 17, branches both ways 15 one way 6, errors {}
+__startup_64 | paths 0, clean inputs 0, branches both ways 0 one way 0, errors {'external calls disallowed (in particular inline asm)': 1}
+idt_setup_early_traps | paths 0, clean inputs 0, branches both ways 2 one way 2, errors {'external calls disallowed (in particular inline asm)': 1}
+reserve_bios_regions | paths 1, clean inputs 1, branches both ways 0 one way 1, errors {}
+__intel_pmu_handle_last_pebs_record | the function has no body in the bitcode (folded into its callers)
+
+40 functions: KLEE ran 38; found at least one input on which the C returns for 18
+  not run, 1: KLEE did not run it
+  not run, 1: the function has no body in the bitcode (folded into its callers)
+  functions with a path that ended in: 23: external calls disallowed (in particular inline asm)
+  functions with a path that ended in: 13: memory error: out of bound pointer
+  functions with a path that ended in: 3: memory error: object read only
+  functions with a path that ended in: 1: illegal instruction
+  functions with a path that ended in: 1: Query timed out (fork).

@@ -1,0 +1,465 @@
+[
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::set_direct_map_invalid_noflush",
+  "paths": 0,
+  "tests": 1,
+  "clean_inputs": 0,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1
+  },
+  "branches_both": 1,
+  "branches_one": 7,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/kernel/fpu/xstate.c::fpu__init_system_xstate",
+  "paths": 0,
+  "tests": 1,
+  "clean_inputs": 0,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1
+  },
+  "branches_both": 0,
+  "branches_one": 0,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/kernel/fpu/signal.c::copy_fpstate_to_sigframe",
+  "paths": 0,
+  "tests": 1,
+  "clean_inputs": 0,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1
+  },
+  "branches_both": 0,
+  "branches_one": 0,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::collapse_pmd_page",
+  "paths": 141,
+  "tests": 155,
+  "clean_inputs": 154,
+  "errors": {
+   "memory error: out of bound pointer": 1
+  },
+  "branches_both": 9,
+  "branches_one": 1,
+  "halted": true
+ },
+ {
+  "key": "arch/x86/kernel/idt.c::idt_invalidate",
+  "paths": 0,
+  "tests": 1,
+  "clean_inputs": 0,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1
+  },
+  "branches_both": 0,
+  "branches_one": 0,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/kernel/traps.c::sync_regs",
+  "paths": 0,
+  "tests": 1,
+  "clean_inputs": 0,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1
+  },
+  "branches_both": 0,
+  "branches_one": 0,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/events/intel/bts.c::bts_buffer_pad_out",
+  "paths": 2,
+  "tests": 24,
+  "clean_inputs": 22,
+  "errors": {
+   "memory error: out of bound pointer": 1,
+   "memory error: object read only": 1
+  },
+  "branches_both": 1,
+  "branches_one": 0,
+  "halted": true
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::set_pages_ro",
+  "paths": 1,
+  "tests": 2,
+  "clean_inputs": 1,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1
+  },
+  "branches_both": 3,
+  "branches_one": 17,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::_set_memory_uc",
+  "paths": 4,
+  "tests": 5,
+  "clean_inputs": 4,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1
+  },
+  "branches_both": 6,
+  "branches_one": 15,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/mm/init_64.c::vmemmap_set_pmd",
+  "paths": 1,
+  "tests": 100,
+  "clean_inputs": 98,
+  "errors": {
+   "memory error: out of bound pointer": 1,
+   "memory error: object read only": 1
+  },
+  "branches_both": 4,
+  "branches_one": 6,
+  "halted": true
+ },
+ {
+  "key": "drivers/base/swnode.c::software_node_get",
+  "paths": 4,
+  "tests": 4,
+  "clean_inputs": 4,
+  "errors": {},
+  "branches_both": 2,
+  "branches_one": 2,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/mm/extable.c::ex_handler_clear_fs",
+  "paths": 0,
+  "tests": 1,
+  "clean_inputs": 0,
+  "errors": {
+   "illegal instruction": 1
+  },
+  "branches_both": 0,
+  "branches_one": 0,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/kernel/apic/io_apic.c::__unmask_ioapic",
+  "paths": 1,
+  "tests": 148,
+  "clean_inputs": 145,
+  "errors": {
+   "memory error: out of bound pointer": 3
+  },
+  "branches_both": 1,
+  "branches_one": 0,
+  "halted": true
+ },
+ {
+  "key": "arch/x86/mm/ident_map.c::free_pud",
+  "stopped": "KLEE did not run it: ERROR: (location information missing) memory error: out of bound pointer"
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::set_memory_x",
+  "paths": 1,
+  "tests": 1,
+  "clean_inputs": 1,
+  "errors": {},
+  "branches_both": 0,
+  "branches_one": 1,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/kernel/e820.c::cpcompare",
+  "paths": 44,
+  "tests": 1590,
+  "clean_inputs": 1586,
+  "errors": {
+   "Query timed out (fork).": 1,
+   "memory error: out of bound pointer": 3
+  },
+  "branches_both": 1,
+  "branches_one": 0,
+  "halted": true
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::__split_large_page",
+  "paths": 0,
+  "tests": 1,
+  "clean_inputs": 0,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1
+  },
+  "branches_both": 1,
+  "branches_one": 3,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/mm/fault.c::dump_pagetable",
+  "paths": 0,
+  "tests": 1,
+  "clean_inputs": 0,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1
+  },
+  "branches_both": 0,
+  "branches_one": 0,
+  "halted": false
+ },
+ {
+  "key": "drivers/base/platform.c::platform_unregister_drivers",
+  "paths": 499,
+  "tests": 501,
+  "clean_inputs": 500,
+  "errors": {
+   "memory error: out of bound pointer": 1
+  },
+  "branches_both": 1,
+  "branches_one": 0,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/kernel/process_64.c::start_thread",
+  "paths": 0,
+  "tests": 1,
+  "clean_inputs": 0,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1
+  },
+  "branches_both": 0,
+  "branches_one": 0,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/kernel/apic/io_apic.c::ioapic_destroy_irqdomain",
+  "paths": 0,
+  "tests": 58,
+  "clean_inputs": 56,
+  "errors": {
+   "memory error: out of bound pointer": 2
+  },
+  "branches_both": 0,
+  "branches_one": 0,
+  "halted": true
+ },
+ {
+  "key": "arch/x86/events/intel/pt.c::topa_insert_pages",
+  "paths": 0,
+  "tests": 105,
+  "clean_inputs": 103,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1,
+   "memory error: out of bound pointer": 1
+  },
+  "branches_both": 1,
+  "branches_one": 0,
+  "halted": true
+ },
+ {
+  "key": "arch/x86/events/core.c::acr_match_prev_indices",
+  "paths": 0,
+  "tests": 164,
+  "clean_inputs": 162,
+  "errors": {
+   "memory error: out of bound pointer": 2
+  },
+  "branches_both": 1,
+  "branches_one": 0,
+  "halted": true
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::__unmap_pmd_range",
+  "paths": 59,
+  "tests": 241,
+  "clean_inputs": 238,
+  "errors": {
+   "memory error: out of bound pointer": 2,
+   "memory error: object read only": 1
+  },
+  "branches_both": 4,
+  "branches_one": 3,
+  "halted": true
+ },
+ {
+  "key": "drivers/hid/hid-core.c::hid_connect",
+  "paths": 0,
+  "tests": 1,
+  "clean_inputs": 0,
+  "errors": {
+   "memory error: out of bound pointer": 1
+  },
+  "branches_both": 1,
+  "branches_one": 1,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/kernel/apic/io_apic.c::mp_irqdomain_deactivate",
+  "paths": 0,
+  "tests": 1,
+  "clean_inputs": 0,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1
+  },
+  "branches_both": 2,
+  "branches_one": 0,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/kernel/traps.c::fixup_bad_iret",
+  "paths": 0,
+  "tests": 1,
+  "clean_inputs": 0,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1
+  },
+  "branches_both": 1,
+  "branches_one": 0,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::_set_memory_wb",
+  "paths": 2,
+  "tests": 3,
+  "clean_inputs": 2,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1
+  },
+  "branches_both": 4,
+  "branches_one": 16,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/kernel/fpu/signal.c::fpu__restore_sig",
+  "paths": 0,
+  "tests": 1,
+  "clean_inputs": 0,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1
+  },
+  "branches_both": 0,
+  "branches_one": 0,
+  "halted": false
+ },
+ {
+  "key": "drivers/base/dd.c::driver_detach",
+  "paths": 0,
+  "tests": 1,
+  "clean_inputs": 0,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1
+  },
+  "branches_both": 2,
+  "branches_one": 3,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/kernel/idt.c::idt_setup_traps",
+  "paths": 0,
+  "tests": 1,
+  "clean_inputs": 0,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1
+  },
+  "branches_both": 2,
+  "branches_one": 2,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/kernel/cpu/topology.c::topology_init_possible_cpus",
+  "paths": 0,
+  "tests": 1,
+  "clean_inputs": 0,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1
+  },
+  "branches_both": 0,
+  "branches_one": 2,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/kernel/reboot.c::machine_real_restart",
+  "paths": 0,
+  "tests": 1,
+  "clean_inputs": 0,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1
+  },
+  "branches_both": 0,
+  "branches_one": 0,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::cpa_process_alias",
+  "paths": 298,
+  "tests": 474,
+  "clean_inputs": 470,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1,
+   "memory error: out of bound pointer": 3
+  },
+  "branches_both": 10,
+  "branches_one": 11,
+  "halted": true
+ },
+ {
+  "key": "arch/x86/kernel/apic/io_apic.c::io_apic_write",
+  "paths": 0,
+  "tests": 2,
+  "clean_inputs": 0,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1,
+   "memory error: out of bound pointer": 1
+  },
+  "branches_both": 0,
+  "branches_one": 0,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::split_set_pte",
+  "paths": 17,
+  "tests": 17,
+  "clean_inputs": 17,
+  "errors": {},
+  "branches_both": 15,
+  "branches_one": 6,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/boot/startup/map_kernel.c::__startup_64",
+  "paths": 0,
+  "tests": 1,
+  "clean_inputs": 0,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1
+  },
+  "branches_both": 0,
+  "branches_one": 0,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/kernel/idt.c::idt_setup_early_traps",
+  "paths": 0,
+  "tests": 1,
+  "clean_inputs": 0,
+  "errors": {
+   "external calls disallowed (in particular inline asm)": 1
+  },
+  "branches_both": 2,
+  "branches_one": 2,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/kernel/ebda.c::reserve_bios_regions",
+  "paths": 1,
+  "tests": 1,
+  "clean_inputs": 1,
+  "errors": {},
+  "branches_both": 0,
+  "branches_one": 1,
+  "halted": false
+ },
+ {
+  "key": "arch/x86/events/intel/ds.c::__intel_pmu_handle_last_pebs_record",
+  "stopped": "the function has no body in the bitcode (folded into its callers)"
+ }
+]

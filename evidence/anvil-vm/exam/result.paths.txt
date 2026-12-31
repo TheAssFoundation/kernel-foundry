@@ -1,0 +1,14 @@
+1 functions judged in the booted kernel. A pass says: the same return value, calls and writes as the C ON THE PATHS THAT RAN.
+13 of 22 branch directions ran; 9 did not, and for those nothing is known. Every branch ran in 0 of 1 functions.
+A pass here stays WEAK (the owner, 30 December 2026). One call at a time: races between processors are not seen at all.
+
+build_detached_freelist: agrees with the C on the paths that ran: 7 states from 1 real call(s), 13 of 22 branch directions ran; 9 NOT RUN, nothing is known about them
+    not run: build_detached_freelist+0x2a  jb     ffffffff810da205  never went on
+    not run: build_detached_freelist+0x8a  je     ffffffff810da396  never jumped
+    not run: build_detached_freelist+0x115  ja     ffffffff810da2ea  never jumped
+    not run: build_detached_freelist+0x15d  je     ffffffff810da343  never went on
+    not run: build_detached_freelist+0x162  je     ffffffff810da38c  never went on
+    not run: build_detached_freelist+0x162  je     ffffffff810da38c  never jumped
+    not run: build_detached_freelist+0x16f  jne    ffffffff810da2db  never went on
+    not run: build_detached_freelist+0x16f  jne    ffffffff810da2db  never jumped
+    not run: build_detached_freelist+0x193  je     ffffffff810da379  never went on

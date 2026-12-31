@@ -449,19 +449,29 @@ def cmd_export(a):
     print(json.dumps(dict(exported=n, to=str(dest))))
 
 
-NOTEST = 'untestable'      # shown as "unverified: no possible test" (the owner's category, 31 Dec 2026)
+NOTEST = 'unverifiable'      # the owner's category (handoff of 31 Dec 2026, point 4): no test possible; unverifiable.py
 
 
-def cmd_notest(a):
-    """Unverified, no possible test: functions whose answer cannot be compared at all (the processor's flags register,
-    a C that takes back every answer when asked again). They are neither set aside (which every new version tries again)
-    nor weak (which says a test exists). Each carries its reason and the state it came from; `back` returns it there."""
+def cmd_unverifiable(a):
+    """Unverifiable: no test is possible today. Separate from weak (a test exists) and from set aside (the engine tries
+    again by itself). Each function carries the kind of its reason, the reason in words and the state it came from; a
+    new version of Anvil puts them all back in line once (unverifiable.py)."""
+    from . import VERSION, unverifiable as U
     store = _store()
+    moved = U.rename(store)
+    if moved:
+        print(moved, 'carried the old name and were renamed')
     if a.what == 'list':
-        items = store.select(state=NOTEST)
-        for it in items:
-            print(it['key'], '|', it['reason'])
-        print(len(items), 'unverified: no possible test')
+        g = U.groups(store)
+        for kind in sorted(g, key=lambda k: -len(g[k])):
+            print(f'{len(g[kind])}  {kind}: {U.KINDS.get(kind, "")}')
+            for key, why, method in sorted(g[kind]):
+                print(f'     {key} | since anvil {method} | {why}')
+        waiting = store.kv(U.RETRIED) or {}
+        print(sum(map(len, g.values())), 'unverifiable' + (f' · {len(waiting)} more are being tried again under a new version' if waiting else ''))
+    elif a.what == 'kinds':
+        for k, v in U.KINDS.items():
+            print(f'{k:<18} {v}')
     elif a.what == 'candidates':
         # weak results whose C kept none of its answers when asked again: nothing a translation could be compared with
         n = 0
@@ -470,27 +480,29 @@ def cmd_notest(a):
             if m:
                 n += 1; print(it['key'], '| the C took back all', m.group(1), 'answers')
         print(n, 'weak results whose C kept no answer (candidates; nothing is moved by this command)')
+    elif a.what == 'retry':
+        _idle_or_exit(store)
+        print(json.dumps(dict(back_in_line=U.retry(store, VERSION if not a.force else ''))))
+    elif a.what == 'settle':
+        out, came, waiting = U.settle(store, VERSION)
+        print(json.dumps(dict(left_the_category=out, came_back=came, still_in_line=waiting)))
     elif a.what in ('add', 'back'):
-        if not a.keys or (a.what == 'add' and not a.why):
-            raise SystemExit('anvil notest add KEY... --why "the reason in words" | anvil notest back KEY...')
+        if not a.keys or (a.what == 'add' and not (a.why and a.kind)):
+            raise SystemExit('anvil unverifiable add KEY... --kind KIND --why "the reason in words" | back KEY...   (kinds: anvil unverifiable kinds)')
         for key in a.keys:
-            it = store.item(key)
-            if not it:
-                print('no such function:', key); continue
-            d = dict(it['data'] or {})
-            if a.what == 'add':
-                if it['state'] == NOTEST:
-                    print('already there:', key); continue
-                d['notest_from'] = dict(state=it['state'], reason=it.get('reason') or '')
-                store.move(key, NOTEST, data=d, reason='no possible test: ' + a.why, event='notest', expect=it['state'])
-                print('unverified, no possible test:', key, '(was', it['state'] + ')')
-            else:
-                was = d.pop('notest_from', None)
-                if it['state'] != NOTEST or not was:
-                    print('not in that category:', key); continue
-                store.move(key, was['state'], data=d, reason=was['reason'], event='notest-back', expect=NOTEST)
-                print('back to', was['state'] + ':', key)
+            err = U.add(store, key, a.kind, a.why, VERSION) if a.what == 'add' else U.back(store, key)
+            print(key, '|', err or ('unverifiable (' + a.kind + ')' if a.what == 'add' else 'back where it came from'))
     return 0
+
+
+def _idle_or_exit(store):
+    p = _out() / STATE / 'status.json'
+    try:
+        live = json.loads(p.read_text()) if p.exists() else {}
+    except ValueError:
+        live = {}
+    if live and time.time() - live.get('at', 0) < 15:
+        sys.exit('the engine is running: this changes states under it. Wait until it is idle.')
 
 
 def cmd_gc(a):
@@ -648,7 +660,7 @@ def _snapshot(store):
     L.append(f"verified {done}   weak {c.get('weak', 0)}   set aside {c.get('unsupported', 0) + c.get('exhausted', 0) + c.get('parked', 0)}")
     for k, v in sorted(c.items()):
         if k not in ('verified', 'weak', 'unsupported', 'host'):
-            L.append(f"  {'unverified: no possible test' if k == NOTEST else k:<22} {v}")
+            L.append(f"  {'unverifiable (no test possible)' if k == NOTEST else k:<22} {v}")
     br = live.get('breakers', {}) if fresh else {}
     if br:
         L += ['', 'resources resting: ' + ', '.join(f'{k} ({v})' for k, v in br.items())]
@@ -727,7 +739,7 @@ def cmd_dash(a):
         except (OSError, ValueError): pass
         aside = sum(v for k, v in c.items() if k in ('unsupported', 'exhausted', 'parked'))
         waiting = sum(v for k, v in c.items() if k not in ('verified', 'weak', 'unsupported', 'exhausted', 'parked', 'host', NOTEST))
-        out.update(no_possible_test=c.get(NOTEST, 0), engine='running' if fresh else 'not running', paused=paused, counts=dict(sorted(c.items())),
+        out.update(unverifiable=c.get(NOTEST, 0), engine='running' if fresh else 'not running', paused=paused, counts=dict(sorted(c.items())),
                    verified=c.get('verified', 0), weak=c.get('weak', 0), queued=waiting, set_aside=aside,
                    max_calls=_find(cfg, 'max_calls', None),
                    routes=[f"{r.get('provider')} {r.get('model', '')}".strip() for r in cfg.get('routes', []) if isinstance(r, dict)],
@@ -760,8 +772,9 @@ def register(sub):
         (('--merge',), dict(action='store_true', help='keep the best record of each, remove the others (kept in state/doubles-merged.jsonl)')),
         (('--trial',), dict(type=int, default=0, metavar='N', help='the small batch tester: merge N doubled functions on a copy and show each before and after')),
         (('--seed',), dict(type=int, default=0, help='another batch for --trial')))
-    add('notest', cmd_notest, 'the category "unverified: no possible test": list | candidates | add KEY... --why WORDS | back KEY...',
-        (('what',), dict(choices=('list', 'candidates', 'add', 'back'))), (('keys',), dict(nargs='*')), (('--why',), {}))
+    add('unverifiable', cmd_unverifiable, 'the category "unverifiable" (no test possible): list | kinds | candidates | add KEY... --kind KIND --why WORDS | back KEY... | retry [--force] | settle',
+        (('what',), dict(choices=('list', 'kinds', 'candidates', 'add', 'back', 'retry', 'settle'))), (('keys',), dict(nargs='*')), (('--why',), {}), (('--kind',), {}),
+        (('--force',), dict(action='store_true', help='retry also those this very version gave up on')))
     add('pause', cmd_pause, 'stop starting new work; say why, it is recorded with who and when', (('why',), dict(nargs='*', help='the reason, in words')))
     add('resume', cmd_resume, 'continue (says who had paused, when and why)',
         (('--if-why',), dict(default='', help='only if the pause was set with a reason that starts with these words')))

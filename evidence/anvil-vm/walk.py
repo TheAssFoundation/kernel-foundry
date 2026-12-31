@@ -23,7 +23,7 @@ A branch that never ran is UNKNOWN and listed.
             --victim FUNCTION --out OUT.json [--logs DIR] [--plants] [--calls N] [--states N]
 Runs in the sandbox with KVM (ram_scope vm, private_net).
 Written with AI assistance (Claude)."""
-import argparse, json, re, subprocess, sys, tempfile, time
+import argparse, json, os, re, subprocess, sys, tempfile, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent)); sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'anvil-real'))
 from record import Stub, cpio
@@ -524,10 +524,10 @@ def main():
             every.setdefault(p[2], set()).add(p[0])
     a.symbols = str(Path(tempfile.mkdtemp(prefix='anvil-vm-syms.')) / 'syms.ld')
     Path(a.symbols).write_text(''.join(f'PROVIDE("{n}" = 0x{next(iter(v))});\n' for n, v in every.items() if len(v) == 1))
-    rustc = json.loads((Path(a.src) / 'meta.json').read_text())['rustc']
+    rustc = json.loads((Path(a.src) / 'meta.json').read_text())['rustc'] + os.environ.get('ANVIL_VM_RUSTFLAGS', '').split()
     arity = json.loads(Path(a.arity).read_text())
     fixed = (one_addr['_text'], one_addr['__end_rodata'])
-    guards = {where[n][0]: n for n in GUARDS if n in where}
+    guards = {where[n][0]: n for n in (*GUARDS, *filter(None, os.environ.get('ANVIL_VM_GUARDS', '').split(','))) if n in where}      # try_unverifiable.py adds kasan_report
     where_global = {s[1] for s in syms if s[2] == 'T'}
     rows = []
     for name in [n for n in Path(a.names).read_text().split() if n]:
@@ -537,6 +537,11 @@ def main():
         print(len(rows), r['name'], r['outcome'], '| calls', r.get('real_calls'), 'kept', r.get('states_kept'), 'thrown', sum((r.get('thrown_out') or {}).values()),
               '| branches', r.get('branches_run'), 'of', r.get('branches'), '|', ' '.join(f"{t}:{v['told']}/{v['states']}" for t, v in (r.get('files') or {}).items()), '|', r.get('secs'), 's', flush=True)
         json.dump(rows, open(a.out, 'w'), indent=1)
+    # what a pass may be called, and every branch that did not run (paths.py; the owner's handoff of 31 Dec 2026, point 5)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import paths
+    Path(str(a.out).rsplit('.json', 1)[0] + '.paths.txt').write_text(paths.text(rows))
+    print(paths.text(rows).split('\n\n')[0])
 
 
 if __name__ == '__main__':

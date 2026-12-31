@@ -101,9 +101,25 @@ def narrowed(cs):
     cannot be called cleanly with integers from their whole range; the contract records it."""
     out = []
     for c in cs:
-        ps = [dict(p, small=True) if p['role'] == 'int' and p['bits'] >= 16 and not p.get('governs') and not p.get('bool') else p for p in c['params']]
-        if ps != c['params']:
+        ps = [dict(p, small=True) if p['role'] == 'int' and p['bits'] >= 16 and not p.get('governs') and not p.get('bool') else p for p in c.get('params') or []]
+        if ps != (c.get('params') or []):
             out.append(dict(c, params=ps, variant=c['variant'] + '+small'))
+    return out
+
+
+LONG = 64      # elements behind a pointer to a number when nothing says how many there are (0.7.0)
+
+
+def longer(cs):
+    """The same contracts with LONG elements behind every pointer to a number that was taken for a single object
+    (`int *res`, `u64 *out`). `u64 *data_source` can as well be a table the function fills from index 7 to 13: with one
+    element every input wrote outside it and the function had "no input" (the owner's handoff of 31 December 2026,
+    point 3: functions that reject the inputs). Tried only when the C cannot be called cleanly otherwise."""
+    out = []
+    for c in cs:
+        ps = [dict(p, len=dict(fixed=LONG), long=True) if p.get('role') == 'buf' and p.get('len') == dict(fixed=1) else p for p in c.get('params') or []]
+        if ps != (c.get('params') or []):
+            out.append(dict(c, params=ps, variant=c['variant'] + '+long'))
     return out
 
 

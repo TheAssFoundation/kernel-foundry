@@ -1,0 +1,9 @@
+intel_pmu_lbr_counters_reorder: NOT TRIED. It has no symbol in this kernel (the compiler put it inside its callers), so no call of it can be recorded.
+__rb_insert: NOT TRIED. It has no symbol in this kernel (the compiler put it inside its callers), so no call of it can be recorded.
+ntp_drain_time_offset: NOT TRIED. It has no symbol in this kernel (the compiler put it inside its callers), so no call of it can be recorded.
+A TRIAL IN A VIRTUAL MACHINE. A pass moves nothing: these stay unverifiable.
+1 d_alloc_parallel ok | calls 2 kept 16 thrown 25 | branches 16 of 76 | rust:16/16 | 55.7 s
+2 __purge_vmap_area_lazy ok | calls 2 kept 16 thrown 0 | branches 10 of 16 | rust:0/0 | 31.4 s
+2 functions judged in the booted kernel. A pass says: the same return value, calls and writes as the C ON THE PATHS THAT RAN.
+26 of 92 branch directions ran; 66 did not, and for those nothing is known. Every branch ran in 0 of 2 functions.
+A pass here stays WEAK (the owner, 30 December 2026). One call at a time: races between processors are not seen at all.

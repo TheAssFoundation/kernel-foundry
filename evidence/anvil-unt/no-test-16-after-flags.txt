@@ -1,0 +1,17 @@
+16 functions
+acpi_os_acquire_raw_lock | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+__write_seqlock_irqsave | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__read_seqlock_excl_irqsave | 1499 of 1500 | moved 0 {} | pass done strong  7 8 |  
+folio_lruvec_lock_irqsave | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+_spin_trylock_irqsave | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+uart_port_trylock_irqsave | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+spin_lock_irq_disable | 1500 of 1500 | moved 0 {} | pass done   0 0 |  
+_raw_spin_rq_lock_irqsave | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+_raw_spin_trylock_irq_disable | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+intel_pmu_lbr_counters_reorder | None of None | moved None None | None    None None |  Unsupported: no input contract under which the C runs cleanly (best 48% of inputs valid)
+__rb_insert | None of None | moved None None | None    None None |  Unsupported: no input contract under which the C runs cleanly (best 30% of inputs valid)
+d_alloc_parallel | None of None | moved None None | None    None None |  Unsupported: no input contract under which the C runs cleanly (its recording no longer fits the objects)
+__purge_vmap_area_lazy | None of None | moved None None | None    None None |  Unsupported: no input contract under which the C runs cleanly (its recording no longer fits the objects)
+try_to_grab_pending | 1454 of 1500 | moved 0 {} | pass done   1 8 |  
+work_grab_pending | 823 of 1008 | moved 0 {} | pass done   2 8 |  
+ntp_drain_time_offset | 754 of 1500 | moved 0 {} | None    None None |  Transient: the C driver did not answer every input

@@ -157,8 +157,9 @@ UNDEF = re.compile(r'undefined (?:hidden |protected |internal )?symbol: (\S+)')
 DUP = re.compile(r'duplicate symbol: (\S+)')
 
 
-_RD = re.compile(rb'\x0f\xc7[\xf0-\xff]')
-_RD_LINE = re.compile(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2} )+)\s*(rdseed|rdrand)\b', re.M)
+# rdseed/rdrand reg; lsl reg,reg; pushf followed by the pop that always follows it in the kernel (0.7.0)
+_RD = re.compile(rb'\x0f\xc7[\xf0-\xff]|\x0f\x03[\xc0-\xff]|\x9c(?:[\x58-\x5f]|\x41[\x58-\x5f]|\x8f)')
+_RD_LINE = re.compile(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2} )+)\s*(rdseed|rdrand|lsl|pushf)[a-z]*\b', re.M)
 
 
 def standin(exe):
@@ -167,7 +168,11 @@ def standin(exe):
     A process cannot make them fault, so in the linked test program, in the C and in the Rust alike, the instruction
     `0f c7 /6|/7 reg` is rewritten to `0f b9 /6|/7 reg` (ud1 with the same register byte, the same length). That one
     faults, and the driver answers it from the input as it answers rdtsc: the same number for the C and for the Rust.
-    Only places the disassembler reads as that instruction are touched. Returns how many."""
+    Only places the disassembler reads as that instruction are touched. Returns how many.
+
+    0.7.0: the same for `lsl` with a register as its source (`0f 03 /r` -> ud0, `0f ff /r`): the vDSO reads the number
+    of the processor it runs on that way, and the scheduler moves the test program between processors. And for `pushf`
+    (`9c` -> int1, `f1`): the flags register holds what the last comparison left, which is no input of the function."""
     exe = Path(exe)
     data = exe.read_bytes()
     raw = [m.start() for m in _RD.finditer(data)]
@@ -196,8 +201,20 @@ def standin(exe):
     for lo, hi in sorted(spans):
         r = run(['objdump', '-d', f'--start-address={lo:#x}', f'--stop-address={hi:#x}', str(exe)], timeout=120)
         for m in _RD_LINE.finditer(r.out if r.ok else ''):
-            code = bytes.fromhex(m.group(2)); k = code.find(b'\x0f\xc7'); va = int(m.group(1), 16)
+            code = bytes.fromhex(m.group(2)); va = int(m.group(1), 16)
             off = next((o + va - v for v, o, size in loads if v <= va < v + size), None)
+            if m.group(3) == 'pushf':      # 9c -> f1 (int1): one byte, a trap a process is told about after it
+                if off is None or code != b'\x9c' or b[off] != 0x9c:
+                    continue
+                b[off] = 0xf1; n += 1
+                continue
+            if m.group(3) == 'lsl':      # 0f 03 /r with a register as its source -> ud0 with the same register byte
+                k = code.find(b'\x0f\x03')
+                if k < 0 or off is None or b[off + k:off + k + 2] != b'\x0f\x03' or b[off + k + 2] < 0xc0 or len(code) != k + 3:
+                    continue
+                b[off + k + 1] = 0xff; n += 1
+                continue
+            k = code.find(b'\x0f\xc7')
             if k < 0 or off is None or b[off + k:off + k + 2] != b'\x0f\xc7' or b[off + k + 2] < 0xf0:
                 continue
             b[off + k + 1] = 0xb9; n += 1
@@ -606,14 +623,14 @@ def build_alone(rec, units, work, fn_text, key=None, layouts=None):
     key = key or rec['key']
     sym = 'kc_' + ENTRY + rec['name']
     wide = contracts.candidates(rec, layouts)
-    return _vote(wide + contracts.narrowed(wide), None, None, rec, units, work, fn_text, key, sym)
+    return _vote(wide + contracts.narrowed(wide) + contracts.longer(wide), None, None, rec, units, work, fn_text, key, sym)
 
 
 def _vote(cands, closure, live, rec, units, work, fn_text, key, sym, given=None):
     """Run the C under each contract; the one under which it runs cleanly on the most inputs wins."""
     best = None
     for c in cands:
-        if c['variant'].endswith('+small') and best is not None and best['share'] >= VALID_SHARE:
+        if c['variant'].endswith(('+small', '+long')) and best is not None and best['share'] >= VALID_SHARE:
             break      # the whole range works well enough: never test less than that
         drv = work / f"drv_{c['variant']}.c"
         drv.write_text(generate(c, sym))

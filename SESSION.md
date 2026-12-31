@@ -2,6 +2,27 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2026-12-31 06:01 EST · Anvil 0.7.0: the handoff "getting the untestable functions tested" (A-UNT1 to A-UNT7)
+
+Stage: Anvil is still PAUSED on the owner's word; nothing runs. 0.7.0 is in the checkout. All numbers below are measured by hand and stored nothing; the store only changed by 3 functions put into `unverifiable` (4 in it now).
+
+Done:
+- What was missing on the tape: `pushf` (574 functions) and `lsl` (vDSO). Both now rewritten at link time and answered from the input (`oracle.standin`, `driver.py`, `worlddrv.py`).
+- The 589 weak "no steady judge" results on a fresh test: 399 strong, 147 weak with a test, 22 refused, 16 no test, 5 unsteady; after the stand-ins 4 of the 5 steady, and of the 16: 9 strong, 3 weak, 4 none (`evidence/anvil-unt/`).
+- `contract.longer` (pointer to a number = 64 elements). Set-aside pile: 60 of 1,940 get a test (`setaside-1940.txt`).
+- Category `unverifiable` (`anvil/unverifiable.py`, `anvil unverifiable ...`), replaces `untestable`.
+- In-kernel judge words "on the paths that ran" + list of branches not run (`evidence/anvil-vm/paths.py`).
+- KASAN kernel (`kasan_kernel.sh`, kept in this chat's scratch `kf-kasan/`) and `try_unverifiable.py` behind `ANVIL_TRY_UNVERIFIABLE=1`. Trial of 5: 3 have no symbol (inlined), `d_alloc_parallel` differs from the C on 16 of 16 states (also on the lab kernel), `__purge_vmap_area_lazy` does not link.
+- KLEE 3.2 built in the sandbox (essentials in scratch `klee/keep`), trial on 40: returning inputs for 18, not usable as Anvil inputs yet.
+- Suites: 16 of 16 pass (`evidence/anvil-unt/suites-0.7.0.txt`; test_room failed once on `contract.longer`, fixed).
+
+Open / next:
+1. The owner's word on the run (`anvil/bin/anvil resume`, `recheck --rebuild`, `run --until-idle`): only that moves the stored results and retries the unverifiable ones. The owner said more of the handoff is coming.
+2. Wrong translations waiting for that run: the 22 refused (list in `unsteady-589-summary.txt`), `d_alloc_parallel`, `unwind_deferred_cancel`, `filename_create`, `amd_pmu_disable_event`, `fs_umode_to_dtype`, `tty_get_frame_size`, `do_take_over_console`, `build_detached_freelist`.
+3. `ntp_drain_time_offset`: its C test program does not answer every input, every time (not looked into). `ntp_adjtimex`: 506 of 1500 inputs still move.
+4. Recorded-call variation into the engine (in-kernel judge); KLEE inputs into Anvil inputs: owner's decision.
+5. Not faked: popf, rdfsbase/rdgsbase, xgetbv, rdpkru, sgdt/sidt/str.
+
 ## 2026-12-31 02:45 EST · Anvil 0.6.9: the owner's list of 31 December (table walk, parked, no possible test, release)
 
 Stage: Anvil is PAUSED on the owner's word (no run, no batch, no build of the in-kernel judge into the engine before the owner's handoff). Nothing runs.

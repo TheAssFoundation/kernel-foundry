@@ -82,5 +82,51 @@ class LabTests(unittest.TestCase):
         self.assertNotIn('!lost', got)
 
 
+    def test_the_number_of_the_processor_comes_from_the_input(self):
+        # 0.7.0: `lsl` of the per-processor segment gave the core the test happened to run on, another one whenever the
+        # scheduler moved it: every answer was taken back. Rewritten at link time and answered from the input.
+        from anvil import check, oracle
+        key = 'arch/x86/include/asm/segment.h::vdso_read_cpunode'
+        o = self.build(key, 'cpu', '1')
+        self.assertEqual(o['stats']['tune_valid'], o['stats']['tune'], 'no input is struck')
+        self.assertGreater(o['stats']['distinct_outputs'], 100, 'the processor and node numbers differ from input to input')
+        work = Path(self.tmp.name) / 'cpu2'; work.mkdir()
+        check.prepare(o, self.units, self.fns[key], work)
+        a, b = (oracle.run_driver(work / 'drv_c', work / 'tune.bin', work / f'{n}.out', len(o['tune'])) for n in 'ab')
+        self.assertEqual(a, b)
+        self.assertEqual(a, o['tune_expected'])
+
+
+    def test_the_interrupt_flag_comes_from_the_input(self):
+        # 0.7.0: `pushf` read the flags register the test program happened to have; the answers moved from run to run
+        # and all were taken back ("the C is no steady judge"). Rewritten at link time and answered from the input.
+        from anvil import check, oracle
+        key = 'arch/x86/kernel/dumpstack.c::oops_begin'
+        o = self.build(key, 'flags', '1')
+        self.assertGreaterEqual(o['stats']['tune_valid'] * 2, o['stats']['tune'], 'at least half of the inputs count')
+        work = Path(self.tmp.name) / 'flags2'; work.mkdir()
+        check.prepare(o, self.units, self.fns[key], work)
+        a, b = (oracle.run_driver(work / 'drv_c', work / 'tune.bin', work / f'{n}.out', len(o['tune'])) for n in 'ab')
+        self.assertEqual(a, b, 'the C answers the same twice')
+
+    def test_a_pointer_to_a_number_can_be_a_table(self):
+        # 0.7.0: `u64 *data_source` is filled from index 7 to 13. With one element every input wrote outside it.
+        key = 'arch/x86/events/intel/ds.c::__intel_pmu_pebs_data_source_cmt'
+        o = self.build(key, 'long', '1')
+        self.assertTrue(any(p.get('long') for p in o['contract']['params']), o['contract']['variant'])
+        self.assertEqual(o['stats']['tune_valid'], o['stats']['tune'])
+        self.assertGreater(o['stats']['distinct_outputs'], 100)
+
+
+class LongerTests(unittest.TestCase):
+    def test_only_single_numbers_are_lengthened(self):
+        from anvil import contract
+        c = dict(variant='plain', params=[dict(role='buf', len=dict(fixed=1)), dict(role='buf', len=dict(fixed=8)), dict(role='int')])
+        (l,) = contract.longer([c])
+        self.assertEqual(l['variant'], 'plain+long')
+        self.assertEqual([p.get('len') for p in l['params']], [dict(fixed=contract.LONG), dict(fixed=8), None])
+        self.assertEqual(contract.longer([dict(variant='plain', params=[dict(role='int')])]), [])
+
+
 if __name__ == '__main__':
     unittest.main()

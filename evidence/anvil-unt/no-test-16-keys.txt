@@ -1,0 +1,16 @@
+arch/x86/events/intel/lbr.c::intel_pmu_lbr_counters_reorder
+fs/dcache.c::d_alloc_parallel
+include/acpi/platform/aclinuxex.h::acpi_os_acquire_raw_lock
+include/linux/memcontrol.h::folio_lruvec_lock_irqsave
+include/linux/seqlock.h::__read_seqlock_excl_irqsave
+include/linux/seqlock.h::__write_seqlock_irqsave
+include/linux/serial_core.h::uart_port_trylock_irqsave
+include/linux/spinlock.h::_spin_trylock_irqsave
+include/linux/spinlock.h::spin_lock_irq_disable
+include/linux/spinlock_api_up.h::_raw_spin_trylock_irq_disable
+kernel/sched/sched.h::_raw_spin_rq_lock_irqsave
+kernel/workqueue.c::try_to_grab_pending
+kernel/workqueue.c::work_grab_pending
+lib/rbtree.c::__rb_insert
+kernel/time/ntp.c::ntp_drain_time_offset
+mm/vmalloc.c::__purge_vmap_area_lazy

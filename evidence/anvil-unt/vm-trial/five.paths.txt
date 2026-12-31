@@ -1,0 +1,72 @@
+2 functions judged in the booted kernel. A pass says: the same return value, calls and writes as the C ON THE PATHS THAT RAN.
+26 of 92 branch directions ran; 66 did not, and for those nothing is known. Every branch ran in 0 of 2 functions.
+A pass here stays WEAK (the owner, 30 December 2026). One call at a time: races between processors are not seen at all.
+
+d_alloc_parallel: DIFFERS from the C on 16 of 16 states (16 of 76 branch directions ran)
+    not run: d_alloc_parallel+0x9f  je     ffffffff811b306c  never jumped
+    not run: d_alloc_parallel+0x125  je     ffffffff811b2b64  never went on
+    not run: d_alloc_parallel+0x1de  je     ffffffff811b2c1b  never went on
+    not run: d_alloc_parallel+0x207  jne    ffffffff811b2ea8  never jumped
+    not run: d_alloc_parallel+0x223  jne    ffffffff811b2be1  never jumped
+    not run: d_alloc_parallel+0x22b  jne    ffffffff811b2be1  never jumped
+    not run: d_alloc_parallel+0x258  jne    ffffffff811b2f11  never jumped
+    not run: d_alloc_parallel+0x271  je     ffffffff811b3051  never went on
+    not run: d_alloc_parallel+0x293  jne    ffffffff811b2cfb  never went on
+    not run: d_alloc_parallel+0x293  jne    ffffffff811b2cfb  never jumped
+    not run: d_alloc_parallel+0x2ad  jne    ffffffff811b2cfb  never went on
+    not run: d_alloc_parallel+0x2ad  jne    ffffffff811b2cfb  never jumped
+    not run: d_alloc_parallel+0x2c9  jne    ffffffff811b2d11  never went on
+    not run: d_alloc_parallel+0x2c9  jne    ffffffff811b2d11  never jumped
+    not run: d_alloc_parallel+0x2da  jne    ffffffff811b2ca7  never went on
+    not run: d_alloc_parallel+0x2da  jne    ffffffff811b2ca7  never jumped
+    not run: d_alloc_parallel+0x2ef  je     ffffffff811b2f3a  never went on
+    not run: d_alloc_parallel+0x2ef  je     ffffffff811b2f3a  never jumped
+    not run: d_alloc_parallel+0x303  je     ffffffff811b2f44  never went on
+    not run: d_alloc_parallel+0x303  je     ffffffff811b2f44  never jumped
+    not run: d_alloc_parallel+0x320  je     ffffffff811b2f4e  never went on
+    not run: d_alloc_parallel+0x320  je     ffffffff811b2f4e  never jumped
+    not run: d_alloc_parallel+0x343  jae    ffffffff811b2e3b  never went on
+    not run: d_alloc_parallel+0x343  jae    ffffffff811b2e3b  never jumped
+    not run: d_alloc_parallel+0x3c4  je     ffffffff811b2e14  never went on
+    not run: d_alloc_parallel+0x3c4  je     ffffffff811b2e14  never jumped
+    not run: d_alloc_parallel+0x3cd  je     ffffffff811b2e0d  never went on
+    not run: d_alloc_parallel+0x3cd  je     ffffffff811b2e0d  never jumped
+    not run: d_alloc_parallel+0x41a  jne    ffffffff811b2e8a  never went on
+    not run: d_alloc_parallel+0x41a  jne    ffffffff811b2e8a  never jumped
+    not run: d_alloc_parallel+0x428  jne    ffffffff811b2e8a  never went on
+    not run: d_alloc_parallel+0x428  jne    ffffffff811b2e8a  never jumped
+    not run: d_alloc_parallel+0x440  je     ffffffff811b2e8a  never went on
+    not run: d_alloc_parallel+0x440  je     ffffffff811b2e8a  never jumped
+    not run: d_alloc_parallel+0x454  jne    ffffffff811b3024  never went on
+    not run: d_alloc_parallel+0x454  jne    ffffffff811b3024  never jumped
+    not run: d_alloc_parallel+0x461  je     ffffffff811b2f69  never went on
+    not run: d_alloc_parallel+0x461  je     ffffffff811b2f69  never jumped
+    not run: d_alloc_parallel+0x493  je     ffffffff811b2f28  never went on
+    not run: d_alloc_parallel+0x493  je     ffffffff811b2f28  never jumped
+    not run: d_alloc_parallel+0x497  jne    ffffffff811b2f73  never went on
+    not run: d_alloc_parallel+0x497  jne    ffffffff811b2f73  never jumped
+    not run: d_alloc_parallel+0x4b4  je     ffffffff811b3090  never went on
+    not run: d_alloc_parallel+0x4b4  je     ffffffff811b3090  never jumped
+    not run: d_alloc_parallel+0x4c4  jne    ffffffff811b2be1  never went on
+    not run: d_alloc_parallel+0x4c4  jne    ffffffff811b2be1  never jumped
+    not run: d_alloc_parallel+0x4e8  jne    ffffffff811b2be1  never went on
+    not run: d_alloc_parallel+0x4e8  jne    ffffffff811b2be1  never jumped
+    not run: d_alloc_parallel+0x4fa  je     ffffffff811b2be1  never went on
+    not run: d_alloc_parallel+0x4fa  je     ffffffff811b2be1  never jumped
+    not run: d_alloc_parallel+0x529  jne    ffffffff811b2be1  never went on
+    not run: d_alloc_parallel+0x529  jne    ffffffff811b2be1  never jumped
+    not run: d_alloc_parallel+0x57a  je     ffffffff811b2fb9  never went on
+    not run: d_alloc_parallel+0x57a  je     ffffffff811b2fb9  never jumped
+    not run: d_alloc_parallel+0x605  je     ffffffff811b3089  never went on
+    not run: d_alloc_parallel+0x605  je     ffffffff811b3089  never jumped
+    not run: d_alloc_parallel+0x615  jne    ffffffff811b2ff9  never went on
+    not run: d_alloc_parallel+0x615  jne    ffffffff811b2ff9  never jumped
+    not run: d_alloc_parallel+0x66a  je     ffffffff811b30ab  never went on
+    not run: d_alloc_parallel+0x66a  je     ffffffff811b30ab  never jumped
+__purge_vmap_area_lazy: agrees with the C on the paths that ran: 0 states from 2 real call(s), 10 of 16 branch directions ran; 6 NOT RUN, nothing is known about them
+    not run: __purge_vmap_area_lazy+0x14e  jne    ffffffff8116588e  never went on
+    not run: __purge_vmap_area_lazy+0x177  jne    ffffffff811658cc  never jumped
+    not run: __purge_vmap_area_lazy+0x20c  jne    ffffffff81165954  never went on
+    not run: __purge_vmap_area_lazy+0x20c  jne    ffffffff81165954  never jumped
+    not run: __purge_vmap_area_lazy+0x23b  je     ffffffff8116598a  never jumped
+    not run: __purge_vmap_area_lazy+0x245  je     ffffffff8116598a  never went on

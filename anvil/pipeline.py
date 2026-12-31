@@ -318,6 +318,13 @@ class Pipeline:
         # Every new version of Anvil is a new method of study: whatever was set aside gets another go under it (owner's
         # rule of 27 December 2026), not only when the capability above is raised. No model is asked for that.
         from . import VERSION
+        # The unverifiable (no test possible, unverifiable.py) get one go under every new version too, and those of the last
+        # go that are settled are sorted: out of the category, or back into it with their reason.
+        from . import unverifiable
+        unverifiable.rename(self.store)
+        unverifiable.settle(self.store, VERSION)
+        if self.store.kv('capability') != f'{CAPABILITY} · anvil {VERSION}':
+            unverifiable.retry(self.store, VERSION)
         eng = Engine(self.store, self.stages(), workers=self.cfg['workers'], capability=f'{CAPABILITY} · anvil {VERSION}', **kw)
         if revive:
             self._requeue_exhausted()

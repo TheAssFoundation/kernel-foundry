@@ -90,7 +90,7 @@ static uint64_t fixup(uint64_t ip);
 /* ---- instructions a process may not use: written down, answered from the input, stepped over ---- */
 static uint64_t*rg(ucontext_t*u,int r){static const int m[16]={REG_RAX,REG_RCX,REG_RDX,REG_RBX,REG_RSP,REG_RBP,REG_RSI,REG_RDI,REG_R8,REG_R9,REG_R10,REG_R11,REG_R12,REG_R13,REG_R14,REG_R15};return (uint64_t*)&u->uc_mcontext.gregs[m[r&15]];}
 static void ev_ins(const char*nm,int n,uint64_t a,uint64_t b){ev_open(nm);if(n>0)ev_int(0,a,64,0);if(n>1)ev_int(1,b,64,0);ev_close();}
-static int emulate(void*uc){ucontext_t*u=uc;uint8_t*s=(uint8_t*)u->uc_mcontext.gregs[REG_RIP],*p=s;if(!in_image(p))return 0;if(rd_is(uc)){const uint8_t*q=s;if(*q==0x66)q++;if((*q&0xF0)==0x40)q++;ev_ins(q[2]&8?"rdseed":"rdrand",0,0,0);return rd_put(uc,next());}uint64_t to=fixup((uint64_t)s);if(to){u->uc_mcontext.gregs[REG_RIP]=(greg_t)to;return 1;}int rex=0,o16=0;
+static int emulate(void*uc){ucontext_t*u=uc;uint8_t*s=(uint8_t*)u->uc_mcontext.gregs[REG_RIP],*p=s;if(em_sig==SIGTRAP){if(!pf_is(uc)||!in_image(p-1))return 0;ev_ins("pushf",0,0,0);return pf_put(uc,next());}if(!in_image(p))return 0;if(rd_is(uc)){const uint8_t*q=s;if(*q==0x66)q++;if((*q&0xF0)==0x40)q++;ev_ins(q[2]&8?"rdseed":"rdrand",0,0,0);return rd_put(uc,next());}if(lsl_is(uc)){ev_ins("lsl",0,0,0);return lsl_put(uc,next());}uint64_t to=fixup((uint64_t)s);if(to){u->uc_mcontext.gregs[REG_RIP]=(greg_t)to;return 1;}int rex=0,o16=0;
   for(;;p++){if(*p==0x66)o16=1;else if(*p==0xF3||*p==0xF2||*p==0x2E||*p==0x3E);else break;}
   if((*p&0xF0)==0x40)rex=*p++;
   uint64_t*ax=rg(u,0),*cx=rg(u,1),*dx=rg(u,2);uint8_t c=*p++;int w=o16?16:32;
@@ -395,10 +395,10 @@ def generate(c, symbol):
     for i in bufs:
         L.append(f'  bfree(b{i}.raw);')
     L += ['  finish_nodes();', '}']
-    guard = 'if((s==SIGSEGV||s==SIGILL)&&emulate(uc))return;'
+    guard = 'em_sig=s;if((s==SIGSEGV||s==SIGILL||s==SIGTRAP)&&emulate(uc))return;'
     main = MAIN.replace('{(void)uc;char m[16];', '{' + guard + 'tsc(1);char m[16];')      # leaving runs the sanitizer, which reads the counter
     main = main.replace('alarm(2);run_one(v[i],l[i],stdout,1)', '''static char alt[1<<16];stack_t ss={.ss_sp=alt,.ss_size=sizeof alt};sigaltstack(&ss,0);
-    struct sigaction sa;memset(&sa,0,sizeof sa);sa.sa_sigaction=on_show;sa.sa_flags=SA_ONSTACK|SA_SIGINFO;sigaction(SIGSEGV,&sa,0);sigaction(SIGILL,&sa,0);alarm(2);run_one(v[i],l[i],stdout,1)''')
+    struct sigaction sa;memset(&sa,0,sizeof sa);sa.sa_sigaction=on_show;sa.sa_flags=SA_ONSTACK|SA_SIGINFO;sigaction(SIGSEGV,&sa,0);sigaction(SIGILL,&sa,0);sigaction(SIGTRAP,&sa,0);alarm(2);run_one(v[i],l[i],stdout,1)''')
     # A kernel function may wait for ever on some inputs (a timer that is moving, a lock that is held). Those inputs are not
     # the function's; the others are. So a wait costs a sixteenth of a second of processor time, and many are allowed.
     # The sanitized build gets four times that (0.6.2): it is two to three times slower, and with eight checks side by side half

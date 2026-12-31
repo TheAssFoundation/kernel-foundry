@@ -4,14 +4,28 @@ h1,h2{color:#fff}.now{border:1px solid #4a7;background:#16221b;padding:1em 1.2em
 table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #333;padding:.3em .7em;text-align:left;vertical-align:top}th{background:#1d2026}
 code{background:#1d2026;padding:.1em .3em;border-radius:3px}.n{text-align:right}small{color:#9aa}.g{color:#7d9}.w{color:#db8}.r{color:#e88}</style>
 <h1>Anvil, 30 December evening: your six choices, measured</h1>
-<div class="now"><b>Now (31 December 2026, 03:06 EST)</b><ul>
-<li><b>Your list of tonight is done</b> (section A below): the table walk, the two parked functions, <code>filename_create</code>, the new pile "unverified: no possible test", the manual question, the release step.</li>
-<li><b>Installed:</b> nothing to install. The repository (branch <code>research</code>) holds Anvil <b>0.6.9</b>, tag <code>anvil-0.6.9-20261231</code>.</li>
-<li><b>Actually running:</b> nothing. Anvil is <b>paused</b> as you chose; no run and no batch starts before your handoff.</li>
-<li><b>You must do:</b> send the handoff when it is ready. Nothing else.</li>
-<li><b>Fixed but not yet applied to the stored results:</b> everything in 0.6.8 and 0.6.9 changes the tests; the stored verdicts change only when you let a run start.</li>
-<li><b>Check:</b> <code>cd ~/Documents/kernel-foundry &amp;&amp; python3 -B -m anvil status</code> (says "paused", and counts the new pile as <code>untestable</code>)</li></ul></div>
+<div class="now"><b>Now (31 December 2026, 06:01 EST)</b><ul>
+<li><b>Your handoff "getting the untestable functions tested" is worked through</b> (section U below), as far as it goes without a run.</li>
+<li><b>Installed:</b> nothing to install. The repository (branch <code>research</code>) holds Anvil <b>0.7.0</b>.</li>
+<li><b>Actually running:</b> nothing. Anvil is <b>paused</b> as you chose. Every number in section U was measured by hand and stored nothing.</li>
+<li><b>You must do:</b> say whether the run may start. Only a run moves the stored results.</li>
+<li><b>Fixed but not yet applied to the stored results:</b> the two new stand-ins (flags register, processor number), the longer buffer, and everything of 0.6.8 and 0.6.9.</li>
+<li><b>Check:</b> <code>cd ~/Documents/kernel-foundry &amp;&amp; anvil/bin/anvil unverifiable list</code> (4 functions with their reasons) and <code>anvil/bin/anvil status</code> (says "paused")</li></ul></div>
 
+<h2>U. Your handoff: getting the untestable functions tested (0.7.0)</h2>
+<table>
+<tr><th>Your point</th><th>What was done</th><th>Result</th></tr>
+<tr><td>1. Check what is already replayed, build only what is missing</td><td>Already answered from the input: other files' functions, port reads and writes, model-specific registers, the time-stamp counter, cpuid, control registers, interrupt on/off, the processor's random numbers. Missing: the instruction that saves the <b>flags register</b> (in 574 functions) and the one that reads the <b>processor number</b>.</td><td>Of the 589 weak results labelled "the C is no steady judge", on a test made today: <b>399 pass at full strength</b>, 147 pass weak, <b>22 are refused</b> (wrong translations), 16 had no test, 5 were really unsteady. The label came mostly from old stored answers.</td></tr>
+<tr><td>2. Clocks, random numbers, hardware reads: faked, same values, same order, exact match</td><td>Both missing instructions are now replaced when the test program is linked and answered from the input, for the C and the Rust alike. Kernel time is whole numbers from the same tape; compared exactly.</td><td>4 of the 5 unsteady ones are steady and pass at full strength, the fifth passes weak. Of the 16 without a test: 9 pass at full strength, 3 weak, 4 still none. 60 verified functions that save the flags, judged again: 59 strong, 1 weak, 0 refused. <b>Not faked:</b> restoring the flags, the segment-base reads, a few rare state reads.</td></tr>
+<tr><td>3. Functions that reject random inputs; a solver</td><td>(a) A pointer to "one number" is tried as a table of 64. (b) Starting from a recorded real call and varying it: exists in the in-kernel judge, not yet in the engine. (c) KLEE built and tried on 40 functions without input.</td><td>(a) <b>60 of the 1,940 set-aside functions get a test</b> (40 through the longer table). 1,221 still have no clean input; the rest fail earlier (signature, does not link, does not compile outside the kernel). (c) KLEE finds an input on which the C returns for <b>18 of 40</b>; it stops at inline assembly in 23. Its inputs cannot be fed to Anvil yet.</td></tr>
+<tr><td>4. Category "unverifiable"</td><td>Built: apart from weak, reason and kind per function, grouped by kind in the report, tried again when the method changes and put back if still no test.</td><td><b>4 functions</b> in it: <code>native_save_fl</code> (the C has no body), <code>intel_pmu_lbr_counters_reorder</code> and <code>__rb_insert</code> (no input; the kernel has them only inside their callers), <code>__purge_vmap_area_lazy</code> (needs the kernel).</td></tr>
+<tr><td>5. "Agree" only for the paths that ran</td><td>The in-kernel judge now says "agrees with the C on the paths that ran" and lists every branch direction that did not run.</td><td>Over the 40 trial functions: 137 of 242 branch directions ran; every branch in 24 of 40 (<code>logged-in-kernel-40.paths.txt</code>).</td></tr>
+<tr><td>6. Trying unverifiable translations: VM, KASAN, a few, switch off by default</td><td>Kernel with KASAN built; tool refuses without the switch, with more than 5 functions, or on a kernel without KASAN. Ran once on 5, in the sandbox's virtual machine.</td><td>3 could not be tried (no code of their own in the kernel). <code>d_alloc_parallel</code>: the Rust <b>differs on 16 of 16 states</b> (it faults where the C returns; the same on the kernel without KASAN). <code>__purge_vmap_area_lazy</code>: the Rust does not link. A pass would have moved nothing.</td></tr>
+</table>
+<p><b>How many moved, and why the rest did not</b> (by hand; the store moves only with a run): out of <b>weak</b>, 408 would become verified (399 + 9); 151 stay weak but now with a real test; 22 are wrong and need a new translation; 3 went to unverifiable; 2 are open (<code>ntp_drain_time_offset</code>: its C test program does not answer every input; <code>d_alloc_parallel</code>: wrong in the kernel). Out of <b>unverifiable</b>: none (1 before, 4 now). Out of <b>set aside</b>: 60 of 1,940. The rest: no input on which the C runs cleanly (1,221), and the others never reach a test program at all.</p>
+<p><b>Not verified:</b> nothing of this is in the stored results. The retry of the unverifiable pile under a new version has unit tests but has not happened for real. Races between processors are not seen by any of these tests.</p>
+
+<h2>History</h2>
 <h2>A. Your list of 31 December</h2>
 <table>
 <tr><th>You asked</th><th>What was done</th><th>Result</th></tr>

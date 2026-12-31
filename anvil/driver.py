@@ -96,6 +96,25 @@ static int rd_put(void*uc,uint64_t v){ucontext_t*u=uc;uint8_t*p=(uint8_t*)u->uc_
   uint64_t*g=(uint64_t*)&u->uc_mcontext.gregs[m[(p[2]&7)|((rex&1)<<3)]];int ok=((v>>56)&3)!=1;if(!ok)v=0;
   if(rex&8)*g=v;else if(o16)*g=(*g&~0xffffull)|(v&0xffff);else *g=v&0xffffffffull;
   u->uc_mcontext.gregs[REG_EFL]=(u->uc_mcontext.gregs[REG_EFL]&~0x8d5ll)|ok;u->uc_mcontext.gregs[REG_RIP]=(greg_t)(p+3);return 1;}
+/* LSL with a register as its source (the vDSO reads the number of the processor it runs on from a segment's limit; it
+   changes whenever the scheduler moves the test): rewritten at link time to ud0 with the same register byte (0f ff /r),
+   answered from the input like the others, zero flag set as on success (0.7.0, the owner's handoff of 31 Dec 2026, point 2). */
+static int lsl_is(void*uc){ucontext_t*u=uc;const uint8_t*p=(const uint8_t*)u->uc_mcontext.gregs[REG_RIP];if(*p==0x66)p++;if((*p&0xF0)==0x40)p++;return p[0]==0x0f&&p[1]==0xff&&(p[2]&0xC0)==0xC0;}
+static int lsl_put(void*uc,uint64_t v){ucontext_t*u=uc;uint8_t*p=(uint8_t*)u->uc_mcontext.gregs[REG_RIP];int o16=0,rex=0;
+  if(*p==0x66){o16=1;p++;}if((*p&0xF0)==0x40)rex=*p++;
+  static const int m[16]={REG_RAX,REG_RCX,REG_RDX,REG_RBX,REG_RSP,REG_RBP,REG_RSI,REG_RDI,REG_R8,REG_R9,REG_R10,REG_R11,REG_R12,REG_R13,REG_R14,REG_R15};
+  uint64_t*g=(uint64_t*)&u->uc_mcontext.gregs[m[((p[2]>>3)&7)|((rex&4)<<1)]];v&=0xfffff;
+  if(o16)*g=(*g&~0xffffull)|(v&0xffff);else *g=v;
+  u->uc_mcontext.gregs[REG_EFL]|=0x40;u->uc_mcontext.gregs[REG_RIP]=(greg_t)(p+3);return 1;}
+/* PUSHF: the processor's flags register, pushed on the stack (local_irq_save and its family). The arithmetic bits in it
+   are whatever the last comparison left, and that one compared addresses: another value on every run, and another in
+   the Rust (0x206 against 0x202 in `prb_reserve_in_last`). Rewritten at link time to the one-byte int1 (f1), which a
+   process gets as SIGTRAP after the instruction; the handler pushes bit 1 (always set) and the interrupt flag, which
+   comes from the input, so both ways of `irqs_disabled_flags()` are walked (0.7.0). */
+static int em_sig;
+static int pf_is(void*uc){ucontext_t*u=uc;const uint8_t*p=(const uint8_t*)u->uc_mcontext.gregs[REG_RIP];return em_sig==SIGTRAP&&p[-1]==0xf1;}
+static int pf_put(void*uc,uint64_t v){ucontext_t*u=uc;uint64_t sp=(uint64_t)u->uc_mcontext.gregs[REG_RSP]-8,f=2|(v&0x200);
+  memcpy((void*)sp,&f,8);u->uc_mcontext.gregs[REG_RSP]=(greg_t)sp;return 1;}
 static int rd_is(void*uc){ucontext_t*u=uc;const uint8_t*p=(const uint8_t*)u->uc_mcontext.gregs[REG_RIP];if(*p==0x66)p++;if((*p&0xF0)==0x40)p++;return p[0]==0x0f&&p[1]==0xb9&&(p[2]&0xF0)==0xF0;}
 '''
 
@@ -386,7 +405,7 @@ def generate(c, symbol):
         for n, off in enumerate(ps[i].get('lists', [])):
             L.append(f'  for(int k=0;k<n{i}_{n};k++)bfree(l{i}_{n}[k].raw);')
     L.append('}')
-    guard = 'if(s==SIGILL&&rd_is(uc)&&rd_put(uc,rd_next()))return;'
+    guard = 'em_sig=s;if(s==SIGILL&&rd_is(uc)&&rd_put(uc,rd_next()))return;if(s==SIGILL&&lsl_is(uc)&&lsl_put(uc,rd_next()))return;if(pf_is(uc)&&pf_put(uc,rd_next()))return;'
     main = MAIN.replace('{(void)uc;char m[16];', '{' + guard + 'char m[16];')
     fuzz = FUZZ_MAIN.replace('static void on_fz(int s){(void)s;', 'static void on_fz(int s,siginfo_t*si,void*uc){(void)si;' + guard).replace(
         'sa.sa_handler=on_fz;sa.sa_flags=SA_ONSTACK;', 'sa.sa_sigaction=on_fz;sa.sa_flags=SA_ONSTACK|SA_SIGINFO;')

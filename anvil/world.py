@@ -634,10 +634,16 @@ def roomy(c):
     whose containing structure lies before it, one entry where a table is expected. The spare bytes belong to the
     object's buffer: what is written there is compared like any other byte. All of it together stays under SPARE bytes
     for one input, so with many objects each gets less."""
+    from . import contract as contracts
     nodes = c['world']['nodes']
     mine = [n for n in nodes if not n.get('sym') and n['kind'] != 'str']
+    # 0.7.0: a pointer to a number taken for one object gets more elements too (contract.longer): it is no object of the
+    # world, so it had no spare bytes, and `u64 *table` filled from index 7 had no input under any contract.
+    long = contracts.longer([c])
+    if long:
+        c = dict(long[0], variant=c['variant'])
     if not mine:
-        return None
+        return dict(c, variant=c['variant'].replace('world', 'world+room', 1)) if long else None
     lead = max(64, min(LEAD, SPARE // (3 * len(mine)) // 8 * 8))
     return dict(c, variant=c['variant'].replace('world', 'world+room', 1),
                 world=dict(c['world'], nodes=[dict(n, lead=lead, room=2 * lead) if not n.get('sym') and n['kind'] != 'str' else n for n in nodes]))

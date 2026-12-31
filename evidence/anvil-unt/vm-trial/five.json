@@ -1,0 +1,460 @@
+[
+ {
+  "name": "d_alloc_parallel",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true
+  ],
+  "guards": 10,
+  "c_pages_differ": [
+   1,
+   1
+  ],
+  "steps": [
+   270,
+   270
+  ],
+  "unread": 0,
+  "tried": 56,
+  "real_calls": 2,
+  "states_kept": 16,
+  "thrown_out": {
+   "went into kasan_report": 8,
+   "too long to follow": 12,
+   "went into exc_page_fault": 5
+  },
+  "branches": 76,
+  "branches_run": 16,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "d_alloc_parallel+0x9f",
+    "text": "je     ffffffff811b306c",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x125",
+    "text": "je     ffffffff811b2b64",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x1de",
+    "text": "je     ffffffff811b2c1b",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x207",
+    "text": "jne    ffffffff811b2ea8",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x223",
+    "text": "jne    ffffffff811b2be1",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x22b",
+    "text": "jne    ffffffff811b2be1",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x258",
+    "text": "jne    ffffffff811b2f11",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x271",
+    "text": "je     ffffffff811b3051",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x293",
+    "text": "jne    ffffffff811b2cfb",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x293",
+    "text": "jne    ffffffff811b2cfb",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x2ad",
+    "text": "jne    ffffffff811b2cfb",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x2ad",
+    "text": "jne    ffffffff811b2cfb",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x2c9",
+    "text": "jne    ffffffff811b2d11",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x2c9",
+    "text": "jne    ffffffff811b2d11",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x2da",
+    "text": "jne    ffffffff811b2ca7",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x2da",
+    "text": "jne    ffffffff811b2ca7",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x2ef",
+    "text": "je     ffffffff811b2f3a",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x2ef",
+    "text": "je     ffffffff811b2f3a",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x303",
+    "text": "je     ffffffff811b2f44",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x303",
+    "text": "je     ffffffff811b2f44",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x320",
+    "text": "je     ffffffff811b2f4e",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x320",
+    "text": "je     ffffffff811b2f4e",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x343",
+    "text": "jae    ffffffff811b2e3b",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x343",
+    "text": "jae    ffffffff811b2e3b",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x3c4",
+    "text": "je     ffffffff811b2e14",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x3c4",
+    "text": "je     ffffffff811b2e14",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x3cd",
+    "text": "je     ffffffff811b2e0d",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x3cd",
+    "text": "je     ffffffff811b2e0d",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x41a",
+    "text": "jne    ffffffff811b2e8a",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x41a",
+    "text": "jne    ffffffff811b2e8a",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x428",
+    "text": "jne    ffffffff811b2e8a",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x428",
+    "text": "jne    ffffffff811b2e8a",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x440",
+    "text": "je     ffffffff811b2e8a",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x440",
+    "text": "je     ffffffff811b2e8a",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x454",
+    "text": "jne    ffffffff811b3024",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x454",
+    "text": "jne    ffffffff811b3024",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x461",
+    "text": "je     ffffffff811b2f69",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x461",
+    "text": "je     ffffffff811b2f69",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x493",
+    "text": "je     ffffffff811b2f28",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x493",
+    "text": "je     ffffffff811b2f28",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x497",
+    "text": "jne    ffffffff811b2f73",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x497",
+    "text": "jne    ffffffff811b2f73",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x4b4",
+    "text": "je     ffffffff811b3090",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x4b4",
+    "text": "je     ffffffff811b3090",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x4c4",
+    "text": "jne    ffffffff811b2be1",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x4c4",
+    "text": "jne    ffffffff811b2be1",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x4e8",
+    "text": "jne    ffffffff811b2be1",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x4e8",
+    "text": "jne    ffffffff811b2be1",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x4fa",
+    "text": "je     ffffffff811b2be1",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x4fa",
+    "text": "je     ffffffff811b2be1",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x529",
+    "text": "jne    ffffffff811b2be1",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x529",
+    "text": "jne    ffffffff811b2be1",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x57a",
+    "text": "je     ffffffff811b2fb9",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x57a",
+    "text": "je     ffffffff811b2fb9",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x605",
+    "text": "je     ffffffff811b3089",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x605",
+    "text": "je     ffffffff811b3089",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x615",
+    "text": "jne    ffffffff811b2ff9",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x615",
+    "text": "jne    ffffffff811b2ff9",
+    "never": "jumped"
+   },
+   {
+    "at": "d_alloc_parallel+0x66a",
+    "text": "je     ffffffff811b30ab",
+    "never": "went on"
+   },
+   {
+    "at": "d_alloc_parallel+0x66a",
+    "text": "je     ffffffff811b30ab",
+    "never": "jumped"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 16,
+    "told": 16,
+    "first": {
+     "by": "breaks",
+     "said": "the Rust went into exc_general_protection, the C returned",
+     "state": "real call 1",
+     "c_log": [
+      "write   [0xffff88800040d018] 8 bytes: 0xffff88800040d000 -> 0xffff88800040d900   (at d_alloc_parallel+0xee)",
+      "call    __asan_load8_noabort(0xffff88800040d9a8, 0xdffffc0000000000, 0x0, 0xffffffff811b2b1e, 0xffff88800040d0b7, 0xffff88800040d098) = 0xffff88800040d9af",
+      "call    __asan_store8_noabort(0xffff88800040d098, 0xdffffc0000000000, 0x0, 0xffffffff811b2b35, 0xffff88800040d0b7, 0xffff88800040d098) = 0xffff88800040d09f",
+      "write   [0xffff88800040d098] 8 bytes: 0x0 -> 0x0   (at d_alloc_parallel+0x11b)",
+      "branch  d_alloc_parallel+0x125: je     ffffffff811b2b64  -> jumps",
+      "call    __asan_store8_noabort(0xffff88800040d9a8, 0xdffffc0000000000, 0x0, 0xffffffff811b2b47, 0xffff88800040d0b7, 0xffff88800040d098) = 0xffff88800040d9af",
+      "write   [0xffff88800040d9a8] 8 bytes: 0x0 -> 0xffff88800040d098   (at d_alloc_parallel+0x147)",
+      "call    __asan_store8_noabort(0xffff88800040d0a0, 0xdffffc0000000000, 0x0, 0xffffffff811b2b77, 0xffff88800040d0b7, 0xffff88800040d098) = 0xffff88800040d0a7",
+      "write   [0xffff88800040d0a0] 8 bytes: 0x0 -> 0xffff88800040d9a8   (at d_alloc_parallel+0x15e)",
+      "call    __asan_load4_noabort(0xffff88800040d900, 0xdffffc0000000000, 0x0, 0xffffffff811b2b8e, 0xffff88800040d0b7, 0xffff88800040d098) = 0xffff88800040d903",
+      "branch  d_alloc_parallel+0x171: je     ffffffff811b2bb0  -> jumps",
+      "write   [_etext+0x304ca0] 8 bytes: 0x8000000000000001 -> 0x8000000000000000   (at d_alloc_parallel+0x185)",
+      "branch  d_alloc_parallel+0x18c: je     ffffffff811b3075  -> goes on",
+      "call    __asan_load8_noabort(0xffff88800040d930, 0xdffffc0000000000, 0x0, 0xffff88800022f580, 0xffff88800040d0b7, 0xffff88800040d098) = 0xffff88800040d937",
+      "call    __asan_load4_noabort(0xffff888000409e50, 0xdffffc0000000000, 0x0, 0xffffffff811b2bed, 0xffff88800040d0b7, 0xffff88800040d098) = 0xffff888000409e53",
+      "branch  d_alloc_parallel+0x1de: je     ffffffff811b2c1b  -> jumps",
+      "write   [_etext+0x304ca0] 8 bytes: 0x8000000000000000 -> 0x8000000000000001   (at d_alloc_parallel+0x1eb)",
+      "call    __d_lookup_rcu(0xffff88800040d900, 0xffff88800022f730, 0xffff88800022f534, 0xffffffff811b2bfc, 0xffff88800040d0b7, 0xffff88800040d098) = 0x0",
+      "branch  d_alloc_parallel+0x207: jne    ffffffff811b2ea8  -> goes on",
+      "write   [_etext+0x304ca0] 8 bytes: 0x8000000000000001 -> 0x8000000000000000   (at d_alloc_parallel+0x20d)",
+      "branch  d_alloc_parallel+0x214: je     ffffffff811b2f07  -> goes on",
+      "branch  d_alloc_parallel+0x223: jne    ffffffff811b2be1  -> goes on",
+      "branch  d_alloc_parallel+0x22b: jne    ffffffff811b2be1  -> goes on",
+      "write   [_etext+0x304ca0] 8 bytes: 0x8000000000000000 -> 0x8000000000000001   (at d_alloc_parallel+0x22d)",
+      "call    __asan_load8_noabort(0xffff88800040d930, 0xdffffc0000000000, 0x0, 0xffffffff811b322d, 0xffff88800040d0b7, 0xffff88800040d098) = 0xffff88800040d937",
+      "call    __asan_load4_noabort(0xffff888000409e50, 0xdffffc0000000000, 0x0, 0xffffffff811b2c70, 0xffff88800040d0b7, 0xffff88800040d098) = 0xffff888000409e53",
+      "branch  d_alloc_parallel+0x258: jne    ffffffff811b2f11  -> goes on",
+      "call    __asan_load8_noabort(0xffffffff819696c0, 0xdffffc0000000000, 0x0, 0xffffffff811b2c7f, 0xffff88800040d0b7, 0xffff88800040d098) = 0xffffffff819696c7",
+      "branch  d_alloc_parallel+0x271: je     ffffffff811b3051  -> jumps",
+      "call    __asan_store8_noabort(0xffff88800040d0b0, 0xdffffc0000000000, 0x0, 0xffffffff811b2c9b, 0xffff88800040d0b7, 0xffff88800040d098) = 0xffff88800040d0b7",
+      "write   [0xffff88800040d0b0] 8 bytes: 0x0 -> 0x0   (at d_alloc_parallel+0x630)",
+      "call    __asan_store8_noabort(0xffff88800040d0b8, 0xdffffc0000000000, 0x0, 0xffffffff811b3060, 0xffff88800040d0b7, 0xffff88800040d098) = 0xffff88800040d0bf",
+      "write   [0xffff88800040d0b8] 8 bytes: 0x0 -> 0xffffffff819696c0   (at d_alloc_parallel+0x5a7)",
+      "call    __asan_store8_noabort(0xffffffff819696c0, 0xdffffc0000000000, 0x0, 0xffffffff811b2fd2, 0xffff88800040d0b7, 0xffff88800040d098) = 0xffffffff819696c7",
+      "write   [hid_generic_exit+0x48530] 8 bytes: 0x0 -> 0xffff88800040d0b0   (at d_alloc_parallel+0x5b6)",
+      "write   [_etext+0x304ca0] 8 bytes: 0x8000000000000001 -> 0x8000000000000000   (at d_alloc_parallel+0x5b9)",
+      "branch  d_alloc_parallel+0x5c0: je     ffffffff811b307f  -> goes on",
+      "write   [0xffffed1000045eac] 8 bytes: 0xf8f8f8f8f1f1f1f1 -> 0x0   (at d_alloc_parallel+0x5d9)",
+      "write   [0xffffed1000045eb4] 8 bytes: 0xf3f3f3f3f8f8f8f8 -> 0x0   (at d_alloc_parallel+0x5dd)",
+      "return  0xffff88800040d000"
+     ],
+     "rust_log": null
+    },
+    "by": {
+     "breaks": 16
+    }
+   }
+  },
+  "ret_bits": 64,
+  "secs": 55.7
+ },
+ {
+  "name": "__purge_vmap_area_lazy",
+  "outcome": "ok",
+  "c_steady": [
+   true,
+   true
+  ],
+  "guards": 10,
+  "c_pages_differ": [
+   1,
+   1
+  ],
+  "steps": [
+   5735,
+   5735
+  ],
+  "unread": 0,
+  "tried": 28,
+  "real_calls": 2,
+  "states_kept": 16,
+  "thrown_out": {},
+  "branches": 16,
+  "branches_run": 10,
+  "stepped_through": [],
+  "unknown": [
+   {
+    "at": "__purge_vmap_area_lazy+0x14e",
+    "text": "jne    ffffffff8116588e",
+    "never": "went on"
+   },
+   {
+    "at": "__purge_vmap_area_lazy+0x177",
+    "text": "jne    ffffffff811658cc",
+    "never": "jumped"
+   },
+   {
+    "at": "__purge_vmap_area_lazy+0x20c",
+    "text": "jne    ffffffff81165954",
+    "never": "went on"
+   },
+   {
+    "at": "__purge_vmap_area_lazy+0x20c",
+    "text": "jne    ffffffff81165954",
+    "never": "jumped"
+   },
+   {
+    "at": "__purge_vmap_area_lazy+0x23b",
+    "text": "je     ffffffff8116598a",
+    "never": "jumped"
+   },
+   {
+    "at": "__purge_vmap_area_lazy+0x245",
+    "text": "je     ffffffff8116598a",
+    "never": "went on"
+   }
+  ],
+  "files": {
+   "rust": {
+    "states": 0,
+    "told": 0,
+    "first": null,
+    "by": {},
+    "not_built": "ld: 0x2c4): undefined reference to `nr_vmap_nodes' | /usr/bin/ld: cand.8933dd62ffbc462d-cgu.0:(.text.__purge_vmap_area_lazy+0x33a): undefined reference to `vmap_nodes' | /usr/bin/ld: cand.8933dd62ffbc"
+   }
+  },
+  "ret_bits": 8,
+  "secs": 31.4
+ }
+]

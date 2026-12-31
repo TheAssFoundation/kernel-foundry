@@ -1,0 +1,590 @@
+589 functions
+__vdso_getcpu | 1314 of 1500 | moved 1500 {'rest': 1500} | pass done  UNSTEADY 0 0 | ['returned 0 calls=0:14650fb0739d0383 mem=0000000000000007 cpu=5bac4d4be5508cad node=bc960e915490c270', 'returned 0 calls=0:14650fb0739d0383 mem=0000000000000007 cpu=9ab646e36f08e214 node=bc960e915490c270'] 
+x86_perf_event_set_period | 1380 of 1500 | moved 0 {} | pass done strong  8 8 |  
+amd_pmu_v2_handle_irq | 1320 of 1500 | moved 0 {} | pass done   2 8 |  
+perf_ibs_nmi_handler | 1484 of 1500 | moved 0 {} | fail behaviour   None None |  
+amd_core_pmu_init | 1463 of 1500 | moved 0 {} | pass done strong  8 8 |  
+bts_init | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+x86_pmu_cancel_txn | 1498 of 1500 | moved 0 {} | pass done strong  8 8 |  
+x86_pmu_start_txn | 1500 of 1500 | moved 0 {} | pass done strong  7 7 |  
+bts_buffer_setup_aux | 834 of 1500 | moved 0 {} | pass done   0 8 |  
+amd_pmu_init | 1465 of 1500 | moved 0 {} | pass done strong  8 8 |  
+init_hw_perf_events | 1431 of 1500 | moved 0 {} | fail behaviour   None None |  
+handle_pmi_common | 804 of 1500 | moved 0 {} | pass done   2 8 |  
+perf_clear_dirty_counters | 1107 of 1500 | moved 0 {} | pass done strong  8 8 |  
+intel_pmu_enable_event | 1338 of 1500 | moved 0 {} | pass done strong  8 8 |  
+x86_pmu_del | 1372 of 1500 | moved 0 {} | pass done   4 8 |  
+intel_guest_get_msrs | 771 of 1500 | moved 0 {} | pass done strong  7 8 |  
+intel_pmu_init_glc_hybrid | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+intel_pmu_init_glc | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+intel_pmu_cpu_starting | 973 of 1500 | moved 0 {} | pass done strong  8 8 |  
+intel_pmu_init_cmt | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+intel_pmu_init_arw | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+intel_pmu_handle_irq | 776 of 1500 | moved 0 {} | pass done strong  8 8 |  
+hsw_hw_config | 1244 of 1500 | moved 0 {} | pass done strong  7 8 |  
+intel_pmu_init_grt | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+intel_pmu_init_hybrid | 901 of 1500 | moved 0 {} | pass done   3 8 |  
+adaptive_pebs_record_size_update | 1494 of 1500 | moved 0 {} | pass done strong  8 8 |  
+intel_update_pmu_caps | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+update_pmu_cap_from_perfmonext | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+intel_pmu_hw_config | 1237 of 1500 | moved 0 {} | pass done strong  8 8 |  
+intel_get_event_constraints | 777 of 1497 | moved 0 {} | pass done strong  8 8 |  
+intel_pmu_init_pnc | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+intel_ds_pebs_init | 1499 of 1500 | moved 0 {} | pass done strong  8 8 |  
+intel_pmu_init_lnc | 1499 of 1500 | moved 0 {} | pass done strong  6 8 |  
+__intel_shared_reg_get_constraints | 890 of 1494 | moved 0 {} | pass done strong  5 8 |  
+glc_get_event_constraints | 769 of 1495 | moved 0 {} | pass done strong  6 8 |  
+intel_pmu_reset | 761 of 1500 | moved 0 {} | pass done strong  8 8 |  
+intel_pmu_save_and_restart_reload | 920 of 1500 | moved 0 {} | pass done strong  8 8 |  
+intel_pmu_pebs_enable | 1363 of 1500 | moved 0 {} | pass done strong  8 8 |  
+alloc_pebs_buffer | 363 of 373 | moved 0 {} | pass done strong  7 8 |  
+intel_pmu_arch_lbr_init | 1399 of 1500 | moved 0 {} | pass done strong  8 8 |  
+intel_pmu_init_skt | 1499 of 1500 | moved 0 {} | pass done strong  6 8 |  
+intel_pmu_lbr_counters_reorder | None of None | moved None None | None    None None |  Unsupported: no input contract under which the C runs cleanly (best 48% of inputs valid)
+vdso_read_cpunode | 1500 of 1500 | moved 1500 {'rest': 1500} | pass done  UNSTEADY 0 0 | ['returned void calls=0:14650fb0739d0383 mem=0000000000000007 cpu=84a6f42c700de2b3 node=bc960e915490c270', 'returned void calls=0:14650fb0739d0383 mem=0000000000000007 cpu=e784de8aa842c012 node=bc960e915490c270'] 
+setup_pebs_fixed_sample_data | 1484 of 1500 | moved 0 {} | pass done strong  7 8 |  
+p4_pmu_handle_irq | 1139 of 1500 | moved 0 {} | pass done   3 8 |  
+sanitize_boot_params | 1500 of 1500 | moved 0 {} | pass done strong  6 8 |  
+knc_pmu_handle_irq | 1111 of 1500 | moved 0 {} | pass done strong  6 8 |  
+update_task_stack | 1500 of 1500 | moved 0 {} | pass done strong  0 0 |  
+intel_pmu_drain_pebs_nhm | 938 of 1500 | moved 0 {} | pass done   0 8 |  
+local_apic_timer_interrupt | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+apic_setup_apic_calls | 1356 of 1500 | moved 0 {} | pass done strong  8 8 |  
+setup_APIC_timer | 1400 of 1500 | moved 0 {} | pass done strong  8 8 |  
+bsp_init_amd | 1492 of 1500 | moved 0 {} | pass done strong  8 8 |  
+apic_install_driver | 1499 of 1500 | moved 0 {} | pass done strong  8 8 |  
+instr_sysvec_apic_timer_interrupt | 1269 of 1500 | moved 0 {} | pass done strong  6 8 |  
+init_counter_refs | 1500 of 1500 | moved 0 {} | pass done strong  4 4 |  
+tsa_init | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+early_init_amd | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+rwc_get_event_constraints | 814 of 1500 | moved 0 {} | pass done strong  6 8 |  
+spectre_v2_apply_mitigation | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+setup_pebs_adaptive_sample_data | 897 of 1500 | moved 0 {} | pass done strong  8 8 |  
+pt_event_snapshot_aux | 1292 of 1500 | moved 0 {} | pass done strong  7 8 |  
+cache_disable | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+init_speculation_control | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+pt_event_stop | 1500 of 1500 | moved 0 {} | pass done   0 8 |  
+__cpuid_scan_cpu_full | 1499 of 1500 | moved 0 {} | pass done strong  8 8 |  
+cpuid_scan_cpu | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+tss_setup_ist | 823 of 915 | moved 0 {} | pass done strong  6 6 |  
+cpu_set_bug_bits | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+intel_cpuid_vfm | 1 of 1 | moved 0 {} | pass done strong  6 8 |  
+init_ia32_feat_ctl | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+x86_cpuid_family | 1 of 1 | moved 0 {} | pass done strong  4 5 |  
+init_vmx_capabilities | 1499 of 1500 | moved 0 {} | pass done strong  8 8 |  
+init_hygon | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+bsp_init_hygon | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+init_intel_misc_features | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+oops_begin | 1500 of 1500 | moved 0 {} | pass done  UNSTEADY 0 0 |  
+cpu_select_mitigations | 1147 of 1500 | moved 0 {} | pass done strong  5 8 |  
+load_builtin_intel_microcode | 1500 of 1500 | moved 0 {} | pass done   7 7 |  
+fpu__init_system_xstate_size_legacy | 1500 of 1500 | moved 0 {} | pass done strong  3 3 |  
+tsx_init | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+parse_8000_0008 | 1386 of 1500 | moved 0 {} | pass done strong  8 8 |  
+os_xsave | 1119 of 1500 | moved 344 {'memory': 344} | pass done   1 2 | ['returned void calls=0:14650fb0739d0383 mem=31caa9037715946c fpstate', 'returned void calls=0:14650fb0739d0383 mem=73f7079e976177e4 fpstate'] 
+perf_ibs_handle_irq | 1343 of 1500 | moved 0 {} | pass done   2 8 |  
+__sysvec_x86_platform_ipi | 1500 of 1500 | moved 0 {} | pass done strong  7 7 |  
+__sysvec_irq_work | 1500 of 1500 | moved 0 {} | pass done strong  4 4 |  
+cr4_toggle_bits_irqsoff | 1500 of 1500 | moved 0 {} | pass done strong  3 3 |  
+mp_register_ioapic | 1259 of 1500 | moved 0 {} | pass done strong  5 8 |  
+irq_stat_inc_and_enable | 959 of 1500 | moved 0 {} | pass done strong  5 5 |  
+instr_sysvec_x86_platform_ipi | 1281 of 1500 | moved 0 {} | pass done strong  7 8 |  
+recalibrate_cpu_khz | 1419 of 1500 | moved 0 {} | pass done strong  8 8 |  
+instr_sysvec_irq_work | 1300 of 1500 | moved 0 {} | pass done strong  6 8 |  
+get_kernel_gp_address | 1500 of 1500 | moved 0 {} | pass done strong  6 8 |  
+__unsafe_setup_sigcontext | 1381 of 1500 | moved 0 {} | pass done strong  8 8 |  
+e820__update_table | 1500 of 1500 | moved 0 {} | pass done   1 8 |  
+tsc_restore_sched_clock_state | 1095 of 1500 | moved 0 {} | pass done strong  8 8 |  
+init_scattered_cpuid_features | 1500 of 1500 | moved 0 {} | pass done strong  5 8 |  
+intel_pmu_drain_pebs_icl | 854 of 1500 | moved 0 {} | pass done   0 8 |  
+choose_new_asid | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+probe_page_size_mask | 1499 of 1500 | moved 0 {} | pass done strong  7 8 |  
+cond_mitigation | 1500 of 1500 | moved 0 {} | pass done   4 8 |  
+x64_setup_rt_frame | 1357 of 1500 | moved 0 {} | pass done strong  8 8 |  
+leave_mm | 1498 of 1500 | moved 0 {} | pass done strong  2 2 |  
+initialize_tlbstate_and_flush | 1376 of 1500 | moved 0 {} | pass done strong  7 8 |  
+intel_pmu_lbr_filter | 1348 of 1450 | moved 0 {} | pass done strong  5 8 |  
+cpu_cache_sysfs_init | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+zhaoxin_pmu_handle_irq | 1122 of 1499 | moved 0 {} | pass done strong  7 8 |  
+do_user_addr_fault | 1220 of 1500 | moved 0 {} | pass done strong  6 8 |  
+flush_tlb_mm_range | 1150 of 1500 | moved 0 {} | pass done   0 8 |  
+handle_page_fault | 1229 of 1500 | moved 0 {} | pass done strong  5 8 |  
+__fwnode_link_add | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+exc_page_fault | 1145 of 1500 | moved 0 {} | pass done strong  6 8 |  
+attribute_container_add_device | 1432 of 1500 | moved 0 {} | pass done strong  7 8 |  
+devm_krealloc | 1355 of 1500 | moved 0 {} | pass done strong  7 8 |  
+_credit_init_bits | 1463 of 1500 | moved 0 {} | pass done strong  8 8 |  
+bus_register | 1387 of 1500 | moved 0 {} | pass done   3 8 |  
+hpet_enable | 1495 of 1500 | moved 0 {} | pass done strong  5 8 |  
+device_links_check_suppliers | 1494 of 1500 | moved 0 {} | pass done strong  8 8 |  
+add_timer_randomness | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+extract_entropy | 1499 of 1500 | moved 0 {} | pass done strong  8 8 |  
+crng_make_state | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+get_random_u16 | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+get_random_u64 | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+get_random_u32 | 1499 of 1500 | moved 0 {} | pass done strong  7 8 |  
+crng_reseed | 1389 of 1500 | moved 0 {} | pass done strong  8 8 |  
+really_probe | 1413 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__device_links_no_driver | 1500 of 1500 | moved 0 {} | pass done   0 8 |  
+get_random_u8 | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+device_links_driver_cleanup | 1499 of 1500 | moved 0 {} | pass done   1 8 |  
+open_collection | 401 of 748 | moved 0 {} | pass done strong  8 8 |  
+swnode_register | 1392 of 1500 | moved 0 {} | pass done strong  8 8 |  
+hid_modify_dquirk | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+hid_parser_global | 695 of 761 | moved 0 {} | pass done strong  5 8 |  
+kernel_ident_mapping_init | 872 of 1500 | moved 0 {} | pass done strong  7 8 |  
+__input_release_device | 1390 of 1500 | moved 0 {} | pass done strong  5 8 |  
+input_uninhibit_device | 1484 of 1500 | moved 0 {} | pass done strong  8 8 |  
+atkbd_set_keycode_table | 1377 of 1500 | moved 0 {} | pass done strong  8 8 |  
+cache_shared_cpu_map_setup | 1081 of 1500 | moved 0 {} | pass done strong  7 8 |  
+atkbd_receive_byte | 1368 of 1500 | moved 0 {} | pass done strong  6 8 |  
+input_ff_create | 1450 of 1500 | moved 0 {} | pass done strong  8 8 |  
+alps_process_bitmap | 1093 of 1500 | moved 14 {'memory': 8, 'crash or clock: !sig 11 / !sig 7': 6} | pass done strong  8 8 | ['returned 1 calls=0:14650fb0739d0383 mem=64a62b2f09e53938 fields', 'returned 1 calls=0:14650fb0739d0383 mem=c927bf2400ee92f5 fields'] 
+__fw_devlink_relax_cycles | 1471 of 1496 | moved 0 {} | pass done   3 8 |  
+alps_process_packet_v1_v2 | 1373 of 1500 | moved 0 {} | pass done strong  8 8 |  
+focaltech_set_input_params | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+cypress_set_input_params | 1128 of 1500 | moved 0 {} | pass done strong  8 8 |  
+device_links_driver_bound | 1500 of 1500 | moved 0 {} | pass done   0 8 |  
+hidinput_allocate | 1499 of 1500 | moved 0 {} | pass done strong  7 8 |  
+psmouse_process_byte | 1442 of 1500 | moved 0 {} | pass done strong  8 8 |  
+synaptics_capability | 1500 of 1500 | moved 0 {} | pass done   3 8 |  
+atkbd_set_device_attrs | 849 of 1500 | moved 0 {} | pass done strong  8 8 |  
+hidinput_configure_usage | 1293 of 1500 | moved 0 {} | pass done   2 8 |  
+i8042_start | 1346 of 1500 | moved 0 {} | pass done strong  8 8 |  
+alps_set_protocol | 1499 of 1500 | moved 0 {} | pass done   3 8 |  
+psmouse_extensions | 1500 of 1500 | moved 0 {} | pass done   4 8 |  
+set_input_params | 766 of 1500 | moved 0 {} | pass done strong  7 8 |  
+input_register_device | 1420 of 1500 | moved 0 {} | pass done strong  7 8 |  
+canon_copy_from_read_buf | 1267 of 1500 | moved 0 {} | pass done strong  7 8 |  
+copy_from_read_buf | 827 of 1500 | moved 0 {} | pass done strong  8 8 |  
+alps_init | 1493 of 1500 | moved 0 {} | pass done strong  8 8 |  
+serio_queue_event | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__serio_register_driver | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+eraser | 1384 of 1500 | moved 0 {} | pass done strong  8 8 |  
+n_tty_receive_break | 1467 of 1500 | moved 0 {} | pass done strong  8 8 |  
+autoconfig_16550a | 1452 of 1500 | moved 0 {} | pass done strong  6 8 |  
+serial_get_or_create_irq_info | 1500 of 1500 | moved 0 {} | pass done   3 8 |  
+psmouse_connect | 813 of 1500 | moved 0 {} | pass done   2 8 |  
+autoconfig | 1500 of 1500 | moved 0 {} | pass done strong  6 8 |  
+hidinput_connect | 937 of 1500 | moved 0 {} | pass done   0 8 |  
+__ps2_command | 1387 of 1490 | moved 0 {} | pass done   1 8 |  
+tty_buffer_alloc | 1500 of 1500 | moved 0 {} | pass done strong  6 8 |  
+lookahead_bufs | 1386 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__uart_read_properties | 1389 of 1500 | moved 0 {} | pass done strong  7 8 |  
+serport_ldisc_read | 1371 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__tty_alloc_driver | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+unix98_pty_init | 1409 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__receive_buf | 1341 of 1489 | moved 1 {'crash or clock: !sig 14 / answer': 1} | fail behaviour   None None |  
+uart_wait_until_sent | 1493 of 1493 | moved 0 {} | pass done strong  8 8 |  
+disassociate_ctty | 1129 of 1500 | moved 0 {} | pass done strong  6 8 |  
+iterate_tty_write | 1034 of 1500 | moved 0 {} | pass done strong  8 8 |  
+tty_port_block_til_ready | 1455 of 1500 | moved 0 {} | pass done strong  8 8 |  
+con_insert_unipair | 750 of 1500 | moved 0 {} | pass done strong  7 8 |  
+serial8250_register_8250_port | 1353 of 1498 | moved 0 {} | pass done strong  8 8 |  
+tty_release | 831 of 1500 | moved 0 {} | pass done   4 8 |  
+tty_port_close | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+n_tty_set_termios | 1497 of 1497 | moved 0 {} | pass done strong  7 8 |  
+serial8250_console_write | 1341 of 1438 | moved 0 {} | pass done strong  8 8 |  
+vt_kdskbent | 1500 of 1500 | moved 0 {} | pass done strong  6 8 |  
+vt_do_kdgkbdiacruc | 1311 of 1500 | moved 0 {} | pass done strong  5 8 |  
+down_read_failed | 1430 of 1492 | moved 0 {} | pass done strong  7 8 |  
+vcs_read | 1327 of 1500 | moved 0 {} | pass done   2 8 |  
+alloc_tty_struct | 939 of 1500 | moved 0 {} | pass done   1 8 |  
+__register_chrdev_region | 1500 of 1500 | moved 0 {} | pass done   3 8 |  
+n_tty_receive_signal_char | 1381 of 1500 | moved 0 {} | pass done strong  6 8 |  
+vga_vesa_blank | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__d_clear_type_and_inode | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+down_write_failed | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+serial8250_do_startup | 1261 of 1409 | moved 0 {} | pass done strong  7 8 |  
+d_lru_add | 1382 of 1500 | moved 0 {} | pass done strong  8 8 |  
+d_lru_del | 1380 of 1500 | moved 0 {} | pass done strong  8 8 |  
+d_lru_isolate | 1499 of 1500 | moved 0 {} | pass done strong  8 8 |  
+d_lru_shrink_move | 1500 of 1500 | moved 0 {} | pass done strong  6 6 |  
+d_shrink_add | 1500 of 1500 | moved 0 {} | pass done strong  6 6 |  
+d_shrink_del | 1500 of 1500 | moved 0 {} | pass done strong  5 8 |  
+__d_alloc | 1350 of 1500 | moved 0 {} | pass done strong  8 8 |  
+handle_ascii | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+n_tty_receive_buf_standard | 1322 of 1450 | moved 0 {} | pass done strong  7 8 |  
+d_alloc_parallel | None of None | moved None None | None    None None |  Unsupported: no input contract under which the C runs cleanly (its recording no longer fits the objects)
+vt_do_kdgkbdiacr | 1312 of 1423 | moved 0 {} | pass done strong  6 8 |  
+copy_string_kernel | 1452 of 1500 | moved 0 {} | pass done   4 8 |  
+fasync_insert_entry | 1500 of 1500 | moved 0 {} | pass done strong  5 8 |  
+alloc_fdtable | 1477 of 1500 | moved 0 {} | pass done strong  8 8 |  
+setup_arg_pages | 1500 of 1500 | moved 0 {} | pass done strong  5 8 |  
+__d_instantiate | 1429 of 1500 | moved 0 {} | pass done strong  8 8 |  
+alloc_empty_file | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+expand_fdtable | 1414 of 1500 | moved 0 {} | pass done strong  8 8 |  
+do_dup2 | 1203 of 1500 | moved 0 {} | pass done strong  7 8 |  
+file_close_fd_locked | 1212 of 1500 | moved 0 {} | pass done strong  6 8 |  
+do_con_trol | 1494 of 1500 | moved 0 {} | pass done   1 8 |  
+vc_selection | 1214 of 1275 | moved 0 {} | pass done strong  5 8 |  
+csi_m | 1337 of 1500 | moved 0 {} | pass done   3 8 |  
+__fput_sync | 1490 of 1500 | moved 0 {} | pass done strong  7 8 |  
+leave_alt_screen | 816 of 1500 | moved 0 {} | pass done strong  6 8 |  
+ioctl_file_dedupe_range | 1182 of 1500 | moved 0 {} | pass done strong  6 8 |  
+fput_close_sync | 1496 of 1500 | moved 0 {} | pass done strong  6 8 |  
+alloc_fs_context | 1305 of 1500 | moved 0 {} | pass done strong  8 8 |  
+fput | 1487 of 1500 | moved 0 {} | pass done strong  7 8 |  
+alloc_empty_backing_file | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__mark_inode_dirty | 1277 of 1500 | moved 0 {} | pass done strong  8 8 |  
+fput_close | 1485 of 1500 | moved 0 {} | pass done strong  5 8 |  
+inode_init_always_gfp | 1383 of 1500 | moved 0 {} | pass done strong  8 8 |  
+shrink_dcache_for_umount | 1376 of 1500 | moved 0 {} | pass done   2 8 |  
+filename_create | 767 of 1500 | moved 0 {} | fail behaviour   None None |  
+__fget_files_rcu | 1205 of 1498 | moved 0 {} | pass done strong  6 8 |  
+handle_lookup_down | 1481 of 1491 | moved 0 {} | fail held-out   None None |  
+n_tty_write | 1390 of 1405 | moved 0 {} | pass done strong  7 8 |  
+__se_sys_linkat | 1339 of 1500 | moved 0 {} | pass done strong  6 8 |  
+__se_sys_renameat2 | 1104 of 1500 | moved 0 {} | pass done strong  5 6 |  
+__filename_parentat | 1500 of 1500 | moved 0 {} | pass done   4 8 |  
+do_file_open | 757 of 1500 | moved 0 {} | pass done   1 8 |  
+filename_mkdirat | 772 of 1500 | moved 0 {} | pass done   1 8 |  
+filename_symlinkat | 815 of 1500 | moved 0 {} | pass done strong  5 8 |  
+link_path_walk | 1481 of 1500 | moved 0 {} | fail behaviour   None None |  
+filename_lookup | 1500 of 1500 | moved 0 {} | pass done   4 8 |  
+filename_rmdir | 788 of 1500 | moved 0 {} | pass done   2 8 |  
+filename_mknodat | 804 of 1500 | moved 0 {} | pass done   1 8 |  
+alloc_vfsmnt | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+pidfs_alloc_file | 1462 of 1500 | moved 0 {} | pass done strong  6 8 |  
+pick_link | 818 of 1500 | moved 0 {} | pass done strong  7 8 |  
+alloc_pipe_info | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+filename_unlinkat | 819 of 1500 | moved 0 {} | pass done   2 8 |  
+do_dentry_open | 1499 of 1500 | moved 0 {} | pass done strong  8 8 |  
+do_file_open_root | 1432 of 1500 | moved 0 {} | pass done   2 8 |  
+filldir | 1199 of 1500 | moved 0 {} | pass done strong  7 8 |  
+filldir64 | 1203 of 1500 | moved 0 {} | pass done strong  7 8 |  
+path_init | 1079 of 1500 | moved 0 {} | pass done strong  8 8 |  
+copy_mnt_ns | 1446 of 1500 | moved 0 {} | pass done   0 8 |  
+vfs_dedupe_file_range_compare | 1438 of 1500 | moved 0 {} | pass done strong  6 8 |  
+poll_schedule_timeout | 1379 of 1500 | moved 0 {} | pass done strong  7 8 |  
+propagate_umount | 913 of 1500 | moved 0 {} | pass done   1 8 |  
+freeze_dec | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+freeze_inc | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+splice_grow_spd | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+super_wake | 1500 of 1500 | moved 0 {} | pass done   2 3 |  
+acpi_os_acquire_raw_lock | None of None | moved None None | None    None None |  Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)
+lookup_last | 1048 of 1500 | moved 0 {} | pass done strong  6 8 |  
+core_sys_select | 964 of 1500 | moved 0 {} | pass done   1 8 |  
+kern_path_parent | 1437 of 1500 | moved 0 {} | pass done   4 8 |  
+do_select | 897 of 1500 | moved 0 {} | pass done   2 8 |  
+grab_held_lock_entry | 1441 of 1500 | moved 0 {} | fail behaviour   None None |  
+res_spin_unlock | 1026 of 1500 | moved 0 {} | fail behaviour   None None |  
+release_held_lock_entry | 1019 of 1500 | moved 0 {} | pass done strong  6 8 |  
+__p4d_alloc_one_noprof | 1454 of 1500 | moved 0 {} | pass done   3 8 |  
+super_dev_add | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__pte_alloc_one_kernel_noprof | 1443 of 1500 | moved 0 {} | pass done strong  8 8 |  
+open_last_lookups | 1046 of 1500 | moved 0 {} | pass done strong  7 8 |  
+pmd_alloc_one_noprof | 1453 of 1500 | moved 0 {} | pass done strong  7 8 |  
+iterate_bvec | 1351 of 1500 | moved 0 {} | pass done strong  8 8 |  
+kstat_incr_softirqs_this_cpu | 999 of 1500 | moved 0 {} | pass done strong  4 4 |  
+dev_xmit_recursion_dec | 1500 of 1500 | moved 0 {} | pass done strong  2 2 |  
+folio_lruvec_lock_irqsave | None of None | moved None None | None    None None |  Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)
+dev_xmit_recursion_inc | 1500 of 1500 | moved 0 {} | pass done strong  2 2 |  
+set_compound_head | 1500 of 1500 | moved 0 {} | pass done strong  3 3 |  
+hlist_add_before_rcu | 1382 of 1500 | moved 0 {} | pass done   0 0 |  
+hlist_replace_rcu | 1368 of 1500 | moved 0 {} | pass done strong  2 2 |  
+__read_seqlock_excl_irqsave | None of None | moved None None | None    None None |  Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)
+percpu_ref_put_many | 895 of 1500 | moved 0 {} | pass done strong  8 8 |  
+percpu_ref_get_many | 956 of 1500 | moved 0 {} | pass done strong  7 8 |  
+__write_seqlock_irqsave | None of None | moved None None | None    None None |  Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)
+__rb_erase_augmented | 997 of 1500 | moved 0 {} | pass done strong  6 8 |  
+uart_port_trylock_irqsave | None of None | moved None None | None    None None |  Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)
+walk_component | 933 of 1500 | moved 0 {} | pass done strong  5 8 |  
+super_dev_next | 794 of 1500 | moved 0 {} | pass done   2 8 |  
+_spin_trylock_irqsave | None of None | moved None None | None    None None |  Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)
+spin_lock_irq_disable | None of None | moved None None | None    None None |  Unsupported: no input contract under which the C runs cleanly (best 36% of inputs valid)
+__skb_insert | 1500 of 1500 | moved 0 {} | pass done strong  5 5 |  
+cpu_smt_mask | 1312 of 1500 | moved 0 {} | pass done strong  5 5 |  
+fastopen_queue_tune | 1500 of 1500 | moved 0 {} | pass done strong  3 3 |  
+_raw_spin_trylock_irq_disable | None of None | moved None None | None    None None |  Unsupported: no input contract under which the C runs cleanly (best 36% of inputs valid)
+percpu_ref_tryget_many | 935 of 1500 | moved 0 {} | pass done strong  6 8 |  
+udp_set_peek_off | 1500 of 1500 | moved 0 {} | pass done strong  5 5 |  
+inet_csk_reset_xmit_timer | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__skb_queue_splice | 1500 of 1500 | moved 0 {} | pass done strong  6 6 |  
+spin_trylock_irq_disable | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+start_creating_path | 787 of 1500 | moved 0 {} | pass done strong  6 8 |  
+__sk_dst_set | 1500 of 1500 | moved 0 {} | pass done strong  6 6 |  
+sk_tx_queue_set | 1500 of 1500 | moved 0 {} | pass done strong  5 5 |  
+sk_dst_set | 1500 of 1500 | moved 0 {} | pass done strong  4 4 |  
+ip_route_connect_init | 1499 of 1500 | moved 0 {} | pass done strong  8 8 |  
+attach_task_ctx_data | 1500 of 1500 | moved 0 {} | fail behaviour   None None |  
+dir_add | 1499 of 1500 | moved 0 {} | pass done   4 8 |  
+alloc_callchain_buffers | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+start_creating_user_path | 773 of 1500 | moved 0 {} | pass done   3 8 |  
+kernel_init_freeable | 1464 of 1500 | moved 0 {} | pass done strong  6 8 |  
+unpack_to_rootfs | 1461 of 1464 | moved 0 {} | pass done   2 8 |  
+detach_task_ctx_data | 1500 of 1500 | moved 0 {} | pass done strong  6 8 |  
+copy_creds | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+start_removing_path | 1427 of 1500 | moved 0 {} | pass done   3 8 |  
+__perf_event_account_interrupt | 1413 of 1500 | moved 0 {} | pass done   4 8 |  
+__pmu_ctx_sched_out | 1425 of 1500 | moved 0 {} | pass done   0 8 |  
+perf_copy_attr | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+ctx_sched_out | 1488 of 1500 | moved 0 {} | pass done   4 8 |  
+seq_read_iter | 924 of 1430 | moved 0 {} | pass done strong  8 8 |  
+ctx_sched_in | 1472 of 1500 | moved 0 {} | pass done   0 8 |  
+__perf_event_overflow | 1228 of 1500 | moved 0 {} | pass done strong  5 8 |  
+anon_pipe_write | 920 of 996 | moved 0 {} | pass done   4 8 |  
+__se_sys_perf_event_open | 1499 of 1500 | moved 0 {} | fail behaviour   None None |  
+find_get_pmu_context | 1402 of 1500 | moved 0 {} | pass done strong  8 8 |  
+ctx_resched | 1499 of 1500 | moved 0 {} | pass done   3 8 |  
+perf_event_aux_pause | 1491 of 1500 | moved 0 {} | pass done strong  7 8 |  
+group_sched_in | 829 of 1500 | moved 0 {} | pass done strong  6 8 |  
+perf_event_addr_filters_apply | 1378 of 1500 | moved 0 {} | pass done   2 8 |  
+perf_event_init_all_cpus | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+perf_event_parse_addr_filter | 1497 of 1500 | moved 0 {} | pass done   2 8 |  
+perf_prepare_sample | 1202 of 1500 | moved 0 {} | fail behaviour   None None |  
+inherit_event | 1438 of 1500 | moved 0 {} | pass done   2 8 |  
+perf_event_mmap_event | 1386 of 1500 | moved 0 {} | pass done   2 8 |  
+perf_init_event | 1499 of 1500 | moved 0 {} | pass done   3 8 |  
+inherit_task_group | 1441 of 1500 | moved 0 {} | pass done   1 8 |  
+perf_event_exit_task | 1363 of 1500 | moved 0 {} | pass done strong  5 8 |  
+perf_sched_cb_inc | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+perf_sched_cb_dec | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+perf_event_release_kernel | 1470 of 1500 | moved 0 {} | pass done   2 8 |  
+swevent_hlist_get_cpu | 1425 of 1500 | moved 0 {} | pass done strong  8 8 |  
+perf_event_remove_on_exec | 1414 of 1500 | moved 0 {} | pass done   1 8 |  
+find_get_context | 1407 of 1493 | moved 0 {} | pass done strong  7 8 |  
+perf_output_put_handle | 1499 of 1500 | moved 0 {} | pass done strong  7 8 |  
+perf_prepare_sample_aux | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+put_event | 1500 of 1500 | moved 0 {} | fail behaviour   None None |  
+perf_mmap_close | 1052 of 1500 | moved 0 {} | pass done strong  6 8 |  
+fork_init | 1387 of 1500 | moved 0 {} | pass done strong  7 8 |  
+__perf_output_begin | 1418 of 1500 | moved 0 {} | pass done strong  6 8 |  
+perf_pending_task | 1499 of 1500 | moved 0 {} | pass done strong  7 8 |  
+groups_alloc | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__kstat_incr_irqs_this_cpu | 1370 of 1500 | moved 0 {} | pass done strong  4 4 |  
+perf_aux_output_begin | 1499 of 1500 | moved 0 {} | pass done strong  8 8 |  
+ring_buffer_attach | 1499 of 1500 | moved 0 {} | pass done   4 8 |  
+set_mm_exe_file | 1354 of 1500 | moved 0 {} | pass done strong  8 8 |  
+replace_mm_exe_file | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+irq_alloc_matrix | 1500 of 1500 | moved 0 {} | pass done strong  6 6 |  
+__unhash_process | 1383 of 1500 | moved 0 {} | pass done strong  5 8 |  
+kthread_cancel_delayed_work_timer | 1383 of 1500 | moved 1500 {'rest': 1500} | pass done  UNSTEADY 0 0 | ['returned void calls=3:f7112e8afc8e5845 mem=0000000000000007 flags=65231fd0dffd650a', 'returned void calls=3:f7112e8afc8e5845 mem=0000000000000007 flags=de0106bf0407be26'] 
+irq_wait_for_interrupt | 1382 of 1494 | moved 0 {} | pass done strong  8 8 |  
+__exit_signal | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+__kthread_cancel_work_sync | 1500 of 1500 | moved 0 {} | pass done strong  5 8 |  
+__percpu_down_read_trylock | 1380 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__do_sys_waitid | 1481 of 1500 | moved 0 {} | pass done   1 8 |  
+coredump_task_exit | 1315 of 1447 | moved 0 {} | pass done strong  7 8 |  
+__se_sys_waitid | 1482 of 1500 | moved 0 {} | pass done   1 8 |  
+__percpu_up_read | 1371 of 1500 | moved 0 {} | pass done strong  4 6 |  
+pid_idr_init | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+__kthread_create_on_node | 903 of 1500 | moved 0 {} | pass done strong  6 8 |  
+__mutex_unlock_slowpath | 1466 of 1500 | moved 0 {} | pass done strong  6 8 |  
+rb_alloc_aux | 913 of 1483 | moved 0 {} | pass done strong  7 8 |  
+perf_output_sample | 1374 of 1500 | moved 0 {} | pass done strong  8 8 |  
+rwsem_mark_wake | 926 of 1500 | moved 0 {} | pass done   3 8 |  
+nbcon_emit_next_record | 1383 of 1500 | moved 0 {} | pass done   4 8 |  
+__mutex_lock_common | 1435 of 1500 | moved 0 {} | pass done   1 8 |  
+rcu_sync_func | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+syslog_print | 370 of 400 | moved 12 {'crash or clock: !sig 11 / !sig 7': 5, 'calls+memory+rest': 1, 'calls+memory': 6} | pass done strong  6 8 | ['call 12: sprintf(0x7ffe17e72d5c, "[%5lu.%06lu]")', 'call 12: sprintf(0x7ffd9fb2966c, "[%5lu.%06lu]")'] 
+prb_reserve_in_last | 832 of 1500 | moved 1391 {'calls+memory': 1391} | pass done  UNSTEADY 0 0 | ['memory then: e.irqflags offset 8: 0x3 -> 0x206', 'memory then: e.irqflags offset 8: 0x3 -> 0x202'] 
+__srcu_read_unlock | 1326 of 1500 | moved 0 {} | pass done   3 8 |  
+alloc_pid | 1399 of 1500 | moved 0 {} | pass done strong  8 8 |  
+syslog_print_all | 334 of 399 | moved 10 {'calls': 6, 'crash or clock: !sig 11 / !sig 7': 2, 'calls+memory': 2} | pass done strong  5 8 | ['call 4: sprintf(0x7fff59e1da2a, "[%5lu.%06lu]")', 'call 4: sprintf(0x7ffe9d206e2a, "[%5lu.%06lu]")'] 
+cpu_curr_snapshot | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+task_group_account_field | 1474 of 1500 | moved 0 {} | pass done strong  1 1 |  
+ttwu_do_activate | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+init_idle | 1325 of 1500 | moved 1 {'calls+memory': 1} | pass done strong  8 8 | ['memory then: idle.cpus_mask.bits offset 808: 0xffffffffffff -> 0x7f5636d90380', 'memory then: idle.cpus_mask.bits offset 808: 0xffffffffffff -> 0x7f48a7990380'] 
+find_later_rq | 1435 of 1500 | moved 0 {} | pass done strong  5 8 |  
+migration_cpu_stop | 1397 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__pr_flush | 372 of 400 | moved 0 {} | pass done strong  6 8 |  
+task_non_contending | 1392 of 1500 | moved 0 {} | pass done strong  7 8 |  
+dequeue_task_fair | 770 of 1500 | moved 0 {} | fail behaviour   None None |  
+percpu_rwsem_wait | 909 of 1041 | moved 0 {} | pass done strong  6 8 |  
+request_threaded_irq | 1200 of 1500 | moved 0 {} | pass done strong  6 8 |  
+__request_region_locked | 1498 of 1498 | moved 0 {} | pass done   4 8 |  
+__active_load_balance_cpu_stop | 1500 of 1500 | moved 0 {} | pass done   4 8 |  
+__setup_irq | 1389 of 1500 | moved 0 {} | pass done strong  5 8 |  
+inactive_task_timer | 887 of 1500 | moved 0 {} | pass done   3 8 |  
+set_idle_cores | 1500 of 1500 | moved 0 {} | pass done strong  1 1 |  
+update_cfs_rq_load_avg | 1498 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__kthread_parkme | 801 of 882 | moved 0 {} | pass done strong  5 8 |  
+select_idle_capacity | 1296 of 1500 | moved 0 {} | pass done   2 8 |  
+select_idle_cpu | 1382 of 1500 | moved 0 {} | pass done   1 8 |  
+util_est_update | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+enqueue_task_fair | 882 of 1500 | moved 0 {} | pass done   4 8 |  
+_raw_spin_rq_lock_irqsave | None of None | moved None None | None    None None |  Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)
+sched_balance_newidle | 1498 of 1500 | moved 0 {} | pass done   0 8 |  
+__do_sys_nice | 1476 of 1500 | moved 0 {} | pass done strong  8 8 |  
+thread_group_cputime | 1500 of 1500 | moved 0 {} | pass done   4 8 |  
+update_sg_lb_stats | 1500 of 1500 | moved 0 {} | pass done   3 8 |  
+update_group_capacity | 771 of 1500 | moved 0 {} | pass done strong  5 8 |  
+sched_copy_attr | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+yield | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+set_next_task_fair | 920 of 1500 | moved 0 {} | pass done   4 8 |  
+__sds_alloc | 1500 of 1500 | moved 0 {} | pass done   4 8 |  
+task_tick_fair | 930 of 1500 | moved 0 {} | pass done   2 8 |  
+asym_cpu_capacity_update_data | 1361 of 1500 | moved 0 {} | pass done strong  7 8 |  
+sched_update_asym_prefer_cpu | 1444 of 1500 | moved 0 {} | pass done strong  6 8 |  
+sched_balance_rq | 1318 of 1500 | moved 0 {} | pass done   0 8 |  
+pick_task_fair | 791 of 1500 | moved 0 {} | pass done   3 8 |  
+__se_sys_sched_setparam | 1481 of 1500 | moved 0 {} | pass done strong  7 8 |  
+__se_sys_sched_setscheduler | 1496 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__do_sys_sched_setparam | 1485 of 1500 | moved 0 {} | pass done strong  5 8 |  
+update_top_cache_domain | 1390 of 1500 | moved 0 {} | pass done strong  6 8 |  
+handle_softirqs | 1432 of 1500 | moved 0 {} | pass done strong  5 8 |  
+run_ktimerd | 1347 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__x64_sys_sched_setparam | 1485 of 1500 | moved 0 {} | pass done strong  5 8 |  
+detach_destroy_domains | 1451 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__x64_sys_sched_setscheduler | 1494 of 1500 | moved 0 {} | pass done strong  5 8 |  
+perf_ioctl | 1229 of 1481 | moved 0 {} | pass done   2 8 |  
+complete_signal | 1109 of 1500 | moved 0 {} | pass done   4 8 |  
+do_sigaction | 1434 of 1500 | moved 0 {} | pass done   4 8 |  
+ttwu_runnable | 1367 of 1387 | moved 0 {} | pass done strong  7 8 |  
+watchdog_check_freq | 1380 of 1500 | moved 0 {} | pass done strong  6 8 |  
+task_work_run | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+task_work_cancel_match | 1500 of 1500 | moved 0 {} | pass done strong  5 8 |  
+process_adjtimex_modes | 1307 of 1500 | moved 0 {} | pass done strong  7 8 |  
+tick_sched_do_timer | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+task_work_add | 1499 of 1500 | moved 0 {} | pass done strong  5 8 |  
+tick_handle_oneshot_broadcast | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__se_sys_prlimit64 | 1411 of 1500 | moved 0 {} | pass done strong  5 8 |  
+get_signal | 1145 of 1500 | moved 0 {} | pass done   0 8 |  
+smpboot_thread_fn | 1393 of 1393 | moved 0 {} | pass done strong  8 8 |  
+timekeeping_adjust | 977 of 1500 | moved 0 {} | pass done strong  8 8 |  
+alloc_node_nr_active | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+timekeeping_update_from_shadow | 1349 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__watchdog_check_cpu_skew | 1500 of 1500 | moved 0 {} | fail behaviour   None None |  
+flush_workqueue_prep_pwqs | 1411 of 1500 | moved 0 {} | pass done   3 8 |  
+hrtimer_interrupt | 1437 of 1500 | moved 0 {} | pass done strong  6 8 |  
+process_unwind_deferred | 1432 of 1500 | moved 0 {} | pass done strong  6 8 |  
+__run_hrtimer | 1168 of 1500 | moved 0 {} | pass done strong  6 8 |  
+drain_workqueue | 810 of 1500 | moved 0 {} | pass done   4 8 |  
+ntp_drain_time_adjust | 800 of 1500 | moved 0 {} | pass done strong  7 8 |  
+ntp_adjtimex | 817 of 1500 | moved 506 {'memory': 460, 'crash or clock: !sig 11 / answer': 46} | pass done strong  8 8 |  
+init_pod_type | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+try_to_grab_pending | None of None | moved None None | None    None None |  Unsupported: no input contract under which the C runs cleanly (best 0% of inputs valid)
+destroy_workqueue | 776 of 1500 | moved 0 {} | pass done   3 8 |  
+put_unbound_pool | 1463 of 1500 | moved 0 {} | pass done   1 8 |  
+mod_delayed_work_on | 1448 of 1495 | moved 0 {} | fail behaviour   None None |  
+wq_adjust_max_active | 1257 of 1500 | moved 0 {} | pass done   1 8 |  
+get_build_id_32 | 1430 of 1500 | moved 0 {} | pass done   4 8 |  
+get_build_id_64 | 1476 of 1500 | moved 0 {} | pass done   1 8 |  
+fprop_new_period | 1469 of 1500 | moved 0 {} | pass done strong  7 8 |  
+__gunzip | 1500 of 1500 | moved 0 {} | pass done   2 8 |  
+fprop_reflect_period_percpu | 1499 of 1500 | moved 0 {} | pass done strong  7 8 |  
+parse_build_id | 1390 of 1500 | moved 0 {} | pass done   2 8 |  
+hex_dump_to_buffer | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+wq_worker_tick | 1347 of 1500 | moved 0 {} | pass done   0 8 |  
+__genradix_ptr_alloc | 1500 of 1500 | moved 0 {} | pass done   4 8 |  
+ida_free | 1500 of 1500 | moved 0 {} | pass done strong  6 8 |  
+get_next_block | 1231 of 1500 | moved 0 {} | pass done   1 8 |  
+_copy_from_iter | 1361 of 1500 | moved 0 {} | pass done   4 8 |  
+drain_dead_softirq_workfn | 941 of 1499 | moved 0 {} | pass done   4 8 |  
+cp_leaf_init | 1073 of 1500 | moved 0 {} | pass done strong  8 8 |  
+iov_iter_extract_folioq_pages | 853 of 1500 | moved 0 {} | pass done   4 8 |  
+mas_new_root | 1361 of 1500 | moved 0 {} | pass done   1 8 |  
+work_grab_pending | None of None | moved None None | None    None None |  Unsupported: no input contract under which the C runs cleanly (best 7% of inputs valid)
+mas_root_expand | 1371 of 1500 | moved 0 {} | pass done strong  8 8 |  
+klist_release | 1500 of 1500 | moved 0 {} | pass done   3 8 |  
+mas_dup_build | 1500 of 1500 | moved 0 {} | pass done   3 8 |  
+__mod_timer | 1398 of 1399 | moved 0 {} | pass done strong  7 8 |  
+nmi_trigger_cpumask_backtrace | 1385 of 1500 | moved 0 {} | pass done strong  7 8 |  
+mas_store_root | 1351 of 1500 | moved 0 {} | pass done strong  7 8 |  
+__rb_insert | None of None | moved None None | None    None None |  Unsupported: no input contract under which the C runs cleanly (best 30% of inputs valid)
+radix_tree_extend | 1132 of 1500 | moved 0 {} | pass done strong  8 8 |  
+iov_iter_extract_kvec_pages | 1361 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__radix_tree_create | 1120 of 1500 | moved 0 {} | pass done strong  6 8 |  
+unxz | 1500 of 1500 | moved 0 {} | pass done strong  5 8 |  
+bucket_table_alloc | 850 of 1500 | moved 0 {} | pass done   2 8 |  
+mas_wr_store_entry | 1271 of 1500 | moved 0 {} | pass done   2 8 |  
+rescuer_thread | 1277 of 1491 | moved 0 {} | pass done   1 8 |  
+rhashtable_lookup_one | 1032 of 1500 | moved 0 {} | pass done strong  5 8 |  
+__rhashtable_init_noprof | 957 of 1500 | moved 0 {} | pass done strong  7 8 |  
+rhashtable_rehash_table | 1033 of 1500 | moved 0 {} | pass done strong  5 8 |  
+rhashtable_walk_start_check | 796 of 1500 | moved 0 {} | pass done strong  5 8 |  
+zlib_fixedtables | 1500 of 1500 | moved 0 {} | pass done   0 0 |  
+xas_expand | 1379 of 1500 | moved 0 {} | pass done strong  8 8 |  
+ZSTD_decompressFrame | 841 of 925 | moved 0 {} | pass done strong  8 8 |  
+pointer | 1095 of 1500 | moved 0 {} | pass done   1 8 |  
+ZSTD_loadDEntropy | 1500 of 1500 | moved 0 {} | pass done   3 8 |  
+__queue_work | 1059 of 1404 | moved 0 {} | pass done strong  7 8 |  
+ZSTD_decompressMultiFrame | 894 of 896 | moved 0 {} | pass done strong  7 8 |  
+ZSTD_decodeSeqHeaders | 937 of 937 | moved 0 {} | pass done strong  8 8 |  
+__radix_tree_preload | 1136 of 1136 | moved 0 {} | pass done strong  7 8 |  
+__rhashtable_walk_find_next | 842 of 1500 | moved 0 {} | pass done   3 8 |  
+do_sync_mmap_readahead | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+ZSTD_decompressSequencesLong_body | 535 of 906 | moved 0 {} | pass done   2 8 |  
+ZSTD_decompressSequences_body | 637 of 907 | moved 0 {} | pass done   1 8 |  
+try_to_wake_up | 1264 of 1397 | moved 0 {} | pass done   1 8 |  
+ZSTD_decompressBlock_internal | 888 of 906 | moved 0 {} | pass done strong  7 8 |  
+vsnprintf | 1494 of 1500 | moved 0 {} | pass done   3 8 |  
+ZSTD_decompressSequences_bodySplitLitBuffer | 663 of 907 | moved 0 {} | pass done   3 8 |  
+ZSTD_decodeLiteralsBlock | 919 of 924 | moved 0 {} | pass done strong  8 8 |  
+copy_from_kernel_nofault | 1383 of 1500 | moved 0 {} | pass done strong  5 8 |  
+copy_to_kernel_nofault | 1404 of 1500 | moved 0 {} | pass done strong  6 8 |  
+do_fault_around | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__folio_batch_add_and_move | 1092 of 1500 | moved 0 {} | pass done strong  7 8 |  
+folio_wait_bit_common | 1080 of 1500 | moved 0 {} | pass done   3 8 |  
+__filemap_add_folio | 1383 of 1500 | moved 0 {} | pass done strong  7 8 |  
+xas_create | 986 of 1423 | moved 0 {} | pass done strong  7 8 |  
+mempool_free_bulk | 946 of 1500 | moved 0 {} | pass done strong  5 8 |  
+do_swap_page | 880 of 1500 | moved 0 {} | fail behaviour   None None |  
+finish_fault | 1175 of 1500 | moved 0 {} | pass done strong  5 8 |  
+xas_store | 857 of 1413 | moved 0 {} | pass done strong  5 8 |  
+ntp_drain_time_offset | 754 of 1500 | moved 0 {} | None    None None |  Transient: the C driver did not answer every input
+mlock_folio | 1099 of 1500 | moved 0 {} | pass done strong  6 8 |  
+mlock_new_folio | 1102 of 1500 | moved 0 {} | pass done strong  5 8 |  
+munlock_folio | 1139 of 1500 | moved 0 {} | pass done   4 8 |  
+do_mmap | 1500 of 1500 | moved 0 {} | pass done strong  6 8 |  
+find_zone_movable_pfns_for_nodes | 1406 of 1500 | moved 0 {} | pass done strong  6 8 |  
+domain_dirty_limits | 1381 of 1500 | moved 0 {} | pass done strong  8 8 |  
+mempool_init_node | 1411 of 1480 | moved 0 {} | pass done   4 8 |  
+domain_update_dirty_limit | 1500 of 1500 | moved 0 {} | pass done strong  7 8 |  
+memblock_add_range | 792 of 1463 | moved 0 {} | pass done strong  6 8 |  
+balance_dirty_pages | 1122 of 1500 | moved 0 {} | pass done   3 8 |  
+wb_position_ratio | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+memblock_add | 866 of 1500 | moved 0 {} | pass done strong  5 8 |  
+do_writepages | 1466 of 1500 | moved 0 {} | pass done strong  8 8 |  
+boost_watermark | 1500 of 1500 | moved 0 {} | fail behaviour   None None |  
+balance_dirty_pages_ratelimited_flags | 1153 of 1500 | moved 0 {} | pass done   2 8 |  
+wb_update_dirty_ratelimit | 1248 of 1500 | moved 0 {} | pass done strong  7 8 |  
+memblock_double_array | 883 of 1499 | moved 0 {} | pass done   4 8 |  
+memblock_add_node | 885 of 1498 | moved 0 {} | pass done   3 8 |  
+folio_account_dirtied | 1447 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__oom_kill_process | 1390 of 1500 | moved 0 {} | pass done   1 8 |  
+xz_dec_lzma2_run | 1350 of 1414 | moved 0 {} | pass done strong  7 8 |  
+free_tail_page_prepare | 1418 of 1500 | moved 0 {} | pass done   2 8 |  
+pcpu_alloc_alloc_info | 1165 of 1500 | moved 0 {} | pass done strong  8 8 |  
+pcpu_balance_populated | 1189 of 1500 | moved 0 {} | fail behaviour   None None |  
+mempool_resize | 960 of 1483 | moved 0 {} | pass done   3 8 |  
+pcpu_create_chunk | 1205 of 1500 | moved 0 {} | pass done strong  6 8 |  
+folio_referenced_one | 1351 of 1500 | moved 0 {} | pass done strong  6 8 |  
+free_frozen_page_commit | 839 of 1500 | moved 0 {} | pass done strong  6 8 |  
+dup_mmap | 1365 of 1400 | moved 0 {} | pass done strong  7 8 |  
+get_page_from_freelist | 885 of 1500 | moved 0 {} | pass done strong  6 8 |  
+__kmalloc_large_noprof | 1498 of 1500 | moved 0 {} | fail behaviour   None None |  
+anon_vma_clone | 761 of 1500 | moved 0 {} | pass done strong  8 8 |  
+page_vma_mapped_walk | 1414 of 1500 | moved 0 {} | pass done   3 8 |  
+get_from_partial_node | 1421 of 1500 | moved 0 {} | pass done strong  8 8 |  
+unlink_anon_vmas | 365 of 719 | moved 0 {} | pass done strong  8 8 |  
+__kmem_cache_create_args | 1476 of 1494 | moved 0 {} | fail behaviour   None None |  
+__pcs_replace_full_main | 1397 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__alloc_pages_may_oom | 1282 of 1500 | moved 0 {} | pass done   3 8 |  
+__pcs_replace_empty_main | 1367 of 1500 | moved 0 {} | pass done strong  8 8 |  
+flush_rcu_sheaf | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+__free_pages_prepare | 972 of 1500 | moved 0 {} | pass done strong  6 8 |  
+get_partial_node_bulk | 1500 of 1500 | moved 0 {} | pass done strong  6 8 |  
+pcpu_block_update_hint_alloc | 751 of 1495 | moved 0 {} | pass done strong  5 8 |  
+__kmalloc_flags_noprof | 870 of 1500 | moved 0 {} | pass done   0 8 |  
+__purge_vmap_area_lazy | None of None | moved None None | None    None None |  Unsupported: no input contract under which the C runs cleanly (its recording no longer fits the objects)
+slab_free | 782 of 1500 | moved 0 {} | pass done   4 8 |  
+prepare_scan_control | 1438 of 1500 | moved 0 {} | pass done strong  6 8 |  
+__get_vm_area_node | 1144 of 1500 | moved 0 {} | fail behaviour   None None |  
+dec_main | 1135 of 1496 | moved 0 {} | pass done   4 8 |  
+kswapd_try_to_sleep | 1360 of 1500 | moved 0 {} | pass done strong  5 8 |  
+__alloc_pages_slowpath | 1439 of 1497 | moved 0 {} | fail behaviour   None None |  
+vmap_init_nodes | 1111 of 1500 | moved 0 {} | pass done strong  6 8 |  
+vma_merge_existing_range | 1381 of 1500 | moved 0 {} | pass done   1 8 |  
+workingset_init | 1500 of 1500 | moved 0 {} | pass done strong  8 8 |  
+page_cache_ra_order | 1473 of 1485 | moved 0 {} | pass done strong  8 8 |  
+wakeup_kswapd | 1383 of 1500 | moved 0 {} | pass done   3 8 |  
+shrink_folio_list | 1500 of 1500 | moved 0 {} | pass done   0 8 |  
+vm_area_alloc_pages | 944 of 1424 | moved 0 {} | pass done strong  6 8 |  
+truncate_inode_pages_range | 873 of 1484 | moved 0 {} | pass done   2 8 |  
+reclaim_clean_pages_from_list | 1500 of 1500 | moved 0 {} | pass done   0 8 |  
+mmap_region | 994 of 1337 | moved 0 {} | pass done strong  8 8 |  
+vms_gather_munmap_vmas | 864 of 1266 | moved 0 {} | pass done strong  5 8 |  
+balance_pgdat | 1278 of 1383 | moved 0 {} | pass done strong  8 8 |  
+shrink_node | 1273 of 1404 | moved 0 {} | pass done   1 8 |  

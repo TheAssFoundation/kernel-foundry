@@ -1,0 +1,34 @@
+589 functions
+
+the stored Rust on a test made today
+    399  passes, strong
+    147  passes, weak
+     21  REFUSED (behaviour)
+     16  no test under today's Anvil
+      5  passes, the C wavers (unsteady)
+      1  REFUSED (held-out)
+
+why no test
+     13  Unsupported: no input contract under which the C runs cleanly (best N% of inputs valid)
+      2  Unsupported: no input contract under which the C runs cleanly (its recording no longer fit
+      1  Transient: the C driver did not answer every input
+
+functions whose C still answers differently on 4 runs, by what differs
+      4  calls+memory
+      3  rest
+      3  memory
+      3  crash or clock: !sig 11 / !sig 7
+      1  crash or clock: !sig 14 / answer
+      1  calls+memory+rest
+      1  calls
+      1  crash or clock: !sig 11 / answer
+
+first differing line
+      2  call N: sprintf(N, "[%Nlu.%Nlu]")
+      1  returned N calls=N:N mem=N cpu=N node=N
+      1  returned void calls=N:N mem=N cpu=N node=N
+      1  returned void calls=N:N mem=N fpstate
+      1  returned N calls=N:N mem=N fields
+      1  returned void calls=N:N mem=N flags=N
+      1  memory then: e.irqflags offset N: N -> N
+      1  memory then: idle.cpus_mask.bits offset N: N -> N

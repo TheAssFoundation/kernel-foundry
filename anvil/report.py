@@ -46,8 +46,12 @@ def summary(store):
            if (i['data'].get('result') or {}).get('second')}
     if odd:
         out['second_compilation_differs'] = odd
-    for state in ('weak', 'unsupported', 'exhausted', 'parked', 'untestable'):
+    for state in ('weak', 'unsupported', 'exhausted', 'parked'):
         items = store.select(state=state)
         if items:
             out[state + '_why'] = dict(collections.Counter(_bucket(i['reason']) for i in items).most_common(15))
+    from . import unverifiable
+    g = unverifiable.groups(store)
+    if g:      # no test possible, by kind of reason (the owner's handoff of 31 Dec 2026): separate from weak
+        out['unverifiable_by_reason'] = {k: dict(functions=len(v), meaning=unverifiable.KINDS.get(k, '')) for k, v in sorted(g.items(), key=lambda kv: -len(kv[1]))}
     return out

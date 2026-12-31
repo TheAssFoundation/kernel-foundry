@@ -1,0 +1,149 @@
+40 functions judged in the booted kernel. A pass says: the same return value, calls and writes as the C ON THE PATHS THAT RAN.
+137 of 242 branch directions ran; 105 did not, and for those nothing is known. Every branch ran in 24 of 40 functions.
+A pass here stays WEAK (the owner, 30 December 2026). One call at a time: races between processors are not seen at all.
+
+free_kthread_struct: agrees with the C on the paths that ran: 8 states from 1 real call(s), 2 of 2 branch directions ran: every one
+generic_file_mmap_prepare: agrees with the C on the paths that ran: 22 states from 3 real call(s), 3 of 4 branch directions ran; 1 NOT RUN, nothing is known about them
+    not run: generic_file_mmap_prepare+0x14  je     ffffffff810a0191  never jumped
+smp_text_poke_single: agrees with the C on the paths that ran: 34 states from 8 real call(s), it has no branch of its own
+task_work_match: agrees with the C on the paths that ran: 7 states from 1 real call(s), it has no branch of its own
+timer_interrupt: agrees with the C on the paths that ran: 5 states from 1 real call(s), it has no branch of its own
+__device_driver_lock: agrees with the C on the paths that ran: 27 states from 4 real call(s), 1 of 6 branch directions ran; 5 NOT RUN, nothing is known about them
+    not run: __device_driver_lock+0xb  je     ffffffff8117ebb7  never went on
+    not run: __device_driver_lock+0x10  je     ffffffff8117ebb7  never went on
+    not run: __device_driver_lock+0x10  je     ffffffff8117ebb7  never jumped
+    not run: __device_driver_lock+0x16  je     ffffffff8117ebb7  never went on
+    not run: __device_driver_lock+0x16  je     ffffffff8117ebb7  never jumped
+ramfs_symlink: agrees with the C on the paths that ran: 7 states from 1 real call(s), 2 of 4 branch directions ran; 2 NOT RUN, nothing is known about them
+    not run: ramfs_symlink+0x24  je     ffffffff8111968f  never jumped
+    not run: ramfs_symlink+0x41  je     ffffffff81119696  never went on
+exact_lock: agrees with the C on the paths that ran: 7 states from 1 real call(s), it has no branch of its own
+workingset_activation: agrees with the C on the paths that ran: 9 states from 1 real call(s), 4 of 4 branch directions ran: every one
+__perf_event_read: agrees with the C on the paths that ran: 12 states from 1 real call(s), 12 of 26 branch directions ran; 14 NOT RUN, nothing is known about them
+    not run: __perf_event_read+0x75  jne    ffffffff81093e40  never went on
+    not run: __perf_event_read+0x7e  je     ffffffff81093ebe  never went on
+    not run: __perf_event_read+0x7e  je     ffffffff81093ebe  never jumped
+    not run: __perf_event_read+0x8e  je     ffffffff81093e98  never went on
+    not run: __perf_event_read+0xb1  jne    ffffffff81093e83  never went on
+    not run: __perf_event_read+0xb1  jne    ffffffff81093e83  never jumped
+    not run: __perf_event_read+0xca  je     ffffffff81093edf  never went on
+    not run: __perf_event_read+0xca  je     ffffffff81093edf  never jumped
+    not run: __perf_event_read+0x109  je     ffffffff81093e40  never went on
+    not run: __perf_event_read+0x109  je     ffffffff81093e40  never jumped
+    not run: __perf_event_read+0x12a  je     ffffffff81093e8c  never went on
+    not run: __perf_event_read+0x12a  je     ffffffff81093e8c  never jumped
+    not run: __perf_event_read+0x135  jne    ffffffff81093f0a  never went on
+    not run: __perf_event_read+0x135  jne    ffffffff81093f0a  never jumped
+irq_activate: agrees with the C on the paths that ran: 29 states from 4 real call(s), 2 of 2 branch directions ran: every one
+tty_unthrottle: agrees with the C on the paths that ran: 8 states from 1 real call(s), 3 of 4 branch directions ran; 1 NOT RUN, nothing is known about them
+    not run: tty_unthrottle+0x2e  je     ffffffff81158855  never jumped
+__x64_sys_getrusage: agrees with the C on the paths that ran: 6 states from 1 real call(s), 1 of 2 branch directions ran; 1 NOT RUN, nothing is known about them
+    not run: __x64_sys_getrusage+0x10  jb     ffffffff81046e7d  never jumped
+mm_sysfs_init: DIFFERS from the C on 1 of 1 states (it has no branch of its own)
+irq_work_single: agrees with the C on the paths that ran: 8 states from 1 real call(s), 2 of 2 branch directions ran: every one
+mas_alloc_nodes: agrees with the C on the paths that ran: 53 states from 8 real call(s), 5 of 18 branch directions ran; 13 NOT RUN, nothing is known about them
+    not run: mas_alloc_nodes+0x7  je     ffffffff811abe3f  never jumped
+    not run: mas_alloc_nodes+0x1c  jne    ffffffff811abdc5  never jumped
+    not run: mas_alloc_nodes+0x23  je     ffffffff811abe40  never went on
+    not run: mas_alloc_nodes+0x2c  jne    ffffffff811abe5b  never went on
+    not run: mas_alloc_nodes+0x2c  jne    ffffffff811abe5b  never jumped
+    not run: mas_alloc_nodes+0x41  je     ffffffff811abe18  never went on
+    not run: mas_alloc_nodes+0x41  je     ffffffff811abe18  never jumped
+    not run: mas_alloc_nodes+0x4d  jbe    ffffffff811abe31  never went on
+    not run: mas_alloc_nodes+0x4d  jbe    ffffffff811abe31  never jumped
+    not run: mas_alloc_nodes+0x65  je     ffffffff811abe31  never went on
+    not run: mas_alloc_nodes+0x65  je     ffffffff811abe31  never jumped
+    not run: mas_alloc_nodes+0x8f  je     ffffffff811abe07  never jumped
+    not run: mas_alloc_nodes+0xa5  jne    ffffffff811abe39  never jumped
+serio_uevent: agrees with the C on the paths that ran: 9 states from 1 real call(s), 10 of 16 branch directions ran; 6 NOT RUN, nothing is known about them
+    not run: serio_uevent+0x27  jne    ffffffff811871ef  never jumped
+    not run: serio_uevent+0x42  jne    ffffffff811871ef  never jumped
+    not run: serio_uevent+0x59  jne    ffffffff811871ef  never jumped
+    not run: serio_uevent+0x70  jne    ffffffff811871ef  never jumped
+    not run: serio_uevent+0x95  jne    ffffffff811871ef  never jumped
+    not run: serio_uevent+0xbb  jne    ffffffff811871ef  never jumped
+prb_commit: agrees with the C on the paths that ran: 22 states from 3 real call(s), 2 of 2 branch directions ran: every one
+cpu_clock_event_init: agrees with the C on the paths that ran: 10 states from 1 real call(s), 6 of 6 branch directions ran: every one
+free_pgtables: agrees with the C on the paths that ran: 7 states from 1 real call(s), 2 of 18 branch directions ran; 16 NOT RUN, nothing is known about them
+    not run: free_pgtables+0x41  jne    ffffffff810b4832  never went on
+    not run: free_pgtables+0x4e  je     ffffffff810b4832  never went on
+    not run: free_pgtables+0x4e  je     ffffffff810b4832  never jumped
+    not run: free_pgtables+0x88  jne    ffffffff810b47b4  never went on
+    not run: free_pgtables+0x88  jne    ffffffff810b47b4  never jumped
+    not run: free_pgtables+0xb3  jne    ffffffff810b47f5  never went on
+    not run: free_pgtables+0xb3  jne    ffffffff810b47f5  never jumped
+    not run: free_pgtables+0xc3  jb     ffffffff810b4806  never went on
+    not run: free_pgtables+0xc3  jb     ffffffff810b4806  never jumped
+    not run: free_pgtables+0x151  je     ffffffff810b4936  never went on
+    not run: free_pgtables+0x177  ja     ffffffff810b48ca  never went on
+    not run: free_pgtables+0x177  ja     ffffffff810b48ca  never jumped
+    not run: free_pgtables+0x1a6  jne    ffffffff810b488a  never went on
+    not run: free_pgtables+0x1a6  jne    ffffffff810b488a  never jumped
+    not run: free_pgtables+0x209  jne    ffffffff810b4887  never went on
+    not run: free_pgtables+0x209  jne    ffffffff810b4887  never jumped
+i8042_aux_write: agrees with the C on the paths that ran: 7 states from 1 real call(s), it has no branch of its own
+async_schedule_node_domain: agrees with the C on the paths that ran: 9 states from 1 real call(s), 6 of 8 branch directions ran; 2 NOT RUN, nothing is known about them
+    not run: async_schedule_node_domain+0x2a  je     ffffffff8105452a  never jumped
+    not run: async_schedule_node_domain+0x62  jae    ffffffff81054555  never went on
+init_sigframe_size: agrees with the C on the paths that ran: 1 states from 1 real call(s), it has no branch of its own
+x86_vector_activate: agrees with the C on the paths that ran: 39 states from 4 real call(s), 30 of 38 branch directions ran; 8 NOT RUN, nothing is known about them
+    not run: x86_vector_activate+0xd  je     ffffffff8102c4a4  never jumped
+    not run: x86_vector_activate+0x1c  jne    ffffffff8102c492  never jumped
+    not run: x86_vector_activate+0x53  je     ffffffff8102c5ce  never jumped
+    not run: x86_vector_activate+0x66  jne    ffffffff8102c4dc  never jumped
+    not run: x86_vector_activate+0x9a  jae    ffffffff8102c51d  never went on
+    not run: x86_vector_activate+0xda  je     ffffffff8102c571  never jumped
+    not run: x86_vector_activate+0xe9  jne    ffffffff8102c55f  never jumped
+    not run: x86_vector_activate+0x139  js     ffffffff8102c624  never went on
+__xa_alloc: agrees with the C on the paths that ran: 22 states from 3 real call(s), 6 of 8 branch directions ran; 2 NOT RUN, nothing is known about them
+    not run: __xa_alloc+0x56  jne    ffffffff811bbb61  never jumped
+    not run: __xa_alloc+0xcc  jne    ffffffff811bbaef  never jumped
+pmd_install: agrees with the C on the paths that ran: 16 states from 2 real call(s), 4 of 4 branch directions ran: every one
+select_collect_umount: agrees with the C on the paths that ran: 8 states from 1 real call(s), 2 of 2 branch directions ran: every one
+page_put_link: agrees with the C on the paths that ran: 8 states from 1 real call(s), 2 of 2 branch directions ran: every one
+jiffies_to_timespec64: agrees with the C on the paths that ran: 7 states from 1 real call(s), it has no branch of its own
+cpupri_set: agrees with the C on the paths that ran: 17 states from 2 real call(s), 12 of 12 branch directions ran: every one
+__ns_common_free: agrees with the C on the paths that ran: 7 states from 1 real call(s), it has no branch of its own
+dput_to_list: agrees with the C on the paths that ran: 14 states from 2 real call(s), 1 of 14 branch directions ran; 13 NOT RUN, nothing is known about them
+    not run: dput_to_list+0x10  je     ffffffff810f3ae6  never jumped
+    not run: dput_to_list+0x23  je     ffffffff810f3b05  never went on
+    not run: dput_to_list+0x23  je     ffffffff810f3b05  never jumped
+    not run: dput_to_list+0x29  jne    ffffffff810f3b05  never went on
+    not run: dput_to_list+0x29  jne    ffffffff810f3b05  never jumped
+    not run: dput_to_list+0x33  je     ffffffff810f3b15  never went on
+    not run: dput_to_list+0x33  je     ffffffff810f3b15  never jumped
+    not run: dput_to_list+0x3c  jne    ffffffff810f3ae2  never went on
+    not run: dput_to_list+0x3c  jne    ffffffff810f3ae2  never jumped
+    not run: dput_to_list+0x6f  je     ffffffff810f3b45  never went on
+    not run: dput_to_list+0x6f  je     ffffffff810f3b45  never jumped
+    not run: dput_to_list+0x86  jne    ffffffff810f3b05  never went on
+    not run: dput_to_list+0x86  jne    ffffffff810f3b05  never jumped
+__msecs_to_jiffies: agrees with the C on the paths that ran: 56 states from 8 real call(s), it has no branch of its own
+detach_entity_load_avg: agrees with the C on the paths that ran: 7 states from 1 real call(s), it has no branch of its own
+irq_to_desc: agrees with the C on the paths that ran: 42 states from 6 real call(s), it has no branch of its own
+i8042_aux_test_irq: agrees with the C on the paths that ran: 0 states from 2 real call(s), 11 of 14 branch directions ran; 3 NOT RUN, nothing is known about them
+    not run: i8042_aux_test_irq+0x36  je     ffffffff81188af3  never jumped
+    not run: i8042_aux_test_irq+0x45  jne    ffffffff81188af3  never jumped
+    not run: i8042_aux_test_irq+0x58  jae    ffffffff81188afb  never went on
+sync_lazytime: agrees with the C on the paths that ran: 8 states from 1 real call(s), 3 of 10 branch directions ran; 7 NOT RUN, nothing is known about them
+    not run: sync_lazytime+0x13  je     ffffffff8110abb1  never went on
+    not run: sync_lazytime+0x23  jb     ffffffff8110abbd  never went on
+    not run: sync_lazytime+0x23  jb     ffffffff8110abbd  never jumped
+    not run: sync_lazytime+0x2c  je     ffffffff8110abdb  never went on
+    not run: sync_lazytime+0x2c  je     ffffffff8110abdb  never jumped
+    not run: sync_lazytime+0x4c  je     ffffffff8110abe2  never went on
+    not run: sync_lazytime+0x4c  je     ffffffff8110abe2  never jumped
+klist_iter_init_node: agrees with the C on the paths that ran: 56 states from 8 real call(s), 1 of 12 branch directions ran; 11 NOT RUN, nothing is known about them
+    not run: klist_iter_init_node+0xe  je     ffffffff811a6ea5  never went on
+    not run: klist_iter_init_node+0x26  je     ffffffff811a6e8b  never went on
+    not run: klist_iter_init_node+0x26  je     ffffffff811a6e8b  never jumped
+    not run: klist_iter_init_node+0x32  je     ffffffff811a6e8e  never went on
+    not run: klist_iter_init_node+0x32  je     ffffffff811a6e8e  never jumped
+    not run: klist_iter_init_node+0x39  jne    ffffffff811a6e78  never went on
+    not run: klist_iter_init_node+0x39  jne    ffffffff811a6e78  never jumped
+    not run: klist_iter_init_node+0x45  js     ffffffff811a6ea6  never went on
+    not run: klist_iter_init_node+0x45  js     ffffffff811a6ea6  never jumped
+    not run: klist_iter_init_node+0x4a  je     ffffffff811a6ea0  never went on
+    not run: klist_iter_init_node+0x4a  je     ffffffff811a6ea0  never jumped
+fs_context_for_reconfigure: agrees with the C on the paths that ran: 8 states from 1 real call(s), 2 of 2 branch directions ran: every one
+init_mm_internals: agrees with the C on the paths that ran: 1 states from 1 real call(s), it has no branch of its own
