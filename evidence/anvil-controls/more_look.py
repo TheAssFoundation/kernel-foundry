@@ -6,7 +6,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True; sys.path.insert(0, '.')
 from anvil import check, controls, census, oracle as O
 from anvil.store import Store
-OUT = Path('out/anvil'); W = '/tmp/opencode/more'; G = {}
+OUT = Path('out/anvil'); W = '/tmp/more'; G = {}
 WAYS = dict(as_it_is={}, four_times_the_inputs=dict(more_inputs=16000), fuzzer_always=dict(fuzz_always=True)) if len(sys.argv) < 4 else dict(fuzzer_run_1=dict(fuzz_always=True), fuzzer_run_2=dict(fuzz_always=True))
 def one(job):
     (label, key, kind, rust, base), way = job

@@ -15,11 +15,11 @@ ok = True
 for key, want in (('include/linux/etherdevice.h::ether_addr_equal', 9), ('include/linux/skbuff.h::skb_is_gso', 1), ('include/net/ip.h::snmp_get_cpu_field64', 37)):
     it = store.item(key); rec = fns[key]; old = store.get_json(it['data']['oracle'])
     src = store.get(it['data']['result']['rust']).decode()
-    with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+    with tempfile.TemporaryDirectory(dir='/tmp') as T:
         new = O.build(rec, units, Path(T), context.original(corpus, rec) or '', key=key)
     same = new['tune'] == old['tune']
     struck = sum(a != '~' and b == '~' for a, b in zip(old['tune_expected'], new['tune_expected'])) if same else None
-    with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+    with tempfile.TemporaryDirectory(dir='/tmp') as T:
         v = check.check(new, units, rec, src, Path(T))
     good = commands.outdated(old) and not commands.outdated(new) and (struck == want or not same) and v['verdict'] == 'pass'
     ok &= good
@@ -28,7 +28,7 @@ for key, want in (('include/linux/etherdevice.h::ether_addr_equal', 9), ('includ
 os.environ['ANVIL_SECOND'] = '1'
 for key, want in (('arch/x86/events/amd/core.c::amd_pmu_disable_event', True), ('kernel/umh.c::helper_unlock', False), ('lib/xz/xz_dec_bcj.c::bcj_armthumb', False)):
     it = store.item(key); rec = fns[key]; o = store.get_json(it['data']['oracle']); src = store.get(it['data']['result']['rust']).decode()
-    with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+    with tempfile.TemporaryDirectory(dir='/tmp') as T:
         v = check.check(o, units, rec, src, Path(T))
     n = v.get('stats', {}).get('second')
     print('REPORT (switched on by hand; expected to see the first one:', want, ')', key.split('::')[1], '| verdict', v['verdict'], '| inputs that differ against the second compilation:', n)

@@ -18,7 +18,7 @@ def one(job):
     t = time.time(); r = dict(label=label, key=key)
     try:
         it = G['store'].item(key); rec = G['fns'][key]; o = G['store'].get_json(it['data']['oracle'])
-        with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+        with tempfile.TemporaryDirectory(dir='/tmp') as T:
             w = Path(T)
             check.prepare(o, G['units'], rec, w)
             o, _ = check.settle(o, w)

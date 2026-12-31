@@ -15,8 +15,8 @@ status|faults|show|report|pause|resume|watch|dash|next|--version|-h|--help|"")
     # read-only or instant commands need no scope
     cd "$root"; exec /usr/bin/python3 -B -m anvil "$@" ;;
 esac
-mkdir -p /tmp/opencode "$root/out/anvil"
-scratch=$(mktemp -d /tmp/opencode/anvil.XXXXXX)
+mkdir -p /tmp "$root/out/anvil"
+scratch=$(mktemp -d /tmp/anvil.XXXXXX)
 trap 'rm -rf -- "$scratch"' EXIT
 [[ $(findmnt -T "$scratch" -n -o FSTYPE) == tmpfs ]] || { echo "scratch $scratch is not in RAM" >&2; exit 1; }
 unit="anvil-$1-$$"

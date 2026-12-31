@@ -24,7 +24,7 @@ def one(key):
     for mode, env in (('declaration', dict(ANVIL_TRAPS='decl', ANVIL_JUNK='0')), ('running', dict(ANVIL_TRAPS='0', ANVIL_JUNK='1'))):
         os.environ.update(env); t = time.time()
         try:
-            with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+            with tempfile.TemporaryDirectory(dir='/tmp') as T:
                 os.environ['ANVIL_SCRATCH'] = T
                 if mode == 'declaration':
                     p = check.trap_problem(units, rec, src, only={'decl'})

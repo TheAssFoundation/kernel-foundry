@@ -498,7 +498,7 @@ def main():
         only = set(Path(a.keys).read_text().split('\n')) if a.keys else None
         rows = [r for r in rows if (not a.match or re.search(a.match, r[0])) and (only is None or r[0] in only)]
         rows = rows[:a.sample] if a.newest else random.Random(a.seed).sample(rows, min(a.sample, len(rows)))
-    base = '/tmp/opencode' if Path('/tmp/opencode').is_dir() else None       # the lab's scratch in RAM
+    base = '/tmp' if Path('/tmp').is_dir() else None       # the lab's scratch in RAM
     good = True
     with tempfile.TemporaryDirectory(prefix='anvil-look-', dir=os.environ.get('ANVIL_SCRATCH') or base) as tmp:
         env = dict(tmp=tmp, units=oracles.Units(corpus, Path(tmp) / 'objcache'), recs={f['key']: f for f in census.load(corpus)}, mutants=cfg.get('mutants', 8),

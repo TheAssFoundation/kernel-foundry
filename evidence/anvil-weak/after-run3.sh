@@ -13,10 +13,10 @@ while systemctl --user is-active --quiet "$unit"; do sleep 60; done
 log "$unit has ended"
 python3 -B -m anvil status | python3 -c 'import sys,json; print(json.load(sys.stdin)["counts"])' > evidence/anvil-ladder/counts-when-old-run-ended.txt
 python3 -B $E/aw3_compare.py --list > $E/aw3-result.txt 2>&1; log "comparison written, exit $?"
-mkdir -p /tmp/opencode/anvil-look
-ANVIL_SCRATCH=/tmp/opencode/anvil-look systemd-run --user --scope --quiet --collect --unit="anvil-weak-rejected-$$" -p MemoryHigh=12G -p MemoryMax=16G \
+mkdir -p /tmp/anvil-look
+ANVIL_SCRATCH=/tmp/anvil-look systemd-run --user --scope --quiet --collect --unit="anvil-weak-rejected-$$" -p MemoryHigh=12G -p MemoryMax=16G \
   nice -n 15 python3 -B $E/kit/weak_look.py --sample 300 --states verified --rejected --jobs 8 --json $E/look-verified-rejected300.json > $E/look-verified-rejected300.txt 2>&1
-log "weak_look --rejected ended, exit $?"; rm -rf /tmp/opencode/anvil-look
+log "weak_look --rejected ended, exit $?"; rm -rf /tmp/anvil-look
 python3 -B $E/kit/weak_breakdown.py > $E/breakdown-after-fixes.txt 2>&1
 if systemctl --user list-units 'anvil-run-*' --no-legend | grep -q running; then log "another run is already going: none started here"; exit 0; fi
 log "starting the run with the ladder and 0.5.3"

@@ -9,7 +9,7 @@ from anvil import census, layout, oracle as O
 C = Path('out/anvil/corpus/lab'); db = sqlite3.connect('file:out/anvil/state/anvil.sqlite?mode=ro', uri=True)
 ks = [k for k, in db.execute("select key from items where state='unsupported' and reason like 'no input contract%' order by key")]
 ks = random.Random(int(sys.argv[2])).sample(ks, int(sys.argv[1])); recs = {f['key']: f for f in census.load(C)}
-T = tempfile.TemporaryDirectory(prefix='anvil-uns-', dir='/tmp/opencode'); u = O.Units(C, Path(T.name) / 'o')
+T = tempfile.TemporaryDirectory(prefix='anvil-uns-', dir='/tmp'); u = O.Units(C, Path(T.name) / 'o')
 def one(a):
     i, k = a; r = recs[k]; row = u.rows[r['tu']]; w = Path(T.name) / str(i)
     try:

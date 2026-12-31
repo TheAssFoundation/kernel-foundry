@@ -13,10 +13,10 @@ log "$unit has ended"
 python3 -B $E/aw3_compare.py --list > $E/aw3-result.txt 2>&1; log "comparison written, exit $?"
 left=$(python3 -B -m anvil status | python3 -c 'import sys,json; c=json.load(sys.stdin)["counts"]; print(c.get("new",0)+c.get("check",0))')
 if [ "$left" != 0 ]; then log "STOPPED: $left results still wait to be judged; the model run was NOT started"; exit 1; fi
-mkdir -p /tmp/opencode/anvil-look
-ANVIL_SCRATCH=/tmp/opencode/anvil-look systemd-run --user --scope --quiet --collect --unit="anvil-weak-rejected-$$" -p MemoryHigh=12G -p MemoryMax=16G \
+mkdir -p /tmp/anvil-look
+ANVIL_SCRATCH=/tmp/anvil-look systemd-run --user --scope --quiet --collect --unit="anvil-weak-rejected-$$" -p MemoryHigh=12G -p MemoryMax=16G \
   nice -n 15 python3 -B $E/kit/weak_look.py --sample 300 --states verified --rejected --jobs 8 --json $E/look-verified-rejected300.json > $E/look-verified-rejected300.txt 2>&1
-log "weak_look --rejected ended, exit $?"; rm -rf /tmp/opencode/anvil-look
+log "weak_look --rejected ended, exit $?"; rm -rf /tmp/anvil-look
 python3 -B $E/kit/weak_breakdown.py > $E/breakdown-after-fixes.txt 2>&1
 if git apply --check $L/0001-ladder.patch 2>> $E/after-recheck.log && git apply $L/0001-ladder.patch; then
   if nice -n 15 python3 -B -m unittest anvil.tests.test_pipeline -k ladder -k out_of_attempts -k recheck -k credit > $L/tests-live.log 2>&1; then

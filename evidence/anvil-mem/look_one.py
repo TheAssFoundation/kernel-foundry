@@ -17,7 +17,7 @@ units = O.Units(corpus, OUT / 'objcache'); store = Store(OUT / 'state'); fns = {
 for key in sys.argv[1:]:
     it = store.item(key); rec = fns[key]; d = it['data']
     src = store.get((d.get('result') or {}).get('rust') or d.get('cand')).decode(); o = store.get_json(d['oracle'])
-    with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+    with tempfile.TemporaryDirectory(dir='/tmp') as T:
         w = Path(T); check.prepare(o, units, rec, w); o, _ = check.settle(o, w)
         cl = check._closure(o, units, rec, w)
         link(units, cl.objects('san'), ['-DSAN', '-g', *linkflags(o['contract']), w / 'drv.c', w / 'shim.c'], w / 'drv_san', w, 'san')

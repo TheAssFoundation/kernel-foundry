@@ -18,7 +18,7 @@ print('with a world (all memory is hashed, nothing lost):',w,'| results with unc
 r.sort(key=lambda x:x[2]); json.dump([x[:3] for x in r],open('evidence/anvil-p5/unseen-pointers.json','w'),indent=0); print([x[:3] for x in r[:3]+r[-3:]])
 from anvil import oracle as O,check,census
 F={f['key']:f for f in census.load(L)}; n=0
-with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+with tempfile.TemporaryDirectory(dir='/tmp') as T:
     os.environ['ANVIL_SCRATCH']=T; U=O.Units(L,T+'/o')
     for k,s,_,un in r:
         if n==6: break

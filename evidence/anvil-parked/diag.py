@@ -17,7 +17,7 @@ for key in sys.argv[1:]:
     print('==', key, '|', it['state'], '|', it.get('reason'))
     o = store.get_json(d['oracle']); c = o['contract']
     print('   contract:', c.get('variant'), '| inputs', len(o['tune']), len(o['held']), '| made by anvil', o.get('anvil') or o.get('version'), '| san', o.get('san'))
-    with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+    with tempfile.TemporaryDirectory(dir='/tmp') as T:
         T = Path(T)
         try:
             check.prepare(o, units, rec, T)

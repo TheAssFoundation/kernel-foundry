@@ -19,7 +19,7 @@ for key in sys.argv[1:] or ('arch/x86/include/asm/archrandom.h::rdseed_long', 'a
     it = store.item(key); rec = fns[key]; d = it['data'] or {}
     print('==', key.split('::')[1], '| stored:', it['state'], '|', (it.get('reason') or '')[:60])
     try:
-        with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+        with tempfile.TemporaryDirectory(dir='/tmp') as T:
             new = O.build(rec, units, Path(T), context.original(corpus, rec) or '', key=key)
     except Exception as e:
         print('   no oracle:', type(e).__name__, str(e)[:300]); continue
@@ -31,7 +31,7 @@ for key in sys.argv[1:] or ('arch/x86/include/asm/archrandom.h::rdseed_long', 'a
     src = store.get(ref).decode() if isinstance(ref, str) and len(ref) == 64 else ref
     if not src:
         print('   no stored Rust'); continue
-    with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+    with tempfile.TemporaryDirectory(dir='/tmp') as T:
         v = check.check(new, units, rec, src, Path(T))
     st = v.get('stats', {})
     print('   stored Rust:', v['verdict'], v.get('stage'), '| unsteady:', st.get('unsteady'), '| took back:', st.get('unstable'), '| strong:', st.get('strong'), '| killed', st.get('killed'), 'of', st.get('mutants'), '|', (v.get('feedback') or '')[:1800].replace('\n', ' '))
@@ -40,6 +40,6 @@ for key in sys.argv[1:] or ('arch/x86/include/asm/archrandom.h::rdseed_long', 'a
     bad = re.sub(r'"set[bc] (\{?\w+\}?)"', r'"mov \1, 1"', bad)
     if bad == src:
         print('   (no instruction text found to take out)'); continue
-    with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+    with tempfile.TemporaryDirectory(dir='/tmp') as T:
         v = check.check(new, units, rec, bad, Path(T))
     print('   Rust without the instruction:', v['verdict'], v.get('stage'), '|', (v.get('feedback') or '')[:160].replace('\n', ' '))

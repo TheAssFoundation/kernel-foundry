@@ -21,7 +21,7 @@ def one(key, was):
         FNS = {f['key']: f for f in census.load(corpus)}
     rec = FNS[key]; row = dict(key=key, was=was)
     try:
-        with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+        with tempfile.TemporaryDirectory(dir='/tmp') as T:
             o = O.build(rec, units, Path(T), context.original(corpus, rec) or '', key=key)
         ex = o['tune_expected']
         row.update(variant=o['contract'].get('variant', ''), inputs=len(ex), count=sum(e != '~' for e in ex), distinct=len({e for e in ex if e != '~'}),

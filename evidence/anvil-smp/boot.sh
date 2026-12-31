@@ -8,7 +8,7 @@
 # VM's firmware writes instead lists one processor per socket. With one socket of 8 cores the guest saw 1 (first-try-1-socket/).
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd); cd "$root"; cpus=${1:-8}; mem=${2:-2048}; out=$root/evidence/anvil-smp
-work=$(mktemp -d /tmp/opencode/anvil-smp.XXXXXX); trap 'rm -rf -- "$work"' EXIT
+work=$(mktemp -d /tmp/anvil-smp.XXXXXX); trap 'rm -rf -- "$work"' EXIT
 [[ $(findmnt -T "$work" -n -o FSTYPE) == tmpfs ]]
 tar=out/anvil/cache/linux-7.3.8.tar.xz
 echo "92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec  $tar" | sha256sum -c --quiet -

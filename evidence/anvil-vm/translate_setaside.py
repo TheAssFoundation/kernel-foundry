@@ -49,7 +49,7 @@ def one(name):
     if len(keys) != 1:
         return dict(r, outcome='not one set-aside function of this name')
     key = keys[0]; rec = fns[key]; t0 = time.time()
-    work = Path(tempfile.mkdtemp(prefix='anvil-vm-tr.', dir='/tmp/opencode'))
+    work = Path(tempfile.mkdtemp(prefix='anvil-vm-tr.', dir='/tmp'))
     try:
         o, why = contract_of(rec, key, work / 'o')
         if o is None:

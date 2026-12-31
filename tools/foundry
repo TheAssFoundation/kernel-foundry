@@ -9,7 +9,7 @@ if [[ -x $root/out/bin/kernel-foundry ]]; then app=$root/out/bin/kernel-foundry;
 case "${1:-}" in --help|-h) ;; *) "$root/tools/pressure" ;; esac
 export C2RUST_TRANSPILE="$toolchain/bin/c2rust-transpile"
 export LD_LIBRARY_PATH="$toolchain/lib"
-export TMPDIR=/tmp/opencode
+export TMPDIR=/tmp
 exec systemd-run --user --quiet --scope -p MemoryHigh=768M -p MemoryMax=1G \
     -p MemorySwapMax=96M -p CPUQuota=70% -p CPUWeight=10 -p IOWeight=10 \
     nice -n 15 "$app" "$@"

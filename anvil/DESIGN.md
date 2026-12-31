@@ -228,7 +228,7 @@ One caveat the census makes visible: after preprocessing, a function is specific
 verified for `lab` is verified for `lab`.
 
 **"Wouldn't it be faster with the scratch disk in RAM?"** For the compile-and-test side, yes, and Anvil already works that way: all
-scratch is under `/tmp/opencode` (tmpfs) and is deleted per item. Measured: 28–30 MB of scratch in use with ten workers. The
+scratch is under `/tmp` (tmpfs) and is deleted per item. Measured: 28–30 MB of scratch in use with ten workers. The
 kernel corpus build holds the unpacked source tree (about 1.6 GB) plus a small build tree in tmpfs for 81 seconds; its peak was not recorded. The model calls are not sped up by a RAM disk: a call takes 1–20 s
 on the provider's side, the whole local check takes about 1 s. What is needed:
 

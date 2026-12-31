@@ -6,7 +6,7 @@ from pathlib import Path
 from compression import zstd
 sys.dont_write_bytecode = True; sys.path.insert(0, '.')
 from anvil import oracle as O, check, census, pool
-S = Path('out/anvil/state'); L = Path('out/anvil/corpus/lab'); W = '/tmp/opencode/in1'
+S = Path('out/anvil/state'); L = Path('out/anvil/corpus/lab'); W = '/tmp/in1'
 raw = lambda h: zstd.decompress((S / 'cas' / h[:2] / (h + '.zst')).read_bytes())
 F = None
 def one(k):

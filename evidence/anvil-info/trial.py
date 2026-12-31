@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.dont_write_bytecode = True; sys.path.insert(0, '.')
 from anvil import check, census, context, translate, pipeline, store as stores
-OUT = Path('out/anvil'); W = '/tmp/opencode/info'
+OUT = Path('out/anvil'); W = '/tmp/info'
 os.environ['ANVIL_SCRATCH'] = W
 P = pipeline.Pipeline(OUT, stores.Store(OUT / 'state'))
 

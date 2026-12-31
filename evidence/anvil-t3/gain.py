@@ -12,14 +12,14 @@ def spy(exe,vec,out,n,timeout=None,env=None):
     return (lines+['!lost']*n)[:n] if r.timed_out or len(lines)!=n else lines
 O.run_driver=spy
 def one(k):
-    LOG.clear(); r=F[k]; w=tempfile.mkdtemp(dir=os.environ.get('ANVIL_SCRATCH','/tmp/opencode')); t=time.time()
+    LOG.clear(); r=F[k]; w=tempfile.mkdtemp(dir=os.environ.get('ANVIL_SCRATCH','/tmp')); t=time.time()
     try:
         row=U.rows[r['tu']]; text=census.load_i(C,row['i'])[r['start']:r['stop']].decode('utf8','replace')
         O.build(r,U,w,text,layouts=layout.params(C,row,r) if layout.needed(r) else None); return k,'OK',round(time.time()-t),[]
     except Exception as e: return k,type(e).__name__+' '+str(e)[:120],round(time.time()-t),list(LOG)
     finally: shutil.rmtree(w,ignore_errors=True)
 def go(k):
-    LOG.clear(); r=F[k]; w=tempfile.mkdtemp(dir='/tmp/opencode'); t=time.time()
+    LOG.clear(); r=F[k]; w=tempfile.mkdtemp(dir='/tmp'); t=time.time()
     try:
         row=U.rows[r['tu']]; text=census.load_i(C,row['i'])[r['start']:r['stop']].decode('utf8','replace')
         o=O.build(r,U,w,text,layouts=layout.params(C,row,r) if layout.needed(r) else None); return k,'OK '+o['contract']['variant'],round(time.time()-t),[o['stats']]
@@ -30,6 +30,6 @@ if __name__=='__main__':
     U=O.Units(C,'/home/gamer/Documents/kernel-foundry/out/anvil/objcache')
     ks=json.load(open(sys.argv[1])); n=int(sys.argv[2]); ks=random.Random(int(sys.argv[3])).sample(ks,min(n,len(ks)))
     with multiprocessing.get_context('fork').Pool(6) as p: out=list(p.imap_unordered(go,ks))
-    print(collections.Counter(re.sub(r'\d+%','N%',o[1])[:70] for o in out).most_common(14)); json.dump(out,open('/tmp/opencode/gain.json','w'))
+    print(collections.Counter(re.sub(r'\d+%','N%',o[1])[:70] for o in out).most_common(14)); json.dump(out,open('/tmp/gain.json','w'))
     for o in out:
         if o[1].startswith('BUG'): print(o[0],o[1]); break

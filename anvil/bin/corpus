@@ -9,7 +9,7 @@
 # lab-smp is lab with several processors (SMP on, NR_CPUS=8): the same options otherwise, so the two can be compared
 # function by function. lab stays what the stored results were judged against.
 #
-# Run on the desktop (it needs systemd --user and /tmp/opencode on tmpfs).
+# Run on the desktop (it needs systemd --user and /tmp on tmpfs).
 set -euo pipefail
 name=${1:?usage: corpus lab|lab-smp|defconfig [jobs]}
 jobs=${2:-8}
@@ -20,7 +20,7 @@ pin=92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec
 case "$name" in lab|lab-smp|defconfig) ;; *) echo "unknown config $name" >&2; exit 2 ;; esac
 dest=$out/corpus/$name
 [[ ! -e $dest ]] || { echo "corpus $dest already exists; move it away first" >&2; exit 1; }
-mkdir -p "$out/cache" "$out/corpus" /tmp/opencode
+mkdir -p "$out/cache" "$out/corpus" /tmp
 tar=$out/cache/linux-7.3.8.tar.xz
 if [[ ! -f $tar ]]; then
     curl -fsSL --retry 5 --retry-delay 3 -o "$tar.part" "$url"
@@ -28,7 +28,7 @@ if [[ ! -f $tar ]]; then
     mv "$tar.part" "$tar"
 fi
 echo "$pin  $tar" | sha256sum -c - >/dev/null
-work=$(mktemp -d /tmp/opencode/anvil-corpus.XXXXXX)
+work=$(mktemp -d /tmp/anvil-corpus.XXXXXX)
 trap 'rm -rf -- "$work"' EXIT
 [[ $(findmnt -T "$work" -n -o FSTYPE) == tmpfs ]] || { echo "need tmpfs at $work" >&2; exit 1; }
 stage=$out/corpus/.$name.$$

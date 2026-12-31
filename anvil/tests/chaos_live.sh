@@ -8,7 +8,7 @@ set -euo pipefail
 kills=${1:-6}
 root=$(cd "$(dirname "$0")/../.." && pwd); cd "$root"
 out=$root/out/anvil
-work=$(mktemp -d /tmp/opencode/anvil-chaos.XXXXXX); trap 'rm -rf -- "$work" "$out/state-chaos-a" "$out/state-chaos-b"' EXIT
+work=$(mktemp -d /tmp/anvil-chaos.XXXXXX); trap 'rm -rf -- "$work" "$out/state-chaos-a" "$out/state-chaos-b"' EXIT
 python3 -B -m anvil export --weak --dest "$work/replay" >/dev/null
 keys=$(cd "$work/replay" && find . -name '*.rs' | wc -l)
 cat > "$work/cfg.json" <<J

@@ -7,7 +7,7 @@ class Read(S.Store):
 st=Read('out/anvil/state'); C=Path('out/anvil/corpus/lab'); U=O.Units(C,'out/anvil/objcache'); F={f['key']:f for f in census.load(C)}
 def one(a):
     k,h=a; o=st.get_json(h); c=o['contract']; rec=F[k]
-    with tempfile.TemporaryDirectory(dir='/tmp/opencode') as w:
+    with tempfile.TemporaryDirectory(dir='/tmp') as w:
         w=Path(w); cl=O.Closure(U,rec,w); cl.names,cl.shims,cl.traps=o['units'],o['shims'],o['traps']; cl.expose=o.get('expose'); (w/'shim.c').write_text(cl.shim_source()); (w/'d.c').write_text(O.generate(c,'kc_'+O.ENTRY+rec['name']))
         ok,u,e=O.link(U,cl.objects('plain'),[*O.linkflags(c),w/'d.c',w/'shim.c'],w/'d',w,'plain')
         if not ok: return k,'link '+e[-200:]

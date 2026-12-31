@@ -12,7 +12,7 @@ OUT = Path('out/anvil'); cfg = load_config(OUT); corpus = OUT / 'corpus' / cfg['
 units = O.Units(corpus, OUT / 'objcache'); store = Store(OUT / 'state'); fns = {f['key']: f for f in census.load(corpus)}
 key = sys.argv[1]; label = sys.argv[2] if len(sys.argv) > 2 else 'held'
 it = store.item(key); o = store.get_json(it['data']['oracle']); rec = fns[key]
-with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+with tempfile.TemporaryDirectory(dir='/tmp') as T:
     T = Path(T); check.prepare(o, units, rec, T)
     n = len(o[label]); exp = o[label + '_expected']
     subprocess.run([str(T / 'drv_c'), str(T / f'{label}.bin'), str(T / 'all.out')], capture_output=True, timeout=180)

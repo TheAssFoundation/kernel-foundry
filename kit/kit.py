@@ -62,8 +62,8 @@ def doctor():
         line(False, 'Python 3.14 or later is needed (compression.zstd)')
     line(os.uname().machine == 'x86_64', 'x86-64')
     line(out('systemctl', '--user', 'show-environment')[0] == 0, 'systemd user session answers')
-    Path('/tmp/opencode').mkdir(exist_ok=True)
-    line(out('findmnt', '-T', '/tmp/opencode', '-n', '-o', 'FSTYPE')[1] == 'tmpfs', '/tmp/opencode is in RAM (tmpfs)')
+    Path('/tmp').mkdir(exist_ok=True)
+    line(out('findmnt', '-T', '/tmp', '-n', '-o', 'FSTYPE')[1] == 'tmpfs', '/tmp is in RAM (tmpfs)')
     mem = {k: int(v.split()[0]) / 2**20 for k, v in (x.split(':') for x in Path('/proc/meminfo').read_text().splitlines())}
     line(mem['MemAvailable'] >= 12, f"{mem['MemAvailable']:.0f} GiB RAM available, at least 12 wanted")
     line(shutil.disk_usage(ROOT).free >= 5 * 2**30, f'{shutil.disk_usage(ROOT).free / 2**30:.0f} GiB free on disk, at least 5 wanted')

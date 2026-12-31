@@ -10,7 +10,7 @@ from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 sys.path.insert(0, os.getcwd()); os.environ['RUSTC_BOOTSTRAP'] = '1'; os.environ['ANVIL_KLEE'] = '0'
 OUT = Path('out/anvil')
-KEPT = os.environ.get('KEPT_ROOT', '/tmp/opencode/smatch-kept')
+KEPT = os.environ.get('KEPT_ROOT', '/tmp/smatch-kept')
 
 
 def one(job):
@@ -24,7 +24,7 @@ def one(job):
     for mode in ('with', 'without'):
         os.environ['ANVIL_SMATCH'] = '1' if mode == 'with' else '0'; smatch._loaded.clear()
         try:
-            with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+            with tempfile.TemporaryDirectory(dir='/tmp') as T:
                 o = O.build(rec, units, Path(T), context.original(corpus, rec) or '', key=key)
         except Exception as e:
             row['why'] = f'{mode}: {type(e).__name__}: {e}'[:200]; return row
@@ -38,7 +38,7 @@ def one(job):
         os.environ['ANVIL_SMATCH'] = '1' if mode == 'with' else '0'
         os.environ['ANVIL_KEPT'] = f'{KEPT}/{mode}'      # telling inputs kept per side, both starting empty: neither profits from the other's finds
         try:
-            with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+            with tempfile.TemporaryDirectory(dir='/tmp') as T:
                 os.environ['ANVIL_SCRATCH'] = T
                 v = check.check(tests[mode], units, rec, rust, Path(T), mutants=8)
             st = v.get('stats') or {}

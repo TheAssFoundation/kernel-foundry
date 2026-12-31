@@ -3,7 +3,7 @@
 # Small research jobs only. The working directory and *all* disposable outputs
 # belong to this one scope. Nothing is mounted or reconfigured by this script.
 set -euo pipefail
-base=/tmp/opencode
+base=/tmp
 root=$(cd "$(dirname "$0")/.." && pwd)
 if [[ $# == 0 ]]; then
     echo "usage: tools/ram COMMAND [ARG ...]  (runs in a disposable project copy)" >&2

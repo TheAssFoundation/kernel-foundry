@@ -11,7 +11,7 @@ data=lambda k: json.loads(db.execute('select data from items where key=?',(k,)).
 r=json.load(open('pick.json'))
 from anvil import oracle as O,check,census
 F={f['key']:f for f in census.load(L)}; n=0
-with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+with tempfile.TemporaryDirectory(dir='/tmp') as T:
     os.environ['ANVIL_SCRATCH']=T; U=O.Units(L,T+'/o'); from anvil import layout
     for k,s,_,un in r:
         if n==8: break

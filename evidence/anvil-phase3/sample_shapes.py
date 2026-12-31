@@ -5,7 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 from anvil import census, check, oracle as O
 
 def one(a):
-    k, o, rec, src = a; T = Path(tempfile.mkdtemp(dir='/tmp/opencode'))
+    k, o, rec, src = a; T = Path(tempfile.mkdtemp(dir='/tmp'))
     try:
         u = O.Units('out/anvil/corpus/lab', 'out/anvil/objcache'); check.prepare(o, u, rec, T)
         exe, v, _ = check.build_candidate(o, u, rec, src, T, 'rs', role='translation')

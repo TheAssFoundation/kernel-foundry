@@ -7,7 +7,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True; sys.path.insert(0, '.')
 from anvil import check, controls, vectors as vec, census, oracle as O
 from anvil.store import Store
-OUT = Path('out/anvil'); W = '/tmp/opencode/plants'; N = int(sys.argv[3]) if len(sys.argv) > 3 else 40000
+OUT = Path('out/anvil'); W = '/tmp/plants'; N = int(sys.argv[3]) if len(sys.argv) > 3 else 40000
 G = {}
 def one(job):
     label, key, kind, rust, base = job

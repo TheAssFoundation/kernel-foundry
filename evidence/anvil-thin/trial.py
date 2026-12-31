@@ -28,23 +28,23 @@ def one(key):
     fn = context.original(corpus, rec) or ''
     try:
         os.environ['ANVIL_THIN'] = '0'
-        with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+        with tempfile.TemporaryDirectory(dir='/tmp') as T:
             old = O.build(rec, units, Path(T), fn, key=key)
         row['before'] = num(old); row['thin'] = O.thin(old)
         if not row['thin']:
             return row
         os.environ['ANVIL_THIN'] = '1'
-        with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+        with tempfile.TemporaryDirectory(dir='/tmp') as T:
             new = O.widened(old, rec, units, Path(T), fn, key)
         row['after'] = num(new); row['widened'] = new is not old
         if new is old:
             return row
         ref = (d.get('result') or {}).get('rust') or d.get('cand')
         src = store.get(ref).decode() if isinstance(ref, str) and len(ref) == 64 else ref
-        with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+        with tempfile.TemporaryDirectory(dir='/tmp') as T:
             b = check.check(old, units, rec, src, Path(T))
         bs = b.get('stats', {}); row['was'] = dict(verdict=b['verdict'], strong=bs.get('strong'), killed=bs.get('killed'), mutants=bs.get('mutants'))
-        with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+        with tempfile.TemporaryDirectory(dir='/tmp') as T:
             v = check.check(new, units, rec, src, Path(T))
         st = v.get('stats', {})
         row.update(verdict=v['verdict'], stage=v.get('stage'), strong=st.get('strong'), killed=st.get('killed'), mutants=st.get('mutants'), feedback=(v.get('feedback') or '')[:600])

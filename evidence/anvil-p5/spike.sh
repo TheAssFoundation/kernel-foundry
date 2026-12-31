@@ -3,7 +3,7 @@
 # Phase 5 spike: lab kernel + Rust, N verified functions swapped, built in RAM, booted in KVM. Nothing installed. Usage: spike.sh N CANDS.json
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd); cd "$root"; n=$1 cands=$(realpath "$2"); out=$root/evidence/anvil-p5/spike
-work=$(mktemp -d /tmp/opencode/anvil-p5.XXXXXX); trap 'rm -rf -- "$work"' EXIT
+work=$(mktemp -d /tmp/anvil-p5.XXXXXX); trap 'rm -rf -- "$work"' EXIT
 [[ $(findmnt -T "$work" -n -o FSTYPE) == tmpfs ]]
 tar=out/anvil/cache/linux-7.3.8.tar.xz
 echo "92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec  $tar" | sha256sum -c --quiet -

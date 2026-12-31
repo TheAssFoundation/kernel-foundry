@@ -25,7 +25,7 @@ for name in names:
             return h
         smatch.hints = hints
         try:
-            with tempfile.TemporaryDirectory(dir='/tmp/opencode') as T:
+            with tempfile.TemporaryDirectory(dir='/tmp') as T:
                 O.build_world(rec, units, Path(T), context.original(corpus, rec) or '', key=rec['key'])
         except O.Unsupported:
             pass

@@ -28,7 +28,7 @@ keys = keys[:int(sys.argv[2])] if len(sys.argv) > 2 else keys
 
 
 def arm(key, rec, o, ctx, original, brief, card, tag):
-    work = Path(tempfile.mkdtemp(prefix='anvil-f6.', dir='/tmp/opencode'))
+    work = Path(tempfile.mkdtemp(prefix='anvil-f6.', dir='/tmp'))
     try:
         prompt = translate.build_prompt(rec, o, ctx, original, None, None, None, brief, (), (), '', card)
         meta = dict(key=key, attempt=1, work=str(work), research=False, lookup=False)

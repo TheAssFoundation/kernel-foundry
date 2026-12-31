@@ -239,7 +239,7 @@ then runs the isolated folds and a bounded sweep. Receipts go under a fresh
 `out/replay.*`. The individual stages ran in a staged RAM workspace. A clean
 one-command bootstrap plus replay from an empty checkout is still to verify.
 
-Requirements include a user systemd manager with cgroup v2, `/tmp/opencode`
+Requirements include a user systemd manager with cgroup v2, `/tmp`
 on tmpfs, zram-only swap, `/dev/kvm`, a working Linux/Kbuild and kvmtool
 build environment, Cargo/rustc/rustfmt, Clang, GNU binutils, Python 3,
 Bubblewrap with user namespaces, Git, CMake, curl, bsdtar, xz and zstd.

@@ -23,7 +23,7 @@ if rebuild:
     total = len(rows); rows = [r for r in rows if outdated(json.loads(blob(r[1]['oracle'])))]; print('would be rebuilt:', len(rows), 'of', total)
 rows = random.Random(seed).sample(rows, min(n, len(rows)))
 recs = {f['key']: f for f in census.load(C)}
-T = tempfile.TemporaryDirectory(prefix='anvil-sample-', dir='/tmp/opencode'); units = oracles.Units(C, Path(T.name) / 'obj')
+T = tempfile.TemporaryDirectory(prefix='anvil-sample-', dir='/tmp'); units = oracles.Units(C, Path(T.name) / 'obj')
 def one(a):
     i, (k, d) = a; src = blob(d['result']['rust']).decode(); w = Path(T.name) / str(i)
     kind = ''
