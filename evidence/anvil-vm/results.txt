@@ -119,6 +119,29 @@ The lost machines, looked at (19:35 EST; enter.py now keeps the machine's last w
   that way. So this is a limit of the judge, not a fault of the function: such calls would need another way to keep
   the two runs alike (a fixed count of instructions instead of interrupts held off).
 
-NOT DONE: (1) varied states at the call (the way to make this judge sharper); (2) a longer workload: only 23 of the
-211 sampled functions are reached by today's; (3) calls that fault on user memory or return to user mode (above);
-(4) nothing of this is in the engine: it is a trial beside it.
+Varied states at the call (enter.py --vary 12 --calls 3 --plants; varied-in-kernel-40.json, 20:24 EST)
+  At each real call, 12 changed states, each made the same way before the C runs and before the Rust runs: another
+  value for an argument that is a number (steps of one, and the values at which widths and limits show: all ones,
+  the top bit, one past 32 bits), or another value for a number in the first 256 bytes behind an argument that is a
+  pointer (words that hold kernel addresses are left alone). Which registers are arguments, and how wide, is read
+  from the translation's own signature.
+    functions judged 29 (5 lost the machine at a varied state or at the call, 2 never called, 4 unsteady)
+    varied states 655, the C ran on 653
+    the stored (right) Rust told apart on a varied state     0 of 28 functions   (no false alarm)
+    planted defects told: on the real calls 8 of 55, with the varied states 11 of 55
+      one element further 5 -> 6 of 14, cut to 32 bits 1 -> 2 of 15, saturates 1 -> 2 of 16, other error number 1 of 10
+  So varying the state this simply helps little (8 -> 11 of 55). The judge stays of the "weak" kind. What it would
+  take to be sharp is what the checker already has for functions it can hold: inputs steered at the function's own
+  branches (its fuzzer), not nudges.
+
+  A fault of this judge found on the way (20:15 EST) and fixed: under KVM a register written straight after the
+  snapshot is put back is thrown away. Two effects before the fix: (1) the first two trials of varied states changed
+  nothing at all for arguments (0 of 11 told; noticed because the C gave the same answer for every value);
+  (2) when going on from one real call to the next, the interrupt flag was not put back, so the 2nd to 8th "real
+  call" of a function above were reached with interrupts held off. The comparisons themselves stand (the C and the
+  Rust started from the same state each time), but those later calls are not the calls an untouched kernel makes.
+  enter.py `back()` now reads the registers once after every snapshot, after which writes count.
+
+NOT DONE: (1) a longer workload: only 23 of the 211 sampled functions are reached by today's; (2) calls that fault
+on user memory or return to user mode; (3) inputs steered at branches; (4) nothing of this is in the engine: it is a
+trial beside it.

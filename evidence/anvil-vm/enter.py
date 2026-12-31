@@ -32,6 +32,18 @@ def ret_bits(src, name):
     return 0 if not t or t == '()' or t == '!' else WIDTH.get(t.split('::')[-1], 64)
 
 
+def params(src, name):
+    """The translation's own parameters, in order: 0 for a pointer, else the width in bits of a number."""
+    m = re.search(r'fn\s+' + re.escape(name) + r'\s*\(((?:[^()]|\([^()]*\))*)\)', src, re.S)
+    out = []
+    for part in re.split(r',(?![^<(]*[>)])', m.group(1) if m else ''):
+        if ':' not in part:
+            continue
+        t = part.split(':', 1)[1].strip()
+        out.append(0 if t[:1] in '*&' or t.startswith('Option<') else WIDTH.get(t.split('::')[-1], 64))
+    return out[:6]
+
+
 def build(a, name, rs, at, room, work, rustc):
     """Machine code of the translation, placed at `at`. (bytes, entry address) or (None, why)."""
     lib = work / 'libcand.a'
@@ -69,6 +81,78 @@ def read(g, at, n):
     return out
 
 
+def told_v(ref, other, ma, mb, c_ret, other_ret):
+    """Like judge.told, for a varied state: `ref` is the C's one run from that state; the bytes left out are those on
+    which the C's two runs from the unvaried state (`ma`, `mb`) differ (the host's clock record)."""
+    pages = differing(ref, other); n = 0; where = []
+    with open(ref, 'rb') as f1, open(other, 'rb') as f3, open(ma, 'rb') as fa, open(mb, 'rb') as fb:
+        for p in pages:
+            for f in (f1, f3, fa, fb):
+                f.seek(p * PAGE)
+            x, z, u, v = f1.read(PAGE), f3.read(PAGE), fa.read(PAGE), fb.read(PAGE)
+            out = set()
+            if u != v:
+                for k in range(PAGE):
+                    if u[k] != v[k]:
+                        out.update(range((k & ~63) - 64, (k & ~63) + 128))
+            bad = [k for k in range(PAGE) if x[k] != z[k] and k not in out]
+            n += len(bad)
+            if bad and len(where) < 3:
+                k = bad[0] & ~7
+                where.append((p, bad[0], len(bad), x[k:k + 24].hex(), z[k:k + 24].hex()))
+    return dict(return_differs=c_ret != other_ret, bytes_differ=n, told=c_ret != other_ret or n > 0, where=where)
+
+
+KERNEL = 0xffff800000000000
+ARGS = (('rdi', 5), ('rsi', 4), ('rdx', 3), ('rcx', 2), ('r8', 8), ('r9', 9))
+
+
+def variants(g, rg, most, seed, sig):
+    """Changes to the state at a real call, each made the same way before the C runs and before the Rust runs: another
+    value for an argument that is a number (small steps, and the values at which widths and limits show), another value
+    for a number that lies behind an argument that is a pointer (its first 256 bytes; words that hold kernel addresses
+    are left alone). `sig`: the parameters, 0 for a pointer or a width. [(what, ('reg', n, value) | ('mem', at, bytes))]"""
+    import random
+    rng = random.Random(seed); nums, mems = [], []
+    for (name, n), bits in zip(ARGS, sig):
+        v = rg[name]
+        if bits:
+            full = (1 << bits) - 1; v &= full
+            for w in {(v + 1) & full, v ^ 1, 0 if v else 1, (v * 2 + 1) & full, full, full >> 1, 1 << (bits - 1), 0xffffffff & full, ((1 << 32) | v) & full} - {v}:
+                nums.append((f'{name}={w:#x} (was {v:#x})', ('reg', n, w)))
+        elif v >= KERNEL:
+            m = g.mem(v, 256)
+            if not m:
+                continue
+            for off in range(0, 256, 4):
+                word = int.from_bytes(m[off & ~7:(off & ~7) + 8], 'little')
+                if word >= KERNEL:
+                    continue      # an address: another value there sends the kernel into the dark
+                x = int.from_bytes(m[off:off + 4], 'little')
+                for w in {(x + 1) & 0xffffffff, x ^ 1, 0 if x else 1, 0xffffffff, 0x7fffffff, 0x80000000} - {x}:
+                    mems.append((f'[{name}+{off}]={w:#x} (was {x:#x})', ('mem', v + off, w.to_bytes(4, 'little'))))
+                if not off & 7:
+                    for w in {(1 << 32) | word, (1 << 63) - 1} - {word}:
+                        mems.append((f'[{name}+{off}]={w:#x} (8 bytes, was {word:#x})', ('mem', v + off, w.to_bytes(8, 'little'))))
+    rng.shuffle(nums); rng.shuffle(mems)
+    take = min(len(nums), most if not mems else most // 2)      # numbers and bytes behind pointers share the states
+    return nums[:take] + mems[:most - take]
+
+
+def back(g):
+    """The snapshot again. Then the registers are read once: under KVM a register written straight after `loadvm` is
+    thrown away (QEMU holds the loaded state as "in step with the kernel module" and fetches it again at the next
+    look); after one read its own copy counts. Found on 30 December: varied arguments had no effect at all, and the
+    interrupt flag was not put back before going on to the next real call."""
+    monitor(g, 'loadvm at_call'); g.regs()
+
+
+def apply(g, ch):
+    if ch[0] == 'reg':
+        return g.ask(f'P{ch[1]:x}=' + ch[2].to_bytes(8, 'little').hex()) == 'OK'
+    return write(g, ch[1], ch[2])
+
+
 def run_to(g, ret, sp, limit):
     g.ask(f'Z1,{ret:x},1'); end = time.time() + limit; got = None
     g.send('c')
@@ -88,7 +172,7 @@ def run_to(g, ret, sp, limit):
     return got
 
 
-def call(a, g, rg, flags, mask, files, built, victim, work):
+def call(a, g, rg, flags, mask, files, built, victim, work, sig=()):
     """One real call judged: the C twice from a snapshot, then every built Rust in its place from the same snapshot."""
     r = {}
     ret = int.from_bytes(g.mem(rg['rsp'], 8), 'little'); sp = rg['rsp'] + 8
@@ -98,7 +182,7 @@ def call(a, g, rg, flags, mask, files, built, victim, work):
     rets = []
     for k in (1, 2):
         if k > 1:
-            monitor(g, 'loadvm at_call')
+            back(g)
         got = run_to(g, ret, sp, a.limit)
         if got is None or 'fault' in got:
             return dict(outcome='the C did not return' if got is None else 'the C stopped with ' + got['fault'])
@@ -110,7 +194,7 @@ def call(a, g, rg, flags, mask, files, built, victim, work):
         blob, entry = built[tag]
         if blob is None:
             r[tag] = dict(outcome='not built: ' + built[tag][1]); continue
-        monitor(g, 'loadvm at_call')
+        back(g)
         old = read(g, victim[0], len(blob))
         if old is None or not write(g, victim[0], blob):
             r[tag] = dict(outcome='could not write into the guest'); continue
@@ -122,6 +206,37 @@ def call(a, g, rg, flags, mask, files, built, victim, work):
         write(g, victim[0], old); clear_dead_stack(g, sp)
         monitor(g, f'pmemsave 0 {size} "{work}/m3"')
         r[tag] = dict(outcome='ran', bytes=len(blob), returned=got['rax'] & mask, **told(work / 'm1', work / 'm2', work / 'm3', rets[0], got['rax'] & mask))
+    if a.vary and r['c_steady']:
+        r['varied'] = []
+        try:
+            for what, ch in variants(g, rg, a.vary, f"{rg['rip']}:{rg['rdi']}:{len(files)}", sig):
+                v = dict(what=what)
+                back(g)
+                if not apply(g, ch):
+                    continue
+                got = run_to(g, ret, sp, a.limit)
+                if got is None or 'fault' in got:
+                    v['c'] = 'did not return' if got is None else 'stopped'      # not a state the C can be asked about
+                    r['varied'].append(v); continue
+                cret = got['rax'] & mask; clear_dead_stack(g, sp)
+                monitor(g, f'pmemsave 0 {size} "{work}/m4"')
+                v['c'] = 'ran'; v['c_ret'] = cret
+                for tag, _ in files:
+                    blob, entry = built[tag]
+                    if blob is None:
+                        continue
+                    back(g); apply(g, ch)
+                    old = read(g, victim[0], len(blob)); write(g, victim[0], blob)
+                    g.ask('P10=' + entry.to_bytes(8, 'little').hex())
+                    got = run_to(g, ret, sp, a.limit)
+                    if got is None or 'fault' in got:
+                        v[tag] = dict(outcome='did not return' if got is None else 'stopped', told=True); continue
+                    write(g, victim[0], old); clear_dead_stack(g, sp)
+                    monitor(g, f'pmemsave 0 {size} "{work}/m5"')
+                    v[tag] = dict(outcome='ran', **told_v(work / 'm4', work / 'm5', work / 'm1', work / 'm2', cret, got['rax'] & mask))
+                r['varied'].append(v)
+        except (BrokenPipeError, ConnectionError, OSError, TypeError) as e:      # the kernel did not survive a varied state
+            r['lost'] = f'{type(e).__name__}'
     return r
 
 
@@ -138,6 +253,7 @@ def one(a, name, addr, start, victim, work, rustc):
             p.unlink()
         w.rmdir()
     bits = ret_bits(files[0][1].read_text(), name) if files else 64; mask = (1 << bits) - 1
+    sig = params(files[0][1].read_text(), name) if files else []
     (work / 'initrd').write_bytes(cpio({'init': (0o100755, Path(a.init).read_bytes())}))
     sock, disk = str(work / 'gdb.sock'), work / 'snap.qcow2'
     subprocess.run(['qemu-img', 'create', '-q', '-f', 'qcow2', str(disk), '2G'], check=True)
@@ -158,12 +274,12 @@ def one(a, name, addr, start, victim, work, rustc):
         while True:
             g.ask(f'z1,{addr:x},1')
             flags = g.ask('p11')
-            c = call(a, g, rg, flags, mask, files, built, victim, work)
+            c = call(a, g, rg, flags, mask, files, built, victim, work, sig)
             calls.append(c)
-            if len(calls) >= a.calls or c['outcome'] != 'ok':
+            if len(calls) >= a.calls or c['outcome'] != 'ok' or c.get('lost'):
                 break
             # On to the next real call: the state at this call again, interrupts as they were, one step in, then wait.
-            monitor(g, 'loadvm at_call'); g.ask('P11=' + flags[:8])
+            back(g); g.ask('P11=' + flags[:8])
             g.send('s'); g.recv(10); g.ask(f'Z1,{addr:x},1'); g.send('c'); stop = g.recv(a.seconds)
             rg = g.regs() if stop and stop[:1] in 'TS' else None
             if rg is None or rg['rip'] != addr:
@@ -191,7 +307,7 @@ def main():
     for n in ('kernel', 'vmlinux', 'map', 'init', 'src', 'names', 'out'):
         ap.add_argument('--' + n, required=True)
     ap.add_argument('--after', default='rest_init'); ap.add_argument('--memory', type=int, default=256)
-    ap.add_argument('--plants', action='store_true', help='every planted defect NAME.plantN.rs, not only NAME.plant.rs'); ap.add_argument('--calls', type=int, default=1, help='how many real calls of each function are judged'); ap.add_argument('--seconds', type=float, default=40); ap.add_argument('--limit', type=float, default=3)
+    ap.add_argument('--plants', action='store_true', help='every planted defect NAME.plantN.rs, not only NAME.plant.rs'); ap.add_argument('--vary', type=int, default=0, help='this many varied states at each real call'); ap.add_argument('--calls', type=int, default=1, help='how many real calls of each function are judged'); ap.add_argument('--seconds', type=float, default=40); ap.add_argument('--limit', type=float, default=3)
     ap.add_argument('--victim', required=True, help='a function nothing calls during the trial, whose place the Rust borrows')
     a = ap.parse_args()
     syms = sorted((int(p[0], 16), p[2]) for p in (l.split() for l in Path(a.map).read_text().split('\n')) if len(p) == 3 and p[1] in 'tT')

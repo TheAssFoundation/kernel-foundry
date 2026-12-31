@@ -665,3 +665,13 @@ Next: unchanged, when the run is idle (138 translations left at 19:23).
 ## 30 Dec 2026 19:37 EST: correction to the 19:12 entry (A-OR1) and to row A-CPUF1
 
 The 19:12 entry said three callers of the random-number instructions never reach it in any input. Wrong: the stand-in missed the instruction in the sanitized test program (its disassembly is 33 MB, more than `run` reads back), so those inputs were struck. Fixed in kf8 `anvil/oracle.py` (`standin` disassembles only the functions holding the byte pattern) and the unit test builds sanitized too. After the fix all five functions are tested through the instruction (`evidence/anvil-seed/seed-check-2.txt`). Row A-CPUF1 is corrected: only an unexplained count is left of it.
+
+## 30 Dec 2026 20:26 EST: Anvil, the in-kernel judge with varied states; a fault of the judge fixed (A-VM1)
+
+Done: `enter.py --vary N` changes the state at a real call the same way before the C and the Rust run (argument values, numbers behind pointers). On the 40 verified functions: right Rust never told apart (653 states), planted defects 8 → 11 of 55. Lost machines explained (user page fault or return to user mode with interrupts held off).
+
+Fixed: after `loadvm` a register write is thrown away under KVM unless the registers are read once first (`back()` in enter.py). Before the fix the later "real calls" of a function were reached with interrupts held off.
+
+Also this hour: rows A-THIN1 (102 verified results rest on a thin test: one answer and over a tenth of the inputs struck) and the correction of A-CPUF1; `evidence/anvil-facts6/trial.py` is ready for A-FACT6.
+
+Next: when the run is idle (53 translations left at 20:24): the steps of the 19:30 entry.
