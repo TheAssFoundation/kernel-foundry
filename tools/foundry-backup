@@ -50,6 +50,9 @@ for p in "$HOME/Documents/kernel-foundry" "$HOME/Documents/KernelFoundryTesting"
          "$HOME/.local/share/applications/anvil.desktop" "$conf"; do
     [[ -e $p ]] && sources+=("$p")
 done
+# The output folder can be a link to another drive. bup saves a link as a link, so what it points to is named as well.
+out=$HOME/Documents/kernel-foundry/out
+[[ -L $out && -d $out/ ]] && sources+=("$(readlink -f "$out")")
 
 # Databases that are being written cannot be copied safely as files. Take a consistent copy of each with
 # SQLite's own backup call, save that copy, and leave the live file (and its -wal/-shm) out.
