@@ -2,6 +2,29 @@
 
 **Branch `research` · Linux 7.3.8 · x86-64 · promotion HOLD**
 
+## 2027-01-02 12:13 EST · Anvil 0.7.6: the long pass and the trial of 30 (P-W1), part A built (P-A)
+
+Stage: built and measured, committed locally, NOT pushed (the branch also holds two commits of other sessions that are not pushed). Waits for the owner's peer review of the trial. No run started, store untouched.
+
+Done (handoff "what to do with the parked and the weak pile", 2 Jan 2027; as sent in `evidence/anvil-piles/HANDOFF.md`):
+- `anvil/patience.py`: `ANVIL_PATIENT=1` gives the walk, the solver (with its instruction count and time per question), the hunt (with its runs) and the test programs 1,800 s; tools keep their limits. Stored with each test (`stats.patient`).
+- Hangs: `out/anvil/state/hangs.jsonl`, shown by `anvil report` (part `hangs`). A C test program that hangs sets the function aside ("hangs in the C test program"); walk, solver, hunt and Rust hangs are listed and what they found counts.
+- Walker: `walk.json` says which rule ended the walk (every place ran / twelve in a row without a new place / the clock / nothing left to try), single runs that never ended by rule (clock, steps, full), second tries (`WALK_AGAIN`, `WALK_STEPS`, `WALK_ALARM`).
+- Trial of 30: `evidence/anvil-piles/w1/`, page `evidence/anvil-piles/review.html`. 13 tests short, 14 long.
+- Part A: `check.answers` (A3), `engine.SAME_PARKS` (A4), with tests.
+- A-WFIX3 closed: of the 1,281, 352 verified, 288 weak, 640 still set aside.
+
+Not done / not verified:
+- Quiet machine: no (another chat's builds). One run per arm.
+- A2: `ntp_drain_time_offset` asked three times alone; its verdict.
+- W2, W3, B0 to B4: not started (after the review).
+- `test_check`: 2 failures, the same on 0.7.5: the tests read the stored wrong translation of `amd_pmu_disable_event`, which a run replaced.
+
+Next steps:
+1. The owner's answers on the review (twelve rule, solver limit, what a hang does).
+2. A2 on a quiet machine, then a run so `ntp_drain_time_offset` gets its verdict (owner's word for the run).
+3. W2: store the walk per C hash; walk first for the stubborn piles.
+
 ## 2026-12-31 17:31 EST · Anvil 0.7.5: the owner's walker fixes (A-WFIX1 to A-WFIX4)
 
 Stage: patch applied, suites pass, controls measured. Stored nothing. A run started 16:37 EST (scope `anvil-run-212673`, not by this chat) is going on the code of 0.7.4 from its own copy; it does not have these fixes.

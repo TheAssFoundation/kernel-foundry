@@ -1,0 +1,493 @@
+[
+ {
+  "key": "arch/x86/events/intel/pt.c::topa_insert_pages",
+  "patient": 1800,
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 3 x memory error: out of bound pointer, 2 x Query timed out (fork)., 1 x unimplemented intrinsic); the walk ran 23 of 29 places and ended on: twelve in a row without a new place; the C itself accepts too few of the inputs made from it: 45 x the sanitized C stops (!sig 11), in a first look at 48 inputs; 3 x the sanitized C stops (!sig 6), in a first look at 48 inputs",
+  "walk": {
+   "places": 29,
+   "reached": 23,
+   "runs": 9278,
+   "seconds": 5,
+   "dead": 0,
+   "ended": "twelve in a row without a new place",
+   "limit": 1800,
+   "never_ended": {},
+   "again": {
+    "seconds": 60,
+    "clocked": 0,
+    "tried": 0,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 8
+  },
+  "secs": 3733.9
+ },
+ {
+  "key": "arch/x86/include/asm/runtime-const.h::runtime_const_fixup",
+  "patient": 1800,
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer); the walk ran 4 of 4 places and ended on: every place ran; the C itself accepts too few of the inputs made from it: 48 x the sanitized C stops (!sig 6), in a first look at 48 inputs",
+  "walk": {
+   "places": 4,
+   "reached": 4,
+   "runs": 58,
+   "seconds": 21,
+   "dead": 0,
+   "ended": "every place ran",
+   "limit": 1800,
+   "never_ended": {
+    "steps": 39
+   },
+   "again": {
+    "seconds": 60,
+    "clocked": 39,
+    "tried": 36,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 24
+  },
+  "secs": 38.8
+ },
+ {
+  "key": "arch/x86/kernel/fpu/signal.c::copy_fpstate_to_sigframe",
+  "patient": 1800,
+  "variant": "world+walked",
+  "inputs": 1500,
+  "count": 1307,
+  "distinct": 291,
+  "solver": null,
+  "walk": {
+   "places": 41,
+   "reached": 39,
+   "runs": 32036,
+   "seconds": 284,
+   "dead": 3,
+   "ended": "twelve in a row without a new place",
+   "limit": 1800,
+   "never_ended": {
+    "steps": 67
+   },
+   "again": {
+    "seconds": 60,
+    "clocked": 67,
+    "tried": 58,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 293
+  },
+  "secs": 328.8
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::__change_page_attr",
+  "patient": 1800,
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 581 paths and the C returned on none: 3 x memory error: out of bound pointer, 2 x Query timed out (fork)., 1 x Query timed out (resolve).); the walk could not be made: push.py stopped: ValueError: invalid literal for int() with base 16: '205f7e!37'",
+  "walk": {
+   "stop": "push.py stopped: ValueError: invalid literal for int() with base 16: '205f7e!37'",
+   "walk_step_seconds": 104
+  },
+  "secs": 3129.3
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::check_conflict",
+  "patient": 1800,
+  "variant": "world+calm",
+  "inputs": 1500,
+  "count": 1463,
+  "distinct": 1,
+  "solver": null,
+  "walk": null,
+  "secs": 3.0
+ },
+ {
+  "key": "drivers/tty/vt/vt.c::add_softcursor",
+  "patient": 1800,
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 812,
+  "distinct": 93,
+  "solver": {
+   "inputs": 48,
+   "paths": 59,
+   "assembly_guessed": 9
+  },
+  "walk": null,
+  "secs": 1909.8
+ },
+ {
+  "key": "fs/namespace.c::check_for_nsfs_mounts",
+  "patient": 1800,
+  "why": "Unsupported: state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa",
+  "walk": null,
+  "secs": 1.4
+ },
+ {
+  "key": "fs/namespace.c::commit_tree",
+  "patient": 1800,
+  "variant": "world+deep+calm+known",
+  "inputs": 1500,
+  "count": 767,
+  "distinct": 767,
+  "solver": null,
+  "walk": null,
+  "secs": 17.4
+ },
+ {
+  "key": "include/linux/fs.h::inode_get_ctime",
+  "patient": 1800,
+  "why": "Unsupported: signature: returns struct timespec64",
+  "walk": null,
+  "secs": 0.4
+ },
+ {
+  "key": "include/linux/fs.h::inode_set_mtime",
+  "patient": 1800,
+  "why": "Unsupported: signature: returns struct timespec64",
+  "walk": null,
+  "secs": 0.3
+ },
+ {
+  "key": "include/linux/objpool.h::__objpool_try_get_slot",
+  "patient": 1800,
+  "variant": "world+solved",
+  "inputs": 1495,
+  "count": 901,
+  "distinct": 34,
+  "solver": {
+   "inputs": 60,
+   "paths": 60,
+   "assembly_guessed": 0
+  },
+  "walk": null,
+  "secs": 1947.5
+ },
+ {
+  "key": "include/linux/rhashtable.h::__rht_ptr",
+  "patient": 1800,
+  "why": "Unsupported: fs/pidfs.o does not compile for user space (plain): call to '__compiletime_assert_410' declared with 'error' attribute: BUILD_BUG_ON failed: !__builtin_constant_p(freq)",
+  "walk": null,
+  "secs": 0.7
+ },
+ {
+  "key": "include/linux/rmap.h::__folio_dup_file_rmap",
+  "patient": 1800,
+  "why": "Unsupported: fs/exec.o does not compile for user space (plain): call to '__compiletime_assert_440' declared with 'error' attribute: BUILD_BUG failed",
+  "walk": null,
+  "secs": 0.5
+ },
+ {
+  "key": "kernel/events/core.c::perf_remove_from_context",
+  "patient": 1800,
+  "variant": "world+walked",
+  "inputs": 1442,
+  "count": 993,
+  "distinct": 597,
+  "solver": null,
+  "walk": {
+   "places": 345,
+   "reached": 115,
+   "runs": 98986,
+   "seconds": 118,
+   "dead": 1,
+   "ended": "twelve in a row without a new place",
+   "limit": 1800,
+   "never_ended": {
+    "steps": 41887,
+    "full": 27
+   },
+   "again": {
+    "seconds": 60,
+    "clocked": 2000,
+    "tried": 37,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 123
+  },
+  "secs": 258.6
+ },
+ {
+  "key": "kernel/kallsyms.c::get_symbol_pos",
+  "patient": 1800,
+  "variant": "world+walked",
+  "inputs": 1500,
+  "count": 1348,
+  "distinct": 420,
+  "solver": null,
+  "walk": {
+   "places": 21,
+   "reached": 20,
+   "runs": 4942,
+   "seconds": 3,
+   "dead": 0,
+   "ended": "nothing left to try",
+   "limit": 1800,
+   "never_ended": {},
+   "again": {
+    "seconds": 60,
+    "clocked": 0,
+    "tried": 0,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 6
+  },
+  "secs": 3721.8
+ },
+ {
+  "key": "kernel/sched/core.c::pick_next_task",
+  "patient": 1800,
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x Query timed out (fork)., 1 x memory error: out of bound pointer); the walk ran 17 of 24 places and ended on: twelve in a row without a new place; the C itself accepts too few of the inputs made from it: 42 x the sanitized C stops (!sig 11), in a first look at 48 inputs; 6 x the sanitized C stops (!sig 6), in a first look at 48 inputs",
+  "walk": {
+   "places": 24,
+   "reached": 17,
+   "runs": 394401,
+   "seconds": 734,
+   "dead": 0,
+   "ended": "twelve in a row without a new place",
+   "limit": 1800,
+   "never_ended": {
+    "full": 158877
+   },
+   "again": {
+    "seconds": 60,
+    "clocked": 0,
+    "tried": 0,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 737
+  },
+  "secs": 1978.7
+ },
+ {
+  "key": "kernel/sched/fair.c::enqueue_entity",
+  "patient": 1800,
+  "variant": "world+walked",
+  "inputs": 1500,
+  "count": 1500,
+  "distinct": 1305,
+  "solver": null,
+  "walk": {
+   "places": 35,
+   "reached": 24,
+   "runs": 23519,
+   "seconds": 13,
+   "dead": 2,
+   "ended": "twelve in a row without a new place",
+   "limit": 1800,
+   "never_ended": {},
+   "again": {
+    "seconds": 60,
+    "clocked": 0,
+    "tried": 0,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 16
+  },
+  "secs": 51.4
+ },
+ {
+  "key": "kernel/signal.c::do_notify_parent_cldstop",
+  "patient": 1800,
+  "variant": "world+walked",
+  "inputs": 1500,
+  "count": 851,
+  "distinct": 89,
+  "solver": null,
+  "walk": {
+   "places": 225,
+   "reached": 81,
+   "runs": 22554,
+   "seconds": 107,
+   "dead": 4,
+   "ended": "twelve in a row without a new place",
+   "limit": 1800,
+   "never_ended": {
+    "full": 974
+   },
+   "again": {
+    "seconds": 60,
+    "clocked": 0,
+    "tried": 0,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 111
+  },
+  "secs": 181.1
+ },
+ {
+  "key": "kernel/time/sleep_timeout.c::msleep",
+  "patient": 1800,
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1043,
+  "distinct": 30,
+  "solver": {
+   "inputs": 10,
+   "paths": 10,
+   "assembly_guessed": 0
+  },
+  "walk": null,
+  "secs": 34.5
+ },
+ {
+  "key": "kernel/workqueue.c::alloc_pwq",
+  "patient": 1800,
+  "why": "Unsupported: needs create_worker.__already_done.83 (not declared in its unit)",
+  "walk": null,
+  "secs": 1.9
+ },
+ {
+  "key": "lib/earlycpio.c::find_cpio_data",
+  "patient": 1800,
+  "why": "Unsupported: signature: returns struct cpio_data",
+  "walk": null,
+  "secs": 0.3
+ },
+ {
+  "key": "lib/vsprintf.c::format_decode",
+  "patient": 1800,
+  "why": "Unsupported: signature: returns struct fmt",
+  "walk": null,
+  "secs": 0.5
+ },
+ {
+  "key": "lib/vsprintf.c::sprintf",
+  "patient": 1800,
+  "why": "Unsupported: signature: variadic",
+  "walk": null,
+  "secs": 0.9
+ },
+ {
+  "key": "mm/gup.c::gup_fast_pmd_leaf",
+  "patient": 1800,
+  "why": "Unsupported: needs zero_page_pfn (not declared in its unit)",
+  "walk": null,
+  "secs": 0.4
+ },
+ {
+  "key": "mm/memory.c::unmap_mapping_pages",
+  "patient": 1800,
+  "why": "Unsupported: needs zero_page_pfn (not declared in its unit)",
+  "walk": null,
+  "secs": 0.6
+ },
+ {
+  "key": "mm/page_alloc.c::__free_pages_ok",
+  "patient": 1800,
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver could not be asked: KLEE did not run it: lib/libc.so.6+0x27829)\n #9 0x0000562fbe63c2f5 _start (/mnt/3cf44198-70dd-40b7-9bf2-47ee244f4c4f/AgentScratch/helpers/klee-3.2/build3/bin/klee+0x1bb2f5)\nKLEE: WARNING: KLEE: watchdog exiting (no child)); the walk ran 139 of 166 places and ended on: the clock; the C itself accepts too few of the inputs made from it: 21 x the sanitized C stops (!sig 6), in a first look at 48 inputs; 8 x the sanitized C stops (!sig 11), in a first look at 48 inputs",
+  "walk": {
+   "places": 166,
+   "reached": 139,
+   "runs": 275842,
+   "seconds": 1936,
+   "dead": 3,
+   "ended": "the clock",
+   "limit": 1800,
+   "never_ended": {
+    "steps": 37699
+   },
+   "again": {
+    "seconds": 60,
+    "clocked": 2000,
+    "tried": 270,
+    "ended": 169,
+    "new_place": 0
+   },
+   "walk_step_seconds": 1959
+  },
+  "secs": 2100.8
+ },
+ {
+  "key": "mm/page_alloc.c::change_pageblock_range",
+  "patient": 1800,
+  "variant": "world+walked",
+  "inputs": 1500,
+  "count": 1051,
+  "distinct": 57,
+  "solver": null,
+  "walk": {
+   "places": 22,
+   "reached": 19,
+   "runs": 34726,
+   "seconds": 3549,
+   "dead": 1,
+   "ended": "the clock",
+   "limit": 1800,
+   "never_ended": {
+    "steps": 22794
+   },
+   "again": {
+    "seconds": 60,
+    "clocked": 2000,
+    "tried": 458,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 3555
+  },
+  "secs": 6231.7
+ },
+ {
+  "key": "mm/page_alloc.c::init_pageblock_migratetype",
+  "patient": 1800,
+  "variant": "world+walked",
+  "inputs": 1500,
+  "count": 1500,
+  "distinct": 427,
+  "solver": null,
+  "walk": {
+   "places": 18,
+   "reached": 15,
+   "runs": 1455,
+   "seconds": 1,
+   "dead": 2,
+   "ended": "twelve in a row without a new place",
+   "limit": 1800,
+   "never_ended": {},
+   "again": {
+    "seconds": 60,
+    "clocked": 0,
+    "tried": 0,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 4
+  },
+  "secs": 2610.9
+ },
+ {
+  "key": "mm/page_alloc.c::unreserve_highatomic_pageblock",
+  "patient": 1800,
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1002,
+  "distinct": 5,
+  "solver": {
+   "inputs": 15,
+   "paths": 15,
+   "assembly_guessed": 1
+  },
+  "walk": null,
+  "secs": 1894.2
+ },
+ {
+  "key": "mm/pagewalk.c::walk_pud_range",
+  "patient": 1800,
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 173,
+  "distinct": 10,
+  "solver": {
+   "inputs": 141,
+   "paths": 141,
+   "assembly_guessed": 0
+  },
+  "walk": null,
+  "secs": 1857.6
+ }
+]

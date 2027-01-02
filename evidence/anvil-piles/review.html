@@ -1,0 +1,99 @@
+<!doctype html><meta charset="utf-8"><title>Anvil: the long pass, trial of 30</title>
+<style>body{background:#0b0b0d;color:#eee;font:16px/1.5 system-ui;max-width:1150px;margin:2em auto;padding:0 1em}pre{background:#151518;padding:1em;overflow:auto;font-size:13px}.now{border:1px solid #4a8;padding:1em;border-radius:8px}h2{margin-top:2em}code{background:#1b1b20;padding:0 .25em}li{margin:.4em 0}</style>
+<h1>Anvil 0.7.6: the long pass (W1), trial of 30, for peer review</h1>
+<div class="now"><b>Now</b> (2027-01-02 12:13 EST)<ul>
+<li><b>In the code (committed locally, not pushed):</b> the setting <code>ANVIL_PATIENT=1</code> (1,800 s for the walk, the solver with its instruction count, the hunt with its runs, the test programs), the list of hangs (<code>out/anvil/state/hangs.jsonl</code>, shown by <code>anvil report</code>), each walk says which rule ended it. Part A: a lost answer is struck and the rest asked; three identical parks end with a reason.</li>
+<li><b>Running:</b> nothing. No run was started; the store is untouched; the hang list of the store is empty (the trial's 13 hangs are in <code>evidence/anvil-piles/w1/hangs-long.jsonl</code>).</li>
+<li><b>You must do:</b> read the seven points below and decide (questions in the chat).</li>
+<li><b>Measured:</b> a test for 13 of 30 with the short limits, 14 of 30 with the long ones (2 gained through the solver, 1 lost). Suites: 21 run, 20 pass; <code>test_check</code> fails 2 tests the same way on the 0.7.5 code (they read a stored translation a run has since replaced). Frozen controls (238 known-wrong): 220 refused on 0.7.5, 219 on 0.7.6; the one that differed is refused 3 of 3 times alone on both.</li>
+<li><b>Not measured:</b> the machine was not quiet (load 7 to 17: another chat's kernel builds and memory tests); one run per arm; the planted set and the not-wrong set of the controls were not run (<code>anvil controls</code> ran the 238 real ones); nothing of Part A ran on <code>ntp_drain_time_offset</code> yet.</li>
+<li><b>Check:</b> <code>cd ~/Documents/kernel-foundry &amp;&amp; python3 -B evidence/anvil-piles/w1/table.py</code></li></ul></div>
+<h2>What the trial says</h2><ol>
+<li><b>The longer clock alone buys almost nothing for the walk.</b> Of 11 walks in the long arm, 7 ended on "twelve in a row without a new place", 1 ran every place, 1 had nothing left to try, 2 reached the clock. Places gained by the long walk: <code>pick_next_task</code> 10 → 17 of 24, <code>__free_pages_ok</code> 110 → 139 of 166. No function got a test through a longer walk.</li>
+<li><b>A fourth rule ends walks that the handoff did not name:</b> "nothing left to try" (every setting of every kept run was tried).</li>
+<li><b>Single runs that "never end" are not ended by the one-second clock.</b> Short arm: 46,845 by the count of steps (25,000), 24,165 by a full table, 2 by the clock. Second tries with 60 s and 60 times the steps: 859 tried, 169 ended (all in <code>__free_pages_ok</code>), none of them ran a place the walk had not reached. So one second is not too short; the step count is the rule that bites, and lifting it found nothing new here.</li>
+<li><b>The solver is where the half hours go.</b> 11 of the 13 hangs are the solver reaching 1,800 s (19,800 of the 32,027 seconds). It gave two tests the short limits did not: <code>__objpool_try_get_slot</code> and <code>walk_pud_range</code> (173 of 1,500 inputs count, 10 answers: thin).</li>
+<li><b>One test was lost:</b> <code>__free_pages_ok</code> has a test with the 120 s walk (841 of 1,500) and none after the 1,800 s walk (139 of 166 places, but too few of the inputs made from it count; the solver crashed on it in that run). One run each: not known whether the longer walk or the run did it.</li>
+<li><b>A walker crash found:</b> <code>__change_page_attr</code> lost its walk to one garbled log line ('205f7e!37'). Fixed after the trial (the line is skipped); not re-measured.</li>
+<li><b>Cost.</b> Per function that reaches the inputs: 152 s with the short limits, 1,779 s with the long ones. If the two piles behaved like these 18: 5,393 functions × 1,779 s is about 2,665 hours, about nine days at twelve at once: the handoff's worst case, and 62 % of it is the solver. The walk step alone took 630 s on average (second tries included).</li>
+</ol>
+<h2>Choices made while building, for you to overrule</h2><ul>
+<li>A walk, solver or hunt that reaches 1,800 s is written to the list, and what it found still counts. Only a C test program that hangs sets the function aside ("hangs in the C test program (input N of M)"). Setting a function aside because its walk hit the clock would throw away tests it has.</li>
+<li>A Rust test program that hangs is listed, and judged as ever: that is the translation's doing, not a reason to set the function aside.</li>
+<li>Damaged copies keep their 60 s: a copy that loops is told by that.</li>
+<li>The second try lifts the step count too (60 times), not only the clock, since the step count is what ends runs.</li></ul>
+<h2>Per function</h2><pre>Trial of 30 (evidence/anvil-smatch/trial-keys-30.txt): the limits Anvil has had (walk 120 s) against the long pass (ANVIL_PATIENT=1: 1,800 s).
+short start 2027-01-02 09:21:52 EST load 6.91 8.29 8.20
+short end   2027-01-02 09:31:37 EST load 8.34 11.18 10.19
+long start 2027-01-02 09:31:37 EST load 8.34 11.18 10.19
+long end   2027-01-02 11:51:14 EST load 13.99 17.29 13.58
+
+get a test: short 13 of 30, long 14 of 30 run
+short: what ended the walks: {&#x27;twelve in a row without a new place&#x27;: 4, &#x27;every place ran&#x27;: 1, &#x27;the clock&#x27;: 8, &#x27;nothing left to try&#x27;: 1}; single runs that never ended, by rule: {&#x27;steps&#x27;: 46845, &#x27;full&#x27;: 24165, &#x27;clock&#x27;: 2}; second tries (60 s, 60 times the steps): {&#x27;tried&#x27;: 0, &#x27;ended&#x27;: 0, &#x27;new_place&#x27;: 0}
+short: seconds, all 30 together: 2740; the slowest: __objpool_try_get_slot 365, __change_page_attr 265, perf_remove_from_context 264, change_pageblock_range 254, __free_pages_ok 234
+long: what ended the walks: {&#x27;twelve in a row without a new place&#x27;: 7, &#x27;every place ran&#x27;: 1, &#x27;nothing left to try&#x27;: 1, &#x27;the clock&#x27;: 2}; single runs that never ended, by rule: {&#x27;steps&#x27;: 102486, &#x27;full&#x27;: 159878}; second tries (60 s, 60 times the steps): {&#x27;tried&#x27;: 859, &#x27;ended&#x27;: 169, &#x27;new_place&#x27;: 0}
+long: seconds, all 30 together: 32038; the slowest: change_pageblock_range 6232, topa_insert_pages 3734, get_symbol_pos 3722, __change_page_attr 3129, init_pageblock_migratetype 2611
+hangs (reached 1,800 s) in the long arm: 13: {&#x27;solver&#x27;: 11, &#x27;walk&#x27;: 2}
+
+topa_insert_pages
+   short: no test | walk 23 of 29, ended: twelve in a row without a new place, 5 s, 8417 runs, never ended: 0 | 115.2 s in all
+   long : no test | walk 23 of 29, ended: twelve in a row without a new place, 5 s, 9278 runs, never ended: 0, second tries: 0 of 0 ended (0 new place) | 3733.9 s in all
+   hang : solver, 1800 s, in hand: 895 inputs found when the clock ended
+   hang : solver, 1800 s, in hand: 834 inputs found when the clock ended
+runtime_const_fixup
+   short: no test | walk 4 of 4, ended: every place ran, 1 s, 58 runs, never ended: 39 by steps | 15.8 s in all
+   long : no test | walk 4 of 4, ended: every place ran, 21 s, 58 runs, never ended: 39 by steps, second tries: 0 of 36 ended (0 new place) | 38.8 s in all
+copy_fpstate_to_sigframe
+   short: TEST world+walked, 1307 of 1500 count, 291 answers | walk 39 of 41, ended: twelve in a row without a new place, 27 s, 32036 runs, never ended: 67 by steps | 70.0 s in all
+   long : TEST world+walked, 1307 of 1500 count, 291 answers | walk 39 of 41, ended: twelve in a row without a new place, 284 s, 32036 runs, never ended: 67 by steps, second tries: 0 of 58 ended (0 new place) | 328.8 s in all
+__change_page_attr
+   short: no test | walk 205 of 327, ended: the clock, 120 s, 41164 runs, never ended: 0 | 265.0 s in all
+   long : no test | walk walk stopped: push.py stopped: ValueError: invalid literal for int() with base 16: &#x27;205f7e!37&#x27;, ended: ,  s,  runs, never ended:  | 3129.3 s in all
+   hang : solver, 1800 s, in hand: 581 inputs found when the clock ended
+add_softcursor
+   short: TEST world+solved, 762 of 1500 count, 66 answers | walk no walk, ended: ,  s,  runs, never ended:  | 62.3 s in all
+   long : TEST world+solved, 812 of 1500 count, 93 answers | walk no walk, ended: ,  s,  runs, never ended:  | 1909.8 s in all
+   hang : solver, 1800 s, in hand: 59 inputs found when the clock ended
+__objpool_try_get_slot
+   short: no test | walk 7 of 10, ended: the clock, 120 s, 2730 runs, never ended: 1824 by steps | 364.6 s in all
+   long : TEST world+solved, 901 of 1495 count, 34 answers | walk no walk, ended: ,  s,  runs, never ended:  | 1947.5 s in all
+   hang : solver, 1800 s, in hand: 144 inputs found when the clock ended
+perf_remove_from_context
+   short: TEST world+walked, 993 of 1442 count, 597 answers | walk 115 of 345, ended: the clock, 120 s, 97818 runs, never ended: 40719 by steps, 27 by full | 264.4 s in all
+   long : TEST world+walked, 993 of 1442 count, 597 answers | walk 115 of 345, ended: twelve in a row without a new place, 118 s, 98986 runs, never ended: 41887 by steps, 27 by full, second tries: 0 of 37 ended (0 new place) | 258.6 s in all
+get_symbol_pos
+   short: TEST world+walked, 1348 of 1500 count, 420 answers | walk 20 of 21, ended: nothing left to try, 3 s, 4942 runs, never ended: 0 | 126.2 s in all
+   long : TEST world+walked, 1348 of 1500 count, 420 answers | walk 20 of 21, ended: nothing left to try, 3 s, 4942 runs, never ended: 0, second tries: 0 of 0 ended (0 new place) | 3721.8 s in all
+   hang : solver, 1800 s, in hand: 22 inputs found when the clock ended
+   hang : solver, 1800 s, in hand: 6 inputs found when the clock ended
+pick_next_task
+   short: no test | walk 10 of 24, ended: the clock, 120 s, 59674 runs, never ended: 23101 by full | 204.8 s in all
+   long : no test | walk 17 of 24, ended: twelve in a row without a new place, 734 s, 394401 runs, never ended: 158877 by full, second tries: 0 of 0 ended (0 new place) | 1978.7 s in all
+enqueue_entity
+   short: TEST world+walked, 1500 of 1500 count, 1305 answers | walk 24 of 35, ended: twelve in a row without a new place, 15 s, 23519 runs, never ended: 0 | 53.6 s in all
+   long : TEST world+walked, 1500 of 1500 count, 1305 answers | walk 24 of 35, ended: twelve in a row without a new place, 13 s, 23519 runs, never ended: 0, second tries: 0 of 0 ended (0 new place) | 51.4 s in all
+do_notify_parent_cldstop
+   short: TEST world+walked, 930 of 1500 count, 132 answers | walk 81 of 225, ended: the clock, 120 s, 23611 runs, never ended: 1037 by full | 200.1 s in all
+   long : TEST world+walked, 851 of 1500 count, 89 answers | walk 81 of 225, ended: twelve in a row without a new place, 107 s, 22554 runs, never ended: 974 by full, second tries: 0 of 0 ended (0 new place) | 181.1 s in all
+__free_pages_ok
+   short: TEST world+walked, 841 of 1500 count, 491 answers | walk 110 of 166, ended: the clock, 120 s, 57847 runs, never ended: 10 by steps | 233.8 s in all
+   long : no test | walk 139 of 166, ended: the clock, 1936 s, 275842 runs, never ended: 37699 by steps, second tries: 169 of 270 ended (0 new place) | 2100.8 s in all
+   hang : walk, 1936 s, in hand: arg 0 ptr 0 | arg 2 = 0 | arg 1 = c
+change_pageblock_range
+   short: TEST world+walked, 1051 of 1500 count, 57 answers | walk 19 of 22, ended: the clock, 124 s, 1906 runs, never ended: 1260 by steps | 254.4 s in all
+   long : TEST world+walked, 1051 of 1500 count, 57 answers | walk 19 of 22, ended: the clock, 3549 s, 34726 runs, never ended: 22794 by steps, second tries: 0 of 458 ended (0 new place) | 6231.7 s in all
+   hang : solver, 1800 s, in hand: 14 inputs found when the clock ended
+   hang : walk, 3549 s, in hand: arg 0 ptr 0 | arg 1 = 0 | arg 2 = 0
+init_pageblock_migratetype
+   short: TEST world+walked, 1500 of 1500 count, 390 answers | walk 15 of 18, ended: twelve in a row without a new place, 1 s, 1455 runs, never ended: 0 | 108.2 s in all
+   long : TEST world+walked, 1500 of 1500 count, 427 answers | walk 15 of 18, ended: twelve in a row without a new place, 1 s, 1455 runs, never ended: 0, second tries: 0 of 0 ended (0 new place) | 2610.9 s in all
+   hang : solver, 1800 s, in hand: 12 inputs found when the clock ended
+unreserve_highatomic_pageblock
+   short: TEST world+solved, 1123 of 1500 count, 4 answers | walk no walk, ended: ,  s,  runs, never ended:  | 122.9 s in all
+   long : TEST world+solved, 1002 of 1500 count, 5 answers | walk no walk, ended: ,  s,  runs, never ended:  | 1894.2 s in all
+   hang : solver, 1800 s, in hand: 24 inputs found when the clock ended
+walk_pud_range
+   short: no test | walk 18 of 108, ended: the clock, 120 s, 4692 runs, never ended: 2926 by steps, 2 by clock | 213.7 s in all
+   long : TEST world+solved, 173 of 1500 count, 10 answers | walk no walk, ended: ,  s,  runs, never ended:  | 1857.6 s in all
+   hang : solver, 1800 s, in hand: 1602 inputs found when the clock ended
+</pre>

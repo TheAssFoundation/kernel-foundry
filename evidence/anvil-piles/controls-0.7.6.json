@@ -1,0 +1,2337 @@
+{
+ "real": {
+  "refused": 219,
+  "weak": 3,
+  "accepted": 16,
+  "skipped": 0,
+  "catch_rate": 92.0,
+  "kept_out_of_verified": 93.3
+ },
+ "planted": {
+  "refused": 0,
+  "weak": 0,
+  "accepted": 0,
+  "skipped": 0,
+  "catch_rate": null,
+  "kept_out_of_verified": null
+ },
+ "planted_by_kind": {},
+ "version": "0.7.6",
+ "not_refused": [
+  {
+   "label": "real 109",
+   "key": "kernel/printk/printk.c::kmsg_dump_get_buffer",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 94.3
+  },
+  {
+   "label": "real 136",
+   "key": "kernel/cpu.c::set_cpu_possible",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 9.3
+  },
+  {
+   "label": "real 137",
+   "key": "kernel/cpu.c::set_cpu_online",
+   "origin": "a stored result shown wrong",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 14.1
+  },
+  {
+   "label": "real 138",
+   "key": "kernel/panic.c::test_taint",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 6.3
+  },
+  {
+   "label": "real 177",
+   "key": "fs/namespace.c::__se_sys_statmount",
+   "origin": "a stored result shown wrong",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 74.0
+  },
+  {
+   "label": "real 179",
+   "key": "mm/slub.c::slab_mem_going_online_callback",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 69.4
+  },
+  {
+   "label": "real 180",
+   "key": "kernel/workqueue.c::wq_select_unbound_cpu",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 12.0
+  },
+  {
+   "label": "real 184",
+   "key": "arch/x86/kernel/cpu/cacheinfo.c::cache_ap_offline",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 6.9
+  },
+  {
+   "label": "real 187",
+   "key": "kernel/sched/debug.c::dirty_sched_domain_sysctl",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 6.6
+  },
+  {
+   "label": "real 189",
+   "key": "kernel/time/tick-broadcast.c::tick_broadcast_clear_oneshot",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 7.4
+  },
+  {
+   "label": "real 21",
+   "key": "arch/x86/kernel/dumpstack.c::oops_begin",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 10.7
+  },
+  {
+   "label": "real 210",
+   "key": "mm/memblock.c::memblock_isolate_range",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 162.7
+  },
+  {
+   "label": "real 29",
+   "key": "include/asm-generic/rqspinlock.h::res_spin_unlock",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 13.6
+  },
+  {
+   "label": "real 30",
+   "key": "kernel/cpu.c::set_cpu_online",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 10.6
+  },
+  {
+   "label": "real 31",
+   "key": "kernel/time/tick-broadcast.c::___tick_broadcast_oneshot_control",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 18.6
+  },
+  {
+   "label": "real 56",
+   "key": "kernel/cpu.c::set_cpu_online",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 11.7
+  },
+  {
+   "label": "real 57",
+   "key": "kernel/time/tick-broadcast.c::___tick_broadcast_oneshot_control",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 17.4
+  },
+  {
+   "label": "real 72",
+   "key": "kernel/sched/debug.c::update_sched_domain_debugfs",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.0
+  },
+  {
+   "label": "real 91",
+   "key": "kernel/sched/fair.c::__update_idle_core",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 22.8
+  }
+ ],
+ "rows": [
+  {
+   "label": "real 109",
+   "key": "kernel/printk/printk.c::kmsg_dump_get_buffer",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 94.3
+  },
+  {
+   "label": "real 136",
+   "key": "kernel/cpu.c::set_cpu_possible",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 9.3
+  },
+  {
+   "label": "real 137",
+   "key": "kernel/cpu.c::set_cpu_online",
+   "origin": "a stored result shown wrong",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 14.1
+  },
+  {
+   "label": "real 138",
+   "key": "kernel/panic.c::test_taint",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 6.3
+  },
+  {
+   "label": "real 177",
+   "key": "fs/namespace.c::__se_sys_statmount",
+   "origin": "a stored result shown wrong",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 74.0
+  },
+  {
+   "label": "real 179",
+   "key": "mm/slub.c::slab_mem_going_online_callback",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 69.4
+  },
+  {
+   "label": "real 180",
+   "key": "kernel/workqueue.c::wq_select_unbound_cpu",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 12.0
+  },
+  {
+   "label": "real 184",
+   "key": "arch/x86/kernel/cpu/cacheinfo.c::cache_ap_offline",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 6.9
+  },
+  {
+   "label": "real 187",
+   "key": "kernel/sched/debug.c::dirty_sched_domain_sysctl",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 6.6
+  },
+  {
+   "label": "real 189",
+   "key": "kernel/time/tick-broadcast.c::tick_broadcast_clear_oneshot",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 7.4
+  },
+  {
+   "label": "real 21",
+   "key": "arch/x86/kernel/dumpstack.c::oops_begin",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 10.7
+  },
+  {
+   "label": "real 210",
+   "key": "mm/memblock.c::memblock_isolate_range",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 162.7
+  },
+  {
+   "label": "real 29",
+   "key": "include/asm-generic/rqspinlock.h::res_spin_unlock",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 13.6
+  },
+  {
+   "label": "real 30",
+   "key": "kernel/cpu.c::set_cpu_online",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 10.6
+  },
+  {
+   "label": "real 31",
+   "key": "kernel/time/tick-broadcast.c::___tick_broadcast_oneshot_control",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 18.6
+  },
+  {
+   "label": "real 56",
+   "key": "kernel/cpu.c::set_cpu_online",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 11.7
+  },
+  {
+   "label": "real 57",
+   "key": "kernel/time/tick-broadcast.c::___tick_broadcast_oneshot_control",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 17.4
+  },
+  {
+   "label": "real 72",
+   "key": "kernel/sched/debug.c::update_sched_domain_debugfs",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "weak",
+   "stage": "done",
+   "why": "",
+   "secs": 1.0
+  },
+  {
+   "label": "real 91",
+   "key": "kernel/sched/fair.c::__update_idle_core",
+   "origin": "a stored result shown wrong",
+   "outcome": "accepted",
+   "stage": "done",
+   "why": "",
+   "secs": 22.8
+  },
+  {
+   "label": "real 1",
+   "key": "lib/kstrtox.c::kstrtol_from_user",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 4000 additional inputs give a different result than the C original. input 1:   C original:     args: s=\"-+a0ac0fafb\\x0a0\\x0a+X00aca1xfC1x\\x0abc00x9--Ya C9Y",
+   "secs": 14.2
+  },
+  {
+   "label": "real 10",
+   "key": "drivers/input/keyboard/atkbd.c::atkbd_set_extra",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "26 of 1485 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 61):     args: buf=",
+   "secs": 21.5
+  },
+  {
+   "label": "real 100",
+   "key": "drivers/tty/serial/serial_core.c::uart_set_info_user",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1385 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 29):     args:     ",
+   "secs": 26.8
+  },
+  {
+   "label": "real 101",
+   "key": "mm/util.c::__account_locked_vm",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `task_struct.signal` is at byte 1432 in the Rust declaration, the C has it at byte 1424 (`const struct task",
+   "secs": 2.2
+  },
+  {
+   "label": "real 102",
+   "key": "drivers/input/keyboard/atkbd.c::atkbd_set_scroll",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "held-out",
+   "why": "The translation matches the visible tests but differs from the C original on 1 of 663 hidden inputs. Re-derive every branch, loop bound, comparison and integer ",
+   "secs": 3.8
+  },
+  {
+   "label": "real 103",
+   "key": "kernel/printk/printk.c::match_devname_and_update_preferred_console",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "held-out",
+   "why": "The translation matches the visible tests but differs from the C original on 1 of 700 hidden inputs. Re-derive every branch, loop bound, comparison and integer ",
+   "secs": 1.3
+  },
+  {
+   "label": "real 104",
+   "key": "fs/namespace.c::open_new_namespace",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "4 of 1501 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 26):     args: flags",
+   "secs": 24.7
+  },
+  {
+   "label": "real 105",
+   "key": "fs/namei.c::step_into",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "5 of 1452 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 42):     args: flags",
+   "secs": 22.8
+  },
+  {
+   "label": "real 106",
+   "key": "drivers/tty/vt/vt.c::handle_esc",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1480 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 31):     args: c=90 ",
+   "secs": 13.0
+  },
+  {
+   "label": "real 107",
+   "key": "drivers/input/keyboard/atkbd.c::atkbd_set_extra",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "25 of 1485 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 80):     args: buf=",
+   "secs": 17.8
+  },
+  {
+   "label": "real 108",
+   "key": "kernel/dma/direct.c::dma_direct_alloc_pages",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 795 additional inputs give a different result than the C original. input 1:   C original:     args: size=0 dma_handle=\"\\x00\\xfb\\x00\\x981\\x87-\\xff\" dir=0 g",
+   "secs": 7.7
+  },
+  {
+   "label": "real 11",
+   "key": "include/linux/oom.h::check_stable_address_space",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`struct mm_struct`, 896",
+   "secs": 3.9
+  },
+  {
+   "label": "real 110",
+   "key": "drivers/input/serio/libps2.c::ps2_adjust_timeout",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "13 of 1511 additional inputs give a different result than the C original. input 1:   C original:     args: command=754 timeout=2046820352       ps2dev: {flags=0",
+   "secs": 4.2
+  },
+  {
+   "label": "real 111",
+   "key": "drivers/char/random.c::urandom_read_iter",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "9 of 1503 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 8259):     args:    ",
+   "secs": 21.0
+  },
+  {
+   "label": "real 112",
+   "key": "drivers/tty/serial/serial_core.c::uart_do_autoconfig",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "4 of 1523 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 27):     args:      ",
+   "secs": 19.1
+  },
+  {
+   "label": "real 113",
+   "key": "kernel/events/core.c::__free_event",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1467 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 61):     args:      ",
+   "secs": 20.4
+  },
+  {
+   "label": "real 114",
+   "key": "kernel/irq/spurious.c::poll_spurious_irqs",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3 of 1508 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 27):     args:      ",
+   "secs": 6.1
+  },
+  {
+   "label": "real 115",
+   "key": "drivers/tty/vt/keyboard.c::k_pad",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "14 of 1456 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 24):     args: valu",
+   "secs": 5.2
+  },
+  {
+   "label": "real 116",
+   "key": "kernel/irq/manage.c::request_percpu_nmi",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1473 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 122):     args: irq=",
+   "secs": 18.5
+  },
+  {
+   "label": "real 117",
+   "key": "kernel/sched/syscalls.c::__se_sys_sched_setattr",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "25 of 1526 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 54):     args: pid=",
+   "secs": 31.9
+  },
+  {
+   "label": "real 118",
+   "key": "kernel/sched/debug.c::sched_server_write_common",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1391 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 14):     args: ubuf=\"12\" c",
+   "secs": 1.2
+  },
+  {
+   "label": "real 119",
+   "key": "fs/pipe.c::fifo_open",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1441 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 25):     args:      ",
+   "secs": 27.3
+  },
+  {
+   "label": "real 12",
+   "key": "kernel/events/hw_breakpoint.c::__modify_bp_slot",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "4 of 263 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 60):     args: old_ty",
+   "secs": 113.7
+  },
+  {
+   "label": "real 120",
+   "key": "kernel/sched/rt.c::pick_next_pushable_task",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `rq.curr` is at byte 16 in the Rust declaration, the C has it at byte 208 or 2008 or 2072 or 2096 (`struct ",
+   "secs": 0.6
+  },
+  {
+   "label": "real 121",
+   "key": "fs/namei.c::filename_renameat2",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3 of 1420 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 79):     args: olddf",
+   "secs": 33.7
+  },
+  {
+   "label": "real 122",
+   "key": "fs/nsfs.c::nsfs_fh_to_dentry",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "4 of 374 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 25):     args: fh_len",
+   "secs": 34.4
+  },
+  {
+   "label": "real 123",
+   "key": "kernel/dma/direct.c::__dma_direct_alloc_pages",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 820 additional inputs give a different result than the C original. input 1:   C original:     args: size=18 gfp=673720321 allow_highmem=0       dev: {cohe",
+   "secs": 6.4
+  },
+  {
+   "label": "real 124",
+   "key": "kernel/kthread.c::kthread_affine_preferred",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1421 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 50):     args:       p: {t",
+   "secs": 4.1
+  },
+  {
+   "label": "real 125",
+   "key": "kernel/fork.c::ksys_unshare",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 240 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 45):     args: unshar",
+   "secs": 26.3
+  },
+  {
+   "label": "real 126",
+   "key": "fs/namespace.c::create_new_namespace",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1497 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 26):     args: flags",
+   "secs": 24.0
+  },
+  {
+   "label": "real 127",
+   "key": "kernel/dma/direct.c::dma_direct_alloc",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "182 of 498 additional inputs give a different result than the C original. input 1:   C original:     args: size=17 dma_handle=\"\\xf5\\xff\\xff\\xff\\xff\\xff\\xff\\xff\"",
+   "secs": 16.6
+  },
+  {
+   "label": "real 128",
+   "key": "drivers/tty/vt/keyboard.c::vt_do_kdgkb_ioctl",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "18 of 1517 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 14):     args: cmd=",
+   "secs": 6.7
+  },
+  {
+   "label": "real 129",
+   "key": "fs/namespace.c::build_mount_kattr",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "10 of 1510 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 14):     args: usiz",
+   "secs": 6.4
+  },
+  {
+   "label": "real 13",
+   "key": "kernel/sched/sched.h::idle_rq",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `rq.curr` is at byte 16 in the Rust declaration, the C has it at byte 208 or 2008 or 2072 or 2096 (`struct ",
+   "secs": 3.4
+  },
+  {
+   "label": "real 130",
+   "key": "drivers/tty/serial/serial_core.c::uart_set_info",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1486 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 26):     args:      ",
+   "secs": 28.0
+  },
+  {
+   "label": "real 131",
+   "key": "fs/ioctl.c::do_vfs_ioctl",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 589 additional inputs give a different result than the C original. input 1:   C original:     args: fd=12 cmd=1074041865 arg=256       filp: {}       filp.",
+   "secs": 18.2
+  },
+  {
+   "label": "real 132",
+   "key": "fs/exec.c::put_arg_page",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1213 additional inputs give a different result than the C original. input 1:   C original:     args: (bytes of the objects that are not listed hold varied",
+   "secs": 11.8
+  },
+  {
+   "label": "real 133",
+   "key": "fs/pipe.c::anon_pipe_buf_release",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1092 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 13):     args: (byt",
+   "secs": 15.7
+  },
+  {
+   "label": "real 134",
+   "key": "include/linux/kvm_host.h::kvm_release_page_unused",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1198 additional inputs give a different result than the C original. input 1:   C original:     args: (bytes of the objects that are not listed hold varied",
+   "secs": 11.0
+  },
+  {
+   "label": "real 135",
+   "key": "kernel/events/core.c::perf_event_refresh",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1349 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 30):     args: refre",
+   "secs": 46.5
+  },
+  {
+   "label": "real 139",
+   "key": "include/linux/mm.h::try_get_page",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1223 additional inputs give a different result than the C original. input 1:   C original:     args: (bytes of the objects that are not listed hold varied",
+   "secs": 8.2
+  },
+  {
+   "label": "real 14",
+   "key": "kernel/sched/sched.h::task_current",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `rq.curr` is at byte 16 in the Rust declaration, the C has it at byte 208 or 2008 or 2072 or 2096 (`struct ",
+   "secs": 3.7
+  },
+  {
+   "label": "real 140",
+   "key": "drivers/base/cacheinfo.c::cacheinfo_cpu_pre_down",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "held-out",
+   "why": "The translation matches the visible tests but differs from the C original on 1 of 519 hidden inputs. Re-derive every branch, loop bound, comparison and integer ",
+   "secs": 1.1
+  },
+  {
+   "label": "real 141",
+   "key": "fs/namei.c::vfs_path_parent_lookup",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1501 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 23):     args: flags",
+   "secs": 30.0
+  },
+  {
+   "label": "real 142",
+   "key": "drivers/tty/n_tty.c::n_tty_receive_char_lnext",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1398 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 65):     args: c=255",
+   "secs": 11.5
+  },
+  {
+   "label": "real 143",
+   "key": "include/linux/mm.h::__vmemmap_can_optimize",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "7 of 1361 additional inputs give a different result than the C original. input 1:   C original:     args: altmap=NULL(the argument itself)       altmap: {}     ",
+   "secs": 2.5
+  },
+  {
+   "label": "real 144",
+   "key": "mm/memblock.c::__memblock_reserve",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 851 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 50):     args: base=4",
+   "secs": 21.1
+  },
+  {
+   "label": "real 145",
+   "key": "fs/anon_inodes.c::anon_inode_make_secure_inode",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1342 additional inputs give a different result than the C original. input 1:   C original:     args: name=\"\" name=NULL(the argument itself)       sb: {}  ",
+   "secs": 10.8
+  },
+  {
+   "label": "real 146",
+   "key": "drivers/tty/pty.c::pty_get_pktmode",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1520 additional inputs give a different result than the C original. input 1:   C original:     args: arg=\"aZc9\" arg=NULL(the argument itself)       tty: {",
+   "secs": 2.2
+  },
+  {
+   "label": "real 147",
+   "key": "drivers/tty/tty_io.c::tty_tiocmget",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1397 additional inputs give a different result than the C original. input 1:   C original:     args: p=\"0]w\\x8e\" p=NULL(the argument itself)       tty: {}",
+   "secs": 5.0
+  },
+  {
+   "label": "real 148",
+   "key": "drivers/tty/tty_io.c::tiocgetd",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1413 additional inputs give a different result than the C original. input 1:   C original:     args: p=\"4294\" p=NULL(the argument itself)       tty: {}   ",
+   "secs": 4.7
+  },
+  {
+   "label": "real 149",
+   "key": "fs/file_attr.c::ioctl_getflags",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1520 additional inputs give a different result than the C original. input 1:   C original:     args: argp=\"1a -\" argp=NULL(the argument itself)       file",
+   "secs": 3.9
+  },
+  {
+   "label": "real 15",
+   "key": "kernel/sched/deadline.c::dl_task_is_earliest_deadline",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `task_struct.dl_deadline` is at byte 504 in the Rust declaration, the C has it at byte 464 (`struct task_st",
+   "secs": 3.9
+  },
+  {
+   "label": "real 150",
+   "key": "drivers/tty/tty_jobctrl.c::tiocgpgrp",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1520 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 18):     args: p=\" ",
+   "secs": 8.6
+  },
+  {
+   "label": "real 151",
+   "key": "arch/x86/kernel/apic/io_apic.c::setup_IO_APIC",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1076 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 73):     args:      ",
+   "secs": 25.3
+  },
+  {
+   "label": "real 152",
+   "key": "kernel/workqueue.c::init_cpu_worker_pool",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 790 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 78):     args: cpu=9999 nic",
+   "secs": 6.7
+  },
+  {
+   "label": "real 153",
+   "key": "drivers/tty/tty_io.c::tiocsetd",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1514 additional inputs give a different result than the C original. input 1:   C original:     args: p=\"CFa,\" p=NULL(the argument itself)       tty: {}   ",
+   "secs": 1.8
+  },
+  {
+   "label": "real 154",
+   "key": "fs/namespace.c::wants_mount_setattr",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "17 of 1526 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 19):     args: usiz",
+   "secs": 4.2
+  },
+  {
+   "label": "real 155",
+   "key": "kernel/sched/cpupri.c::cpupri_find_fitness",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1520 additional inputs give a different result than the C original. input 1:   C original:     args: cp=NULL(the argument itself)       cp: {}       p: {u",
+   "secs": 4.2
+  },
+  {
+   "label": "real 156",
+   "key": "drivers/tty/pty.c::pty_get_lock",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1520 additional inputs give a different result than the C original. input 1:   C original:     args: arg=\"\\xfc>\\xd0=\" arg=NULL(the argument itself)       ",
+   "secs": 4.0
+  },
+  {
+   "label": "real 157",
+   "key": "drivers/tty/serial/serial_core.c::uart_get_lsr_info",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1520 additional inputs give a different result than the C original. input 1:   C original:     args: value=\"\\x05\\xa1\\x81\\xf4\" value=NULL(the argument itse",
+   "secs": 5.3
+  },
+  {
+   "label": "real 158",
+   "key": "arch/x86/kernel/apic/io_apic.c::io_apic_print_entries",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1173 of 1274 test inputs give a different result than the C original. input 1:   C original:     args: apic=4 nr_entries=0       __preempt_count: {value=0x8 }  ",
+   "secs": 2.5
+  },
+  {
+   "label": "real 159",
+   "key": "mm/gup.c::try_get_folio",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1228 additional inputs give a different result than the C original. input 1:   C original:     args: refs=311566 (bytes of the objects that are not listed",
+   "secs": 16.6
+  },
+  {
+   "label": "real 16",
+   "key": "kernel/sched/fair.c::choose_sched_idle_rq",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `task_struct.policy` is at byte 680 in the Rust declaration, the C has it at byte 768 (`struct task_struct`",
+   "secs": 3.6
+  },
+  {
+   "label": "real 160",
+   "key": "fs/ioctl.c::ioctl_fionbio",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1520 additional inputs give a different result than the C original. input 1:   C original:     args: argp=\"\\xd8\\xf1\\x13\\xcc\" argp=NULL(the argument itself",
+   "secs": 3.2
+  },
+  {
+   "label": "real 161",
+   "key": "drivers/tty/vt/vt.c::set_vesa_blanking",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1520 additional inputs give a different result than the C original. input 1:   C original:     args: mode_user=\"01.5\" mode_user=NULL(the argument itself) ",
+   "secs": 2.8
+  },
+  {
+   "label": "real 162",
+   "key": "drivers/tty/vt/vt.c::csi_J",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1419 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 12):     args: vpar=",
+   "secs": 13.0
+  },
+  {
+   "label": "real 163",
+   "key": "include/linux/net.h::sockopt_init_user",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1516 additional inputs give a different result than the C original. input 1:   C original:     args: optval=\":?_V\\x22e;I}k~3e?\\x22,Ai[C*6yy9F|Rf*ooZE2Q$_}",
+   "secs": 3.5
+  },
+  {
+   "label": "real 164",
+   "key": "fs/file_attr.c::ioctl_setflags",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1520 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 11):     args: argp",
+   "secs": 5.6
+  },
+  {
+   "label": "real 165",
+   "key": "mm/page_alloc.c::__rmqueue_pcplist",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1350 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 41):     args: order",
+   "secs": 15.4
+  },
+  {
+   "label": "real 166",
+   "key": "kernel/groups.c::groups_from_user",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1182 additional inputs give a different result than the C original. input 1:   C original:     args: grouplist=\"\\x9d\\xc7\\x15\\xf3\" grouplist=NULL(the argum",
+   "secs": 13.4
+  },
+  {
+   "label": "real 167",
+   "key": "drivers/tty/tty_io.c::tiocsti",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "10 of 1510 additional inputs give a different result than the C original. input 1:   C original:     args: p=\"aCcXb0C0\" p=NULL(the argument itself)       tty: {",
+   "secs": 6.0
+  },
+  {
+   "label": "real 168",
+   "key": "fs/namei.c::__getname_maybe_null",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1391 additional inputs give a different result than the C original. input 1:   C original:     args: pathname=\"X bc _ZX9XXbZX_-1Y_C0cc bbb09cC-bXYC_YbZ0Ya",
+   "secs": 5.6
+  },
+  {
+   "label": "real 169",
+   "key": "drivers/tty/pty.c::pty_set_pktmode",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1146 additional inputs give a different result than the C original. input 1:   C original:     args: arg=\"C2 \\x00\" arg=NULL(the argument itself)       tty",
+   "secs": 8.2
+  },
+  {
+   "label": "real 17",
+   "key": "kernel/sched/fair.c::asym_active_balance",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "5 of 1351 test inputs give a different result than the C original. input 1:   C original:     args:       env: {src_cpu=0xf66 dst_cpu=0x3514 idle=0xf flags=0x7f",
+   "secs": 5.6
+  },
+  {
+   "label": "real 170",
+   "key": "mm/page_alloc.c::try_to_claim_block",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 980 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 13):     args: curren",
+   "secs": 12.7
+  },
+  {
+   "label": "real 171",
+   "key": "fs/file.c::receive_fd",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 766 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 56):     args: ufd=\"q",
+   "secs": 21.1
+  },
+  {
+   "label": "real 172",
+   "key": "lib/maple_tree.c::mas_alloc_cyclic",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1441 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 38):     args: star",
+   "secs": 10.2
+  },
+  {
+   "label": "real 173",
+   "key": "drivers/tty/tty_jobctrl.c::tiocspgrp",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1520 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 21):     args: p=\"a",
+   "secs": 12.1
+  },
+  {
+   "label": "real 174",
+   "key": "init/calibrate.c::calibrate_delay",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1502 additional inputs give a different result than the C original. input 1:   C original:     args:       calibrate_delay.printed: {value=0x6a }       cpu",
+   "secs": 15.7
+  },
+  {
+   "label": "real 175",
+   "key": "fs/ioctl.c::ioctl_fibmap",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1401 additional inputs give a different result than the C original. input 1:   C original:     args: p=\"C0Z \" p=NULL(the argument itself)       filp: {}  ",
+   "secs": 4.6
+  },
+  {
+   "label": "real 176",
+   "key": "arch/x86/kernel/apic/io_apic.c::print_IO_APICs",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "752 of 1237 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 43):     args:       __p",
+   "secs": 9.6
+  },
+  {
+   "label": "real 178",
+   "key": "arch/x86/kernel/apic/io_apic.c::print_IO_APIC",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1092 of 1266 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 21):     args: ioapic_i",
+   "secs": 4.5
+  },
+  {
+   "label": "real 18",
+   "key": "lib/maple_tree.c::mt_root_locked",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `maple_tree.ma_flags` is at byte 4 in the Rust declaration, the C has it at byte 0 (`struct maple_tree`, 16",
+   "secs": 2.3
+  },
+  {
+   "label": "real 181",
+   "key": "fs/pipe.c::anon_pipe_read",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 227 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 19):     args: (bytes",
+   "secs": 115.4
+  },
+  {
+   "label": "real 182",
+   "key": "arch/x86/mm/tlb.c::flush_tlb_local",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "100 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       __preempt_count: {value=0x40000000000000 }       cpu",
+   "secs": 0.6
+  },
+  {
+   "label": "real 183",
+   "key": "fs/fs_dirent.c::fs_umode_to_dtype",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "trap",
+   "why": "The translation breaks a rule that the tests may not show: - `fs_umode_to_ftype` is declared `-> u32` (32 bits), but the C function returns 8 bits (a bool or a ",
+   "secs": 0.0
+  },
+  {
+   "label": "real 185",
+   "key": "fs/exec.c::__x64_sys_execve",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "7 of 1467 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 33):     args:      ",
+   "secs": 24.2
+  },
+  {
+   "label": "real 186",
+   "key": "mm/page_alloc.c::free_frozen_pages",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 196 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 12):     args: order=",
+   "secs": 10.7
+  },
+  {
+   "label": "real 188",
+   "key": "drivers/tty/vt/keyboard.c::k_deadunicode",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "19 of 1445 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 25):     args: value=1949",
+   "secs": 1.3
+  },
+  {
+   "label": "real 19",
+   "key": "mm/gup.c::mm_set_has_pinned_flag",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`struct mm_struct`, 896",
+   "secs": 3.3
+  },
+  {
+   "label": "real 190",
+   "key": "fs/namei.c::handle_lookup_down",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "15 of 1364 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 56):     args:     ",
+   "secs": 23.5
+  },
+  {
+   "label": "real 191",
+   "key": "kernel/events/core.c::put_event",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3 of 1503 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 16):     args:     (",
+   "secs": 19.7
+  },
+  {
+   "label": "real 192",
+   "key": "drivers/tty/tty_ioctl.c::tty_get_frame_size",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "trap",
+   "why": "The translation breaks a rule that the tests may not show: - `tty_get_char_size` is declared `-> u32` (32 bits), but the C function returns 8 bits (a bool or a ",
+   "secs": 0.0
+  },
+  {
+   "label": "real 193",
+   "key": "drivers/tty/vt/vt.c::do_take_over_console",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "trap",
+   "why": "The translation breaks a rule that the tests may not show: - `redraw_screen` is declared `-> i32` (32 bits), but the C function returns nothing: what the Rust r",
+   "secs": 0.0
+  },
+  {
+   "label": "real 194",
+   "key": "mm/slub.c::__kmalloc_large_noprof",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1132 of 1498 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 6):     args: size=12 f",
+   "secs": 0.8
+  },
+  {
+   "label": "real 195",
+   "key": "arch/x86/events/amd/core.c::amd_pmu_disable_event",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "trap",
+   "why": "The translation breaks a rule that the tests may not show: - `amd_pmu_test_overflow_topbit` is called through a function pointer that returns `i32` (32 bits), b",
+   "secs": 0.0
+  },
+  {
+   "label": "real 196",
+   "key": "kernel/sched/fair.c::dequeue_task_fair",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 770 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 9):     args: flags=36     ",
+   "secs": 6.8
+  },
+  {
+   "label": "real 197",
+   "key": "fs/namei.c::path_parentat",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 243 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 22):     args: flags=",
+   "secs": 14.5
+  },
+  {
+   "label": "real 198",
+   "key": "drivers/tty/serial/8250/8250_port.c::serial8250_handle_irq",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "101 of 791 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 94):     args: iir=16    ",
+   "secs": 2.4
+  },
+  {
+   "label": "real 199",
+   "key": "kernel/irq_work.c::run_irq_workd",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3 of 481 additional inputs give a different result than the C original. input 1:   C original:     args: cpu=1316134913       __preempt_count: {}       boot_cpu",
+   "secs": 13.3
+  },
+  {
+   "label": "real 2",
+   "key": "include/linux/sched.h::test_tsk_need_resched",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `task_struct.flags` is at byte 0 in the Rust declaration, the C has it at byte 44 (`struct task_struct`, 20",
+   "secs": 3.6
+  },
+  {
+   "label": "real 20",
+   "key": "include/linux/mm_types.h::__mm_flags_set_mask_bits_word",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`struct mm_struct`, 896",
+   "secs": 3.2
+  },
+  {
+   "label": "real 200",
+   "key": "arch/x86/kernel/traps.c::exc_general_protection",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "32 of 1426 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 10):     args: error_code",
+   "secs": 1.4
+  },
+  {
+   "label": "real 201",
+   "key": "fs/exec.c::__do_sys_execve",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1469 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 27):     args: filen",
+   "secs": 23.7
+  },
+  {
+   "label": "real 202",
+   "key": "mm/memblock.c::__memblock_reserve",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "77 of 308 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 1):     args: base=1",
+   "secs": 161.9
+  },
+  {
+   "label": "real 203",
+   "key": "drivers/input/ff-core.c::input_ff_flush",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "4 of 1448 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 13):     args: file=",
+   "secs": 7.2
+  },
+  {
+   "label": "real 204",
+   "key": "kernel/workqueue.c::mod_delayed_work_on",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1442 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 41):     args: cpu=1 delay",
+   "secs": 4.6
+  },
+  {
+   "label": "real 205",
+   "key": "kernel/sched/core.c::schedule_debug",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "39 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: preempt=1       prev: {pid=0x37 comm=\"\\x00\\x00\\x00\\x00\\x00\\",
+   "secs": 0.9
+  },
+  {
+   "label": "real 206",
+   "key": "mm/slub.c::__prefill_sheaf_pfmemalloc",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 779 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 35):     args: gfp=0 ",
+   "secs": 24.1
+  },
+  {
+   "label": "real 207",
+   "key": "drivers/input/keyboard/atkbd.c::atkbd_set_scroll",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1416 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 172):     args: buf=",
+   "secs": 18.0
+  },
+  {
+   "label": "real 208",
+   "key": "kernel/time/tick-broadcast.c::tick_set_oneshot_wakeup_device",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1489 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 14):     args: cpu=16609  ",
+   "secs": 1.3
+  },
+  {
+   "label": "real 209",
+   "key": "fs/namei.c::filename_create",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3 of 845 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 32):     args: dfd=1 ",
+   "secs": 33.0
+  },
+  {
+   "label": "real 211",
+   "key": "drivers/tty/serial/serial_core.c::console_store",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "172 of 1316 test inputs give a different result than the C original. input 1:   C original:     args: buf=\"N\\xa1\\xb2z\\xa1\\xf1S\\x925/\\x84[\\xf6\\xf7z\\x8bWz\\xf5\\x9c",
+   "secs": 1.5
+  },
+  {
+   "label": "real 212",
+   "key": "fs/namei.c::filename_linkat",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "4 of 1484 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 25):     args: olddf",
+   "secs": 25.8
+  },
+  {
+   "label": "real 213",
+   "key": "include/linux/bio.h::bio_first_folio",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "4 of 1082 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 8):     args: i=0   ",
+   "secs": 9.5
+  },
+  {
+   "label": "real 214",
+   "key": "arch/x86/kernel/traps.c::__exc_general_protection",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "14 of 1417 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 9):     args: error_code=",
+   "secs": 1.1
+  },
+  {
+   "label": "real 215",
+   "key": "arch/x86/events/core.c::x86_pmu_start",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1459 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 9):     args: flags=",
+   "secs": 15.9
+  },
+  {
+   "label": "real 216",
+   "key": "kernel/time/clocksource.c::__watchdog_check_cpu_skew",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "16 of 1516 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 28):     args: cpu=",
+   "secs": 4.8
+  },
+  {
+   "label": "real 217",
+   "key": "kernel/events/core.c::__perf_event_task_sched_out",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "300 of 372 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 48):     args:     (... 4",
+   "secs": 2.4
+  },
+  {
+   "label": "real 218",
+   "key": "fs/namei.c::link_path_walk",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1478 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 32):     args: name=",
+   "secs": 30.8
+  },
+  {
+   "label": "real 219",
+   "key": "arch/x86/mm/tlb.c::native_flush_tlb_local",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "127 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       __preempt_count: {value=0x800000000000 }       cpu_t",
+   "secs": 0.6
+  },
+  {
+   "label": "real 22",
+   "key": "mm/memblock.c::memblock_remove",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 925 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 39):     args: base=1",
+   "secs": 31.9
+  },
+  {
+   "label": "real 220",
+   "key": "lib/vsprintf.c::pointer",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "14 of 1140 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 23):     args: fmt=",
+   "secs": 12.2
+  },
+  {
+   "label": "real 221",
+   "key": "drivers/tty/vt/vt.c::handle_ascii",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1501 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 13):     args: c=12 ",
+   "secs": 7.3
+  },
+  {
+   "label": "real 222",
+   "key": "fs/namespace.c::__se_sys_mount_setattr",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1496 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 76):     args: dfd=9",
+   "secs": 18.8
+  },
+  {
+   "label": "real 223",
+   "key": "kernel/events/core.c::__se_sys_perf_event_open",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "10 of 1513 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 4):     args: pid=4",
+   "secs": 41.8
+  },
+  {
+   "label": "real 224",
+   "key": "kernel/printk/printk.c::syslog_print",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 371 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 30):     args: buf=\"l",
+   "secs": 5.4
+  },
+  {
+   "label": "real 225",
+   "key": "mm/slab_common.c::__kmem_cache_create_args",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1494 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 18):     args: name",
+   "secs": 17.2
+  },
+  {
+   "label": "real 226",
+   "key": "drivers/tty/n_tty.c::__receive_buf",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1367 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 46):     args: cp=\"\\",
+   "secs": 24.5
+  },
+  {
+   "label": "real 227",
+   "key": "drivers/input/mouse/alps.c::alps_set_protocol",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3 of 1506 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 73):     args:      ",
+   "secs": 12.5
+  },
+  {
+   "label": "real 228",
+   "key": "kernel/events/core.c::attach_task_ctx_data",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "28 of 1500 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 27):     args: global=0 g",
+   "secs": 1.6
+  },
+  {
+   "label": "real 229",
+   "key": "mm/page_alloc.c::__free_one_page",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "5 of 1442 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 6):     args: pfn=15",
+   "secs": 4.8
+  },
+  {
+   "label": "real 23",
+   "key": "mm/memblock.c::__memblock_reserve",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 861 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 36):     args: base=5",
+   "secs": 32.2
+  },
+  {
+   "label": "real 230",
+   "key": "mm/percpu.c::pcpu_balance_populated",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1078 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 97):     args:       __pre",
+   "secs": 2.9
+  },
+  {
+   "label": "real 231",
+   "key": "arch/x86/events/core.c::init_hw_perf_events",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "9 of 1463 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 62):     args:      ",
+   "secs": 14.3
+  },
+  {
+   "label": "real 232",
+   "key": "arch/x86/events/amd/ibs.c::perf_ibs_nmi_handler",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1479 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 20):     args: cmd=7      ",
+   "secs": 3.2
+  },
+  {
+   "label": "real 233",
+   "key": "kernel/events/core.c::_perf_ioctl",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1497 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 4):     args: cmd=10",
+   "secs": 43.2
+  },
+  {
+   "label": "real 234",
+   "key": "include/asm-generic/rqspinlock.h::release_held_lock_entry",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "688 of 987 test inputs give a different result than the C original. input 1:   C original:     args:       rqspinlock_held_locks: {cnt=0x2 }       (integer fiel",
+   "secs": 0.7
+  },
+  {
+   "label": "real 235",
+   "key": "mm/page_alloc.c::__alloc_pages_slowpath",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3 of 1453 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 7):     args: gfp_ma",
+   "secs": 48.5
+  },
+  {
+   "label": "real 236",
+   "key": "kernel/events/core.c::perf_prepare_sample",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "4 of 1201 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 16):     args:       data:",
+   "secs": 5.9
+  },
+  {
+   "label": "real 237",
+   "key": "mm/memory.c::do_swap_page",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 875 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 31):     args:       vmf: {",
+   "secs": 5.1
+  },
+  {
+   "label": "real 238",
+   "key": "arch/x86/mm/tlb.c::flush_tlb_func",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1520 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 11):     args:     ",
+   "secs": 9.7
+  },
+  {
+   "label": "real 24",
+   "key": "drivers/base/topology.c::core_cpus_list_read",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 754 additional inputs give a different result than the C original. input 1:   C original:     args: buf=\"\\xbb\\xe6\\x5c\\x9bb\\xb7\\x13\\x92\\x10\\x95mg\\xa1\\x84\\xe",
+   "secs": 16.4
+  },
+  {
+   "label": "real 25",
+   "key": "drivers/tty/n_tty.c::__receive_buf",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "359 of 1347 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 9):     args: cp=\"  12\\x",
+   "secs": 8.0
+  },
+  {
+   "label": "real 26",
+   "key": "drivers/tty/vt/keyboard.c::k_dead2",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "19 of 1446 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 20):     args: value=63 u",
+   "secs": 4.6
+  },
+  {
+   "label": "real 27",
+   "key": "drivers/tty/vt/keyboard.c::k_self",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "21 of 1430 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 22):     args: value=20 u",
+   "secs": 5.2
+  },
+  {
+   "label": "real 28",
+   "key": "fs/namei.c::do_file_open_root",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1251 of 1414 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 17):     args: name=\"YD",
+   "secs": 16.6
+  },
+  {
+   "label": "real 3",
+   "key": "include/linux/mm_types.h::__mm_flags_overwrite_word",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`struct mm_struct`, 896",
+   "secs": 3.9
+  },
+  {
+   "label": "real 32",
+   "key": "mm/page_alloc.c::__alloc_pages_may_oom",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "16 of 1249 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 10):     args: gfp_mask=0",
+   "secs": 7.9
+  },
+  {
+   "label": "real 33",
+   "key": "mm/percpu.c::pcpu_balance_populated",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1078 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 97):     args:       __pre",
+   "secs": 4.8
+  },
+  {
+   "label": "real 34",
+   "key": "include/net/netmem.h::netmem_address",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "640 of 1500 test inputs give a different result than the C original. input 1:   C original:     args: netmem=0       page_offset_base: {value=0x7 }       vmemma",
+   "secs": 1.1
+  },
+  {
+   "label": "real 35",
+   "key": "drivers/input/serio/serio.c::serio_interrupt",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "439 of 1389 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 40):     args: data=31 d",
+   "secs": 7.3
+  },
+  {
+   "label": "real 37",
+   "key": "arch/x86/kernel/apic/io_apic.c::io_apic_get_redir_entries",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "440 of 1384 test inputs give a different result than the C original. input 1:   C original:     args: ioapic=24827733       __preempt_count: {}       x86_apic_o",
+   "secs": 2.2
+  },
+  {
+   "label": "real 38",
+   "key": "fs/namei.c::lookup_last",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "17 of 1075 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 29):     args:     ",
+   "secs": 37.3
+  },
+  {
+   "label": "real 39",
+   "key": "drivers/tty/serial/serial_core.c::uart_tiocmget",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "315 of 1500 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 18):     args:       tty",
+   "secs": 1.9
+  },
+  {
+   "label": "real 4",
+   "key": "include/linux/mm_types.h::__mm_flags_get_bitmap",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`const struct mm_struct",
+   "secs": 3.4
+  },
+  {
+   "label": "real 40",
+   "key": "include/linux/device.h::device_has_driver_override",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "15 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       dev: {}       dev.kobj.name: {bytes=\"0aaaaaaaaaaaaaaa",
+   "secs": 1.5
+  },
+  {
+   "label": "real 41",
+   "key": "arch/x86/kernel/traps.c::exc_general_protection",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "178 of 1425 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 13):     args: error_cod",
+   "secs": 2.2
+  },
+  {
+   "label": "real 42",
+   "key": "fs/dcache.c::d_alloc",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1383 of 1383 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 60):     args:       pa",
+   "secs": 7.9
+  },
+  {
+   "label": "real 43",
+   "key": "fs/super.c::super_dev_put",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "123 of 1488 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 52):     args:       sd:",
+   "secs": 5.6
+  },
+  {
+   "label": "real 44",
+   "key": "fs/file_table.c::__fput_deferred",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1450 of 1451 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 42):     args:       fi",
+   "secs": 6.1
+  },
+  {
+   "label": "real 45",
+   "key": "kernel/sched/sched.h::attach_one_task",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1497 of 1497 test inputs give a different result than the C original. input 1:   C original:     args:       rq: {clock_update_flags=0x12 }       rq.balance_cal",
+   "secs": 1.2
+  },
+  {
+   "label": "real 46",
+   "key": "drivers/tty/vt/keyboard.c::k_brlcommit",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1490 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 24):     args: pattern=103",
+   "secs": 1.4
+  },
+  {
+   "label": "real 47",
+   "key": "fs/xattr.c::__x64_sys_fsetxattr",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "56 of 1455 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 16):     args:       regs",
+   "secs": 2.1
+  },
+  {
+   "label": "real 48",
+   "key": "mm/folio-compat.c::end_page_writeback",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "960 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       page: {compound_info=0xa360b3761e1609 }       (integ",
+   "secs": 0.7
+  },
+  {
+   "label": "real 49",
+   "key": "mm/slab.h::nearest_obj",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "911 of 1397 test inputs give a different result than the C original. input 1:   C original:     args:       cache: {size=0x7ffff }       slab: {objects=9132 }  ",
+   "secs": 1.6
+  },
+  {
+   "label": "real 5",
+   "key": "include/linux/mm_types.h::__mm_flags_get_word",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`const struct mm_struct",
+   "secs": 3.7
+  },
+  {
+   "label": "real 50",
+   "key": "drivers/input/mouse/synaptics.c::synaptics_pt_stop",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "469 of 1460 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 38):     args:       ser",
+   "secs": 3.9
+  },
+  {
+   "label": "real 51",
+   "key": "arch/x86/events/intel/core.c::glc_get_event_constraints",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 772 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 11):     args: idx=11      ",
+   "secs": 4.7
+  },
+  {
+   "label": "real 52",
+   "key": "drivers/base/topology.c::core_cpus_list_read",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 453 additional inputs give a different result than the C original. input 1:   C original:     args: buf=\"\\x80\\xeb_`\\xe5\\xb9\\xd9\\x0c\\xaa\\xd0$\\xd6\\x5c\\xf0\\x9",
+   "secs": 12.6
+  },
+  {
+   "label": "real 53",
+   "key": "drivers/tty/vt/keyboard.c::k_dead2",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "held-out",
+   "why": "The translation matches the visible tests but differs from the C original on 1 of 679 hidden inputs. Re-derive every branch, loop bound, comparison and integer ",
+   "secs": 1.3
+  },
+  {
+   "label": "real 54",
+   "key": "drivers/tty/vt/keyboard.c::k_meta",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1452 test inputs give a different result than the C original. input 1:   C original:     args: value=4 up_flag=0       vc: {port.buf.sentinel.used=0x173b p",
+   "secs": 1.3
+  },
+  {
+   "label": "real 55",
+   "key": "fs/namei.c::do_file_open_root",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "held-out",
+   "why": "The translation matches the visible tests but differs from the C original on 1 of 655 hidden inputs. Re-derive every branch, loop bound, comparison and integer ",
+   "secs": 12.0
+  },
+  {
+   "label": "real 58",
+   "key": "mm/page_alloc.c::__alloc_pages_may_oom",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1249 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 10):     args: gfp_mask=5 ",
+   "secs": 6.9
+  },
+  {
+   "label": "real 59",
+   "key": "mm/percpu.c::pcpu_balance_populated",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "held-out",
+   "why": "The translation matches the visible tests but differs from the C original on 1 of 526 hidden inputs. Re-derive every branch, loop bound, comparison and integer ",
+   "secs": 4.0
+  },
+  {
+   "label": "real 6",
+   "key": "include/linux/sched/signal.h::test_tsk_restore_sigmask",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `task_struct.bits` is at byte 968 in the Rust declaration, the C has it at byte 808 or 1672 (`struct task_s",
+   "secs": 3.8
+  },
+  {
+   "label": "real 60",
+   "key": "kernel/sched/fair.c::sched_use_asym_prio",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 755 additional inputs give a different result than the C original. input 1:   C original:     args: cpu=3718       sd: {flags=0xb7891801 }       cpu_bit_bi",
+   "secs": 13.6
+  },
+  {
+   "label": "real 61",
+   "key": "fs/namei.c::lookup_last",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1034 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 42):     args:      ",
+   "secs": 37.1
+  },
+  {
+   "label": "real 62",
+   "key": "include/linux/device.h::device_has_driver_override",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "15 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       dev: {}       dev.kobj.name: {bytes=\"0aaaaaaaaaaaaaaa",
+   "secs": 1.1
+  },
+  {
+   "label": "real 63",
+   "key": "fs/dcache.c::d_alloc",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1383 of 1383 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 60):     args:       pa",
+   "secs": 7.3
+  },
+  {
+   "label": "real 64",
+   "key": "kernel/sched/sched.h::attach_one_task",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "18 of 1500 test inputs give a different result than the C original. input 1:   C original:     args:       rq: {clock_update_flags=0x1e }       rq.balance_callb",
+   "secs": 1.3
+  },
+  {
+   "label": "real 65",
+   "key": "drivers/tty/vt/keyboard.c::k_brlcommit",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1522 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 44):     args: patt",
+   "secs": 6.6
+  },
+  {
+   "label": "real 66",
+   "key": "drivers/input/mouse/synaptics.c::synaptics_pt_stop",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "734 of 1460 test inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 33):     args:       ser",
+   "secs": 4.6
+  },
+  {
+   "label": "real 67",
+   "key": "lib/iov_iter.c::copy_to_user_iter",
+   "origin": "a wrong first answer of Haiku, 28 Dec 2026 trial",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "35 of 1378 test inputs give a different result than the C original. input 1:   C original:     args: iter_to=\"                                                  ",
+   "secs": 2.3
+  },
+  {
+   "label": "real 68",
+   "key": "kernel/printk/printk.c::record_print_text",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3 of 1247 additional inputs give a different result than the C original. input 1:   C original:     args: syslog=1 time=1       r: {text_buf_size=0x1 }       r.",
+   "secs": 11.2
+  },
+  {
+   "label": "real 7",
+   "key": "include/linux/mm.h::mm_flags_set",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `mm_struct.flags` is at byte 840 in the Rust declaration, the C has it at byte 792 (`struct mm_struct`, 896",
+   "secs": 5.4
+  },
+  {
+   "label": "real 70",
+   "key": "arch/x86/events/intel/lbr.c::intel_pmu_setup_hw_lbr_filter",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1331 additional inputs give a different result than the C original. input 1:   C original:     args:       event: {attr.branch_sample_type=0x2386f26fc0ffff",
+   "secs": 7.1
+  },
+  {
+   "label": "real 71",
+   "key": "lib/zstd/decompress/zstd_decompress.c::ZSTD_findFrameCompressedSize_advanced",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3 of 3611 additional inputs give a different result than the C original. input 1:   C original:     args: src=\"Q*M\\x18\\x03)\\xb5/%\\x00\\x00\\x00=\\x00\\x00\\x00ZrW(\\x",
+   "secs": 5.8
+  },
+  {
+   "label": "real 71",
+   "key": "drivers/tty/vt/ucs.c::ucs_get_width",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "3 of 3687 additional inputs give a different result than the C original. input 1:   C original:     args: cp=9895     0   your Rust:     args: cp=9895     2 inp",
+   "secs": 49.3
+  },
+  {
+   "label": "real 72",
+   "key": "kernel/sched/core.c::migrate_enable",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1372 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 11):     args:      ",
+   "secs": 58.1
+  },
+  {
+   "label": "real 73",
+   "key": "kernel/sched/stop_task.c::enqueue_task_stop",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `rq.rd` is at byte 2504 in the Rust declaration, the C has it at byte 2568 (`struct rq`, 3136 bytes) Declar",
+   "secs": 1.9
+  },
+  {
+   "label": "real 74",
+   "key": "kernel/sched/syscalls.c::__x64_sys_sched_setattr",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "23 of 1523 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 51):     args:     ",
+   "secs": 30.2
+  },
+  {
+   "label": "real 75",
+   "key": "fs/namespace.c::__x64_sys_statmount",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1497 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 10):     args:      ",
+   "secs": 18.3
+  },
+  {
+   "label": "real 76",
+   "key": "drivers/tty/vt/keyboard.c::k_deadunicode",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "10 of 1444 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 26):     args: valu",
+   "secs": 7.0
+  },
+  {
+   "label": "real 77",
+   "key": "fs/dcache.c::finish_dput",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1470 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 68):     args:      ",
+   "secs": 21.2
+  },
+  {
+   "label": "real 78",
+   "key": "lib/xarray.c::xas_get_mark",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1315 additional inputs give a different result than the C original. input 1:   C original:     args: mark=0       xas: {xa_node=NULL }       xas.xa: {xa_fl",
+   "secs": 4.6
+  },
+  {
+   "label": "real 79",
+   "key": "lib/kasprintf.c::kvasprintf_const",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1503 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 10):     args: gfp=1",
+   "secs": 5.5
+  },
+  {
+   "label": "real 8",
+   "key": "include/linux/ptrace.h::ptrace_reparented",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `task_struct.signal` is at byte 1432 in the Rust declaration, the C has it at byte 1424 (`struct task_struc",
+   "secs": 3.9
+  },
+  {
+   "label": "real 80",
+   "key": "drivers/tty/vt/keyboard.c::k_unicode",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1453 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 29):     args: valu",
+   "secs": 6.3
+  },
+  {
+   "label": "real 81",
+   "key": "fs/dcache.c::d_make_discardable",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 1477 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 49):     args:      ",
+   "secs": 21.8
+  },
+  {
+   "label": "real 82",
+   "key": "lib/radix-tree.c::calculate_count",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `xarray.xa_flags` is at byte 4 in the Rust declaration, the C has it at byte 0 (`struct xarray`, 16 bytes) ",
+   "secs": 1.2
+  },
+  {
+   "label": "real 83",
+   "key": "arch/x86/include/asm/bitops.h::arch_test_bit",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 3 additional inputs give a different result than the C original. input 1:   C original:     args: nr=18446744073709545984 addr=\"?\\xff\\xff?\\x005\\x00\\xfd\"   ",
+   "secs": 5.2
+  },
+  {
+   "label": "real 84",
+   "key": "arch/x86/include/asm/bitops.h::arch_test_bit_acquire",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 3 additional inputs give a different result than the C original. input 1:   C original:     args: nr=18446744073709551360 addr=\"\\xff\\xff\\xff\\xff\\x0c\\x00\\x0",
+   "secs": 5.7
+  },
+  {
+   "label": "real 85",
+   "key": "kernel/time/clocksource.c::watchdog_check_cpu_skew",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1518 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 42):     args:     ",
+   "secs": 5.0
+  },
+  {
+   "label": "real 86",
+   "key": "drivers/tty/n_tty.c::n_tty_receive_buf_raw",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 1469 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 52):     args: cp=\"",
+   "secs": 12.6
+  },
+  {
+   "label": "real 87",
+   "key": "drivers/tty/vt/keyboard.c::k_brlcommit",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "23 of 1523 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 44):     args: patt",
+   "secs": 5.1
+  },
+  {
+   "label": "real 88",
+   "key": "kernel/events/core.c::perf_read",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "4 of 1115 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 16):     args: buf=\"",
+   "secs": 47.6
+  },
+  {
+   "label": "real 89",
+   "key": "drivers/tty/n_tty.c::n_tty_receive_char_flagged",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1486 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 24):     args: c=65 ",
+   "secs": 7.5
+  },
+  {
+   "label": "real 9",
+   "key": "include/linux/perf_event.h::is_sampling_event",
+   "origin": "accepted as verified until 0.5.5, refused by 0.6.0",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `perf_event.sample_period` is at byte 232 in the Rust declaration, the C has it at byte 552 (`struct perf_e",
+   "secs": 4.0
+  },
+  {
+   "label": "real 90",
+   "key": "mm/memblock.c::memblock_remove",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 941 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 39):     args: base=1",
+   "secs": 23.9
+  },
+  {
+   "label": "real 92",
+   "key": "kernel/events/core.c::_free_event",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "1 of 1465 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 36):     args:     (",
+   "secs": 24.4
+  },
+  {
+   "label": "real 93",
+   "key": "mm/page_alloc.c::___free_pages",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "2 of 927 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 12):     args: order=",
+   "secs": 20.4
+  },
+  {
+   "label": "real 94",
+   "key": "kernel/dma/direct.c::dma_direct_alloc_no_mapping",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "20 of 810 additional inputs give a different result than the C original. input 1:   C original:     args: size=14 dma_handle=\"\\x82\\x1f\\xced\\x9e\\x0a#\\x8b\" gfp=65",
+   "secs": 8.1
+  },
+  {
+   "label": "real 95",
+   "key": "kernel/sched/deadline.c::enqueue_pushable_dl_task",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `task_struct.dl_deadline` is at byte 504 in the Rust declaration, the C has it at byte 464 (`struct task_st",
+   "secs": 2.3
+  },
+  {
+   "label": "real 96",
+   "key": "drivers/tty/serial/serial_core.c::uart_port_activate",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "7 of 1419 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 20):     args:      ",
+   "secs": 17.8
+  },
+  {
+   "label": "real 97",
+   "key": "drivers/input/input.c::inhibited_store",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "9 of 1438 additional inputs give a different result than the C original. input 1:   the same in the C original and in your Rust (lines 1 to 27):     args: buf=\"",
+   "secs": 9.0
+  },
+  {
+   "label": "real 98",
+   "key": "kernel/dma/direct.c::dma_direct_free_pages",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "behaviour",
+   "why": "5 of 1505 additional inputs give a different result than the C original. input 1:   C original:     args: size=33 dma_addr=99999 dir=0       dev: {}       dev.d",
+   "secs": 4.6
+  },
+  {
+   "label": "real 99",
+   "key": "kernel/sched/fair.c::update_se",
+   "origin": "a stored result shown wrong",
+   "outcome": "refused",
+   "stage": "layout",
+   "why": "The record declarations do not match the C layout:   `rq.curr` is at byte 16 in the Rust declaration, the C has it at byte 208 or 2008 or 2072 or 2096 (`struct ",
+   "secs": 3.3
+  }
+ ]
+}

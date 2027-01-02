@@ -1,0 +1,534 @@
+[
+ {
+  "key": "arch/x86/events/intel/pt.c::topa_insert_pages",
+  "patient": 0,
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x Query timed out (resolve)., 1 x memory error: out of bound pointer, 1 x unimplemented intrinsic); the walk ran 23 of 29 places and ended on: twelve in a row without a new place; the C itself accepts too few of the inputs made from it: 48 x the sanitized C stops (!sig 11), in a first look at 48 inputs",
+  "walk": {
+   "places": 29,
+   "reached": 23,
+   "runs": 8417,
+   "seconds": 5,
+   "dead": 0,
+   "ended": "twelve in a row without a new place",
+   "limit": 120,
+   "never_ended": {},
+   "again": {
+    "seconds": 0,
+    "clocked": 0,
+    "tried": 0,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 7
+  },
+  "secs": 115.2
+ },
+ {
+  "key": "arch/x86/include/asm/runtime-const.h::runtime_const_fixup",
+  "patient": 0,
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: out of bound pointer); the walk ran 4 of 4 places and ended on: every place ran; the C itself accepts too few of the inputs made from it: 48 x the sanitized C stops (!sig 6), in a first look at 48 inputs",
+  "walk": {
+   "places": 4,
+   "reached": 4,
+   "runs": 58,
+   "seconds": 1,
+   "dead": 0,
+   "ended": "every place ran",
+   "limit": 120,
+   "never_ended": {
+    "steps": 39
+   },
+   "again": {
+    "seconds": 0,
+    "clocked": 39,
+    "tried": 0,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 4
+  },
+  "secs": 15.8
+ },
+ {
+  "key": "arch/x86/kernel/fpu/signal.c::copy_fpstate_to_sigframe",
+  "patient": 0,
+  "variant": "world+walked",
+  "inputs": 1500,
+  "count": 1307,
+  "distinct": 291,
+  "solver": null,
+  "walk": {
+   "places": 41,
+   "reached": 39,
+   "runs": 32036,
+   "seconds": 27,
+   "dead": 3,
+   "ended": "twelve in a row without a new place",
+   "limit": 120,
+   "never_ended": {
+    "steps": 67
+   },
+   "again": {
+    "seconds": 0,
+    "clocked": 67,
+    "tried": 0,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 36
+  },
+  "secs": 70.0
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::__change_page_attr",
+  "patient": 0,
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 2 x Query timed out (resolve)., 2 x Query timed out (fork)., 2 x memory error: out of bound pointer); the walk ran 205 of 327 places and ended on: the clock; the C itself accepts too few of the inputs made from it: 39 x the sanitized C stops (!sig 6), in a first look at 48 inputs; 9 x the sanitized C stops (!sig 11), in a first look at 48 inputs",
+  "walk": {
+   "places": 327,
+   "reached": 205,
+   "runs": 41164,
+   "seconds": 120,
+   "dead": 5,
+   "ended": "the clock",
+   "limit": 120,
+   "never_ended": {},
+   "again": {
+    "seconds": 0,
+    "clocked": 0,
+    "tried": 0,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 125
+  },
+  "secs": 265.0
+ },
+ {
+  "key": "arch/x86/mm/pat/set_memory.c::check_conflict",
+  "patient": 0,
+  "variant": "world+calm",
+  "inputs": 1500,
+  "count": 1463,
+  "distinct": 1,
+  "solver": null,
+  "walk": null,
+  "secs": 2.5
+ },
+ {
+  "key": "drivers/tty/vt/vt.c::add_softcursor",
+  "patient": 0,
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 762,
+  "distinct": 66,
+  "solver": {
+   "inputs": 21,
+   "paths": 21,
+   "assembly_guessed": 9
+  },
+  "walk": null,
+  "secs": 62.3
+ },
+ {
+  "key": "fs/namespace.c::check_for_nsfs_mounts",
+  "patient": 0,
+  "why": "Unsupported: state it does not name: delayed_mntput_list, delayed_mntput_work, mnt_cache, mnt_id_xa",
+  "walk": null,
+  "secs": 1.1
+ },
+ {
+  "key": "fs/namespace.c::commit_tree",
+  "patient": 0,
+  "variant": "world+deep+calm+known",
+  "inputs": 1500,
+  "count": 767,
+  "distinct": 767,
+  "solver": null,
+  "walk": null,
+  "secs": 16.1
+ },
+ {
+  "key": "include/linux/fs.h::inode_get_ctime",
+  "patient": 0,
+  "why": "Unsupported: signature: returns struct timespec64",
+  "walk": null,
+  "secs": 0.5
+ },
+ {
+  "key": "include/linux/fs.h::inode_set_mtime",
+  "patient": 0,
+  "why": "Unsupported: signature: returns struct timespec64",
+  "walk": null,
+  "secs": 0.3
+ },
+ {
+  "key": "include/linux/objpool.h::__objpool_try_get_slot",
+  "patient": 0,
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x memory error: null page access, 1 x memory error: out of bound pointer); the walk ran 7 of 10 places and ended on: the clock; the C itself accepts too few of the inputs made from it: 885 x the C does not return in time; 295 x the C stops, also unsanitized (!sig 11)",
+  "walk": {
+   "places": 10,
+   "reached": 7,
+   "runs": 2730,
+   "seconds": 120,
+   "dead": 0,
+   "ended": "the clock",
+   "limit": 120,
+   "never_ended": {
+    "steps": 1824
+   },
+   "again": {
+    "seconds": 0,
+    "clocked": 1824,
+    "tried": 0,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 124
+  },
+  "secs": 364.6
+ },
+ {
+  "key": "include/linux/rhashtable.h::__rht_ptr",
+  "patient": 0,
+  "why": "Unsupported: fs/pidfs.o does not compile for user space (plain): call to '__compiletime_assert_410' declared with 'error' attribute: BUILD_BUG_ON failed: !__builtin_constant_p(freq)",
+  "walk": null,
+  "secs": 0.5
+ },
+ {
+  "key": "include/linux/rmap.h::__folio_dup_file_rmap",
+  "patient": 0,
+  "why": "Unsupported: fs/exec.o does not compile for user space (plain): call to '__compiletime_assert_440' declared with 'error' attribute: BUILD_BUG failed",
+  "walk": null,
+  "secs": 0.5
+ },
+ {
+  "key": "kernel/events/core.c::perf_remove_from_context",
+  "patient": 0,
+  "variant": "world+walked",
+  "inputs": 1442,
+  "count": 993,
+  "distinct": 597,
+  "solver": null,
+  "walk": {
+   "places": 345,
+   "reached": 115,
+   "runs": 97818,
+   "seconds": 120,
+   "dead": 1,
+   "ended": "the clock",
+   "limit": 120,
+   "never_ended": {
+    "steps": 40719,
+    "full": 27
+   },
+   "again": {
+    "seconds": 0,
+    "clocked": 2000,
+    "tried": 0,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 125
+  },
+  "secs": 264.4
+ },
+ {
+  "key": "kernel/kallsyms.c::get_symbol_pos",
+  "patient": 0,
+  "variant": "world+walked",
+  "inputs": 1500,
+  "count": 1348,
+  "distinct": 420,
+  "solver": null,
+  "walk": {
+   "places": 21,
+   "reached": 20,
+   "runs": 4942,
+   "seconds": 3,
+   "dead": 0,
+   "ended": "nothing left to try",
+   "limit": 120,
+   "never_ended": {},
+   "again": {
+    "seconds": 0,
+    "clocked": 0,
+    "tried": 0,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 6
+  },
+  "secs": 126.2
+ },
+ {
+  "key": "kernel/sched/core.c::pick_next_task",
+  "patient": 0,
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x Query timed out (fork)., 1 x memory error: out of bound pointer); the walk ran 10 of 24 places and ended on: the clock; the C itself accepts too few of the inputs made from it: 37 x the sanitized C stops (!sig 11), in a first look at 48 inputs; 11 x the sanitized C stops (!sig 6), in a first look at 48 inputs",
+  "walk": {
+   "places": 24,
+   "reached": 10,
+   "runs": 59674,
+   "seconds": 120,
+   "dead": 0,
+   "ended": "the clock",
+   "limit": 120,
+   "never_ended": {
+    "full": 23101
+   },
+   "again": {
+    "seconds": 0,
+    "clocked": 0,
+    "tried": 0,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 123
+  },
+  "secs": 204.8
+ },
+ {
+  "key": "kernel/sched/fair.c::enqueue_entity",
+  "patient": 0,
+  "variant": "world+walked",
+  "inputs": 1500,
+  "count": 1500,
+  "distinct": 1305,
+  "solver": null,
+  "walk": {
+   "places": 35,
+   "reached": 24,
+   "runs": 23519,
+   "seconds": 15,
+   "dead": 2,
+   "ended": "twelve in a row without a new place",
+   "limit": 120,
+   "never_ended": {},
+   "again": {
+    "seconds": 0,
+    "clocked": 0,
+    "tried": 0,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 19
+  },
+  "secs": 53.6
+ },
+ {
+  "key": "kernel/signal.c::do_notify_parent_cldstop",
+  "patient": 0,
+  "variant": "world+walked",
+  "inputs": 1500,
+  "count": 930,
+  "distinct": 132,
+  "solver": null,
+  "walk": {
+   "places": 225,
+   "reached": 81,
+   "runs": 23611,
+   "seconds": 120,
+   "dead": 4,
+   "ended": "the clock",
+   "limit": 120,
+   "never_ended": {
+    "full": 1037
+   },
+   "again": {
+    "seconds": 0,
+    "clocked": 0,
+    "tried": 0,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 125
+  },
+  "secs": 200.1
+ },
+ {
+  "key": "kernel/time/sleep_timeout.c::msleep",
+  "patient": 0,
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1043,
+  "distinct": 30,
+  "solver": {
+   "inputs": 10,
+   "paths": 10,
+   "assembly_guessed": 0
+  },
+  "walk": null,
+  "secs": 38.0
+ },
+ {
+  "key": "kernel/workqueue.c::alloc_pwq",
+  "patient": 0,
+  "why": "Unsupported: needs create_worker.__already_done.83 (not declared in its unit)",
+  "walk": null,
+  "secs": 2.2
+ },
+ {
+  "key": "lib/earlycpio.c::find_cpio_data",
+  "patient": 0,
+  "why": "Unsupported: signature: returns struct cpio_data",
+  "walk": null,
+  "secs": 0.3
+ },
+ {
+  "key": "lib/vsprintf.c::format_decode",
+  "patient": 0,
+  "why": "Unsupported: signature: returns struct fmt",
+  "walk": null,
+  "secs": 0.5
+ },
+ {
+  "key": "lib/vsprintf.c::sprintf",
+  "patient": 0,
+  "why": "Unsupported: signature: variadic",
+  "walk": null,
+  "secs": 0.9
+ },
+ {
+  "key": "mm/gup.c::gup_fast_pmd_leaf",
+  "patient": 0,
+  "why": "Unsupported: needs zero_page_pfn (not declared in its unit)",
+  "walk": null,
+  "secs": 0.4
+ },
+ {
+  "key": "mm/memory.c::unmap_mapping_pages",
+  "patient": 0,
+  "why": "Unsupported: needs zero_page_pfn (not declared in its unit)",
+  "walk": null,
+  "secs": 0.7
+ },
+ {
+  "key": "mm/page_alloc.c::__free_pages_ok",
+  "patient": 0,
+  "variant": "world+walked",
+  "inputs": 1500,
+  "count": 841,
+  "distinct": 491,
+  "solver": null,
+  "walk": {
+   "places": 166,
+   "reached": 110,
+   "runs": 57847,
+   "seconds": 120,
+   "dead": 3,
+   "ended": "the clock",
+   "limit": 120,
+   "never_ended": {
+    "steps": 10
+   },
+   "again": {
+    "seconds": 0,
+    "clocked": 10,
+    "tried": 0,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 141
+  },
+  "secs": 233.8
+ },
+ {
+  "key": "mm/page_alloc.c::change_pageblock_range",
+  "patient": 0,
+  "variant": "world+walked",
+  "inputs": 1500,
+  "count": 1051,
+  "distinct": 57,
+  "solver": null,
+  "walk": {
+   "places": 22,
+   "reached": 19,
+   "runs": 1906,
+   "seconds": 124,
+   "dead": 1,
+   "ended": "the clock",
+   "limit": 120,
+   "never_ended": {
+    "steps": 1260
+   },
+   "again": {
+    "seconds": 0,
+    "clocked": 1260,
+    "tried": 0,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 130
+  },
+  "secs": 254.4
+ },
+ {
+  "key": "mm/page_alloc.c::init_pageblock_migratetype",
+  "patient": 0,
+  "variant": "world+walked",
+  "inputs": 1500,
+  "count": 1500,
+  "distinct": 390,
+  "solver": null,
+  "walk": {
+   "places": 18,
+   "reached": 15,
+   "runs": 1455,
+   "seconds": 1,
+   "dead": 2,
+   "ended": "twelve in a row without a new place",
+   "limit": 120,
+   "never_ended": {},
+   "again": {
+    "seconds": 0,
+    "clocked": 0,
+    "tried": 0,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 4
+  },
+  "secs": 108.2
+ },
+ {
+  "key": "mm/page_alloc.c::unreserve_highatomic_pageblock",
+  "patient": 0,
+  "variant": "world+solved",
+  "inputs": 1500,
+  "count": 1123,
+  "distinct": 4,
+  "solver": {
+   "inputs": 8,
+   "paths": 8,
+   "assembly_guessed": 1
+  },
+  "walk": null,
+  "secs": 122.9
+ },
+ {
+  "key": "mm/pagewalk.c::walk_pud_range",
+  "patient": 0,
+  "why": "Unsupported: no input contract under which the C runs cleanly (the solver walked 0 paths and the C returned on none: 1 x Query timed out (fork)., 1 x memory error: out of bound pointer); the walk ran 18 of 108 places and ended on: the clock; the C itself accepts too few of the inputs made from it: 48 x the sanitized C stops (!sig 11), in a first look at 48 inputs",
+  "walk": {
+   "places": 108,
+   "reached": 18,
+   "runs": 4692,
+   "seconds": 120,
+   "dead": 2,
+   "ended": "the clock",
+   "limit": 120,
+   "never_ended": {
+    "steps": 2926,
+    "clock": 2
+   },
+   "again": {
+    "seconds": 0,
+    "clocked": 2000,
+    "tried": 0,
+    "ended": 0,
+    "new_place": 0
+   },
+   "walk_step_seconds": 130
+  },
+  "secs": 213.7
+ }
+]

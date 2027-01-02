@@ -1,0 +1,30 @@
+check_conflict                     TEST world+calm              walk -/- ended: - | 2.5 s
+check_for_nsfs_mounts              no test                      walk -/- ended: - | 1.1 s
+runtime_const_fixup                no test                      walk 4/4 ended: every place ran | 15.8 s
+inode_get_ctime                    no test                      walk -/- ended: - | 0.5 s
+inode_set_mtime                    no test                      walk -/- ended: - | 0.3 s
+commit_tree                        TEST world+deep+calm+known   walk -/- ended: - | 16.1 s
+__rht_ptr                          no test                      walk -/- ended: - | 0.5 s
+__folio_dup_file_rmap              no test                      walk -/- ended: - | 0.5 s
+add_softcursor                     TEST world+solved            walk -/- ended: - | 62.3 s
+copy_fpstate_to_sigframe           TEST world+walked            walk 39/41 ended: twelve in a row without a new place | 70.0 s
+topa_insert_pages                  no test                      walk 23/29 ended: twelve in a row without a new place | 115.2 s
+enqueue_entity                     TEST world+walked            walk 24/35 ended: twelve in a row without a new place | 53.6 s
+get_symbol_pos                     TEST world+walked            walk 20/21 ended: nothing left to try | 126.2 s
+msleep                             TEST world+solved            walk -/- ended: - | 38.0 s
+alloc_pwq                          no test                      walk -/- ended: - | 2.2 s
+find_cpio_data                     no test                      walk -/- ended: - | 0.3 s
+format_decode                      no test                      walk -/- ended: - | 0.5 s
+sprintf                            no test                      walk -/- ended: - | 0.9 s
+gup_fast_pmd_leaf                  no test                      walk -/- ended: - | 0.4 s
+unmap_mapping_pages                no test                      walk -/- ended: - | 0.7 s
+__change_page_attr                 no test                      walk 205/327 ended: the clock | 265.0 s
+pick_next_task                     no test                      walk 10/24 ended: the clock | 204.8 s
+perf_remove_from_context           TEST world+walked            walk 115/345 ended: the clock | 264.4 s
+do_notify_parent_cldstop           TEST world+walked            walk 81/225 ended: the clock | 200.1 s
+__objpool_try_get_slot             no test                      walk 7/10 ended: the clock | 364.6 s
+init_pageblock_migratetype         TEST world+walked            walk 15/18 ended: twelve in a row without a new place | 108.2 s
+unreserve_highatomic_pageblock     TEST world+solved            walk -/- ended: - | 122.9 s
+__free_pages_ok                    TEST world+walked            walk 110/166 ended: the clock | 233.8 s
+change_pageblock_range             TEST world+walked            walk 19/22 ended: the clock | 254.4 s
+walk_pud_range                     no test                      walk 18/108 ended: the clock | 213.7 s

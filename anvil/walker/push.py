@@ -24,13 +24,16 @@ def parse(L):
     r = dict(raw=L, sites=set(), reads=[], cmps=[], stubs=[], user=[], end=None, objs=[], writes=[], line=[])
     for l in L[:-1] if L and L[-1][:1] not in 'DGZITBM' else L:      # a run that was killed ends in the middle of a line
         t = l.split(' '); k = t[0]
-        if k == 'E': r['sites'].add(int(t[1], 16))
-        elif k in 'Rw' and len(t) >= 5: r['reads'].append((t[2], int(t[3], 16), int(t[4], 16), int(t[1], 16), k))
-        elif k == 'C': r['cmps'].append((int(t[2], 16), int(t[3], 16), int(t[4]), int(t[1], 16)))
-        elif k == 'V': r['cmps'] += [(int(t[2], 16), int(x, 16), 8, int(t[1], 16)) for x in t[3:]]
-        elif k == 'K': r['stubs'].append((t[1], int(t[2])))
-        elif k == 'U': r['user'].append((int(t[-1]), t[2], int(t[3], 16), int(t[1], 16)))
-        elif k == 'O': r['objs'].append(t[1])
+        try:
+            if k == 'E': r['sites'].add(int(t[1], 16))
+            elif k in 'Rw' and len(t) >= 5: r['reads'].append((t[2], int(t[3], 16), int(t[4], 16), int(t[1], 16), k))
+            elif k == 'C': r['cmps'].append((int(t[2], 16), int(t[3], 16), int(t[4]), int(t[1], 16)))
+            elif k == 'V': r['cmps'] += [(int(t[2], 16), int(x, 16), 8, int(t[1], 16)) for x in t[3:]]
+            elif k == 'K': r['stubs'].append((t[1], int(t[2])))
+            elif k == 'U': r['user'].append((int(t[-1]), t[2], int(t[3], 16), int(t[1], 16)))
+            elif k == 'O': r['objs'].append(t[1])
+        except (ValueError, IndexError):      # a line the run itself wrote over (`__change_page_attr`, 2 January 2027: '205f7e!37'): that line is lost, not the walk
+            r['garbled'] = r.get('garbled', 0) + 1; continue
         if k in 'DGZITBM': r['end'] = l
     return r
 TOKEN = 0x400000000000
