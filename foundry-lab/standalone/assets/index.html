@@ -197,6 +197,12 @@ progress::-webkit-progress-value{background:var(--hot)}.segment .allow,#saveStep
 @keyframes flicker{50%{filter:drop-shadow(0 0 11px #ff8a2a99)}}.logo svg{animation:flicker 3.2s ease-in-out infinite}
 #anvilPane{margin-top:20px;background:linear-gradient(98deg,#2a1d14 0,#221c18 55%)}#anvilStats{margin:19px 0 14px}#anvilStats #anvilVerified{color:var(--mint)}
 #anvilPane[data-mode=on] #anvilBadge{background:#4a2c12;color:var(--mint)}#anvilPane[data-mode=held] #anvilBadge{color:var(--orange);background:#3e3227}
+/* Read from the couch. Pausing: dashed frame and a turning open ring. Paused: solid frame and two bars. */
+#anvilBadge{display:inline-flex;align-items:center;gap:10px;font-size:22px;font-weight:600;line-height:1.2;padding:6px 13px;border:2px solid transparent;white-space:nowrap}
+#anvilPane[data-mode=pausing] #anvilBadge{color:var(--spark);background:#33260f;border:2px dashed var(--spark)}#anvilPane[data-mode=held] #anvilBadge{border-color:var(--orange)}
+#anvilPane[data-mode=pausing] #anvilBadge::before{content:"";width:16px;height:16px;box-sizing:border-box;border:3px solid;border-right-color:transparent;border-radius:50%;animation:anvilTurn 1.4s linear infinite}
+#anvilPane[data-mode=held] #anvilBadge::before{content:"";width:13px;height:17px;box-sizing:border-box;border:solid;border-width:0 4px}@keyframes anvilTurn{to{transform:rotate(1turn)}}
+#anvilPane[data-mode=pausing] #anvilInfo,#anvilPane[data-mode=held] #anvilInfo{font-size:17px;line-height:1.45;color:var(--text)}#anvilNote:not(:empty){margin-top:5px}
 #anvilStart{min-width:183px;padding:10px 17px;min-height:42px;font-size:14px}#anvilLatest{max-height:170px;margin-top:6px}#anvilLatest article{padding:8px 0;grid-template-columns:72px 92px 1fr}
 #anvilLatest b{font:12px var(--mono);font-weight:500;padding-top:4px}#anvilLatest p{margin:0;padding-top:2px}#reviewOnlyRow{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--orange)}#reviewOnlyRow input{width:16px;height:16px;accent-color:var(--mint)}
 @media(max-width:640px){#anvilStats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}#anvilStats>div{border:0;padding-left:0}}
@@ -249,6 +255,7 @@ progress::-webkit-progress-value{background:var(--hot)}.segment .allow,#saveStep
   <div><small>Model calls per run</small><strong id="anvilCap">—</strong></div>
  </div>
  <div id="anvilInfo" class="small" aria-live="polite"></div>
+ <div id="anvilNote" class="small"></div>
  <div id="anvilLatest" class="log"></div>
 </section>
 <section id="turnPane" class="panel pad" aria-labelledby="turnTitle" hidden>
@@ -412,6 +419,8 @@ let last,loading=false,action=false,serial=0,notice='',noticeAt=0;
 const str=(id,value)=>el(id).textContent=value;
 const put=(id,html)=>{if(el(id).innerHTML!==html)el(id).innerHTML=html};
 const show=(id,v)=>el(id).hidden=!v;
+// What a button does, as its tooltip and its name for a screen reader. Empty: the button's own text is its name.
+const explains=(id,text)=>{el(id).title=text;if(text)el(id).setAttribute('aria-label',text);else el(id).removeAttribute('aria-label')};
 function alertBox(t){str('alert',t);show('alert',!!t)}
 async function request(op,args={}){
  const options={headers:{'X-Lab-Key':token},signal:AbortSignal.timeout(['turn_qualify','turn_resolve','turn_reset'].includes(op)?45000:5000),cache:'no-store'};
@@ -530,22 +539,29 @@ function renderAnvil(s){
  show('anvilPane',true);
  const pane=el('anvilPane'),start=el('anvilStart'),pause=el('anvilPause');
  if(!a.available){
-   pane.dataset.mode='off';str('anvilBadge','Unavailable');str('anvilInfo',a.reason||'Anvil is not installed.');put('anvilLatest','');
+   pane.dataset.mode='off';str('anvilBadge','Unavailable');str('anvilNote','');explains('anvilPause','');str('anvilInfo',a.reason||'Anvil is not installed.');put('anvilLatest','');
    for(const id of ['anvilVerified','anvilWeak','anvilQueued','anvilAside','anvilCap'])str(id,'—');
    start.disabled=pause.disabled=true;return}
  const running=a.engine==='running',lab=s.phase==='paused'||s.guard;
- pane.dataset.mode=a.paused?'held':running?'on':'off';
- str('anvilBadge',a.paused&&running?'Paused':running?'Converting':a.paused?'Paused':'Idle');str('anvilVersion','Anvil '+a.version);
+ // An older Anvil does not say how many functions are still being worked on; then the pane keeps its older words.
+ const left=a.paused&&Number.isInteger(a.running)?a.running:null;
+ pane.dataset.mode=left>0?'pausing':a.paused?'held':running?'on':'off';
+ str('anvilBadge',left>0?'Pausing · '+left+' left':a.paused?'Paused':running?'Converting':'Idle');str('anvilVersion','Anvil '+a.version);
  str('anvilVerified',a.verified??0);str('anvilWeak',a.weak??0);str('anvilQueued',a.queued??0);str('anvilAside',a.set_aside??0);str('anvilCap',a.max_calls??'No limit');
  const rest=Object.entries(a.resting||{}).map(([k,v])=>k+' ('+v+')').join(', ');
+ const resting=rest?'Resting: '+rest+'.':'';
+ str('anvilNote',left===null||a.error?'':[resting,a.waiting].filter(Boolean).join(' '));
  str('anvilInfo',a.error?'Anvil reported: '+a.error:
-   running?(a.paused?'Paused. Running steps finish, nothing new starts.':'Working through the queue on '+((a.routes||[]).join(', ')||'the default route')+'.')+(rest?' Resting: '+rest+'.':'')+(a.waiting?' '+a.waiting:''):
+   left>0?'Nothing new starts. '+left+(left===1?' function finishes':' functions finish')+' first, usually within minutes; one with a model call can take longer.':
+   left===0?'Nothing is running. Press Continue to go on.':
+   running?(a.paused?'Paused. Running steps finish, nothing new starts.':'Working through the queue on '+((a.routes||[]).join(', ')||'the default route')+'.')+(resting?' '+resting:'')+(a.waiting?' '+a.waiting:''):
    !a.queued?(a.addable?'Queue empty. '+a.addable+' more functions this Anvil version supports are not queued yet (mostly in headers). Queueing spends no model calls.':'Everything this Anvil version supports is done. '+(a.later?a.later+' functions need the next Anvil stage (kernel state, function pointers).':'')):
    lab?'Resume the lab to start. '+a.queued+' functions are validated and waiting.':
    a.queued+' functions are validated and waiting. One run uses at most '+(a.max_calls??'unlimited')+' model calls on '+((a.routes||[]).join(', ')||'the default route')+', then stops by itself.');
  const fill=!running&&!a.queued&&a.addable>0;start.dataset.fill=fill?'1':'';start.textContent=fill?'Queue '+a.addable+' more':'Start converting';
  start.disabled=action||running||(fill?false:!a.queued||lab);
  pause.disabled=action||!(running||a.paused);pause.textContent=a.paused?'Continue':'Pause';
+ explains('anvilPause',a.paused?'':'Pauses Anvil only. Functions being worked on finish first.');
  put('anvilLatest',(a.latest||[]).slice(0,8).map(e=>'<article><time>'+fmt(e.at*1000)+'</time><b class="'+(e.kind==='verified'?'fg':e.kind==='weak'?'amber':'')+'">'+esc(e.kind)+'</b><p>'+esc(e.name)+(e.detail?' · '+esc(e.detail):'')+'</p></article>').join(''));
 }
 function render(s){
@@ -574,6 +590,7 @@ function render(s){
  }
  const symbol=paused?'<path d="M5 3v18l15-9z"/>':'<path d="M5 3h5v18H5zm9 0h5v18h-5z"/>';
  put('toggle','<svg viewBox="0 0 24 24" aria-hidden="true">'+symbol+'</svg>'+(blocked?'Retry pause':paused?'Resume lab':phase==='opening'?'Resuming…':waiting?'Saving…':'Pause &amp; save'));
+ explains('toggle',blocked||paused||waiting?'':'Pauses the whole lab and Anvil.');
  el('toggle').disabled=action||waiting||(paused&&ue);
  str('hint',paused&&s.saved?'Saved '+new Date(s.saved).toLocaleString():waiting?'Watching for confirmation':blocked?'New work remains blocked':'Auto-pause for Unreal is on');
  str('gate',s.ready?(s.guard?'Draining calls':'Service active'):paused?'Disconnected':'Service offline');
@@ -597,7 +614,7 @@ function render(s){
    str('description',waiting?'Checking the ledger and worker.':ue?'Unreal is running. You can enable the lab when it closes.':'Enable the local worker when ready.');
    str('gate',waiting?'Connecting':'Separate from lab');
    str('hint',waiting?'Checking tool access':'Verifying the local worker');
-   put('toggle','<svg viewBox="0 0 24 24" aria-hidden="true">'+symbol+'</svg>'+(waiting?'Enabling…':'Enable lab'));
+   put('toggle','<svg viewBox="0 0 24 24" aria-hidden="true">'+symbol+'</svg>'+(waiting?'Enabling…':'Enable lab'));explains('toggle','');
    str('resourceNote','No guest or container is running. The limits apply when you start a test.');
    put('queue','<p class="small">No work will start until you enable the lab and a test is submitted.</p>');
  }
@@ -1096,7 +1113,12 @@ for(const id of turnInputs)el(id).onchange=()=>{
  if(last?.relay&&!el(id).disabled)renderTurns(last);
 };
 el('anvilStart').onclick=()=>{if(!el('anvilStart').disabled)send('anvil',{action:el('anvilStart').dataset.fill?'queue':'start'})};
-el('anvilPause').onclick=()=>{if(!el('anvilPause').disabled)send('anvil',{action:last?.anvil?.paused?'resume':'pause'})};
+el('anvilPause').onclick=()=>{
+ const b=el('anvilPause');if(b.disabled||action)return;
+ const act=last?.anvil?.paused?'resume':'pause';
+ if(act==='pause'){b.textContent='Pausing…';b.disabled=true;explains('anvilPause','')}
+ send('anvil',{action:act}).then(()=>renderAnvil(last));
+};
 el('reviewOnly').checked=localStorage.getItem('foundry.reviewOnly')==='1';
 el('reviewOnly').onchange=()=>{localStorage.setItem('foundry.reviewOnly',el('reviewOnly').checked?'1':'0');if(last?.relay)renderTurns(last)};
 el('turnControl').onclick=()=>{

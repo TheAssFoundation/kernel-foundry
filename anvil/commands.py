@@ -777,6 +777,7 @@ def cmd_dash(a):
                    max_calls=_find(cfg, 'max_calls', None),
                    routes=[f"{r.get('provider')} {r.get('model', '')}".strip() for r in cfg.get('routes', []) if isinstance(r, dict)],
                    waiting=live.get('waiting', '') if fresh else '', resting=live.get('breakers', {}) if fresh else {},
+                   running=live.get('running', 0) if fresh else 0,
                    latest=[dict(at=at, kind=kind, name=key.split('::')[-1], detail=detail[:120]) for at, key, kind, detail in store.events(10)])
     except Exception as e:   # a dashboard must get an answer
         out['error'] = f'{type(e).__name__}: {e}'[:200]

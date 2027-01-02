@@ -46,6 +46,37 @@ try{
    await run(`window.post=null;el('anvilStart').click()`);await delay(250);
    assert.deepEqual(await run(`window.post`),{op:'anvil',args:{action:'start'}});
    await run(`snap.anvil.engine='running';render(snap)`);assert(await run(`el('anvilStart').disabled && !el('anvilPause').disabled && el('anvilBadge').textContent==='Converting'`));await capture('anvil-running');
+   // Anvil's pause: what still runs is counted, the button answers at once, and each button says what it stops.
+   const anvilSays=()=>run(`['anvilBadge','anvilInfo'].map(id=>el(id).textContent).concat(el('anvilPane').dataset.mode)`);
+   const anvilLook=()=>run(`(()=>{const b=getComputedStyle(el('anvilBadge')),m=getComputedStyle(el('anvilBadge'),'::before');return {px:parseFloat(b.fontSize),border:b.borderStyle,mark:[m.content,m.width,m.borderRadius,m.borderStyle].join()}})()`);
+   const named=id=>run(`[el('${id}').title,el('${id}').getAttribute('aria-label')]`);
+   const anvilStops='Pauses Anvil only. Functions being worked on finish first.',labStops='Pauses the whole lab and Anvil.';
+   assert.deepEqual(await named('anvilPause'),[anvilStops,anvilStops]);
+   await run(`window.phase0=snap.phase;snap.phase='open';render(snap)`);assert.deepEqual(await named('toggle'),[labStops,labStops]);
+   await run(`snap.phase='paused';render(snap)`);assert.deepEqual(await named('toggle'),['',null]);await run(`snap.phase=phase0;render(snap)`);
+   await run(`window.fetch0=window.fetch;window.fetch=(...a)=>new Promise(r=>window.answer=()=>r(fetch0(...a)));window.post=null;el('anvilPause').click()`);
+   assert.deepEqual(await run(`[el('anvilPause').textContent,el('anvilPause').disabled,el('anvilPause').getAttribute('aria-label')]`),['Pausing…',true,null]);await capture('anvil-pressed');
+   await run(`window.rejectOnce=true;window.fetch=fetch0;answer()`);await delay(250);
+   assert.deepEqual(await run(`window.post`),{op:'anvil',args:{action:'pause'}});
+   assert.deepEqual(await run(`[el('anvilPause').textContent,el('anvilPause').disabled]`),['Pause',false]);
+   // No answer at all, and the lab gone as well: the button must not stay on "Pausing…".
+   await run(`window.fetch=async()=>{throw Error('gone')};el('anvilPause').click()`);await delay(250);assert.equal(await run(`el('anvilPause').textContent`),'Pause');
+   await run(`window.fetch=fetch0;render(snap)`);
+   await run(`snap.anvil.paused=true;snap.anvil.waiting='paused since 22:02 by the Foundry lab';snap.anvil.running=6;render(snap);el('anvilPane').scrollIntoView({block:'start'})`);
+   assert.deepEqual(await anvilSays(),['Pausing · 6 left','Nothing new starts. 6 functions finish first, usually within minutes; one with a model call can take longer.','pausing']);
+   assert.deepEqual(await named('anvilPause'),['',null]);assert.equal(await run(`el('anvilNote').textContent`),'paused since 22:02 by the Foundry lab');
+   const pausing=await anvilLook();await capture('anvil-pausing-6');
+   await run(`snap.anvil.running=1;render(snap)`);
+   assert.deepEqual(await anvilSays(),['Pausing · 1 left','Nothing new starts. 1 function finishes first, usually within minutes; one with a model call can take longer.','pausing']);await capture('anvil-pausing-1');
+   await run(`snap.anvil.running=0;render(snap)`);
+   assert.deepEqual(await anvilSays(),['Paused','Nothing is running. Press Continue to go on.','held']);
+   const held=await anvilLook();await capture('anvil-paused');
+   assert(pausing.px>=22&&held.px>=22,'The badge is too small for the couch');
+   assert(pausing.border!==held.border&&pausing.mark!==held.mark,'Pausing and Paused differ by colour alone');
+   await run(`snap.anvil.engine='not running';render(snap)`);assert.deepEqual(await anvilSays(),['Paused','Nothing is running. Press Continue to go on.','held']);
+   await run(`snap.anvil.engine='running';delete snap.anvil.running;render(snap)`);
+   assert.deepEqual(await anvilSays(),['Paused','Paused. Running steps finish, nothing new starts. paused since 22:02 by the Foundry lab','held']);await capture('anvil-paused-old');
+   await run(`snap.anvil.paused=false;delete snap.anvil.waiting;render(snap)`);assert.equal(await run(`el('anvilNote').textContent`),'');
    await run(`snap.anvil.engine='not running';snap.anvil.queued=0;snap.anvil.addable=4170;snap.anvil.later=31558;render(snap)`);assert(await run(`!el('anvilStart').disabled && el('anvilStart').textContent==='Queue 4170 more'`));await capture('anvil-empty');
    await run(`window.post=null;el('anvilStart').click()`);await delay(250);assert.deepEqual(await run(`window.post`),{op:'anvil',args:{action:'queue'}});
    await run(`snap.anvil.addable=0;render(snap)`);assert(await run(`el('anvilStart').disabled && el('anvilStart').textContent==='Start converting' && el('anvilInfo').textContent.startsWith('Everything this Anvil version supports is done')`));
