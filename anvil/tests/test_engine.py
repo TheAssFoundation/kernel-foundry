@@ -62,6 +62,30 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(drain(eng, clock, store), {'done': 40})
         self.assertEqual(len([f for f in store.faults() if f['cls'] == 'transient']), 1, 'one ledger row per distinct problem')
 
+    def test_the_same_failure_three_parks_in_a_row_ends_with_a_reason(self):
+        def stage(it, e):
+            if it['key'].endswith('7'):
+                raise Transient('the C driver did not answer every input')
+            return Step('done')
+        store, clock, eng = make(self.tmp, {'a': Stage(stage)})
+        c = drain(eng, clock, store, rounds=4000)
+        self.assertEqual(c.get(PARKED, 0), 0, 'nothing goes round for ever')
+        stuck = store.select(state='unsupported')
+        self.assertEqual(len(stuck), 4)
+        self.assertTrue(all(i['reason'] == 'keeps failing the same way (3 times): transient: the C driver did not answer every input' for i in stuck), stuck[0]['reason'])
+        self.assertEqual(c.get('done'), 36)
+
+    def test_a_failure_that_changes_is_parked_again_not_set_aside(self):
+        n = {}
+        def stage(it, e):
+            if it['key'].endswith('7'):
+                n[it['key']] = n.get(it['key'], 0) + 1
+                if n[it['key']] <= 30:
+                    raise Transient(f"problem {n[it['key']] // 6 % 2}")      # another reason at every park
+            return Step('done')
+        store, clock, eng = make(self.tmp, {'a': Stage(stage)})
+        self.assertEqual(drain(eng, clock, store, rounds=6000), {'done': 40})
+
     def test_item_bug_is_isolated(self):
         def stage(it, e):
             if it['key'].endswith('7'):

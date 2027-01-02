@@ -320,6 +320,34 @@ EXTRA = 4000         # inputs asked for around the translation's own constants (
 UNSTEADY = 0.10
 
 
+LOST_MAX = 40      # more inputs than this lose their answer: the rest is not asked one timeout at a time
+
+
+def answers(exe, vecs, work, tag, timeout, env=None, file=None):
+    """What the test program says to every input, also after one on which it stops answering (0.7.6, owner's handoff of
+    2 January 2027, A3). Until then one input without an answer (the program timed out, or printed fewer answers than
+    inputs) threw the whole function out as a passing fault, every time the same way: `ntp_drain_time_offset` went round
+    for days. Now that input is '!lost', an answer the C took back like any other, and the rest is asked from the next
+    input on. After LOST_MAX such inputs the remaining ones are '!lost' too. Returns (answers, how many were lost)."""
+    work = Path(work); n = len(vecs)
+    out = run_driver(exe, file or _packed(vecs, work / f'{tag}.bin'), work / f'{tag}.out', n, timeout=timeout, env=env)
+    lost = at = 0
+    while '!lost' in out[at:]:
+        i = out.index('!lost', at); lost += 1      # run_driver pads from the first input without an answer on
+        if i + 1 >= n:
+            break
+        if lost >= LOST_MAX:
+            lost += n - i - 1      # the padding stays: not asked one timeout at a time
+            break
+        rest = vecs[i + 1:]; at = i + 1
+        out = out[:at] + run_driver(exe, _packed(rest, work / f'{tag}.rest.bin'), work / f'{tag}.rest.out', len(rest), timeout=timeout, env=env)
+    return out, lost
+
+
+def _packed(vecs, path):
+    path.write_bytes(vectors.pack(vecs)); return path
+
+
 def settle(oracle, work):
     """Ask the C again. An input on which it no longer gives its stored answer (it read memory that is not its own, which
     the sanitizer cannot see in inline assembly) says nothing about a translation and does not count."""
@@ -327,9 +355,9 @@ def settle(oracle, work):
     for label in ('tune', 'held'):
         exp = list(oracle[label + '_expected'])
         for again in range(ASK_AGAIN):
-            now = run_driver(work / 'drv_c', work / f'{label}.bin', work / f'{label}.c.out', len(exp), timeout=180)
-            if '!lost' in now:
-                raise Transient('the C driver did not answer every input')
+            # an input that loses its answer is struck like any other answer the C takes back; too many, and the share
+            # UNSTEADY (check) says "no steady judge" as for every function the C wavers on
+            now, _ = answers(work / 'drv_c', [bytes.fromhex(v) for v in oracle[label]], work, f'{label}.c', 180, file=work / f'{label}.bin')
             for i, (e, g) in enumerate(zip(exp, now)):
                 if e != '~' and (g != '!bug' if e == '!trap' else g != e):
                     exp[i] = '~'; unstable += 1
@@ -923,9 +951,10 @@ def _answered(vs, cl, work):
     if not ok:
         return None
     (work / 'extra.bin').write_bytes(vectors.pack(vs))
-    plain = run_driver(work / 'drv_c', work / 'extra.bin', work / 'extra.c.out', len(vs), timeout=300)
-    san = run_driver(work / 'drv_san', work / 'extra.bin', work / 'extra.san.out', len(vs), env=SAN_ENV, timeout=600)
-    if '!lost' in plain or '!lost' in san:
+    # 0.7.6: one input without an answer is struck (`expected` gives '~' for it) and the rest is asked from the next one on
+    plain, lost = answers(work / 'drv_c', vs, work, 'extra.c', 300, file=work / 'extra.bin')
+    san, lost2 = answers(work / 'drv_san', vs, work, 'extra.san', 600, env=SAN_ENV, file=work / 'extra.bin')
+    if max(lost, lost2) >= LOST_MAX:
         # Cut off by the clock, not by the function (every input has its own limit). Until 0.6.2 the whole row had one minute;
         # on a busy machine the rest of the inputs then counted as "outside the contract" and a wrong translation passed
         # for lack of inputs (`do_vmi_align_munmap`: 105 of 811 differ, accepted in one run of five).

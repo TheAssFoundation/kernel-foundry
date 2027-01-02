@@ -115,6 +115,7 @@ def signature(exc):
 
 
 PARKED = 'parked'
+SAME_PARKS = 3      # parked this often in a row for the same reason: set aside with it
 
 
 class Engine:
@@ -228,6 +229,15 @@ class Engine:
             data['resume'] = item['state']
         parks = data.get('parks', 0) + 1
         data['parks'] = parks
+        # A backstop (0.7.6, owner's handoff of 2 January 2027, A4): parked three times in a row for the same reason is not
+        # a passing fault. It is set aside with that reason and comes back with a new version like every set-aside
+        # function, instead of going round for ever (`ntp_drain_time_offset`: retried, parked, revived since 31 December).
+        same = data.get('park_same', 0) + 1 if data.get('park_reason') == reason else 1
+        data['park_reason'], data['park_same'] = reason, same
+        if same >= SAME_PARKS:
+            self.store.move(item['key'], 'unsupported', data=data, reason=f'keeps failing the same way ({same} times): {reason}'[:300], now=now,
+                            event='set aside: keeps failing the same way', expect=item['state'])
+            return
         lo, hi = self.park_range
         self.store.move(item['key'], PARKED, data=data, reason=reason, not_before=now + min(hi, lo * 2 ** (parks - 1)), now=now,
                         event='parked', expect=item['state'])
