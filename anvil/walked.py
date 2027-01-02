@@ -14,6 +14,7 @@ limit. Written with AI assistance (Claude)."""
 import json, os, sys
 from pathlib import Path
 from .proc import run
+from . import patience
 
 HOME = Path(__file__).resolve().parent / 'walker'
 SECONDS = 120      # one walk; a batch ends at the limit (push.py), then the report is made from what ran
@@ -30,12 +31,13 @@ def on():
 def inputs(base, units, rec, work, seconds=None):
     """(contract, (inputs for the test, inputs held back), facts of the walk) for the function `rec`, from the contract
     `base` Anvil made itself (its signature, stand-ins and variables). Raises Stop with the reason."""
-    seconds = int(seconds or os.environ.get('ANVIL_WALK_SECONDS', SECONDS))
+    seconds = int(seconds or os.environ.get('ANVIL_WALK_SECONDS') or patience.limit(SECONDS))
     out = Path(work) / 'walk'; out.mkdir(parents=True, exist_ok=True)
     (out / 'cands.json').write_text(json.dumps([dict(base, variant='world')]))
     env = dict(os.environ, WALK_KEY=rec['key'], WALK_CORPUS=str(units.corpus), WALK_OBJ=str(units.cache), WALK_OUT=str(out),
-               WALK_SECONDS=str(seconds), WALK_PROCS=os.environ.get('ANVIL_WALK_PROCS', '2'), PYTHONDONTWRITEBYTECODE='1')
-    for step, limit in (('push.py', seconds * 2 + 240), ('export.py', 240)):
+               WALK_SECONDS=str(seconds), WALK_PROCS=os.environ.get('ANVIL_WALK_PROCS', '2'), PYTHONDONTWRITEBYTECODE='1',
+               WALK_AGAIN=os.environ.get('ANVIL_WALK_AGAIN', '60' if patience.seconds() else '0'))
+    for step, limit in (('push.py', seconds * (3 if patience.seconds() else 2) + 240), ('export.py', 240)):
         r = run([sys.executable, '-B', HOME / step], timeout=limit, cwd=HOME, env=env, tool='walker')
         if not r.ok:
             lines = [l for l in r.err.strip().splitlines() if l.strip()]
@@ -44,6 +46,8 @@ def inputs(base, units, rec, work, seconds=None):
         d = json.loads((out / 'walked.json').read_text())
     except (OSError, ValueError) as e:
         raise Stop(f'no result: {e}')
+    if patience.seconds() and d['walk'].get('ended') == 'the clock' and d['walk'].get('seconds', 0) >= patience.seconds():
+        patience.hang('walk', ' | '.join(d['walk'].get('in_hand') or []), d['walk'].get('seconds'), key=rec['key'])      # written down; what it found still counts
     c = dict(d['contract'], variant='world+walked')
     c['walked'] = dict(c.get('walked') or {}, places=d['walk']['places'], reached=d['walk']['reached'])
     return c, ([bytes.fromhex(v) for v in d['tune']], [bytes.fromhex(v) for v in d['held']]), d['walk']

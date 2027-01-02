@@ -683,17 +683,23 @@ def program(c, closure, units, work, sym, n, K):
     return modelled, none
 
 
-def explore(work, K, n, seconds=SECONDS):
+def explore(work, K, n, seconds=None):
     """Run KLEE on work/klee.ll. Returns (inputs as bytes, facts about the run)."""
+    from . import patience
+    # the long pass (patience.py): the clock, the count of instructions and the solver's own time per question grow together
+    grow = patience.factor(SECONDS) if seconds is None else 1
+    seconds = patience.limit(SECONDS) if seconds is None else seconds
     work, out = Path(work), Path(work) / 'klee-out'
     if out.exists():
         import shutil
         shutil.rmtree(out)
-    r = run([K / 'build3/bin/klee', '--entry-point=anvil_klee_main', '--libc=klee', f'--max-time={seconds}s', f'--max-instructions={INSTRUCTIONS}', f'--max-tests={TESTS}',
+    r = run([K / 'build3/bin/klee', '--entry-point=anvil_klee_main', '--libc=klee', f'--max-time={seconds}s', f'--max-instructions={INSTRUCTIONS * grow}', f'--max-tests={TESTS}',
              '--max-memory=3000', f'--output-dir={out}', '--external-calls=none', '--silent-klee-assume', '--max-stack-frames=512', '--search=dfs', '--search=random-path',
-             '--search=nurs:covnew', '--max-solver-time=2s', '--watchdog', *PLACE, work / 'klee.ll'],
+             '--search=nurs:covnew', f'--max-solver-time={min(60, 2 * grow)}s', '--watchdog', *PLACE, work / 'klee.ll'],
             timeout=seconds + 90, env=_env(K), tool='klee')
     info = r.err
+    if patience.seconds() and seconds >= patience.seconds() and (r.timed_out or 'HaltTimer invoked' in info):
+        patience.hang('solver', f'{len(list(out.glob("test*.ktest"))) if out.exists() else 0} inputs found when the clock ended', seconds)      # written down; what it found still counts
     m = re.search(r'completed paths = (\d+)', info)
     tests = sorted(out.glob('test*.ktest')) if out.exists() else []
     if not m and not tests:      # stopped by the watchdog in the middle of a question to the solver: what it wrote until then counts
@@ -714,7 +720,7 @@ def explore(work, K, n, seconds=SECONDS):
     return list(found), dict(paths=int(m.group(1)) if m else len(tests), ended=why, returned=len(found), cut=not m)
 
 
-def inputs(c, closure, units, rec, work, sym, fn_text, key, K=None, seconds=SECONDS):
+def inputs(c, closure, units, rec, work, sym, fn_text, key, K=None, seconds=None):
     """Inputs under contract `c` on which KLEE saw the C return, as bytes; and what happened, for the reports.
     Raises Stop with the reason when KLEE could not be asked."""
     K = K or home(units.cache.parent)

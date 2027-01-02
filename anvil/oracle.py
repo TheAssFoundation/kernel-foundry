@@ -13,6 +13,7 @@ import bisect
 import hashlib, json, os, re, shutil, threading
 from pathlib import Path
 from . import census, contract as contracts, driver, vectors
+from . import patience
 from .engine import Unsupported, Transient
 from .proc import run
 
@@ -344,9 +345,18 @@ def read_lines(path):
         return []
 
 
-def run_driver(exe, vec, out, n, timeout=None, env=None):
-    r = run([exe, vec, out], timeout=timeout or 60, env=env)
+def run_driver(exe, vec, out, n, timeout=None, env=None, patient=True):
+    """`patient=False`: a damaged copy of the Rust (a copy that loops is told by that, it is not the function's own code)."""
+    import time as _t
+    limit = patience.limit(timeout or 60) if patient else timeout or 60
+    t0 = _t.time(); r = run([exe, vec, out], timeout=limit, env=env)
     lines = read_lines(out)
+    if r.timed_out and patient and patience.seconds() and limit >= patience.seconds():
+        name = Path(str(exe)).name
+        step = 'sanitized C' if name == 'drv_san' else 'C test program' if name.startswith('drv_c') else 'Rust test program'
+        said = patience.hang(step, f'input {len(lines) + 1} of {n} ({Path(str(vec)).name})', _t.time() - t0)
+        if step != 'Rust test program':      # a translation that loops is the translation's doing, judged as ever; the C that loops has no answer to give
+            raise Unsupported(f'{said} (input {len(lines) + 1} of {n}, {limit} s)')
     if r.timed_out or len(lines) != n:
         # A wedged driver is the candidate's doing; pad so the caller sees which vectors never answered.
         lines = (lines + ['!lost'] * n)[:n]
@@ -414,13 +424,17 @@ def linkflags(c):
 
 def build(rec, units, work, fn_text, key=None, layouts=None):
     """Build and validate the oracle for one function: alone if that is possible, otherwise with a world of its own."""
+    patience.about(key or rec['key'])
     try:
         o = build_alone(rec, units, work, fn_text, key, layouts)
     except Unsupported:
         for p in Path(work).glob('*'):
             p.unlink(missing_ok=True) if p.is_file() else None
         o = build_world(rec, units, work, fn_text, key)
-    return widened(o, rec, units, work, fn_text, key)
+    o = widened(o, rec, units, work, fn_text, key)
+    if patience.seconds():
+        o['stats']['patient'] = patience.seconds()      # the limits this test was made under, stored with it
+    return o
 
 
 def thin(o):
@@ -705,7 +719,7 @@ def _world(rec, units, work, fn_text, key, reach, libraries, deep=False, recorde
             c, given, facts = walker.inputs(cands[0], units, rec, work)
         except walker.Stop as e:
             raise Unsupported(NO_INPUTS + f' (the walk could not be made: {e})')
-        said = f"the walk ran {facts['reached']} of {facts['places']} places"
+        said = f"the walk ran {facts['reached']} of {facts['places']} places" + (f" and ended on: {facts['ended']}" if facts.get('ended') else '')
         try:
             o = _vote([c], closure, live, rec, units, work, fn_text, key or rec['key'], sym, given)
         except Unsupported as e:
@@ -719,7 +733,8 @@ def _world(rec, units, work, fn_text, key, reach, libraries, deep=False, recorde
             if 'does not link' not in str(e):
                 raise
             raise Unsupported(NO_INPUTS + f" ({said}; the test program made from it does not build: {' '.join(str(e).split())[:300]})")
-        o['stats']['walked'] = dict(places=facts['places'], reached=facts['reached'], runs=facts['runs'], seconds=facts['seconds'])
+        o['stats']['walked'] = dict(places=facts['places'], reached=facts['reached'], runs=facts['runs'], seconds=facts['seconds'],
+                                    **{k: facts[k] for k in ('ended', 'limit', 'never_ended', 'again') if k in facts})
         return o
     return _vote(cands, closure, live, rec, units, work, fn_text, key or rec['key'], sym)
 

@@ -16,7 +16,7 @@
 #include <unistd.h>
 #include <fcntl.h>
 typedef uint64_t u64; typedef uint8_t u8;
-static void done(int code);static FILE*L;
+static void done(int code);static FILE*L;static int maxsteps=25000;      /* a run with more steps counts as never ending; WALK_STEPS sets it */
 #define SAY(...) do{fprintf(L,__VA_ARGS__);}while(0)
 #define STRETCH (1ull<<20)
 #define BASE 0x400000000000ull
@@ -29,7 +29,7 @@ static u64 *word;static u64 nw=1;                 /* number of a fresh word -> i
 struct pg{u64 at;int open;u8*was;} P[8192];int np;
 struct set{char path[120];u64 off;int size;u64 v;int how;} S[4096];int ns;      /* how: 0 a value, 1 the address of the memory of a page, 2 a table entry for it with these flags */
 static char made[600][120];static int nmade;      /* objects that begin here: arguments, answers */
-static u64 fresh(const char*nm){if(nmade>=600){SAY("T\n");done(6);}snprintf(made[nmade],120,"%s",nm);word[nw]=++nmade;return nw++;}
+static u64 fresh(const char*nm){if(nmade>=600){SAY("T full\n");done(6);}snprintf(made[nmade],120,"%s",nm);word[nw]=++nmade;return nw++;}
 struct ans{char name[120];int nth;u64 v;int fresh;} A[512];int na;static struct{char name[120];int n;} calls[600];static int ncalls;
 static u64 arg[6],bad[64];static int nbad,uses,steps;static int out[2];
 extern const struct{const char*name;} STUBS[];extern const int NSTUBS;
@@ -45,7 +45,7 @@ static int inside(u64 a){return (a>=BASE&&a<TOP)||(a>=MEM&&a<MEMTOP)||(a>=GLOB&&
 static u64 low(u64 a){return a>=MEM&&a<MEMTOP?a&~((STRETCH<<6)-1):a&~(STRETCH-1);}
 static struct obj*find(u64 a){for(int i=0;i<no;i++)if(low(O[i].at)==low(a))return O+i;return 0;}
 static u64 memof(u64 id){return MEM+((token(id)-BASE)>>6<<12);}      /* the memory of the page `token(id)` is the struct of */
-static struct obj*add(u64 at,const char*path){if(no>=MAXO){SAY("T\n");done(6);}O[no].at=at;snprintf(O[no].path,sizeof O[no].path,"%s",path);SAY("O %s %llx\n",path,(unsigned long long)at);return O+no++;}
+static struct obj*add(u64 at,const char*path){if(no>=MAXO){SAY("T full\n");done(6);}O[no].at=at;snprintf(O[no].path,sizeof O[no].path,"%s",path);SAY("O %s %llx\n",path,(unsigned long long)at);return O+no++;}
 static struct obj*object(u64 a){
   struct obj*o=find(a);if(o)return o;
   if(a<BASE){int i=(a-GLOB)/STRETCH;char p[130];snprintf(p,sizeof p,"%s",GLOBALS[i].name);return add(GLOBALS[i].at,p);}
@@ -59,9 +59,9 @@ static void put(u64 pageat){       /* what is set for this page, over the number
     u64 a=o->at+S[i].off;for(int b=0;b<S[i].size;b++)if(((a+b)&~4095ull)==pageat)*(u8*)(a+b)=b<8?S[i].v>>(8*b):0;
     if(S[i].how&&(a&~4095ull)==pageat){u64 id=(token_was(a)-BASE)>>20,m=memof(id);*(u64*)a=S[i].how==1?m:(m-MEM)|S[i].v;}}}
 static struct pg*page(u64 a){u64 p=a&~4095ull;for(int i=0;i<np;i++)if(P[i].at==p)return P+i;return 0;}
-static struct pg*make(u64 a){struct pg*g=page(a);if(g)return g;u64 p=a&~4095ull;if(np>=8192){SAY("T\n");done(6);}
+static struct pg*make(u64 a){struct pg*g=page(a);if(g)return g;u64 p=a&~4095ull;if(np>=8192){SAY("T full\n");done(6);}
   if(mmap((void*)p,4096,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED_NOREPLACE,-1,0)!=(void*)p)return 0;
-  static u64 o_[512];orig=o_;for(int i=0;i<512;i++){if(nw>=MAXW){SAY("T\n");done(6);}word[nw]=p+8*i;o_[i]=((u64*)p)[i]=token(nw++);}
+  static u64 o_[512];orig=o_;for(int i=0;i<512;i++){if(nw>=MAXW){SAY("T full\n");done(6);}word[nw]=p+8*i;o_[i]=((u64*)p)[i]=token(nw++);}
   put(p);P[np].at=p;P[np].open=1;P[np].was=malloc(4096);return P+np++;}
 static u64 fixup(u64 rip,int*type){for(const int32_t*e=__start___ex_table;e+2<__stop___ex_table;e+=3)if((u64)e+e[0]==rip){*type=e[2];return (u64)(e+1)+e[1];}return 0;}
 static greg_t*reg_of(ucontext_t*u,int r){static const int m[16]={REG_RAX,REG_RCX,REG_RDX,REG_RBX,REG_RSP,REG_RBP,REG_RSI,REG_RDI,REG_R8,REG_R9,REG_R10,REG_R11,REG_R12,REG_R13,REG_R14,REG_R15};return &u->uc_mcontext.gregs[m[r&15]];}
@@ -75,8 +75,8 @@ static void recover(ucontext_t*c,u64 fix,int type,int trap){greg_t*r=c->uc_mcont
 static void where(char*b,u64 a){struct obj*o=find(a);if(o)sprintf(b,"%s %llx",o->path,(unsigned long long)(a-o->at));else sprintf(b,"? %llx",(unsigned long long)a);}
 static u64 answer(const char*nm,int n){for(int i=0;i<na;i++)if(!strcmp(A[i].name,nm)&&(A[i].nth==n||A[i].nth<0)){if(!A[i].fresh)return A[i].v;
   char q[120];snprintf(q,sizeof q,"ret:%s.%d",nm,n);u64 id=fresh(q);object(token(id));return token(id);}return 0;}
-static int count(const char*nm){for(int i=0;i<ncalls;i++)if(!strcmp(calls[i].name,nm))return calls[i].n++;if(ncalls>=600){SAY("T\n");done(6);}snprintf(calls[ncalls].name,120,"%s",nm);calls[ncalls].n=1;ncalls++;return 0;}
-static u64 called(const char*nm,u64*a,int k){int n=count(nm);if((steps+=10)>25000){SAY("T\n");done(6);}for(int i=0;i<k;i++)if(inside(a[i]))object(a[i]);SAY("K %s %d",nm,n);char w[200];
+static int count(const char*nm){for(int i=0;i<ncalls;i++)if(!strcmp(calls[i].name,nm))return calls[i].n++;if(ncalls>=600){SAY("T full\n");done(6);}snprintf(calls[ncalls].name,120,"%s",nm);calls[ncalls].n=1;ncalls++;return 0;}
+static u64 called(const char*nm,u64*a,int k){int n=count(nm);if((steps+=10)>maxsteps){SAY("T steps\n");done(6);}for(int i=0;i<k;i++)if(inside(a[i]))object(a[i]);SAY("K %s %d",nm,n);char w[200];
   for(int i=0;i<k;i++){if(inside(a[i])&&object(a[i])){where(w,a[i]);SAY(" [%s]",w);}else SAY(" %llx",(unsigned long long)a[i]);}SAY("\n");return answer(nm,n);}
 /* instructions a program may not use: written down, answered like a call, stepped over */
 static int privileged(greg_t*r){u8*p=(u8*)r[REG_RIP];u64 v,a[2]={(u64)r[REG_RCX],0};
@@ -92,7 +92,7 @@ static void on_segv(int s,siginfo_t*si,void*uc){ucontext_t*c=uc;greg_t*r=c->uc_m
   int type=0;u64 fix=fixup(rip,&type);
   if(rip==a&&inside(a)&&object(a)){      /* a call through a pointer that lies in an object: a function we do not know */
     u64 v[6]={(u64)r[REG_RDI],(u64)r[REG_RSI],(u64)r[REG_RDX],(u64)r[REG_RCX],(u64)r[REG_R8],(u64)r[REG_R9]};char nm[130];snprintf(nm,sizeof nm,"@%s",object(a)->path);
-    u64 back=called(nm,v,6);r[REG_RIP]=*(u64*)r[REG_RSP];r[REG_RSP]+=8;r[REG_RAX]=back;if(++steps>25000){SAY("T\n");done(6);}return;}
+    u64 back=called(nm,v,6);r[REG_RIP]=*(u64*)r[REG_RSP];r[REG_RSP]+=8;r[REG_RAX]=back;if(++steps>maxsteps){SAY("T steps\n");done(6);}return;}
   if(si->si_code==SI_KERNEL&&!a&&privileged(r))return;
   if(si->si_code==SI_KERNEL&&!a){SAY("G %llx\n",(unsigned long long)rip);
     if(fix){SAY("X %llx\n",(unsigned long long)rip);recover(c,fix,type,13);return;}done(3);}
@@ -108,7 +108,7 @@ static void on_segv(int s,siginfo_t*si,void*uc){ucontext_t*c=uc;greg_t*r=c->uc_m
   struct pg*g=make(a);if(!g){SAY("M %llx\n",(unsigned long long)a);done(5);}
   mprotect((void*)g->at,4096,PROT_READ|PROT_WRITE);g->open=2;memcpy(g->was,(void*)g->at,4096);
   SAY("%c %llx %s %llx\n",r[REG_ERR]&2?'w':'R',(unsigned long long)rip,w,(unsigned long long)*(u64*)(a>g->at+4088?g->at+4088:a));
-  r[REG_EFL]|=0x100;if(++steps>25000){SAY("T\n");done(6);}}
+  r[REG_EFL]|=0x100;if(++steps>maxsteps){SAY("T steps\n");done(6);}}
 static void on_trap(int s,siginfo_t*si,void*uc){ucontext_t*c=uc;greg_t*r=c->uc_mcontext.gregs;(void)s;(void)si;
   for(int i=0;i<np;i++)if(P[i].open==2){u8*n=(u8*)P[i].at;
     for(int k=0;k<4096;){if(n[k]==P[i].was[k]){k++;continue;}int e=k,gap=0;for(int j=k;j<4096&&gap<8;j++)if(n[j]!=P[i].was[j]){e=j;gap=0;}else gap++;
@@ -118,7 +118,7 @@ static void on_trap(int s,siginfo_t*si,void*uc){ucontext_t*c=uc;greg_t*r=c->uc_m
 static void on_ill(int s,siginfo_t*si,void*uc){(void)si;ucontext_t*c=uc;u64 rip=c->uc_mcontext.gregs[REG_RIP];u8*p=(u8*)rip;
   if(s==SIGILL&&p[0]==0x0f&&p[1]==0x0b){SAY("B %llx\n",(unsigned long long)rip);done(8);}
   SAY("I %llx %d\n",(unsigned long long)rip,s);done(9);}
-static void on_alrm(int s){(void)s;SAY("T\n");done(6);}
+static void on_alrm(int s){(void)s;SAY("T clock\n");done(6);}
 #define RA (unsigned long long)__builtin_return_address(0)
 void __sanitizer_cov_trace_pc_guard_init(uint32_t*a,uint32_t*b){static uint32_t n;if(a==b||*a)return;for(uint32_t*x=a;x<b;x++)*x=++n;}
 void __sanitizer_cov_trace_pc_guard(uint32_t*g){if(L)SAY("E %llx %u\n",RA,*g);}
@@ -147,7 +147,7 @@ int main(int c,char**v){word=calloc(MAXW,8);FILE*f=fopen(v[1],"r");char l[400],p
   static u8 alt[1<<17];stack_t ss={.ss_sp=alt,.ss_size=sizeof alt};sigaltstack(&ss,0);
   struct sigaction sa;memset(&sa,0,sizeof sa);sa.sa_flags=SA_SIGINFO|SA_ONSTACK;sigfillset(&sa.sa_mask);
   sa.sa_sigaction=on_segv;sigaction(SIGSEGV,&sa,0);sigaction(SIGBUS,&sa,0);sa.sa_sigaction=on_trap;sigaction(SIGTRAP,&sa,0);
-  sa.sa_sigaction=on_ill;sigaction(SIGILL,&sa,0);sigaction(SIGFPE,&sa,0);sigaction(SIGABRT,&sa,0);sa.sa_handler=on_alrm;sa.sa_flags=SA_ONSTACK;sigaction(SIGALRM,&sa,0);alarm(1);
+  sa.sa_sigaction=on_ill;sigaction(SIGILL,&sa,0);sigaction(SIGFPE,&sa,0);sigaction(SIGABRT,&sa,0);sa.sa_handler=on_alrm;sa.sa_flags=SA_ONSTACK;sigaction(SIGALRM,&sa,0);{const char*e=getenv("WALK_ALARM");int n=e?atoi(e):1;alarm(n>0?n:1);e=getenv("WALK_STEPS");if(e&&atoi(e)>0)maxsteps=atoi(e);}
   static u8 fx[512] __attribute__((aligned(16)));__asm__ volatile("fninit");__asm__ volatile("fxsave %0":"=m"(fx));for(int i=0;i<256;i++)fx[160+i]=0xd0+(i>>4);__asm__ volatile("fxrstor %0"::"m"(fx));
   L=keep;u64 r=ENTRY(arg[0],arg[1],arg[2],arg[3],arg[4],arg[5]);
   SAY("D %llx\n",(unsigned long long)r);done(0);}

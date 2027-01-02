@@ -8,6 +8,7 @@ demonstrably rejects damaged copies of it (a check that cannot fail proves
 nothing). Every failure comes back as text a translator can act on."""
 import hashlib, json, os, random, re, time
 from pathlib import Path
+from . import patience
 from . import contract as contracts, vectors
 from .oracle import ENTRY, link, linkflags, run_driver, read_lines, LIBC
 from .engine import Transient
@@ -584,6 +585,7 @@ def junk_problem(oracle, units, rec, src, work):
 def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fuzz_always=True, last=None):
     work = Path(work)
     c = oracle['contract']
+    patience.about(rec['key'])
     problem = contracts.abi_problem(c, src)
     if problem:
         return fail('abi', problem + f"\nRequired signature:\n{contracts.rust_signature(c)}")
@@ -713,7 +715,7 @@ def check(oracle, units, rec, src, work, mutants=8, seed=0, more_inputs=None, fu
         left = []
         for k, m in alive:
             mexe, verdict, _ = build_candidate(oracle, units, rec, m, work, f'x{k}')
-            told = compare(exp, run_driver(mexe, work / 'extra.bin', work / f'x{k}.out', len(vecs), timeout=60))[1] if verdict is None else []
+            told = compare(exp, run_driver(mexe, work / 'extra.bin', work / f'x{k}.out', len(vecs), timeout=60, patient=False))[1] if verdict is None else []
             if told:
                 killed += 1
                 if tier in (reach, across):      # the generated tiers make the same inputs every time; only the fuzzer's finds need keeping
@@ -1009,11 +1011,11 @@ def mutation_score(oracle, units, rec, src, work, want, seed, seen=None):
                     same[verdict['feedback']] += 1
                 continue
             tried += 1
-            got = run_driver(exe, work / 'tune.bin', work / f'm{k}.out', n, timeout=60)
+            got = run_driver(exe, work / 'tune.bin', work / f'm{k}.out', n, timeout=60, patient=False)
             if compare(oracle['tune_expected'], got)[1]:
                 killed += 1
                 continue
-            got = run_driver(exe, work / 'held.bin', work / f'm{k}.out', hn, timeout=60)
+            got = run_driver(exe, work / 'held.bin', work / f'm{k}.out', hn, timeout=60, patient=False)
             if compare(oracle['held_expected'], got)[1]:
                 killed += 1
             else:

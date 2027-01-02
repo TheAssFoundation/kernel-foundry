@@ -41,10 +41,11 @@ class Lines:
             fr = json.loads(self.p.stdout.readline()).get('Symbol', [])
             self.memo[a] = [(f['FunctionName'].replace('kc_', ''), re.sub(r'^/k/[^/]+/', '', f['FileName']).replace('./', ''), f['Line']) for f in fr]
         return self.memo[a]
-def go(exe, plan):
+def go(exe, plan, alarm=1, steps=None):
+    """One run. `alarm`: the seconds after which it counts as never ending (harness.c); one by default."""
     a, b = W / f'plan.{os.getpid()}', W / f'log.{os.getpid()}'
     a.write_text('\n'.join(plan) + '\n'); b.unlink(missing_ok=True)
-    r = subprocess.run(['timeout', '-s', 'KILL', '3', str(exe), str(a), str(b)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    r = subprocess.run(['timeout', '-s', 'KILL', str(alarm + 2), str(exe), str(a), str(b)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=dict(os.environ, WALK_ALARM=str(alarm), **({'WALK_STEPS': str(steps)} if steps else {})))
     L = b.read_text(errors='replace').splitlines() if b.exists() else []
     return L, r.returncode
 if __name__ == '__main__':

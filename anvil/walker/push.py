@@ -91,16 +91,24 @@ def one(plan):
     return r
 def slim(plan):
     r = one(plan); return dict(plan=plan, sites=r['sites'], end=r['end'], objs=r['objs'])
+AGAIN = int(os.environ.get('WALK_AGAIN', 0))      # seconds for one more try of each single run the one-second clock ended; 0: no second try
+def again(plan):
+    L, rc = go(EXE, plan, AGAIN, 25000 * AGAIN); r = parse(L); r['plan'] = plan      # the count of steps grows with the clock
+    return r
 if __name__ == '__main__':
     exe, V, F = build(); S = Lines(exe); all_ = static_sites(exe); import dead; no = dead.dead(exe, all_); all_ = {a: f for a, f in all_.items() if a not in no}; print(len(no), 'places no instruction leads to'); rng = random.Random(1)
     start = START
     import multiprocessing as mp
     pool_, got, ends, runs, pages = [], set(), {}, 0, set()
+    never, clocked = {}, []      # single runs that never ended, by the rule that ended them (clock: one second; steps: 25,000; full: a table); the plans of the first two
     def keep(r):
         global runs
         runs += 1
+        if (r['end'] or 'T')[0] == 'T':
+            why = ((r['end'] or 'T').split() + ['clock'])[1]; never[why] = never.get(why, 0) + 1      # a killed run left no last line: the clock
+            if why in ('clock', 'steps') and len(clocked) < 2000: clocked.append(r['plan'])
         e = (r['end'] or 'none').split()[0:2] if (r['end'] or 'D')[0] != 'D' else ['D', '%x' % (int(r['end'].split()[1], 16) & (2**rec['ret'].get('bits', 64) - 1))] if r['end'] else ['lost']
-        new = (r['sites'] & set(all_)) - got; key = tuple(e)
+        new = (r['sites'] & set(all_)) - got; key = tuple(e[:1] if e[0] == 'T' else e)      # whichever rule ended a run that never ends: one kind of end
         paged = {o for o in r['objs'] if o.startswith('mem:')} - pages      # memory behind a page or a table entry, reached for the first time: progress too
         if new or paged and len(pages) < 40 or key not in ends and (key[0] != 'D' or sum(k[0] == 'D' for k in ends) < 8):      # eight different answers are enough, places are what counts
             pages.update(paged); got.update(new); ends.setdefault(key, r['plan']); pool_.append(one(r['plan']) if 'raw' not in r else r)
@@ -123,8 +131,23 @@ if __name__ == '__main__':
             if cut: mpool.terminate()
             if len(got) > before: last = k
             print('from run', k, 'of', len(pool_), ':', len(got), 'of', len(all_), 'places after', runs, 'runs,', round(time.time() - t0), 's', flush=True)
+    # which rule ended the walk (owner's handoff of 2 January 2027, W1): a longer clock buys nothing if another rule ends it first
+    ended = 'every place ran' if len(got) >= len(all_) else 'the clock' if time.time() - t0 >= LIMIT else 'twelve in a row without a new place' if k - last >= 12 else 'nothing left to try'
+    in_hand = pool_[min(k, len(pool_)) - 1]['plan'] if pool_ else []
+    # each single run the one-second clock or the count of steps ended, once more with WALK_AGAIN seconds and as many times the steps: if it returns, the rule was too short
+    tried2 = back2 = new2 = 0
+    if AGAIN and clocked:
+        t1 = time.time(); seen2 = set()
+        todo = [p for p in clocked if tuple(sorted(p)) not in seen2 and not seen2.add(tuple(sorted(p)))]
+        with mp.Pool(PROCS) as mpool:
+            for r in mpool.imap_unordered(again, todo):
+                tried2 += 1      # counted, not kept: the report and the test run every plan with the one-second clock again
+                if (r['end'] or 'T')[0] != 'T': back2 += 1; new2 += bool((r['sites'] & set(all_)) - got)
+                if time.time() - t1 > LIMIT: mpool.terminate(); break      # the second tries get the walk's own time once more, not more
+        print('second try with', AGAIN, 's:', tried2, 'of', len(todo), 'tried,', back2, 'ended,', new2, 'of them ran a place the walk had not reached')
     left = sorted(set(all_) - got)
     print('never reached:'); [print('  ', ' < '.join('%s:%d' % (f[0], f[2]) for f in S(a, True)[:4])) for a in left]
     print('ends:'); [print('  ', e, ' '.join('%s:%d' % (f[0], f[2]) for f in S(int(e[1], 16))[:2]) if e[0] in 'GZB' and len(e) > 1 else '', p) for e, p in ends.items()]
     json.dump([r['plan'] for r in pool_], open(W / 'plans.json', 'w'))
-    json.dump(dict(places=len(all_), reached=len(got), runs=runs, seconds=round(time.time() - t0), dead=len(no), returned=[i for i, r in enumerate(pool_) if (r['end'] or 'T')[0] == 'D']), open(W / 'walk.json', 'w'))
+    json.dump(dict(places=len(all_), reached=len(got), runs=runs, seconds=round(time.time() - t0), dead=len(no), ended=ended, limit=LIMIT, never_ended=never, in_hand=in_hand,
+                   again=dict(seconds=AGAIN, clocked=len(clocked), tried=tried2, ended=back2, new_place=new2), returned=[i for i, r in enumerate(pool_) if (r['end'] or 'T')[0] == 'D']), open(W / 'walk.json', 'w'))

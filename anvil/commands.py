@@ -259,7 +259,14 @@ def cmd_resume(a):
 
 def cmd_report(a):
     from .report import summary
-    print(json.dumps(summary(_store()), indent=1))
+    from . import patience
+    out = summary(_store())
+    h = patience.hangs(_out())      # its own part (owner's handoff of 2 January 2027): whatever reached the long limit, never lost
+    by = {}
+    for r in h:
+        by[r['step']] = by.get(r['step'], 0) + 1
+    out['hangs'] = dict(total=len(h), functions=len({r['key'] for r in h}), by_step=by, list=h[-200:], file=str(patience.file(_out())))
+    print(json.dumps(out, indent=1))
 
 
 def host_out(store, fns, host):
