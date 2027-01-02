@@ -205,6 +205,8 @@ progress::-webkit-progress-value{background:var(--hot)}.segment .allow,#saveStep
 #anvilPane[data-mode=pausing] #anvilInfo,#anvilPane[data-mode=held] #anvilInfo{font-size:17px;line-height:1.45;color:var(--text)}#anvilNote:not(:empty){margin-top:5px}
 #anvilStart{min-width:183px;padding:10px 17px;min-height:42px;font-size:14px}#anvilLatest{max-height:170px;margin-top:6px}#anvilLatest article{padding:8px 0;grid-template-columns:72px 92px 1fr}
 #anvilLatest b{font:12px var(--mono);font-weight:500;padding-top:4px}#anvilLatest p{margin:0;padding-top:2px}#reviewOnlyRow{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--orange)}#reviewOnlyRow input{width:16px;height:16px;accent-color:var(--mint)}
+#anvilPane .turnTop{display:flex}#anvilPane .turnTop>.flex{flex-wrap:wrap}
+@media(max-width:400px){#anvilBadge{font-size:19px;gap:8px;padding:6px 9px}}
 @media(max-width:640px){#anvilStats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}#anvilStats>div{border:0;padding-left:0}}
 </style></head>
 <body>

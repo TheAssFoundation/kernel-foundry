@@ -66,6 +66,15 @@ try{
    assert.deepEqual(await anvilSays(),['Pausing · 6 left','Nothing new starts. 6 functions finish first, usually within minutes; one with a model call can take longer.','pausing']);
    assert.deepEqual(await named('anvilPause'),['',null]);assert.equal(await run(`el('anvilNote').textContent`),'paused since 22:02 by the Foundry lab');
    const pausing=await anvilLook();await capture('anvil-pausing-6');
+   // The big badge must not push the buttons out of the pane, from a phone to a full window.
+   await run(`snap.anvil.running=12;render(snap)`);
+   for(const width of [340,390,520,640,700,800,900,1000]){
+     await call('Emulation.setDeviceMetricsOverride',{width,height:910,deviceScaleFactor:1,mobile:false});await delay(120);
+     const out=await run(`['anvilBadge','anvilPause','anvilStart'].map(id=>{const r=el(id).getBoundingClientRect(),p=el('anvilPane').getBoundingClientRect();return r.left>=p.left&&r.right<=p.right?'':id+' '+[r.left,r.right,p.left,p.right].map(Math.round)}).filter(Boolean)`);
+     assert.deepEqual(out,[],'Outside the pane at '+width);
+     if(width===390){await run(`el('anvilPane').scrollIntoView({block:'start'})`);await capture('anvil-pausing-narrow')}
+   }
+   await call('Emulation.setDeviceMetricsOverride',{width:1240,height:910,deviceScaleFactor:1,mobile:false});await run(`el('anvilPane').scrollIntoView({block:'start'})`);
    await run(`snap.anvil.running=1;render(snap)`);
    assert.deepEqual(await anvilSays(),['Pausing · 1 left','Nothing new starts. 1 function finishes first, usually within minutes; one with a model call can take longer.','pausing']);await capture('anvil-pausing-1');
    await run(`snap.anvil.running=0;render(snap)`);
